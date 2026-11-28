@@ -7,7 +7,11 @@ import { expect, test } from "vite-plus/test"
 
 import { startLspDevtools } from "../../src/lsp/devtools.ts"
 
-const silo = new Silo({ name: `devtools-smoke`, lifespan: `ephemeral`, isProduction: true })
+const silo = new Silo({
+	name: `devtools-smoke`,
+	lifespan: `ephemeral`,
+	isProduction: true,
+})
 const token = randomBytes(32).toString(`hex`)
 const enabled = { LASERTAG_LSP_DEVTOOLS: `1`, ATOM_IO_DEVTOOLS_TOKEN: token }
 
@@ -15,16 +19,25 @@ const enabled = { LASERTAG_LSP_DEVTOOLS: `1`, ATOM_IO_DEVTOOLS_TOKEN: token }
 function upgrade(port: number, bearer?: string): Promise<string> {
 	return new Promise((resolve, reject) => {
 		const socket = connect(port, `127.0.0.1`, () => {
-			socket.write([
-				`GET /atom-io-devtools HTTP/1.1`, `Host: 127.0.0.1:${port}`,
-				`Connection: Upgrade`, `Upgrade: websocket`,
-				`Sec-WebSocket-Version: 13`, `Sec-WebSocket-Key: ${randomBytes(16).toString(`base64`)}`,
-				`Sec-WebSocket-Protocol: atom-io-devtools-v1`,
-				...(bearer ? [`Authorization: Bearer ${bearer}`] : []), ``, ``,
-			].join(`\r\n`))
+			socket.write(
+				[
+					`GET /atom-io-devtools HTTP/1.1`,
+					`Host: 127.0.0.1:${port}`,
+					`Connection: Upgrade`,
+					`Upgrade: websocket`,
+					`Sec-WebSocket-Version: 13`,
+					`Sec-WebSocket-Key: ${randomBytes(16).toString(`base64`)}`,
+					`Sec-WebSocket-Protocol: atom-io-devtools-v1`,
+					...(bearer ? [`Authorization: Bearer ${bearer}`] : []),
+					``,
+					``,
+				].join(`\r\n`),
+			)
 		})
 		let data = ``
-		socket.setTimeout(2000, () => socket.destroy(new Error(`upgrade timed out`)))
+		socket.setTimeout(2000, () =>
+			socket.destroy(new Error(`upgrade timed out`)),
+		)
 		socket.on(`error`, reject)
 		socket.on(`close`, () => reject(new Error(`closed before headers`)))
 		socket.on(`data`, (chunk) => {
@@ -39,15 +52,21 @@ function upgrade(port: number, bearer?: string): Promise<string> {
 
 test(`disabled and invalid configuration do not announce a listener`, async () => {
 	const messages: string[] = []
-	await startLspDevtools(silo, { ATOM_IO_DEVTOOLS_TOKEN: token }, (m) => messages.push(m))()
+	await startLspDevtools(silo, { ATOM_IO_DEVTOOLS_TOKEN: token }, (m) =>
+		messages.push(m),
+	)()
 	expect(messages).toEqual([])
-	await startLspDevtools(silo, { LASERTAG_LSP_DEVTOOLS: `1` }, (m) => messages.push(m))()
+	await startLspDevtools(silo, { LASERTAG_LSP_DEVTOOLS: `1` }, (m) =>
+		messages.push(m),
+	)()
 	expect(messages).toEqual([expect.stringContaining(`disabled`)])
 })
 
 test(`authenticated loopback upgrade and idempotent shutdown`, async () => {
 	let announce!: (message: string) => void
-	const ready = new Promise<string>((resolve) => { announce = resolve })
+	const ready = new Promise<string>((resolve) => {
+		announce = resolve
+	})
 	const stop = startLspDevtools(silo, enabled, announce)
 	try {
 		const message = await ready
@@ -56,7 +75,9 @@ test(`authenticated loopback upgrade and idempotent shutdown`, async () => {
 		expect(match).not.toBeNull()
 		const port = Number(match![1])
 		expect(await upgrade(port)).toContain(`403`)
-		expect(await upgrade(port, randomBytes(32).toString(`hex`))).toContain(`403`)
+		expect(await upgrade(port, randomBytes(32).toString(`hex`))).toContain(
+			`403`,
+		)
 		expect(await upgrade(port, token)).toContain(`101`)
 		await Promise.all([stop(), stop()])
 		await expect(upgrade(port, token)).rejects.toThrow()
@@ -79,8 +100,14 @@ test(`occupied port fails without leaking the token`, async () => {
 	const address = blocker.address()
 	if (!address || typeof address === `string`) throw new Error(`missing port`)
 	let announce!: (message: string) => void
-	const ready = new Promise<string>((resolve) => { announce = resolve })
-	const stop = startLspDevtools(silo, { ...enabled, LASERTAG_LSP_DEVTOOLS_PORT: String(address.port) }, announce)
+	const ready = new Promise<string>((resolve) => {
+		announce = resolve
+	})
+	const stop = startLspDevtools(
+		silo,
+		{ ...enabled, LASERTAG_LSP_DEVTOOLS_PORT: String(address.port) },
+		announce,
+	)
 	try {
 		const message = await ready
 		expect(message).toContain(`disabled`)
