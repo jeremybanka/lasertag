@@ -150,6 +150,7 @@
 		},
 		{
 			"matchPackageNames": [
+				"@atom.io/devtools",
 				"@atom.io/eslint-plugin",
 				"atom.io",
 				"@breakage/changesets",
