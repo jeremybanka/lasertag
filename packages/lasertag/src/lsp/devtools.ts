@@ -16,8 +16,10 @@ export function startLspDevtools(
 	const rawPort = env.LASERTAG_LSP_DEVTOOLS_PORT ?? `0`
 	const port = Number(rawPort)
 	if (
-		!token || !/^[a-fA-F0-9]{64}$/.test(token) ||
-		!/^\d{1,5}$/.test(rawPort) || port > 65535
+		!token ||
+		!/^[a-fA-F0-9]{64}$/.test(token) ||
+		!/^\d{1,5}$/.test(rawPort) ||
+		port > 65535
 	) {
 		report(`Devtools disabled: expected a 64-digit hex token and valid port`)
 		return async () => {}
@@ -52,23 +54,25 @@ export function startLspDevtools(
 		report(`Devtools disabled: HTTP listener failed`)
 		void stop()
 	})
-	void import(`@atom.io/devtools/standalone`).then(({ attachDevtoolsWebSocket }) => {
-		if (stopped) return
-		detach = attachDevtoolsWebSocket(server, silo, {
-			token,
-			productionAccess: `control`,
-		})
-		server.listen(port, `127.0.0.1`, () => {
+	void import(`@atom.io/devtools/standalone`)
+		.then(({ attachDevtoolsWebSocket }) => {
 			if (stopped) return
-			const address = server.address()
-			if (address && typeof address !== `string`) {
-				report(`Devtools CONTROL enabled at http://127.0.0.1:${address.port}`)
-			}
+			detach = attachDevtoolsWebSocket(server, silo, {
+				token,
+				productionAccess: `control`,
+			})
+			server.listen(port, `127.0.0.1`, () => {
+				if (stopped) return
+				const address = server.address()
+				if (address && typeof address !== `string`) {
+					report(`Devtools CONTROL enabled at http://127.0.0.1:${address.port}`)
+				}
+			})
 		})
-	}).catch(() => {
-		if (stopped) return
-		report(`Devtools disabled: attachment failed`)
-		void stop()
-	})
+		.catch(() => {
+			if (stopped) return
+			report(`Devtools disabled: attachment failed`)
+			void stop()
+		})
 	return stop
 }
