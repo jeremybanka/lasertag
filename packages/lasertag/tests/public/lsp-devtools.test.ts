@@ -3,7 +3,7 @@ import { createServer } from "node:http"
 import { connect } from "node:net"
 
 import { Silo } from "atom.io"
-import { expect, test } from "vitest"
+import { expect, test } from "vite-plus/test"
 
 import { startLspDevtools } from "../../src/lsp/devtools.ts"
 
