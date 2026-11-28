@@ -31,6 +31,8 @@ import {
 } from "vscode-languageserver/node"
 import { TextDocument } from "vscode-languageserver-textdocument"
 
+import { startLspDevtools } from "./devtools.ts"
+
 import {
 	createLasertagLspState,
 	findSiblingTsxPathFromConvention,
@@ -457,6 +459,7 @@ export function createLasertagLspServer(
 	const connection = createConnection()
 	const documents = new TextDocuments(TextDocument)
 	const state = createLasertagLspState(options)
+	const stopDevtools = startLspDevtools(state.silo)
 	const debounceMs = options.debounceMs ?? 75
 	const logger =
 		options.logger ??
@@ -560,6 +563,7 @@ export function createLasertagLspServer(
 	let navigationDiskRevision = 0
 
 	connection.onShutdown(async () => {
+		await stopDevtools()
 		navigationEnabled = false
 		invalidateCssAnalysis()
 		cssEnabled = false
@@ -570,6 +574,7 @@ export function createLasertagLspServer(
 		logger.info(`server`, `shutdown requested`)
 	})
 	connection.onExit(() => {
+		void stopDevtools()
 		invalidateCssAnalysis()
 		cssEnabled = false
 		void cssAnalysis.reset()
