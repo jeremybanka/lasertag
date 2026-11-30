@@ -318,8 +318,8 @@ importers:
         specifier: 0.10.2
         version: 0.10.2(supports-color@7.2.0)(zod@4.6.7)
       css-modules-content-mapper:
-        specifier: 0.3.0
-        version: 0.3.0(postcss@8.5.32)
+        specifier: 0.4.0
+        version: 0.4.0(postcss@8.5.32)
       eslint:
         specifier: 10.16.0
         version: 10.16.0(jiti@2.7.0)(supports-color@7.2.0)
@@ -2716,8 +2716,8 @@ packages:
     engines: {node: '>=22.18.0'}
     hasBin: true
 
-  css-modules-content-mapper@0.3.0:
-    resolution: {integrity: sha512-M3l1H37shkcb1v1upodkiw7OEJOUxfIfp+GgNHFVCakUdvAw+PSNNLITfcOSVPhh4nn+OhL1z3k/rxVOU3b8Jw==}
+  css-modules-content-mapper@0.4.0:
+    resolution: {integrity: sha512-tCEHE9/0CB1jL2eeQYh9aPQZvoeYLNba/PeNGYBYNHVK4HbNg9YgQFJoG/GuL2N6k8isaoyCZOhLeaOMXHjPdg==}
 
   cssesc@3.0.0:
     resolution: {integrity: sha512-/Tb/JcjK111nNScGob5MNtsntNM1aCNUDipB/TkwZFhyDrrE47SOx/18wF2bbjgc3ZzCSKW1T5nt5EbFoAz/Vg==}
@@ -3474,6 +3474,10 @@ packages:
   require-from-string@2.0.2:
     resolution: {integrity: sha512-Xf0nWe6RseziFMu+Ap9biiUbmplq6S9/p+7w7YXP/JBHhrUDDUhwa+vANyubuqfZWTveU//DYVGsDG7RKL/vEw==}
     engines: {node: '>=0.10.0'}
+
+  reserved-identifiers@1.2.0:
+    resolution: {integrity: sha512-yE7KUfFvaBFzGPs5H3Ops1RevfUEsDc5Iz65rOwWg4lE8HJSYtle77uul3+573457oHvBKuHYDl/xqUkKpEEdw==}
+    engines: {node: '>=18'}
 
   resolve-from@5.0.0:
     resolution: {integrity: sha512-qYg9KP24dD5qka9J47d0aVky0N+b4fTU89LN9iDnjB5waksiC49rvMB0PrUJQGoTmH50XPiqOvAjDfaijGxYZw==}
@@ -5976,13 +5980,14 @@ snapshots:
       semver: 7.8.6
       tinyglobby: 0.2.17
 
-  css-modules-content-mapper@0.3.0(postcss@8.5.32):
+  css-modules-content-mapper@0.4.0(postcss@8.5.32):
     dependencies:
       estree-util-is-identifier-name: 3.0.0
       lodash.camelcase: 4.3.0
       postcss-safe-parser: 7.1.0(postcss@8.5.32)
       postcss-selector-parser: 7.1.6
-      vscode-jsonrpc: 10.0.0
+      reserved-identifiers: 1.2.0
+      vscode-jsonrpc: 10.0.2
     transitivePeerDependencies:
       - postcss
 
@@ -6729,6 +6734,8 @@ snapshots:
       mute-stream: 0.0.8
 
   require-from-string@2.0.2: {}
+
+  reserved-identifiers@1.2.0: {}
 
   resolve-from@5.0.0: {}
 
