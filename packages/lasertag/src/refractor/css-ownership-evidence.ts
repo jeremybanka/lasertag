@@ -269,20 +269,21 @@ function targetEvidence(
 	const file = node.getSourceFile()
 	const sourcePath = path.resolve(file.canonicalSourceFileName ?? file.fileName)
 	const base = { sourcePath }
-	// A generated CSS property lives in `declare const styles`; its mapping,
-	// rather than the generated Ambient flag, must establish CSS provenance.
+	// CSS mappers can generate ambient declarations for stylesheet exports.
 	if (!file.contentMapper)
 		return { ...base, status: isAmbient(node) ? `ambient` : `non-css` }
 	if (!sourcePath.endsWith(`.module.css`)) return { ...base, status: `non-css` }
 	if (
-		node.kind !== ts.SyntaxKind.PropertySignature &&
-		node.kind !== ts.SyntaxKind.PropertyDeclaration
+		!ts.isPropertySignatureDeclaration(node) &&
+		!ts.isPropertyDeclaration(node) &&
+		!(
+			ts.isVariableDeclaration(node) &&
+			ts.isIdentifier(node.name) &&
+			node.parent.flags & ts.NodeFlags.Const
+		)
 	)
 		return { ...base, status: `unmapped` }
-	const range = authoredRange(
-		(node as ts.PropertySignatureDeclaration | ts.PropertyDeclaration).name,
-		file,
-	)
+	const range = authoredRange(node.name, file)
 	if (!range) return { ...base, status: `unmapped` }
 	try {
 		const text = overlays.get(sourcePath) ?? readFileSync(sourcePath, `utf8`)
