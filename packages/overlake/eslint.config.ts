@@ -1,6 +1,7 @@
 import parser from "@typescript-eslint/parser"
 import { defineConfig, globalIgnores } from "eslint/config"
-import lasertag from "lasertag/eslint-plugin"
+// From source: the built plugin does not exist until the package is packed.
+import lasertag from "../lasertag/src/eslint/plugin.ts"
 
 export default defineConfig(globalIgnores(["storybook-static/"]), {
 	files: ["src/**/*.tsx"],
