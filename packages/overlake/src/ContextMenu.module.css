@@ -37,7 +37,7 @@ context-menu.class {
 		}
 
 		&::backdrop {
-			background: #000;
+			background: var(--bg-shade-3);
 			animation: dim 420ms var(--ease-in-out-exponential-2) both;
 		}
 
@@ -83,7 +83,7 @@ context-menu.class {
 				cursor: pointer;
 
 				&:focus-visible {
-					outline: var(--stroke) solid var(--color-accent-hard);
+					outline: var(--stroke) solid currentcolor;
 					outline-offset: calc(var(--stroke) * -1);
 				}
 

@@ -10,6 +10,10 @@
 	--color-accent-muted: var(--chroma-cyan-muted-80);
 	--color-on-accent: #fff;
 	--color-link: var(--color-accent);
+	--color-tile: var(--color-accent);
+	--color-on-tile: var(--color-on-accent);
+	--color-fill: var(--color-accent);
+	--color-on-fill: var(--color-on-accent);
 
 	--bg-color: color-mix(in oklab, var(--chroma-flava-muted-k) 16%, #000);
 	--bg-tint-1: color-mix(in oklab, var(--chroma-flava-muted-k) 40%, #000);
@@ -32,6 +36,10 @@
 	--border-hard-2: var(--chroma-magenta-muted-10);
 	--border-hard-3: #fff;
 
+	--field-color: color-mix(in srgb, #fff 75%, transparent);
+	--field-edit-color: #fff;
+	--field-ink: #000;
+
 	--color-error: var(--chroma-red);
 	--color-warning: var(--chroma-orange);
 	--color-success: var(--chroma-green);
@@ -45,6 +53,10 @@
 	--color-accent-muted: var(--chroma-flava-muted-80);
 	--color-on-accent: #000;
 	--color-link: var(--color-accent);
+	--color-tile: var(--color-accent);
+	--color-on-tile: var(--color-on-accent);
+	--color-fill: var(--color-accent);
+	--color-on-fill: var(--color-on-accent);
 
 	--bg-color: color-mix(in oklab, var(--chroma-magenta-muted-k) 16%, #000);
 	--bg-tint-1: color-mix(in oklab, var(--chroma-magenta-muted-k) 40%, #000);
@@ -76,6 +88,10 @@
 	--color-accent-muted: var(--chroma-orange-muted-80);
 	--color-on-accent: #000;
 	--color-link: var(--color-accent);
+	--color-tile: var(--color-accent);
+	--color-on-tile: var(--color-on-accent);
+	--color-fill: var(--color-accent);
+	--color-on-fill: var(--color-on-accent);
 
 	--bg-color: color-mix(in oklab, var(--chroma-violet-muted-k) 16%, #000);
 	--bg-tint-1: color-mix(in oklab, var(--chroma-violet-muted-k) 40%, #000);
@@ -107,6 +123,10 @@
 	--color-accent-muted: var(--chroma-red-muted-80);
 	--color-on-accent: #fff;
 	--color-link: var(--color-accent);
+	--color-tile: var(--color-accent);
+	--color-on-tile: var(--color-on-accent);
+	--color-fill: var(--color-accent);
+	--color-on-fill: var(--color-on-accent);
 
 	--bg-color: color-mix(in oklab, var(--chroma-indigo-muted-k) 16%, #000);
 	--bg-tint-1: color-mix(in oklab, var(--chroma-indigo-muted-k) 40%, #000);
@@ -138,6 +158,10 @@
 	--color-accent-muted: var(--chroma-pink-muted-80);
 	--color-on-accent: #fff;
 	--color-link: var(--color-accent);
+	--color-tile: var(--color-accent);
+	--color-on-tile: var(--color-on-accent);
+	--color-fill: var(--color-accent);
+	--color-on-fill: var(--color-on-accent);
 
 	--bg-color: color-mix(in oklab, var(--chroma-blue-muted-k) 16%, #000);
 	--bg-tint-1: color-mix(in oklab, var(--chroma-blue-muted-k) 40%, #000);
@@ -169,6 +193,10 @@
 	--color-accent-muted: var(--chroma-magenta-muted-80);
 	--color-on-accent: #fff;
 	--color-link: var(--color-accent);
+	--color-tile: var(--color-accent);
+	--color-on-tile: var(--color-on-accent);
+	--color-fill: var(--color-accent);
+	--color-on-fill: var(--color-on-accent);
 
 	--bg-color: color-mix(in oklab, var(--chroma-cyan-muted-k) 16%, #000);
 	--bg-tint-1: color-mix(in oklab, var(--chroma-cyan-muted-k) 40%, #000);
@@ -200,6 +228,10 @@
 	--color-accent-muted: var(--chroma-violet-muted-80);
 	--color-on-accent: #fff;
 	--color-link: var(--color-accent);
+	--color-tile: var(--color-accent);
+	--color-on-tile: var(--color-on-accent);
+	--color-fill: var(--color-accent);
+	--color-on-fill: var(--color-on-accent);
 
 	--bg-color: color-mix(in oklab, var(--chroma-teal-muted-k) 16%, #000);
 	--bg-tint-1: color-mix(in oklab, var(--chroma-teal-muted-k) 40%, #000);
@@ -231,6 +263,10 @@
 	--color-accent-muted: var(--chroma-indigo-muted-80);
 	--color-on-accent: #fff;
 	--color-link: var(--color-accent);
+	--color-tile: var(--color-accent);
+	--color-on-tile: var(--color-on-accent);
+	--color-fill: var(--color-accent);
+	--color-on-fill: var(--color-on-accent);
 
 	--bg-color: color-mix(in oklab, var(--chroma-green-muted-k) 16%, #000);
 	--bg-tint-1: color-mix(in oklab, var(--chroma-green-muted-k) 40%, #000);
@@ -262,6 +298,10 @@
 	--color-accent-muted: var(--chroma-blue-muted-80);
 	--color-on-accent: #fff;
 	--color-link: var(--color-accent);
+	--color-tile: var(--color-accent);
+	--color-on-tile: var(--color-on-accent);
+	--color-fill: var(--color-accent);
+	--color-on-fill: var(--color-on-accent);
 
 	--bg-color: color-mix(in oklab, var(--chroma-lime-muted-k) 16%, #000);
 	--bg-tint-1: color-mix(in oklab, var(--chroma-lime-muted-k) 40%, #000);
@@ -293,6 +333,10 @@
 	--color-accent-muted: var(--chroma-cyan-muted-80);
 	--color-on-accent: #fff;
 	--color-link: var(--color-accent);
+	--color-tile: var(--color-accent);
+	--color-on-tile: var(--color-on-accent);
+	--color-fill: var(--color-accent);
+	--color-on-fill: var(--color-on-accent);
 
 	--bg-color: color-mix(in oklab, var(--chroma-flava-muted-k) 16%, #000);
 	--bg-tint-1: color-mix(in oklab, var(--chroma-flava-muted-k) 40%, #000);
@@ -324,6 +368,10 @@
 	--color-accent-muted: var(--chroma-teal-muted-80);
 	--color-on-accent: #fff;
 	--color-link: var(--color-accent);
+	--color-tile: var(--color-accent);
+	--color-on-tile: var(--color-on-accent);
+	--color-fill: var(--color-accent);
+	--color-on-fill: var(--color-on-accent);
 
 	--bg-color: color-mix(in oklab, var(--chroma-orange-muted-k) 16%, #000);
 	--bg-tint-1: color-mix(in oklab, var(--chroma-orange-muted-k) 40%, #000);
@@ -355,6 +403,10 @@
 	--color-accent-muted: var(--chroma-green-muted-80);
 	--color-on-accent: #fff;
 	--color-link: var(--color-accent);
+	--color-tile: var(--color-accent);
+	--color-on-tile: var(--color-on-accent);
+	--color-fill: var(--color-accent);
+	--color-on-fill: var(--color-on-accent);
 
 	--bg-color: color-mix(in oklab, var(--chroma-red-muted-k) 16%, #000);
 	--bg-tint-1: color-mix(in oklab, var(--chroma-red-muted-k) 40%, #000);
@@ -386,6 +438,10 @@
 	--color-accent-muted: var(--chroma-lime-muted-80);
 	--color-on-accent: #000;
 	--color-link: var(--color-accent);
+	--color-tile: var(--color-accent);
+	--color-on-tile: var(--color-on-accent);
+	--color-fill: var(--color-accent);
+	--color-on-fill: var(--color-on-accent);
 
 	--bg-color: color-mix(in oklab, var(--chroma-pink-muted-k) 16%, #000);
 	--bg-tint-1: color-mix(in oklab, var(--chroma-pink-muted-k) 40%, #000);

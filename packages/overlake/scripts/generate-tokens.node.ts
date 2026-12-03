@@ -4,6 +4,7 @@
  *
  * - `chromata.css` and `accents.css` from `chromata.json`, the swatch table
  *   sampled from the figures of "Sound & Vision" (see docs/style-guide.md).
+ * - `palettes.css` from the four colors of each palette in `palettes.ts`.
  * - `motion.css` from the Silverlight easing formulas and the Windows Phone
  *   Toolkit storyboards, sampled into CSS `linear()` easing functions.
  *
@@ -12,6 +13,8 @@
 import { writeFileSync } from "node:fs"
 import { resolve } from "node:path"
 
+import type { Palette } from "../src/palettes.ts"
+import { PALETTES } from "../src/palettes.ts"
 import chromata from "../src/tokens/chromata.json" with { type: "json" }
 
 const TOKENS_DIR = resolve(import.meta.dirname, "../src/tokens")
@@ -110,6 +113,10 @@ function accentTokens(accent: Hue): string[] {
 		`--color-accent-muted: ${v(accent, `muted-80`)};`,
 		`--color-on-accent: ${dark ? `#fff` : `#000`};`,
 		`--color-link: var(--color-accent);`,
+		`--color-tile: var(--color-accent);`,
+		`--color-on-tile: var(--color-on-accent);`,
+		`--color-fill: var(--color-accent);`,
+		`--color-on-fill: var(--color-on-accent);`,
 		``,
 		`--bg-color: ${beyondK(16)};`,
 		`--bg-tint-1: ${beyondK(40)};`,
@@ -145,6 +152,10 @@ function accentsCss(): string {
 	}
 	lines.push(
 		``,
+		`\t--field-color: color-mix(in srgb, #fff 75%, transparent);`,
+		`\t--field-edit-color: #fff;`,
+		`\t--field-ink: #000;`,
+		``,
 		`\t--color-error: var(--chroma-red);`,
 		`\t--color-warning: var(--chroma-orange);`,
 		`\t--color-success: var(--chroma-green);`,
@@ -158,6 +169,209 @@ function accentsCss(): string {
 		}
 		lines.push(`}`, ``)
 	}
+	return lines.join(`\n`)
+}
+
+/* -------------------------------------------------------------------------- */
+/* Palettes                                                                   */
+/* -------------------------------------------------------------------------- */
+
+type Rgb = [r: number, g: number, b: number]
+type Lab = [l: number, a: number, b: number]
+
+const decode = (v: number): number =>
+	v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
+const encode = (v: number): number =>
+	v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055
+
+/** A six-digit hex color to linear-light sRGB. */
+function parseHex(hex: string): Rgb {
+	return [1, 3, 5].map((at) =>
+		decode(Number.parseInt(hex.slice(at, at + 2), 16) / 255),
+	) as Rgb
+}
+
+function inGamut(rgb: Rgb): boolean {
+	return rgb.every((v) => v >= -0.0005 && v <= 1.0005)
+}
+
+function toHex(rgb: Rgb): string {
+	const channel = (v: number) =>
+		Math.round(encode(Math.min(Math.max(v, 0), 1)) * 255)
+			.toString(16)
+			.padStart(2, `0`)
+	return `#${rgb.map(channel).join(``)}`
+}
+
+/** Oklab, as Björn Ottosson defines it. */
+function toLab([r, g, b]: Rgb): Lab {
+	const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b)
+	const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b)
+	const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b)
+	return [
+		0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+		1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+		0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
+	]
+}
+
+function fromLab([L, a, b]: Lab): Rgb {
+	const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3
+	const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3
+	const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3
+	return [
+		4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+		-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+		-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
+	]
+}
+
+function luminance(hex: string): number {
+	const [r, g, b] = parseHex(hex)
+	return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+
+/** The WCAG contrast ratio between two colors. */
+function contrast(a: string, b: string): number {
+	const [low, high] = [luminance(a), luminance(b)].sort((x, y) => x - y) as [
+		number,
+		number,
+	]
+	return (high + 0.05) / (low + 0.05)
+}
+
+function chromaOf(hex: string): number {
+	const [, a, b] = toLab(parseHex(hex))
+	return Math.hypot(a, b)
+}
+
+/**
+ * The same hue at another lightness and a share of its chroma, giving up
+ * only as much more chroma as it takes to stay a color a screen can show.
+ */
+function relit(hex: string, lightness: number, share = 1): string {
+	const [, a, b] = toLab(parseHex(hex))
+	for (let keep = share; keep > 0; keep -= 0.02) {
+		const rgb = fromLab([lightness, a * keep, b * keep])
+		if (inGamut(rgb)) return toHex(rgb)
+	}
+	return toHex(fromLab([lightness, 0, 0]))
+}
+
+/**
+ * `hex`, or the nearest lightness of the same hue that stands `ratio` clear
+ * of `ground`. It goes darker on a light ground and lighter on a dark one.
+ */
+function legible(hex: string, ground: string, ratio: number): string {
+	if (contrast(hex, ground) >= ratio) return hex
+	const [start] = toLab(parseHex(hex))
+	const toward = luminance(ground) > 0.18 ? -0.005 : 0.005
+	for (let l = start; l >= 0 && l <= 1; l += toward) {
+		const candidate = relit(hex, l)
+		if (contrast(candidate, ground) >= ratio) return candidate
+	}
+	return toward < 0 ? `#000000` : `#ffffff`
+}
+
+/** `over` laid on `under` at `alpha`, the way the phone blended its brushes. */
+function blend(under: string, over: string, alpha: number): string {
+	const channel = (hex: string, at: number) =>
+		Number.parseInt(hex.slice(at, at + 2), 16)
+	const mixed = [1, 3, 5].map((at) =>
+		Math.round(
+			channel(under, at) + (channel(over, at) - channel(under, at)) * alpha,
+		)
+			.toString(16)
+			.padStart(2, `0`),
+	)
+	return `#${mixed.join(``)}`
+}
+
+/** A color with no hue to speak of. */
+const NEUTRAL_CHROMA = 0.02
+/** What text needs to be read, and what a control needs to be seen. */
+const TEXT_CONTRAST = 4.5
+
+/**
+ * A palette is four colors: page, ink, tile and the ink on a tile. The tile
+ * color is for surfaces, and it also fills the part of a control that is on.
+ * The accent is for text and strokes: the tile color wherever that can be
+ * read on the page, and otherwise the same hue at the nearest lightness that
+ * can. A tile with no hue at all hands both jobs to the ink. The page's
+ * tints, the soft text colors and the borders are the ink laid on the page
+ * at the opacities of the phone's dark theme.
+ */
+function paletteTokens(palette: Palette): string[] {
+	const { scheme, page, ink, tile, onTile } = palette
+	const neutral = chromaOf(tile) < NEUTRAL_CHROMA
+	const accent = neutral ? ink : legible(tile, page, TEXT_CONTRAST)
+	const onAccent =
+		accent === tile
+			? onTile
+			: contrast(accent, `#ffffff`) >= contrast(accent, `#000000`)
+				? `#ffffff`
+				: `#000000`
+	const [lightness] = toLab(parseHex(accent))
+	const over = (alpha: number) => blend(page, ink, alpha)
+	return [
+		`color-scheme: ${scheme};`,
+		`background-color: var(--bg-color);`,
+		`color: var(--fg-color);`,
+		``,
+		`--color-accent: ${accent};`,
+		`--color-accent-soft: ${relit(accent, Math.min(lightness + 0.12, 0.97))};`,
+		`--color-accent-hard: ${legible(accent, `#ffffff`, TEXT_CONTRAST)};`,
+		`--color-accent-drab: ${relit(accent, lightness, 0.5)};`,
+		`--color-accent-muted: ${relit(accent, lightness, 0.25)};`,
+		`--color-on-accent: ${onAccent};`,
+		`--color-link: var(--color-accent);`,
+		`--color-tile: ${tile};`,
+		`--color-on-tile: ${onTile};`,
+		`--color-fill: ${neutral ? ink : tile};`,
+		`--color-on-fill: ${neutral ? page : onTile};`,
+		``,
+		`--bg-color: ${page};`,
+		`--bg-tint-1: ${over(0.12)};`,
+		`--bg-tint-2: ${over(0.2)};`,
+		`--bg-tint-3: ${over(0.3)};`,
+		`--bg-shade-1: ${scheme === `dark` ? page : `#ffffff`};`,
+		`--bg-shade-2: ${scheme === `dark` ? page : `#ffffff`};`,
+		`--bg-shade-3: ${scheme === `dark` ? page : `#ffffff`};`,
+		``,
+		`--fg-color: ${ink};`,
+		`--fg-soft-1: ${over(0.85)};`,
+		`--fg-soft-2: ${over(0.6)};`,
+		`--fg-soft-3: ${over(0.5)};`,
+		`--fg-faint: ${over(0.4)};`,
+		``,
+		`--border-soft-1: ${over(0.15)};`,
+		`--border-soft-2: ${over(0.25)};`,
+		`--border-soft-3: ${over(0.4)};`,
+		`--border-hard-1: ${over(0.6)};`,
+		`--border-hard-2: ${over(0.75)};`,
+		`--border-hard-3: ${ink};`,
+		``,
+		`--field-color: color-mix(in srgb, ${ink} ${scheme === `dark` ? 75 : 15}%, transparent);`,
+		`--field-edit-color: #ffffff;`,
+		`--field-ink: #000000;`,
+	]
+}
+
+function palettesCss(): string {
+	const lines: string[] = [HEADER]
+	for (const [name, palette] of Object.entries(PALETTES)) {
+		lines.push(`/* ${palette.source} */`, `[data-palette="${name}"] {`)
+		for (const token of paletteTokens(palette)) {
+			lines.push(token ? `\t${token}` : ``)
+		}
+		lines.push(`}`, ``)
+	}
+	// A palette has one tile color, so the hours of the Colorclock stand down.
+	lines.push(`[data-palette] [data-accent] {`)
+	for (const token of accentTokens(DEFAULT_ACCENT)) {
+		if (token) lines.push(`\t${token.slice(0, token.indexOf(`:`))}: inherit;`)
+	}
+	lines.push(`}`, ``)
 	return lines.join(`\n`)
 }
 
@@ -304,4 +518,5 @@ function motionCss(): string {
 
 writeFileSync(resolve(TOKENS_DIR, `chromata.css`), chromataCss())
 writeFileSync(resolve(TOKENS_DIR, `accents.css`), accentsCss())
+writeFileSync(resolve(TOKENS_DIR, `palettes.css`), palettesCss())
 writeFileSync(resolve(TOKENS_DIR, `easings.css`), motionCss())

@@ -129,6 +129,13 @@ and light. A list row's name is 42.667 and semilight, with a 20-pixel line in
 the subtle color under it. Reach for `TextBlock`, `PageHeader` and `ListRow`
 before setting type by hand.
 
+Never letter-space capitals. Brahmin has Adaptive Caps: where capitals stand
+together it swaps in capitals drawn and spaced for that, through rules in its
+`liga` feature. Browsers apply it on their own, but they switch ligature
+features off on any text with `letter-spacing` set, and the capitals go back
+to the ones meant for starting a word. The application name over a page title
+is the place it shows most.
+
 ## Color
 
 The palette is built on the reasoning of
@@ -165,7 +172,8 @@ stay pure black as they did on the phone's OLED screens.
 Set the accent on any element with `data-accent="magenta"`. Everything inside
 takes that hue's whole chord. `StartTile`, `LiveTile` and `ContactAvatar` take
 a `hue` prop that does this for one tile. Yellow, orange and lime are light
-enough that text on them (`--color-on-accent`) turns black.
+enough that text on them (`--color-on-accent`) turns black. Inside a fixed
+palette (below) neither does anything.
 
 The essay's rule that neighboring colors sit at least 10K apart is why the
 three soft text colors are 10, 40 and 60 rather than three adjacent steps.
@@ -177,6 +185,43 @@ accent, and so is this library's.
 
 Semantic colors are fixed hues, not part of the chord: red for error, orange
 for warning, green for success.
+
+### Fixed palettes
+
+The Colorclock is the default, not the only scheme. `data-palette` on any
+element replaces it with one of eight fixed palettes: two from the phone
+(`wp-blue`, `wp-green`: its black page with its blue and green accents), and
+the six themes Andrew Kim drew on the "New palette" slide of "The Next
+Microsoft" in 2012 (`kim-grey`, `kim-charcoal`, `kim-orange`, `kim-lime`,
+`kim-cyan`, `kim-navy`).
+
+Kim's slide does three things the phone did not. Two of his six have no hue
+at all. The ink turns black on the two light ones, page and tiles both. And in
+every one the only full color on the screen is the photographs. So a palette
+here is a whole screen, not an accent: it sets the page, the ink, the tiles
+and the ink on the tiles, and it switches off the per-tile `hue`, because a
+Start screen in one of these is one color.
+
+His deck gives no values; these were sampled from the slide. What he did not
+draw, this library had to decide:
+
+- **Text in the tile color.** Links, focus outlines and accent text use the
+  tile color only if it reads on the page at 4.5 to 1. Lime on grey and navy
+  on black do not, so the same hue is darkened to `#405300` or lightened to
+  `#5a74ae`. Where the tiles are grey, accent text is simply the ink.
+- **Controls.** The "on" part of a switch, slider or progress bar is the tile
+  color, as on the phone, or the ink where the tiles are grey.
+- **Chrome and soft text.** The ink laid over the page at the phone's own
+  opacities: 12, 20 and 30 percent for chrome, 60 percent for subtle text, 40
+  for disabled.
+- **Text boxes.** The phone's: 75 percent white on a dark page, 15 percent
+  black on a light one, black text either way.
+- **White on pale cyan.** He drew `kim-cyan` with white ink on its tiles,
+  about 1.6 to 1. It is kept as he drew it.
+
+An image that sits under text, as a panorama's does, has to suit the page it
+is on. The library cannot repaint a photograph, so that choice stays with the
+application.
 
 ## Motion
 

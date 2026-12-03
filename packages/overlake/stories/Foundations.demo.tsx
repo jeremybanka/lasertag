@@ -4,8 +4,15 @@ import { COLORCLOCK } from "../src/colorclock.ts"
 import type { IconName } from "../src/icons.ts"
 import { ICON_PATHS } from "../src/icons.ts"
 import { IconButton } from "../src/IconButton.tsx"
+import { LinkButton } from "../src/LinkButton.tsx"
+import { MetroIcon } from "../src/MetroIcon.tsx"
 import { PageHeader } from "../src/PageHeader.tsx"
+import { PALETTE_NAMES } from "../src/palettes.ts"
+import { PushButton } from "../src/PushButton.tsx"
+import { StartTile } from "../src/StartTile.tsx"
 import { TextBlock } from "../src/TextBlock.tsx"
+import { TileGrid } from "../src/TileGrid.tsx"
+import { ToggleSwitch } from "../src/ToggleSwitch.tsx"
 
 const DARKNESS = [`10`, `20`, `30`, `40`, `60`, `80`, `k`]
 const WEIGHTS = [100, 200, 300, 400, 500, 600, 700, 800]
@@ -100,6 +107,49 @@ export function Colorclock(): SpaElement {
 					</demo-chip>
 				))}
 			</demo-palette>
+		</demo-page>
+	)
+}
+
+function PaletteSample(props: { name?: string }): SpaElement {
+	return (
+		<demo-sample data-palette={props.name}>
+			<TextBlock variant="group-header">{props.name ?? `colorclock`}</TextBlock>
+			<TileGrid>
+				<StartTile title="People" count={2}>
+					<MetroIcon name="people" />
+				</StartTile>
+				<StartTile title="Mail">
+					<MetroIcon name="mail" />
+				</StartTile>
+				<StartTile size="wide" title="Calendar">
+					31
+				</StartTile>
+			</TileGrid>
+			<TextBlock variant="subtle">Bike ride, 2:00 to 4:00.</TextBlock>
+			<LinkButton href="#week">see the whole week</LinkButton>
+			<ToggleSwitch header="Reminders" defaultChecked />
+			<PushButton>add an appointment</PushButton>
+		</demo-sample>
+	)
+}
+
+/** Every palette at once, each in its own `data-palette` scope. */
+export function Palettes(): SpaElement {
+	return (
+		<demo-page data-wide>
+			<PageHeader application="Metro for the web" title="palettes" />
+			<TextBlock variant="subtle">
+				The first is the Colorclock, with the accent from the toolbar. Then two
+				from Windows Phone 7, and the six Andrew Kim proposed in 2012. Pick one
+				for everything from the toolbar.
+			</TextBlock>
+			<demo-board>
+				<PaletteSample />
+				{PALETTE_NAMES.map((name) => (
+					<PaletteSample key={name} name={name} />
+				))}
+			</demo-board>
 		</demo-page>
 	)
 }

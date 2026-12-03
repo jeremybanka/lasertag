@@ -18,7 +18,7 @@ range-slider.class {
 			height: var(--touch-target);
 			margin: 0;
 			background:
-				linear-gradient(var(--color-accent) 0 0) left center / var(--fill, 50%)
+				linear-gradient(var(--color-fill) 0 0) left center / var(--fill, 50%)
 				var(--space-1) no-repeat,
 				linear-gradient(
 				color-mix(in srgb, var(--fg-color) 20%, transparent)

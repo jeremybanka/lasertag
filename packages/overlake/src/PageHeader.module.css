@@ -7,7 +7,11 @@ page-header.class {
 		color: var(--fg-color);
 		font-size: var(--font-size-normal);
 		font-weight: var(--font-weight-semibold);
-		letter-spacing: 0.02em;
+		/*
+		 * No letter-spacing: Brahmin spaces and redraws runs of capitals itself
+		 * (its Adaptive Caps, part of `liga`), and browsers switch ligature
+		 * features off wherever letter-spacing is set.
+		 */
 		text-transform: uppercase;
 	}
 

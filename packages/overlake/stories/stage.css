@@ -116,3 +116,19 @@ demo-chip > demo-swatch {
 	height: calc(56 * var(--wp));
 	box-shadow: 0 0 0 1px var(--bg-tint-2);
 }
+
+/* One sample screen per palette, side by side. */
+demo-board {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-2);
+}
+
+demo-sample {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-1);
+	width: calc(406 * var(--wp));
+	padding: var(--space-2);
+	box-shadow: 0 0 0 1px var(--bg-tint-2);
+}

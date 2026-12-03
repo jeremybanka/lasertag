@@ -1,6 +1,8 @@
 // Type and color
 export type { AccentHue, HueStructure } from "./colorclock.ts"
 export { chord, COLORCLOCK, HUE_STRUCTURES } from "./colorclock.ts"
+export type { Palette, PaletteName } from "./palettes.ts"
+export { PALETTE_NAMES, PALETTES } from "./palettes.ts"
 export type { IconName } from "./icons.ts"
 export { ICON_PATHS } from "./icons.ts"
 export { MetroIcon } from "./MetroIcon.tsx"

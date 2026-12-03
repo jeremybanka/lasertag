@@ -18,8 +18,8 @@ start-tile.class {
 		padding: 0;
 		border: 0;
 		border-radius: 0;
-		background: var(--color-accent);
-		color: var(--color-on-accent);
+		background: var(--color-tile);
+		color: var(--color-on-tile);
 		text-align: left;
 		cursor: pointer;
 		touch-action: manipulation;

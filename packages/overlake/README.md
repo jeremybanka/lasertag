@@ -24,7 +24,8 @@ pnpm --filter overlake storybook
 
 Storybook is a React application and the library is not, so each story mounts
 an SPA view inside a small React host (`stories/SpaStage.ts`). The toolbar's
-accent control moves the whole page around the Colorclock.
+accent control moves the whole page around the Colorclock, and its palette
+control swaps the Colorclock for one of the fixed palettes below.
 
 ```bash
 pnpm --filter overlake run check:types
@@ -162,7 +163,53 @@ Left out on purpose, because the language has no place for them:
 
 Not built yet, and worth building: a date and time picker (the phone's
 looping selectors), a full-page list picker for long lists, an autocomplete
-box, a data table, and a light theme.
+box, and a data table.
+
+## Palettes
+
+With nothing set, color comes from the Colorclock and `data-accent` picks the
+hue. Put `data-palette` on any element and everything inside it takes a fixed
+palette instead:
+
+```html
+<html data-palette="kim-orange"></html>
+```
+
+| Name           | Page      | Tiles     | Ink on tiles | From                                    |
+| -------------- | --------- | --------- | ------------ | --------------------------------------- |
+| `wp-blue`      | black     | `#1ba1e2` | white        | Windows Phone 7, dark theme, blue       |
+| `wp-green`     | black     | `#339933` | white        | Windows Phone 7, dark theme, green      |
+| `kim-grey`     | `#bcbcbc` | `#dcdcdc` | black        | Andrew Kim, "The Next Microsoft" (2012) |
+| `kim-charcoal` | black     | `#262626` | white        | the same                                |
+| `kim-orange`   | black     | `#ff420a` | white        | the same                                |
+| `kim-lime`     | `#bcbcbc` | `#cbff00` | black        | the same                                |
+| `kim-cyan`     | black     | `#7bddea` | white        | the same                                |
+| `kim-navy`     | black     | `#14285b` | white        | the same                                |
+
+A palette is four colors in `src/palettes.ts`: page, ink, tile and ink on
+tile. `pnpm --filter overlake run tokens` works every other token out from
+those four, into `src/tokens/palettes.css`. `PALETTES` and `PALETTE_NAMES` are
+exported for building a picker.
+
+Two palettes are light, so components no longer assume a dark page. Three
+pairs of tokens carry what "accent" used to do alone:
+
+- `--color-tile` and `--color-on-tile`: tiles, avatars, group headers, toasts.
+- `--color-fill` and `--color-on-fill`: the "on" part of a control, such as a
+  switch, a slider, a progress bar or an accent button. It is the tile color,
+  or the ink when the tiles are grey.
+- `--color-accent`: text and outlines on the page. It is the tile color when
+  that reads on the page at 4.5 to 1, and otherwise the same hue made lighter
+  or darker until it does.
+
+A palette is the whole scheme, so inside one the `hue` props and nested
+`data-accent` scopes do nothing. Palettes can nest: a dark panel on a light
+page is `data-palette="kim-charcoal"` on the panel.
+
+Kim's deck gives no values. The colors were sampled from his slide, and the
+rules above for text and controls are this library's, not his. He drew
+`kim-cyan` with white ink on pale cyan, which is about 1.6 to 1; it is kept as
+drawn.
 
 ## What the evaluation found
 
@@ -202,8 +249,8 @@ Where it pushed back:
   this reason. Expect a component library on Lasertag to carry more props
   than a utility-class one.
 - **Theming sits outside the analysis.** The Colorclock tokens and the
-  `[data-accent]` scopes are global CSS. Lasertag has nothing to say about
-  them, for or against.
+  `[data-accent]` and `[data-palette]` scopes are global CSS. Lasertag has
+  nothing to say about them, for or against.
 
 What SPA made easier or harder:
 

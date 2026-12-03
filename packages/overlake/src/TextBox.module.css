@@ -21,20 +21,20 @@ text-box.class {
 			padding: calc(5 * var(--wp)) calc(8 * var(--wp));
 			border: var(--stroke) solid transparent;
 			border-radius: 0;
-			background: color-mix(in srgb, var(--fg-color) 75%, transparent);
-			color: var(--bg-shade-3);
-			caret-color: var(--bg-shade-3);
+			background: var(--field-color);
+			color: var(--field-ink);
+			caret-color: var(--field-ink);
 			font-size: var(--font-size-medium-large);
 			line-height: 1.2;
 			outline: none;
 
 			&::placeholder {
-				color: color-mix(in srgb, var(--bg-shade-3) 55%, transparent);
+				color: color-mix(in srgb, var(--field-ink) 55%, transparent);
 			}
 
 			&:focus {
 				border-color: var(--color-accent);
-				background: var(--fg-color);
+				background: var(--field-edit-color);
 			}
 
 			&:disabled {

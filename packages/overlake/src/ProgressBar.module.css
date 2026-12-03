@@ -13,19 +13,19 @@ progress-bar.class {
 		width: 100%;
 		height: calc(4 * var(--wp));
 		border: 0;
-		background: color-mix(in srgb, var(--color-accent) 20%, transparent);
-		color: var(--color-accent);
+		background: color-mix(in srgb, var(--color-fill) 20%, transparent);
+		color: var(--color-fill);
 
 		&::-webkit-progress-bar {
 			background: transparent;
 		}
 
 		&::-webkit-progress-value {
-			background: var(--color-accent);
+			background: var(--color-fill);
 		}
 
 		&::-moz-progress-bar {
-			background: var(--color-accent);
+			background: var(--color-fill);
 		}
 	}
 

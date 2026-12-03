@@ -82,7 +82,7 @@ toggle-switch.class {
 		}
 
 		> input:checked + switch-track {
-			background: var(--color-accent);
+			background: var(--color-fill);
 
 			> switch-thumb {
 				transform: translateX(calc(69 * var(--wp)));

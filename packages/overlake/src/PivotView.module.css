@@ -32,7 +32,7 @@ pivot-view.class {
 			color: var(--fg-color);
 			font-size: var(--font-size-normal);
 			font-weight: var(--font-weight-semibold);
-			letter-spacing: 0.02em;
+			/* No letter-spacing: it would switch off Brahmin's Adaptive Caps. */
 			text-transform: uppercase;
 		}
 

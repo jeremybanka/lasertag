@@ -5,8 +5,8 @@ contact-avatar.class {
 	width: var(--avatar-size);
 	height: var(--avatar-size);
 	overflow: hidden;
-	background: var(--color-accent);
-	color: var(--color-on-accent);
+	background: var(--color-tile);
+	color: var(--color-on-tile);
 	-webkit-user-select: none;
 	user-select: none;
 

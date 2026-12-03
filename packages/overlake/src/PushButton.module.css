@@ -47,9 +47,9 @@ push-button.class {
 	}
 
 	&[data-variant="accent"] > button:not(:disabled) {
-		border-color: var(--color-accent);
-		background: var(--color-accent);
-		color: var(--color-on-accent);
+		border-color: var(--color-fill);
+		background: var(--color-fill);
+		color: var(--color-on-fill);
 
 		&:active {
 			border-color: var(--fg-color);

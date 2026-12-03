@@ -4,6 +4,7 @@ import "../stories/stage.css"
 import type { Preview } from "@storybook/react-vite"
 
 import { COLORCLOCK } from "../src/colorclock.ts"
+import { PALETTE_NAMES } from "../src/palettes.ts"
 
 /**
  * What an application would put in its own stylesheet to change the typeface:
@@ -46,6 +47,15 @@ const preview: Preview = {
 				dynamicTitle: true,
 			},
 		},
+		palette: {
+			description: `Palette: the Colorclock, or a fixed scheme`,
+			toolbar: {
+				title: `Palette`,
+				icon: `contrast`,
+				items: [`colorclock`, ...PALETTE_NAMES],
+				dynamicTitle: true,
+			},
+		},
 		typeface: {
 			description: `Typeface, set through --font-family`,
 			toolbar: {
@@ -60,11 +70,19 @@ const preview: Preview = {
 			},
 		},
 	},
-	initialGlobals: { accent: `cyan`, typeface: `brahmin` },
+	initialGlobals: {
+		accent: `cyan`,
+		palette: `colorclock`,
+		typeface: `brahmin`,
+	},
 	decorators: [
 		(Story, context) => {
 			const root = document.documentElement
 			root.dataset[`accent`] = String(context.globals[`accent`] ?? `cyan`)
+			// With no palette set, the Colorclock and its accent are in charge.
+			const palette = String(context.globals[`palette`] ?? `colorclock`)
+			if (palette === `colorclock`) delete root.dataset[`palette`]
+			else root.dataset[`palette`] = palette
 			const typeface = TYPEFACES[String(context.globals[`typeface`])] ?? {}
 			for (const token of TYPEFACE_TOKENS) {
 				const value = typeface[token]

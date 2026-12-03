@@ -21,7 +21,7 @@ import { TextBlock } from "../src/TextBlock.tsx"
 import { TileGrid } from "../src/TileGrid.tsx"
 import { ToggleSwitch } from "../src/ToggleSwitch.tsx"
 import { TurnstileView } from "../src/TurnstileView.tsx"
-import { art } from "./art.ts"
+import { art, onLightPage } from "./art.ts"
 import { lastActionAtom } from "./demo-state.ts"
 
 /** The pages of the Settings demo, steering the turnstile called `name`. */
@@ -190,7 +190,10 @@ export function PivotDemo(): SpaElement {
 export function PanoramaDemo(): SpaElement {
 	return (
 		<demo-phone>
-			<PanoramaView title="people" image={art(`indigo`, `teal`, true)}>
+			<PanoramaView
+				title="people"
+				image={art(`indigo`, `teal`, true, onLightPage())}
+			>
 				<PanoramaItem header="recent">
 					<TileGrid>
 						<StartTile title="Ana" hue="magenta">

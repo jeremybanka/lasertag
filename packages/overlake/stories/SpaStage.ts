@@ -20,7 +20,17 @@ function SpaStage(props: { view: () => Children }): ReactElement {
 	return createElement(`spa-stage`, { ref: host })
 }
 
-/** A story that mounts one SPA view. */
+/**
+ * A story that mounts one SPA view. The view is mounted afresh when the
+ * palette changes, so a demo that picks artwork to suit the palette picks
+ * again.
+ */
 export function stage(view: () => Children): StoryObj {
-	return { render: () => createElement(SpaStage, { view }) }
+	return {
+		render: (_, context) =>
+			createElement(SpaStage, {
+				view,
+				key: String(context.globals[`palette`]),
+			}),
+	}
 }

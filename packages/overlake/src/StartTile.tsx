@@ -10,7 +10,8 @@ import { tilt } from "./tilt.ts"
  * left corner. Whatever it is given as children becomes its artwork. A tile
  * is a door into something, so it is always a button.
  *
- * `hue` moves one tile to another hour of the Colorclock.
+ * `hue` moves one tile to another hour of the Colorclock. Inside a
+ * `data-palette` it does nothing: there, every tile is the palette's color.
  */
 export function StartTile(props: {
 	title: string

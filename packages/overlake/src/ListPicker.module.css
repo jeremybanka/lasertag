@@ -19,8 +19,8 @@ list-picker.class {
 		margin: 0;
 		padding: 0;
 		border: var(--stroke) solid transparent;
-		background: color-mix(in srgb, var(--fg-color) 75%, transparent);
-		color: var(--bg-shade-3);
+		background: var(--field-color);
+		color: var(--field-ink);
 		list-style: none;
 		overflow: hidden;
 		cursor: pointer;
@@ -50,7 +50,7 @@ list-picker.class {
 	&[data-open] > ul {
 		height: calc(var(--row) * var(--items) + var(--stroke) * 2);
 		border-color: var(--fg-color);
-		background: var(--fg-color);
+		background: var(--field-edit-color);
 
 		> li {
 			translate: 0 0;

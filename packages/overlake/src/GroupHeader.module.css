@@ -4,8 +4,8 @@ group-header.class {
 	min-width: calc(62 * var(--wp));
 	height: calc(62 * var(--wp));
 	padding: 0 calc(8 * var(--wp)) calc(2 * var(--wp)) calc(6 * var(--wp));
-	background: var(--color-accent);
-	color: var(--color-on-accent);
+	background: var(--color-tile);
+	color: var(--color-on-tile);
 	-webkit-user-select: none;
 	user-select: none;
 

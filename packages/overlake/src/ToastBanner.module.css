@@ -37,8 +37,8 @@ toast-banner.class {
 		margin: 0;
 		padding: calc(14 * var(--wp)) var(--space-2);
 		border: 0;
-		background: var(--color-accent);
-		color: var(--color-on-accent);
+		background: var(--color-tile);
+		color: var(--color-on-tile);
 		font-size: var(--font-size-normal);
 		line-height: 1.2;
 		text-align: left;

@@ -4,6 +4,7 @@
  */
 @import "./tokens/chromata.css";
 @import "./tokens/accents.css";
+@import "./tokens/palettes.css";
 @import "./tokens/easings.css";
 @import "./tokens/motion.css";
 @import "./tokens/metrics.css";
@@ -42,6 +43,6 @@ select {
 }
 
 ::selection {
-	background: var(--color-accent);
-	color: var(--color-on-accent);
+	background: var(--color-fill);
+	color: var(--color-on-fill);
 }
