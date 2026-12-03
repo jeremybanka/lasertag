@@ -1,0 +1,25 @@
+/**
+ * Application bar glyphs, drawn as strokes on the 26-pixel square that sits
+ * inside a 48-pixel icon button.
+ */
+export const ICON_PATHS = {
+	add: `M13 4v18M4 13h18`,
+	back: `M22 13H5M12 5l-8 8 8 8`,
+	camera: `M3 8h5l2-3h6l2 3h5v13H3zM17 14a4 4 0 1 1-8 0 4 4 0 0 1 8 0z`,
+	check: `M4 14l6 6L22 7`,
+	clock: `M23 13a10 10 0 1 1-20 0 10 10 0 0 1 20 0zM13 7v6l4 3`,
+	close: `M5 5l16 16M21 5L5 21`,
+	delete: `M5 7h16M10 7V4h6v3M7 7l1 15h10l1-15`,
+	download: `M13 3v14M6 11l7 7 7-7M4 23h18`,
+	edit: `M4 22l1-5L18 4l4 4L9 21zM15 7l4 4`,
+	favorite: `M13 3l3.1 6.6 7 .9-5.1 4.9 1.3 7.1L13 19l-6.3 3.5L8 15.4 2.9 10.5l7-.9z`,
+	list: `M4 7h18M4 13h18M4 19h18`,
+	mail: `M3 6h20v14H3zM3 6l10 8 10-8`,
+	more: `M5 13h.01M13 13h.01M21 13h.01`,
+	next: `M4 13h17M14 5l8 8-8 8`,
+	people: `M17 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM5 22c0-4.4 3.6-7 8-7s8 2.6 8 7`,
+	play: `M8 5l13 8-13 8z`,
+	search: `M18 11a7 7 0 1 1-14 0 7 7 0 0 1 14 0zM16 16l6.5 6.5`,
+} as const
+
+export type IconName = keyof typeof ICON_PATHS

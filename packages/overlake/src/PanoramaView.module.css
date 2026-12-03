@@ -1,0 +1,121 @@
+/*
+ * After Microsoft.Phone.Controls.Panorama. With N equal sections, the furthest
+ * the track can scroll is (N - 1) / N of its content, so each layer's travel
+ * at full scroll is its pan rate times that:
+ *
+ *   title:    (title width + 0.625 window - 0.8 window) * (N - 1) / N
+ *   backdrop: (backdrop width - 0.8 window) * (N - 1) / N
+ *
+ * Scroll-driven animations tie both layers to the track's scroll position,
+ * so the parallax needs no script.
+ */
+panorama-view.class {
+	position: relative;
+	display: grid;
+	/* Without this the oversized title would widen the only column. */
+	grid-template-columns: minmax(0, 1fr);
+	grid-template-rows: auto 1fr;
+	height: 100%;
+	overflow: hidden;
+	container-type: inline-size;
+	timeline-scope: --panorama-pan;
+
+	--pan-fraction: calc(
+		(var(--panorama-sections, 4) - 1) / var(--panorama-sections, 4)
+	);
+
+	> panorama-backdrop {
+		position: absolute;
+		inset-block: 0;
+		left: 0;
+		width: var(--panorama-backdrop-width, 213.33cqw);
+		background: var(--panorama-image, none) left center / cover no-repeat;
+		animation: entrance 800ms var(--ease-out-exponential-5) both;
+
+		/* Without scroll timelines the pan would jump straight to its end. */
+		@supports (animation-timeline: scroll()) {
+			animation:
+				backdrop-pan linear both,
+				entrance 800ms var(--ease-out-exponential-5) both;
+			animation-timeline: --panorama-pan, auto;
+		}
+	}
+
+	> h1 {
+		position: relative;
+		width: max-content;
+		margin: calc(-18 * var(--wp)) 0 calc(-12 * var(--wp)) calc(10 * var(--wp));
+		color: var(--fg-color);
+		font-size: calc(187 * var(--wp));
+		font-weight: var(--font-weight-light);
+		line-height: 1.1;
+		text-transform: lowercase;
+		white-space: nowrap;
+		pointer-events: none;
+		-webkit-user-select: none;
+		user-select: none;
+		animation: entrance 800ms var(--ease-out-exponential-5) both;
+
+		@supports (animation-timeline: scroll()) {
+			animation:
+				title-pan linear both,
+				entrance 800ms var(--ease-out-exponential-5) both;
+			animation-timeline: --panorama-pan, auto;
+		}
+	}
+
+	> panorama-track {
+		position: relative;
+		display: flex;
+		min-height: 0;
+		padding-inline-end: calc(48 * var(--wp));
+		overflow-x: auto;
+		overflow-y: hidden;
+		overscroll-behavior-x: contain;
+		scroll-snap-type: x mandatory;
+		scroll-timeline: --panorama-pan x;
+		scrollbar-width: none;
+		animation: entrance 800ms var(--ease-out-exponential-5) both;
+
+		&:focus-visible {
+			outline: var(--stroke) solid var(--color-accent);
+			outline-offset: calc(var(--stroke) * -1);
+		}
+	}
+}
+
+@keyframes title-pan {
+	to {
+		transform: translateX(calc((100% - 17.5cqw) * var(--pan-fraction) * -1));
+	}
+}
+
+@keyframes backdrop-pan {
+	to {
+		transform: translateX(calc((100% - 80cqw) * var(--pan-fraction) * -1));
+	}
+}
+
+/* Every layer arrives from one window-width to the right. */
+@keyframes entrance {
+	from {
+		translate: 100cqw 0;
+	}
+	to {
+		translate: 0 0;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	panorama-view.class {
+		> panorama-backdrop,
+		> h1,
+		> panorama-track {
+			animation-duration: 1ms;
+
+			@supports (animation-timeline: scroll()) {
+				animation-duration: auto, 1ms;
+			}
+		}
+	}
+}

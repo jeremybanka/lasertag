@@ -1,0 +1,47 @@
+/*
+ * Everything the components need except a typeface: tokens, the page ground
+ * and the form-control reset. `globals.css` is this plus Brahmin.
+ */
+@import "./tokens/chromata.css";
+@import "./tokens/accents.css";
+@import "./tokens/easings.css";
+@import "./tokens/motion.css";
+@import "./tokens/metrics.css";
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html,
+body {
+	min-height: 100%;
+}
+
+body {
+	margin: 0;
+	padding: 0;
+	background: var(--bg-color);
+	color: var(--fg-color);
+	font-family: var(--font-family);
+	font-size: var(--font-size-normal);
+	font-weight: var(--font-weight-normal);
+	line-height: 1.2;
+	-webkit-font-smoothing: antialiased;
+	-webkit-tap-highlight-color: transparent;
+	text-rendering: optimizeLegibility;
+}
+
+button,
+input,
+textarea,
+select {
+	font: inherit;
+	color: inherit;
+}
+
+::selection {
+	background: var(--color-accent);
+	color: var(--color-on-accent);
+}

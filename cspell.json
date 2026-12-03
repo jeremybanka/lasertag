@@ -5,7 +5,8 @@
 		"**/package-lock.json",
 		"assets/brand/lasertag.ai",
 		"pnpm-lock.yaml",
-		".correctly/**"
+		".correctly/**",
+		"packages/overlake/docs/wp7-reference-digest.md"
 	],
 	"words": [
 		"affordances",
@@ -54,6 +55,31 @@
 		"viteplus",
 		"vitest",
 		"voidzero",
-		"wordmark"
+		"wordmark",
+		"Arjun",
+		"Béziers",
+		"chromata",
+		"Colorclock",
+		"colormixes",
+		"esbuild",
+		"Ferreira",
+		"flava",
+		"heptatonic",
+		"Kirra",
+		"Kofi",
+		"lerp",
+		"Lucía",
+		"Mensah",
+		"oklab",
+		"OLED",
+		"Overlake",
+		"pressable",
+		"Segoe",
+		"semiexpanded",
+		"semilight",
+		"Silverlight",
+		"Silverlight's",
+		"tappable",
+		"unstaggered"
 	]
 }

@@ -1,0 +1,80 @@
+/*
+ * The toolkit's ListPicker in its in-place mode. Folding and unfolding take
+ * 200ms on ExponentialEase EaseInOut, Exponent 4: the box changes height
+ * while the items slide so that the chosen one stays in view.
+ */
+list-picker.class {
+	--row: var(--control-height);
+	display: block;
+
+	> small {
+		display: block;
+		margin-bottom: calc(8 * var(--wp));
+		color: var(--fg-soft-2);
+		font-size: var(--font-size-normal);
+	}
+
+	> ul {
+		height: calc(var(--row) + var(--stroke) * 2);
+		margin: 0;
+		padding: 0;
+		border: var(--stroke) solid transparent;
+		background: color-mix(in srgb, var(--fg-color) 75%, transparent);
+		color: var(--bg-shade-3);
+		list-style: none;
+		overflow: hidden;
+		cursor: pointer;
+		outline: none;
+		touch-action: manipulation;
+		-webkit-user-select: none;
+		user-select: none;
+		transition: height 200ms var(--ease-in-out-exponential-4);
+
+		&:focus-visible {
+			border-color: var(--color-accent);
+		}
+
+		> li {
+			display: flex;
+			align-items: center;
+			height: var(--row);
+			padding: 0 calc(10 * var(--wp));
+			overflow: hidden;
+			font-size: var(--font-size-medium-large);
+			white-space: nowrap;
+			translate: 0 calc(var(--row) * var(--selected) * -1);
+			transition: translate 200ms var(--ease-in-out-exponential-4);
+		}
+	}
+
+	&[data-open] > ul {
+		height: calc(var(--row) * var(--items) + var(--stroke) * 2);
+		border-color: var(--fg-color);
+		background: var(--fg-color);
+
+		> li {
+			translate: 0 0;
+
+			&[aria-selected="true"] {
+				color: var(--color-accent-hard);
+			}
+		}
+	}
+
+	&[data-disabled] > ul {
+		border-color: var(--fg-faint);
+		background: transparent;
+		color: var(--fg-faint);
+		cursor: default;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	list-picker.class > ul {
+		transition-duration: 1ms;
+
+		> li {
+			transition-duration: 1ms;
+		}
+	}
+}

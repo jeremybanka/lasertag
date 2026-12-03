@@ -1,0 +1,74 @@
+check-box.class {
+	display: block;
+
+	> label {
+		position: relative;
+		display: flex;
+		align-items: center;
+		gap: var(--space-1);
+		min-height: var(--touch-target);
+		cursor: pointer;
+		touch-action: manipulation;
+		-webkit-user-select: none;
+		user-select: none;
+
+		> input {
+			position: absolute;
+			inset: 0;
+			width: 100%;
+			height: 100%;
+			margin: 0;
+			opacity: 0;
+			cursor: inherit;
+		}
+
+		> check-mark {
+			flex: none;
+			display: grid;
+			place-items: center;
+			width: calc(32 * var(--wp));
+			height: calc(32 * var(--wp));
+			border: var(--stroke) solid var(--fg-color);
+			background: var(--bg-shade-3);
+			color: var(--fg-color);
+
+			&::after {
+				content: "";
+				width: 32%;
+				height: 64%;
+				margin-top: -12%;
+				border: solid currentcolor;
+				border-width: 0 var(--stroke) var(--stroke) 0;
+				transform: rotate(40deg) scale(0);
+			}
+		}
+
+		> span {
+			font-size: var(--font-size-medium-large);
+		}
+
+		> input:checked + check-mark::after {
+			transform: rotate(40deg);
+		}
+
+		> input:active + check-mark {
+			background: var(--fg-color);
+			color: var(--bg-shade-3);
+		}
+
+		> input:focus-visible + check-mark {
+			outline: var(--stroke) solid var(--color-accent);
+			outline-offset: var(--stroke);
+		}
+
+		> input:disabled + check-mark {
+			border-color: var(--fg-faint);
+			background: transparent;
+			color: var(--fg-faint);
+		}
+
+		> input:disabled ~ span {
+			color: var(--fg-faint);
+		}
+	}
+}

@@ -1,0 +1,67 @@
+range-slider.class {
+	display: block;
+
+	> label {
+		display: grid;
+		gap: var(--space-half);
+		-webkit-user-select: none;
+		user-select: none;
+
+		> span {
+			color: var(--fg-soft-2);
+			font-size: var(--font-size-normal);
+		}
+
+		> input {
+			appearance: none;
+			width: 100%;
+			height: var(--touch-target);
+			margin: 0;
+			background:
+				linear-gradient(var(--color-accent) 0 0) left center / var(--fill, 50%)
+				var(--space-1) no-repeat,
+				linear-gradient(
+				color-mix(in srgb, var(--fg-color) 20%, transparent)
+				0 0
+			) center / 100% var(--space-1) no-repeat;
+			cursor: pointer;
+			touch-action: pan-y;
+
+			&::-webkit-slider-thumb {
+				appearance: none;
+				width: var(--space-1);
+				height: var(--space-2);
+				border: 0;
+				border-radius: 0;
+				background: var(--fg-color);
+			}
+
+			&::-moz-range-thumb {
+				width: var(--space-1);
+				height: var(--space-2);
+				border: 0;
+				border-radius: 0;
+				background: var(--fg-color);
+			}
+
+			&::-moz-range-track {
+				background: none;
+			}
+
+			&:focus-visible {
+				outline: var(--stroke) solid var(--color-accent);
+				outline-offset: calc(var(--stroke) * -1);
+			}
+
+			&:disabled {
+				opacity: 0.3;
+				cursor: default;
+			}
+		}
+	}
+
+	/* A disabled control takes its label with it. */
+	&[data-disabled] > label > span {
+		color: var(--fg-faint);
+	}
+}

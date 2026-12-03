@@ -48,5 +48,13 @@ export default {
 				"tests/public/types/fixtures/react/ProjectCard.tsx": ["unlisted"],
 			},
 		},
+		"packages/overlake": {
+			entry: [
+				"scripts/*.node.ts",
+				".storybook/{main,preview}.ts",
+				"stories/**/*.stories.ts",
+			],
+			project: ["*.ts", "{src,stories,scripts,.storybook}/**/*.{ts,tsx}"],
+		},
 	},
 } satisfies KnipConfig

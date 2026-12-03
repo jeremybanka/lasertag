@@ -1,0 +1,68 @@
+text-box.class {
+	display: block;
+
+	> label {
+		display: grid;
+		gap: var(--space-half);
+
+		> span {
+			color: var(--fg-soft-2);
+			font-size: var(--font-size-normal);
+			-webkit-user-select: none;
+			user-select: none;
+		}
+
+		> input,
+		> textarea {
+			appearance: none;
+			width: 100%;
+			min-height: var(--control-height);
+			margin: 0;
+			padding: calc(5 * var(--wp)) calc(8 * var(--wp));
+			border: var(--stroke) solid transparent;
+			border-radius: 0;
+			background: color-mix(in srgb, var(--fg-color) 75%, transparent);
+			color: var(--bg-shade-3);
+			caret-color: var(--bg-shade-3);
+			font-size: var(--font-size-medium-large);
+			line-height: 1.2;
+			outline: none;
+
+			&::placeholder {
+				color: color-mix(in srgb, var(--bg-shade-3) 55%, transparent);
+			}
+
+			&:focus {
+				border-color: var(--color-accent);
+				background: var(--fg-color);
+			}
+
+			&:disabled {
+				border-color: var(--fg-faint);
+				background: transparent;
+				color: var(--fg-faint);
+			}
+		}
+
+		> textarea {
+			resize: vertical;
+		}
+
+		> small {
+			color: var(--color-error);
+			font-size: var(--font-size-small);
+		}
+	}
+
+	/* A disabled control takes its label with it. */
+	&[data-disabled] > label > span {
+		color: var(--fg-faint);
+	}
+
+	&[data-invalid] > label {
+		> input,
+		> textarea {
+			border-color: var(--color-error);
+		}
+	}
+}

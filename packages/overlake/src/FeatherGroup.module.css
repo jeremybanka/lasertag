@@ -1,0 +1,4 @@
+/* A marker, not a box: the children lay out in the group's parent. */
+feather-group.class {
+	display: contents;
+}

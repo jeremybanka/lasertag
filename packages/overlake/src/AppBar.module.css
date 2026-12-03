@@ -1,0 +1,106 @@
+/*
+ * The bar is 72 reference pixels tall and sits on the chrome color. How fast
+ * the system raised it was never published; this uses the standard arrival
+ * and departure (350ms and 250ms on ExponentialEase, Exponent 6).
+ */
+app-bar.class {
+	position: fixed;
+	inset: auto 0 0;
+	z-index: 5;
+	display: block;
+	background: var(--bg-tint-1);
+	color: var(--fg-color);
+	-webkit-user-select: none;
+	user-select: none;
+
+	> header {
+		position: relative;
+		min-height: var(--touch-target);
+
+		> nav {
+			display: flex;
+			justify-content: center;
+			padding: 0 var(--touch-target);
+		}
+
+		> button {
+			appearance: none;
+			position: absolute;
+			top: 0;
+			right: 0;
+			display: grid;
+			place-items: center;
+			width: var(--touch-target);
+			height: calc(36 * var(--wp));
+			margin: 0;
+			padding: 0;
+			border: 0;
+			background: none;
+			color: inherit;
+			cursor: pointer;
+
+			> more-dots {
+				width: calc(4 * var(--wp));
+				height: calc(4 * var(--wp));
+				border-radius: 50%;
+				background: currentcolor;
+				box-shadow:
+					calc(-9 * var(--wp)) 0 0 currentcolor,
+					calc(9 * var(--wp)) 0 0 currentcolor;
+			}
+
+			&:focus-visible {
+				outline: var(--stroke) solid var(--color-accent);
+				outline-offset: calc(var(--stroke) * -1);
+			}
+		}
+	}
+
+	> main {
+		display: grid;
+		grid-template-rows: 0fr;
+		transition: grid-template-rows var(--duration-exit) var(--ease-exit);
+
+		> menu {
+			min-height: 0;
+			margin: 0;
+			padding: 0;
+			list-style: none;
+			overflow: hidden;
+
+			> li > button {
+				appearance: none;
+				display: block;
+				width: 100%;
+				margin: 0;
+				padding: var(--space-1) var(--space-2);
+				border: 0;
+				background: none;
+				color: inherit;
+				font-size: var(--font-size-medium-large);
+				line-height: 1.2;
+				text-align: left;
+				text-transform: lowercase;
+				cursor: pointer;
+
+				&:active {
+					color: var(--color-accent);
+				}
+
+				&:focus-visible {
+					outline: var(--stroke) solid var(--color-accent);
+					outline-offset: calc(var(--stroke) * -1);
+				}
+			}
+
+			> li:last-child > button {
+				padding-bottom: var(--space-2);
+			}
+		}
+	}
+
+	&[data-open] > main {
+		grid-template-rows: 1fr;
+		transition: grid-template-rows var(--duration-enter) var(--ease-enter);
+	}
+}

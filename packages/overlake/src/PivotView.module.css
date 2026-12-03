@@ -1,0 +1,182 @@
+/*
+ * After Microsoft.Phone.Controls.Pivot. The outgoing item slides a full width
+ * away in 250ms with no easing, from wherever a drag left it; the incoming
+ * item then slides in from the other side in 250ms on QuarticEase. Unselected
+ * headers sit at 0.4 opacity and switch instantly. The header strip and the
+ * drag itself are driven from `pivot-motion.ts`.
+ */
+@property --pivot-dead-zone {
+	syntax: "<length>";
+	inherits: false;
+	initial-value: 10px;
+}
+
+pivot-view.class {
+	display: grid;
+	grid-template-rows: auto 1fr;
+	height: 100%;
+	overflow: hidden;
+	/* Up and down scroll the item; sideways belongs to the pivot. */
+	touch-action: pan-y;
+	/* How far a finger moves before the control calls it a drag. */
+	--pivot-dead-zone: calc(12 * var(--wp));
+
+	> header {
+		min-width: 0;
+		-webkit-user-select: none;
+		user-select: none;
+
+		> small {
+			display: block;
+			margin: calc(17 * var(--wp)) 0 calc(-7 * var(--wp)) var(--space-2);
+			color: var(--fg-color);
+			font-size: var(--font-size-normal);
+			font-weight: var(--font-weight-semibold);
+			letter-spacing: 0.02em;
+			text-transform: uppercase;
+		}
+
+		/* The strip: every header once, selected first, turning like a wheel. */
+		> header-strip {
+			position: relative;
+			display: block;
+			width: max-content;
+			color: var(--fg-color);
+			font-size: var(--font-size-extra-extra-large);
+			font-weight: var(--font-weight-light);
+			line-height: 1.2;
+			text-transform: lowercase;
+			white-space: nowrap;
+
+			/* A copy of the header before the first, waiting off the left edge. */
+			> span {
+				position: absolute;
+				top: 0;
+				right: 100%;
+				padding: 0 calc(1 * var(--wp)) 0 calc(21 * var(--wp));
+				opacity: 0.4;
+			}
+
+			> nav {
+				display: flex;
+
+				> button {
+					appearance: none;
+					margin: 0;
+					padding: 0 calc(1 * var(--wp)) 0 calc(21 * var(--wp));
+					border: 0;
+					background: none;
+					font: inherit;
+					text-transform: inherit;
+					opacity: 0.4;
+					cursor: pointer;
+
+					&[aria-selected="true"] {
+						opacity: 1;
+					}
+
+					&:focus-visible {
+						outline: var(--stroke) solid var(--color-accent);
+						outline-offset: calc(var(--stroke) * -1);
+					}
+				}
+			}
+		}
+	}
+
+	> main {
+		display: grid;
+		min-height: 0;
+
+		> section {
+			grid-area: 1 / 1;
+			min-width: 0;
+			min-height: 0;
+			padding: calc(28 * var(--wp)) var(--space-1) 0;
+			overflow-y: auto;
+			/* Set while a finger drags the item aside. */
+			transform: translateX(var(--pan, 0px));
+
+			&[data-state="idle"] {
+				display: none;
+			}
+
+			&[data-state="in"] {
+				animation: 250ms var(--ease-out-quartic) 250ms both;
+			}
+
+			&[data-state="out"] {
+				animation: 250ms linear both;
+			}
+		}
+	}
+
+	&[data-settled] > main > section[data-state="in"] {
+		animation: none;
+	}
+
+	&[data-direction="forward"] > main > section {
+		&[data-state="in"] {
+			animation-name: in-from-right;
+		}
+
+		&[data-state="out"] {
+			animation-name: out-to-left;
+		}
+	}
+
+	&[data-direction="backward"] > main > section {
+		&[data-state="in"] {
+			animation-name: in-from-left;
+		}
+
+		&[data-state="out"] {
+			animation-name: out-to-right;
+		}
+	}
+}
+
+/*
+ * Arrivals end, and departures begin, wherever the item itself rests, so a
+ * departure starts from where a drag left the item.
+ */
+@keyframes in-from-right {
+	from {
+		transform: translateX(100%);
+		visibility: hidden;
+	}
+	1% {
+		visibility: visible;
+	}
+}
+
+@keyframes in-from-left {
+	from {
+		transform: translateX(-100%);
+		visibility: hidden;
+	}
+	1% {
+		visibility: visible;
+	}
+}
+
+@keyframes out-to-left {
+	to {
+		transform: translateX(-100%);
+		visibility: hidden;
+	}
+}
+
+@keyframes out-to-right {
+	to {
+		transform: translateX(100%);
+		visibility: hidden;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	pivot-view.class > main > section {
+		animation-duration: 1ms;
+		animation-delay: 0ms;
+	}
+}

@@ -1,0 +1,36 @@
+import type { Children, SpaElement } from "@atom.io/spa"
+import type { JSX } from "@atom.io/spa/jsx-runtime"
+
+import type { AccentHue } from "./colorclock.ts"
+import css from "./StartTile.module.css"
+import { tilt } from "./tilt.ts"
+
+/**
+ * A Start tile: a flat square of the accent color with a title in its lower
+ * left corner. Whatever it is given as children becomes its artwork. A tile
+ * is a door into something, so it is always a button.
+ *
+ * `hue` moves one tile to another hour of the Colorclock.
+ */
+export function StartTile(props: {
+	title: string
+	children?: Children
+	count?: number
+	size?: `medium` | `wide`
+	hue?: AccentHue
+	onClick?: JSX.IntrinsicElements[`button`][`onClick`]
+}): SpaElement {
+	return (
+		<start-tile
+			class={css.class}
+			data-size={props.size ?? `medium`}
+			data-accent={props.hue}
+		>
+			<button type="button" onClick={props.onClick} {...tilt}>
+				<tile-art>{props.children}</tile-art>
+				{props.count ? <data value={props.count}>{props.count}</data> : null}
+				<strong>{props.title}</strong>
+			</button>
+		</start-tile>
+	)
+}

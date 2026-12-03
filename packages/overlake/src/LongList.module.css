@@ -1,0 +1,20 @@
+long-list.class {
+	display: block;
+
+	> section {
+		> list-heading {
+			display: block;
+			position: sticky;
+			top: 0;
+			z-index: 1;
+			padding: var(--space-half) 0;
+			background: var(--bg-color);
+		}
+
+		> ul {
+			margin: 0 0 var(--space-1);
+			padding: 0;
+			list-style: none;
+		}
+	}
+}

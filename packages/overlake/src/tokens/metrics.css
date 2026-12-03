@@ -1,0 +1,58 @@
+/*
+ * Windows Phone 7 metrics. Every measurement in the source material is in
+ * pixels of the 480 x 800 reference screen, so the tokens keep those numbers
+ * and scale them through one unit: `--wp`, one Windows Phone pixel.
+ *
+ * At 0.05rem, PhoneFontSizeNormal (20) is exactly 1rem. Set `--wp: 1px` for
+ * the original pixel grid, or `--wp: calc(1rem / 30)` for the phone's
+ * physical density.
+ */
+:root {
+	--wp: 0.05rem;
+
+	/* The 12-pixel grid. */
+	--space-quarter: calc(3 * var(--wp));
+	--space-half: calc(6 * var(--wp));
+	--space-1: calc(12 * var(--wp));
+	--space-2: calc(24 * var(--wp));
+	--space-3: calc(36 * var(--wp));
+	--space-4: calc(48 * var(--wp));
+	--space-6: calc(72 * var(--wp));
+
+	/* PhoneBorderThickness and PhoneStrokeThickness are both 3. */
+	--stroke: max(2px, round(calc(3 * var(--wp)), 1px));
+
+	/* Start screen. */
+	--tile-size: calc(173 * var(--wp));
+	--tile-gap: calc(12 * var(--wp));
+
+	/* Smallest comfortable touch target: 9mm, 72 reference pixels. */
+	--touch-target: calc(72 * var(--wp));
+	--control-height: calc(48 * var(--wp));
+
+	/*
+	 * Typography. Set `--font-family` to change the typeface everywhere. The
+	 * four weights are named for Windows Phone's; point them at the weights
+	 * your typeface has. Metro wants a true light: 200 or 300, not 400.
+	 */
+	--font-family:
+		"Brahmin",
+		"Segoe WP",
+		"Segoe UI",
+		system-ui,
+		-apple-system,
+		sans-serif;
+	--font-weight-light: 200;
+	--font-weight-semilight: 300;
+	--font-weight-normal: 400;
+	--font-weight-semibold: 600;
+
+	--font-size-small: calc(18.667 * var(--wp));
+	--font-size-normal: calc(20 * var(--wp));
+	--font-size-medium: calc(22.667 * var(--wp));
+	--font-size-medium-large: calc(25.333 * var(--wp));
+	--font-size-large: calc(32 * var(--wp));
+	--font-size-extra-large: calc(42.667 * var(--wp));
+	--font-size-extra-extra-large: calc(72 * var(--wp));
+	--font-size-huge: calc(186.667 * var(--wp));
+}
