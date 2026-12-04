@@ -198,6 +198,16 @@ pairs of tokens carry what "accent" used to do alone:
 - `--color-fill` and `--color-on-fill`: the "on" part of a control, such as a
   switch, a slider, a progress bar or an accent button. It is the tile color,
   or the ink when the tiles are grey.
+- `--bg-wash-1` to `--bg-wash-3`: the page color stepped toward the tile
+  color, for large quiet surfaces behind content such as `DitherBackdrop`
+  (experimental). The step is the same in every palette and under every
+  Colorclock accent, and the generator fails if second-line text would fall
+  under 4.5 to 1 on the strongest.
+- `--grain-blend`, `--grain-opacity` and their `--grain-ground-*` pair: how
+  `NoiseGrain` (experimental) lays its noise on. The blend depends on how
+  light the page is, because soft light does nothing to black or white.
+  Grain belongs to a surface, so each `NoiseGrain` has its own. A `StartTile`
+  carries one that shows only inside an element with `data-grain`.
 - `--color-accent`: text and outlines on the page. It is the tile color when
   that reads on the page at 4.5 to 1, and otherwise the same hue made lighter
   or darker until it does.

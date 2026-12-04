@@ -15,11 +15,15 @@ const panEase = exponentialEaseOut(5)
  *
  * Fill it with `PanoramaItem`s. Dragging and flicking use the browser's own
  * scroll snapping; the arrow keys pan one section on the original curve.
+ *
+ * The backdrop is `image`, or whatever is given as `backdrop`, such as a
+ * `DitherBackdrop`. It is two and a bit windows wide and pans with the rest.
  */
 export function PanoramaView(props: {
 	title: string
 	children?: Children
 	image?: string
+	backdrop?: Children
 }): SpaElement {
 	let root: HTMLElement | null = null
 	let track: HTMLElement | null = null
@@ -67,7 +71,7 @@ export function PanoramaView(props: {
 				props.image ? `--panorama-image: url("${props.image}")` : undefined
 			}
 		>
-			<panorama-backdrop />
+			<panorama-backdrop>{props.backdrop}</panorama-backdrop>
 			<h1>{props.title}</h1>
 			<panorama-track
 				ref={(element) => {

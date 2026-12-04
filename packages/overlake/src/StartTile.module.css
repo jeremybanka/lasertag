@@ -23,6 +23,8 @@ start-tile.class {
 		text-align: left;
 		cursor: pointer;
 		touch-action: manipulation;
+		/* Keeps the tile's grain, where a screen asks for grain, to the tile. */
+		isolation: isolate;
 		-webkit-user-select: none;
 		user-select: none;
 

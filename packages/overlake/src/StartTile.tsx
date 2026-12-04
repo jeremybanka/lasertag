@@ -2,6 +2,7 @@ import type { Children, SpaElement } from "@atom.io/spa"
 import type { JSX } from "@atom.io/spa/jsx-runtime"
 
 import type { AccentHue } from "./colorclock.ts"
+import { NoiseGrain } from "./NoiseGrain.tsx"
 import css from "./StartTile.module.css"
 import { tilt } from "./tilt.ts"
 
@@ -12,6 +13,8 @@ import { tilt } from "./tilt.ts"
  *
  * `hue` moves one tile to another hour of the Colorclock. Inside a
  * `data-palette` it does nothing: there, every tile is the palette's color.
+ *
+ * Inside a `data-grain` scope each tile has grain of its own.
  */
 export function StartTile(props: {
 	title: string
@@ -31,6 +34,7 @@ export function StartTile(props: {
 				<tile-art>{props.children}</tile-art>
 				{props.count ? <data value={props.count}>{props.count}</data> : null}
 				<strong>{props.title}</strong>
+				<NoiseGrain scoped />
 			</button>
 		</start-tile>
 	)

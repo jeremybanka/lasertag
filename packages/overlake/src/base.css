@@ -42,6 +42,19 @@ select {
 	color: inherit;
 }
 
+/*
+ * Grain is off until an element asks for it. Inside `data-grain`, every
+ * component that carries grain of its own shows it; `data-grain="off"` turns
+ * it back off further in.
+ */
+[data-grain] {
+	--grain-display: block;
+}
+
+[data-grain="off"] {
+	--grain-display: none;
+}
+
 ::selection {
 	background: var(--color-fill);
 	color: var(--color-on-fill);

@@ -132,3 +132,24 @@ demo-sample {
 	padding: var(--space-2);
 	box-shadow: 0 0 0 1px var(--bg-tint-2);
 }
+
+/* One backdrop experiment: a labelled window with room for the fade. */
+demo-plate {
+	display: block;
+	position: relative;
+	width: calc(480 * var(--wp));
+	height: calc(520 * var(--wp));
+	overflow: hidden;
+	box-shadow: 0 0 0 1px var(--bg-tint-2);
+}
+
+demo-plate > demo-caption {
+	display: block;
+	position: relative;
+	padding: var(--space-2);
+}
+
+/* Content over a backdrop has to be positioned to paint above it. */
+demo-phone > demo-screen[data-over] {
+	position: relative;
+}

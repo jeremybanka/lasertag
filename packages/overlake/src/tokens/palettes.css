@@ -25,6 +25,13 @@
 	--bg-shade-1: #000000;
 	--bg-shade-2: #000000;
 	--bg-shade-3: #000000;
+	--bg-wash-1: #001422;
+	--bg-wash-2: #002236;
+	--bg-wash-3: #073248;
+	--grain-blend: soft-light;
+	--grain-opacity: 0.35;
+	--grain-ground-blend: screen;
+	--grain-ground-opacity: 0.14;
 
 	--fg-color: #ffffff;
 	--fg-soft-1: #d9d9d9;
@@ -69,6 +76,13 @@
 	--bg-shade-1: #000000;
 	--bg-shade-2: #000000;
 	--bg-shade-3: #000000;
+	--bg-wash-1: #001801;
+	--bg-wash-2: #0b260a;
+	--bg-wash-3: #1a3519;
+	--grain-blend: soft-light;
+	--grain-opacity: 0.35;
+	--grain-ground-blend: screen;
+	--grain-ground-opacity: 0.14;
 
 	--fg-color: #ffffff;
 	--fg-soft-1: #d9d9d9;
@@ -113,6 +127,13 @@
 	--bg-shade-1: #ffffff;
 	--bg-shade-2: #ffffff;
 	--bg-shade-3: #ffffff;
+	--bg-wash-1: #c9c9c9;
+	--bg-wash-2: #d2d2d2;
+	--bg-wash-3: #dcdcdc;
+	--grain-blend: soft-light;
+	--grain-opacity: 0.35;
+	--grain-ground-blend: soft-light;
+	--grain-ground-opacity: 0.35;
 
 	--fg-color: #000000;
 	--fg-soft-1: #1c1c1c;
@@ -157,6 +178,13 @@
 	--bg-shade-1: #000000;
 	--bg-shade-2: #000000;
 	--bg-shade-3: #000000;
+	--bg-wash-1: #121212;
+	--bg-wash-2: #1f1f1f;
+	--bg-wash-3: #2e2e2e;
+	--grain-blend: soft-light;
+	--grain-opacity: 0.35;
+	--grain-ground-blend: screen;
+	--grain-ground-opacity: 0.14;
 
 	--fg-color: #ffffff;
 	--fg-soft-1: #d9d9d9;
@@ -201,6 +229,13 @@
 	--bg-shade-1: #000000;
 	--bg-shade-2: #000000;
 	--bg-shade-3: #000000;
+	--bg-wash-1: #260501;
+	--bg-wash-2: #37130a;
+	--bg-wash-3: #472219;
+	--grain-blend: soft-light;
+	--grain-opacity: 0.35;
+	--grain-ground-blend: screen;
+	--grain-ground-opacity: 0.14;
 
 	--fg-color: #ffffff;
 	--fg-soft-1: #d9d9d9;
@@ -245,6 +280,13 @@
 	--bg-shade-1: #ffffff;
 	--bg-shade-2: #ffffff;
 	--bg-shade-3: #ffffff;
+	--bg-wash-1: #c1d0a5;
+	--bg-wash-2: #cbdaaf;
+	--bg-wash-3: #d4e4b8;
+	--grain-blend: soft-light;
+	--grain-opacity: 0.35;
+	--grain-ground-blend: soft-light;
+	--grain-ground-opacity: 0.35;
 
 	--fg-color: #000000;
 	--fg-soft-1: #1c1c1c;
@@ -289,6 +331,13 @@
 	--bg-shade-1: #000000;
 	--bg-shade-2: #000000;
 	--bg-shade-3: #000000;
+	--bg-wash-1: #001619;
+	--bg-wash-2: #002529;
+	--bg-wash-3: #01353a;
+	--grain-blend: soft-light;
+	--grain-opacity: 0.35;
+	--grain-ground-blend: screen;
+	--grain-ground-opacity: 0.14;
 
 	--fg-color: #ffffff;
 	--fg-soft-1: #d9d9d9;
@@ -333,6 +382,13 @@
 	--bg-shade-1: #000000;
 	--bg-shade-2: #000000;
 	--bg-shade-3: #000000;
+	--bg-wash-1: #050f2c;
+	--bg-wash-2: #111e3b;
+	--bg-wash-3: #1f2d4c;
+	--grain-blend: soft-light;
+	--grain-opacity: 0.35;
+	--grain-ground-blend: screen;
+	--grain-ground-opacity: 0.14;
 
 	--fg-color: #ffffff;
 	--fg-soft-1: #d9d9d9;
@@ -371,6 +427,13 @@
 	--bg-shade-1: inherit;
 	--bg-shade-2: inherit;
 	--bg-shade-3: inherit;
+	--bg-wash-1: inherit;
+	--bg-wash-2: inherit;
+	--bg-wash-3: inherit;
+	--grain-blend: inherit;
+	--grain-opacity: inherit;
+	--grain-ground-blend: inherit;
+	--grain-ground-opacity: inherit;
 	--fg-color: inherit;
 	--fg-soft-1: inherit;
 	--fg-soft-2: inherit;

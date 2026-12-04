@@ -105,6 +105,12 @@ function accentTokens(accent: Hue): string[] {
 	const v = (hue: Hue, rest: string) => `var(--chroma-${hue}-${rest})`
 	const beyondK = (percent: number) =>
 		`color-mix(in oklab, ${v(ink, `muted-k`)} ${percent}%, #000)`
+	// The same mix as --bg-color, worked out here so the washes can start from it.
+	const [inkL, inkA, inkB] = toLab(parseHex(table.muted[ink].k))
+	const page = toHex(fromLab([inkL * 0.16, inkA * 0.16, inkB * 0.16]))
+	const wash = washes(page, table.true[accent].hex, `dark`, {
+		[`${accent}, second-line text`]: table.muted[paper][`40`],
+	})
 	return [
 		`--color-accent: var(--chroma-${accent});`,
 		`--color-accent-soft: ${v(accent, dark ? `loud-40` : `loud-20`)};`,
@@ -125,6 +131,10 @@ function accentTokens(accent: Hue): string[] {
 		`--bg-shade-1: #000;`,
 		`--bg-shade-2: #000;`,
 		`--bg-shade-3: #000;`,
+		`--bg-wash-1: ${wash[0]};`,
+		`--bg-wash-2: ${wash[1]};`,
+		`--bg-wash-3: ${wash[2]};`,
+		...grainTokens(page),
 		``,
 		`--fg-color: #fff;`,
 		`--fg-soft-1: ${v(paper, `muted-10`)};`,
@@ -289,6 +299,82 @@ function blend(under: string, over: string, alpha: number): string {
 
 /** A color with no hue to speak of. */
 const NEUTRAL_CHROMA = 0.02
+
+/**
+ * How grain is laid on. The atom.io devtools use soft light at 0.35 on their
+ * dark surfaces and multiply at 0.12 on their light ones, and those are the
+ * numbers here. Which one a page gets depends on how light it is, because
+ * soft light does nothing at either end:
+ *
+ * - On a page that is nearly black, the ground is screened instead, and
+ *   lightly: screen lifts the whole page as well as speckling it, and at
+ *   0.35 the black turns to fog.
+ * - On a page that is nearly white, everything is multiplied, as the
+ *   devtools do.
+ * - In between, as on Andrew Kim's grey pages, soft light works on the
+ *   ground too, and unlike multiply it does not darken the page under text.
+ */
+function grainTokens(page: string): string[] {
+	const [lightness] = toLab(parseHex(page))
+	if (lightness > 0.9) {
+		return [
+			`--grain-blend: multiply;`,
+			`--grain-opacity: 0.12;`,
+			`--grain-ground-blend: multiply;`,
+			`--grain-ground-opacity: 0.12;`,
+		]
+	}
+	return [
+		`--grain-blend: soft-light;`,
+		`--grain-opacity: 0.35;`,
+		`--grain-ground-blend: ${lightness < 0.15 ? `screen` : `soft-light`};`,
+		`--grain-ground-opacity: ${lightness < 0.15 ? 0.14 : 0.35};`,
+	]
+}
+
+/** How light each wash is on a dark page, in Oklab lightness. */
+const WASH_LIGHTNESS = [0.18, 0.24, 0.3] as const
+/** How far each wash steps from a light page. */
+const WASH_STEPS = [0.04, 0.07, 0.1] as const
+/** The most color a wash carries, however loud the tile color is. */
+const WASH_CHROMA = 0.06
+
+/**
+ * Three washes: the page color moved a fixed step of lightness toward the
+ * tile color, with the tile's hue and a capped share of its chroma. They are
+ * for large quiet surfaces behind content, such as a dithered backdrop.
+ *
+ * The steps are the same for every palette, so no palette's backdrop is
+ * louder than another's, and each `reader` (a text color that may sit on a
+ * wash) is checked against the strongest one.
+ */
+function washes(
+	page: string,
+	tile: string,
+	scheme: `dark` | `light`,
+	readers: Record<string, string>,
+): [string, string, string] {
+	const [pageL] = toLab(parseHex(page))
+	const [tileL, tileA, tileB] = toLab(parseHex(tile))
+	const chroma = Math.hypot(tileA, tileB)
+	const share = chroma > WASH_CHROMA ? WASH_CHROMA / chroma : 1
+	const result = [0, 1, 2].map((index) => {
+		const lightness =
+			scheme === `dark`
+				? Math.max(WASH_LIGHTNESS[index as 0 | 1 | 2], pageL + 0.04)
+				: pageL + WASH_STEPS[index as 0 | 1 | 2] * (tileL >= pageL ? 1 : -1)
+		return relit(tile, Math.min(Math.max(lightness, 0), 0.98), share)
+	}) as [string, string, string]
+	for (const [name, color] of Object.entries(readers)) {
+		const ratio = contrast(color, result[2])
+		if (ratio < TEXT_CONTRAST) {
+			throw new Error(
+				`${name} (${color}) is only ${ratio.toFixed(2)} to 1 on the strongest wash (${result[2]})`,
+			)
+		}
+	}
+	return result
+}
 /** What text needs to be read, and what a control needs to be seen. */
 const TEXT_CONTRAST = 4.5
 
@@ -313,6 +399,9 @@ function paletteTokens(palette: Palette): string[] {
 				: `#000000`
 	const [lightness] = toLab(parseHex(accent))
 	const over = (alpha: number) => blend(page, ink, alpha)
+	const wash = washes(page, tile, scheme, {
+		[`${palette.source}, second-line text`]: over(0.6),
+	})
 	return [
 		`color-scheme: ${scheme};`,
 		`background-color: var(--bg-color);`,
@@ -337,6 +426,10 @@ function paletteTokens(palette: Palette): string[] {
 		`--bg-shade-1: ${scheme === `dark` ? page : `#ffffff`};`,
 		`--bg-shade-2: ${scheme === `dark` ? page : `#ffffff`};`,
 		`--bg-shade-3: ${scheme === `dark` ? page : `#ffffff`};`,
+		`--bg-wash-1: ${wash[0]};`,
+		`--bg-wash-2: ${wash[1]};`,
+		`--bg-wash-3: ${wash[2]};`,
+		...grainTokens(page),
 		``,
 		`--fg-color: ${ink};`,
 		`--fg-soft-1: ${over(0.85)};`,

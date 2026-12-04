@@ -1,0 +1,31 @@
+/*
+ * After atom.io.fyi and the atom.io devtools: one tile of fractal noise,
+ * repeated, and blended with what is under it. Which blend and how much come
+ * from the palette, because a dark page and a light one need different ones.
+ *
+ * Every grain starts its tile somewhere different (`--grain-x`, `--grain-y`),
+ * so each surface has its own grain and no two line up.
+ */
+noise-grain.class {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	background-image: var(
+		--grain-image,
+		url("data:image/svg+xml,%3Csvg%20viewBox%3D'0%200%202048%202048'%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%3E%3Cfilter%20id%3D'grain'%3E%3CfeTurbulence%20type%3D'fractalNoise'%20baseFrequency%3D'0.65'%20numOctaves%3D'3'%20stitchTiles%3D'stitch'%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D'100%25'%20height%3D'100%25'%20filter%3D'url(%23grain)'%2F%3E%3C%2Fsvg%3E")
+	);
+	background-position: var(--grain-x, 50%) var(--grain-y, 50%);
+	background-size: var(--grain-size, calc(1280 * var(--wp)));
+	opacity: calc(var(--grain-opacity) * var(--grain-strength, 1));
+	mix-blend-mode: var(--grain-blend);
+
+	&[data-blend="ground"] {
+		opacity: calc(var(--grain-ground-opacity) * var(--grain-strength, 1));
+		mix-blend-mode: var(--grain-ground-blend);
+	}
+
+	/* Built into a component: there only where a `data-grain` scope asks. */
+	&[data-scoped] {
+		display: var(--grain-display, none);
+	}
+}

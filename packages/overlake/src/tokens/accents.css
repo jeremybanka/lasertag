@@ -22,6 +22,13 @@
 	--bg-shade-1: #000;
 	--bg-shade-2: #000;
 	--bg-shade-3: #000;
+	--bg-wash-1: #001420;
+	--bg-wash-2: #002334;
+	--bg-wash-3: #043247;
+	--grain-blend: soft-light;
+	--grain-opacity: 0.35;
+	--grain-ground-blend: screen;
+	--grain-ground-opacity: 0.14;
 
 	--fg-color: #fff;
 	--fg-soft-1: var(--chroma-magenta-muted-10);
@@ -65,6 +72,13 @@
 	--bg-shade-1: #000;
 	--bg-shade-2: #000;
 	--bg-shade-3: #000;
+	--bg-wash-1: #141200;
+	--bg-wash-2: #232000;
+	--bg-wash-3: #322f04;
+	--grain-blend: soft-light;
+	--grain-opacity: 0.35;
+	--grain-ground-blend: screen;
+	--grain-ground-opacity: 0.14;
 
 	--fg-color: #fff;
 	--fg-soft-1: var(--chroma-cyan-muted-10);
@@ -100,6 +114,13 @@
 	--bg-shade-1: #000;
 	--bg-shade-2: #000;
 	--bg-shade-3: #000;
+	--bg-wash-1: #1f0c00;
+	--bg-wash-2: #321800;
+	--bg-wash-3: #432608;
+	--grain-blend: soft-light;
+	--grain-opacity: 0.35;
+	--grain-ground-blend: screen;
+	--grain-ground-opacity: 0.14;
 
 	--fg-color: #fff;
 	--fg-soft-1: var(--chroma-teal-muted-10);
@@ -135,6 +156,13 @@
 	--bg-shade-1: #000;
 	--bg-shade-2: #000;
 	--bg-shade-3: #000;
+	--bg-wash-1: #260403;
+	--bg-wash-2: #37120f;
+	--bg-wash-3: #47211d;
+	--grain-blend: soft-light;
+	--grain-opacity: 0.35;
+	--grain-ground-blend: screen;
+	--grain-ground-opacity: 0.14;
 
 	--fg-color: #fff;
 	--fg-soft-1: var(--chroma-green-muted-10);
@@ -170,6 +198,13 @@
 	--bg-shade-1: #000;
 	--bg-shade-2: #000;
 	--bg-shade-3: #000;
+	--bg-wash-1: #26040a;
+	--bg-wash-2: #361117;
+	--bg-wash-3: #472026;
+	--grain-blend: soft-light;
+	--grain-opacity: 0.35;
+	--grain-ground-blend: screen;
+	--grain-ground-opacity: 0.14;
 
 	--fg-color: #fff;
 	--fg-soft-1: var(--chroma-lime-muted-10);
@@ -205,6 +240,13 @@
 	--bg-shade-1: #000;
 	--bg-shade-2: #000;
 	--bg-shade-3: #000;
+	--bg-wash-1: #240413;
+	--bg-wash-2: #341121;
+	--bg-wash-3: #45202f;
+	--grain-blend: soft-light;
+	--grain-opacity: 0.35;
+	--grain-ground-blend: screen;
+	--grain-ground-opacity: 0.14;
 
 	--fg-color: #fff;
 	--fg-soft-1: var(--chroma-flava-muted-10);
@@ -240,6 +282,13 @@
 	--bg-shade-1: #000;
 	--bg-shade-2: #000;
 	--bg-shade-3: #000;
+	--bg-wash-1: #1f061e;
+	--bg-wash-2: #2e132d;
+	--bg-wash-3: #3e223c;
+	--grain-blend: soft-light;
+	--grain-opacity: 0.35;
+	--grain-ground-blend: screen;
+	--grain-ground-opacity: 0.14;
 
 	--fg-color: #fff;
 	--fg-soft-1: var(--chroma-orange-muted-10);
@@ -275,6 +324,13 @@
 	--bg-shade-1: #000;
 	--bg-shade-2: #000;
 	--bg-shade-3: #000;
+	--bg-wash-1: #0b0d2b;
+	--bg-wash-2: #171c3b;
+	--bg-wash-3: #252b4c;
+	--grain-blend: soft-light;
+	--grain-opacity: 0.35;
+	--grain-ground-blend: screen;
+	--grain-ground-opacity: 0.14;
 
 	--fg-color: #fff;
 	--fg-soft-1: var(--chroma-red-muted-10);
@@ -310,6 +366,13 @@
 	--bg-shade-1: #000;
 	--bg-shade-2: #000;
 	--bg-shade-3: #000;
+	--bg-wash-1: #001227;
+	--bg-wash-2: #02213a;
+	--bg-wash-3: #11304a;
+	--grain-blend: soft-light;
+	--grain-opacity: 0.35;
+	--grain-ground-blend: screen;
+	--grain-ground-opacity: 0.14;
 
 	--fg-color: #fff;
 	--fg-soft-1: var(--chroma-pink-muted-10);
@@ -345,6 +408,13 @@
 	--bg-shade-1: #000;
 	--bg-shade-2: #000;
 	--bg-shade-3: #000;
+	--bg-wash-1: #001420;
+	--bg-wash-2: #002334;
+	--bg-wash-3: #043247;
+	--grain-blend: soft-light;
+	--grain-opacity: 0.35;
+	--grain-ground-blend: screen;
+	--grain-ground-opacity: 0.14;
 
 	--fg-color: #fff;
 	--fg-soft-1: var(--chroma-magenta-muted-10);
@@ -380,6 +450,13 @@
 	--bg-shade-1: #000;
 	--bg-shade-2: #000;
 	--bg-shade-3: #000;
+	--bg-wash-1: #001614;
+	--bg-wash-2: #012522;
+	--bg-wash-3: #003632;
+	--grain-blend: soft-light;
+	--grain-opacity: 0.35;
+	--grain-ground-blend: screen;
+	--grain-ground-opacity: 0.14;
 
 	--fg-color: #fff;
 	--fg-soft-1: var(--chroma-violet-muted-10);
@@ -415,6 +492,13 @@
 	--bg-shade-1: #000;
 	--bg-shade-2: #000;
 	--bg-shade-3: #000;
+	--bg-wash-1: #001706;
+	--bg-wash-2: #032710;
+	--bg-wash-3: #13361e;
+	--grain-blend: soft-light;
+	--grain-opacity: 0.35;
+	--grain-ground-blend: screen;
+	--grain-ground-opacity: 0.14;
 
 	--fg-color: #fff;
 	--fg-soft-1: var(--chroma-indigo-muted-10);
@@ -450,6 +534,13 @@
 	--bg-shade-1: #000;
 	--bg-shade-2: #000;
 	--bg-shade-3: #000;
+	--bg-wash-1: #0a1600;
+	--bg-wash-2: #162402;
+	--bg-wash-3: #243411;
+	--grain-blend: soft-light;
+	--grain-opacity: 0.35;
+	--grain-ground-blend: screen;
+	--grain-ground-opacity: 0.14;
 
 	--fg-color: #fff;
 	--fg-soft-1: var(--chroma-blue-muted-10);

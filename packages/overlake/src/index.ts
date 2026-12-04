@@ -6,6 +6,7 @@ export { PALETTE_NAMES, PALETTES } from "./palettes.ts"
 export type { IconName } from "./icons.ts"
 export { ICON_PATHS } from "./icons.ts"
 export { MetroIcon } from "./MetroIcon.tsx"
+export { NoiseGrain } from "./NoiseGrain.tsx"
 export { PageHeader } from "./PageHeader.tsx"
 export type { TextVariant } from "./TextBlock.tsx"
 export { TextBlock } from "./TextBlock.tsx"
@@ -67,6 +68,16 @@ export { ToastBanner } from "./ToastBanner.tsx"
 // Lists and data
 export { ContactAvatar } from "./ContactAvatar.tsx"
 export { CountBadge } from "./CountBadge.tsx"
+export type {
+	DitherMask,
+	DitherMatrix,
+	DitherOptions,
+	DitherPattern,
+} from "./dither.ts"
+export { ditherMask, ditherPath, ditherPattern } from "./dither.ts"
+export { DitherBackdrop } from "./DitherBackdrop.tsx"
+export type { GrainOptions } from "./grain.ts"
+export { grainImage } from "./grain.ts"
 export { ExpanderView } from "./ExpanderView.tsx"
 export { GroupHeader } from "./GroupHeader.tsx"
 export { ListRow } from "./ListRow.tsx"

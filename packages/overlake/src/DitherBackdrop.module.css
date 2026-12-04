@@ -1,0 +1,16 @@
+/*
+ * The pattern is a mask, one SVG tile repeated sideways along the bottom
+ * edge. The color underneath is flat: one of the palette's washes, so the
+ * palette decides it and no palette's backdrop is louder than another's.
+ */
+dither-backdrop.class {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	background-color: var(--dither-color, var(--bg-wash-2));
+	mask-image: var(--dither-mask);
+	mask-repeat: repeat-x;
+	mask-position: left bottom;
+	mask-size: calc(var(--dither-columns) * var(--dither-cell))
+		calc(var(--dither-rows) * var(--dither-cell));
+}
