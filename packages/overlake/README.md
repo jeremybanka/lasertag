@@ -113,16 +113,26 @@ value in an atom and update that from `onInput` or `onChange`. For a control
 that should simply start somewhere and then be the person's, use the
 `default` prop.
 
+`DatePicker` is the phone's: a slab that shows the date in words and opens a
+page with three wheels, for the month, the day and the year, each of which
+goes around forever. A tick keeps the date and a cross leaves the old one.
+The wheels drag, turn under a mouse wheel, take a tap on any item, and answer
+the arrow keys; turning the month or the year keeps the day, pulled back if
+the month is too short for it. The date is kept in `datePickerAtoms` as
+`2026-12-04`, under the picker's `name`. `LoopingSelector` is one wheel on its
+own and keeps no state, and `dates.ts` has the calendar arithmetic both date
+pickers use (`addDays`, `addMonths`, `isoWeek`, `monthWeeks` and the rest).
+
 ## What is in it
 
-| Group      | Components                                                                                                                  |
-| ---------- | --------------------------------------------------------------------------------------------------------------------------- |
-| Type       | `TextBlock`, `PageHeader`, `MetroIcon`                                                                                      |
-| Tiles      | `StartTile`, `LiveTile`, `TileGrid`                                                                                         |
-| Navigation | `TurnstileView`, `FeatherGroup`, `PivotView`, `PanoramaView`, `PanoramaItem`, `AppBar`                                      |
-| Controls   | `PushButton`, `IconButton`, `LinkButton`, `TextBox`, `CheckBox`, `RadioButton`, `ToggleSwitch`, `RangeSlider`, `ListPicker` |
-| Feedback   | `ProgressBar`, `MessageBox`, `ToastBanner`, `ContextMenu`                                                                   |
-| Lists      | `ListRow`, `LongList`, `GroupHeader`, `ExpanderView`, `CountBadge`, `ContactAvatar`                                         |
+| Group      | Components                                                                                                                                                   |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Type       | `TextBlock`, `PageHeader`, `MetroIcon`                                                                                                                       |
+| Tiles      | `StartTile`, `LiveTile`, `TileGrid`                                                                                                                          |
+| Navigation | `TurnstileView`, `FeatherGroup`, `PivotView`, `PanoramaView`, `PanoramaItem`, `AppBar`                                                                       |
+| Controls   | `PushButton`, `IconButton`, `LinkButton`, `TextBox`, `CheckBox`, `RadioButton`, `ToggleSwitch`, `RangeSlider`, `ListPicker`, `DatePicker`, `LoopingSelector` |
+| Feedback   | `ProgressBar`, `MessageBox`, `ToastBanner`, `ContextMenu`                                                                                                    |
+| Lists      | `ListRow`, `LongList`, `GroupHeader`, `ExpanderView`, `CountBadge`, `ContactAvatar`                                                                          |
 
 ## Coming from shadcn/ui
 
@@ -139,6 +149,7 @@ shape.
 | Switch                      | `ToggleSwitch`                           |                                                      |
 | Slider                      | `RangeSlider`                            |                                                      |
 | Select                      | `ListPicker`                             | unfolds in place; no floating list                   |
+| Calendar, Date Picker       | `DatePicker`                             | three wheels on a page of their own; no grid         |
 | Tabs                        | `PivotView`                              |                                                      |
 | Carousel                    | `PanoramaView`                           |                                                      |
 | Card                        | `StartTile`, `LiveTile`                  | a tile is always a door, so always a button          |
@@ -161,9 +172,9 @@ Left out on purpose, because the language has no place for them:
   breadth is a pivot or a panorama.
 - **Aspect Ratio, Resizable.** Layout utilities, not Metro controls.
 
-Not built yet, and worth building: a date and time picker (the phone's
-looping selectors), a full-page list picker for long lists, an autocomplete
-box, and a data table.
+Not built yet, and worth building: a time picker (`LoopingSelector` is the
+wheel it needs), a full-page list picker for long lists, an autocomplete box,
+and a data table.
 
 ## Palettes
 
@@ -220,6 +231,94 @@ Kim's deck gives no values. The colors were sampled from his slide, and the
 rules above for text and controls are this library's, not his. He drew
 `kim-cyan` with white ink on pale cyan, which is about 1.6 to 1; it is kept as
 drawn.
+
+## The desk (experimental)
+
+Experiments/Desktop in Storybook is a prototype of the same language for a
+mouse, a keyboard and a trackpad. It lives in `stories/desk` and is not part
+of the library yet. What it tries:
+
+- **One plane of places.** Each place is a panorama with the window opened
+  wide enough to see all of it: its sections are columns, and the bars
+  between them drag. Alt and one notch of the wheel, a pinch, or Space pulls
+  back to see every place at once, each reduced to its name and a sketch of
+  its rows.
+- **A timetable.** Rows are 27 pixels tall and set on shared columns. The
+  only structure is type and alignment.
+- **Pivots that peek.** A column's views are a pivot at a third of the phone's
+  size, cut off by the column's edge. The wheel turns them when the pointer is
+  on them, and a mark says so. A sideways swipe on a trackpad turns them from
+  anywhere in the column.
+- **One cursor.** The pointer and the keys move the same cursor. WASD, HJKL
+  and the arrows all move it; with Shift they slide the window to the next
+  place, and 1 to 9 go straight to one.
+- **Keys under the left hand.** `x` deletes, `c` duplicates, `v` selects, `f`
+  flags, `r` marks read, `z` undoes, `q` and `e` turn the pivot. There is no
+  mode to enter.
+- **Hints, on two surfaces.** `?` turns them off and on. A hint is type with
+  no ground of its own, so the rows under it stay in view: a second copy of
+  the type, set off in the accent, marks it as a layer above them.
+  - _At the pointer._ Rest the pointer on a row, or right-click it, and the
+    keys spring out from three o'clock clockwise to six. They only ever go
+    below the pointer and to its right. Near an edge they do not turn around;
+    `placeHints` changes their shape instead, from a bow to a column, a block
+    or a row, and then cuts each hint down to its key.
+  - _On the row._ When the keys are driving, the cursor row hangs an action
+    rail off itself once they rest, and Tab asks for it at once. It is a line
+    of small type on the row's lower edge, between two lines. Floating UI
+    places it, through `@atom.io/spa/floating`.
+- **A status line.** News is said there once, not over the work. `/` or the
+  backtick turns it into a command line that prints each command's key.
+- **Motion sized to the input.** A keystroke gets less than a click.
+- **The controls, on a sheet of rows.** Control Set is a form set like the
+  timetable: a name, a control and a remark on shared tracks, one row tall.
+  Tab goes on, and so do W and S, J and K and the arrows unless a letter is
+  being typed; A and D, H and L and the sideways arrows change the row they
+  are on. What each phone control became:
+
+  | Phone                  | Desk         | What changed                                             |
+  | ---------------------- | ------------ | -------------------------------------------------------- |
+  | `TextBox`              | `FormField`  | one row tall; the name sits beside it, not above         |
+  | `ListPicker`           | `FormPicker` | type to narrow; the list floats and never moves the rows |
+  | `RadioButton`          | `FormChoice` | every option in view on one line, like a pivot           |
+  | `CheckBox`             | `FormCheck`  | a 16 pixel box; Space ticks it                           |
+  | `ToggleSwitch`         | `FormSwitch` | small enough for a row; left and right set it            |
+  | `RangeSlider`          | `FormSlider` | a hairline with its figure; the wheel steps it           |
+  | `PushButton`           | `FormButton` | one row tall; it can print its key                       |
+  | `DatePicker`           | `FormDate`   | see below                                                |
+  | `PageHeader`, `AppBar` | `FormSheet`  | a heading above and a line of keys below                 |
+
+- **A date you type or walk.** The desk's date field shows `2026-12-04` and
+  takes eight digits straight into it, each replacing the figure it stands
+  on. Enter drops a month under it, set like a page of the timetable: seven
+  columns of days and one of week numbers, under a heading set like a pivot's
+  with the months to come beside it. The cursor keys walk the days, a week at
+  a time up and down; `q` and `e` turn the month, with Shift the year; `t` is
+  today; the wheel turns the month. Floating UI places it.
+- **A long list with its letters in the margin.** Lists and Folds has
+  `JumpList`, the desk's `LongList`. No row is spent on a group heading: each
+  group's letter hangs in the margin beside its first row and stays at the top
+  while the group passes. `q` and `e` go a group back and a group on. The
+  phone's jump list, which fills the screen with every letter, is here a small
+  block of tiles that drops from the letter it was asked from. `g` brings it
+  out, or a click on a letter in the margin; then a letter is a place to go
+  and not a command, so `g` then `k` is two keystrokes to anything under K.
+  The arrows walk the tiles and Enter goes to the lit one. Letters with
+  nothing under them are dim. The list is one Tab stop, and Tab leaves it.
+- **Rows filed under rows.** `DeskFold` is the desk's `ExpanderView`: a row
+  one row tall that says what is inside it while it is shut. Open, its rows
+  hang from a rule on the column's own tracks, so the controls inside line up
+  with the ones outside. Right opens it and left shuts it, as they set a
+  switch; Enter, Space or a click turns it over; the cursor skips what a shut
+  fold holds. The rows arrive together from a few pixels up, not one after
+  another from 150 as they do on the phone.
+- **A question, docked.** `DeskMessage` is the desk's `MessageBox`, and it is
+  still a band across the top of the window and not a card in the middle. It
+  is set on the page's left margin in the page's sizes. Each answer has a
+  letter printed in it, and the letter gives the answer; Enter gives the one
+  the keys are on, the arrows and Tab go between them, and Escape backs out.
+  It is a native modal `<dialog>`, so the page behind takes no keys until it
+  is answered.
 
 ## What the evaluation found
 

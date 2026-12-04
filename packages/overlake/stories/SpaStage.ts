@@ -1,5 +1,6 @@
 import type { Children } from "@atom.io/spa"
 import { render } from "@atom.io/spa"
+import { floatingCapability } from "@atom.io/spa/floating"
 import type { StoryObj } from "@storybook/react-vite"
 import type { ReactElement } from "react"
 import { createElement, useEffect, useRef } from "react"
@@ -12,7 +13,10 @@ import { createElement, useEffect, useRef } from "react"
 function SpaStage(props: { view: () => Children }): ReactElement {
 	const host = useRef<HTMLElement>(null)
 	useEffect(() => {
-		const root = render(props.view, host.current as HTMLElement)
+		// Floating UI places anything that hangs off another element.
+		const root = render(props.view, host.current as HTMLElement, {
+			capabilities: [floatingCapability()],
+		})
 		return () => {
 			root.dispose()
 		}

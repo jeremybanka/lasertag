@@ -244,21 +244,28 @@ export type DitherMask = {
 
 const masks = new Map<string, DitherMask>()
 
-/** The pattern as a mask image that repeats sideways. */
+/**
+ * The pattern as a mask image that repeats sideways.
+ *
+ * The tile has one empty row above the pattern. A browser that draws the
+ * tile small lets its solid bottom edge bleed into its top edge, as a
+ * hairline; the empty row is there so that edge can be trimmed off without
+ * touching a cell. `rows` counts it.
+ */
 export function ditherMask(options: DitherOptions = {}): DitherMask {
 	const key = JSON.stringify(options)
 	const known = masks.get(key)
 	if (known) return known
 	const pattern = ditherPattern(options)
 	const svg = [
-		`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${pattern.columns} ${pattern.rows}" preserveAspectRatio="none">`,
+		`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -1 ${pattern.columns} ${pattern.rows + 1}" preserveAspectRatio="none">`,
 		`<path d="${ditherPath(pattern, options)}"/>`,
 		`</svg>`,
 	].join(``)
 	const mask = {
 		image: `url("data:image/svg+xml,${encodeURIComponent(svg)}")`,
 		columns: pattern.columns,
-		rows: pattern.rows,
+		rows: pattern.rows + 1,
 	}
 	masks.set(key, mask)
 	return mask

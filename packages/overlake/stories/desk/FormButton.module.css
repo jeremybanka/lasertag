@@ -1,0 +1,70 @@
+form-button.class {
+	display: inline-block;
+
+	> button {
+		appearance: none;
+		display: flex;
+		align-items: center;
+		gap: calc(9 * var(--wp));
+		height: calc(28 * var(--wp));
+		min-width: calc(90 * var(--wp));
+		margin: 0;
+		padding: calc(2 * var(--wp)) calc(12 * var(--wp)) 0;
+		border: var(--stroke) solid var(--fg-color);
+		border-radius: 0;
+		background: transparent;
+		color: var(--fg-color);
+		font: inherit;
+		font-weight: var(--font-weight-semibold);
+		line-height: 1;
+		text-transform: lowercase;
+		outline: none;
+		cursor: pointer;
+		-webkit-user-select: none;
+		user-select: none;
+
+		> kbd {
+			font: inherit;
+			font-weight: var(--font-weight-normal);
+			opacity: 0.6;
+		}
+
+		&:hover {
+			background: color-mix(in srgb, var(--fg-color) 16%, transparent);
+		}
+
+		/* A ring set off from the edge, so it shows where accent and ink agree. */
+		&:focus-visible {
+			border-color: var(--color-accent);
+			outline: var(--stroke) solid var(--color-accent);
+			outline-offset: var(--stroke);
+		}
+
+		&:active {
+			border-color: var(--fg-color);
+			background: var(--fg-color);
+			color: var(--bg-color);
+		}
+	}
+
+	&[data-variant="accent"] > button {
+		border-color: var(--color-fill);
+		background: var(--color-fill);
+		color: var(--color-on-fill);
+
+		&:hover {
+			border-color: var(--fg-color);
+		}
+
+		&:focus-visible {
+			border-color: var(--fg-color);
+			outline-color: var(--fg-color);
+		}
+
+		&:active {
+			border-color: var(--fg-color);
+			background: var(--fg-color);
+			color: var(--bg-color);
+		}
+	}
+}

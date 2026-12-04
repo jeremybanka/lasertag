@@ -1,0 +1,82 @@
+/*
+ * The field is the form's text box. The list is a dark band, not a white
+ * one: it lies over other rows, and should not be the brightest thing on
+ * the page while it does.
+ */
+form-picker.class {
+	position: relative;
+	display: block;
+
+	> input {
+		appearance: none;
+		display: block;
+		width: 100%;
+		height: calc(28 * var(--wp));
+		margin: 0;
+		padding: calc(2 * var(--wp)) calc(8 * var(--wp)) 0;
+		border: var(--stroke) solid transparent;
+		border-radius: 0;
+		background: var(--field-color);
+		color: var(--field-ink);
+		caret-color: var(--field-ink);
+		font-size: var(--font-size-small);
+		line-height: 1;
+		outline: none;
+
+		&::placeholder {
+			color: color-mix(in srgb, var(--field-ink) 55%, transparent);
+		}
+
+		&:hover {
+			background: color-mix(
+				in srgb,
+				var(--field-edit-color) 88%,
+				transparent
+			);
+		}
+
+		&:focus {
+			border-color: var(--color-accent);
+			background: var(--field-edit-color);
+		}
+	}
+
+	> ol {
+		position: absolute;
+		top: 0;
+		left: 0;
+		z-index: 5;
+		margin: 0;
+		padding: 0;
+		background: var(--bg-tint-2);
+		color: var(--fg-soft-1);
+		list-style: none;
+		visibility: hidden;
+
+		> li {
+			display: flex;
+			align-items: center;
+			height: calc(34 * var(--wp));
+			padding: 0 calc(10 * var(--wp));
+			cursor: pointer;
+
+			&[data-chosen] {
+				color: var(--color-accent);
+				font-weight: var(--font-weight-semibold);
+			}
+
+			&:hover {
+				background: var(--bg-tint-3);
+			}
+
+			&[aria-selected="true"] {
+				background: var(--color-fill);
+				color: var(--color-on-fill);
+			}
+		}
+	}
+
+	&[data-open] > ol {
+		visibility: visible;
+	}
+}

@@ -1,0 +1,108 @@
+/*
+ * `--desk-greek` comes from the world: 0 zoomed in, 1 zoomed out. At 1 the
+ * type goes clear and a bar of its own color and length stands in for it,
+ * which is the old typesetter's way of drawing text too small to read.
+ */
+desk-row.class {
+	position: relative;
+	display: grid;
+	/* The list's columns, so a column lines up down the whole list. */
+	grid-column: 1 / -1;
+	grid-template-columns: subgrid;
+	align-items: center;
+	font-size: var(--font-size-small);
+	line-height: 1.35;
+	white-space: nowrap;
+	cursor: default;
+
+	> row-mark {
+		display: block;
+		justify-self: end;
+		width: calc(6 * var(--wp));
+		height: calc(6 * var(--wp));
+	}
+
+	&[data-flagged] > row-mark {
+		background: var(--color-accent);
+	}
+
+	> row-lead,
+	> strong,
+	> span,
+	> small {
+		display: block;
+		justify-self: start;
+		max-width: 100%;
+		overflow: hidden;
+		color: color-mix(
+			in srgb,
+			var(--ink) calc((1 - var(--desk-greek, 0)) * 100%),
+			transparent
+		);
+		background-color: color-mix(
+			in srgb,
+			var(--ink) calc(var(--desk-greek, 0) * 62%),
+			transparent
+		);
+		clip-path: inset(calc(var(--desk-greek, 0) * 30%) 0);
+		font-size: inherit;
+		font-weight: var(--font-weight-normal);
+		text-overflow: ellipsis;
+		transition: color 160ms linear, background-color 160ms linear;
+	}
+
+	> row-lead {
+		--ink: var(--fg-soft-2);
+	}
+
+	> strong {
+		--ink: var(--fg-soft-1);
+	}
+
+	> span {
+		--ink: var(--fg-soft-2);
+	}
+
+	> small {
+		--ink: var(--fg-soft-3);
+		justify-self: end;
+		margin-right: var(--space-half);
+	}
+
+	&[data-unread] > strong {
+		--ink: var(--fg-color);
+		font-weight: var(--font-weight-semibold);
+	}
+
+	/* The cursor: the pointer's row, or the one the keys have moved to. */
+	&[data-cursor] {
+		background: var(--bg-tint-1);
+		box-shadow: inset var(--stroke) 0 0 var(--color-accent);
+
+		> row-lead,
+		> strong,
+		> span,
+		> small {
+			--ink: var(--fg-color);
+		}
+	}
+
+	&[aria-selected="true"] {
+		background: var(--color-fill);
+
+		> row-lead,
+		> strong,
+		> span,
+		> small {
+			--ink: var(--color-on-fill);
+		}
+
+		&[data-flagged] > row-mark {
+			background: var(--color-on-fill);
+		}
+
+		&[data-cursor] {
+			box-shadow: inset var(--stroke) 0 0 var(--color-on-fill);
+		}
+	}
+}

@@ -66,6 +66,7 @@
 		"Ferreira",
 		"flava",
 		"heptatonic",
+		"HJKL",
 		"Kirra",
 		"Kofi",
 		"lerp",
@@ -83,6 +84,9 @@
 		"Silverlight",
 		"Silverlight's",
 		"tappable",
-		"unstaggered"
+		"trackpad",
+		"trackpads",
+		"unstaggered",
+		"WASD"
 	]
 }

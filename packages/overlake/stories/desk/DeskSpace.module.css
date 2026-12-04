@@ -1,0 +1,229 @@
+/*
+ * Lengths in `cqw` and `cqh` are shares of the window the world is seen
+ * through. Zoomed out the whole plane is drawn at `--desk-scale`, so anything
+ * meant to be read there is set that many times too large.
+ */
+desk-space.class {
+	position: relative;
+	display: grid;
+	grid-template-rows: auto minmax(0, 1fr);
+	min-width: 0;
+	min-height: 0;
+	overflow: hidden;
+	background-color: color-mix(
+		in oklab,
+		var(--bg-wash-1) calc(var(--desk-greek, 0) * 100%),
+		var(--bg-color)
+	);
+	transition: background-color 200ms linear;
+
+	/* The dithered field belongs to the far view. */
+	> space-ground {
+		position: absolute;
+		inset: 0;
+		opacity: var(--desk-greek, 0);
+		transition: opacity 200ms linear;
+	}
+
+	> header {
+		position: relative;
+		display: flex;
+		align-items: baseline;
+		gap: var(--space-1);
+		padding: calc(14 * var(--wp)) var(--space-2) calc(6 * var(--wp))
+			calc(54 * var(--wp));
+		opacity: calc(1 - var(--desk-greek, 0));
+		transition: opacity 160ms linear;
+
+		> small {
+			color: var(--fg-color);
+			font-size: var(--font-size-normal);
+			font-weight: var(--font-weight-semibold);
+			/* No letter-spacing: it would switch off Brahmin's Adaptive Caps. */
+			text-transform: uppercase;
+		}
+
+		> kbd {
+			color: var(--color-accent);
+			font: inherit;
+			font-size: var(--font-size-small);
+			font-weight: var(--font-weight-semibold);
+		}
+	}
+
+	> desk-columns {
+		position: relative;
+		display: flex;
+		min-height: 0;
+		padding: 0 var(--space-2);
+		opacity: calc(1 - var(--desk-greek, 0) * 0.35);
+		/* Far away, the columns show only under the name. */
+		mask-image: linear-gradient(
+			to bottom,
+			transparent calc(var(--desk-greek, 0) * 52%),
+			#000 calc(var(--desk-greek, 0) * 62%)
+		);
+
+		/* Drag to trade width between the columns either side. */
+		> desk-gutter {
+			position: relative;
+			flex: none;
+			width: var(--space-2);
+			cursor: col-resize;
+			touch-action: none;
+
+			&::after {
+				content: "";
+				position: absolute;
+				inset-block: 0;
+				left: calc(50% - var(--stroke) / 2);
+				width: var(--stroke);
+				background: var(--color-accent);
+				opacity: 0;
+				transition: opacity 120ms linear;
+			}
+
+			&:hover::after,
+			&:active::after {
+				opacity: calc(1 - var(--desk-greek, 0));
+			}
+		}
+	}
+
+	/* The far view: a name, a count, and the one thing here allowed to flip. */
+	> desk-digest {
+		position: absolute;
+		inset: 0;
+		display: block;
+		padding: 3.5cqw 5cqw;
+		opacity: var(--desk-greek, 0);
+		pointer-events: none;
+		transition: opacity 200ms linear;
+
+		> kbd {
+			position: absolute;
+			top: 4.5cqw;
+			right: 5cqw;
+			display: grid;
+			place-items: center;
+			width: 9cqw;
+			height: 9cqw;
+			border: calc(var(--stroke) / var(--desk-scale, 1)) solid currentcolor;
+			border-radius: 50%;
+			color: var(--fg-soft-2);
+			font: inherit;
+			font-size: 4.6cqw;
+			font-weight: var(--font-weight-semibold);
+			line-height: 1;
+		}
+
+		> strong {
+			display: block;
+			margin-left: -0.9cqw;
+			color: var(--fg-color);
+			font-size: 15cqw;
+			font-weight: var(--font-weight-light);
+			line-height: 1.1;
+			text-transform: lowercase;
+			white-space: nowrap;
+		}
+
+		> span {
+			display: block;
+			color: var(--color-accent);
+			font-size: 5cqw;
+			font-weight: var(--font-weight-semibold);
+			line-height: 1.2;
+		}
+
+		/*
+		 * Two lines, back to back, turning over every nine seconds. Each
+		 * place turns two seconds after the one before it, so no two move at
+		 * once, and only while the desk is zoomed out to look at them.
+		 */
+		> desk-news {
+			position: relative;
+			display: block;
+			height: 6cqw;
+			margin-top: 1.2cqw;
+			color: var(--fg-soft-1);
+			font-size: 4.4cqw;
+			line-height: 6cqw;
+			white-space: nowrap;
+			perspective: 120cqw;
+
+			> p {
+				position: absolute;
+				inset: 0;
+				margin: 0;
+				overflow: hidden;
+				text-overflow: ellipsis;
+				backface-visibility: hidden;
+				animation: turn 18s var(--ease-in-out-exponential-2) infinite both;
+				animation-delay: calc(var(--space-index, 0) * 2s - 5s);
+				animation-play-state: var(--desk-news-state, paused);
+
+				&:last-child {
+					animation-name: turn-back;
+				}
+			}
+		}
+	}
+
+	/* Which place the cursor is in, seen from far away. */
+	&::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		border: calc(var(--stroke) / var(--desk-scale, 1)) solid
+			var(--color-accent);
+		opacity: 0;
+		pointer-events: none;
+	}
+
+	&[data-current]::after {
+		opacity: var(--desk-greek, 0);
+	}
+}
+
+@keyframes turn {
+	0%,
+	42% {
+		transform: rotateX(0deg);
+	}
+
+	50%,
+	92% {
+		transform: rotateX(180deg);
+	}
+
+	100% {
+		transform: rotateX(360deg);
+	}
+}
+
+@keyframes turn-back {
+	0%,
+	42% {
+		transform: rotateX(-180deg);
+	}
+
+	50%,
+	92% {
+		transform: rotateX(0deg);
+	}
+
+	100% {
+		transform: rotateX(180deg);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	desk-space.class > desk-digest > desk-news > p {
+		animation: none;
+
+		&:last-child {
+			display: none;
+		}
+	}
+}

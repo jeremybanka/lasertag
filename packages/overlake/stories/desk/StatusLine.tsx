@@ -1,0 +1,154 @@
+import type { SpaElement } from "@atom.io/spa"
+import { onCommit, useGetter, useSetter } from "@atom.io/spa"
+
+import type { DeskCommand } from "./desk-state.ts"
+import {
+	DESK_COMMANDS,
+	deskCommandAtom,
+	deskHintsAtom,
+	deskPlaceSelector,
+	deskSelectionAtom,
+	deskStatusAtom,
+} from "./desk-state.ts"
+import css from "./StatusLine.module.css"
+
+/** The keys worth knowing before any other, and what each is for. */
+const LEGEND: [keys: string, use: string][] = [
+	[`wasd`, `move`],
+	[`q e`, `turn`],
+	[`space`, `zoom`],
+	[`/`, `say`],
+]
+
+/** How many commands the line offers at once. */
+const OFFERED = 7
+
+function matching(query: string): DeskCommand[] {
+	const words = query.toLowerCase().split(/\s+/).filter(Boolean)
+	return DESK_COMMANDS.filter((command) =>
+		words.every((word) => command.label.includes(word)),
+	).slice(0, OFFERED)
+}
+
+/**
+ * The one line of the desk that is not content. It says where the cursor is,
+ * what last happened, and which keys to start with. News goes here instead
+ * of over the work: it is said once, quietly, and stays until replaced.
+ *
+ * The backtick turns it into a command line, the third route to every
+ * command after the pointer and the keys. Each command it offers is printed
+ * with its key, so asking by name teaches the key.
+ */
+export function StatusLine(): SpaElement {
+	const getStatus = useGetter(deskStatusAtom)
+	const getSelection = useGetter(deskSelectionAtom)
+	const getCommand = useGetter(deskCommandAtom)
+	const setCommand = useSetter(deskCommandAtom)
+	const getPlace = useGetter(deskPlaceSelector)
+	const getHints = useGetter(deskHintsAtom)
+	let input: HTMLInputElement | null = null
+
+	const close = (): void => {
+		setCommand({ open: false, query: ``, index: 0 })
+		input?.closest<HTMLElement>(`desk-world`)?.focus()
+	}
+	const run = (command: DeskCommand | undefined): void => {
+		close()
+		command?.run()
+	}
+
+	onCommit(
+		() => getCommand().open,
+		(open) => {
+			if (open) input?.focus()
+		},
+	)
+
+	return (
+		<status-line
+			class={css.class}
+			data-command={getCommand().open ? `` : undefined}
+		>
+			<status-place>
+				<small>{getPlace().space}</small>
+				<span>{getPlace().view}</span>
+				<span>{getPlace().position}</span>
+				{getSelection().length > 0 ? (
+					<b>{getSelection().length} selected</b>
+				) : null}
+			</status-place>
+			<output>{getStatus()}</output>
+			<status-keys>
+				{LEGEND.map(([keys, use]) => (
+					<span key={keys}>
+						<kbd>{keys}</kbd>
+						{use}
+					</span>
+				))}
+				<span>
+					<kbd>?</kbd>
+					{getHints() ? `hints` : `hints off`}
+				</span>
+			</status-keys>
+			<command-line>
+				<ol role="listbox" aria-label="Commands">
+					{matching(getCommand().query).map((command, index) => (
+						<li
+							key={command.label}
+							role="option"
+							aria-selected={index === getCommand().index}
+							onClick={() => {
+								run(command)
+							}}
+						>
+							<kbd>{command.key}</kbd>
+							{command.label}
+						</li>
+					))}
+				</ol>
+				<label>
+					<span>say</span>
+					<input
+						type="text"
+						spellcheck={false}
+						autocomplete="off"
+						aria-label="Command"
+						placeholder="what to do"
+						value={getCommand().query}
+						ref={(element) => {
+							input = element
+						}}
+						onInput={(event) => {
+							setCommand({
+								open: true,
+								query: event.currentTarget.value,
+								index: 0,
+							})
+						}}
+						onKeyDown={(event) => {
+							event.stopPropagation()
+							const offered = matching(getCommand().query)
+							if (event.key === `Escape`) {
+								close()
+							} else if (event.key === `Enter`) {
+								run(offered[getCommand().index])
+							} else if (event.key === `ArrowDown` || event.key === `ArrowUp`) {
+								event.preventDefault()
+								const step = event.key === `ArrowDown` ? 1 : -1
+								const count = Math.max(offered.length, 1)
+								setCommand((now) => ({
+									...now,
+									index: (now.index + step + count) % count,
+								}))
+							}
+						}}
+						onBlur={() => {
+							if (getCommand().open)
+								setCommand({ open: false, query: ``, index: 0 })
+						}}
+					/>
+				</label>
+			</command-line>
+		</status-line>
+	)
+}

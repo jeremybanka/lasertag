@@ -1,0 +1,81 @@
+/*
+ * The world sets three things for everything inside it:
+ *
+ * - `--desk-greek`: 0 zoomed in, 1 zoomed out. Type gives way to bars at 1.
+ * - `--desk-move`: how long a move of the plane takes. Keys get the least.
+ * - `--desk-scale`: how small the plane is drawn when zoomed out.
+ * - `--desk-hints`: 1 while hints are on, 0 while `?` has them off.
+ */
+desk-world.class {
+	--desk-greek: 0;
+	--desk-move: 420ms;
+	position: relative;
+	display: grid;
+	grid-template-rows: minmax(0, 1fr) auto;
+	height: 100vh;
+	min-height: calc(560 * var(--wp));
+	overflow: hidden;
+	background: var(--bg-color);
+	outline: 0;
+	-webkit-user-select: none;
+	user-select: none;
+
+	&[data-input="keys"] {
+		--desk-move: 200ms;
+	}
+
+	&[data-hints="off"] {
+		--desk-hints: 0;
+	}
+
+	&[data-zoom="out"] {
+		--desk-greek: 1;
+		--desk-news-state: running;
+	}
+
+	/* The window. Its size is what `cqw` and `cqh` mean inside it. */
+	> desk-glass {
+		position: relative;
+		display: block;
+		min-height: 0;
+		overflow: hidden;
+		container-type: size;
+
+		/*
+		 * Three places across and three down, a window's width and height
+		 * each, with a gap between. Whole pixels, so type stays sharp when
+		 * the plane comes to rest.
+		 */
+		> desk-plane {
+			--gap-x: round(4cqw, 1px);
+			--gap-y: round(4cqh, 1px);
+			--desk-scale: calc(100 / 316);
+			position: absolute;
+			top: 0;
+			left: 0;
+			display: grid;
+			grid-template-columns: repeat(3, 100cqw);
+			grid-auto-rows: 100cqh;
+			gap: var(--gap-y) var(--gap-x);
+			transform-origin: 0 0;
+			transform: translate(
+				calc(var(--desk-across, 0) * -1 * (100cqw + var(--gap-x))),
+				calc(var(--desk-down, 0) * -1 * (100cqh + var(--gap-y)))
+			) scale(1);
+			transition: transform var(--desk-move) var(--ease-out-exponential-5);
+		}
+	}
+
+	&[data-zoom="out"] > desk-glass > desk-plane {
+		transform: translate(
+			calc(var(--gap-x) * var(--desk-scale)),
+			calc(var(--gap-y) * var(--desk-scale))
+		) scale(var(--desk-scale));
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	desk-world.class {
+		--desk-move: 1ms;
+	}
+}

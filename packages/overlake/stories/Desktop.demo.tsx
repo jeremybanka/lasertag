@@ -1,0 +1,191 @@
+import type { SpaElement } from "@atom.io/spa"
+import { onMount, useGetter } from "@atom.io/spa"
+import { getState, setState } from "atom.io"
+
+import { fromIso } from "../src/dates.ts"
+import { ProgressBar } from "../src/ProgressBar.tsx"
+import { DeskWorld } from "./desk/DeskWorld.tsx"
+import {
+	formDateAtoms,
+	formFlagAtoms,
+	formNumberAtoms,
+	formStatusAtoms,
+	formTextAtoms,
+	resetForm,
+	STOPS,
+} from "./desk/form-state.ts"
+import { FormButton } from "./desk/FormButton.tsx"
+import { FormCheck } from "./desk/FormCheck.tsx"
+import { FormChoice } from "./desk/FormChoice.tsx"
+import { FormColumn } from "./desk/FormColumn.tsx"
+import { FormDate } from "./desk/FormDate.tsx"
+import { FormField } from "./desk/FormField.tsx"
+import { FormPicker } from "./desk/FormPicker.tsx"
+import { FormRow } from "./desk/FormRow.tsx"
+import { FormSheet } from "./desk/FormSheet.tsx"
+import { FormSlider } from "./desk/FormSlider.tsx"
+import { FormSwitch } from "./desk/FormSwitch.tsx"
+
+/** The desk, looking at its first place. */
+export function Workbench(): SpaElement {
+	return <DeskWorld />
+}
+
+/** The desk pulled back: every place at once, each reduced to a sketch. */
+export function Overview(): SpaElement {
+	return <DeskWorld start="overview" />
+}
+
+/** The desk with a row's hints sprung from the pointer, as a rest leaves them. */
+export function Keys(): SpaElement {
+	return <DeskWorld start="keys" />
+}
+
+/** The desk driven by keys, with the cursor row's hints hung off the row. */
+export function Rail(): SpaElement {
+	return <DeskWorld start="rail" />
+}
+
+function nightsBetween(leaving: string, returning: string): string {
+	const from = fromIso(leaving)
+	const to = fromIso(returning)
+	if (from === undefined || to === undefined) return ``
+	const nights = Math.round(
+		(Date.UTC(to.year, to.month - 1, to.day) -
+			Date.UTC(from.year, from.month - 1, from.day)) /
+			86_400_000,
+	)
+	if (nights < 0) return `before leaving`
+	return nights === 1 ? `1 night` : `${nights} nights`
+}
+
+function book(): void {
+	const from = getState(formTextAtoms, `from`)
+	const to = getState(formTextAtoms, `to`)
+	const leaving = getState(formTextAtoms, `leaving`)
+	setState(formStatusAtoms, `form`, `booked ${from} to ${to}, ${leaving}`)
+}
+
+function discard(): void {
+	resetForm()
+	setState(formStatusAtoms, `form`, `discarded`)
+}
+
+function TripForm(props: { open?: `date` }): SpaElement {
+	const getFrom = useGetter(formTextAtoms, `from`)
+	const getTo = useGetter(formTextAtoms, `to`)
+	const getLeaving = useGetter(formTextAtoms, `leaving`)
+	const getReturning = useGetter(formTextAtoms, `returning`)
+	const getFare = useGetter(formTextAtoms, `fare`)
+	const getSeats = useGetter(formNumberAtoms, `seats`)
+	const isFlexible = useGetter(formFlagAtoms, `flexible`)
+	onMount(() => {
+		if (props.open !== `date`) return
+		// After the sheet has put the form back as it began.
+		requestAnimationFrame(() => {
+			document.querySelector<HTMLElement>(`form-date > date-field`)?.focus()
+			setState(formDateAtoms, `leaving`, { open: true, typed: `` })
+		})
+	})
+	return (
+		<FormSheet title="New trip" hue="blue">
+			<FormColumn title="journey">
+				<FormRow label="from">
+					<FormField name="from" label="From" placeholder="a stop" />
+				</FormRow>
+				<FormRow label="to" remark="type to narrow">
+					<FormPicker name="to" label="To" items={STOPS} />
+				</FormRow>
+				<FormRow label="leaving">
+					<FormDate name="leaving" label="Leaving" />
+				</FormRow>
+				<FormRow
+					label="returning"
+					remark={nightsBetween(getLeaving(), getReturning())}
+				>
+					<FormDate name="returning" label="Returning" />
+				</FormRow>
+				<FormRow label="fare">
+					<FormChoice
+						name="fare"
+						label="Fare"
+						options={[`standard`, `quiet`, `first`]}
+					/>
+				</FormRow>
+				<FormRow label="seats">
+					<FormSlider name="seats" label="Seats" min={1} max={8} />
+				</FormRow>
+				<FormRow>
+					<FormCheck name="flexible">a day either side is fine</FormCheck>
+				</FormRow>
+			</FormColumn>
+			<FormColumn title="notices">
+				<FormRow label="delays">
+					<FormSwitch name="delays" label="Delays" />
+				</FormRow>
+				<FormRow label="platform changes">
+					<FormSwitch name="platforms" label="Platform changes" />
+				</FormRow>
+				<FormRow label="send by">
+					<FormChoice
+						name="by"
+						label="Send by"
+						options={[`mail`, `message`, `both`]}
+					/>
+				</FormRow>
+				<FormRow label="notice">
+					<FormSlider
+						name="notice"
+						label="Notice"
+						min={5}
+						max={120}
+						step={5}
+						unit="min"
+					/>
+				</FormRow>
+				<FormRow>
+					<FormCheck name="quiet">nothing between ten and seven</FormCheck>
+				</FormRow>
+				<FormRow label="note">
+					<FormField name="note" label="Note" placeholder="for the conductor" />
+				</FormRow>
+			</FormColumn>
+			<FormColumn title="review">
+				<FormRow label="route">
+					{getFrom()} to {getTo()}
+				</FormRow>
+				<FormRow label="out">{getLeaving()}</FormRow>
+				<FormRow label="back" remark={isFlexible() ? `give or take a day` : ``}>
+					{getReturning()}
+				</FormRow>
+				<FormRow label="seats">
+					{getSeats()} {getFare()}
+				</FormRow>
+				<FormRow label="finding seats">
+					<ProgressBar label="Finding seats" />
+				</FormRow>
+				<FormRow>
+					<demo-row>
+						<FormButton variant="accent" onClick={book}>
+							book
+						</FormButton>
+						<FormButton onClick={discard}>discard</FormButton>
+					</demo-row>
+				</FormRow>
+			</FormColumn>
+		</FormSheet>
+	)
+}
+
+/**
+ * The library's controls as they are at a desk: one row tall, lined up down
+ * a column, answering the pointer and driven from the keys.
+ */
+export function Controls(): SpaElement {
+	return <TripForm />
+}
+
+/** The form with a date's calendar out, as Enter leaves it. */
+export function DateField(): SpaElement {
+	return <TripForm open="date" />
+}

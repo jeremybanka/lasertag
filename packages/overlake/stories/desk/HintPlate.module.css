@@ -1,0 +1,72 @@
+/*
+ * A hint is type, not a plate: it has no ground of its own, so the rows it
+ * lies over stay in view. Two things keep it readable there. A second copy
+ * of the type, set off down and to the right in the accent, marks it as a
+ * different layer from the rows. And a soft halo of the ground color quiets
+ * whatever is directly behind the letters.
+ *
+ * Only the hint being pointed at gets a ground. Its size, the size of its
+ * type and key, and whether it shows its word are up to whatever lays it
+ * out, through the `--hint-*` properties.
+ */
+hint-plate.class {
+	--offset: var(--hint-offset, calc(1.5 * var(--wp)));
+	--halo: var(--hint-halo, calc(6 * var(--wp)));
+	display: flex;
+	align-items: center;
+	justify-content: var(--hint-justify, flex-start);
+	gap: calc(8 * var(--wp));
+	box-sizing: border-box;
+	width: var(--hint-width, max-content);
+	height: var(--hint-height, calc(40 * var(--wp)));
+	padding: var(--hint-padding, 0 calc(14 * var(--wp)) 0 calc(5 * var(--wp)));
+	color: var(--fg-color);
+	font-size: var(--hint-type, var(--font-size-normal));
+	font-weight: var(--font-weight-semibold);
+	line-height: 1;
+	text-shadow:
+		var(--offset) var(--offset) 0 var(--color-accent),
+		0 0 var(--halo) var(--bg-color),
+		0 0 var(--halo) var(--bg-color),
+		0 0 var(--halo) var(--bg-color),
+		0 0 var(--halo) var(--bg-color),
+		0 0 var(--halo) var(--bg-color),
+		0 0 var(--halo) var(--bg-color),
+		0 0 calc(2 * var(--halo)) var(--bg-color),
+		0 0 calc(2 * var(--halo)) var(--bg-color);
+	text-transform: lowercase;
+	white-space: nowrap;
+	cursor: pointer;
+
+	&:hover {
+		background: var(--color-fill);
+		color: var(--color-on-fill);
+		text-shadow: none;
+
+		> kbd {
+			background: none;
+			box-shadow: none;
+		}
+	}
+
+	/* The key keeps its ring, set off the same way as the type. */
+	> kbd {
+		display: grid;
+		flex: none;
+		place-items: center;
+		width: var(--hint-key, calc(28 * var(--wp)));
+		height: var(--hint-key, calc(28 * var(--wp)));
+		border: var(--stroke) solid currentcolor;
+		border-radius: 50%;
+		background: var(--bg-color);
+		box-shadow:
+			var(--offset) var(--offset) 0 var(--color-accent),
+			0 0 var(--halo) var(--offset) var(--bg-color);
+		font: inherit;
+		text-shadow: none;
+	}
+
+	> span {
+		display: var(--hint-label-display, block);
+	}
+}
