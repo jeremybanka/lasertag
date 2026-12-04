@@ -1,0 +1,102 @@
+/*
+ * The toolkit's DatePicker. The field is a text box that cannot be typed in.
+ * Its page is the whole screen: a small heading, three wheels side by side,
+ * and a bar at the bottom with a tick and a cross.
+ */
+date-picker.class {
+	display: block;
+
+	> small {
+		display: block;
+		margin-bottom: calc(8 * var(--wp));
+		color: var(--fg-soft-2);
+		font-size: var(--font-size-normal);
+	}
+
+	> button {
+		appearance: none;
+		display: block;
+		width: 100%;
+		min-height: var(--control-height);
+		margin: 0;
+		padding: calc(5 * var(--wp)) calc(8 * var(--wp));
+		border: var(--stroke) solid transparent;
+		border-radius: 0;
+		background: var(--field-color);
+		color: var(--field-ink);
+		font-size: var(--font-size-medium-large);
+		line-height: 1.2;
+		text-align: left;
+		cursor: pointer;
+		outline: none;
+		touch-action: manipulation;
+
+		&:focus-visible {
+			border-color: var(--color-accent);
+			background: var(--field-edit-color);
+		}
+
+		&:disabled {
+			border-color: var(--fg-faint);
+			background: transparent;
+			color: var(--fg-faint);
+			cursor: default;
+		}
+	}
+
+	&[data-disabled] > small {
+		color: var(--fg-faint);
+	}
+
+	> date-page {
+		position: fixed;
+		inset: 0;
+		z-index: 10;
+		display: grid;
+		grid-template-rows: auto minmax(0, 1fr) auto;
+		background: var(--bg-color);
+		color: var(--fg-color);
+		visibility: hidden;
+
+		> header {
+			padding: calc(40 * var(--wp)) var(--space-2) var(--space-2);
+			font-size: var(--font-size-normal);
+			font-weight: var(--font-weight-semibold);
+			text-transform: uppercase;
+		}
+
+		> main {
+			display: flex;
+			justify-content: center;
+			gap: var(--space-1);
+			min-height: 0;
+		}
+
+		> footer {
+			display: flex;
+			justify-content: center;
+			gap: var(--space-2);
+			min-height: var(--touch-target);
+			padding: var(--space-1);
+			background: var(--bg-tint-1);
+		}
+	}
+
+	&[data-open] > date-page {
+		visibility: visible;
+		animation: arrive 250ms var(--ease-out-exponential-5) both;
+	}
+}
+
+@keyframes arrive {
+	from {
+		opacity: 0;
+		transform: translateY(calc(48 * var(--wp)));
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	date-picker.class[data-open] > date-page {
+		animation: none;
+	}
+}

@@ -44,12 +44,29 @@ export { TurnstileView } from "./TurnstileView.tsx"
 
 // Controls
 export { CheckBox } from "./CheckBox.tsx"
+export { DatePicker } from "./DatePicker.tsx"
+export type { CalendarDate } from "./dates.ts"
+export {
+	addDays,
+	addMonths,
+	daysInMonth,
+	fromIso,
+	isoWeek,
+	monthWeeks,
+	sameDay,
+	todayDate,
+	toIso,
+	weekdayOf,
+} from "./dates.ts"
 export { IconButton } from "./IconButton.tsx"
 export { LinkButton } from "./LinkButton.tsx"
 export { ListPicker } from "./ListPicker.tsx"
+export { LoopingSelector } from "./LoopingSelector.tsx"
 export { PushButton } from "./PushButton.tsx"
 export { RadioButton } from "./RadioButton.tsx"
 export { RangeSlider } from "./RangeSlider.tsx"
+export type { DateDraft, DatePickerState } from "./state/date-picker.ts"
+export { dateOf, datePickerAtoms, draftOf } from "./state/date-picker.ts"
 export type { ListPickerState } from "./state/list-picker.ts"
 export { listPickerAtoms, pickListItem } from "./state/list-picker.ts"
 export { TextBox } from "./TextBox.tsx"

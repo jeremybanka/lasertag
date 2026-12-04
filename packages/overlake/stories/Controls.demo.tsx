@@ -1,6 +1,9 @@
 import type { SpaElement } from "@atom.io/spa"
+import { onMount } from "@atom.io/spa"
+import { setState } from "atom.io"
 
 import { CheckBox } from "../src/CheckBox.tsx"
+import { DatePicker } from "../src/DatePicker.tsx"
 import { IconButton } from "../src/IconButton.tsx"
 import { LinkButton } from "../src/LinkButton.tsx"
 import { ListPicker } from "../src/ListPicker.tsx"
@@ -8,6 +11,7 @@ import { PageHeader } from "../src/PageHeader.tsx"
 import { PushButton } from "../src/PushButton.tsx"
 import { RadioButton } from "../src/RadioButton.tsx"
 import { RangeSlider } from "../src/RangeSlider.tsx"
+import { datePickerAtoms, draftOf } from "../src/state/date-picker.ts"
 import { TextBlock } from "../src/TextBlock.tsx"
 import { TextBox } from "../src/TextBox.tsx"
 import { ToggleSwitch } from "../src/ToggleSwitch.tsx"
@@ -86,5 +90,49 @@ export function Choices(): SpaElement {
 			<RangeSlider header="Brightness" defaultValue={64} />
 			<RangeSlider header="Volume (disabled)" defaultValue={30} disabled />
 		</demo-page>
+	)
+}
+
+export function Dates(): SpaElement {
+	return (
+		<demo-phone>
+			<demo-screen>
+				<PageHeader application="Controls" title="dates" />
+				<DatePicker
+					header="Leaving"
+					name="demo-leaving"
+					defaultValue="2026-12-04"
+				/>
+				<DatePicker
+					header="Returning"
+					name="demo-returning"
+					defaultValue="2026-12-18"
+				/>
+				<DatePicker
+					header="Born (disabled)"
+					defaultValue="1984-02-29"
+					disabled
+				/>
+			</demo-screen>
+		</demo-phone>
+	)
+}
+
+/** The date picker with its page already open, as a touch leaves it. */
+export function DatePage(): SpaElement {
+	onMount(() => {
+		setState(datePickerAtoms, `demo-chosen`, {
+			open: true,
+			value: `2026-12-04`,
+			draft: draftOf({ year: 2026, month: 12, day: 4 }),
+		})
+	})
+	return (
+		<demo-phone>
+			<demo-screen>
+				<PageHeader application="Controls" title="dates" />
+				<DatePicker header="Leaving" name="demo-chosen" />
+			</demo-screen>
+		</demo-phone>
 	)
 }
