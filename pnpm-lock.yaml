@@ -318,8 +318,8 @@ importers:
         specifier: 0.10.2
         version: 0.10.2(zod@4.6.7)
       css-modules-content-mapper:
-        specifier: 0.4.0
-        version: 0.4.0(postcss@8.5.34)
+        specifier: 0.5.0
+        version: 0.5.0(postcss@8.5.34)
       eslint:
         specifier: 10.16.0
         version: 10.16.0(jiti@2.7.0)
@@ -2677,8 +2677,8 @@ packages:
     engines: {node: '>=22.18.0'}
     hasBin: true
 
-  css-modules-content-mapper@0.4.0:
-    resolution: {integrity: sha512-tCEHE9/0CB1jL2eeQYh9aPQZvoeYLNba/PeNGYBYNHVK4HbNg9YgQFJoG/GuL2N6k8isaoyCZOhLeaOMXHjPdg==}
+  css-modules-content-mapper@0.5.0:
+    resolution: {integrity: sha512-OMlJgGGuawjC/tsxHiimjYI6eRcKwitMVS/MvmbK2rmtx7RRziQf6LnfKAMgTT8+G5Hm0Kn59mOF7PCTSQnODQ==}
 
   cssesc@3.0.0:
     resolution: {integrity: sha512-/Tb/JcjK111nNScGob5MNtsntNM1aCNUDipB/TkwZFhyDrrE47SOx/18wF2bbjgc3ZzCSKW1T5nt5EbFoAz/Vg==}
@@ -3395,6 +3395,9 @@ packages:
   postcss-selector-parser@7.1.6:
     resolution: {integrity: sha512-7qASPzhKF2l2KLboRZux8CCTRMdGiV08vWmyKzPz22qZ7ZjQBOeY7rNzNoCLSUiftJ7HUq0GERHmxw/t0dCdMw==}
     engines: {node: '>=4'}
+
+  postcss-value-parser@4.2.0:
+    resolution: {integrity: sha512-1NNCs6uurfkVbeXG4S8JFT9t19m45ICnif8zWLd5oPSZ50QnwMfK+H3jv408d4jw/7Bttv5axS5IiHoLaVNHeQ==}
 
   postcss@8.5.34:
     resolution: {integrity: sha512-P1Qzj0XXZjMda74C7qiVnBG90UKNbyNUAOeQRBW8X63RsIMV57gevRqjnkELdwtZ/S2/uQFksJhmwuN8xShLPw==}
@@ -5926,12 +5929,13 @@ snapshots:
       semver: 7.8.6
       tinyglobby: 0.2.17
 
-  css-modules-content-mapper@0.4.0(postcss@8.5.34):
+  css-modules-content-mapper@0.5.0(postcss@8.5.34):
     dependencies:
       estree-util-is-identifier-name: 3.0.0
       lodash.camelcase: 4.3.0
       postcss-safe-parser: 7.1.0(postcss@8.5.34)
       postcss-selector-parser: 7.1.6
+      postcss-value-parser: 4.2.0
       reserved-identifiers: 1.2.0
       vscode-jsonrpc: 10.0.2
     transitivePeerDependencies:
@@ -6641,6 +6645,8 @@ snapshots:
     dependencies:
       cssesc: 3.0.0
       util-deprecate: 1.0.2
+
+  postcss-value-parser@4.2.0: {}
 
   postcss@8.5.34:
     dependencies:
