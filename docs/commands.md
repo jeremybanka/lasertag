@@ -27,6 +27,8 @@ The Breakage job also runs `test:breakage:npm`. It uses the npm lockfiles in
 `packages/lasertag/peer-environments/` to install each Solid toolchain and checks
 the packed Lasertag declarations and CSS reachability against compiled SSR.
 
+The Overlake job runs that package's two suites. `pnpm --filter overlake run test` runs its unit tests under Node's own test runner and needs no browser, so the root `test` includes it. `pnpm --filter overlake run test:stories` builds Storybook, serves the build and drives the stories with Playwright in Chromium; it stays out of `test` because it needs a browser, which `pnpm --filter overlake exec playwright install chromium` installs. Outside CI it uses a Storybook already running on port 6006 instead of building one.
+
 Tests that compare multiple real CLI or LSP sessions have an explicit 20-second scenario budget. Individual process and request deadlines, assertions, and production mapper timeouts remain unchanged; retries are not enabled.
 
 ## Static checks

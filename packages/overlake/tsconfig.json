@@ -25,6 +25,8 @@
 		"stories/**/*.ts",
 		"stories/**/*.tsx",
 		"scripts/**/*.ts",
+		"tests/**/*.ts",
+		"playwright.config.ts",
 		".storybook/**/*.ts"
 	]
 }

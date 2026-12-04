@@ -17,3 +17,5 @@ packages/lasertag-vscode/server/
 .lasertag-vsix/
 Lasertag.vsix
 storybook-static/
+packages/overlake/test-results/
+packages/overlake/playwright-report/

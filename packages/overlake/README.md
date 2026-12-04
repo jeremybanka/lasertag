@@ -39,6 +39,20 @@ pnpm --filter overlake run check:lasertag
 pnpm --filter overlake run check:eslint
 ```
 
+```bash
+pnpm --filter overlake run test
+```
+
+```bash
+pnpm --filter overlake run test:stories
+```
+
+The first runs the unit tests in `tests/unit` under Node's own test runner.
+The second drives the stories in `tests/stories` with Playwright, in Chromium:
+it uses a Storybook already running on port 6006, or builds one and serves it.
+It needs a browser, which `pnpm --filter overlake exec playwright install
+chromium` installs once.
+
 ## Use it
 
 ```tsx
@@ -322,7 +336,7 @@ of the library yet. What it tries:
 
 ## What the evaluation found
 
-**It works.** Thirty components, one CSS Module each, and `lasertag check`
+**It works.** Thirty-three components, one CSS Module each, and `lasertag check`
 reports no dead CSS with a single suppression in the whole package.
 
 What Lasertag made easier:
@@ -373,8 +387,12 @@ What SPA made easier or harder:
 
 What was not evaluated:
 
-- **Tests.** There are none. The checks are the type checker, Lasertag,
-  ESLint, and screenshots of every story in headless Chromium.
+- **Most of it, by a test.** The tests cover the date arithmetic and the
+  placing of the desk's hints as units, and drive four stories with real keys
+  and a real pointer: the phone's date picker, and the desk's controls, its
+  lists and folds, and its hints. Every other component has only the type
+  checker, Lasertag, ESLint, and screenshots of its stories in headless
+  Chromium.
 - **Other browsers and real touch.** Only desktop Chromium was run. The
   panorama parallax uses scroll-driven animations; a browser without them
   holds the panorama's title and backdrop still. The pivot's header strip

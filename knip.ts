@@ -53,8 +53,10 @@ export default {
 				"scripts/*.node.ts",
 				".storybook/{main,preview}.ts",
 				"stories/**/*.stories.ts",
+				// Run by Node's own test runner, which no plugin knows to look for.
+				"tests/unit/*.test.ts",
 			],
-			project: ["*.ts", "{src,stories,scripts,.storybook}/**/*.{ts,tsx}"],
+			project: ["*.ts", "{src,stories,scripts,tests,.storybook}/**/*.{ts,tsx}"],
 		},
 	},
 } satisfies KnipConfig
