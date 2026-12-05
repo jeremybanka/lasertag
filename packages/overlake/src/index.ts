@@ -43,6 +43,12 @@ export {
 export { TurnstileView } from "./TurnstileView.tsx"
 
 // Controls
+export { AutoCompleteBox } from "./AutoCompleteBox.tsx"
+export type {
+	AutoCompleteFilter,
+	AutoCompleteState,
+} from "./state/auto-complete.ts"
+export { autoCompleteAtoms, suggest } from "./state/auto-complete.ts"
 export { CheckBox } from "./CheckBox.tsx"
 export { DatePicker } from "./DatePicker.tsx"
 export type { CalendarDate } from "./dates.ts"
@@ -69,6 +75,7 @@ export type { DateDraft, DatePickerState } from "./state/date-picker.ts"
 export { dateOf, datePickerAtoms, draftOf } from "./state/date-picker.ts"
 export type { ListPickerState } from "./state/list-picker.ts"
 export { listPickerAtoms, pickListItem } from "./state/list-picker.ts"
+export type { TextBoxAction } from "./TextBox.tsx"
 export { TextBox } from "./TextBox.tsx"
 export type {
 	ClockFace,
@@ -116,3 +123,11 @@ export { GroupHeader } from "./GroupHeader.tsx"
 export { ListRow } from "./ListRow.tsx"
 export type { LongListGroup } from "./LongList.tsx"
 export { LongList } from "./LongList.tsx"
+export type { MultiselectItem } from "./MultiselectList.tsx"
+export { MultiselectList } from "./MultiselectList.tsx"
+export type { MultiselectState } from "./state/multiselect.ts"
+export {
+	multiselectAtoms,
+	setSelecting,
+	toggleSelected,
+} from "./state/multiselect.ts"

@@ -26,3 +26,9 @@ export const jumpListOpenAtoms = atomFamily<boolean, string>({
 	key: `overlakeJumpListOpen`,
 	default: false,
 })
+
+/** How long the text in a `TextBox` with a `maxLength` is. Keyed by the box's own id. */
+export const textLengthAtoms = atomFamily<number, string>({
+	key: `overlakeTextLength`,
+	default: 0,
+})

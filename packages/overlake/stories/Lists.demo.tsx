@@ -1,13 +1,17 @@
 import type { Children, SpaElement } from "@atom.io/spa"
+import { useGetter, useSetter } from "@atom.io/spa"
 
 import type { AccentHue } from "../src/colorclock.ts"
+import { AppBar } from "../src/AppBar.tsx"
 import { ContactAvatar } from "../src/ContactAvatar.tsx"
 import { CountBadge } from "../src/CountBadge.tsx"
 import { ExpanderView } from "../src/ExpanderView.tsx"
 import { GroupHeader } from "../src/GroupHeader.tsx"
 import { ListRow } from "../src/ListRow.tsx"
 import { LongList } from "../src/LongList.tsx"
+import { MultiselectList } from "../src/MultiselectList.tsx"
 import { PageHeader } from "../src/PageHeader.tsx"
+import { multiselectAtoms, setSelecting } from "../src/state/multiselect.ts"
 import { TextBlock } from "../src/TextBlock.tsx"
 import { art } from "./art.ts"
 
@@ -121,5 +125,68 @@ export function Badges(): SpaElement {
 				<ContactAvatar name="Studio B" size="large" />
 			</demo-row>
 		</demo-page>
+	)
+}
+
+const INBOX = [
+	{
+		id: `1`,
+		primary: `Ana Ferreira`,
+		secondary: `Prints are ready for Thursday`,
+	},
+	{ id: `2`, primary: `Studio B`, secondary: `Room booked: design review` },
+	{ id: `3`, primary: `Kofi Mensah`, secondary: `Re: the station posters` },
+	{ id: `4`, primary: `Lin Wei`, secondary: `Type specimen, second round` },
+	{ id: `5`, primary: `Lars Holm`, secondary: `Lunch on Thursday?` },
+]
+
+/**
+ * Mail that can be checked: a touch on a row's left edge, or the select
+ * button, brings the check boxes out, and the bar's buttons follow.
+ */
+export function Selection(): SpaElement {
+	const getList = useGetter(multiselectAtoms, `demo-inbox`)
+	const setList = useSetter(multiselectAtoms, `demo-inbox`)
+	return (
+		<demo-phone>
+			<demo-screen>
+				<PageHeader application="Inbox" title="all" />
+				<MultiselectList label="Inbox" name="demo-inbox" items={INBOX} />
+				<TextBlock variant="subtle">
+					{getList().selecting
+						? `${getList().selected.length} checked`
+						: `Touch a row's left edge to check it.`}
+				</TextBlock>
+			</demo-screen>
+			<AppBar
+				name="demo-inbox-bar"
+				buttons={
+					getList().selecting
+						? [
+								{
+									icon: `delete`,
+									label: `delete`,
+									disabled: getList().selected.length === 0,
+								},
+								{
+									icon: `close`,
+									label: `cancel`,
+									onClick: () => {
+										setList(setSelecting(false))
+									},
+								},
+							]
+						: [
+								{
+									icon: `check`,
+									label: `select`,
+									onClick: () => {
+										setList(setSelecting(true))
+									},
+								},
+							]
+				}
+			/>
+		</demo-phone>
 	)
 }

@@ -127,6 +127,13 @@ value in an atom and update that from `onInput` or `onChange`. For a control
 that should simply start somewhere and then be the person's, use the
 `default` prop.
 
+`TextBox` also carries what the phone's text box added: a `description`
+under it, an `invalid` message in its place, a count against `maxLength`
+while it has focus, and an `action` glyph at its end, such as a search,
+which is handed the text, as Enter is. `AutoCompleteBox` is a text box whose
+matching items drop down under it as the letters go in; it matches the start
+of an item, anywhere in it, or the start of any word, as `filter` says.
+
 `DatePicker` is the phone's: a slab that shows the date in words and opens a
 page with three wheels, for the month, the day and the year, each of which
 goes around forever. A tick keeps the date and a cross leaves the old one.
@@ -150,14 +157,14 @@ takes it. `mode` overrides the count.
 
 ## What is in it
 
-| Group      | Components                                                                                                                                                                              |
-| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Type       | `TextBlock`, `PageHeader`, `MetroIcon`                                                                                                                                                  |
-| Tiles      | `StartTile`, `LiveTile`, `TileGrid`                                                                                                                                                     |
-| Navigation | `TurnstileView`, `FeatherGroup`, `PivotView`, `PanoramaView`, `PanoramaItem`, `AppBar`                                                                                                  |
-| Controls   | `PushButton`, `IconButton`, `LinkButton`, `TextBox`, `CheckBox`, `RadioButton`, `ToggleSwitch`, `RangeSlider`, `ListPicker`, `DatePicker`, `TimePicker`, `LoopingSelector`, `WheelPage` |
-| Feedback   | `ProgressBar`, `MessageBox`, `ToastBanner`, `ContextMenu`                                                                                                                               |
-| Lists      | `ListRow`, `LongList`, `GroupHeader`, `ExpanderView`, `CountBadge`, `ContactAvatar`                                                                                                     |
+| Group      | Components                                                                                                                                                                                                 |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Type       | `TextBlock`, `PageHeader`, `MetroIcon`                                                                                                                                                                     |
+| Tiles      | `StartTile`, `LiveTile`, `TileGrid`                                                                                                                                                                        |
+| Navigation | `TurnstileView`, `FeatherGroup`, `PivotView`, `PanoramaView`, `PanoramaItem`, `AppBar`                                                                                                                     |
+| Controls   | `PushButton`, `IconButton`, `LinkButton`, `TextBox`, `AutoCompleteBox`, `CheckBox`, `RadioButton`, `ToggleSwitch`, `RangeSlider`, `ListPicker`, `DatePicker`, `TimePicker`, `LoopingSelector`, `WheelPage` |
+| Feedback   | `ProgressBar`, `MessageBox`, `ToastBanner`, `ContextMenu`                                                                                                                                                  |
+| Lists      | `ListRow`, `LongList`, `MultiselectList`, `GroupHeader`, `ExpanderView`, `CountBadge`, `ContactAvatar`                                                                                                     |
 
 ## Coming from shadcn/ui
 
@@ -169,6 +176,8 @@ shape.
 | --------------------------- | ---------------------------------------- | ---------------------------------------------------- |
 | Button                      | `PushButton`, `IconButton`, `LinkButton` |                                                      |
 | Input, Textarea, Label      | `TextBox`                                | the header is the label; `multiline` for a text area |
+| Field, Input Group          | `TextBox`                                | `description`, `invalid`, `maxLength`, `action`      |
+| Combobox, Command           | `AutoCompleteBox`                        | suggestions drop under the field as you type         |
 | Checkbox, Toggle            | `CheckBox`                               |                                                      |
 | Radio Group                 | `RadioButton`                            | group by `name`                                      |
 | Switch                      | `ToggleSwitch`                           |                                                      |
@@ -187,6 +196,7 @@ shape.
 | Avatar                      | `ContactAvatar`                          | square                                               |
 | Badge                       | `CountBadge`                             |                                                      |
 | Scroll Area, Table          | `LongList`, `ListRow`                    | pinned headers, and a jump list from any of them     |
+| Data Table row selection    | `MultiselectList`                        | a touch on a row's left edge checks it               |
 | Typography                  | `TextBlock`, `PageHeader`                |                                                      |
 
 Left out on purpose, because the language has no place for them:
@@ -197,7 +207,7 @@ Left out on purpose, because the language has no place for them:
   breadth is a pivot or a panorama.
 - **Aspect Ratio, Resizable.** Layout utilities, not Metro controls.
 
-Not built yet, and worth building: an autocomplete box and a data table.
+Not built yet, and worth building: a data table.
 
 ## Palettes
 

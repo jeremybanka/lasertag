@@ -2,6 +2,7 @@ import type { SpaElement } from "@atom.io/spa"
 import { onMount } from "@atom.io/spa"
 import { setState } from "atom.io"
 
+import { AutoCompleteBox } from "../src/AutoCompleteBox.tsx"
 import { CheckBox } from "../src/CheckBox.tsx"
 import { DatePicker } from "../src/DatePicker.tsx"
 import { IconButton } from "../src/IconButton.tsx"
@@ -47,14 +48,46 @@ export function Inputs(): SpaElement {
 		<demo-page>
 			<PageHeader application="Controls" title="text" />
 			<TextBox header="Name" placeholder="first and last" />
-			<TextBox header="Email" type="email" defaultValue="ana@example.com" />
+			<TextBox
+				header="Email"
+				type="email"
+				defaultValue="ana@example.com"
+				description="We send the receipt here."
+			/>
+			<TextBox
+				header="Search"
+				type="search"
+				placeholder="mail, people, places"
+				action={{ icon: `search`, label: `search`, onClick: () => {} }}
+			/>
+			<AutoCompleteBox
+				header="To"
+				name="demo-to"
+				placeholder="a name"
+				filter="words"
+				items={[
+					`Ana Ferreira`,
+					`Arjun Rao`,
+					`Kirra Jones`,
+					`Kofi Mensah`,
+					`Lars Holm`,
+					`Lin Wei`,
+					`Lucía Ortiz`,
+					`Studio B`,
+				]}
+			/>
 			<TextBox
 				header="Password"
 				type="password"
 				defaultValue="hunter2"
 				invalid="At least eight characters, please."
 			/>
-			<TextBox header="Message" multiline placeholder="type a message" />
+			<TextBox
+				header="Message"
+				multiline
+				placeholder="type a message"
+				maxLength={160}
+			/>
 			<TextBox header="Disabled" defaultValue="can't touch this" disabled />
 		</demo-page>
 	)
