@@ -320,10 +320,10 @@ export const DESK_LISTS: Record<string, DeskRowData[]> = {
 		`${1 + i} KB`,
 	]),
 	attachments: list(`attachments`, 18, (i) => [
-		`${(i % 9) + 1}.${(i * 3) % 10}`,
+		clock(17 * 60 + 40 - i * 37),
 		pick(FILES, i, 3),
 		`from ${pick(PEOPLE, i, 5)}`,
-		`MB`,
+		`${(i % 9) + 1}.${(i * 3) % 10} MB`,
 	]),
 	senders: list(`senders`, 21, (i) => [
 		String(48 - i * 2),

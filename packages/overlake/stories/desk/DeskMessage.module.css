@@ -1,48 +1,76 @@
 /*
- * The phone's box swivels in over 350ms. Here it comes down a few pixels in
- * less than half that, because it answers a keystroke more often than a
- * touch. It still leaves by an animation, so it can be closed when that ends.
+ * The question is the cursor row carried on downward: the same band, the
+ * same bar down its left edge, and its words on the row's own margin.
+ *
+ * The box covers the row it is about as well as the space under it, and
+ * over the row it is clear. The wash that sets the rest of the page back is
+ * the box's own shadow, which falls only outside it. So the row and its
+ * question are the two things left at full strength. Hung above the row,
+ * for want of room below, it is the same the other way up.
+ *
+ * `translate` belongs to whatever places the box against its row, so the
+ * motion here is `transform`. It still leaves by an animation, so it can be
+ * closed when that ends.
  */
 desk-message.class {
 	display: contents;
 
 	> dialog {
 		position: fixed;
-		inset: 0 0 auto;
+		inset: 0 auto auto 0;
 		box-sizing: border-box;
-		width: 100%;
-		max-width: none;
+		width: max-content;
+		max-width: min(calc(560 * var(--wp)), calc(100vw - 12px));
 		margin: 0;
-		padding: calc(16 * var(--wp)) var(--space-2) calc(24 * var(--wp))
-			calc(54 * var(--wp));
+		--anchor-height: 0px;
+		padding: calc(var(--anchor-height) + 8 * var(--wp)) calc(18 * var(--wp))
+			calc(12 * var(--wp)) calc(30 * var(--wp));
 		border: 0;
-		background: var(--bg-tint-1);
+		background: linear-gradient(
+			to bottom,
+			transparent var(--anchor-height),
+			var(--bg-tint-1) var(--anchor-height)
+		);
+		box-shadow:
+			inset var(--stroke) 0 0 var(--color-accent),
+			0 0 0 100vmax color-mix(in srgb, var(--bg-color) 55%, transparent);
 		color: var(--fg-color);
 		outline: none;
 
+		&[data-side="above"] {
+			padding-top: calc(8 * var(--wp));
+			padding-bottom: calc(var(--anchor-height) + 12 * var(--wp));
+			background: linear-gradient(
+				to top,
+				transparent var(--anchor-height),
+				var(--bg-tint-1) var(--anchor-height)
+			);
+		}
+
+		/* It still keeps the page from the pointer. The wash is the box's. */
 		&::backdrop {
-			background: rgb(0 0 0 / 0.5);
+			background: transparent;
 		}
 
 		&[data-state="open"] {
-			animation: come-down 160ms var(--ease-out-exponential-5) both;
+			animation: open-down 140ms var(--ease-out-exponential-5) both;
 		}
 
 		&[data-state="closed"] {
-			animation: go-up 110ms ease-in both;
+			animation: shut-up 90ms ease-in both;
 		}
 
 		> header {
 			> h2 {
 				margin: 0;
-				font-size: calc(36 * var(--wp));
-				font-weight: var(--font-weight-light);
-				line-height: 1.2;
+				font-size: var(--font-size-normal);
+				font-weight: var(--font-weight-semibold);
+				line-height: 1.35;
 			}
 
 			> p {
-				max-width: 64ch;
-				margin: calc(4 * var(--wp)) 0 0;
+				max-width: 60ch;
+				margin: calc(2 * var(--wp)) 0 0;
 				color: var(--fg-soft-1);
 				font-size: var(--font-size-small);
 				line-height: 1.35;
@@ -52,23 +80,23 @@ desk-message.class {
 		> footer {
 			display: flex;
 			gap: var(--space-1);
-			margin-top: calc(18 * var(--wp));
+			margin-top: calc(10 * var(--wp));
 			font-size: var(--font-size-small);
 		}
 	}
 }
 
-@keyframes come-down {
+@keyframes open-down {
 	from {
 		opacity: 0;
-		translate: 0 calc(-16 * var(--wp));
+		transform: translateY(calc(-6 * var(--wp)));
 	}
 }
 
-@keyframes go-up {
+@keyframes shut-up {
 	to {
 		opacity: 0;
-		translate: 0 calc(-16 * var(--wp));
+		transform: translateY(calc(-6 * var(--wp)));
 	}
 }
 

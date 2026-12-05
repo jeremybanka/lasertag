@@ -11,8 +11,12 @@ key-fan.class {
 	position: absolute;
 	top: var(--fan-y, 0);
 	left: var(--fan-x, 0);
-	/* Over the status line: near the bottom it is the only room there is. */
 	z-index: 4;
+	/* The action rail's hints, at the action rail's size, packed. */
+	--hint-type: calc(16 * var(--wp));
+	--hint-key: 18px;
+	--hint-offset: 1px;
+	--hint-padding: 0 calc(8 * var(--wp)) 0 1px;
 	display: block;
 	width: 0;
 	height: 0;
@@ -27,11 +31,11 @@ key-fan.class {
 
 	&[data-open] {
 		visibility: visible;
-		animation: land 460ms step-end;
+		animation: land 340ms step-end;
 
 		> fan-slot {
-			animation: spring 300ms var(--ease-out-exponential-5) both;
-			animation-delay: calc(var(--order) * 26ms);
+			animation: spring 220ms var(--ease-out-exponential-5) both;
+			animation-delay: calc(var(--order) * 18ms);
 		}
 	}
 

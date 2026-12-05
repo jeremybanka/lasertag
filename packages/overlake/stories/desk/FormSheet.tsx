@@ -1,7 +1,7 @@
 import type { Children, SpaElement } from "@atom.io/spa"
-import { onMount, useGetter } from "@atom.io/spa"
+import { onMount } from "@atom.io/spa"
 
-import { formStatusAtoms, resetForm } from "./form-state.ts"
+import { resetForm } from "./form-state.ts"
 import css from "./FormSheet.module.css"
 
 /** Up and down, under either hand or on the arrows. */
@@ -28,7 +28,9 @@ const LEGEND: SheetKey[] = [
 
 /**
  * A page of controls on the desk: a place like any other, with its name at
- * the top, its columns, and one line at the bottom that is not content.
+ * the top, its columns, and one line at the bottom that is not content: the
+ * keys worth knowing. News is not said there. Whatever a row did, the row
+ * says in its own remark.
  *
  * The controls are rows of a timetable, and the keys that move the cursor
  * down a list move it down the form: W and S, J and K, and the arrows go
@@ -45,7 +47,6 @@ export function FormSheet(props: {
 	keys?: SheetKey[]
 	children?: Children
 }): SpaElement {
-	const getStatus = useGetter(formStatusAtoms, `form`)
 	let sheet: HTMLElement | null = null
 	onMount(() => {
 		resetForm()
@@ -86,7 +87,6 @@ export function FormSheet(props: {
 			</header>
 			<sheet-columns>{props.children}</sheet-columns>
 			<footer>
-				<output>{getStatus()}</output>
 				<sheet-keys>
 					{(props.keys ?? LEGEND).map(([keys, use]) => (
 						<span key={keys}>

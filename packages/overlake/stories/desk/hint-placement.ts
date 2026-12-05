@@ -1,11 +1,13 @@
 /** A hint written out, key and word, or cut down to its key. */
-export type HintForm = `compact` | `full`
+type HintForm = `compact` | `full`
 
 /**
  * How a set of hints is arranged below and to the right of the pointer.
  *
- * - `bow`: one column that begins at three o'clock and sweeps clockwise to
- *   six, each plate set a little further in than the one before.
+ * - `bow`: a column that begins at three o'clock and sweeps clockwise to
+ *   six, each plate set a little further in than the one before. It is never
+ *   more than `DEEPEST` plates deep: more hints than that make a second
+ *   column beside the first, bowed the same way.
  * - `column`, `block`, `row`: a grid of one column, of a few, or of one row,
  *   read like a page.
  */
@@ -16,6 +18,8 @@ export type HintLayout = {
 	form: HintForm
 	/** Each plate's top left corner, measured from the pointer. Never negative. */
 	plates: { x: number; y: number }[]
+	/** How big each plate is. */
+	size: { width: number; height: number }
 	/** How far the whole arrangement reaches from the pointer. */
 	width: number
 	height: number
@@ -25,17 +29,27 @@ export type HintLayout = {
 export type HintRoom = { right: number; below: number }
 
 /** How big a plate is in each form, in CSS pixels. */
-export const HINT_PLATE: Record<HintForm, { width: number; height: number }> = {
-	full: { width: 128, height: 32 },
-	compact: { width: 32, height: 32 },
+export type HintPlates = Record<HintForm, { width: number; height: number }>
+
+/**
+ * The plates when nothing else is said. The type and the key are the action
+ * rail's, the same size: a key 18 pixels across, with two pixels between
+ * one ring and the next. Wide enough for a word like `duplicate`; a set of
+ * shorter words can be packed closer by passing narrower plates.
+ */
+export const HINT_PLATE: HintPlates = {
+	full: { width: 92, height: 20 },
+	compact: { width: 20, height: 20 },
 }
 
-/** The space between plates. */
-const GAP = 2
+/** The space between plates. There is none: they are packed. */
+const GAP = 0
 /** The arrow the system draws at the pointer. Nothing goes underneath it. */
 const ARROW = { width: 14, height: 20 }
 /** How far out the bow begins. */
-const BOW = 56
+const BOW = 30
+/** How many plates deep the bow may go below the pointer. */
+const DEEPEST = 3
 
 function extent(
 	plates: { x: number; y: number }[],
@@ -47,16 +61,20 @@ function extent(
 	}
 }
 
-function bow(count: number, form: HintForm): HintLayout {
-	const size = HINT_PLATE[form]
+function bow(count: number, form: HintForm, plate: HintPlates): HintLayout {
+	const size = plate[form]
+	const columns = Math.ceil(count / DEEPEST)
+	const deep = Math.ceil(count / columns)
 	const plates = Array.from({ length: count }, (_, index) => {
-		const turn = count === 1 ? 0 : (index / (count - 1)) * (Math.PI / 2)
-		const y = index * (size.height + GAP)
-		const x = Math.round(Math.cos(turn) * BOW)
+		const down = index % deep
+		const turn = deep === 1 ? 0 : (down / (deep - 1)) * (Math.PI / 2)
+		const y = down * (size.height + GAP)
+		const bowed = Math.round(Math.cos(turn) * BOW)
 		// A plate level with the arrow starts beyond it.
-		return { x: y < ARROW.height ? Math.max(x, ARROW.width) : x, y }
+		const x = y < ARROW.height ? Math.max(bowed, ARROW.width) : bowed
+		return { x: x + Math.floor(index / deep) * (size.width + GAP), y }
 	})
-	return { shape: `bow`, form, plates, ...extent(plates, size) }
+	return { shape: `bow`, form, plates, size, ...extent(plates, size) }
 }
 
 function grid(
@@ -64,8 +82,9 @@ function grid(
 	form: HintForm,
 	columns: number,
 	clear: `beneath` | `beside`,
+	plate: HintPlates,
 ): HintLayout {
-	const size = HINT_PLATE[form]
+	const size = plate[form]
 	const left = clear === `beside` ? ARROW.width : 0
 	const top = clear === `beneath` ? ARROW.height : 0
 	const plates = Array.from({ length: count }, (_, index) => ({
@@ -73,19 +92,24 @@ function grid(
 		y: top + Math.floor(index / columns) * (size.height + GAP),
 	}))
 	const shape = columns === 1 ? `column` : columns >= count ? `row` : `block`
-	return { shape, form, plates, ...extent(plates, size) }
+	return { shape, form, plates, size, ...extent(plates, size) }
 }
 
-/** Every arrangement for `count` hints, the most wanted first. */
-function candidates(count: number): HintLayout[] {
-	const widths = Array.from({ length: count }, (_, index) => index + 1).filter(
+/**
+ * Every arrangement for `count` hints, the most wanted first. A grid deeper
+ * than the bow may go comes after every grid that is not.
+ */
+function candidates(count: number, plate: HintPlates): HintLayout[] {
+	const every = Array.from({ length: count }, (_, index) => index + 1).filter(
 		(columns) => count % columns === 0,
 	)
+	const shallow = every.filter((columns) => count / columns <= DEEPEST)
+	const deep = every.filter((columns) => count / columns > DEEPEST)
 	return ([`full`, `compact`] as const).flatMap((form) => [
-		bow(count, form),
-		...widths.flatMap((columns) => [
-			grid(count, form, columns, `beside`),
-			grid(count, form, columns, `beneath`),
+		bow(count, form, plate),
+		...[...shallow, ...deep].flatMap((columns) => [
+			grid(count, form, columns, `beside`, plate),
+			grid(count, form, columns, `beneath`, plate),
 		]),
 	])
 }
@@ -99,19 +123,21 @@ function candidates(count: number): HintLayout[] {
  * this returns the first shape that fits the room there is:
  *
  * 1. The bow, written out.
- * 2. A written-out grid, from a single column to a single row, set beside
- *    the arrow or, failing that, beneath it.
+ * 2. A written-out grid, set beside the arrow or, failing that, beneath
+ *    it: first the grids no deeper than the bow, narrowest first, and only
+ *    then a taller one.
  * 3. The same again with each hint cut down to its key.
  *
  * In the last few pixels of a corner nothing fits, and this returns
- * `undefined`. The hints then belong on the row instead of at the pointer.
+ * `undefined`.
  */
 export function placeHints(
 	count: number,
 	room: HintRoom,
+	plate: HintPlates = HINT_PLATE,
 ): HintLayout | undefined {
 	if (count < 1) return undefined
-	return candidates(count).find(
+	return candidates(count, plate).find(
 		(layout) => layout.width <= room.right && layout.height <= room.below,
 	)
 }

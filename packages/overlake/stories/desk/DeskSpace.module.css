@@ -10,19 +10,22 @@ desk-space.class {
 	min-width: 0;
 	min-height: 0;
 	overflow: hidden;
-	background-color: color-mix(
-		in oklab,
-		var(--bg-wash-1) calc(var(--desk-greek, 0) * 100%),
-		var(--bg-color)
-	);
-	transition: background-color 200ms linear;
+	background-color: var(--bg-color);
 
-	/* The dithered field belongs to the far view. */
+	/*
+	 * The far view's wash and its dithered field. They are one layer of
+	 * their own that only ever fades: the place's ground does not change
+	 * color under its rows, which would paint every row again on every
+	 * frame of a zoom, and the grain blends with nothing outside this.
+	 */
 	> space-ground {
 		position: absolute;
 		inset: 0;
+		isolation: isolate;
+		background-color: var(--bg-wash-1);
 		opacity: var(--desk-greek, 0);
-		transition: opacity 200ms linear;
+		transition: opacity var(--desk-far-fade, 0s) linear
+			var(--desk-far-wait, 0s);
 	}
 
 	> header {

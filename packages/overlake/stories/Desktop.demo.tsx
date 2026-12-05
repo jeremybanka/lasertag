@@ -1,15 +1,16 @@
 import type { SpaElement } from "@atom.io/spa"
 import { onMount, useGetter } from "@atom.io/spa"
-import { getState, setState } from "atom.io"
+import { setState } from "atom.io"
 
 import { fromIso } from "../src/dates.ts"
 import { ProgressBar } from "../src/ProgressBar.tsx"
+import { DeskCanvas } from "./desk/DeskCanvas.tsx"
 import { DeskWorld } from "./desk/DeskWorld.tsx"
 import {
 	formDateAtoms,
 	formFlagAtoms,
 	formNumberAtoms,
-	formStatusAtoms,
+	formNoteAtoms,
 	formTextAtoms,
 	resetForm,
 	STOPS,
@@ -36,14 +37,17 @@ export function Overview(): SpaElement {
 	return <DeskWorld start="overview" />
 }
 
-/** The desk with a row's hints sprung from the pointer, as a rest leaves them. */
-export function Keys(): SpaElement {
-	return <DeskWorld start="keys" />
-}
-
-/** The desk driven by keys, with the cursor row's hints hung off the row. */
+/** The desk with the cursor row's hints hung under the row. */
 export function Rail(): SpaElement {
 	return <DeskWorld start="rail" />
+}
+
+/**
+ * One target as big as the window, with hints sprung from the pointer: the
+ * one kind of place they are for.
+ */
+export function Canvas(): SpaElement {
+	return <DeskCanvas start="hints" />
 }
 
 function nightsBetween(leaving: string, returning: string): string {
@@ -59,20 +63,19 @@ function nightsBetween(leaving: string, returning: string): string {
 	return nights === 1 ? `1 night` : `${nights} nights`
 }
 
+/** The form says what it did on the row that did it. */
 function book(): void {
-	const from = getState(formTextAtoms, `from`)
-	const to = getState(formTextAtoms, `to`)
-	const leaving = getState(formTextAtoms, `leaving`)
-	setState(formStatusAtoms, `form`, `booked ${from} to ${to}, ${leaving}`)
+	setState(formNoteAtoms, `book`, `booked`)
 }
 
 function discard(): void {
 	resetForm()
-	setState(formStatusAtoms, `form`, `discarded`)
+	setState(formNoteAtoms, `book`, `discarded`)
 }
 
 function TripForm(props: { open?: `date` }): SpaElement {
 	const getFrom = useGetter(formTextAtoms, `from`)
+	const getNote = useGetter(formNoteAtoms, `book`)
 	const getTo = useGetter(formTextAtoms, `to`)
 	const getLeaving = useGetter(formTextAtoms, `leaving`)
 	const getReturning = useGetter(formTextAtoms, `returning`)
@@ -164,7 +167,7 @@ function TripForm(props: { open?: `date` }): SpaElement {
 				<FormRow label="finding seats">
 					<ProgressBar label="Finding seats" />
 				</FormRow>
-				<FormRow>
+				<FormRow remark={getNote()}>
 					<demo-row>
 						<FormButton variant="accent" onClick={book}>
 							book

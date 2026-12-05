@@ -1,18 +1,29 @@
 import type { SpaElement } from "@atom.io/spa"
 import { onCommit, useId } from "@atom.io/spa"
+import { computePosition, flip, offset, shift } from "@floating-ui/dom"
 
 import css from "./DeskMessage.module.css"
 import { FormButton } from "./FormButton.tsx"
 
-export type DeskMessageAction = {
+/** What an answer does to the thing being asked about. */
+type AnswerMeaning = `cancel` | `confirm`
+
+export type DeskAnswer = {
 	label: string
-	/** The letter that gives this answer. It is printed in the button. */
-	key: string
-	variant?: `accent` | `outline`
+	/** Whether this answer goes ahead or backs out. It decides the key. */
+	means: AnswerMeaning
 	onClick?: () => void
 }
 
-/** From answer to answer, on the arrows only: the letters are answers. */
+/**
+ * The two keys that answer every question: C cancels and V confirms. They
+ * lie side by side under the left hand, below the Q and E that go back and
+ * on, and they never change from one question to the next, so the hand can
+ * answer before the words are read.
+ */
+const ANSWER_KEYS: Record<AnswerMeaning, string> = { cancel: `c`, confirm: `v` }
+
+/** From answer to answer, on the arrows. */
 const STEPS: Record<string, -1 | 1> = {
 	ArrowLeft: -1,
 	ArrowUp: -1,
@@ -20,32 +31,77 @@ const STEPS: Record<string, -1 | 1> = {
 	ArrowDown: 1,
 }
 
+/** How close the question may come to the edge of the window. */
+const EDGE = 6
+
 /**
- * The message box at a desk. It is the phone's: a band docked to the top of
- * the window and as wide as it, not a card afloat in the middle. It is set
- * on the page's own left margin, in the page's own sizes, and its answers
- * are one row tall.
+ * A question, asked where the thing it is about already is. It hangs off
+ * the row or button that had the keys when it was asked, as though that row
+ * had opened downward, and it is as wide as the row. The rest of the page
+ * is washed back and that row is not. Nothing is asked from the top of the
+ * window or the middle of it, where nobody was looking.
  *
- * A question has few answers, so each has a letter and the letter is enough:
- * nothing has to be reached for. Enter gives the answer the keys are on,
- * which is the first to begin with. The arrows and Tab go between answers.
- * Escape backs out, and `onDismiss` hears of it.
+ * The page behind takes no keys until it is answered. The answers are set
+ * in the order of their keys, cancel on the left and confirm on the right,
+ * and each prints its key. Enter gives the answer the keys are on, which is
+ * confirm to begin with; the arrows and Tab go between them. Escape cancels,
+ * and so does C when no answer is a cancel: `onDismiss` hears of both.
  *
- * `open` is yours to hold, as it is on the phone.
+ * `open` is yours to hold. `anchor` names something else to hang from, for
+ * a question that is not about what has the keys.
  */
 export function DeskMessage(props: {
 	open: boolean
 	caption: string
 	message?: string
-	actions: DeskMessageAction[]
+	answers: DeskAnswer[]
+	anchor?: () => Element | null
 	onDismiss?: () => void
 }): SpaElement {
 	const captionId = useId()
 	let dialog: HTMLDialogElement | null = null
+	const ordered = (): DeskAnswer[] => [
+		...props.answers.filter((answer) => answer.means === `cancel`),
+		...props.answers.filter((answer) => answer.means === `confirm`),
+	]
 	onCommit(
 		() => props.open,
 		(open) => {
-			if (open && dialog !== null && !dialog.open) dialog.showModal()
+			const box = dialog
+			if (!open || box === null) return
+			// Before the box takes the keys: whatever has them is what is asked about.
+			const anchor = props.anchor?.() ?? document.activeElement
+			if (!box.open) box.showModal()
+			const confirm = box.querySelector<HTMLElement>(
+				`[data-variant="accent"] button`,
+			)
+			;(confirm ?? box.querySelector<HTMLElement>(`button`))?.focus()
+			if (anchor === null || anchor === document.body) {
+				box.style.removeProperty(`translate`)
+				box.style.removeProperty(`min-width`)
+				box.style.setProperty(`--anchor-height`, `0px`)
+				return
+			}
+			// The box lies over its row as well as under it, and is clear there:
+			// the row shows through at full strength while the page is washed.
+			const row = anchor.getBoundingClientRect()
+			box.style.setProperty(`--anchor-height`, `${row.height}px`)
+			box.style.setProperty(
+				`min-width`,
+				`${Math.min(row.width, window.innerWidth - EDGE * 2)}px`,
+			)
+			void computePosition(anchor, box, {
+				placement: `bottom-start`,
+				strategy: `fixed`,
+				middleware: [
+					offset(-row.height),
+					flip({ fallbackPlacements: [`top-start`] }),
+					shift({ padding: EDGE }),
+				],
+			}).then(({ x, y, placement }) => {
+				box.style.setProperty(`translate`, `${x}px ${y}px`)
+				box.dataset[`side`] = placement.startsWith(`top`) ? `above` : `below`
+			})
 		},
 	)
 	return (
@@ -70,10 +126,17 @@ export function DeskMessage(props: {
 					if (event.ctrlKey || event.metaKey || event.altKey) return
 					const key =
 						event.key.length === 1 ? event.key.toLowerCase() : event.key
-					const action = props.actions.find((each) => each.key === key)
-					if (action !== undefined) {
+					const answer = props.answers.find(
+						(each) => ANSWER_KEYS[each.means] === key,
+					)
+					if (answer !== undefined) {
 						event.preventDefault()
-						action.onClick?.()
+						answer.onClick?.()
+						return
+					}
+					if (key === ANSWER_KEYS.cancel) {
+						event.preventDefault()
+						props.onDismiss?.()
 						return
 					}
 					const step = STEPS[key]
@@ -91,16 +154,16 @@ export function DeskMessage(props: {
 					{props.message ? <p>{props.message}</p> : null}
 				</header>
 				<footer>
-					{props.actions.map((action) => (
+					{ordered().map((answer) => (
 						<FormButton
-							key={action.key}
-							hint={action.key}
-							variant={action.variant ?? `outline`}
+							key={answer.means}
+							hint={ANSWER_KEYS[answer.means]}
+							variant={answer.means === `confirm` ? `accent` : `outline`}
 							onClick={() => {
-								action.onClick?.()
+								answer.onClick?.()
 							}}
 						>
-							{action.label}
+							{answer.label}
 						</FormButton>
 					))}
 				</footer>

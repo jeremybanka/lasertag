@@ -5,6 +5,11 @@
  * - `--desk-move`: how long a move of the plane takes. Keys get the least.
  * - `--desk-scale`: how small the plane is drawn when zoomed out.
  * - `--desk-hints`: 1 while hints are on, 0 while `?` has them off.
+ * - `--desk-far-fade` and `--desk-far-wait`: how long the far view's
+ *   ground takes to fade in, and how long it waits first. It waits for the
+ *   plane to arrive and it leaves at once, so it is never drawn while the
+ *   plane is changing size. Drawing nine grounds at full size on the way
+ *   was most of what a zoom cost.
  */
 desk-world.class {
 	--desk-greek: 0;
@@ -31,6 +36,8 @@ desk-world.class {
 	&[data-zoom="out"] {
 		--desk-greek: 1;
 		--desk-news-state: running;
+		--desk-far-fade: 200ms;
+		--desk-far-wait: var(--desk-move);
 	}
 
 	/* The window. Its size is what `cqw` and `cqh` mean inside it. */

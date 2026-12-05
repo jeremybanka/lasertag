@@ -45,8 +45,9 @@ function stops(page: Page): Locator {
 function calendar(page: Page): Locator {
 	return page.locator(`form-date[data-open] date-grid`)
 }
-function status(page: Page): Locator {
-	return page.locator(`form-sheet > footer > output`)
+/** What the row with the buttons has to say about what they did. */
+function booking(page: Page): Locator {
+	return page.locator(`form-column`).nth(2).locator(`form-row > span`).last()
 }
 
 test(`W and S, J and K and the arrows walk the controls`, async ({ page }) => {
@@ -243,11 +244,11 @@ test(`the pointer picks a stop, flips a switch, makes a choice and books`, async
 	await expect(sendBy.locator(`[aria-checked="true"]`)).toHaveText(`both`)
 
 	await page.locator(`form-button button`, { hasText: `book` }).click()
-	await expect(status(page)).toHaveText(
-		`booked Harbour East to ${third}, 2026-12-04`,
-	)
+	// The form says so beside the button, under the trip it has read back.
+	await expect(review(page, 0)).toHaveText(`Harbour East to ${third}`)
+	await expect(booking(page)).toHaveText(`booked`)
 
 	await page.locator(`form-button button`, { hasText: `discard` }).click()
-	await expect(status(page)).toHaveText(`discarded`)
+	await expect(booking(page)).toHaveText(`discarded`)
 	await expect(to(page)).toHaveValue(`Kyoto`)
 })

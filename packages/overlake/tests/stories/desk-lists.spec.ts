@@ -51,8 +51,9 @@ function pending(page: Page, row: number): Locator {
 function sheetButton(page: Page, name: string): Locator {
 	return page.locator(`form-column`).last().locator(`button`, { hasText: name })
 }
-function status(page: Page): Locator {
-	return page.locator(`form-sheet > footer > output`)
+/** What a row has to say for itself, after its name and its control. */
+function remark(page: Page, row: number): Locator {
+	return page.locator(`form-column`).last().locator(`form-row > span`).nth(row)
 }
 
 test(`the list is one Tab stop that remembers its row`, async ({ page }) => {
@@ -71,7 +72,6 @@ test(`the list is one Tab stop that remembers its row`, async ({ page }) => {
 test(`Q and E go a group back and a group on`, async ({ page }) => {
 	await page.keyboard.press(`e`)
 	await expect(stop(page, `Bay Terrace`)).toBeFocused()
-	await expect(status(page)).toHaveText(`stops under b`)
 	// The group's letter is at the top, in the margin.
 	await expect.poll(() => pinned(page)).toBe(`b`)
 
@@ -105,7 +105,6 @@ test(`G brings out the index, where a letter is a place to go`, async ({
 	await page.keyboard.press(`t`)
 	await expect(indexOut(page)).toHaveCount(0)
 	await expect(stop(page, `Tannery`)).toBeFocused()
-	await expect(status(page)).toHaveText(`stops under t`)
 
 	// Escape puts the index away and leaves the cursor where it was.
 	await page.keyboard.press(`g`)
@@ -142,7 +141,7 @@ test(`a click on a letter in the margin brings out the index`, async ({
 	await expect(indexOut(page)).toHaveCount(0)
 })
 
-test(`X asks before a stop is closed, and each answer has a letter`, async ({
+test(`X asks before a stop is closed; C cancels and V confirms`, async ({
 	page,
 }) => {
 	const struck = page.locator(`jump-list li[data-struck]`)
@@ -150,37 +149,42 @@ test(`X asks before a stop is closed, and each answer has a letter`, async ({
 
 	await page.keyboard.press(`x`)
 	await expect(question(page).locator(`h2`)).toHaveText(`Close Abbey Road?`)
+	// The answers lie in the order of their keys: C to cancel, V to confirm.
 	await expect(answers).toHaveCount(2)
-	await expect(answers.nth(0)).toBeFocused()
-	await page.keyboard.press(`ArrowRight`)
+	await expect(answers.nth(0).locator(`kbd`)).toHaveText(`c`)
+	await expect(answers.nth(0).locator(`span`)).toHaveText(`keep it`)
+	await expect(answers.nth(1).locator(`kbd`)).toHaveText(`v`)
+	await expect(answers.nth(1).locator(`span`)).toHaveText(`close it`)
+	// The keys start on confirm, and the arrows go between the two.
 	await expect(answers.nth(1)).toBeFocused()
+	await page.keyboard.press(`ArrowLeft`)
+	await expect(answers.nth(0)).toBeFocused()
 
-	// K keeps it: nothing is struck, and the keys go back to the row.
-	await page.keyboard.press(`k`)
+	// C cancels: nothing is struck, and the keys go back to the row.
+	await page.keyboard.press(`c`)
 	await expect(question(page)).toHaveCount(0)
 	await expect(struck).toHaveCount(0)
 	await expect(stop(page, `Abbey Road`)).toBeFocused()
 
-	// C closes it.
+	// V confirms, and the row says what was done to it.
 	await page.keyboard.press(`x`)
-	await expect(answers.nth(0)).toBeFocused()
-	await page.keyboard.press(`c`)
+	await expect(answers.nth(1)).toBeFocused()
+	await page.keyboard.press(`v`)
 	await expect(question(page)).toHaveCount(0)
 	await expect(struck).toHaveCount(1)
 	await expect(stop(page, `Abbey Road`).locator(`span`)).toHaveText(`closed`)
 	await expect(pending(page, 0)).toHaveText(`1`)
 	await expect(pending(page, 1)).toHaveText(`Abbey Road`)
-	await expect(status(page)).toHaveText(`closed Abbey Road`)
 	await expect(stop(page, `Abbey Road`)).toBeFocused()
 
 	// A closed stop reopens without being asked about.
 	await page.keyboard.press(`x`)
 	await expect(struck).toHaveCount(0)
-	await expect(status(page)).toHaveText(`reopened Abbey Road`)
+	await expect(stop(page, `Abbey Road`).locator(`span`)).toHaveText(`reopened`)
 
-	// Enter gives the answer the keys are on, which is the first.
+	// Enter gives the answer the keys are on, which is confirm.
 	await page.keyboard.press(`x`)
-	await expect(answers.nth(0)).toBeFocused()
+	await expect(answers.nth(1)).toBeFocused()
 	await page.keyboard.press(`Enter`)
 	await expect(question(page)).toHaveCount(0)
 	await expect(struck).toHaveCount(1)
@@ -194,6 +198,29 @@ test(`X asks before a stop is closed, and each answer has a letter`, async ({
 	await expect(question(page)).toHaveCount(0)
 	await expect(struck).toHaveCount(1)
 	await expect(stop(page, `Alder Quay`)).toBeFocused()
+})
+
+test(`a question hangs off the row it is about, and that row shows through it`, async ({
+	page,
+}) => {
+	await page.keyboard.press(`e`)
+	await expect(stop(page, `Bay Terrace`)).toBeFocused()
+	await page.keyboard.press(`x`)
+	await expect(question(page).locator(`h2`)).toHaveText(`Close Bay Terrace?`)
+	await expect
+		.poll(async () => {
+			const row = await stop(page, `Bay Terrace`).boundingBox()
+			const box = await question(page).boundingBox()
+			const words = await question(page).locator(`h2`).boundingBox()
+			if (row === null || box === null || words === null) return `no box`
+			const faults: string[] = []
+			if (Math.abs(box.x - row.x) > 1) faults.push(`not at the row's start`)
+			if (Math.abs(box.y - row.y) > 1) faults.push(`not over the row`)
+			if (box.width < row.width - 1) faults.push(`narrower than the row`)
+			if (words.y < row.y + row.height - 1) faults.push(`words on the row`)
+			return faults.join(`, `)
+		})
+		.toBe(``)
 })
 
 test(`a fold opens to the right, shuts to the left and keeps its rows out of the way`, async ({
@@ -240,27 +267,33 @@ test(`publish and discard ask, or say there is nothing to do`, async ({
 	await sheetButton(page, `publish`).click()
 	await expect(question(page).locator(`h2`)).toHaveText(`Nothing has changed`)
 	await expect(question(page).locator(`button`)).toHaveCount(1)
-	await page.keyboard.press(`o`)
+	await page.keyboard.press(`v`)
+	await expect(question(page)).toHaveCount(0)
+	// With no answer that cancels, C puts it away all the same.
+	await sheetButton(page, `discard`).click()
+	await expect(question(page).locator(`h2`)).toHaveText(`Nothing has changed`)
+	await page.keyboard.press(`c`)
 	await expect(question(page)).toHaveCount(0)
 
 	await stop(page, `Abbey Road`).focus()
 	await page.keyboard.press(`x`)
-	await expect(question(page).locator(`button`).nth(0)).toBeFocused()
-	await page.keyboard.press(`c`)
+	await expect(question(page).locator(`button`).nth(1)).toBeFocused()
+	await page.keyboard.press(`v`)
 	await expect(question(page)).toHaveCount(0)
 	await expect(pending(page, 0)).toHaveText(`1`)
 
 	await sheetButton(page, `publish`).click()
 	await expect(question(page).locator(`h2`)).toHaveText(`Publish 1 change?`)
-	await page.keyboard.press(`n`)
+	await page.keyboard.press(`c`)
 	await expect(question(page)).toHaveCount(0)
 	await expect(pending(page, 0)).toHaveText(`1`)
 
 	await sheetButton(page, `discard`).click()
 	await expect(question(page).locator(`h2`)).toHaveText(`Discard 1 change?`)
-	await page.keyboard.press(`d`)
+	await page.keyboard.press(`v`)
 	await expect(question(page)).toHaveCount(0)
 	await expect(pending(page, 0)).toHaveText(`0`)
-	await expect(status(page)).toHaveText(`discarded 1 change`)
+	// The row with the buttons says what they did.
+	await expect(remark(page, 2)).toHaveText(`discarded 1 change`)
 	await expect(page.locator(`jump-list li[data-struck]`)).toHaveCount(0)
 })

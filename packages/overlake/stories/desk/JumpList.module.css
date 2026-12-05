@@ -16,8 +16,8 @@ jump-list.class {
 
 	> header {
 		padding: 0 0 calc(10 * var(--wp)) var(--margin);
-		font-size: calc(36 * var(--wp));
-		font-weight: var(--font-weight-light);
+		font-size: calc(32 * var(--wp));
+		font-weight: var(--font-weight-semilight);
 		line-height: 1.2;
 		text-transform: lowercase;
 		white-space: nowrap;

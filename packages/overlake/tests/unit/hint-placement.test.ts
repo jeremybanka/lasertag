@@ -29,6 +29,15 @@ void describe(`placeHints`, () => {
 		assert.equal(layout?.plates.length, 6)
 	})
 
+	void test(`the bow is never more than three hints deep`, () => {
+		const deepest = HINT_PLATE.full.height * 3 + 4
+		for (let count = 1; count <= 9; count++) {
+			const layout = placeHints(count, { right: 2000, below: 2000 })
+			assert.equal(layout?.shape, `bow`)
+			assert.ok((layout?.height ?? Infinity) <= deepest, `${count} hints`)
+		}
+	})
+
 	void test(`near an edge the shape changes before the words are dropped`, () => {
 		// Too narrow for the bow, wide enough for a column of words.
 		assert.deepEqual(
@@ -39,7 +48,7 @@ void describe(`placeHints`, () => {
 			[[`column`, `full`]],
 		)
 		// Too shallow for a column, so the hints lie down in a row.
-		const shallow = placeHints(6, { right: 1000, below: 40 })
+		const shallow = placeHints(6, { right: 1000, below: 30 })
 		assert.equal(shallow?.shape, `row`)
 		assert.equal(shallow?.form, `full`)
 		// Too narrow for words at all.

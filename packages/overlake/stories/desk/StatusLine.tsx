@@ -8,7 +8,6 @@ import {
 	deskHintsAtom,
 	deskPlaceSelector,
 	deskSelectionAtom,
-	deskStatusAtom,
 } from "./desk-state.ts"
 import css from "./StatusLine.module.css"
 
@@ -31,16 +30,15 @@ function matching(query: string): DeskCommand[] {
 }
 
 /**
- * The one line of the desk that is not content. It says where the cursor is,
- * what last happened, and which keys to start with. News goes here instead
- * of over the work: it is said once, quietly, and stays until replaced.
+ * The one line of the desk that is not content. It says where the cursor is
+ * and which keys to start with. It does not carry news: whatever is done to
+ * a row is said on that row, where the eyes already are.
  *
  * The backtick turns it into a command line, the third route to every
  * command after the pointer and the keys. Each command it offers is printed
  * with its key, so asking by name teaches the key.
  */
 export function StatusLine(): SpaElement {
-	const getStatus = useGetter(deskStatusAtom)
 	const getSelection = useGetter(deskSelectionAtom)
 	const getCommand = useGetter(deskCommandAtom)
 	const setCommand = useSetter(deskCommandAtom)
@@ -77,7 +75,6 @@ export function StatusLine(): SpaElement {
 					<b>{getSelection().length} selected</b>
 				) : null}
 			</status-place>
-			<output>{getStatus()}</output>
 			<status-keys>
 				{LEGEND.map(([keys, use]) => (
 					<span key={keys}>

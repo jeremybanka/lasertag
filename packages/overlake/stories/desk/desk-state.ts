@@ -9,7 +9,6 @@ import {
 
 import type { DeskPivot, DeskRowData } from "./desk-data.ts"
 import { DESK_ACROSS, DESK_LISTS, DESK_SPACES } from "./desk-data.ts"
-import type { HintLayout } from "./hint-placement.ts"
 
 /**
  * Where the desk is looking. `zoom` is `in` on one place or `out` over all of
@@ -76,28 +75,27 @@ export const deskHintsAtom = atom<boolean>({
 })
 
 /**
- * The hints that are showing, and where. They have two surfaces:
- *
- * - `fan`: at the pointer, at `x` and `y` in the window, arranged by `layout`.
- * - `rail`: hung off the row whose element id is `anchor`.
+ * A row's hints: whether they are out, and the element id of the row they
+ * are hung from. A row is a small thing to point at, so its hints belong to
+ * it and not to the pointer, however they were asked for.
  */
-export type DeskHint = {
-	surface: `fan` | `none` | `rail`
-	x: number
-	y: number
-	layout: HintLayout | undefined
-	anchor: string
-}
+export type DeskHint = { open: boolean; anchor: string }
 
 export const deskHintAtom = atom<DeskHint>({
 	key: `deskHint`,
-	default: { surface: `none`, x: 0, y: 0, layout: undefined, anchor: `` },
+	default: { open: false, anchor: `` },
 })
 
-/** The last thing that happened, said once in the status line. */
-export const deskStatusAtom = atom<string>({
-	key: `deskStatus`,
-	default: ``,
+/**
+ * The last thing that was done, said on the row it was done to: `anchor` is
+ * that row's element id. `serial` counts them, so the same news twice is
+ * said twice.
+ */
+export type DeskNote = { anchor: string; text: string; serial: number }
+
+export const deskNoteAtom = atom<DeskNote>({
+	key: `deskNote`,
+	default: { anchor: ``, text: ``, serial: 0 },
 })
 
 export type DeskCommandLine = { open: boolean; query: string; index: number }
@@ -151,33 +149,18 @@ export function noteInput(input: DeskView[`input`]): void {
 
 export function closeHint(): void {
 	setState(deskHintAtom, (hint): DeskHint =>
-		hint.surface === `none` ? hint : { ...hint, surface: `none` },
+		hint.open ? { ...hint, open: false } : hint,
 	)
 }
 
-export function openFan(x: number, y: number, layout: HintLayout): void {
-	setState(deskHintAtom, (hint): DeskHint => ({
-		...hint,
-		surface: `fan`,
-		x,
-		y,
-		layout,
-	}))
-}
-
 export function openRail(anchor: string): void {
-	setState(deskHintAtom, (hint): DeskHint => ({
-		...hint,
-		surface: `rail`,
-		anchor,
-	}))
+	setState(deskHintAtom, { open: true, anchor })
 }
 
-/** Turn hints on or off, and say which. Returns whether they are now on. */
+/** Turn hints on or off. Returns whether they are now on. */
 export function toggleHints(): boolean {
 	const on = !getState(deskHintsAtom)
 	setState(deskHintsAtom, on)
-	setState(deskStatusAtom, on ? `hints on` : `hints off`)
 	if (!on) closeHint()
 	return on
 }
@@ -322,6 +305,149 @@ export function turnPivotTo(
 	)
 }
 
+/**
+ * A column's page while a trackpad carries it sideways, the way a finger
+ * carries a pivot on the phone.
+ *
+ * - `offset`: how far the page has been carried, in CSS pixels. Positive is
+ *   on, toward the next view.
+ * - `ghost`: the view drawn beside the one that is showing. While the page
+ *   is carried it is the one being carried to; once the column has turned,
+ *   it is the one being left.
+ * - `side`: which side of the page the ghost is on.
+ * - `settling`: whether the fingers have let go and the page is coming to
+ *   rest by itself.
+ */
+export type DeskSwipe = {
+	offset: number
+	ghost: number | undefined
+	side: -1 | 1
+	settling: boolean
+}
+
+const AT_REST: DeskSwipe = {
+	offset: 0,
+	ghost: undefined,
+	side: 1,
+	settling: false,
+}
+
+export const deskSwipeAtoms = atomFamily<DeskSwipe, string>({
+	key: `deskSwipe`,
+	default: AT_REST,
+})
+
+/** How far across the page a swipe turns it without waiting to be let go. */
+const TURN_AT = 0.5
+/** How far across the page a swipe must be to turn it once it is let go. */
+const TURN_WHEN_LET_GO = 0.2
+/** How long a swipe is quiet before it counts as let go. */
+const LET_GO = 90
+/** How long a swipe that turned its page goes on being ignored as it coasts. */
+const COAST = 140
+/** How long the page takes to come to rest. The stylesheet uses it too. */
+export const SWIPE_SETTLE = 240
+
+const letGo = new Map<string, ReturnType<typeof setTimeout>>()
+const coast = new Map<string, ReturnType<typeof setTimeout>>()
+const settling = new Set<string>()
+
+/** Bring the page to rest from wherever it was let go, then put the ghost away. */
+function settleSwipe(key: string): void {
+	settling.add(key)
+	// Two frames: the page is drawn where it was let go before it moves on.
+	requestAnimationFrame(() => {
+		requestAnimationFrame(() => {
+			setState(deskSwipeAtoms, key, (now) => ({
+				...now,
+				offset: 0,
+				settling: true,
+			}))
+			setTimeout(() => {
+				settling.delete(key)
+				setState(deskSwipeAtoms, key, AT_REST)
+			}, SWIPE_SETTLE)
+		})
+	})
+}
+
+/**
+ * Turn the column to the view its page was being carried to. The new view
+ * is drawn where its ghost was and the old one becomes the ghost, so
+ * nothing jumps; then both come to rest.
+ */
+function turnSwipe(space: number, column: number, width: number): void {
+	const key = columnKey(space, column)
+	const { offset, side } = getState(deskSwipeAtoms, key)
+	const before = getState(deskColumnAtoms, key).pivot
+	// The rest of this swipe is its coasting, and turns nothing more.
+	coast.set(
+		key,
+		setTimeout(() => coast.delete(key), COAST),
+	)
+	turnPivot(side, space, column)
+	setState(deskSwipeAtoms, key, {
+		offset: offset - side * width,
+		ghost: before,
+		side: side === 1 ? -1 : 1,
+		settling: false,
+	})
+	settleSwipe(key)
+}
+
+/**
+ * Carry a column's page `delta` pixels sideways with the fingers on a
+ * trackpad. `width` is how wide the page is.
+ *
+ * The page follows the fingers, with the view it is going to beside it. Past
+ * the middle it turns. Let go short of that, it turns if it was carried a
+ * fifth of the way and goes back if it was not. One swipe turns one page,
+ * however long it coasts.
+ */
+export function carryPivot(
+	space: number,
+	column: number,
+	delta: number,
+	width: number,
+): void {
+	const count = planOf(space).columns[column]?.pivots.length ?? 0
+	if (count < 2 || width <= 0) return
+	const key = columnKey(space, column)
+	if (coast.has(key)) {
+		clearTimeout(coast.get(key))
+		coast.set(
+			key,
+			setTimeout(() => coast.delete(key), COAST),
+		)
+		return
+	}
+	if (settling.has(key)) return
+	clearTimeout(letGo.get(key))
+	closeHint()
+	const carried = getState(deskSwipeAtoms, key).offset + delta
+	const offset = Math.max(-width, Math.min(width, carried))
+	const side = offset < 0 ? -1 : 1
+	const pivot = getState(deskColumnAtoms, key).pivot
+	setState(deskSwipeAtoms, key, {
+		offset,
+		ghost: (pivot + side + count) % count,
+		side,
+		settling: false,
+	})
+	if (Math.abs(offset) >= width * TURN_AT) {
+		turnSwipe(space, column, width)
+		return
+	}
+	letGo.set(
+		key,
+		setTimeout(() => {
+			const far = Math.abs(getState(deskSwipeAtoms, key).offset)
+			if (far >= width * TURN_WHEN_LET_GO) turnSwipe(space, column, width)
+			else settleSwipe(key)
+		}, LET_GO),
+	)
+}
+
 export function setZoom(zoom: DeskView[`zoom`], space?: number): void {
 	closeHint()
 	setState(deskViewAtom, (view) => {
@@ -342,7 +468,6 @@ function resetColumns(): void {
 		...now,
 		weights: planOf(space).columns.map((column) => column.weight),
 	}))
-	setState(deskStatusAtom, `columns reset`)
 }
 
 /** The rows an action applies to: the selection if the cursor is in it. */
@@ -365,8 +490,14 @@ function remember(): void {
 	if (history.length > 50) history.shift()
 }
 
-function count(ids: string[]): string {
-	return ids.length === 1 ? `1 row` : `${ids.length} rows`
+/**
+ * Say what was done, where it was done: on the row under the cursor, which
+ * is the row itself, or the one that has taken a deleted row's place.
+ */
+function note(done: string, ids: string[] = []): void {
+	const anchor = cursorRowId() ?? ``
+	const text = ids.length > 1 ? `${done} ${ids.length} rows` : done
+	setState(deskNoteAtom, (now) => ({ anchor, text, serial: now.serial + 1 }))
 }
 
 type DeskAction = `delete` | `duplicate` | `flag` | `read` | `select`
@@ -395,7 +526,7 @@ function act(action: DeskAction): void {
 			setState(deskSelectionAtom, (selection) =>
 				selection.filter((id) => !ids.includes(id)),
 			)
-			setState(deskStatusAtom, `deleted ${count(ids)}`)
+			note(`deleted`, ids)
 			break
 		case `duplicate`:
 			remember()
@@ -404,7 +535,7 @@ function act(action: DeskAction): void {
 					hit(row) ? [row, { ...row, id: `${row.id}+${++copies}` }] : [row],
 				),
 			)
-			setState(deskStatusAtom, `duplicated ${count(ids)}`)
+			note(`duplicated`, ids)
 			break
 		case `flag`:
 		case `read`: {
@@ -420,7 +551,7 @@ function act(action: DeskAction): void {
 					: value
 						? `marked unread`
 						: `marked read`
-			setState(deskStatusAtom, `${done} ${count(ids)}`)
+			note(done, ids)
 			break
 		}
 	}
@@ -431,12 +562,12 @@ function undo(): void {
 	const before = history.pop()
 	closeHint()
 	if (before === undefined) {
-		setState(deskStatusAtom, `nothing to undo`)
+		note(`nothing to undo`)
 		return
 	}
 	setState(deskListsAtom, before.lists)
 	setState(deskSelectionAtom, before.selection)
-	setState(deskStatusAtom, `undone`)
+	note(`undone`)
 }
 
 /** A click on a row: alone, with Ctrl or Command, or with Shift. */
@@ -533,17 +664,23 @@ export const DESK_COMMANDS: DeskCommand[] = [
 /** Put the desk back as it began, zoomed in or out. */
 export function resetDesk(zoom: DeskView[`zoom`] = `in`): void {
 	history.length = 0
+	for (const timers of [letGo, coast]) {
+		for (const timer of timers.values()) clearTimeout(timer)
+		timers.clear()
+	}
+	settling.clear()
 	resetState(deskListsAtom)
 	resetState(deskSelectionAtom)
 	resetState(deskHintAtom)
 	resetState(deskHintsAtom)
-	resetState(deskStatusAtom)
+	resetState(deskNoteAtom)
 	resetState(deskCommandAtom)
 	setState(deskViewAtom, { zoom, space: 0, input: `pointer` })
 	DESK_SPACES.forEach((space, index) => {
 		resetState(deskSpaceAtoms, index)
 		space.columns.forEach((_, column) => {
 			resetState(deskColumnAtoms, columnKey(index, column))
+			resetState(deskSwipeAtoms, columnKey(index, column))
 		})
 	})
 }

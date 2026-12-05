@@ -16,10 +16,6 @@ test.beforeEach(async ({ page }) => {
 	await page.locator(`desk-row`).first().hover({ trial: true })
 })
 
-/** The hints at the pointer, while they are out. */
-function fan(page: Page): Locator {
-	return page.locator(`key-fan[data-open]`)
-}
 /** The hints hung off the cursor row, while they are out. */
 function rail(page: Page): Locator {
 	return page.locator(`action-rail[data-open]`)
@@ -28,78 +24,37 @@ function world(page: Page): Locator {
 	return page.locator(`desk-world`)
 }
 
-type Landing = {
-	surface: `fan` | `none` | `rail`
-	shape: string
-	faults: string[]
-}
-
 /**
- * Where the hints landed for a pointer at `x`, `y`, and everything that is
- * wrong with it. A hint is never above the pointer or to its left, never
- * under the arrow, never past the edge of the desk, and never on another.
+ * How the rail hangs: `under` a cursor row or `over` one, holding on to it
+ * by a few pixels and starting where it starts, or else what is wrong with
+ * it. It is never past the edge of the desk.
  */
-function landing(page: Page, x: number, y: number): Promise<Landing> {
-	return page.evaluate(
-		([px, py]) => {
-			// Measure the hints where they come to rest, not on their way there.
-			for (const surface of document.querySelectorAll(`key-fan, action-rail`)) {
-				for (const animation of surface.getAnimations({ subtree: true })) {
-					animation.finish()
-				}
-			}
-			const desk = document.querySelector(`desk-world`)?.getBoundingClientRect()
-			const fanOut = document.querySelector(`key-fan[data-open]`)
-			const railOut = document.querySelector(`action-rail[data-open]`)
-			const faults: string[] = []
-			if (desk === undefined) return { surface: `none`, shape: ``, faults }
-			if (fanOut instanceof HTMLElement) {
-				const plates = [...fanOut.querySelectorAll(`hint-plate`)].map((plate) =>
-					plate.getBoundingClientRect(),
-				)
-				for (const plate of plates) {
-					if (plate.left < px - 0.5) faults.push(`left of the pointer`)
-					if (plate.top < py - 0.5) faults.push(`above the pointer`)
-					if (plate.left < px + 13 && plate.top < py + 19) {
-						faults.push(`under the arrow`)
-					}
-					if (
-						plate.right > desk.right + 0.5 ||
-						plate.bottom > desk.bottom + 0.5
-					) {
-						faults.push(`past the edge`)
-					}
-				}
-				const stacked = plates.some((a, i) =>
-					plates.some(
-						(b, j) =>
-							j > i &&
-							a.left < b.right - 0.5 &&
-							b.left < a.right - 0.5 &&
-							a.top < b.bottom - 0.5 &&
-							b.top < a.bottom - 0.5,
-					),
-				)
-				if (stacked) faults.push(`on another hint`)
-				const shape = `${fanOut.dataset[`form`]} ${fanOut.dataset[`shape`]}`
-				return { surface: `fan`, shape, faults }
-			}
-			if (railOut !== null) {
-				const box = railOut.getBoundingClientRect()
-				if (
-					box.left < desk.left ||
-					box.right > desk.right ||
-					box.top < desk.top ||
-					box.bottom > desk.bottom
-				) {
-					faults.push(`past the edge`)
-				}
-				return { surface: `rail`, shape: `rail`, faults }
-			}
-			return { surface: `none`, shape: ``, faults }
-		},
-		[x, y] as const,
-	)
+function hanging(page: Page): Promise<string> {
+	return page.evaluate(() => {
+		const desk = document.querySelector(`desk-world`)?.getBoundingClientRect()
+		const box = document
+			.querySelector(`action-rail[data-open]`)
+			?.getBoundingClientRect()
+		if (desk === undefined || box === undefined) return `no rail`
+		if (
+			box.left < desk.left ||
+			box.right > desk.right ||
+			box.top < desk.top ||
+			box.bottom > desk.bottom
+		) {
+			return `past the edge`
+		}
+		for (const row of document.querySelectorAll(`desk-row[data-cursor]`)) {
+			const edge = row.getBoundingClientRect()
+			if (Math.abs(box.left - edge.left) > 1) continue
+			// It holds on to its row by a few pixels, and no more.
+			const under = edge.bottom - box.top
+			const over = box.bottom - edge.top
+			if (under >= -1 && under <= 5) return `under`
+			if (over >= -1 && over <= 5) return `over`
+		}
+		return `not against a cursor row`
+	})
 }
 
 /** Two frames: long enough for a change of state to reach the page. */
@@ -116,7 +71,7 @@ function settled(page: Page): Promise<void> {
 	)
 }
 
-test(`resting the pointer on a row springs its hints below and to the right`, async ({
+test(`resting the pointer on a row hangs its hints under the row, not at the pointer`, async ({
 	page,
 }) => {
 	const row = page.locator(`desk-row`).nth(3)
@@ -133,71 +88,69 @@ test(`resting the pointer on a row springs its hints below and to the right`, as
 			return row.getAttribute(`data-cursor`)
 		})
 		.not.toBe(null)
-	await expect(fan(page)).toHaveCount(1)
-	const got = await landing(page, x, y)
-	expect(got.shape).toBe(`full bow`)
-	expect(got.faults).toEqual([])
+	await expect(rail(page)).toHaveCount(1)
+	// A row is too small a thing for hints sprung from the pointer.
+	await expect(page.locator(`key-fan`)).toHaveCount(0)
+	expect(await hanging(page)).toBe(`under`)
 
-	// The hints hold while the pointer goes down to the last of them.
-	const last = await fan(page).locator(`hint-plate`).last().boundingBox()
+	// It is this row's rail, and the row is whole above it.
+	const hung = await rail(page).boundingBox()
+	if (hung === null) throw new Error(`the rail has no box`)
+	expect(box.y + box.height - hung.y).toBeLessThanOrEqual(5)
+	expect(box.y + box.height - hung.y).toBeGreaterThanOrEqual(0)
+
+	// It holds while the pointer goes down to the last of its hints.
+	const last = await rail(page).locator(`hint-plate`).last().boundingBox()
 	if (last === null) throw new Error(`the last hint has no box`)
 	await page.mouse.move(last.x + 20, last.y + last.height / 2, { steps: 12 })
 	await settled(page)
-	await expect(fan(page)).toHaveCount(1)
+	await expect(rail(page)).toHaveCount(1)
+
+	// And lets go when the pointer goes to another row.
+	const other = await page.locator(`desk-row`).nth(9).boundingBox()
+	if (other === null) throw new Error(`the other row has no box`)
+	await page.mouse.move(other.x + 500, other.y + other.height / 2, {
+		steps: 6,
+	})
+	await settled(page)
+	await expect(rail(page)).toHaveCount(0)
 })
 
-test(`a right-click asks at once, and no hint is ever above or left of the pointer`, async ({
+test(`a right-click asks at once, and the rail is always against its row`, async ({
 	page,
 }) => {
 	const faults: string[] = []
-	const shapes = new Set<string>()
-	let fans = 0
-	for (const y of [70, 186, 302, 418, 534, 650, 766, 852]) {
-		for (let x = 12; x < VIEW.width; x += 157) {
-			// Out of reach of the last hints, so they let go.
+	const ways = new Set<string>()
+	let rails = 0
+	for (const y of [86, 186, 302, 418, 534, 650, 766, 852]) {
+		for (let x = 30; x < VIEW.width; x += 157) {
+			// Off every row, so the last rail lets go.
 			await page.mouse.move(4, 4)
 			await page.mouse.move(x, y)
 			await page.mouse.click(x, y, { button: `right` })
 			await settled(page)
-			const got = await landing(page, x, y)
-			if (got.surface === `fan`) fans++
-			if (got.shape !== ``) shapes.add(got.shape)
-			for (const fault of got.faults) faults.push(`${x},${y}: ${fault}`)
+			const got = await hanging(page)
+			if (got === `no rail`) continue
+			rails++
+			if (got === `under` || got === `over`) ways.add(got)
+			else faults.push(`${x},${y}: ${got}`)
 		}
 	}
 	expect(faults).toEqual([])
-	// It did look at hints, and at more than the one shape.
-	expect(fans).toBeGreaterThan(20)
-	expect(shapes.size).toBeGreaterThan(2)
+	// It did look at rails, and at the bottom of the desk they turn over.
+	expect(rails).toBeGreaterThan(20)
+	expect([...ways].sort()).toEqual([`over`, `under`])
+	await expect(page.locator(`key-fan`)).toHaveCount(0)
 })
 
-test(`at rest the keys hang a rail off the cursor row, and Tab asks for it at once`, async ({
+test(`at rest the keys hang a rail under the cursor row, and Tab asks for it at once`, async ({
 	page,
 }) => {
 	await page.keyboard.press(`s`)
 	await page.keyboard.press(`s`)
 	await page.keyboard.press(`s`)
 	await expect(rail(page)).toHaveCount(1)
-
-	// It lies on the lower edge of a cursor row, inside the desk.
-	const hung = await page.evaluate(() => {
-		const box = document
-			.querySelector(`action-rail[data-open]`)
-			?.getBoundingClientRect()
-		if (box === undefined) return false
-		return [...document.querySelectorAll(`desk-row[data-cursor]`)].some(
-			(row) => {
-				const edge = row.getBoundingClientRect()
-				return (
-					box.top > edge.top &&
-					box.top < edge.bottom + 4 &&
-					box.left >= edge.left - 1
-				)
-			},
-		)
-	})
-	expect(hung).toBe(true)
-	expect((await landing(page, 0, 0)).faults).toEqual([])
+	expect(await hanging(page)).toBe(`under`)
 
 	await page.keyboard.press(`Tab`)
 	await expect(rail(page)).toHaveCount(0)
@@ -232,7 +185,6 @@ test(`? turns the hints off and on; off, they come only when asked`, async ({
 		})
 		.not.toBe(null)
 	await page.waitForTimeout(1000)
-	await expect(fan(page)).toHaveCount(0)
 	await expect(rail(page)).toHaveCount(0)
 
 	// Tab still asks.
@@ -242,4 +194,37 @@ test(`? turns the hints off and on; off, they come only when asked`, async ({
 
 	await page.keyboard.press(`?`)
 	await expect(world(page)).toHaveAttribute(`data-hints`, `on`)
+})
+
+test(`what is done to a row is said on that row, and nowhere else`, async ({
+	page,
+}) => {
+	const note = page.locator(`row-note[data-open]`)
+	await page.keyboard.press(`s`)
+	await page.keyboard.press(`f`)
+	await expect(note).toHaveText(`flagged`)
+	// It lies on the upper edge of the cursor row, inside it from side to side.
+	await expect
+		.poll(async () => {
+			const row = await page.locator(`desk-row[data-cursor]`).boundingBox()
+			const box = await note.boundingBox()
+			if (row === null || box === null) return `no box`
+			const faults: string[] = []
+			if (box.x < row.x - 1 || box.x + box.width > row.x + row.width + 1) {
+				faults.push(`off the row's ends`)
+			}
+			if (box.y > row.y || box.y + box.height < row.y) {
+				faults.push(`not on the row's upper edge`)
+			}
+			return faults.join(`, `)
+		})
+		.toBe(``)
+
+	await page.keyboard.press(`z`)
+	await expect(note).toHaveText(`undone`)
+	await page.keyboard.press(`z`)
+	await expect(note).toHaveText(`nothing to undo`)
+
+	// The line at the bottom says where the cursor is, and carries no news.
+	await expect(page.locator(`status-line output`)).toHaveCount(0)
 })

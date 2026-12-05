@@ -54,7 +54,6 @@ export function JumpList(props: {
 	name: string
 	title: string
 	groups: JumpGroup[]
-	onJump?: (label: string) => void
 	onStrike?: (row: string) => void
 }): SpaElement {
 	const listId = useId()
@@ -83,7 +82,6 @@ export function JumpList(props: {
 		if (scroller === null || group === null) return
 		scroller.scrollTop = group.offsetTop
 		group.querySelector<HTMLElement>(`li`)?.focus({ preventScroll: true })
-		props.onJump?.(label)
 	}
 	const walk = (step: number): void => {
 		// On to the next letter that has rows, the way the key points.

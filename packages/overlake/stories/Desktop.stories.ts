@@ -1,9 +1,9 @@
 import type { Meta } from "@storybook/react-vite"
 
 import {
+	Canvas,
 	Controls,
 	DateField,
-	Keys,
 	Overview,
 	Rail,
 	Workbench,
@@ -16,8 +16,8 @@ export default meta
 
 export const Desk = stage(Workbench)
 export const ZoomedOut = stage(Overview)
-export const KeysUnderTheHand = stage(Keys)
 export const ActionRail = stage(Rail)
+export const PointerHints = stage(Canvas)
 export const ControlSet = stage(Controls)
 export const DateEntry = stage(DateField)
 export const ListsAndFolds = stage(Lists)

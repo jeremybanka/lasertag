@@ -78,8 +78,8 @@ form-date.class {
 			gap: calc(14 * var(--wp));
 			overflow: hidden;
 			padding-left: var(--cell);
-			font-size: calc(36 * var(--wp));
-			font-weight: var(--font-weight-light);
+			font-size: calc(32 * var(--wp));
+			font-weight: var(--font-weight-semilight);
 			line-height: 1.2;
 			text-transform: lowercase;
 			white-space: nowrap;

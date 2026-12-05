@@ -90,15 +90,26 @@ export function stopsOn(line: string): number {
 	return STOPS.filter((stop) => linesAt(stop).includes(line)).length
 }
 
-/** The stops under their first letters, with the closed ones struck. */
-export function stopGroups(closed: readonly string[]): JumpGroup[] {
+/**
+ * The stops under their first letters, with the closed ones struck. A stop
+ * that something was just done to says so in its own remark.
+ */
+export function stopGroups(
+	closed: readonly string[],
+	note: NetworkNote,
+): JumpGroup[] {
 	const groups: JumpGroup[] = []
 	for (const stop of STOPS) {
 		const label = stop.charAt(0).toLowerCase()
 		const struck = closed.includes(stop)
 		const row = {
 			name: stop,
-			remark: struck ? `closed` : linesAt(stop).join(`, `),
+			remark:
+				note.at === stop
+					? note.text
+					: struck
+						? `closed`
+						: linesAt(stop).join(`, `),
 			struck,
 		}
 		const last = groups.at(-1)
@@ -112,6 +123,18 @@ export function stopGroups(closed: readonly string[]): JumpGroup[] {
 export const closedStopsAtom = atom<string[]>({
 	key: `deskNetworkClosed`,
 	default: [],
+})
+
+/**
+ * The last thing that was done, and where: a stop's name, or `pending` for
+ * the sheet's own buttons. It is said there, in that row's remark, and
+ * nowhere else.
+ */
+export type NetworkNote = { at: string; text: string }
+
+export const networkNoteAtom = atom<NetworkNote>({
+	key: `deskNetworkNote`,
+	default: { at: ``, text: `` },
 })
 
 /** What is being asked, if anything. The question stays while it leaves. */
@@ -130,6 +153,7 @@ export const networkQuestionAtom = atom<NetworkQuestion>({
 export function resetNetwork(): void {
 	resetState(closedStopsAtom)
 	resetState(networkQuestionAtom)
+	resetState(networkNoteAtom)
 	resetState(jumpListAtoms, `stops`)
 	for (const line of NETWORK_LINES) resetState(deskFoldAtoms, line)
 }

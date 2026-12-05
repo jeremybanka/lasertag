@@ -1,9 +1,12 @@
 desk-column.class {
 	display: grid;
 	grid-template-rows: auto minmax(0, 1fr);
+	grid-template-columns: minmax(0, 1fr);
 	flex: 1 1 0;
 	min-width: 0;
 	min-height: 0;
+	/* A page carried sideways goes under the column's edge, not over the next. */
+	overflow: hidden;
 
 	> header {
 		position: relative;
@@ -13,8 +16,8 @@ desk-column.class {
 		> nav {
 			display: flex;
 			gap: calc(16 * var(--wp));
-			font-size: calc(36 * var(--wp));
-			font-weight: var(--font-weight-light);
+			font-size: calc(32 * var(--wp));
+			font-weight: var(--font-weight-semilight);
 			line-height: 1.2;
 			text-transform: lowercase;
 			white-space: nowrap;
@@ -40,7 +43,7 @@ desk-column.class {
 				font: inherit;
 				text-transform: inherit;
 				cursor: pointer;
-				transition: color 160ms linear, background-color 160ms linear;
+				transition: color 120ms linear;
 
 				&[aria-current="true"],
 				&:hover {
@@ -92,6 +95,9 @@ desk-column.class {
 	> desk-list {
 		position: relative;
 		display: grid;
+		/* Both pages lie in the one cell; a swipe says how far along they are. */
+		grid-area: 2 / 1;
+		translate: var(--swipe-x, 0px) 0;
 		grid-template-columns:
 			calc(15 * var(--wp))
 			max-content
@@ -117,5 +123,28 @@ desk-column.class {
 			color: var(--fg-soft-3);
 			font-size: var(--font-size-small);
 		}
+	}
+
+	/* The page beside the one that is showing, on whichever side it is on. */
+	> desk-list[data-ghost] {
+		translate: calc(var(--swipe-x, 0px) + var(--swipe-side, 1) * 100%) 0;
+		visibility: hidden;
+		overflow-y: hidden;
+		pointer-events: none;
+	}
+
+	&[data-swiping] > desk-list[data-ghost] {
+		visibility: visible;
+	}
+
+	/* Let go, the two pages come to rest together. */
+	&[data-settling] > desk-list {
+		transition: translate var(--swipe-settle, 240ms) var(--ease-out-quartic);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	desk-column.class[data-settling] > desk-list {
+		transition: none;
 	}
 }

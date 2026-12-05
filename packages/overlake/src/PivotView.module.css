@@ -43,7 +43,7 @@ pivot-view.class {
 			width: max-content;
 			color: var(--fg-color);
 			font-size: var(--font-size-extra-extra-large);
-			font-weight: var(--font-weight-light);
+			font-weight: var(--font-weight-semilight);
 			line-height: 1.2;
 			text-transform: lowercase;
 			white-space: nowrap;

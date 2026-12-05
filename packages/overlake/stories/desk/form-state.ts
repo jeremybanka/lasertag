@@ -81,9 +81,12 @@ export const formDateAtoms = atomFamily<FormDateState, string>({
 	default: { open: false, typed: `` },
 })
 
-/** What was last done with the form, said in its status line. */
-export const formStatusAtoms = atomFamily<string, string>({
-	key: `deskFormStatus`,
+/**
+ * What was last done at a row, by the row's name. The row says it in its
+ * own remark: a desk has no line somewhere else for news.
+ */
+export const formNoteAtoms = atomFamily<string, string>({
+	key: `deskFormNote`,
 	default: ``,
 })
 
@@ -96,5 +99,5 @@ export function resetForm(): void {
 	}
 	for (const name of Object.keys(FLAGS)) resetState(formFlagAtoms, name)
 	for (const name of Object.keys(NUMBERS)) resetState(formNumberAtoms, name)
-	resetState(formStatusAtoms, `form`)
+	resetState(formNoteAtoms, `book`)
 }

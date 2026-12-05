@@ -1,8 +1,10 @@
 /*
- * A line of hints on the cursor row's edge, set small enough to sit between
- * two lines of the timetable. Floating UI places it: it owns
- * `position`, `top`, `left` and `translate` here, so the slots the plates sit
- * in are what move when it opens.
+ * A line of hints under the cursor row, set small. It has no ground: the
+ * hints are type, set off from the row beneath the way every hint is, by a
+ * second copy in the ground color.
+ *
+ * Floating UI places it: it owns `position`, `top`, `left` and `translate`
+ * here, so the slots the plates sit in are what move when it opens.
  */
 action-rail.class {
 	position: absolute;
@@ -11,9 +13,10 @@ action-rail.class {
 	z-index: 2;
 	--hint-type: calc(16 * var(--wp));
 	--hint-offset: 1px;
-	--hint-halo: calc(3 * var(--wp));
 	--hint-padding: 0 calc(12 * var(--wp)) 0 0;
 	display: flex;
+	flex-wrap: wrap;
+	box-sizing: border-box;
 	width: max-content;
 	visibility: hidden;
 

@@ -256,7 +256,9 @@ of the library yet. What it tries:
   wide enough to see all of it: its sections are columns, and the bars
   between them drag. Alt and one notch of the wheel, a pinch, or Space pulls
   back to see every place at once, each reduced to its name and a sketch of
-  its rows.
+  its rows. Only the plane moves while it does: the rows change to their
+  sketch at once instead of fading there one by one, and the far view's
+  ground is drawn after the plane has arrived, so the move keeps its frames.
 - **A timetable.** Rows are 27 pixels tall and set on shared columns. The
   only structure is type and alignment.
 - **Pivots that peek.** A column's views are a pivot at a third of the phone's
@@ -269,20 +271,52 @@ of the library yet. What it tries:
 - **Keys under the left hand.** `x` deletes, `c` duplicates, `v` selects, `f`
   flags, `r` marks read, `z` undoes, `q` and `e` turn the pivot. There is no
   mode to enter.
-- **Hints, on two surfaces.** `?` turns them off and on. A hint is type with
-  no ground of its own, so the rows under it stay in view: a second copy of
-  the type, set off in the accent, marks it as a layer above them.
-  - _At the pointer._ Rest the pointer on a row, or right-click it, and the
-    keys spring out from three o'clock clockwise to six. They only ever go
-    below the pointer and to its right. Near an edge they do not turn around;
-    `placeHints` changes their shape instead, from a bow to a column, a block
-    or a row, and then cuts each hint down to its key.
-  - _On the row._ When the keys are driving, the cursor row hangs an action
-    rail off itself once they rest, and Tab asks for it at once. It is a line
-    of small type on the row's lower edge, between two lines. Floating UI
-    places it, through `@atom.io/spa/floating`.
-- **A status line.** News is said there once, not over the work. `/` or the
-  backtick turns it into a command line that prints each command's key.
+- **Hints, hung off what they are about.** `?` turns them off and on. They
+  have no glow and take no color of their own, and they are the same size
+  wherever they are: small type beside a key 18 pixels across, named by its
+  capital.
+  - _On a row: the action rail._ A row is a small thing to point at, so its
+    hints belong to it and not to the pointer. Rest the pointer on a row,
+    right-click it, let the keys rest, or press Tab, and the row hangs a rail
+    under itself: a line of type with no ground, lifted off the row beneath
+    by a second copy set off in the ground color. It holds on to its own row
+    by four pixels, which puts its words in the space between two lines of
+    type; it is never wider than its row, and at the bottom of a list it
+    goes over the row instead. Floating UI places it,
+    through `@atom.io/spa/floating`.
+  - _On a canvas: at the pointer._ Hints sprung from the pointer are only for
+    a target big enough to be inside of, where no edge is near enough to hang
+    anything from and the pointer is the only thing that says which part is
+    meant. `DeskCanvas` is one: its keys act where the pointer is, and a rest
+    or a right-click springs their hints out there, from three o'clock
+    clockwise to six. They are type with no ground, lifted off the sheet by a
+    second copy set off in the ground color; packed, with two pixels between
+    one key and the next; below the pointer and to its right only, and never
+    more than three deep. Near an edge they do not turn around; `placeHints`
+    changes their shape instead, from a bow to a block, a row or a column,
+    and then cuts each hint down to its key.
+- **A wheel clicks and a trackpad carries.** One click of a mouse wheel is
+  one step, wherever the wheel steps something: Alt and one click pulls back
+  or comes in, and one click over a column's headers turns its view. Fingers
+  on a trackpad are not clicks. Going sideways over a column they carry its
+  page with them, with the next view's page beside it, the way a finger
+  carries a pivot on the phone. Past the middle the page turns; let go a
+  fifth of the way along it turns too, and short of that it goes back. One
+  swipe turns one page, however long it coasts. No browser says which of the
+  two it is hearing, so the desk goes by what each sends: a wheel's old
+  measure of 120 to the click, a first event that is a jump, or a small one
+  that nothing follows.
+- **Nothing is said from the edge of the window.** A desk has no toasts and
+  no line of news. Whatever is done to a row is said on that row: `RowNote`
+  sets a word on its upper edge, which goes by itself after a moment, and a
+  form's row says it in its own remark. The line at the bottom only says
+  where the cursor is and which keys to start with. `/` or the backtick
+  turns it into a command line that prints each command's key.
+- **Two keys back and on, two keys no and yes.** `q` and `e` go back and
+  on wherever there is a before and an after: a pivot, a month, a group of a
+  list. Under them, `c` cancels and `v` confirms in every question. On the
+  timetable the same two keys still duplicate and select a row, which is not
+  yet settled.
 - **Motion sized to the input.** A keystroke gets less than a click.
 - **The controls, on a sheet of rows.** Control Set is a form set like the
   timetable: a name, a control and a remark on shared tracks, one row tall.
@@ -326,13 +360,16 @@ of the library yet. What it tries:
   switch; Enter, Space or a click turns it over; the cursor skips what a shut
   fold holds. The rows arrive together from a few pixels up, not one after
   another from 150 as they do on the phone.
-- **A question, docked.** `DeskMessage` is the desk's `MessageBox`, and it is
-  still a band across the top of the window and not a card in the middle. It
-  is set on the page's left margin in the page's sizes. Each answer has a
-  letter printed in it, and the letter gives the answer; Enter gives the one
-  the keys are on, the arrows and Tab go between them, and Escape backs out.
-  It is a native modal `<dialog>`, so the page behind takes no keys until it
-  is answered.
+- **A question, asked where you are looking.** `DeskMessage` is the desk's
+  `MessageBox`, but it is not docked to the top of the window as the phone's
+  is. It hangs off the row or button that had the keys when it was asked, as
+  wide as that row, as though the row had opened downward. The rest of the
+  page is washed back and that row is not. Its answers lie in the order of
+  their keys, `c` to cancel on the left and `v` to confirm on the right,
+  and each prints its key. Enter gives the one the keys are on, which is
+  confirm to begin with; the arrows and Tab go between them, and Escape
+  cancels. It is a native modal `<dialog>`, so the page behind takes no keys
+  until it is answered, and the keys go back to the row afterwards.
 
 ## What the evaluation found
 

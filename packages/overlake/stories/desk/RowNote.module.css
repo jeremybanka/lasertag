@@ -1,0 +1,61 @@
+/*
+ * A line of small type on the upper edge of the row it is about, set off
+ * from the rows the way a hint is: a second copy in the ground color, down
+ * and to the right. Floating UI places it: it owns `position`, `top`, `left`
+ * and `translate` here, so the type inside is what moves.
+ */
+row-note.class {
+	position: absolute;
+	top: 0;
+	left: 0;
+	z-index: 2;
+	display: block;
+	height: var(--note-height);
+	padding-right: var(--space-half);
+	visibility: hidden;
+	color: var(--fg-color);
+	font-size: calc(16 * var(--wp));
+	font-weight: var(--font-weight-semibold);
+	line-height: var(--note-height);
+	text-shadow: 1px 1px 0 var(--bg-color);
+	text-transform: lowercase;
+	white-space: nowrap;
+	pointer-events: none;
+
+	&[data-open] {
+		visibility: visible;
+	}
+
+	> span {
+		display: block;
+		animation: say 2600ms linear both;
+	}
+}
+
+/* In quickly, held long enough to read, and out by itself. */
+@keyframes say {
+	0% {
+		opacity: 0;
+		transform: translateY(4px);
+	}
+
+	6% {
+		opacity: 1;
+		transform: none;
+	}
+
+	80% {
+		opacity: 1;
+	}
+
+	100% {
+		opacity: 0;
+	}
+}
+
+/* Still said, and still gone after a moment: only the travel is dropped. */
+@media (prefers-reduced-motion: reduce) {
+	row-note.class > span {
+		animation-timing-function: step-end;
+	}
+}

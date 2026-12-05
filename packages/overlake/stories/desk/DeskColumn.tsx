@@ -10,8 +10,10 @@ import {
 	deskListsAtom,
 	deskSelectionAtom,
 	deskSpaceAtoms,
+	deskSwipeAtoms,
 	deskViewAtom,
 	shownRows,
+	SWIPE_SETTLE,
 	turnPivotTo,
 } from "./desk-state.ts"
 import css from "./DeskColumn.module.css"
@@ -27,6 +29,10 @@ const WHEEL_SIDEWAYS = `M9 3h8v20H9zM13 7v5M5 9l-4 4 4 4M21 9l4 4-4 4`
  * showing comes first at full strength, the others wait dimmed beside it, and
  * the column's edge cuts them off, which is what says there is more that way.
  * Point at the headers and a mark shows that the wheel turns them.
+ *
+ * Under the headers the list is a page. Fingers going sideways on a
+ * trackpad carry it with them, with the next view's page beside it, and it
+ * turns when it is carried past the middle or let go far enough along.
  */
 export function DeskColumn(props: {
 	space: number
@@ -40,11 +46,18 @@ export function DeskColumn(props: {
 	const getView = useGetter(deskViewAtom)
 	const getLists = useGetter(deskListsAtom)
 	const getSelection = useGetter(deskSelectionAtom)
+	const getSwipe = useGetter(deskSwipeAtoms, key)
 	let nav: HTMLElement | null = null
 	let list: HTMLElement | null = null
+	let beside: HTMLElement | null = null
 
 	const rows = (): ReturnType<typeof shownRows> =>
 		shownRows(getLists(), pivots[getColumn().pivot])
+	/** The rows of the page beside this one, while a swipe has it in view. */
+	const ghostRows = (): ReturnType<typeof shownRows> => {
+		const ghost = getSwipe().ghost
+		return ghost === undefined ? [] : shownRows(getLists(), pivots[ghost])
+	}
 	const focused = (): boolean =>
 		getView().space === props.space && getSpace().column === props.column
 	const cursor = (): number =>
@@ -60,7 +73,9 @@ export function DeskColumn(props: {
 			if (before === undefined) return
 			const { input } = getState(deskViewAtom)
 			const from = getColumn().direction === `forward` ? 1 : -1
-			for (const element of [nav, list]) {
+			// A page that was carried here is already moving; only the headers slide.
+			const carried = getState(deskSwipeAtoms, key).ghost !== undefined
+			for (const element of carried ? [nav] : [nav, list]) {
 				if (element === null) continue
 				element.animate(
 					[
@@ -77,7 +92,10 @@ export function DeskColumn(props: {
 					},
 				)
 			}
-			if (list) list.scrollTop = 0
+			if (list === null) return
+			// The page being left keeps its place as it goes; the new one starts at its top.
+			if (carried && beside !== null) beside.scrollTop = list.scrollTop
+			list.scrollTop = 0
 		},
 	)
 
@@ -99,9 +117,11 @@ export function DeskColumn(props: {
 	return (
 		<desk-column
 			class={css.class}
-			style={`flex-grow: ${props.weight}`}
+			style={`flex-grow: ${props.weight}; --swipe-x: ${-getSwipe().offset}px; --swipe-side: ${getSwipe().side}; --swipe-settle: ${SWIPE_SETTLE}ms`}
 			data-space={props.space}
 			data-column={props.column}
+			data-swiping={getSwipe().ghost === undefined ? undefined : ``}
+			data-settling={getSwipe().settling ? `` : undefined}
 		>
 			<header>
 				<nav
@@ -152,6 +172,26 @@ export function DeskColumn(props: {
 					/>
 				))}
 				{rows().length === 0 ? <p>nothing here</p> : null}
+			</desk-list>
+			<desk-list
+				data-ghost=""
+				aria-hidden="true"
+				ref={(element) => {
+					beside = element
+				}}
+			>
+				{ghostRows().map((row, index) => (
+					<DeskRow
+						key={row.id}
+						row={row}
+						space={props.space}
+						column={props.column}
+						index={index}
+						cursor={false}
+						selected={getSelection().includes(row.id)}
+						ghost
+					/>
+				))}
 			</desk-list>
 		</desk-column>
 	)

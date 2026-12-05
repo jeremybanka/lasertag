@@ -48,7 +48,10 @@ desk-row.class {
 		font-size: inherit;
 		font-weight: var(--font-weight-normal);
 		text-overflow: ellipsis;
-		transition: color 160ms linear, background-color 160ms linear;
+		/*
+		 * No transition. There are thousands of these, and fading each one
+		 * through a zoom costs more frames than the fade is worth.
+		 */
 	}
 
 	> row-lead {

@@ -5,6 +5,7 @@ import { getState, setState } from "atom.io"
 import { DESK_ACROSS, DESK_SPACES } from "./desk-data.ts"
 import { ActionRail } from "./ActionRail.tsx"
 import {
+	carryPivot,
 	clickRow,
 	closeHint,
 	cursorRowId,
@@ -18,7 +19,6 @@ import {
 	goToSpace,
 	moveCursor,
 	noteInput,
-	openFan,
 	openRail,
 	panSpace,
 	pointAt,
@@ -31,20 +31,24 @@ import {
 } from "./desk-state.ts"
 import { DeskSpace } from "./DeskSpace.tsx"
 import css from "./DeskWorld.module.css"
-import { placeHints } from "./hint-placement.ts"
-import { KeyFan } from "./KeyFan.tsx"
+import { RowNote } from "./RowNote.tsx"
 import { StatusLine } from "./StatusLine.tsx"
 
-/** How long the pointer rests on a row before its hints spring out. */
+/** How long the pointer rests on a row before the row hangs its hints out. */
 const DWELL = 650
 /** How long the keys rest before the cursor row hangs its hints out. */
 const REST = 450
-/** How far the pointer may stray from open hints before they close. */
-const LEASH = 40
-/** How close hints may come to the edge of the window. */
-const EDGE = 6
-/** How much wheel travel makes one step, in CSS pixels. */
+/** How much travel on a trackpad makes one step, in CSS pixels. */
 const NOTCH = 50
+/** How long the wheel is quiet before its next event begins a new turn. */
+const QUIET = 140
+/** How long a small first event waits for a second before it is a click. */
+const LONE = 45
+/** The least travel that is meant, in CSS pixels. */
+const MEANT = 3
+
+/** The wheel's old measures, which browsers still send beside the new. */
+type LegacyWheel = { wheelDeltaX?: number; wheelDeltaY?: number }
 
 const KEYED = new Map(
 	DESK_COMMANDS.filter((command) => command.key.length === 1).map(
@@ -65,25 +69,31 @@ function datum(element: Element | null, name: string): number | undefined {
  * - The places are laid out on one plane, and the window looks at one of
  *   them. Alt and one notch of the wheel, a pinch, or Space pulls back to see
  *   them all, each reduced to its name and a sketch of itself.
+ * - The wheel and the trackpad are not the same thing. One click of a wheel
+ *   is one step, whatever it steps. Fingers on a trackpad carry a column's
+ *   page sideways with them, the way a finger does on the phone.
  * - The pointer and the keys move the same cursor. WASD, HJKL and the arrows
  *   all move it; with Shift they slide the window to the next place.
  * - Single keys under the left hand act on the row under the cursor, with no
- *   mode to enter. Hints say which: sprung from the pointer when it rests,
- *   below it and to its right, and hung off the cursor row when the keys
- *   rest. `?` turns them off and on.
+ *   mode to enter. Hints say which, hung under the cursor row: when the
+ *   pointer rests on it, when it is right-clicked, and when the keys rest.
+ *   `?` turns them off and on.
+ * - What is done to a row is said on that row, and a question is asked
+ *   where the thing it is about is. Nothing is announced from the edge of
+ *   the window.
  * - Motion is sized to the input. Keys get the least.
  */
-export function DeskWorld(props: {
-	start?: `keys` | `overview` | `rail`
-}): SpaElement {
+export function DeskWorld(props: { start?: `overview` | `rail` }): SpaElement {
 	const getView = useGetter(deskViewAtom)
 	const getHints = useGetter(deskHintsAtom)
 	let world: HTMLElement | null = null
 	let dwell: ReturnType<typeof setTimeout> | undefined
 	let rest: ReturnType<typeof setTimeout> | undefined
 	let swept = 0
-	let sweptAt = 0
+	let heardAt = 0
 	let armed = true
+	let clicking = false
+	let lone: ReturnType<typeof setTimeout> | undefined
 	let steadyAt = 0
 	let altWheel = false
 
@@ -120,22 +130,6 @@ export function DeskWorld(props: {
 		openRail(id)
 		return true
 	}
-	/**
-	 * Spring the hints from a point in the window. The point is not moved to
-	 * make room: the hints take whatever shape fits below and to the right
-	 * of it, over the status line if need be. Only hard against the right
-	 * edge does nothing fit, and there the row carries them instead.
-	 */
-	const showFan = (clientX: number, clientY: number): void => {
-		if (world === null) return
-		const box = world.getBoundingClientRect()
-		const layout = placeHints(ROW_COMMANDS.length, {
-			right: box.right - clientX - EDGE,
-			below: box.bottom - clientY - EDGE,
-		})
-		if (layout === undefined) showRail()
-		else openFan(clientX - box.left, clientY - box.top, layout)
-	}
 	/** Once the keys go quiet, the cursor row says what can be done to it. */
 	const settle = (): void => {
 		clearTimeout(rest)
@@ -153,25 +147,70 @@ export function DeskWorld(props: {
 	}
 
 	/**
-	 * Turn wheel travel into steps. A mouse wheel moves in notches and each
-	 * one is a step. A trackpad sends a stream that goes on after the fingers
-	 * lift, so one swipe is one step however long it coasts.
+	 * Take a wheel event into the turn it belongs to, and say whether that
+	 * turn is a wheel going round in clicks or fingers moving on a trackpad.
+	 * No browser says which, so this goes by what each sends:
+	 *
+	 * - A wheel measured in lines or pages is a wheel.
+	 * - So is one whose old measure is a whole number of 120s, which is what
+	 *   a click has been since the first wheel mouse, unless it is only three
+	 *   times the new measure, which is how one system reports a trackpad.
+	 * - So is a turn that begins with a jump of `NOTCH` or more. Fingers
+	 *   start slowly.
 	 */
-	const sweep = (delta: number): -1 | 0 | 1 => {
+	const hear = (
+		event: WheelEvent,
+		delta: number,
+		sideways: boolean,
+	): boolean => {
 		const now = performance.now()
-		const notched = Math.abs(delta) >= NOTCH
-		if (now - sweptAt > 140) {
+		if (now - heardAt > QUIET) {
 			swept = 0
 			armed = true
+			clicking = Math.abs(delta) >= NOTCH
 		}
-		sweptAt = now
-		if (!armed && !notched) return 0
+		heardAt = now
+		clearTimeout(lone)
+		const old = event as LegacyWheel
+		const legacy = Math.abs((sideways ? old.wheelDeltaX : old.wheelDeltaY) ?? 0)
+		if (
+			event.deltaMode !== WheelEvent.DOM_DELTA_PIXEL ||
+			(legacy > 0 && legacy % 120 === 0 && legacy !== Math.abs(delta) * 3)
+		) {
+			clicking = true
+		}
+		return clicking
+	}
+
+	/**
+	 * Turn wheel travel into steps, for what changes in steps: the zoom, and
+	 * a view turned from its headers.
+	 *
+	 * Every click of a wheel is a step, so one click is always enough. A
+	 * trackpad sends a stream that goes on after the fingers lift, so one
+	 * swipe is one step however long it coasts. And a small event that
+	 * nothing follows was a click after all, from a wheel this could not
+	 * recognize: it is a step too, a moment late.
+	 */
+	const step = (delta: number, act: (way: -1 | 1) => void): void => {
+		if (clicking) {
+			act(delta > 0 ? 1 : -1)
+			return
+		}
+		if (!armed) return
 		swept += delta
-		if (Math.abs(swept) < NOTCH) return 0
 		const way = swept > 0 ? 1 : -1
-		swept = 0
-		armed = notched
-		return way
+		if (Math.abs(swept) >= NOTCH) {
+			armed = false
+			act(way)
+			return
+		}
+		lone = setTimeout(() => {
+			if (Math.abs(swept) < MEANT) return
+			// Whatever comes next is a new turn of the wheel.
+			heardAt = 0
+			act(way)
+		}, LONE)
 	}
 
 	const onWheel = (event: WheelEvent): void => {
@@ -179,6 +218,7 @@ export function DeskWorld(props: {
 		const dx = event.deltaX * scale
 		const dy = event.deltaY * scale
 		const sideways = Math.abs(dx) > Math.abs(dy)
+		const delta = sideways ? dx : dy
 		const view = getState(deskViewAtom)
 		// Whatever the wheel does, the rows are about to move under the hints.
 		clearTimeout(dwell)
@@ -188,36 +228,42 @@ export function DeskWorld(props: {
 		if (event.altKey || event.ctrlKey) {
 			event.preventDefault()
 			altWheel = event.altKey
-			const way = sweep(sideways ? dx : dy)
-			if (way === 0) return
-			noteInput(event.ctrlKey ? `gesture` : `pointer`)
-			if (way > 0) setZoom(`out`)
-			else setZoom(`in`, spaceAt(event.target))
+			const space = spaceAt(event.target)
+			const input = event.ctrlKey ? `gesture` : `pointer`
+			hear(event, delta, sideways)
+			step(delta, (way) => {
+				noteInput(input)
+				if (way > 0) setZoom(`out`)
+				else setZoom(`in`, space)
+			})
 			return
 		}
 		if (view.zoom === `out` || !(event.target instanceof Element)) return
-		const column = event.target.closest(`desk-column`)
+		const column = event.target.closest<HTMLElement>(`desk-column`)
 		const onHeaders = event.target.closest(`desk-column > header`) !== null
 		// Up and down over a list scrolls it, as everywhere.
 		if (column === null || (!onHeaders && !sideways)) return
 		event.preventDefault()
-		const way = sweep(sideways ? dx : dy)
-		if (way === 0) return
-		noteInput(sideways ? `gesture` : `pointer`)
-		turnPivot(way, datum(column, `space`), datum(column, `column`))
+		const space = datum(column, `space`)
+		const index = datum(column, `column`)
+		// Fingers going sideways carry the page with them, as on the phone.
+		// A wheel sent sideways with Shift still turns it a click at a time.
+		const fingers = !hear(event, delta, sideways) && !event.shiftKey
+		if (sideways && fingers && space !== undefined && index !== undefined) {
+			noteInput(`gesture`)
+			const page = column.querySelector(`desk-list`)?.clientWidth ?? 0
+			carryPivot(space, index, dx, page)
+			return
+		}
+		step(delta, (way) => {
+			noteInput(sideways ? `gesture` : `pointer`)
+			turnPivot(way, space, index)
+		})
 	}
 
 	onMount(() => {
 		resetDesk(props.start === `overview` ? `out` : `in`)
 		world?.focus({ preventScroll: true })
-		if (props.start === `keys`) {
-			pointAt(0, 0, 5)
-			requestAnimationFrame(() => {
-				const id = cursorRowId()
-				const box = id && document.getElementById(id)?.getBoundingClientRect()
-				if (box) showFan(box.left + 220, box.top + box.height / 2)
-			})
-		}
 		if (props.start === `rail`) {
 			pointAt(0, 0, 5)
 			noteInput(`keys`)
@@ -227,6 +273,7 @@ export function DeskWorld(props: {
 	onCleanup(() => {
 		clearTimeout(dwell)
 		clearTimeout(rest)
+		clearTimeout(lone)
 		world?.removeEventListener(`wheel`, onWheel)
 	})
 	// Rows fly past the pointer while the plane zooms; ignore it until then.
@@ -275,21 +322,7 @@ export function DeskWorld(props: {
 				const keyed = getState(deskViewAtom).input === `keys`
 				noteInput(`pointer`)
 				const hint = getState(deskHintAtom)
-				if (hint.surface === `fan` && hint.layout && world !== null) {
-					// Open, the fan holds until the pointer leaves the box it fills.
-					const box = world.getBoundingClientRect()
-					const x = event.clientX - box.left - hint.x
-					const y = event.clientY - box.top - hint.y
-					if (
-						x > -LEASH &&
-						y > -LEASH &&
-						x < hint.layout.width + LEASH &&
-						y < hint.layout.height + LEASH
-					) {
-						return
-					}
-					closeHint()
-				} else if (hint.surface === `rail`) {
+				if (hint.open) {
 					// A rail the pointer asked for holds while it stays on the row.
 					if (!keyed && target?.closest(`desk-row`)?.id === hint.anchor) return
 					closeHint()
@@ -303,10 +336,7 @@ export function DeskWorld(props: {
 				if (row === undefined || performance.now() < steadyAt) return
 				pointAt(row.space, row.column, row.index)
 				if (!getState(deskHintsAtom)) return
-				const { clientX, clientY } = event
-				dwell = setTimeout(() => {
-					showFan(clientX, clientY)
-				}, DWELL)
+				dwell = setTimeout(showRail, DWELL)
 			}}
 			onPointerLeave={() => {
 				clearTimeout(dwell)
@@ -337,7 +367,7 @@ export function DeskWorld(props: {
 				// The hints are the menu: there is not another one behind them.
 				if (
 					event.target instanceof Element &&
-					event.target.closest(`key-fan, action-rail`) !== null
+					event.target.closest(`action-rail`) !== null
 				) {
 					event.preventDefault()
 					return
@@ -348,7 +378,7 @@ export function DeskWorld(props: {
 				clearTimeout(dwell)
 				pointAt(row.space, row.column, row.index)
 				noteInput(`pointer`)
-				showFan(event.clientX, event.clientY)
+				showRail()
 			}}
 			onKeyUp={(event) => {
 				// Alt alone opens the browser's menu on some systems.
@@ -364,7 +394,7 @@ export function DeskWorld(props: {
 				const direction = DIRECTION_KEYS[key]
 				const command = KEYED.get(key)
 				const view = getState(deskViewAtom)
-				const hinted = getState(deskHintAtom).surface
+				const hinted = getState(deskHintAtom).open
 				clearTimeout(dwell)
 				clearTimeout(rest)
 				if (key === `?`) {
@@ -385,7 +415,7 @@ export function DeskWorld(props: {
 					settle()
 				} else if (key === `Escape`) {
 					noteInput(`keys`)
-					if (hinted !== `none`) closeHint()
+					if (hinted) closeHint()
 					else if (getState(deskSelectionAtom).length > 0) {
 						setState(deskSelectionAtom, [])
 					} else setZoom(`out`)
@@ -393,8 +423,8 @@ export function DeskWorld(props: {
 					// Asked for, the rail comes at once, hints on or off.
 					if (view.zoom === `out`) return
 					noteInput(`keys`)
-					if (hinted === `none`) showRail()
-					else closeHint()
+					if (hinted) closeHint()
+					else showRail()
 				} else if (key === `\`` || key === `/`) {
 					closeHint()
 					setState(deskCommandAtom, { open: true, query: ``, index: 0 })
@@ -408,8 +438,7 @@ export function DeskWorld(props: {
 					noteInput(`keys`)
 					command.run()
 					// A rail that was out stays with the cursor through the act.
-					const kept =
-						hinted === `rail` && ROW_COMMANDS.includes(command) && showRail()
+					const kept = hinted && ROW_COMMANDS.includes(command) && showRail()
 					if (!kept) settle()
 				} else {
 					return
@@ -424,9 +453,9 @@ export function DeskWorld(props: {
 					))}
 				</desk-plane>
 				<ActionRail />
+				<RowNote />
 			</desk-glass>
 			<StatusLine />
-			<KeyFan />
 		</desk-world>
 	)
 }

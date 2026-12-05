@@ -13,6 +13,10 @@ import css from "./DeskRow.module.css"
  * flag is a small square of the accent, and an unread row is heavier.
  *
  * Zoomed out, the words give way to bars of their own length.
+ *
+ * A `ghost` is a row of the page beside the one that is showing, drawn
+ * while a swipe carries the two past. It is only to be looked at, so it
+ * has no id for anything to find it by.
  */
 export function DeskRow(props: {
 	row: DeskRowData
@@ -21,12 +25,17 @@ export function DeskRow(props: {
 	index: number
 	cursor: boolean
 	selected: boolean
+	ghost?: boolean
 }): SpaElement {
 	return (
 		<desk-row
 			class={css.class}
 			role="option"
-			id={rowElementId(columnKey(props.space, props.column), props.row.id)}
+			id={
+				props.ghost
+					? undefined
+					: rowElementId(columnKey(props.space, props.column), props.row.id)
+			}
 			aria-selected={props.selected}
 			data-cursor={props.cursor ? `` : undefined}
 			data-flagged={props.row.flagged ? `` : undefined}

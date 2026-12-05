@@ -3,13 +3,9 @@ import { onMount, useGetter } from "@atom.io/spa"
 import { getState, setState } from "atom.io"
 
 import { DeskFold } from "./desk/DeskFold.tsx"
-import type { DeskMessageAction } from "./desk/DeskMessage.tsx"
+import type { DeskAnswer } from "./desk/DeskMessage.tsx"
 import { DeskMessage } from "./desk/DeskMessage.tsx"
-import {
-	formNumberAtoms,
-	formStatusAtoms,
-	formTextAtoms,
-} from "./desk/form-state.ts"
+import { formNumberAtoms, formTextAtoms } from "./desk/form-state.ts"
 import { FormButton } from "./desk/FormButton.tsx"
 import { FormChoice } from "./desk/FormChoice.tsx"
 import { FormColumn } from "./desk/FormColumn.tsx"
@@ -25,6 +21,7 @@ import {
 	closedStopsAtom,
 	linesAt,
 	NETWORK_LINES,
+	networkNoteAtom,
 	networkQuestionAtom,
 	resetNetwork,
 	stopGroups,
@@ -40,8 +37,9 @@ const KEYS: SheetKey[] = [
 	[`esc`, `out`],
 ]
 
-function say(news: string): void {
-	setState(formStatusAtoms, `form`, news)
+/** Say what was done, on the row it was done to. */
+function note(at: string, text: string): void {
+	setState(networkNoteAtom, { at, text })
 }
 
 function ask(about: NetworkQuestion[`about`], stop = ``): void {
@@ -63,28 +61,28 @@ function strike(stop: string): void {
 		return
 	}
 	setState(closedStopsAtom, (now) => now.filter((each) => each !== stop))
-	say(`reopened ${stop}`)
+	note(stop, `reopened`)
 }
 
 function closeStop(): void {
 	const { stop } = getState(networkQuestionAtom)
 	setState(closedStopsAtom, (now) => [...now, stop])
 	dismiss()
-	say(`closed ${stop}`)
+	note(stop, `closed`)
 }
 
 function publish(): void {
 	const count = getState(closedStopsAtom).length
 	setState(closedStopsAtom, [])
 	dismiss()
-	say(`published ${changes(count)}`)
+	note(`pending`, `published ${changes(count)}`)
 }
 
 function discard(): void {
 	const count = getState(closedStopsAtom).length
 	setState(closedStopsAtom, [])
 	dismiss()
-	say(`discarded ${changes(count)}`)
+	note(`pending`, `discarded ${changes(count)}`)
 }
 
 function caption(question: NetworkQuestion, count: number): string {
@@ -116,25 +114,25 @@ function message(question: NetworkQuestion): string {
 	}
 }
 
-function answers(question: NetworkQuestion): DeskMessageAction[] {
+function answers(question: NetworkQuestion): DeskAnswer[] {
 	switch (question.about) {
 		case `close`:
 			return [
-				{ label: `close it`, key: `c`, variant: `accent`, onClick: closeStop },
-				{ label: `keep it`, key: `k`, onClick: dismiss },
+				{ label: `keep it`, means: `cancel`, onClick: dismiss },
+				{ label: `close it`, means: `confirm`, onClick: closeStop },
 			]
 		case `publish`:
 			return [
-				{ label: `publish`, key: `p`, variant: `accent`, onClick: publish },
-				{ label: `not yet`, key: `n`, onClick: dismiss },
+				{ label: `not yet`, means: `cancel`, onClick: dismiss },
+				{ label: `publish`, means: `confirm`, onClick: publish },
 			]
 		case `discard`:
 			return [
-				{ label: `discard`, key: `d`, variant: `accent`, onClick: discard },
-				{ label: `keep`, key: `k`, onClick: dismiss },
+				{ label: `keep`, means: `cancel`, onClick: dismiss },
+				{ label: `discard`, means: `confirm`, onClick: discard },
 			]
 		case `nothing`:
-			return [{ label: `ok`, key: `o`, variant: `accent`, onClick: dismiss }]
+			return [{ label: `ok`, means: `confirm`, onClick: dismiss }]
 	}
 }
 
@@ -179,12 +177,17 @@ function LineFold(props: { line: string; open?: boolean }): SpaElement {
 function NetworkSheet(props: { open?: `jump` | `question` }): SpaElement {
 	const getClosed = useGetter(closedStopsAtom)
 	const getQuestion = useGetter(networkQuestionAtom)
+	const getNote = useGetter(networkNoteAtom)
 	onMount(() => {
 		resetNetwork()
 		if (props.open === undefined) return
 		// After the sheet has taken the keys to its first row.
 		requestAnimationFrame(() => {
 			if (props.open === `question`) {
+				// The question hangs off whatever has the keys.
+				document
+					.querySelector<HTMLElement>(`jump-list li[data-row="Kyoto Street"]`)
+					?.focus()
 				ask(`close`, `Kyoto Street`)
 				return
 			}
@@ -204,10 +207,7 @@ function NetworkSheet(props: { open?: `jump` | `question` }): SpaElement {
 			<JumpList
 				name="stops"
 				title="stops"
-				groups={stopGroups(getClosed())}
-				onJump={(label) => {
-					say(`stops under ${label}`)
-				}}
+				groups={stopGroups(getClosed(), getNote())}
 				onStrike={strike}
 			/>
 			<FormColumn title="lines">
@@ -218,7 +218,7 @@ function NetworkSheet(props: { open?: `jump` | `question` }): SpaElement {
 			<FormColumn title="pending">
 				<FormRow label="closed stops">{getClosed().length}</FormRow>
 				<FormRow label="latest">{getClosed().at(-1) ?? `none`}</FormRow>
-				<FormRow>
+				<FormRow remark={getNote().at === `pending` ? getNote().text : ``}>
 					<demo-row>
 						<FormButton
 							variant="accent"
@@ -242,7 +242,7 @@ function NetworkSheet(props: { open?: `jump` | `question` }): SpaElement {
 				open={getQuestion().open}
 				caption={caption(getQuestion(), getClosed().length)}
 				message={message(getQuestion())}
-				actions={answers(getQuestion())}
+				answers={answers(getQuestion())}
 				onDismiss={dismiss}
 			/>
 		</FormSheet>
@@ -263,7 +263,7 @@ export function Jumping(): SpaElement {
 	return <NetworkSheet open="jump" />
 }
 
-/** A question docked to the top of the window, as `x` on a stop leaves it. */
+/** A question hung off the stop it is about, as `x` on a stop leaves it. */
 export function Asking(): SpaElement {
 	return <NetworkSheet open="question" />
 }
