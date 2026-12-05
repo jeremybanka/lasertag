@@ -137,6 +137,9 @@ export { ToastBanner } from "./ToastBanner.tsx"
 // Lists and data
 export { ContactAvatar } from "./ContactAvatar.tsx"
 export { CountBadge } from "./CountBadge.tsx"
+export type { ChartSeries } from "./DataChart.tsx"
+export { DataChart } from "./DataChart.tsx"
+export { DataTable } from "./DataTable.tsx"
 export type {
 	DitherMask,
 	DitherMatrix,
@@ -154,6 +157,24 @@ export type { LongListGroup } from "./LongList.tsx"
 export { LongList } from "./LongList.tsx"
 export type { MultiselectItem } from "./MultiselectList.tsx"
 export { MultiselectList } from "./MultiselectList.tsx"
+export type { DataChartState } from "./state/data-chart.ts"
+export {
+	dataChartAtoms,
+	niceTicks,
+	SERIES_LIMIT,
+	tickTexts,
+} from "./state/data-chart.ts"
+export type {
+	DataColumn,
+	DataSort,
+	DataTableState,
+} from "./state/data-table.ts"
+export {
+	dataTableAtoms,
+	matchRows,
+	nextSort,
+	sortRows,
+} from "./state/data-table.ts"
 export type { MultiselectState } from "./state/multiselect.ts"
 export {
 	multiselectAtoms,

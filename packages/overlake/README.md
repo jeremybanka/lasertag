@@ -192,6 +192,21 @@ As a pivot item arrives, its lines come in on a slant, as the toolkit's
 SlideInEffect has them: each line marked with `slideIn` starts 50 pixels
 further out than the one above it. A `ListRow` marks its two lines itself.
 
+### Data
+
+Metro had no table or chart of its own, so these two are drawn in its terms:
+no rules or boxes, square marks, and words in the page's own type.
+`DataTable` sorts on a touch of a column header, up and then down; with
+`search` it narrows its rows to those that say every word typed, and with
+`selectable` each row gets a check box, and checked rows take the accent
+color. `DataChart` draws columns or lines over a row of categories and reads
+out one category's figures above the plot, values first: the last at rest,
+and whichever the pointer or the arrow keys reach. Its numbers button
+shows every figure as a `DataTable`. Up to five series take their own
+colors, the same five in the same order every time, checked for color-blind
+separation and contrast on the dark pages and the grey light ones; red,
+orange and green are kept for error, warning and success.
+
 ## What is in it
 
 | Group      | Components                                                                                                                                                                                                                                                                        |
@@ -202,6 +217,7 @@ further out than the one above it. A `ListRow` marks its two lines itself.
 | Controls   | `PushButton`, `IconButton`, `LinkButton`, `TextBox`, `AutoCompleteBox`, `CheckBox`, `RadioButton`, `ToggleSwitch`, `RangeSlider`, `StarRating`, `ListPicker`, `DatePicker`, `TimePicker`, `TimeSpanPicker`, `RecurringDaysPicker`, `LoopingSelector`, `PickerField`, `PickerPage` |
 | Feedback   | `ProgressBar`, `MessageBox`, `ToastBanner`, `ContextMenu`                                                                                                                                                                                                                         |
 | Lists      | `ListRow`, `LongList`, `MultiselectList`, `GroupHeader`, `ExpanderView`, `CountBadge`, `ContactAvatar`                                                                                                                                                                            |
+| Data       | `DataTable`, `DataChart`                                                                                                                                                                                                                                                          |
 
 ## Coming from shadcn/ui
 
@@ -232,8 +248,10 @@ shape.
 | Progress, Spinner, Skeleton | `ProgressBar`                                | five dots when the length is unknown                 |
 | Avatar                      | `ContactAvatar`                              | square                                               |
 | Badge                       | `CountBadge`                                 |                                                      |
-| Scroll Area, Table          | `LongList`, `ListRow`                        | pinned headers, and a jump list from any of them     |
-| Data Table row selection    | `MultiselectList`                            | a touch on a row's left edge checks it               |
+| Scroll Area                 | `LongList`, `ListRow`                        | pinned headers, and a jump list from any of them     |
+| Table, Data Table           | `DataTable`                                  | sort, search and check rows; no pages, it scrolls    |
+| Chart                       | `DataChart`                                  | columns or lines, up to five series                  |
+| List row selection          | `MultiselectList`                            | a touch on a row's left edge checks it               |
 | Typography                  | `TextBlock`, `PageHeader`                    |                                                      |
 
 Left out on purpose, because the language has no place for them:
@@ -243,8 +261,6 @@ Left out on purpose, because the language has no place for them:
 - **Breadcrumb, Pagination, Navigation Menu, Sidebar.** Depth is a turnstile;
   breadth is a pivot or a panorama.
 - **Aspect Ratio, Resizable.** Layout utilities, not Metro controls.
-
-Not built yet, and worth building: a data table.
 
 ## Coming from the Windows Phone Toolkit
 

@@ -8,9 +8,13 @@ import css from "./CheckBox.module.css"
  * `defaultChecked` says how it starts and then leaves it to the person.
  * `checked` makes it yours to drive: it stays as `checked` says, so keep the
  * value in an atom and update it from `onChange`.
+ *
+ * A box with no words beside it, such as one that checks a table row, needs
+ * a `label` to be known by.
  */
 export function CheckBox(props: {
 	children?: Children
+	label?: string | undefined
 	name?: string
 	checked?: boolean
 	defaultChecked?: boolean
@@ -22,6 +26,7 @@ export function CheckBox(props: {
 			<label>
 				<input
 					type="checkbox"
+					aria-label={props.label}
 					name={props.name}
 					checked={props.checked}
 					defaultChecked={props.defaultChecked}

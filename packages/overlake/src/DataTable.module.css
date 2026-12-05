@@ -1,0 +1,130 @@
+/*
+ * A table in Metro's terms: no rules, boxes or stripes. Space separates the
+ * rows and the columns; the headers are subtle until one sorts the table,
+ * when it takes the foreground and an accent chevron. Checked rows take the
+ * accent color, as a chosen item does in a list.
+ */
+/* cspell:ignore nums */
+data-table.class {
+	display: block;
+
+	> table-search {
+		display: block;
+		margin-bottom: var(--space-1);
+	}
+
+	> table-scroll {
+		display: block;
+		overflow-x: auto;
+		overscroll-behavior-x: contain;
+
+		> table {
+			width: 100%;
+			border-collapse: collapse;
+			font-size: var(--font-size-normal);
+			font-variant-numeric: tabular-nums;
+
+			> thead > tr > th {
+				padding: 0 var(--space-2) var(--space-half) 0;
+				font-weight: inherit;
+				text-align: start;
+				vertical-align: bottom;
+				white-space: nowrap;
+
+				&:last-child {
+					padding-right: 0;
+				}
+
+				&[data-align="end"] {
+					text-align: end;
+
+					> button {
+						flex-direction: row-reverse;
+					}
+				}
+
+				&[data-select] {
+					width: calc(48 * var(--wp));
+					padding-right: 0;
+				}
+
+				> button {
+					appearance: none;
+					display: inline-flex;
+					align-items: center;
+					gap: var(--space-half);
+					min-height: var(--control-height);
+					margin: 0;
+					padding: 0;
+					border: 0;
+					background: none;
+					color: var(--fg-soft-2);
+					font: inherit;
+					cursor: pointer;
+					touch-action: manipulation;
+
+					&:focus-visible {
+						outline: var(--stroke) solid var(--color-accent);
+						outline-offset: var(--stroke);
+					}
+
+					> svg {
+						width: calc(12 * var(--wp));
+						height: calc(12 * var(--wp));
+						fill: none;
+						stroke: var(--color-accent);
+						stroke-width: 2;
+						visibility: hidden;
+					}
+				}
+
+				&[aria-sort] > button {
+					color: var(--fg-color);
+
+					> svg {
+						visibility: visible;
+					}
+				}
+
+				&[aria-sort="ascending"] > button > svg {
+					rotate: 180deg;
+				}
+			}
+
+			> tbody > tr {
+				> td {
+					height: var(--control-height);
+					padding: 0 var(--space-2) 0 0;
+					white-space: nowrap;
+
+					&:last-child {
+						padding-right: 0;
+					}
+
+					&[data-align="end"] {
+						text-align: end;
+					}
+
+					&[data-select] {
+						padding-right: 0;
+					}
+				}
+
+				&[aria-selected="true"] > td {
+					color: var(--color-accent);
+				}
+
+				&[data-empty] > td {
+					color: var(--fg-soft-2);
+				}
+			}
+		}
+	}
+
+	> small {
+		display: block;
+		margin-top: var(--space-half);
+		color: var(--fg-soft-2);
+		font-size: var(--font-size-small);
+	}
+}
