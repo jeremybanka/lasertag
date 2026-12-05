@@ -334,7 +334,6 @@ millisecond. Nothing is hidden; it just arrives.
 | Context menu shrinks the page behind it to 94%               | the page only dims                                                       | a web page is not a bitmap the control owns    |
 | Context menu opens on tap-and-hold                           | on hold, on right-click, or on press if asked                            | there are mice                                 |
 | No visible keyboard focus                                    | an accent outline on `:focus-visible`                                    | there are keyboards                            |
-| List picker opens a full page past five items                | always opens in place                                                    | keep to five                                   |
 | Tile icons are always white                                  | black on yellow, orange and lime                                         | white on those hues is unreadable              |
 | The application bar can be translucent (opacity 0, 0.5 or 1) | always opaque                                                            | not built yet                                  |
 | Toast shows the application's icon                           | shows a glyph from the icon set, if given one                            | there is no application icon on the web        |

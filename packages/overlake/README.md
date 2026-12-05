@@ -17,6 +17,9 @@ The short answer is yes. The findings are [at the end](#what-the-evaluation-foun
   for the web.
 - [docs/wp7-reference-digest.md](docs/wp7-reference-digest.md) is the evidence:
   every duration, curve and dimension, with where it was read.
+- [docs/foundations-from-radix.md](docs/foundations-from-radix.md) is the case
+  for a shared layer of behavior under the components, and what to take from
+  Radix to build it.
 
 ## Try it
 
