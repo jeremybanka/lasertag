@@ -12,9 +12,11 @@
 		"./globals.css": "./src/globals.css"
 	},
 	"scripts": {
+		"check:docs": "galley check",
 		"check:eslint": "eslint",
 		"check:lasertag": "lasertag check",
 		"check:types": "tsc -p tsconfig.json",
+		"docs:write": "galley write",
 		"storybook": "storybook dev -p 6006",
 		"storybook:build": "storybook build",
 		"test": "node --test \"tests/unit/*.test.ts\"",
@@ -33,11 +35,13 @@
 		"@typescript-eslint/parser": "8.74.0",
 		"atom.io": "0.54.13",
 		"eslint": "10.16.0",
+		"galley.md": "0.3.1",
 		"jiti": "2.7.0",
 		"lasertag": "workspace:*",
 		"react": "19.3.1",
 		"react-dom": "19.3.1",
 		"storybook": "10.6.10",
+		"tonnage": "0.5.2",
 		"typescript": "7.1.0-dev.20261202.1",
 		"vite": "catalog:"
 	},

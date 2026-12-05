@@ -55,8 +55,13 @@ export default {
 				"stories/**/*.stories.ts",
 				// Run by Node's own test runner, which no plugin knows to look for.
 				"tests/unit/*.test.ts",
+				// galley.md writes README.md from it, running what it imports.
+				"README.mdx",
 			],
-			project: ["*.ts", "{src,stories,scripts,tests,.storybook}/**/*.{ts,tsx}"],
+			project: [
+				"*.{ts,mdx}",
+				"{src,stories,scripts,tests,examples,.storybook}/**/*.{ts,tsx}",
+			],
 		},
 	},
 } satisfies KnipConfig

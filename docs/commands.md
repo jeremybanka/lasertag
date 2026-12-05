@@ -35,6 +35,7 @@ Tests that compare multiple real CLI or LSP sessions have an explicit 20-second 
 
 - `check:correctly`: `correctly check --offline`, validating configuration against the committed schema snapshots.
 
+- `check:docs`: `vp run -r check:docs`, failing when a README that galley.md writes from its `README.mdx` is missing or stale.
 - `check:eslint`: `vp run -r check:eslint`.
 - `check:fmt`: `dprint check`.
 - `check:vp`: `vp check --no-fmt`.

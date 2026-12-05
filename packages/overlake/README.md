@@ -1,3 +1,5 @@
+<!-- Written by galley.md from README.mdx. Edit that, then run pnpm --filter overlake run docs:write. -->
+
 # overlake
 
 A component library for [`@atom.io/spa`](https://www.npmjs.com/package/@atom.io/spa)
@@ -47,11 +49,22 @@ pnpm --filter overlake run test
 pnpm --filter overlake run test:stories
 ```
 
+```bash
+pnpm --filter overlake run docs:write
+```
+
 The first runs the unit tests in `tests/unit` under Node's own test runner.
 The second drives the stories in `tests/stories` with Playwright, in Chromium:
 it uses a Storybook already running on port 6006, or builds one and serves it.
 It needs a browser, which `pnpm --filter overlake exec playwright install
 chromium` installs once.
+
+The last writes this README from `README.mdx` with
+[galley.md](https://www.npmjs.com/package/galley.md). The count of
+components, their table and the bundle sizes are worked out from the source
+each time, and `check:docs` fails when the README is out of date. The
+groups in the table are in `scripts/readme.ts`; a new component has to be
+put in one before the README will write.
 
 ## Use it
 
@@ -74,6 +87,7 @@ function StartScreen() {
 }
 
 render(StartScreen, document.body)
+
 ```
 
 The package exports TypeScript and CSS Modules as source. The application's
@@ -209,15 +223,38 @@ orange and green are kept for error, warning and success.
 
 ## What is in it
 
-| Group      | Components                                                                                                                                                                                                                                                                        |
-| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Type       | `TextBlock`, `PageHeader`, `MetroIcon`                                                                                                                                                                                                                                            |
-| Tiles      | `StartTile`, `LiveTile`, `TileGrid`                                                                                                                                                                                                                                               |
-| Navigation | `TurnstileView`, `FeatherGroup`, `PivotView`, `PanoramaView`, `PanoramaItem`, `AppBar`, `StatusBar`                                                                                                                                                                               |
-| Controls   | `PushButton`, `IconButton`, `LinkButton`, `TextBox`, `AutoCompleteBox`, `CheckBox`, `RadioButton`, `ToggleSwitch`, `RangeSlider`, `StarRating`, `ListPicker`, `DatePicker`, `TimePicker`, `TimeSpanPicker`, `RecurringDaysPicker`, `LoopingSelector`, `PickerField`, `PickerPage` |
-| Feedback   | `ProgressBar`, `MessageBox`, `ToastBanner`, `ContextMenu`                                                                                                                                                                                                                         |
-| Lists      | `ListRow`, `LongList`, `MultiselectList`, `GroupHeader`, `ExpanderView`, `CountBadge`, `ContactAvatar`                                                                                                                                                                            |
-| Data       | `DataTable`, `DataChart`                                                                                                                                                                                                                                                          |
+| Group        | Components                                                                                                                                                                                                                                                                        |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Type         | `TextBlock`, `PageHeader`, `MetroIcon`                                                                                                                                                                                                                                            |
+| Tiles        | `StartTile`, `LiveTile`, `TileGrid`                                                                                                                                                                                                                                               |
+| Navigation   | `TurnstileView`, `FeatherGroup`, `PivotView`, `PanoramaView`, `PanoramaItem`, `AppBar`, `StatusBar`                                                                                                                                                                               |
+| Controls     | `PushButton`, `IconButton`, `LinkButton`, `TextBox`, `AutoCompleteBox`, `CheckBox`, `RadioButton`, `ToggleSwitch`, `RangeSlider`, `StarRating`, `ListPicker`, `DatePicker`, `TimePicker`, `TimeSpanPicker`, `RecurringDaysPicker`, `LoopingSelector`, `PickerField`, `PickerPage` |
+| Feedback     | `ProgressBar`, `MessageBox`, `ToastBanner`, `ContextMenu`                                                                                                                                                                                                                         |
+| Lists        | `ListRow`, `LongList`, `MultiselectList`, `GroupHeader`, `ExpanderView`, `CountBadge`, `ContactAvatar`                                                                                                                                                                            |
+| Data         | `DataTable`, `DataChart`                                                                                                                                                                                                                                                          |
+| Experimental | `NoiseGrain`, `DitherBackdrop`                                                                                                                                                                                                                                                    |
+
+## Bundle size
+
+Package export sizes include complete runtime export surfaces.
+
+Usage example sizes bundle their entry files and tree-shake unused exports.
+
+Sizes are exact minified and level-9 gzip JavaScript byte counts. Declarations, source maps, CSS, and other assets are excluded. Peer dependencies stay external, and shared modules are counted once per bundle.
+
+### Package exports
+
+| Import     | Minified JS |  Gzip JS |
+| ---------- | ----------: | -------: |
+| `overlake` |    71,253 B | 24,686 B |
+
+### Usage examples
+
+| Recipe       | Entry                       | Minified JS | Gzip JS |
+| ------------ | --------------------------- | ----------: | ------: |
+| start screen | `examples/start-screen.tsx` |    11,622 B | 3,440 B |
+
+Report maintained with [tonnage](https://github.com/jeremybanka/tonnage).
 
 ## Coming from shadcn/ui
 
@@ -371,18 +408,23 @@ of the library yet. What it tries:
   its rows. Only the plane moves while it does: the rows change to their
   sketch at once instead of fading there one by one, and the far view's
   ground is drawn after the plane has arrived, so the move keeps its frames.
+
 - **A timetable.** Rows are 27 pixels tall and set on shared columns. The
   only structure is type and alignment.
+
 - **Pivots that peek.** A column's views are a pivot at a third of the phone's
   size, cut off by the column's edge. The wheel turns them when the pointer is
   on them, and a mark says so. A sideways swipe on a trackpad turns them from
   anywhere in the column.
+
 - **One cursor.** The pointer and the keys move the same cursor. WASD, HJKL
   and the arrows all move it; with Shift they slide the window to the next
   place, and 1 to 9 go straight to one.
+
 - **Keys under the left hand.** `x` deletes, `c` duplicates, `v` selects, `f`
   flags, `r` marks read, `z` undoes and Shift+`z` redoes, `q` and `e` turn
   the pivot. There is no mode to enter.
+
 - **Hints, hung off what they are about.** `?` turns them off and on. They
   have no glow and take no color of their own, and they are the same size
   wherever they are: small type beside a key drawn as a key, an upright
@@ -410,6 +452,7 @@ of the library yet. What it tries:
     more than three deep. Near an edge they do not turn around; `placeHints`
     changes their shape instead, from a bow to a block, a row or a column,
     and then cuts each hint down to its key.
+
 - **A wheel clicks and a trackpad carries.** One click of a mouse wheel is
   one step, wherever the wheel steps something: Alt and one click pulls back
   or comes in, and one click over a column's headers turns its view. Fingers
@@ -421,18 +464,22 @@ of the library yet. What it tries:
   two it is hearing, so the desk goes by what each sends: a wheel's old
   measure of 120 to the click, a first event that is a jump, or a small one
   that nothing follows.
+
 - **Nothing is said from the edge of the window.** A desk has no toasts and
   no line of news. Whatever is done to a row is said on that row: `RowNote`
   sets a word on its upper edge, which goes by itself after a moment, and a
   form's row says it in its own remark. The line at the bottom only says
   where the cursor is and which keys to start with. `/` or the backtick
   turns it into a command line that prints each command's key.
+
 - **Two keys back and on, two keys no and yes.** `q` and `e` go back and
   on wherever there is a before and an after: a pivot, a month, a group of a
   list. Under them, `c` cancels and `v` confirms in every question. On the
   timetable the same two keys still duplicate and select a row, which is not
   yet settled.
+
 - **Motion sized to the input.** A keystroke gets less than a click.
+
 - **The controls, on a sheet of rows.** Control Set is a form set like the
   timetable: a name, a control and a remark on shared tracks, one row tall.
   Tab goes on, and so do W and S, J and K and the arrows unless a letter is
@@ -458,6 +505,7 @@ of the library yet. What it tries:
   with the months to come beside it. The cursor keys walk the days, a week at
   a time up and down; `q` and `e` turn the month, with Shift the year; `t` is
   today; the wheel turns the month. Floating UI places it.
+
 - **A long list with its letters in the margin.** Lists and Folds has
   `JumpList`, the desk's `LongList`. No row is spent on a group heading: each
   group's letter hangs in the margin beside its first row and stays at the top
@@ -468,6 +516,7 @@ of the library yet. What it tries:
   and not a command, so `g` then `k` is two keystrokes to anything under K.
   The arrows walk the tiles and Enter goes to the lit one. Letters with
   nothing under them are dim. The list is one Tab stop, and Tab leaves it.
+
 - **Rows filed under rows.** `DeskFold` is the desk's `ExpanderView`: a row
   one row tall that says what is inside it while it is shut. Open, its rows
   hang from a rule on the column's own tracks, so the controls inside line up
@@ -475,6 +524,7 @@ of the library yet. What it tries:
   switch; Enter, Space or a click turns it over; the cursor skips what a shut
   fold holds. The rows arrive together from a few pixels up, not one after
   another from 150 as they do on the phone.
+
 - **A question, asked where you are looking.** `DeskMessage` is the desk's
   `MessageBox`, but it is not docked to the top of the window as the phone's
   is. It hangs off the row or button that had the keys when it was asked, as
@@ -488,8 +538,8 @@ of the library yet. What it tries:
 
 ## What the evaluation found
 
-**It works.** Thirty-three components, one CSS Module each, and `lasertag check`
-reports no dead CSS with a single suppression in the whole package.
+**It works.** The package exports 46 components, one CSS Module
+each, and `lasertag check` reports no dead CSS.
 
 What Lasertag made easier:
 
@@ -539,12 +589,15 @@ What SPA made easier or harder:
 
 What was not evaluated:
 
-- **Most of it, by a test.** The tests cover the date arithmetic and the
-  placing of the desk's hints as units, and drive four stories with real keys
-  and a real pointer: the phone's date picker, and the desk's controls, its
-  lists and folds, and its hints. Every other component has only the type
-  checker, Lasertag, ESLint, and screenshots of its stories in headless
-  Chromium.
+- **Some of it, by a test.** The unit tests cover the calendar and clock
+  arithmetic, the data table's sorting and search, the chart's axis, and the
+  placing of the desk's hints. The browser specs drive the pickers, the text
+  boxes, the rating, the status bar, the long and multiselect lists, the
+  pivot, the page transitions, the data table and chart, and the desk, with
+  real keys and a real pointer. The components no spec drives, among them
+  the tiles, the panorama, the app bar, the message box, the toast, the
+  context menu and the expander, have only the type checker, Lasertag,
+  ESLint, and screenshots of their stories in headless Chromium.
 - **Other browsers and real touch.** Only desktop Chromium was run. The
   panorama parallax uses scroll-driven animations; a browser without them
   holds the panorama's title and backdrop still. The pivot's header strip

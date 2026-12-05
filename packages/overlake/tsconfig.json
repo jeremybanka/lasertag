@@ -26,7 +26,9 @@
 		"stories/**/*.tsx",
 		"scripts/**/*.ts",
 		"tests/**/*.ts",
+		"examples/**/*.tsx",
 		"playwright.config.ts",
+		"tonnage.config.ts",
 		".storybook/**/*.ts"
 	]
 }
