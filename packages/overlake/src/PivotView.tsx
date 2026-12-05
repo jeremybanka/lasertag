@@ -26,12 +26,17 @@ const SLIDE = 250
  * the one before, and past the last item is the first again. Pressing a header
  * turns forward to it. The arrow keys turn it from the headers.
  *
+ * `locked` holds it on the item it is showing, as the toolkit's LockablePivot
+ * does while that item is busy, such as while its rows are being checked:
+ * the other headers go and it will not turn.
+ *
  * This is the library's tabs.
  */
 export function PivotView(props: {
 	title: string
 	items: { header: string; view: () => Children }[]
 	name?: string
+	locked?: boolean
 }): SpaElement {
 	const ownId = useId()
 	const key = props.name ?? ownId
@@ -91,6 +96,7 @@ export function PivotView(props: {
 		<pivot-view
 			class={css.class}
 			data-direction={getSelection().direction}
+			data-locked={props.locked ? `` : undefined}
 			data-settled={
 				getSelection().index === getSelection().previous ? `` : undefined
 			}
@@ -99,7 +105,7 @@ export function PivotView(props: {
 				view = element
 				if (element === null) return
 				stopDrag = pivotDrag(element, {
-					enabled: () => props.items.length > 1,
+					enabled: () => props.items.length > 1 && !props.locked,
 					drag(distance, width) {
 						// The control ignores the finger while an item is still arriving.
 						if (performance.now() < busyUntil) return
@@ -153,7 +159,7 @@ export function PivotView(props: {
 						onKeyDown={(event) => {
 							if (event.key !== `ArrowRight` && event.key !== `ArrowLeft`)
 								return
-							if (props.items.length < 2) return
+							if (props.items.length < 2 || props.locked) return
 							event.preventDefault()
 							const index = turn(event.key === `ArrowRight` ? 1 : -1)
 							const tab = tablist?.children[index]
@@ -167,8 +173,9 @@ export function PivotView(props: {
 								role="tab"
 								aria-selected={getSelection().index === index}
 								tabIndex={getSelection().index === index ? 0 : -1}
+								disabled={props.locked && getSelection().index !== index}
 								onClick={() => {
-									setSelection(pivotTo(index))
+									if (!props.locked) setSelection(pivotTo(index))
 								}}
 							>
 								{item.header}

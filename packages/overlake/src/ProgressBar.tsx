@@ -9,7 +9,7 @@ import css from "./ProgressBar.module.css"
  */
 export function ProgressBar(props: {
 	label: string
-	value?: number
+	value?: number | undefined
 	max?: number
 }): SpaElement {
 	return (

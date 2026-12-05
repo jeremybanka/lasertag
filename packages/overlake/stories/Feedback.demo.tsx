@@ -8,6 +8,7 @@ import { PageHeader } from "../src/PageHeader.tsx"
 import { ProgressBar } from "../src/ProgressBar.tsx"
 import { PushButton } from "../src/PushButton.tsx"
 import { raiseToast, toastAtom } from "../src/state/toast.ts"
+import { StatusBar } from "../src/StatusBar.tsx"
 import { TextBlock } from "../src/TextBlock.tsx"
 import { ToastBanner } from "../src/ToastBanner.tsx"
 import { lastActionAtom, messageBoxOpenAtom } from "./demo-state.ts"
@@ -22,6 +23,55 @@ export function Progress(): SpaElement {
 			<ProgressBar label="Downloading" value={35} />
 			<TextBlock variant="subtle">Nearly there</TextBlock>
 			<ProgressBar label="Installing" value={88} />
+		</demo-page>
+	)
+}
+
+/**
+ * The status bar in its three states: at rest with only the clock, with the
+ * indicators out (a tap brings them for eight seconds), and as a progress
+ * indicator.
+ */
+export function StatusBarDemo(): SpaElement {
+	return (
+		<demo-page>
+			<PageHeader application="Feedback" title="status bar" />
+			<TextBlock variant="subtle">At rest. Tap it for the indicators</TextBlock>
+			<StatusBar
+				time="09:41"
+				clock={12}
+				signal={4}
+				network="3G"
+				wifi={3}
+				battery={72}
+			/>
+			<TextBlock variant="subtle">Indicators out</TextBlock>
+			<StatusBar
+				time="09:41"
+				clock={12}
+				signal={2}
+				network="H"
+				wifi={1}
+				battery={18}
+				charging
+				pinned
+			/>
+			<TextBlock variant="subtle">Progress indicator</TextBlock>
+			<StatusBar
+				time="09:41"
+				clock={12}
+				battery={72}
+				progress={{ text: `Syncing mail...` }}
+			/>
+			<TextBlock variant="subtle">Progress with a value</TextBlock>
+			<StatusBar
+				time="09:41"
+				clock={12}
+				battery={72}
+				progress={{ text: `Downloading 3 of 8`, value: 38 }}
+			/>
+			<TextBlock variant="subtle">Keeping its own time</TextBlock>
+			<StatusBar signal={5} battery={100} />
 		</demo-page>
 	)
 }

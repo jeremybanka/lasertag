@@ -147,24 +147,50 @@ pickers use (`addDays`, `addMonths`, `isoWeek`, `monthWeeks` and the rest).
 `TimePicker` is the same slab and page with a wheel for the hour and one for
 the minute, and on a 12-hour clock a third for AM and PM, which does not go
 around. `clock` is 12 or 24, and the locale's if it is left out; the time is
-kept in `timePickerAtoms` as `18:30` either way. Both pickers' pages are a
-`WheelPage`, which any picker made of a few wheels can use.
+kept in `timePickerAtoms` as `18:30` either way.
+
+`TimeSpanPicker` picks a length of time on wheels for the hours, the minutes
+and, unless `seconds` is false, the seconds, and keeps it in
+`timeSpanPickerAtoms` as a count of seconds. `RecurringDaysPicker` says the
+days an alarm goes off the way the phone does (`weekdays`, `weekends`,
+`every day`, `only once`, or `Mon, Wed, Fri`) and opens a page with a check
+box for each day. Every one of these pickers is a `PickerField`, the slab,
+and a `PickerPage`, the page with the tick and the cross, which sets wheels
+side by side or, with `form="list"`, runs its contents down the page.
+
+`StarRating` is the toolkit's Rating: accent stars up to the rating and grey
+ones past it. A touch or a drag along the row sets it, as do the arrow keys,
+Home and End; `half` stops on halves, and `readOnly` draws a small picture of
+a rating.
 
 `ListPicker` unfolds in place with five items or fewer. With more, it opens a
 page of its own, the way the phone picks a ringtone: the items one to a line
 in large light type, the chosen one in the accent color, and a touch on one
 takes it. `mode` overrides the count.
 
+### Chrome
+
+`StatusBar` is the phone's system tray: 32 pixels across the top of the page
+with the clock at its right. The signal, network, Wi-Fi and battery stay out
+of sight until it is tapped, then slide in for eight seconds; `pinned` keeps
+them out. With `progress` it is also the WP7.5 progress indicator, a line of
+text with the five dots, or a thin bar for a known share, along its top. It
+keeps the local time itself unless it is given a `time`.
+
+`PivotView` takes `locked` to hold it on the item it is showing, as the
+toolkit's LockablePivot does while a list is in selection mode: the other
+headers go and a swipe stays put.
+
 ## What is in it
 
-| Group      | Components                                                                                                                                                                                                 |
-| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Type       | `TextBlock`, `PageHeader`, `MetroIcon`                                                                                                                                                                     |
-| Tiles      | `StartTile`, `LiveTile`, `TileGrid`                                                                                                                                                                        |
-| Navigation | `TurnstileView`, `FeatherGroup`, `PivotView`, `PanoramaView`, `PanoramaItem`, `AppBar`                                                                                                                     |
-| Controls   | `PushButton`, `IconButton`, `LinkButton`, `TextBox`, `AutoCompleteBox`, `CheckBox`, `RadioButton`, `ToggleSwitch`, `RangeSlider`, `ListPicker`, `DatePicker`, `TimePicker`, `LoopingSelector`, `WheelPage` |
-| Feedback   | `ProgressBar`, `MessageBox`, `ToastBanner`, `ContextMenu`                                                                                                                                                  |
-| Lists      | `ListRow`, `LongList`, `MultiselectList`, `GroupHeader`, `ExpanderView`, `CountBadge`, `ContactAvatar`                                                                                                     |
+| Group      | Components                                                                                                                                                                                                                                                                        |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Type       | `TextBlock`, `PageHeader`, `MetroIcon`                                                                                                                                                                                                                                            |
+| Tiles      | `StartTile`, `LiveTile`, `TileGrid`                                                                                                                                                                                                                                               |
+| Navigation | `TurnstileView`, `FeatherGroup`, `PivotView`, `PanoramaView`, `PanoramaItem`, `AppBar`, `StatusBar`                                                                                                                                                                               |
+| Controls   | `PushButton`, `IconButton`, `LinkButton`, `TextBox`, `AutoCompleteBox`, `CheckBox`, `RadioButton`, `ToggleSwitch`, `RangeSlider`, `StarRating`, `ListPicker`, `DatePicker`, `TimePicker`, `TimeSpanPicker`, `RecurringDaysPicker`, `LoopingSelector`, `PickerField`, `PickerPage` |
+| Feedback   | `ProgressBar`, `MessageBox`, `ToastBanner`, `ContextMenu`                                                                                                                                                                                                                         |
+| Lists      | `ListRow`, `LongList`, `MultiselectList`, `GroupHeader`, `ExpanderView`, `CountBadge`, `ContactAvatar`                                                                                                                                                                            |
 
 ## Coming from shadcn/ui
 
@@ -172,32 +198,32 @@ The aim is parity with what shadcn's core set lets you build, not a
 one-for-one copy. Metro answers several of the same needs with a different
 shape.
 
-| shadcn/ui                   | Here                                     | Note                                                 |
-| --------------------------- | ---------------------------------------- | ---------------------------------------------------- |
-| Button                      | `PushButton`, `IconButton`, `LinkButton` |                                                      |
-| Input, Textarea, Label      | `TextBox`                                | the header is the label; `multiline` for a text area |
-| Field, Input Group          | `TextBox`                                | `description`, `invalid`, `maxLength`, `action`      |
-| Combobox, Command           | `AutoCompleteBox`                        | suggestions drop under the field as you type         |
-| Checkbox, Toggle            | `CheckBox`                               |                                                      |
-| Radio Group                 | `RadioButton`                            | group by `name`                                      |
-| Switch                      | `ToggleSwitch`                           |                                                      |
-| Slider                      | `RangeSlider`                            |                                                      |
-| Select, Native Select       | `ListPicker`                             | unfolds in place, or a page of its own past five     |
-| Calendar, Date Picker       | `DatePicker`, `TimePicker`               | wheels on a page of their own; no grid               |
-| Tabs                        | `PivotView`                              |                                                      |
-| Carousel                    | `PanoramaView`                           |                                                      |
-| Card                        | `StartTile`, `LiveTile`                  | a tile is always a door, so always a button          |
-| Dialog, Alert Dialog        | `MessageBox`                             | docked to the top of the screen                      |
-| Sonner, Toast, Alert        | `ToastBanner`                            | one toast at a time                                  |
-| Dropdown Menu, Context Menu | `ContextMenu`                            | `trigger="press"` for a dropdown                     |
-| Menubar, Sheet, Drawer      | `AppBar`                                 | four icons and a menu                                |
-| Accordion, Collapsible      | `ExpanderView`                           |                                                      |
-| Progress, Spinner, Skeleton | `ProgressBar`                            | five dots when the length is unknown                 |
-| Avatar                      | `ContactAvatar`                          | square                                               |
-| Badge                       | `CountBadge`                             |                                                      |
-| Scroll Area, Table          | `LongList`, `ListRow`                    | pinned headers, and a jump list from any of them     |
-| Data Table row selection    | `MultiselectList`                        | a touch on a row's left edge checks it               |
-| Typography                  | `TextBlock`, `PageHeader`                |                                                      |
+| shadcn/ui                   | Here                                         | Note                                                 |
+| --------------------------- | -------------------------------------------- | ---------------------------------------------------- |
+| Button                      | `PushButton`, `IconButton`, `LinkButton`     |                                                      |
+| Input, Textarea, Label      | `TextBox`                                    | the header is the label; `multiline` for a text area |
+| Field, Input Group          | `TextBox`                                    | `description`, `invalid`, `maxLength`, `action`      |
+| Combobox, Command           | `AutoCompleteBox`                            | suggestions drop under the field as you type         |
+| Checkbox, Toggle            | `CheckBox`                                   |                                                      |
+| Radio Group                 | `RadioButton`                                | group by `name`                                      |
+| Switch                      | `ToggleSwitch`                               |                                                      |
+| Slider                      | `RangeSlider`                                |                                                      |
+| Select, Native Select       | `ListPicker`                                 | unfolds in place, or a page of its own past five     |
+| Calendar, Date Picker       | `DatePicker`, `TimePicker`, `TimeSpanPicker` | wheels on a page of their own; no grid               |
+| Tabs                        | `PivotView`                                  |                                                      |
+| Carousel                    | `PanoramaView`                               |                                                      |
+| Card                        | `StartTile`, `LiveTile`                      | a tile is always a door, so always a button          |
+| Dialog, Alert Dialog        | `MessageBox`                                 | docked to the top of the screen                      |
+| Sonner, Toast, Alert        | `ToastBanner`                                | one toast at a time                                  |
+| Dropdown Menu, Context Menu | `ContextMenu`                                | `trigger="press"` for a dropdown                     |
+| Menubar, Sheet, Drawer      | `AppBar`                                     | four icons and a menu                                |
+| Accordion, Collapsible      | `ExpanderView`                               |                                                      |
+| Progress, Spinner, Skeleton | `ProgressBar`                                | five dots when the length is unknown                 |
+| Avatar                      | `ContactAvatar`                              | square                                               |
+| Badge                       | `CountBadge`                                 |                                                      |
+| Scroll Area, Table          | `LongList`, `ListRow`                        | pinned headers, and a jump list from any of them     |
+| Data Table row selection    | `MultiselectList`                            | a touch on a row's left edge checks it               |
+| Typography                  | `TextBlock`, `PageHeader`                    |                                                      |
 
 Left out on purpose, because the language has no place for them:
 
@@ -208,6 +234,39 @@ Left out on purpose, because the language has no place for them:
 - **Aspect Ratio, Resizable.** Layout utilities, not Metro controls.
 
 Not built yet, and worth building: a data table.
+
+## Coming from the Windows Phone Toolkit
+
+The toolkit filled in what the phone's own controls left out, so between the
+two it is the whole of the WP7 system.
+
+| Toolkit                                 | Here                                          |
+| --------------------------------------- | --------------------------------------------- |
+| AutoCompleteBox                         | `AutoCompleteBox`                             |
+| ContextMenu                             | `ContextMenu`                                 |
+| CustomMessageBox                        | `MessageBox`                                  |
+| DatePicker, TimePicker, LoopingSelector | `DatePicker`, `TimePicker`, `LoopingSelector` |
+| ExpanderView                            | `ExpanderView`                                |
+| HubTile                                 | `LiveTile`                                    |
+| ListPicker                              | `ListPicker`                                  |
+| LockablePivot                           | `PivotView` with `locked`                     |
+| LongListSelector                        | `LongList`                                    |
+| LongListMultiSelector, MultiselectList  | `MultiselectList`                             |
+| PerformanceProgressBar                  | `ProgressBar`                                 |
+| PhoneTextBox                            | `TextBox`                                     |
+| Rating                                  | `StarRating`                                  |
+| RecurringDaysPicker                     | `RecurringDaysPicker`                         |
+| SystemTray, ProgressIndicator           | `StatusBar`                                   |
+| TiltEffect                              | `tilt`                                        |
+| TimeSpanPicker                          | `TimeSpanPicker`                              |
+| ToggleSwitch                            | `ToggleSwitch`                                |
+| TurnstileFeatherEffect                  | `FeatherGroup`, `featherTurnstile`            |
+| TransitionService: turnstile            | `TurnstileView`                               |
+
+Not built yet: the toolkit's other page transitions (slide, swivel, rotate
+and roll) and SlideInEffect, which staggers a pivot item's lines as it
+arrives. Left out: MapExtensions and GestureService, which belong to the
+platform rather than the language, and WrapPanel, which is CSS's `flex-wrap`.
 
 ## Palettes
 

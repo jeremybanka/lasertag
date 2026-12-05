@@ -31,7 +31,11 @@ export { FeatherGroup } from "./FeatherGroup.tsx"
 export { PanoramaItem } from "./PanoramaItem.tsx"
 export { PanoramaView } from "./PanoramaView.tsx"
 export { PivotView } from "./PivotView.tsx"
+export type { StatusProgress } from "./StatusBar.tsx"
+export { StatusBar } from "./StatusBar.tsx"
 export { appBarOpenAtoms, jumpListOpenAtoms } from "./state/disclosure.ts"
+export type { StatusBarState } from "./state/status-bar.ts"
+export { statusBarAtoms } from "./state/status-bar.ts"
 export type { PivotSelection } from "./state/pivot.ts"
 export { pivotAtoms, pivotTo } from "./state/pivot.ts"
 export type { TurnstileNavigation } from "./state/turnstile.ts"
@@ -68,13 +72,25 @@ export { IconButton } from "./IconButton.tsx"
 export { LinkButton } from "./LinkButton.tsx"
 export { ListPicker } from "./ListPicker.tsx"
 export { LoopingSelector } from "./LoopingSelector.tsx"
+export { PickerField } from "./PickerField.tsx"
+export { PickerPage } from "./PickerPage.tsx"
 export { PushButton } from "./PushButton.tsx"
 export { RadioButton } from "./RadioButton.tsx"
 export { RangeSlider } from "./RangeSlider.tsx"
+export { RecurringDaysPicker } from "./RecurringDaysPicker.tsx"
+export { StarRating } from "./StarRating.tsx"
 export type { DateDraft, DatePickerState } from "./state/date-picker.ts"
 export { dateOf, datePickerAtoms, draftOf } from "./state/date-picker.ts"
 export type { ListPickerState } from "./state/list-picker.ts"
 export { listPickerAtoms, pickListItem } from "./state/list-picker.ts"
+export type { RecurringDaysState, Weekday } from "./state/recurring-days.ts"
+export {
+	inWeekOrder,
+	recurringDaysAtoms,
+	spokenDays,
+	WEEKDAYS,
+} from "./state/recurring-days.ts"
+export { starRatingAtoms } from "./state/star-rating.ts"
 export type { TextBoxAction } from "./TextBox.tsx"
 export { TextBox } from "./TextBox.tsx"
 export type {
@@ -91,9 +107,20 @@ export {
 	timePickerAtoms,
 	toClock,
 } from "./state/time-picker.ts"
+export type {
+	TimeSpanDraft,
+	TimeSpanPickerState,
+} from "./state/time-span-picker.ts"
+export {
+	LONGEST_SPAN,
+	spanDraftOf,
+	spanOf,
+	spokenSpan,
+	timeSpanPickerAtoms,
+} from "./state/time-span-picker.ts"
 export { TimePicker } from "./TimePicker.tsx"
+export { TimeSpanPicker } from "./TimeSpanPicker.tsx"
 export { ToggleSwitch } from "./ToggleSwitch.tsx"
-export { WheelPage } from "./WheelPage.tsx"
 
 // Feedback and overlays
 export type { ContextMenuItem } from "./ContextMenu.tsx"

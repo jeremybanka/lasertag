@@ -12,11 +12,14 @@ import { PageHeader } from "../src/PageHeader.tsx"
 import { PushButton } from "../src/PushButton.tsx"
 import { RadioButton } from "../src/RadioButton.tsx"
 import { RangeSlider } from "../src/RangeSlider.tsx"
+import { RecurringDaysPicker } from "../src/RecurringDaysPicker.tsx"
+import { StarRating } from "../src/StarRating.tsx"
 import { datePickerAtoms, draftOf } from "../src/state/date-picker.ts"
 import { timeDraftOf, timePickerAtoms } from "../src/state/time-picker.ts"
 import { TextBlock } from "../src/TextBlock.tsx"
 import { TextBox } from "../src/TextBox.tsx"
 import { TimePicker } from "../src/TimePicker.tsx"
+import { TimeSpanPicker } from "../src/TimeSpanPicker.tsx"
 import { ToggleSwitch } from "../src/ToggleSwitch.tsx"
 
 export function Buttons(): SpaElement {
@@ -146,6 +149,14 @@ export function Choices(): SpaElement {
 			</demo-stack>
 			<RangeSlider header="Brightness" defaultValue={64} />
 			<RangeSlider header="Volume (disabled)" defaultValue={30} disabled />
+			<demo-stack>
+				<TextBlock variant="subtle">Your rating</TextBlock>
+				<StarRating label="Your rating" name="demo-rating" defaultValue={3} />
+				<TextBlock variant="subtle">In halves</TextBlock>
+				<StarRating label="In halves" defaultValue={3.5} half />
+				<TextBlock variant="subtle">Everyone else's (read only)</TextBlock>
+				<StarRating label="Average rating" value={4.5} readOnly />
+			</demo-stack>
 		</demo-page>
 	)
 }
@@ -217,6 +228,35 @@ export function Times(): SpaElement {
 					clock={12}
 					disabled
 				/>
+			</demo-screen>
+		</demo-phone>
+	)
+}
+
+/** The toolkit's alarm pickers together, as the phone's alarm page has them. */
+export function Alarms(): SpaElement {
+	return (
+		<demo-phone>
+			<demo-screen>
+				<PageHeader application="Alarms" title="new alarm" />
+				<TimePicker
+					header="Time"
+					name="demo-wake"
+					defaultValue="06:45"
+					clock={12}
+				/>
+				<RecurringDaysPicker
+					header="Repeats"
+					name="demo-repeats"
+					defaultValue={[1, 2, 3, 4, 5]}
+				/>
+				<TimeSpanPicker
+					header="Sleep timer"
+					name="demo-sleep"
+					defaultValue={5400}
+					seconds={false}
+				/>
+				<TimeSpanPicker header="Timer" name="demo-timer" defaultValue={330} />
 			</demo-screen>
 		</demo-phone>
 	)

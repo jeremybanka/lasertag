@@ -1,6 +1,7 @@
 import type { Meta } from "@storybook/react-vite"
 
 import {
+	Alarms,
 	Buttons,
 	Choices,
 	DatePage,
@@ -21,3 +22,4 @@ export const DateEntry = stage(Dates)
 export const ChooseDate = stage(DatePage)
 export const TimeEntry = stage(Times)
 export const ChooseTime = stage(TimePage)
+export const AlarmEntry = stage(Alarms)

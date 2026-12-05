@@ -1,7 +1,6 @@
 import type { SpaElement } from "@atom.io/spa"
 import {
 	onCleanup,
-	onCommit,
 	useDisposal,
 	useGetter,
 	useId,
@@ -10,6 +9,7 @@ import {
 
 import { wrap } from "./dates.ts"
 import { LoopingSelector } from "./LoopingSelector.tsx"
+import { PickerField } from "./PickerField.tsx"
 import type { ClockFace, ClockTime } from "./state/time-picker.ts"
 import {
 	fromClock,
@@ -22,7 +22,7 @@ import {
 	twelve,
 } from "./state/time-picker.ts"
 import css from "./TimePicker.module.css"
-import { WheelPage } from "./WheelPage.tsx"
+import { PickerPage } from "./PickerPage.tsx"
 
 function two(value: number): string {
 	return String(value).padStart(2, `0`)
@@ -63,7 +63,6 @@ export function TimePicker(props: {
 			dispose(timePickerAtoms, key)
 		})
 	}
-	let field: HTMLButtonElement | null = null
 	const face = (): ClockFace => props.clock ?? localClockFace()
 
 	const shown = (): ClockTime =>
@@ -78,39 +77,26 @@ export function TimePicker(props: {
 		setPicker((state) => (state.open ? { ...state, open: false } : state))
 	}
 
-	onCommit(
-		() => getPicker().open,
-		(open, was) => {
-			if (!open && was) field?.focus({ preventScroll: true })
-		},
-	)
-
 	return (
 		<time-picker
 			class={css.class}
 			data-open={getPicker().open ? `` : undefined}
 			data-disabled={props.disabled ? `` : undefined}
 		>
-			{props.header ? <small>{props.header}</small> : null}
-			<button
-				type="button"
-				aria-haspopup="dialog"
-				aria-expanded={getPicker().open}
+			<PickerField
+				header={props.header}
+				text={spokenTime(shown(), face())}
+				open={getPicker().open}
 				disabled={props.disabled}
-				ref={(element) => {
-					field = element
-				}}
-				onClick={() => {
+				onOpen={() => {
 					setPicker((state) => ({
 						...state,
 						open: true,
 						draft: timeDraftOf(shown(), face()),
 					}))
 				}}
-			>
-				{spokenTime(shown(), face())}
-			</button>
-			<WheelPage
+			/>
+			<PickerPage
 				open={getPicker().open}
 				heading="choose time"
 				label="Choose time"
@@ -164,7 +150,7 @@ export function TimePicker(props: {
 						}}
 					/>
 				) : null}
-			</WheelPage>
+			</PickerPage>
 		</time-picker>
 	)
 }

@@ -72,37 +72,6 @@ list-picker.class {
 		color: var(--fg-faint);
 	}
 
-	/* In its full mode, the slab is a button that cannot be typed in. */
-	> button {
-		appearance: none;
-		display: block;
-		width: 100%;
-		min-height: var(--control-height);
-		margin: 0;
-		padding: 0 calc(10 * var(--wp));
-		border: var(--stroke) solid transparent;
-		border-radius: 0;
-		background: var(--field-color);
-		color: var(--field-ink);
-		font-size: var(--font-size-medium-large);
-		text-align: left;
-		cursor: pointer;
-		outline: none;
-		touch-action: manipulation;
-
-		&:focus-visible {
-			border-color: var(--color-accent);
-			background: var(--field-edit-color);
-		}
-
-		&:disabled {
-			border-color: var(--fg-faint);
-			background: transparent;
-			color: var(--fg-faint);
-			cursor: default;
-		}
-	}
-
 	/*
 	 * The page of the full mode: the whole screen in the chrome color, a small
 	 * heading, and the items in large light type, one to a line, as the

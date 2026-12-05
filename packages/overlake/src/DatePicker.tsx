@@ -1,7 +1,6 @@
 import type { SpaElement } from "@atom.io/spa"
 import {
 	onCleanup,
-	onCommit,
 	useDisposal,
 	useGetter,
 	useId,
@@ -21,6 +20,7 @@ import {
 	wrap,
 } from "./dates.ts"
 import { LoopingSelector } from "./LoopingSelector.tsx"
+import { PickerField } from "./PickerField.tsx"
 import {
 	dateOf,
 	datePickerAtoms,
@@ -29,7 +29,7 @@ import {
 	LAST_YEAR,
 	turnDraft,
 } from "./state/date-picker.ts"
-import { WheelPage } from "./WheelPage.tsx"
+import { PickerPage } from "./PickerPage.tsx"
 
 function two(value: number): string {
 	return String(value).padStart(2, `0`)
@@ -69,7 +69,6 @@ export function DatePicker(props: {
 			dispose(datePickerAtoms, key)
 		})
 	}
-	let field: HTMLButtonElement | null = null
 
 	const shown = (): CalendarDate =>
 		fromIso(getPicker().value) ??
@@ -95,35 +94,22 @@ export function DatePicker(props: {
 		setPicker((now) => (now.open ? { ...now, open: false } : now))
 	}
 
-	onCommit(
-		() => getPicker().open,
-		(open, was) => {
-			if (!open && was) field?.focus({ preventScroll: true })
-		},
-	)
-
 	return (
 		<date-picker
 			class={css.class}
 			data-open={getPicker().open ? `` : undefined}
 			data-disabled={props.disabled ? `` : undefined}
 		>
-			{props.header ? <small>{props.header}</small> : null}
-			<button
-				type="button"
-				aria-haspopup="dialog"
-				aria-expanded={getPicker().open}
+			<PickerField
+				header={props.header}
+				text={spoken(shown())}
+				open={getPicker().open}
 				disabled={props.disabled}
-				ref={(element) => {
-					field = element
-				}}
-				onClick={() => {
+				onOpen={() => {
 					setPicker((now) => ({ ...now, open: true, draft: draftOf(shown()) }))
 				}}
-			>
-				{spoken(shown())}
-			</button>
-			<WheelPage
+			/>
+			<PickerPage
 				open={getPicker().open}
 				heading="choose date"
 				label="Choose date"
@@ -158,7 +144,7 @@ export function DatePicker(props: {
 					}
 					onTurn={turn(`year`)}
 				/>
-			</WheelPage>
+			</PickerPage>
 		</date-picker>
 	)
 }

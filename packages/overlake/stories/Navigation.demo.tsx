@@ -22,7 +22,7 @@ import { TileGrid } from "../src/TileGrid.tsx"
 import { ToggleSwitch } from "../src/ToggleSwitch.tsx"
 import { TurnstileView } from "../src/TurnstileView.tsx"
 import { art, onLightPage } from "./art.ts"
-import { lastActionAtom } from "./demo-state.ts"
+import { lastActionAtom, pivotLockedAtom } from "./demo-state.ts"
 
 /** The pages of the Settings demo, steering the turnstile called `name`. */
 function settingsPages(name: string): Record<string, () => SpaElement> {
@@ -181,6 +181,48 @@ export function PivotDemo(): SpaElement {
 					{ header: `unread`, view: UnreadMail },
 					{ header: `flagged`, view: FlaggedMail },
 					{ header: `urgent`, view: UrgentMail },
+				]}
+			/>
+		</demo-phone>
+	)
+}
+
+function LockSwitch(): SpaElement {
+	const getLocked = useGetter(pivotLockedAtom)
+	const setLocked = useSetter(pivotLockedAtom)
+	return (
+		<demo-stack>
+			<ToggleSwitch
+				header="Hold the pivot here"
+				checked={getLocked()}
+				onChange={(locked) => {
+					setLocked(locked)
+				}}
+			/>
+			<TextBlock variant="subtle">
+				While it is held, the other headers go and a swipe stays put, as they do
+				when a list is in selection mode.
+			</TextBlock>
+		</demo-stack>
+	)
+}
+
+function OtherItem(): SpaElement {
+	return <TextBlock variant="subtle">The other item.</TextBlock>
+}
+
+/** The toolkit's LockablePivot: a pivot that can be held on one item. */
+export function LockedPivotDemo(): SpaElement {
+	const getLocked = useGetter(pivotLockedAtom)
+	return (
+		<demo-phone>
+			<PivotView
+				title="Lockable"
+				locked={getLocked()}
+				items={[
+					{ header: `lock`, view: LockSwitch },
+					{ header: `other`, view: OtherItem },
+					{ header: `another`, view: OtherItem },
 				]}
 			/>
 		</demo-phone>

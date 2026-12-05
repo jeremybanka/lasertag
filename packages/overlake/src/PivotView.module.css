@@ -75,12 +75,24 @@ pivot-view.class {
 						opacity: 1;
 					}
 
+					&:disabled {
+						cursor: default;
+					}
+
 					&:focus-visible {
 						outline: var(--stroke) solid var(--color-accent);
 						outline-offset: calc(var(--stroke) * -1);
 					}
 				}
 			}
+		}
+	}
+
+	/* Locked, the pivot shows only its own header: the others are not there to turn to. */
+	&[data-locked] > header > header-strip {
+		> span,
+		> nav > button[aria-selected="false"] {
+			visibility: hidden;
 		}
 	}
 

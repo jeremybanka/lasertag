@@ -36,7 +36,7 @@ test(`a few items unfold in place, and a touch on one takes it`, async ({
 test(`many items open a page of their own, and a touch on one takes it`, async ({
 	page,
 }) => {
-	const field = ringtone(page).locator(`:scope > button`)
+	const field = ringtone(page).locator(`picker-field > button`)
 	await expect(field).toHaveText(`Afro Funk`)
 	await field.click()
 	await expect(ringtone(page)).toHaveAttribute(`data-open`, ``)
@@ -54,7 +54,7 @@ test(`many items open a page of their own, and a touch on one takes it`, async (
 test(`on the page the arrows walk the items, Enter takes one, Escape takes none`, async ({
 	page,
 }) => {
-	const field = ringtone(page).locator(`:scope > button`)
+	const field = ringtone(page).locator(`picker-field > button`)
 	await field.click()
 	await expect(option(page, `Afro Funk`)).toBeFocused()
 	await page.keyboard.press(`ArrowDown`)

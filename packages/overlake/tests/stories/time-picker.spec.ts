@@ -15,7 +15,7 @@ test.beforeEach(async ({ page }) => {
 
 /** The slab of the nth picker on the page. */
 function field(page: Page, index: number): Locator {
-	return page.locator(`time-picker > button`).nth(index)
+	return page.locator(`time-picker picker-field > button`).nth(index)
 }
 
 /** One wheel of the page that is open. */

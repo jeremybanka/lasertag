@@ -1,10 +1,10 @@
 /*
  * The toolkit's picker page. It is the whole screen in the chrome color: a
- * small heading, the wheels side by side, and a bar at the bottom with a
- * tick and a cross. It opens by swinging up from 50 degrees about its middle
+ * small heading, the wheels side by side or a list of check boxes, and a bar
+ * at the bottom with a tick and a cross. It opens by swinging up from 50 degrees about its middle
  * in 200ms, on no easing, as the toolkit's DatePickerPage does.
  */
-wheel-page.class {
+picker-page.class {
 	position: fixed;
 	inset: 0;
 	z-index: 10;
@@ -26,6 +26,15 @@ wheel-page.class {
 		justify-content: center;
 		gap: var(--space-1);
 		min-height: 0;
+
+		&[data-form="list"] {
+			flex-direction: column;
+			justify-content: flex-start;
+			gap: 0;
+			padding: 0 var(--space-2);
+			overflow-y: auto;
+			overscroll-behavior: contain;
+		}
 	}
 
 	> footer {
@@ -54,7 +63,7 @@ wheel-page.class {
 }
 
 @media (prefers-reduced-motion: reduce) {
-	wheel-page.class[data-open] {
+	picker-page.class[data-open] {
 		animation: none;
 	}
 }

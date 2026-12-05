@@ -9,6 +9,7 @@ import {
 } from "@atom.io/spa"
 
 import css from "./ListPicker.module.css"
+import { PickerField } from "./PickerField.tsx"
 import { listPickerAtoms, pickListItem } from "./state/list-picker.ts"
 import { tilt } from "./tilt.ts"
 
@@ -71,18 +72,14 @@ export function ListPicker(props: {
 		if (changed) announce(index)
 	}
 
-	let field: HTMLButtonElement | null = null
 	let list: HTMLElement | null = null
 	onCommit(
 		() => paged() && getPicker().open,
-		(open, was) => {
-			if (open) {
-				const chosen = list?.querySelector<HTMLElement>(
-					`[aria-selected="true"]`,
-				)
-				chosen?.scrollIntoView({ block: `center` })
-				chosen?.focus({ preventScroll: true })
-			} else if (was) field?.focus({ preventScroll: true })
+		(open) => {
+			if (!open) return
+			const chosen = list?.querySelector<HTMLElement>(`[aria-selected="true"]`)
+			chosen?.scrollIntoView({ block: `center` })
+			chosen?.focus({ preventScroll: true })
 		},
 	)
 
@@ -94,21 +91,16 @@ export function ListPicker(props: {
 				data-open={getPicker().open ? `` : undefined}
 				data-disabled={props.disabled ? `` : undefined}
 			>
-				{props.header ? <small>{props.header}</small> : null}
-				<button
-					type="button"
-					aria-haspopup="listbox"
-					aria-expanded={getPicker().open}
+				<PickerField
+					header={props.header}
+					text={props.items[getPicker().index] ?? ``}
+					open={getPicker().open}
 					disabled={props.disabled}
-					ref={(element) => {
-						field = element
-					}}
-					onClick={() => {
+					opens="listbox"
+					onOpen={() => {
 						setPicker((now) => ({ ...now, open: true }))
 					}}
-				>
-					{props.items[getPicker().index] ?? ``}
-				</button>
+				/>
 				<list-page
 					role="dialog"
 					aria-modal="true"
