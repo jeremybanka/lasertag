@@ -1,6 +1,7 @@
 import type { Children, SpaElement } from "@atom.io/spa"
 
 import css from "./ListRow.module.css"
+import { slideIn } from "./slide-in.ts"
 import { tilt } from "./tilt.ts"
 
 /**
@@ -25,8 +26,10 @@ export function ListRow(props: {
 			>
 				{props.leading ? <row-art>{props.leading}</row-art> : null}
 				<row-text>
-					<strong>{props.primary}</strong>
-					{props.secondary ? <small>{props.secondary}</small> : null}
+					<strong {...slideIn(1)}>{props.primary}</strong>
+					{props.secondary ? (
+						<small {...slideIn(2)}>{props.secondary}</small>
+					) : null}
 				</row-text>
 			</button>
 		</list-row>

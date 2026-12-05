@@ -6,9 +6,33 @@ import { turnstileAtoms } from "./state/turnstile.ts"
 import css from "./TurnstileView.module.css"
 
 /**
- * A stack of pages that change places through a turnstile: the page hinges on
- * its left edge like a revolving door. The outgoing page finishes leaving
- * before the incoming page starts to arrive.
+ * How a `TurnstileView` changes pages: the toolkit's page transitions. Each
+ * runs one way going forward and the other way going back.
+ *
+ * - `turnstile`: the page hinges on its left edge like a revolving door.
+ * - `slide-up`: pages slide up and fade going forward, and down going back.
+ * - `slide-left`: pages slide left and fade going forward, and right going
+ *   back. These are slower: 500ms in and 300ms out.
+ * - `swivel`: the page tips about its horizontal middle, as dialogs and
+ *   pickers arrive.
+ * - `swivel-full-screen`: the gentler swivel the toolkit gives a page that
+ *   covers the whole screen.
+ * - `rotate`: the page turns a quarter about its middle, clockwise going
+ *   forward. The phone used it for a change of orientation.
+ */
+export type PageTransition =
+	| `turnstile`
+	| `slide-up`
+	| `slide-left`
+	| `swivel`
+	| `swivel-full-screen`
+	| `rotate`
+
+/**
+ * A stack of pages that change places. By default they turn through a
+ * turnstile: the page hinges on its left edge like a revolving door; set
+ * `transition` for another of the toolkit's. The outgoing page finishes
+ * leaving before the incoming page starts to arrive.
  *
  * Set `feather` and the page no longer swings as one sheet. Its parts swing
  * one after another instead: wrap the title and the rows of each page in a
@@ -24,8 +48,13 @@ export function TurnstileView(props: {
 	initial: string
 	pages: Record<string, () => Children>
 	feather?: boolean
+	transition?: PageTransition
 }): SpaElement {
 	const getNavigation = useGetter(turnstileAtoms, props.name)
+	const transition = (): PageTransition => props.transition ?? `turnstile`
+	// Only a turnstile feathers.
+	const feathered = (): boolean =>
+		props.feather === true && transition() === `turnstile`
 	const stateOf = (key: string): `idle` | `in` | `out` => {
 		const navigation = getNavigation()
 		const page = navigation.page || props.initial
@@ -39,7 +68,7 @@ export function TurnstileView(props: {
 	onCommit(getNavigation, (navigation) => {
 		const cause = pressed
 		pressed = null
-		if (!props.feather || view === null) return
+		if (!feathered() || view === null) return
 		return featherTurnstile(
 			view,
 			view.querySelector<HTMLElement>(`:scope > section[data-state="out"]`),
@@ -53,7 +82,8 @@ export function TurnstileView(props: {
 			class={css.class}
 			data-direction={getNavigation().direction}
 			data-settled={getNavigation().page === `` ? `` : undefined}
-			data-feather={props.feather ? `` : undefined}
+			data-transition={transition()}
+			data-feather={feathered() ? `` : undefined}
 			ref={(element) => {
 				view = element
 			}}

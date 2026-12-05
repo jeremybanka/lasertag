@@ -15,6 +15,7 @@ export { TextBlock } from "./TextBlock.tsx"
 export type { Ease } from "./easing.ts"
 export { animate, exponentialEaseIn, exponentialEaseOut } from "./easing.ts"
 export { featherTurnstile } from "./feather.ts"
+export { slideIn, slideInLines } from "./slide-in.ts"
 export { tilt } from "./tilt.ts"
 
 // Tiles
@@ -44,6 +45,7 @@ export {
 	turnstileBackward,
 	turnstileForward,
 } from "./state/turnstile.ts"
+export type { PageTransition } from "./TurnstileView.tsx"
 export { TurnstileView } from "./TurnstileView.tsx"
 
 // Controls

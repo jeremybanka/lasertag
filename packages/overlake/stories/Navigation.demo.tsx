@@ -11,6 +11,7 @@ import { PanoramaItem } from "../src/PanoramaItem.tsx"
 import { PanoramaView } from "../src/PanoramaView.tsx"
 import { PivotView } from "../src/PivotView.tsx"
 import { PushButton } from "../src/PushButton.tsx"
+import { RadioButton } from "../src/RadioButton.tsx"
 import { StartTile } from "../src/StartTile.tsx"
 import {
 	turnstileAtoms,
@@ -20,9 +21,14 @@ import {
 import { TextBlock } from "../src/TextBlock.tsx"
 import { TileGrid } from "../src/TileGrid.tsx"
 import { ToggleSwitch } from "../src/ToggleSwitch.tsx"
+import type { PageTransition } from "../src/TurnstileView.tsx"
 import { TurnstileView } from "../src/TurnstileView.tsx"
 import { art, onLightPage } from "./art.ts"
-import { lastActionAtom, pivotLockedAtom } from "./demo-state.ts"
+import {
+	lastActionAtom,
+	pivotLockedAtom,
+	transitionKindAtom,
+} from "./demo-state.ts"
 
 /** The pages of the Settings demo, steering the turnstile called `name`. */
 function settingsPages(name: string): Record<string, () => SpaElement> {
@@ -209,6 +215,85 @@ function LockSwitch(): SpaElement {
 
 function OtherItem(): SpaElement {
 	return <TextBlock variant="subtle">The other item.</TextBlock>
+}
+
+const TRANSITIONS: PageTransition[] = [
+	`turnstile`,
+	`slide-up`,
+	`slide-left`,
+	`swivel`,
+	`swivel-full-screen`,
+	`rotate`,
+]
+
+function TransitionHome(): SpaElement {
+	const go = useSetter(turnstileAtoms, `demo-transitions`)
+	const getKind = useGetter(transitionKindAtom)
+	const setKind = useSetter(transitionKindAtom)
+	return (
+		<demo-screen>
+			<PageHeader application="Navigation" title="transitions" />
+			<demo-stack>
+				{TRANSITIONS.map((kind) => (
+					<RadioButton
+						key={kind}
+						name="demo-transition"
+						value={kind}
+						checked={getKind() === kind}
+						onChange={() => {
+							setKind(kind)
+						}}
+					>
+						{kind}
+					</RadioButton>
+				))}
+			</demo-stack>
+			<PushButton
+				onClick={() => {
+					go(turnstileForward(`detail`))
+				}}
+			>
+				go forward
+			</PushButton>
+		</demo-screen>
+	)
+}
+
+function TransitionDetail(): SpaElement {
+	const go = useSetter(turnstileAtoms, `demo-transitions`)
+	const getKind = useGetter(transitionKindAtom)
+	return (
+		<demo-screen>
+			<PageHeader application="Navigation" title={getKind()} />
+			<TextBlock variant="subtle">
+				The page before finished leaving before this one began to arrive.
+			</TextBlock>
+			<PushButton
+				onClick={() => {
+					go(turnstileBackward(`home`))
+				}}
+			>
+				go back
+			</PushButton>
+		</demo-screen>
+	)
+}
+
+const TRANSITION_PAGES = { home: TransitionHome, detail: TransitionDetail }
+
+/** The toolkit's page transitions, one at a time. */
+export function TransitionsDemo(): SpaElement {
+	const getKind = useGetter(transitionKindAtom)
+	return (
+		<demo-phone>
+			<TurnstileView
+				name="demo-transitions"
+				initial="home"
+				pages={TRANSITION_PAGES}
+				transition={getKind()}
+			/>
+		</demo-phone>
+	)
 }
 
 /** The toolkit's LockablePivot: a pivot that can be held on one item. */

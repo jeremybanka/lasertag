@@ -12,6 +12,7 @@ import { tokenEasing } from "./easing.ts"
 import type { PivotHeaders } from "./pivot-motion.ts"
 import { pivotDrag, pivotHeaders } from "./pivot-motion.ts"
 import css from "./PivotView.module.css"
+import { slideInLines } from "./slide-in.ts"
 import { pivotAtoms, pivotTo } from "./state/pivot.ts"
 
 /** How long the item takes to leave, and again to arrive. */
@@ -24,7 +25,9 @@ const SLIDE = 250
  *
  * A pivot is a wheel. Flick or drag it sideways to turn to the next item or
  * the one before, and past the last item is the first again. Pressing a header
- * turns forward to it. The arrow keys turn it from the headers.
+ * turns forward to it. The arrow keys turn it from the headers. As an item
+ * arrives, its lines marked with `slideIn` come in on a slant, as the
+ * toolkit's SlideInEffect has them; a `ListRow`'s are marked already.
  *
  * `locked` holds it on the item it is showing, as the toolkit's LockablePivot
  * does while that item is busy, such as while its rows are being checked:
@@ -74,6 +77,10 @@ export function PivotView(props: {
 			else headers.move(before.index, selection.index, selection.direction)
 		}
 		if (before !== undefined) busyUntil = performance.now() + SLIDE * 2
+		const arriving = shown()
+		if (before !== undefined && before.index !== selection.index && arriving) {
+			slideInLines(arriving, selection.direction)
+		}
 		// An item dragged aside keeps that place only while it leaves.
 		const sections =
 			view?.querySelectorAll<HTMLElement>(`:scope > main > section`) ?? []

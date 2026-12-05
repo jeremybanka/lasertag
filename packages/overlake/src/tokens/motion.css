@@ -20,6 +20,7 @@
 
 	/* Swivel: dialogs tip in around their horizontal centerline. */
 	--swivel-forward-in-angle: -45deg;
+	--swivel-forward-out-angle: 90deg;
 	--swivel-backward-in-angle: -45deg;
 	--swivel-backward-in-hold-angle: -30deg;
 	--swivel-backward-out-angle: 60deg;
@@ -28,6 +29,12 @@
 
 	/* Slide: 200 reference pixels of travel, fading. */
 	--slide-distance: calc(200 * var(--wp));
+
+	/* Rotate: a quarter turn about the page's middle. */
+	--rotate-angle: 90deg;
+
+	/* SlideInEffect: each line of a pivot item starts 50 pixels further out. */
+	--slide-in-offset: calc(50 * var(--wp));
 
 	/* TiltEffect: 0.3 radians at the edge, 25 pixels deep at the center. */
 	--tilt-max-angle: 0.3rad;

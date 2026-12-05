@@ -181,6 +181,17 @@ keeps the local time itself unless it is given a `time`.
 toolkit's LockablePivot does while a list is in selection mode: the other
 headers go and a swipe stays put.
 
+### Motion
+
+`TurnstileView` changes pages through the toolkit's transitions, the
+turnstile by default; `transition` picks `slide-up`, `slide-left`, `swivel`,
+`swivel-full-screen` or `rotate` instead, each with the toolkit's durations
+and curves, and each running one way going forward and the other going back.
+`rotate` turns a quarter; set `--rotate-angle: 180deg` for the half turn.
+As a pivot item arrives, its lines come in on a slant, as the toolkit's
+SlideInEffect has them: each line marked with `slideIn` starts 50 pixels
+further out than the one above it. A `ListRow` marks its two lines itself.
+
 ## What is in it
 
 | Group      | Components                                                                                                                                                                                                                                                                        |
@@ -256,17 +267,17 @@ two it is the whole of the WP7 system.
 | PhoneTextBox                            | `TextBox`                                     |
 | Rating                                  | `StarRating`                                  |
 | RecurringDaysPicker                     | `RecurringDaysPicker`                         |
+| SlideInEffect                           | `slideIn`, on a `PivotView`                   |
 | SystemTray, ProgressIndicator           | `StatusBar`                                   |
 | TiltEffect                              | `tilt`                                        |
 | TimeSpanPicker                          | `TimeSpanPicker`                              |
 | ToggleSwitch                            | `ToggleSwitch`                                |
 | TurnstileFeatherEffect                  | `FeatherGroup`, `featherTurnstile`            |
-| TransitionService: turnstile            | `TurnstileView`                               |
+| TransitionService                       | `TurnstileView` with `transition`             |
 
-Not built yet: the toolkit's other page transitions (slide, swivel, rotate
-and roll) and SlideInEffect, which staggers a pivot item's lines as it
-arrives. Left out: MapExtensions and GestureService, which belong to the
-platform rather than the language, and WrapPanel, which is CSS's `flex-wrap`.
+Left out: the Roll storyboard, which has no arriving half to pair it with;
+MapExtensions and GestureService, which belong to the platform rather than
+the language; and WrapPanel, which is CSS's `flex-wrap`.
 
 ## Palettes
 
