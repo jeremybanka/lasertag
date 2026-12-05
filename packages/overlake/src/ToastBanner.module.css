@@ -1,0 +1,74 @@
+/*
+ * The system's toast was not an application control, so its motion is not in
+ * the toolkit. This one borrows the toolkit's slide transitions: down and in
+ * over 350ms on ExponentialEase EaseOut, Exponent 6; up and out over 250ms
+ * on EaseIn.
+ */
+toast-banner.class {
+	position: fixed;
+	inset: 0 0 auto;
+	z-index: 10;
+	display: block;
+	opacity: 0;
+	translate: 0 calc(var(--slide-distance) * -1);
+	visibility: hidden;
+	transition:
+		translate var(--duration-exit) var(--ease-exit),
+		opacity var(--duration-exit) var(--ease-exit),
+		visibility 0s linear var(--duration-exit);
+
+	&[data-open] {
+		opacity: 1;
+		translate: 0 0;
+		visibility: visible;
+		transition:
+			translate var(--duration-enter) var(--ease-enter),
+			opacity var(--duration-enter) var(--ease-enter),
+			visibility 0s;
+	}
+
+	> button {
+		appearance: none;
+		display: flex;
+		align-items: baseline;
+		gap: var(--space-1);
+		width: 100%;
+		min-height: calc(60 * var(--wp));
+		margin: 0;
+		padding: calc(14 * var(--wp)) var(--space-2);
+		border: 0;
+		background: var(--color-tile);
+		color: var(--color-on-tile);
+		font-size: var(--font-size-normal);
+		line-height: 1.2;
+		text-align: left;
+		cursor: pointer;
+		-webkit-user-select: none;
+		user-select: none;
+
+		> toast-icon {
+			flex: none;
+			align-self: center;
+			display: block;
+			font-size: calc(26 * var(--wp));
+			line-height: 0;
+		}
+
+		> strong {
+			flex: none;
+			font-weight: var(--font-weight-semibold);
+		}
+
+		> span {
+			min-width: 0;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+
+		&:focus-visible {
+			outline: var(--stroke) solid var(--fg-color);
+			outline-offset: calc(var(--stroke) * -2);
+		}
+	}
+}

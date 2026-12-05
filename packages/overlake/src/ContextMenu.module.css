@@ -1,0 +1,168 @@
+/*
+ * The toolkit's ContextMenu. Opening takes 420ms, all of it linear: the
+ * near edge is drawn across in the first 300ms, the sheet unfolds away from
+ * it between 300ms and 420ms, and the far edge appears at 410ms. The page
+ * behind dims to 0.3 over the same 420ms on ExponentialEase EaseInOut,
+ * Exponent 2. Closing is instant.
+ *
+ * On the dark ground the sheet is white with black type.
+ */
+context-menu.class {
+	display: block;
+
+	> menu-target {
+		display: block;
+		-webkit-user-select: none;
+		user-select: none;
+		-webkit-touch-callout: none;
+	}
+
+	> dialog {
+		position: fixed;
+		width: min(calc(480 * var(--wp)), 100vw);
+		max-width: none;
+		max-height: none;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		background: none;
+		color: var(--bg-shade-3);
+		overflow: visible;
+		transform-origin: left center;
+		-webkit-user-select: none;
+		user-select: none;
+
+		&[open] {
+			animation: draw 300ms linear both;
+		}
+
+		&::backdrop {
+			background: var(--bg-shade-3);
+			animation: dim 420ms var(--ease-in-out-exponential-2) both;
+		}
+
+		&::before,
+		&::after {
+			content: "";
+			display: block;
+			height: calc(4 * var(--wp));
+		}
+
+		&::before {
+			background: linear-gradient(var(--bg-shade-3) 50%, var(--fg-color) 50%);
+		}
+
+		&::after {
+			background: linear-gradient(var(--fg-color) 50%, var(--bg-shade-3) 50%);
+			animation: appear 0.1ms linear 409.9ms both;
+		}
+
+		> menu {
+			margin: 0;
+			padding: calc(18 * var(--wp)) 0 calc(28 * var(--wp));
+			background: var(--fg-color);
+			list-style: none;
+			transform-origin: center top;
+			animation: unfold 420ms linear both;
+
+			> li > button {
+				appearance: none;
+				display: block;
+				width: 100%;
+				margin: 0;
+				padding: calc(10 * var(--wp)) 0 calc(10 * var(--wp))
+					calc(25 * var(--wp));
+				border: 0;
+				background: none;
+				color: inherit;
+				font-size: var(--font-size-large);
+				font-weight: var(--font-weight-semilight);
+				line-height: 1.2;
+				text-align: left;
+				text-transform: lowercase;
+				cursor: pointer;
+
+				&:focus-visible {
+					outline: var(--stroke) solid currentcolor;
+					outline-offset: calc(var(--stroke) * -1);
+				}
+
+				&:disabled {
+					opacity: 0.5;
+					cursor: default;
+				}
+			}
+		}
+
+		&[data-side="above"] {
+			&::before {
+				animation: appear 0.1ms linear 409.9ms both;
+			}
+
+			&::after {
+				animation: none;
+			}
+
+			> menu {
+				transform-origin: center bottom;
+			}
+		}
+	}
+}
+
+@keyframes draw {
+	from {
+		scale: 0 1;
+	}
+	to {
+		scale: 1 1;
+	}
+}
+
+@keyframes unfold {
+	from,
+	71.429% {
+		scale: 1 0;
+	}
+	to {
+		scale: 1 1;
+	}
+}
+
+@keyframes appear {
+	from {
+		opacity: 0;
+	}
+	to {
+		opacity: 1;
+	}
+}
+
+@keyframes dim {
+	from {
+		opacity: 0;
+	}
+	to {
+		opacity: 0.3;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	context-menu.class > dialog {
+		animation: none;
+
+		&::backdrop {
+			opacity: 0.3;
+			animation: none;
+		}
+
+		&::before,
+		&::after {
+			animation: none;
+		}
+
+		> menu {
+			animation: none;
+		}
+	}
+}

@@ -1,0 +1,30 @@
+form-column.class {
+	display: block;
+	flex: 1 1 0;
+	min-width: 0;
+
+	> header {
+		padding: 0 0 calc(10 * var(--wp)) calc(30 * var(--wp));
+		font-size: calc(32 * var(--wp));
+		font-weight: var(--font-weight-semilight);
+		line-height: 1.2;
+		text-transform: lowercase;
+		white-space: nowrap;
+	}
+
+	/*
+	 * A name, a control and a remark. Rows take these tracks as their own.
+	 * The remark is never cut short: the control gives way to it instead.
+	 */
+	> column-rows {
+		display: grid;
+		grid-template-columns:
+			max-content
+			minmax(calc(120 * var(--wp)), calc(300 * var(--wp)))
+			minmax(max-content, 1fr);
+		/* One row tall, unless it is a fold with rows of its own inside. */
+		grid-auto-rows: minmax(calc(34 * var(--wp)), auto);
+		column-gap: calc(15 * var(--wp));
+		align-content: start;
+	}
+}

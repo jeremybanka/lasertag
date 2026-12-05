@@ -1,0 +1,86 @@
+import type { Children, SpaElement } from "@atom.io/spa"
+import {
+	onCleanup,
+	onMount,
+	useDisposal,
+	useGetter,
+	useId,
+	useSetter,
+} from "@atom.io/spa"
+import type { JSX } from "@atom.io/spa/jsx-runtime"
+
+import type { AccentHue } from "./colorclock.ts"
+import css from "./LiveTile.module.css"
+import {
+	enlistLiveTile,
+	liveTileAtoms,
+	nextLiveTileFace,
+} from "./state/live-tiles.ts"
+import { tilt } from "./tilt.ts"
+
+/**
+ * A tile that surfaces new information by itself. Its title block slides over
+ * its artwork, and, when it has a `message`, it turns over to show it.
+ *
+ * Every live tile on a page shares one schedule, so they never all move at
+ * once. Set `frozen` to keep a tile still.
+ */
+export function LiveTile(props: {
+	title: string
+	image?: string
+	children?: Children
+	message?: string
+	notification?: string
+	size?: `medium` | `wide`
+	hue?: AccentHue
+	frozen?: boolean
+	onClick?: JSX.IntrinsicElements[`button`][`onClick`]
+}): SpaElement {
+	const id = useId()
+	const getFace = useGetter(liveTileAtoms, id)
+	const setFace = useSetter(liveTileAtoms, id)
+	const dispose = useDisposal()
+	let leave = (): void => {}
+	onMount(() => {
+		leave = enlistLiveTile(() => {
+			if (props.frozen) return
+			const canFlip = props.message !== undefined
+			setFace((face) => nextLiveTileFace(face, canFlip))
+		})
+	})
+	onCleanup(() => {
+		leave()
+		dispose(liveTileAtoms, id)
+	})
+	return (
+		<live-tile
+			class={css.class}
+			data-size={props.size ?? `medium`}
+			data-accent={props.hue}
+			data-state={getFace().state}
+			data-previous={getFace().previous}
+		>
+			<button type="button" onClick={props.onClick} {...tilt}>
+				<tile-flipper>
+					<tile-front>
+						<tile-panel>
+							<tile-title>
+								<strong>{props.title}</strong>
+							</tile-title>
+							{props.image ? (
+								<img src={props.image} alt="" />
+							) : (
+								<tile-art>{props.children}</tile-art>
+							)}
+						</tile-panel>
+					</tile-front>
+					<tile-back>
+						<b>{props.notification}</b>
+						<p>{props.message}</p>
+						<strong>{props.title}</strong>
+					</tile-back>
+				</tile-flipper>
+			</button>
+		</live-tile>
+	)
+}

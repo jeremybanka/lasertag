@@ -1,0 +1,194 @@
+/*
+ * A column of the timetable that scrolls. The letters hang in the margin the
+ * way they do in an address book. The index is the phone's jump list at a
+ * fifth of the size: a block of square tiles, filled where there is
+ * somewhere to go.
+ */
+jump-list.class {
+	--row: calc(34 * var(--wp));
+	--margin: calc(30 * var(--wp));
+	position: relative;
+	display: grid;
+	grid-template-rows: auto minmax(0, 1fr);
+	flex: 1 1 0;
+	min-width: 0;
+	min-height: 0;
+
+	> header {
+		padding: 0 0 calc(10 * var(--wp)) var(--margin);
+		font-size: calc(32 * var(--wp));
+		font-weight: var(--font-weight-semilight);
+		line-height: 1.2;
+		text-transform: lowercase;
+		white-space: nowrap;
+	}
+
+	> list-scroll {
+		position: relative;
+		display: block;
+		min-height: 0;
+		overflow-y: auto;
+		font-size: var(--font-size-small);
+		line-height: 1.35;
+		scrollbar-width: thin;
+		scrollbar-color: var(--bg-tint-3) transparent;
+
+		> section {
+			display: grid;
+			grid-template-columns: var(--margin) minmax(0, 1fr);
+
+			/* The letter lies over the margin of its first row, and stays. */
+			> button {
+				appearance: none;
+				position: sticky;
+				top: 0;
+				z-index: 1;
+				grid-area: 1 / 1;
+				align-self: start;
+				height: var(--row);
+				margin: 0;
+				padding: 0;
+				border: 0;
+				border-radius: 0;
+				background: none;
+				color: var(--color-accent);
+				font: inherit;
+				font-weight: var(--font-weight-semibold);
+				text-transform: lowercase;
+				cursor: pointer;
+
+				&:hover {
+					background: var(--color-fill);
+					color: var(--color-on-fill);
+				}
+			}
+
+			> ol {
+				grid-area: 1 / 1 / auto / -1;
+				margin: 0;
+				padding: 0;
+				list-style: none;
+
+				> li {
+					display: grid;
+					grid-template-columns: calc(220 * var(--wp)) minmax(0, 1fr);
+					align-items: center;
+					column-gap: calc(15 * var(--wp));
+					height: var(--row);
+					padding: 0 calc(12 * var(--wp)) 0 var(--margin);
+					white-space: nowrap;
+					outline: none;
+					cursor: default;
+
+					> b {
+						overflow: hidden;
+						font-weight: inherit;
+						text-overflow: ellipsis;
+					}
+
+					> span {
+						overflow: hidden;
+						color: var(--fg-soft-3);
+						text-overflow: ellipsis;
+					}
+
+					&:hover {
+						background: color-mix(in srgb, var(--bg-tint-1) 55%, transparent);
+					}
+
+					/* The cursor row. */
+					&:focus {
+						background: var(--bg-tint-1);
+						box-shadow: inset var(--stroke) 0 0 var(--color-accent);
+
+						> span {
+							color: var(--fg-soft-1);
+						}
+					}
+
+					&[data-struck] > b {
+						color: var(--fg-soft-3);
+						text-decoration: line-through;
+					}
+				}
+			}
+		}
+	}
+
+	> jump-grid {
+		--cell: calc(34 * var(--wp));
+		--gap: calc(3 * var(--wp));
+		position: absolute;
+		top: 0;
+		left: 0;
+		z-index: 5;
+		display: block;
+		padding: calc(8 * var(--wp));
+		background: var(--bg-tint-2);
+		color: var(--fg-soft-1);
+		visibility: hidden;
+		-webkit-user-select: none;
+		user-select: none;
+
+		> ol {
+			display: grid;
+			grid-template-columns: repeat(7, var(--cell));
+			grid-auto-rows: var(--cell);
+			gap: var(--gap);
+			margin: 0;
+			padding: 0;
+			list-style: none;
+
+			> li {
+				display: grid;
+				place-items: center;
+				background: var(--color-fill);
+				color: var(--color-on-fill);
+				font-size: var(--font-size-small);
+				font-weight: var(--font-weight-semibold);
+				line-height: 1;
+				cursor: pointer;
+
+				&:hover {
+					box-shadow: inset 0 0 0 var(--stroke) var(--fg-color);
+				}
+
+				/* Nothing under this letter. */
+				&[aria-disabled="true"] {
+					background: var(--bg-tint-3);
+					box-shadow: none;
+					color: var(--fg-faint);
+					font-weight: var(--font-weight-normal);
+					cursor: default;
+				}
+
+				/* Where Enter goes. */
+				&[aria-current="true"] {
+					/* Hollow, so it stands apart even where the fill is the ink. */
+					background: var(--bg-color);
+					box-shadow: inset 0 0 0 var(--stroke) var(--fg-color);
+					color: var(--fg-color);
+				}
+			}
+		}
+
+		> footer {
+			display: flex;
+			gap: var(--space-1);
+			padding-top: calc(8 * var(--wp));
+			color: var(--fg-soft-3);
+			font-size: calc(15 * var(--wp));
+
+			> span > kbd {
+				margin-right: var(--space-half);
+				color: var(--fg-soft-1);
+				font: inherit;
+				font-weight: var(--font-weight-semibold);
+			}
+		}
+	}
+
+	&[data-open] > jump-grid {
+		visibility: visible;
+	}
+}

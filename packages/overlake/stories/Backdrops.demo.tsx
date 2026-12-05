@@ -1,0 +1,471 @@
+import type { SpaElement } from "@atom.io/spa"
+
+import { ContactAvatar } from "../src/ContactAvatar.tsx"
+import type { DitherOptions } from "../src/dither.ts"
+import { DitherBackdrop } from "../src/DitherBackdrop.tsx"
+import type { GrainOptions } from "../src/grain.ts"
+import { grainImage } from "../src/grain.ts"
+import { ListRow } from "../src/ListRow.tsx"
+import { MetroIcon } from "../src/MetroIcon.tsx"
+import { NoiseGrain } from "../src/NoiseGrain.tsx"
+import { PageHeader } from "../src/PageHeader.tsx"
+import { PanoramaItem } from "../src/PanoramaItem.tsx"
+import { PanoramaView } from "../src/PanoramaView.tsx"
+import { StartTile } from "../src/StartTile.tsx"
+import { TextBlock } from "../src/TextBlock.tsx"
+import { TileGrid } from "../src/TileGrid.tsx"
+
+type Trial = {
+	name: string
+	note: string
+	layers: (DitherOptions & { cell?: number; level?: 1 | 2 | 3 })[]
+}
+
+/** Each trial changes one thing from the one before it, where it can. */
+const TRIALS: Trial[] = [
+	{
+		name: `square`,
+		note: `Bayer 4, no rounding. The baseline: ordinary ordered dithering, large.`,
+		layers: [{ radius: 0, melt: false }],
+	},
+	{
+		name: `dots`,
+		note: `Outward corners rounded. Cells that touch only at a point come apart.`,
+		layers: [{ radius: 0.35, melt: false }],
+	},
+	{
+		name: `melted`,
+		note: `Inward corners rounded as well. Edges stay crisp; nothing is blurred.`,
+		layers: [{ radius: 0.35 }],
+	},
+	{
+		name: `round`,
+		note: `The same at the largest radius, half a cell.`,
+		layers: [{ radius: 0.5 }],
+	},
+	{
+		name: `chunky`,
+		note: `Cells of 40 instead of 30, fewer rows.`,
+		layers: [{ cell: 40, rows: 10 }],
+	},
+	{
+		name: `bayer 8`,
+		note: `A finer order: 64 steps instead of 16, so the fade has less banding.`,
+		layers: [{ matrix: `bayer8`, rows: 16 }],
+	},
+	{
+		name: `bayer 2`,
+		note: `The coarsest order: four steps, so the fade is bands of pattern.`,
+		layers: [{ matrix: `bayer2`, rows: 12 }],
+	},
+	{
+		name: `halftone`,
+		note: `A clustered order: each block grows one blob from its middle.`,
+		layers: [{ matrix: `cluster` }],
+	},
+	{
+		name: `noise`,
+		note: `Random thresholds from a seed. Organic, and no two stretches alike.`,
+		layers: [{ matrix: `noise`, seed: 3 }],
+	},
+	{
+		name: `slow fade`,
+		note: `Falloff 0.5 and a floor: full for longer, then gone quickly.`,
+		layers: [{ falloff: 0.5, floor: 2, rows: 12 }],
+	},
+	{
+		name: `quick fade`,
+		note: `Falloff 2: mostly sparse, dense only at the very bottom.`,
+		layers: [{ falloff: 2, rows: 16 }],
+	},
+	{
+		name: `swell`,
+		note: `The top of the fade rises and falls across the width, like hills.`,
+		layers: [{ swell: 4, swellPeriod: 32, rows: 10 }],
+	},
+	{
+		name: `wash 1`,
+		note: `The quietest of the palette's three washes. The trials above use the third.`,
+		layers: [{ level: 1 }],
+	},
+	{
+		name: `wash 2`,
+		note: `The middle wash, and the default.`,
+		layers: [{ level: 2 }],
+	},
+	{
+		name: `two washes, swelling`,
+		note: `A tall field in the first wash and a short one in the third, with different swells, so they cross.`,
+		layers: [
+			{ level: 1, swell: 3, swellPeriod: 32, rows: 14 },
+			{ level: 3, swell: 3, swellPeriod: 16, rows: 7, seed: 1 },
+		],
+	},
+]
+
+/** Every trial side by side. Switch palettes in the toolbar to recolor them. */
+export function DitherBoard(): SpaElement {
+	return (
+		<demo-page data-wide>
+			<PageHeader application="Experiments" title="dithered backdrops" />
+			<TextBlock variant="subtle">
+				A field that is solid at the bottom and thins out as it climbs, in big
+				cells. Its color is the page color stepped toward the tile color by the
+				same amount in every palette, so each palette recolors it and none
+				shouts.
+			</TextBlock>
+			<demo-board>
+				{TRIALS.map((trial) => (
+					<demo-plate key={trial.name}>
+						{trial.layers.map((layer, index) => (
+							<DitherBackdrop key={index} level={3} {...layer} />
+						))}
+						<demo-caption>
+							<TextBlock variant="large">{trial.name}</TextBlock>
+							<TextBlock variant="subtle">{trial.note}</TextBlock>
+						</demo-caption>
+					</demo-plate>
+				))}
+			</demo-board>
+		</demo-page>
+	)
+}
+
+/**
+ * A panorama with no image: the backdrop pans slower than the sections.
+ * Type sits over this one, so it uses the two quieter washes.
+ */
+export function DitherPanorama(): SpaElement {
+	return (
+		<demo-phone>
+			<PanoramaView
+				title="people"
+				backdrop={[
+					<DitherBackdrop
+						key="far"
+						level={1}
+						swell={3}
+						swellPeriod={32}
+						rows={12}
+					/>,
+					<DitherBackdrop
+						key="near"
+						level={2}
+						swell={3}
+						swellPeriod={16}
+						rows={6}
+						seed={1}
+					/>,
+				]}
+			>
+				<PanoramaItem header="recent">
+					<TileGrid>
+						<StartTile title="Ana">
+							<ContactAvatar name="Ana Ferreira" size="medium" />
+						</StartTile>
+						<StartTile title="Kofi">
+							<ContactAvatar name="Kofi Mensah" size="medium" />
+						</StartTile>
+						<StartTile title="Lin">
+							<ContactAvatar name="Lin Wei" size="medium" />
+						</StartTile>
+						<StartTile title="Studio B">
+							<MetroIcon name="people" />
+						</StartTile>
+					</TileGrid>
+				</PanoramaItem>
+				<PanoramaItem header="all">
+					<ListRow primary="Ana Ferreira" secondary="Mobile" />
+					<ListRow primary="Kofi Mensah" secondary="Work" />
+					<ListRow primary="Lin Wei" secondary="Mobile" />
+					<ListRow primary="Studio B" secondary="Front desk" />
+				</PanoramaItem>
+				<PanoramaItem header="what's new">
+					<ListRow primary="Ana Ferreira" secondary="Posted 12 photos" />
+					<ListRow primary="Lin Wei" secondary="Is at the letterpress" />
+				</PanoramaItem>
+			</PanoramaView>
+		</demo-phone>
+	)
+}
+
+/** Start with a quiet field behind the tiles. It stays put as they scroll. */
+export function DitherStart(): SpaElement {
+	return (
+		<demo-phone>
+			<DitherBackdrop rows={12} />
+			<demo-screen data-start="" data-over="">
+				<TileGrid>
+					<StartTile title="People" count={3}>
+						<MetroIcon name="people" />
+					</StartTile>
+					<StartTile title="Mail">
+						<MetroIcon name="mail" />
+					</StartTile>
+					<StartTile size="wide" title="Calendar">
+						31
+					</StartTile>
+					<StartTile title="Camera">
+						<MetroIcon name="camera" />
+					</StartTile>
+					<StartTile title="Music">
+						<MetroIcon name="play" />
+					</StartTile>
+				</TileGrid>
+			</demo-screen>
+		</demo-phone>
+	)
+}
+
+type Grain = GrainOptions & { strength?: number }
+
+type GrainTrial = {
+	name: string
+	note: string
+	/** Leave the dithered field out, to see grain by itself. */
+	plain?: boolean
+	/** Grain on the page. */
+	ground?: Grain
+	/** Grain in each dithered field. */
+	field?: Grain
+	/** A second, shorter field over the first. */
+	fields?: 2
+	/** Grain in each tile. */
+	tiles?: boolean
+	/** Every grain on the plate, this many times as strong. */
+	strength?: number
+	/** A different grain for everything on the plate. */
+	image?: GrainOptions
+	/** One sheet of grain over the whole plate, as the devtools lay it. */
+	sheet?: Grain
+}
+
+/** The site lays its grain on at full opacity; the devtools at 0.35. */
+const SITE_STRENGTH = 1 / 0.35
+
+const GRAIN_TRIALS: GrainTrial[] = [
+	{
+		name: `no grain`,
+		note: `For comparison.`,
+	},
+	{
+		name: `field`,
+		note: `The dithered field has grain, cut to its shape. The page and tiles are flat.`,
+		field: { strength: SITE_STRENGTH },
+	},
+	{
+		name: `ground`,
+		note: `The page has grain. On black it is screened on, since soft light cannot lift black.`,
+		ground: {},
+	},
+	{
+		name: `tiles`,
+		note: `Each tile has its own grain: the two do not continue into each other.`,
+		tiles: true,
+	},
+	{
+		name: `ground and field`,
+		note: `Two surfaces, two grains.`,
+		ground: {},
+		field: { strength: SITE_STRENGTH },
+	},
+	{
+		name: `everything, each its own`,
+		note: `Ground, field and both tiles: four surfaces, four grains.`,
+		ground: {},
+		field: { strength: SITE_STRENGTH },
+		tiles: true,
+	},
+	{
+		name: `two fields`,
+		note: `A second field over the first. Each keeps its own grain where they cross.`,
+		ground: {},
+		field: { strength: SITE_STRENGTH },
+		fields: 2,
+		tiles: true,
+	},
+	{
+		name: `coarse, to show it`,
+		note: `Mottle instead of grain (frequency 0.08), so each surface's own pattern can be seen.`,
+		ground: {},
+		field: { strength: SITE_STRENGTH },
+		fields: 2,
+		tiles: true,
+		image: { frequency: 0.08, octaves: 2 },
+	},
+	{
+		name: `grey grain`,
+		note: `Everything again, with the color taken out of the speckle.`,
+		ground: {},
+		field: { strength: SITE_STRENGTH },
+		tiles: true,
+		image: { mono: true },
+	},
+	{
+		name: `grain alone`,
+		note: `No dithered field: the page and the tiles, each with its own.`,
+		plain: true,
+		ground: {},
+		tiles: true,
+	},
+	{
+		name: `grain alone, stronger`,
+		note: `The same with every grain at twice its strength.`,
+		plain: true,
+		ground: {},
+		tiles: true,
+		strength: 2,
+	},
+	{
+		name: `one sheet, for contrast`,
+		note: `Not this: a single grain over the whole plate, as the devtools lay it over a window.`,
+		sheet: { strength: SITE_STRENGTH },
+	},
+]
+
+/** Grain on each surface that can have it, alone and together. */
+export function GrainBoard(): SpaElement {
+	return (
+		<demo-page data-wide>
+			<PageHeader application="Experiments" title="grain" />
+			<TextBlock variant="subtle">
+				The fine noise from atom.io.fyi and the atom.io devtools. Here it
+				belongs to surfaces, not to the screen: the page, a dithered field and
+				each tile have grain of their own.
+			</TextBlock>
+			<demo-board>
+				{GRAIN_TRIALS.map((trial) => (
+					<demo-plate
+						key={trial.name}
+						data-grain={trial.tiles ? `` : undefined}
+						style={[
+							trial.image ? `--grain-image: ${grainImage(trial.image)}` : ``,
+							trial.strength ? `--grain-strength: ${trial.strength}` : ``,
+						]
+							.filter(Boolean)
+							.join(`; `)}
+					>
+						{trial.ground ? (
+							<NoiseGrain blend="ground" {...trial.ground} />
+						) : null}
+						{trial.plain ? null : (
+							<DitherBackdrop level={trial.fields ? 1 : 3} rows={14}>
+								{trial.field ? <NoiseGrain {...trial.field} /> : null}
+							</DitherBackdrop>
+						)}
+						{trial.fields ? (
+							<DitherBackdrop level={3} rows={7} falloff={1.5}>
+								{trial.field ? <NoiseGrain {...trial.field} /> : null}
+							</DitherBackdrop>
+						) : null}
+						<demo-caption>
+							<TextBlock variant="large">{trial.name}</TextBlock>
+							<TextBlock variant="subtle">{trial.note}</TextBlock>
+							<TileGrid>
+								<StartTile title="People">
+									<MetroIcon name="people" />
+								</StartTile>
+								<StartTile title="Mail">
+									<MetroIcon name="mail" />
+								</StartTile>
+							</TileGrid>
+						</demo-caption>
+						{trial.sheet ? <NoiseGrain {...trial.sheet} /> : null}
+					</demo-plate>
+				))}
+			</demo-board>
+		</demo-page>
+	)
+}
+
+/**
+ * The quiet panorama with grain on every surface: the page, both fields and
+ * each tile. The backdrop's three grains pan with it; the tiles' go with the
+ * tiles.
+ */
+export function GrainPanorama(): SpaElement {
+	return (
+		<demo-phone data-grain="">
+			<PanoramaView
+				title="people"
+				backdrop={[
+					<NoiseGrain key="ground" blend="ground" />,
+					<DitherBackdrop
+						key="far"
+						level={1}
+						swell={3}
+						swellPeriod={32}
+						rows={12}
+					>
+						<NoiseGrain strength={SITE_STRENGTH} />
+					</DitherBackdrop>,
+					<DitherBackdrop
+						key="near"
+						level={2}
+						swell={3}
+						swellPeriod={16}
+						rows={6}
+						seed={1}
+					>
+						<NoiseGrain strength={SITE_STRENGTH} />
+					</DitherBackdrop>,
+				]}
+			>
+				<PanoramaItem header="recent">
+					<TileGrid>
+						<StartTile title="Ana">
+							<ContactAvatar name="Ana Ferreira" size="medium" />
+						</StartTile>
+						<StartTile title="Kofi">
+							<ContactAvatar name="Kofi Mensah" size="medium" />
+						</StartTile>
+						<StartTile title="Lin">
+							<ContactAvatar name="Lin Wei" size="medium" />
+						</StartTile>
+						<StartTile title="Studio B">
+							<MetroIcon name="people" />
+						</StartTile>
+					</TileGrid>
+				</PanoramaItem>
+				<PanoramaItem header="all">
+					<ListRow primary="Ana Ferreira" secondary="Mobile" />
+					<ListRow primary="Kofi Mensah" secondary="Work" />
+					<ListRow primary="Lin Wei" secondary="Mobile" />
+					<ListRow primary="Studio B" secondary="Front desk" />
+				</PanoramaItem>
+				<PanoramaItem header="what's new">
+					<ListRow primary="Ana Ferreira" secondary="Posted 12 photos" />
+					<ListRow primary="Lin Wei" secondary="Is at the letterpress" />
+				</PanoramaItem>
+			</PanoramaView>
+		</demo-phone>
+	)
+}
+
+/** Start with grain and no dithered field: the page and each tile, its own. */
+export function GrainStart(): SpaElement {
+	return (
+		<demo-phone data-grain="">
+			<NoiseGrain blend="ground" />
+			<demo-screen data-start="" data-over="">
+				<TileGrid>
+					<StartTile title="People" count={3}>
+						<MetroIcon name="people" />
+					</StartTile>
+					<StartTile title="Mail">
+						<MetroIcon name="mail" />
+					</StartTile>
+					<StartTile size="wide" title="Calendar">
+						31
+					</StartTile>
+					<StartTile title="Camera">
+						<MetroIcon name="camera" />
+					</StartTile>
+					<StartTile title="Music">
+						<MetroIcon name="play" />
+					</StartTile>
+				</TileGrid>
+			</demo-screen>
+		</demo-phone>
+	)
+}

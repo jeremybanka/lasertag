@@ -1,0 +1,55 @@
+import type { SpaElement } from "@atom.io/spa"
+
+import type { DeskRowData } from "./desk-data.ts"
+import { columnKey, rowElementId } from "./desk-state.ts"
+import css from "./DeskRow.module.css"
+
+/**
+ * One line of a timetable: a figure, a name, a remark and a figure, each in
+ * its own column so a whole list reads down as well as across.
+ *
+ * It has the desktop's four states and no others. The cursor lifts its text
+ * to full strength and marks its edge; selection fills it with the accent. A
+ * flag is a small square of the accent, and an unread row is heavier.
+ *
+ * Zoomed out, the words give way to bars of their own length.
+ *
+ * A `ghost` is a row of the page beside the one that is showing, drawn
+ * while a swipe carries the two past. It is only to be looked at, so it
+ * has no id for anything to find it by.
+ */
+export function DeskRow(props: {
+	row: DeskRowData
+	space: number
+	column: number
+	index: number
+	cursor: boolean
+	selected: boolean
+	ghost?: boolean
+}): SpaElement {
+	return (
+		<desk-row
+			class={css.class}
+			role="option"
+			id={
+				props.ghost
+					? undefined
+					: rowElementId(columnKey(props.space, props.column), props.row.id)
+			}
+			aria-selected={props.selected}
+			data-cursor={props.cursor ? `` : undefined}
+			data-flagged={props.row.flagged ? `` : undefined}
+			data-unread={props.row.unread ? `` : undefined}
+			data-space={props.space}
+			data-column={props.column}
+			data-index={props.index}
+			data-id={props.row.id}
+		>
+			<row-mark />
+			<row-lead>{props.row.lead}</row-lead>
+			<strong>{props.row.primary}</strong>
+			<span>{props.row.secondary}</span>
+			<small>{props.row.tail}</small>
+		</desk-row>
+	)
+}

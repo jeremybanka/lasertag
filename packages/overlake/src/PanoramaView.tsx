@@ -1,0 +1,93 @@
+import type { Children, SpaElement } from "@atom.io/spa"
+import { onCleanup, onMount } from "@atom.io/spa"
+
+import { animate, exponentialEaseOut } from "./easing.ts"
+import css from "./PanoramaView.module.css"
+
+/** Panorama's flick, snap and entrance: 800ms on ExponentialEase, Exponent 5. */
+const PAN_DURATION = 800
+const panEase = exponentialEaseOut(5)
+
+/**
+ * A wide canvas seen through a narrow window. Three layers pan at three
+ * speeds: the sections fastest, the backdrop slower, the title slowest. Each
+ * section stops short of the window's edge so the next one peeks in.
+ *
+ * Fill it with `PanoramaItem`s. Dragging and flicking use the browser's own
+ * scroll snapping; the arrow keys pan one section on the original curve.
+ *
+ * The backdrop is `image`, or whatever is given as `backdrop`, such as a
+ * `DitherBackdrop`. It is two and a bit windows wide and pans with the rest.
+ */
+export function PanoramaView(props: {
+	title: string
+	children?: Children
+	image?: string
+	backdrop?: Children
+}): SpaElement {
+	let root: HTMLElement | null = null
+	let track: HTMLElement | null = null
+	let stop = (): void => {}
+	onMount(() => {
+		root?.style.setProperty(
+			`--panorama-sections`,
+			String(track?.children.length ?? 1),
+		)
+	})
+	onCleanup(() => {
+		stop()
+	})
+	const panBy = (sections: number): void => {
+		if (!track) return
+		const element = track
+		const first = element.firstElementChild
+		if (!first) return
+		const width = first.getBoundingClientRect().width
+		const from = element.scrollLeft
+		const index = Math.round(from / width) + sections
+		const last = element.children.length - 1
+		const to = Math.min(Math.max(index, 0), last) * width
+		if (to === from) return
+		stop()
+		element.style.scrollSnapType = `none`
+		stop = animate(
+			PAN_DURATION,
+			panEase,
+			(progress) => {
+				element.scrollLeft = from + (to - from) * progress
+			},
+			() => {
+				element.style.scrollSnapType = ``
+			},
+		)
+	}
+	return (
+		<panorama-view
+			class={css.class}
+			ref={(element) => {
+				root = element
+			}}
+			style={
+				props.image ? `--panorama-image: url("${props.image}")` : undefined
+			}
+		>
+			<panorama-backdrop>{props.backdrop}</panorama-backdrop>
+			<h1>{props.title}</h1>
+			<panorama-track
+				ref={(element) => {
+					track = element
+				}}
+				tabIndex={0}
+				role="region"
+				aria-label={props.title}
+				onKeyDown={(event) => {
+					if (event.target !== event.currentTarget) return
+					if (event.key === `ArrowRight`) panBy(1)
+					if (event.key === `ArrowLeft`) panBy(-1)
+				}}
+			>
+				{props.children}
+			</panorama-track>
+		</panorama-view>
+	)
+}

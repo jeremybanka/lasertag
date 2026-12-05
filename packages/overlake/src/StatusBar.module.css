@@ -1,0 +1,108 @@
+/*
+ * The system tray: 32 pixels high and opaque, in the page's own colors. The
+ * clock always shows at the right. The indicators wait above the bar and
+ * slide down into it when it is tapped; the progress text gives way to them.
+ */
+status-bar.class {
+	position: relative;
+	display: grid;
+	grid-template-columns: 1fr auto;
+	align-items: center;
+	height: calc(32 * var(--wp));
+	padding: 0 var(--space-1);
+	overflow: hidden;
+	background: var(--bg-color);
+	color: var(--fg-color);
+	font-size: var(--font-size-normal);
+	line-height: 1;
+	cursor: default;
+	-webkit-user-select: none;
+	user-select: none;
+
+	> tray-progress {
+		position: absolute;
+		inset: 0 0 auto;
+	}
+
+	> tray-start,
+	> tray-end {
+		display: flex;
+		align-items: center;
+		gap: calc(10 * var(--wp));
+	}
+
+	> tray-start {
+		grid-area: 1 / 1;
+		translate: 0 calc(-32 * var(--wp));
+		transition: translate 250ms var(--ease-out-exponential-5);
+
+		> svg {
+			height: calc(18 * var(--wp));
+			fill: currentcolor;
+
+			> rect[data-off],
+			> path[data-off] {
+				opacity: 0.3;
+			}
+
+			> path {
+				fill: none;
+				stroke: currentcolor;
+				stroke-width: 2.5;
+			}
+		}
+
+		> abbr {
+			font-size: calc(14 * var(--wp));
+			font-weight: var(--font-weight-semibold);
+			text-decoration: none;
+		}
+	}
+
+	> small {
+		grid-area: 1 / 1;
+		overflow: hidden;
+		font-size: var(--font-size-small);
+		white-space: nowrap;
+		text-overflow: ellipsis;
+		transition: opacity 250ms var(--ease-out-exponential-5);
+	}
+
+	> tray-end {
+		grid-area: 1 / 2;
+
+		> svg {
+			height: calc(14 * var(--wp));
+			fill: currentcolor;
+			translate: 0 calc(-32 * var(--wp));
+			transition: translate 250ms var(--ease-out-exponential-5);
+
+			> rect[data-case] {
+				fill: none;
+				stroke: currentcolor;
+				stroke-width: 2;
+			}
+		}
+	}
+
+	&[data-revealed] {
+		> tray-start,
+		> tray-end > svg {
+			translate: 0 0;
+		}
+
+		> small {
+			opacity: 0;
+		}
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	status-bar.class {
+		> tray-start,
+		> tray-end > svg,
+		> small {
+			transition: none;
+		}
+	}
+}

@@ -1,0 +1,113 @@
+/*
+ * Set like a place on the desk: the same header and the same line of keys,
+ * with one sheet between them in place of columns.
+ */
+desk-canvas.class {
+	display: grid;
+	grid-template-rows: auto minmax(0, 1fr) auto;
+	height: 100vh;
+	min-height: calc(560 * var(--wp));
+	overflow: hidden;
+	background: var(--bg-color);
+	outline: 0;
+	-webkit-user-select: none;
+	user-select: none;
+
+	> header {
+		padding: calc(14 * var(--wp)) var(--space-2) calc(6 * var(--wp))
+			calc(54 * var(--wp));
+
+		> small {
+			font-size: var(--font-size-normal);
+			font-weight: var(--font-weight-semibold);
+			/* No letter-spacing: it would switch off Brahmin's Adaptive Caps. */
+			text-transform: uppercase;
+		}
+	}
+
+	/* The target: all of it, and everything on it is placed from its corner. */
+	> canvas-sheet {
+		position: relative;
+		display: block;
+		min-height: 0;
+		overflow: hidden;
+		background-color: var(--bg-wash-1);
+		cursor: crosshair;
+
+		&[data-grid] {
+			background-image: radial-gradient(
+				circle at center,
+				var(--fg-soft-3) 0,
+				var(--fg-soft-3) 1px,
+				transparent 1.5px
+			);
+			background-size: calc(40 * var(--wp)) calc(40 * var(--wp));
+		}
+
+		/* A mark is drawn around its point, with its name beside it. */
+		> canvas-mark {
+			position: absolute;
+			display: block;
+			width: 0;
+			height: 0;
+			color: var(--fg-color);
+			font-size: var(--font-size-small);
+			line-height: 1;
+			white-space: nowrap;
+
+			> b {
+				position: absolute;
+				top: calc(-6 * var(--wp));
+				left: calc(-6 * var(--wp));
+				display: block;
+				box-sizing: border-box;
+				width: calc(12 * var(--wp));
+				height: calc(12 * var(--wp));
+				border: var(--stroke) solid currentcolor;
+				border-radius: 50%;
+				background: var(--bg-color);
+			}
+
+			> span {
+				position: absolute;
+				top: calc(-8 * var(--wp));
+				left: calc(14 * var(--wp));
+				color: var(--fg-soft-1);
+			}
+
+			&[data-kind="flag"] > b {
+				border: 0;
+				border-radius: 0;
+				background: var(--color-accent);
+			}
+
+			&[data-kind="note"] > b {
+				height: var(--stroke);
+				top: 0;
+				border: 0;
+				border-radius: 0;
+				background: currentcolor;
+			}
+		}
+	}
+
+	> footer {
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
+		height: calc(44 * var(--wp));
+		padding: 0 var(--space-2) 0 calc(54 * var(--wp));
+		background: var(--bg-tint-1);
+		color: var(--fg-soft-2);
+		font-size: var(--font-size-small);
+		line-height: 1;
+		white-space: nowrap;
+
+		> span > kbd {
+			margin-right: var(--space-half);
+			color: var(--fg-color);
+			font: inherit;
+			font-weight: var(--font-weight-semibold);
+		}
+	}
+}

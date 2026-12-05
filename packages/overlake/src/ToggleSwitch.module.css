@@ -1,0 +1,111 @@
+/*
+ * The toolkit's ToggleSwitch. The track is 89 by 34: a three-pixel outline,
+ * a four-pixel gap, then the fill. The thumb is 20 wide between two
+ * four-pixel gaps, taller than the track at 38, and travels 69 pixels in
+ * 50ms with no easing.
+ */
+toggle-switch.class {
+	display: block;
+
+	> label {
+		position: relative;
+		display: grid;
+		grid-template-columns: 1fr auto;
+		grid-template-areas:
+			"header header"
+			"value track";
+		align-items: center;
+		column-gap: var(--space-2);
+		min-height: var(--touch-target);
+		cursor: pointer;
+		touch-action: manipulation;
+		-webkit-user-select: none;
+		user-select: none;
+
+		> small {
+			grid-area: header;
+			color: var(--fg-soft-2);
+			font-size: var(--font-size-normal);
+		}
+
+		> input {
+			position: absolute;
+			inset: 0;
+			width: 100%;
+			height: 100%;
+			margin: 0;
+			opacity: 0;
+			cursor: inherit;
+		}
+
+		> b {
+			grid-area: value;
+			font-size: var(--font-size-large);
+			font-weight: var(--font-weight-light);
+		}
+
+		> b[data-when="on"] {
+			display: none;
+		}
+
+		> input:checked ~ b[data-when="on"] {
+			display: block;
+		}
+
+		> input:checked ~ b[data-when="off"] {
+			display: none;
+		}
+
+		> switch-track {
+			grid-area: track;
+			position: relative;
+			display: block;
+			width: calc(89 * var(--wp));
+			height: calc(34 * var(--wp));
+			margin: var(--space-half) calc(4 * var(--wp));
+			border: var(--stroke) solid var(--fg-color);
+			background: transparent;
+			box-shadow: inset 0 0 0 calc(4 * var(--wp)) var(--bg-color);
+
+			> switch-thumb {
+				position: absolute;
+				top: calc(-2 * var(--wp) - var(--stroke));
+				left: calc(-4 * var(--wp) - var(--stroke));
+				width: calc(28 * var(--wp));
+				height: calc(38 * var(--wp));
+				border: solid var(--bg-color);
+				border-width: 0 calc(4 * var(--wp));
+				background: var(--fg-color);
+				background-clip: padding-box;
+				transition: transform 50ms linear;
+			}
+		}
+
+		> input:checked + switch-track {
+			background: var(--color-fill);
+
+			> switch-thumb {
+				transform: translateX(calc(69 * var(--wp)));
+			}
+		}
+
+		> input:focus-visible + switch-track {
+			outline: var(--stroke) solid var(--color-accent);
+			outline-offset: calc(var(--stroke) * 2);
+		}
+
+		> input:disabled ~ switch-track,
+		> input:disabled ~ b {
+			opacity: 0.3;
+		}
+
+		> input:disabled:checked + switch-track {
+			background: var(--fg-color);
+		}
+	}
+
+	/* A disabled control takes its label with it. */
+	&[data-disabled] > label > small {
+		opacity: 0.3;
+	}
+}

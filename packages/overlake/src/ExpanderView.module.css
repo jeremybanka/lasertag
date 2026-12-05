@@ -1,0 +1,81 @@
+/*
+ * The toolkit's ExpanderView. Every item starts 150 pixels high and
+ * invisible. Item i lands at 225ms + 35ms * i, so later items fall for
+ * longer rather than starting later. Each fades in from 75ms + 35ms * i to
+ * 250ms + 35ms * i. Both run on QuadraticEase EaseOut.
+ */
+expander-view.class {
+	display: block;
+
+	> details {
+		> summary {
+			display: block;
+			padding: var(--space-half) 0;
+			list-style: none;
+			cursor: pointer;
+			-webkit-user-select: none;
+			user-select: none;
+
+			&::-webkit-details-marker {
+				display: none;
+			}
+
+			&:focus-visible {
+				outline: var(--stroke) solid var(--color-accent);
+				outline-offset: var(--stroke);
+			}
+
+			> strong {
+				display: block;
+				font-size: var(--font-size-extra-large);
+				font-weight: var(--font-weight-semilight);
+				line-height: 1.15;
+			}
+
+			> small {
+				display: block;
+				color: var(--fg-soft-2);
+				font-size: var(--font-size-normal);
+			}
+		}
+
+		> ul {
+			margin: var(--space-half) 0 var(--space-1) var(--space-1);
+			padding: 0 0 0 var(--space-2);
+			border-left: calc(2 * var(--wp)) solid var(--fg-soft-3);
+			list-style: none;
+			overflow: clip;
+		}
+
+		&[open] > ul > li {
+			animation:
+				drop calc(225ms + var(--item) * 35ms) var(--ease-out-quadratic) both,
+				show 175ms var(--ease-out-quadratic) calc(75ms + var(--item) * 35ms)
+				both;
+		}
+	}
+}
+
+@keyframes drop {
+	from {
+		translate: 0 calc(-150 * var(--wp));
+	}
+	to {
+		translate: 0 0;
+	}
+}
+
+@keyframes show {
+	from {
+		opacity: 0;
+	}
+	to {
+		opacity: 1;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	expander-view.class > details[open] > ul > li {
+		animation: none;
+	}
+}

@@ -1,0 +1,27 @@
+page-header.class {
+	display: block;
+	padding: calc(17 * var(--wp)) 0 calc(28 * var(--wp)) var(--space-1);
+
+	> small {
+		display: block;
+		color: var(--fg-color);
+		font-size: var(--font-size-normal);
+		font-weight: var(--font-weight-semibold);
+		/*
+		 * No letter-spacing: Brahmin spaces and redraws runs of capitals itself
+		 * (its Adaptive Caps, part of `liga`), and browsers switch ligature
+		 * features off wherever letter-spacing is set.
+		 */
+		text-transform: uppercase;
+	}
+
+	> h1 {
+		margin: calc(-7 * var(--wp)) 0 0 calc(-3 * var(--wp));
+		color: var(--fg-color);
+		font-size: var(--font-size-extra-extra-large);
+		font-weight: var(--font-weight-light);
+		line-height: 1.15;
+		text-transform: lowercase;
+		white-space: nowrap;
+	}
+}

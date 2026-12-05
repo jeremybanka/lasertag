@@ -1,0 +1,449 @@
+/*
+ * The toolkit's page transitions (`Transitions/Storyboards/*.xaml`). The
+ * outgoing page always finishes leaving before the incoming one starts to
+ * arrive. Each transition sets how long each half takes and on what curve;
+ * the default is the turnstile's: 250ms out on ExponentialEase EaseIn and
+ * 350ms in on EaseOut, both with an exponent of 6.
+ *
+ * CSS turns the opposite way to PlaneProjection, so every angle is negated.
+ */
+turnstile-view.class {
+	--page-in-duration: var(--duration-enter);
+	--page-out-duration: var(--duration-exit);
+	--page-in-ease: var(--ease-enter);
+	--page-out-ease: var(--ease-exit);
+	display: grid;
+	height: 100%;
+	overflow: hidden;
+	perspective: var(--perspective);
+
+	> section {
+		grid-area: 1 / 1;
+		min-width: 0;
+		min-height: 0;
+		backface-visibility: hidden;
+
+		&[data-state="idle"] {
+			display: none;
+		}
+
+		&[data-state="in"] {
+			animation: var(--page-in-duration) var(--page-in-ease)
+				var(--page-out-duration) both;
+		}
+
+		&[data-state="out"] {
+			animation: var(--page-out-duration) var(--page-out-ease) both;
+		}
+	}
+
+	/* The first page arrives without waiting for anything to leave. */
+	&[data-settled] > section[data-state="in"] {
+		animation-delay: 0ms;
+	}
+
+	/* Turnstile: the hinge is the page's left edge. */
+	&[data-transition="turnstile"] {
+		> section {
+			transform-origin: 0 50%;
+		}
+
+		&[data-direction="forward"] > section {
+			&[data-state="in"] {
+				animation-name: forward-in;
+			}
+
+			&[data-state="out"] {
+				animation-name: forward-out;
+			}
+		}
+
+		&[data-direction="backward"] > section {
+			&[data-state="in"] {
+				animation-name: backward-in;
+			}
+
+			&[data-state="out"] {
+				animation-name: backward-out;
+			}
+		}
+	}
+
+	/* Slide: 350ms in and 250ms out, and the toolkit leaves on EaseOut too. */
+	&[data-transition="slide-up"] {
+		--page-out-ease: var(--ease-enter);
+
+		&[data-direction="forward"] > section {
+			&[data-state="in"] {
+				animation-name: slide-up-in;
+			}
+
+			&[data-state="out"] {
+				animation-name: slide-up-out;
+			}
+		}
+
+		&[data-direction="backward"] > section {
+			&[data-state="in"] {
+				animation-name: slide-down-in;
+			}
+
+			&[data-state="out"] {
+				animation-name: slide-down-out;
+			}
+		}
+	}
+
+	/* Sideways the slides are slower: 500ms in and 300ms out. */
+	&[data-transition="slide-left"] {
+		--page-in-duration: calc(var(--duration-enter) * 10 / 7);
+		--page-out-duration: calc(var(--duration-exit) * 6 / 5);
+		--page-out-ease: var(--ease-enter);
+
+		&[data-direction="forward"] > section {
+			&[data-state="in"] {
+				animation-name: slide-left-in;
+			}
+
+			&[data-state="out"] {
+				animation-name: slide-left-out;
+			}
+		}
+
+		&[data-direction="backward"] > section {
+			&[data-state="in"] {
+				animation-name: slide-right-in;
+			}
+
+			&[data-state="out"] {
+				animation-name: slide-right-out;
+			}
+		}
+	}
+
+	/*
+	 * Swivel: the page tips about its horizontal middle. Going forward it
+	 * leaves on a much sharper curve, ExponentialEase with an exponent of 15.
+	 * Coming back it holds edge-on for 200ms, then settles; its keyframes
+	 * carry their own curves.
+	 */
+	&[data-transition="swivel"] {
+		> section {
+			transform-origin: 50% 50%;
+		}
+
+		&[data-direction="forward"] {
+			--page-out-ease: var(--ease-in-exponential-15);
+
+			> section {
+				&[data-state="in"] {
+					animation-name: swivel-forward-in;
+				}
+
+				&[data-state="out"] {
+					animation-name: swivel-forward-out;
+				}
+			}
+		}
+
+		&[data-direction="backward"] {
+			--page-in-ease: linear;
+
+			> section {
+				&[data-state="in"] {
+					animation-name: swivel-backward-in;
+				}
+
+				&[data-state="out"] {
+					animation-name: swivel-backward-out;
+				}
+			}
+		}
+	}
+
+	&[data-transition="swivel-full-screen"] {
+		--page-out-ease: var(--ease-in-exponential-1);
+
+		> section {
+			transform-origin: 50% 50%;
+
+			&[data-state="in"] {
+				animation-name: swivel-full-screen-in;
+			}
+
+			&[data-state="out"] {
+				animation-name: swivel-full-screen-out;
+			}
+		}
+	}
+
+	/*
+	 * Rotate: 250ms each way. The turn is on ExponentialEase with an exponent
+	 * of 1 and the fade on SineEase, so each is an animation of its own.
+	 */
+	&[data-transition="rotate"] {
+		--page-in-duration: var(--duration-exit);
+
+		> section {
+			transform-origin: 50% 50%;
+
+			&[data-state="in"] {
+				animation-timing-function:
+					var(--ease-out-exponential-1),
+					var(--ease-out-sine);
+			}
+
+			&[data-state="out"] {
+				animation-timing-function:
+					var(--ease-in-exponential-1),
+					var(--ease-out-sine);
+			}
+		}
+
+		&[data-direction="forward"] > section {
+			&[data-state="in"] {
+				animation-name: rotate-clockwise-in, fade-in;
+			}
+
+			&[data-state="out"] {
+				animation-name: rotate-clockwise-out, fade-out;
+			}
+		}
+
+		&[data-direction="backward"] > section {
+			&[data-state="in"] {
+				animation-name: rotate-counterclockwise-in, fade-in;
+			}
+
+			&[data-state="out"] {
+				animation-name: rotate-counterclockwise-out, fade-out;
+			}
+		}
+	}
+
+	/*
+	 * Feathered, the page stays where it is and `feather.ts` swings its parts
+	 * one after another instead.
+	 */
+	&[data-feather] > section[data-state] {
+		animation: none;
+	}
+}
+
+@keyframes forward-in {
+	from {
+		opacity: 0;
+		transform: rotateY(calc(var(--turnstile-forward-in-angle) * -1));
+	}
+	3% {
+		opacity: 1;
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+@keyframes forward-out {
+	from {
+		opacity: 1;
+		transform: none;
+	}
+	96% {
+		opacity: 1;
+	}
+	to {
+		opacity: 0;
+		transform: rotateY(calc(var(--turnstile-forward-out-angle) * -1));
+		visibility: hidden;
+	}
+}
+
+@keyframes backward-in {
+	from {
+		opacity: 0;
+		transform: rotateY(calc(var(--turnstile-backward-in-angle) * -1));
+	}
+	3% {
+		opacity: 1;
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+@keyframes backward-out {
+	from {
+		opacity: 1;
+		transform: none;
+	}
+	96% {
+		opacity: 1;
+	}
+	to {
+		opacity: 0;
+		transform: rotateY(calc(var(--turnstile-backward-out-angle) * -1));
+		visibility: hidden;
+	}
+}
+
+@keyframes slide-up-in {
+	from {
+		opacity: 0;
+		translate: 0 var(--slide-distance);
+	}
+}
+
+@keyframes slide-up-out {
+	to {
+		opacity: 0;
+		translate: 0 calc(var(--slide-distance) * -1);
+		visibility: hidden;
+	}
+}
+
+@keyframes slide-down-in {
+	from {
+		opacity: 0;
+		translate: 0 calc(var(--slide-distance) * -1);
+	}
+}
+
+@keyframes slide-down-out {
+	to {
+		opacity: 0;
+		translate: 0 var(--slide-distance);
+		visibility: hidden;
+	}
+}
+
+@keyframes slide-left-in {
+	from {
+		opacity: 0;
+		translate: var(--slide-distance) 0;
+	}
+}
+
+@keyframes slide-left-out {
+	to {
+		opacity: 0;
+		translate: calc(var(--slide-distance) * -1) 0;
+		visibility: hidden;
+	}
+}
+
+@keyframes slide-right-in {
+	from {
+		opacity: 0;
+		translate: calc(var(--slide-distance) * -1) 0;
+	}
+}
+
+@keyframes slide-right-out {
+	to {
+		opacity: 0;
+		translate: var(--slide-distance) 0;
+		visibility: hidden;
+	}
+}
+
+@keyframes swivel-forward-in {
+	from {
+		transform: rotateX(calc(var(--swivel-forward-in-angle) * -1));
+	}
+}
+
+@keyframes swivel-forward-out {
+	96% {
+		opacity: 1;
+	}
+	to {
+		opacity: 0;
+		transform: rotateX(calc(var(--swivel-forward-out-angle) * -1));
+		visibility: hidden;
+	}
+}
+
+/* Edge-on and hidden for 200ms, then 150ms to settle on Exp(6) EaseOut. */
+@keyframes swivel-backward-in {
+	from {
+		opacity: 0;
+		transform: rotateX(calc(var(--swivel-backward-in-angle) * -1));
+		animation-timing-function: linear;
+	}
+	57.143% {
+		opacity: 0;
+		transform: rotateX(calc(var(--swivel-backward-in-hold-angle) * -1));
+		animation-timing-function: var(--ease-enter);
+	}
+	60% {
+		opacity: 1;
+	}
+}
+
+@keyframes swivel-backward-out {
+	96% {
+		opacity: 1;
+	}
+	to {
+		opacity: 0;
+		transform: rotateX(calc(var(--swivel-backward-out-angle) * -1));
+		visibility: hidden;
+	}
+}
+
+@keyframes swivel-full-screen-in {
+	from {
+		transform: rotateX(calc(var(--swivel-full-screen-in-angle) * -1));
+	}
+}
+
+@keyframes swivel-full-screen-out {
+	96% {
+		opacity: 1;
+	}
+	to {
+		opacity: 0;
+		transform: rotateX(calc(var(--swivel-full-screen-out-angle) * -1));
+		visibility: hidden;
+	}
+}
+
+@keyframes rotate-clockwise-in {
+	from {
+		transform: rotate(calc(var(--rotate-angle) * -1));
+	}
+}
+
+@keyframes rotate-clockwise-out {
+	to {
+		transform: rotate(var(--rotate-angle));
+		visibility: hidden;
+	}
+}
+
+@keyframes rotate-counterclockwise-in {
+	from {
+		transform: rotate(var(--rotate-angle));
+	}
+}
+
+@keyframes rotate-counterclockwise-out {
+	to {
+		transform: rotate(calc(var(--rotate-angle) * -1));
+		visibility: hidden;
+	}
+}
+
+@keyframes fade-in {
+	from {
+		opacity: 0;
+	}
+}
+
+@keyframes fade-out {
+	to {
+		opacity: 0;
+	}
+}

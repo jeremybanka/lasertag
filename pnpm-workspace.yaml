@@ -4,6 +4,8 @@ packages:
 allowBuilds:
   "@vscode/vsce-sign": false
   dprint: true
+  # Storybook's bundler; its platform binary works without the install script.
+  esbuild: false
   keytar: false
 
 blockExoticSubdeps: true

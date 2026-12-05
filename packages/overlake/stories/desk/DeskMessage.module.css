@@ -1,0 +1,108 @@
+/*
+ * The question is the cursor row carried on downward: the same band, the
+ * same bar down its left edge, and its words on the row's own margin.
+ *
+ * The box covers the row it is about as well as the space under it, and
+ * over the row it is clear. The wash that sets the rest of the page back is
+ * the box's own shadow, which falls only outside it. So the row and its
+ * question are the two things left at full strength. Hung above the row,
+ * for want of room below, it is the same the other way up.
+ *
+ * `translate` belongs to whatever places the box against its row, so the
+ * motion here is `transform`. It still leaves by an animation, so it can be
+ * closed when that ends.
+ */
+desk-message.class {
+	display: contents;
+
+	> dialog {
+		position: fixed;
+		inset: 0 auto auto 0;
+		box-sizing: border-box;
+		width: max-content;
+		max-width: min(calc(560 * var(--wp)), calc(100vw - 12px));
+		margin: 0;
+		--anchor-height: 0px;
+		padding: calc(var(--anchor-height) + 8 * var(--wp)) calc(18 * var(--wp))
+			calc(12 * var(--wp)) calc(30 * var(--wp));
+		border: 0;
+		background: linear-gradient(
+			to bottom,
+			transparent var(--anchor-height),
+			var(--bg-tint-1) var(--anchor-height)
+		);
+		box-shadow:
+			inset var(--stroke) 0 0 var(--color-accent),
+			0 0 0 100vmax color-mix(in srgb, var(--bg-color) 55%, transparent);
+		color: var(--fg-color);
+		outline: none;
+
+		&[data-side="above"] {
+			padding-top: calc(8 * var(--wp));
+			padding-bottom: calc(var(--anchor-height) + 12 * var(--wp));
+			background: linear-gradient(
+				to top,
+				transparent var(--anchor-height),
+				var(--bg-tint-1) var(--anchor-height)
+			);
+		}
+
+		/* It still keeps the page from the pointer. The wash is the box's. */
+		&::backdrop {
+			background: transparent;
+		}
+
+		&[data-state="open"] {
+			animation: open-down 140ms var(--ease-out-exponential-5) both;
+		}
+
+		&[data-state="closed"] {
+			animation: shut-up 90ms ease-in both;
+		}
+
+		> header {
+			> h2 {
+				margin: 0;
+				font-size: var(--font-size-normal);
+				font-weight: var(--font-weight-semibold);
+				line-height: 1.35;
+			}
+
+			> p {
+				max-width: 60ch;
+				margin: calc(2 * var(--wp)) 0 0;
+				color: var(--fg-soft-1);
+				font-size: var(--font-size-small);
+				line-height: 1.35;
+			}
+		}
+
+		> footer {
+			display: flex;
+			gap: var(--space-1);
+			margin-top: calc(10 * var(--wp));
+			font-size: var(--font-size-small);
+		}
+	}
+}
+
+@keyframes open-down {
+	from {
+		opacity: 0;
+		transform: translateY(calc(-6 * var(--wp)));
+	}
+}
+
+@keyframes shut-up {
+	to {
+		opacity: 0;
+		transform: translateY(calc(-6 * var(--wp)));
+	}
+}
+
+/* Not `none`: the box is closed when its leaving animation ends. */
+@media (prefers-reduced-motion: reduce) {
+	desk-message.class > dialog {
+		animation-duration: 1ms;
+	}
+}

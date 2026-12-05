@@ -1,0 +1,615 @@
+<!-- Written by galley.md from README.mdx. Edit that, then run pnpm --filter overlake run docs:write. -->
+
+# overlake
+
+A component library for [`@atom.io/spa`](https://www.npmjs.com/package/@atom.io/spa)
+in the Windows Phone 7 design language, written to the Lasertag conventions.
+
+Overlake is a codename, and may change. The longer plan is a cluster of
+packages: one set of module stylesheets, checked continuously against
+component implementations in several frameworks. This package is the first of
+those, for SPA, and for now the stylesheets live in it beside the components.
+
+This package is an evaluation: can Lasertag carry a whole component library?
+The short answer is yes. The findings are [at the end](#what-the-evaluation-found).
+
+- [docs/style-guide.md](docs/style-guide.md) is the design language, restated
+  for the web.
+- [docs/wp7-reference-digest.md](docs/wp7-reference-digest.md) is the evidence:
+  every duration, curve and dimension, with where it was read.
+
+## Try it
+
+```bash
+pnpm --filter overlake storybook
+```
+
+Storybook is a React application and the library is not, so each story mounts
+an SPA view inside a small React host (`stories/SpaStage.ts`). The toolbar's
+accent control moves the whole page around the Colorclock, and its palette
+control swaps the Colorclock for one of the fixed palettes below.
+
+```bash
+pnpm --filter overlake run check:types
+```
+
+```bash
+pnpm --filter overlake run check:lasertag
+```
+
+```bash
+pnpm --filter overlake run check:eslint
+```
+
+```bash
+pnpm --filter overlake run test
+```
+
+```bash
+pnpm --filter overlake run test:stories
+```
+
+```bash
+pnpm --filter overlake run docs:write
+```
+
+The first runs the unit tests in `tests/unit` under Node's own test runner.
+The second drives the stories in `tests/stories` with Playwright, in Chromium:
+it uses a Storybook already running on port 6006, or builds one and serves it.
+It needs a browser, which `pnpm --filter overlake exec playwright install
+chromium` installs once.
+
+The last writes this README from `README.mdx` with
+[galley.md](https://www.npmjs.com/package/galley.md). The count of
+components, their table and the bundle sizes are worked out from the source
+each time, and `check:docs` fails when the README is out of date. The
+groups in the table are in `scripts/readme.ts`; a new component has to be
+put in one before the README will write.
+
+## Use it
+
+```tsx
+import "overlake/globals.css"
+
+import { render } from "@atom.io/spa"
+import { PageHeader, StartTile, TileGrid } from "overlake"
+
+function StartScreen() {
+	return (
+		<start-screen>
+			<PageHeader application="My phone" title="start" />
+			<TileGrid>
+				<StartTile title="Mail" count={3} />
+				<StartTile title="Music" hue="orange" />
+			</TileGrid>
+		</start-screen>
+	)
+}
+
+render(StartScreen, document.body)
+
+```
+
+The package exports TypeScript and CSS Modules as source. The application's
+bundler needs the SPA Vite plugin and CSS Modules; there is no build step here
+yet.
+
+State that more than one component cares about lives in atom.io atoms, which
+the package exports beside the components. For example, any component can
+move a `TurnstileView` or raise a toast:
+
+```ts
+setState(turnstileAtoms, "settings", turnstileForward("theme"))
+setState(toastAtom, raiseToast("Messaging", "Ana: are we still on for six?"))
+```
+
+An application that uses its own atom.io store, rather than the implicit one,
+must install these atoms into it.
+
+### Typeface
+
+`globals.css` brings Brahmin with it. To set everything in another typeface,
+say so once, after the import:
+
+```css
+@import "overlake/globals.css";
+
+:root {
+	--font-family: "Inter", system-ui, sans-serif;
+	/* Metro's four weights, as your typeface has them. */
+	--font-weight-light: 300;
+	--font-weight-semilight: 300;
+	--font-weight-normal: 400;
+	--font-weight-semibold: 600;
+}
+```
+
+Every component takes its family and weights from these five tokens. Give
+`--font-weight-light` a true light if the typeface has one: the large type is
+most of the look. If you never want Brahmin's files in your bundle, import
+`overlake/base.css` instead, which is `globals.css` without them;
+`overlake/brahmin.css` is the typeface by itself. The Storybook toolbar
+has a Typeface switch that does exactly this.
+
+### Form controls
+
+`TextBox`, `CheckBox`, `RadioButton`, `ToggleSwitch` and `RangeSlider` each
+take a starting value (`defaultValue`, `defaultChecked`) or a driven one
+(`value`, `checked`). A driven control stays where the prop says, as
+`@atom.io/spa` restores any edit the prop does not agree with, so keep its
+value in an atom and update that from `onInput` or `onChange`. For a control
+that should simply start somewhere and then be the person's, use the
+`default` prop.
+
+`TextBox` also carries what the phone's text box added: a `description`
+under it, an `invalid` message in its place, a count against `maxLength`
+while it has focus, and an `action` glyph at its end, such as a search,
+which is handed the text, as Enter is. `AutoCompleteBox` is a text box whose
+matching items drop down under it as the letters go in; it matches the start
+of an item, anywhere in it, or the start of any word, as `filter` says.
+
+`DatePicker` is the phone's: a slab that shows the date in words and opens a
+page with three wheels, for the month, the day and the year, each of which
+goes around forever. A tick keeps the date and a cross leaves the old one.
+The wheels drag, turn under a mouse wheel, take a tap on any item, and answer
+the arrow keys; turning the month or the year keeps the day, pulled back if
+the month is too short for it. The date is kept in `datePickerAtoms` as
+`2026-12-04`, under the picker's `name`. `LoopingSelector` is one wheel on its
+own and keeps no state, and `dates.ts` has the calendar arithmetic both date
+pickers use (`addDays`, `addMonths`, `isoWeek`, `monthWeeks` and the rest).
+
+`TimePicker` is the same slab and page with a wheel for the hour and one for
+the minute, and on a 12-hour clock a third for AM and PM, which does not go
+around. `clock` is 12 or 24, and the locale's if it is left out; the time is
+kept in `timePickerAtoms` as `18:30` either way.
+
+`TimeSpanPicker` picks a length of time on wheels for the hours, the minutes
+and, unless `seconds` is false, the seconds, and keeps it in
+`timeSpanPickerAtoms` as a count of seconds. `RecurringDaysPicker` says the
+days an alarm goes off the way the phone does (`weekdays`, `weekends`,
+`every day`, `only once`, or `Mon, Wed, Fri`) and opens a page with a check
+box for each day. Every one of these pickers is a `PickerField`, the slab,
+and a `PickerPage`, the page with the tick and the cross, which sets wheels
+side by side or, with `form="list"`, runs its contents down the page.
+
+`StarRating` is the toolkit's Rating: accent stars up to the rating and grey
+ones past it. A touch or a drag along the row sets it, as do the arrow keys,
+Home and End; `half` stops on halves, and `readOnly` draws a small picture of
+a rating.
+
+`ListPicker` unfolds in place with five items or fewer. With more, it opens a
+page of its own, the way the phone picks a ringtone: the items one to a line
+in large light type, the chosen one in the accent color, and a touch on one
+takes it. `mode` overrides the count.
+
+### Chrome
+
+`StatusBar` is the phone's system tray: 32 pixels across the top of the page
+with the clock at its right. The signal, network, Wi-Fi and battery stay out
+of sight until it is tapped, then slide in for eight seconds; `pinned` keeps
+them out. With `progress` it is also the WP7.5 progress indicator, a line of
+text with the five dots, or a thin bar for a known share, along its top. It
+keeps the local time itself unless it is given a `time`.
+
+`PivotView` takes `locked` to hold it on the item it is showing, as the
+toolkit's LockablePivot does while a list is in selection mode: the other
+headers go and a swipe stays put.
+
+### Motion
+
+`TurnstileView` changes pages through the toolkit's transitions, the
+turnstile by default; `transition` picks `slide-up`, `slide-left`, `swivel`,
+`swivel-full-screen` or `rotate` instead, each with the toolkit's durations
+and curves, and each running one way going forward and the other going back.
+`rotate` turns a quarter; set `--rotate-angle: 180deg` for the half turn.
+As a pivot item arrives, its lines come in on a slant, as the toolkit's
+SlideInEffect has them: each line marked with `slideIn` starts 50 pixels
+further out than the one above it. A `ListRow` marks its two lines itself.
+
+### Data
+
+Metro had no table or chart of its own, so these two are drawn in its terms:
+no rules or boxes, square marks, and words in the page's own type.
+`DataTable` sorts on a touch of a column header, up and then down; with
+`search` it narrows its rows to those that say every word typed, and with
+`selectable` each row gets a check box, and checked rows take the accent
+color. `DataChart` draws columns or lines over a row of categories and reads
+out one category's figures above the plot, values first: the last at rest,
+and whichever the pointer or the arrow keys reach. Its numbers button
+shows every figure as a `DataTable`. Up to five series take their own
+colors, the same five in the same order every time, checked for color-blind
+separation and contrast on the dark pages and the grey light ones; red,
+orange and green are kept for error, warning and success.
+
+## What is in it
+
+| Group        | Components                                                                                                                                                                                                                                                                        |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Type         | `TextBlock`, `PageHeader`, `MetroIcon`                                                                                                                                                                                                                                            |
+| Tiles        | `StartTile`, `LiveTile`, `TileGrid`                                                                                                                                                                                                                                               |
+| Navigation   | `TurnstileView`, `FeatherGroup`, `PivotView`, `PanoramaView`, `PanoramaItem`, `AppBar`, `StatusBar`                                                                                                                                                                               |
+| Controls     | `PushButton`, `IconButton`, `LinkButton`, `TextBox`, `AutoCompleteBox`, `CheckBox`, `RadioButton`, `ToggleSwitch`, `RangeSlider`, `StarRating`, `ListPicker`, `DatePicker`, `TimePicker`, `TimeSpanPicker`, `RecurringDaysPicker`, `LoopingSelector`, `PickerField`, `PickerPage` |
+| Feedback     | `ProgressBar`, `MessageBox`, `ToastBanner`, `ContextMenu`                                                                                                                                                                                                                         |
+| Lists        | `ListRow`, `LongList`, `MultiselectList`, `GroupHeader`, `ExpanderView`, `CountBadge`, `ContactAvatar`                                                                                                                                                                            |
+| Data         | `DataTable`, `DataChart`                                                                                                                                                                                                                                                          |
+| Experimental | `NoiseGrain`, `DitherBackdrop`                                                                                                                                                                                                                                                    |
+
+## Bundle size
+
+Package export sizes include complete runtime export surfaces.
+
+Usage example sizes bundle their entry files and tree-shake unused exports.
+
+Sizes are exact minified and level-9 gzip JavaScript byte counts. Declarations, source maps, CSS, and other assets are excluded. Peer dependencies stay external, and shared modules are counted once per bundle.
+
+### Package exports
+
+| Import     | Minified JS |  Gzip JS |
+| ---------- | ----------: | -------: |
+| `overlake` |    71,253 B | 24,686 B |
+
+### Usage examples
+
+| Recipe       | Entry                       | Minified JS | Gzip JS |
+| ------------ | --------------------------- | ----------: | ------: |
+| start screen | `examples/start-screen.tsx` |    11,622 B | 3,440 B |
+
+Report maintained with [tonnage](https://github.com/jeremybanka/tonnage).
+
+## Coming from shadcn/ui
+
+The aim is parity with what shadcn's core set lets you build, not a
+one-for-one copy. Metro answers several of the same needs with a different
+shape.
+
+| shadcn/ui                   | Here                                         | Note                                                   |
+| --------------------------- | -------------------------------------------- | ------------------------------------------------------ |
+| Button                      | `PushButton`, `IconButton`, `LinkButton`     |                                                        |
+| Button Group                | `AppBar`                                     | up to four icon buttons in a row, the rest in its menu |
+| Input, Textarea, Label      | `TextBox`                                    | the header is the label; `multiline` for a text area   |
+| Field, Input Group          | `TextBox`                                    | `description`, `invalid`, `maxLength`, `action`        |
+| Combobox, Command           | `AutoCompleteBox`                            | suggestions drop under the field as you type           |
+| Checkbox, Toggle            | `CheckBox`                                   |                                                        |
+| Toggle Group                | `CheckBox`, `RadioButton`                    | several choices, or one of several                     |
+| Radio Group                 | `RadioButton`                                | group by `name`                                        |
+| Switch                      | `ToggleSwitch`                               |                                                        |
+| Slider                      | `RangeSlider`                                |                                                        |
+| Select, Native Select       | `ListPicker`                                 | unfolds in place, or a page of its own past five       |
+| Calendar, Date Picker       | `DatePicker`, `TimePicker`, `TimeSpanPicker` | wheels on a page of their own; no grid                 |
+| Tabs                        | `PivotView`                                  |                                                        |
+| Carousel                    | `PanoramaView`                               |                                                        |
+| Card                        | `StartTile`, `LiveTile`                      | a tile is always a door, so always a button            |
+| Dialog, Alert Dialog        | `MessageBox`                                 | docked to the top of the screen                        |
+| Sonner, Toast, Alert        | `ToastBanner`                                | one toast at a time                                    |
+| Dropdown Menu, Context Menu | `ContextMenu`                                | `trigger="press"` for a dropdown                       |
+| Menubar, Sheet, Drawer      | `AppBar`                                     | four icons and a menu                                  |
+| Accordion, Collapsible      | `ExpanderView`                               |                                                        |
+| Progress, Spinner, Skeleton | `ProgressBar`                                | five dots when the length is unknown                   |
+| Avatar                      | `ContactAvatar`                              | square                                                 |
+| Badge                       | `CountBadge`                                 |                                                        |
+| Item                        | `ListRow`                                    | a line or two of large type, with art beside it        |
+| Scroll Area                 | `LongList`, `ListRow`                        | pinned headers, and a jump list from any of them       |
+| Table, Data Table           | `DataTable`                                  | sort, search and check rows; no pages, it scrolls      |
+| Chart                       | `DataChart`                                  | columns or lines, up to five series                    |
+| List row selection          | `MultiselectList`                            | a touch on a row's left edge checks it                 |
+| Typography                  | `TextBlock`, `PageHeader`                    |                                                        |
+| Empty                       | `TextBlock`                                  | an empty view says so in a subtle sentence             |
+
+Left out on purpose, because the language has no place for them:
+
+- **Separator.** Space and type size separate things.
+- **Tooltip, Hover Card, Popover.** Nothing here waits on hover: what a
+  tooltip would hold is on the page already, as the chart's readout is.
+- **Breadcrumb, Pagination, Navigation Menu, Sidebar.** Depth is a turnstile;
+  breadth is a pivot or a panorama.
+- **Aspect Ratio, Resizable.** Layout utilities, not Metro controls.
+- **Kbd, Input OTP.** The phone had no keys to name, and a code is a
+  `TextBox` with `type="tel"` and a `maxLength`.
+
+## Coming from the Windows Phone Toolkit
+
+The toolkit filled in what the phone's own controls left out, so between the
+two it is the whole of the WP7 system.
+
+| Toolkit                                 | Here                                          |
+| --------------------------------------- | --------------------------------------------- |
+| AutoCompleteBox                         | `AutoCompleteBox`                             |
+| ContextMenu                             | `ContextMenu`                                 |
+| CustomMessageBox                        | `MessageBox`                                  |
+| DatePicker, TimePicker, LoopingSelector | `DatePicker`, `TimePicker`, `LoopingSelector` |
+| ExpanderView                            | `ExpanderView`                                |
+| HubTile                                 | `LiveTile`                                    |
+| ListPicker                              | `ListPicker`                                  |
+| LockablePivot                           | `PivotView` with `locked`                     |
+| LongListSelector                        | `LongList`                                    |
+| LongListMultiSelector, MultiselectList  | `MultiselectList`                             |
+| PerformanceProgressBar                  | `ProgressBar`                                 |
+| PhoneTextBox                            | `TextBox`                                     |
+| Rating                                  | `StarRating`                                  |
+| RecurringDaysPicker                     | `RecurringDaysPicker`                         |
+| SlideInEffect                           | `slideIn`, on a `PivotView`                   |
+| SystemTray, ProgressIndicator           | `StatusBar`                                   |
+| TiltEffect                              | `tilt`                                        |
+| TimeSpanPicker                          | `TimeSpanPicker`                              |
+| ToggleSwitch                            | `ToggleSwitch`                                |
+| TurnstileFeatherEffect                  | `FeatherGroup`, `featherTurnstile`            |
+| TransitionService                       | `TurnstileView` with `transition`             |
+
+Left out: the Roll storyboard, which has no arriving half to pair it with;
+MapExtensions and GestureService, which belong to the platform rather than
+the language; and WrapPanel, which is CSS's `flex-wrap`.
+
+## Palettes
+
+With nothing set, color comes from the Colorclock and `data-accent` picks the
+hue. Put `data-palette` on any element and everything inside it takes a fixed
+palette instead:
+
+```html
+<html data-palette="kim-orange"></html>
+```
+
+| Name           | Page      | Tiles     | Ink on tiles | From                                    |
+| -------------- | --------- | --------- | ------------ | --------------------------------------- |
+| `wp-blue`      | black     | `#1ba1e2` | white        | Windows Phone 7, dark theme, blue       |
+| `wp-green`     | black     | `#339933` | white        | Windows Phone 7, dark theme, green      |
+| `kim-grey`     | `#bcbcbc` | `#dcdcdc` | black        | Andrew Kim, "The Next Microsoft" (2012) |
+| `kim-charcoal` | black     | `#262626` | white        | the same                                |
+| `kim-orange`   | black     | `#ff420a` | white        | the same                                |
+| `kim-lime`     | `#bcbcbc` | `#cbff00` | black        | the same                                |
+| `kim-cyan`     | black     | `#7bddea` | white        | the same                                |
+| `kim-navy`     | black     | `#14285b` | white        | the same                                |
+
+A palette is four colors in `src/palettes.ts`: page, ink, tile and ink on
+tile. `pnpm --filter overlake run tokens` works every other token out from
+those four, into `src/tokens/palettes.css`. `PALETTES` and `PALETTE_NAMES` are
+exported for building a picker.
+
+Two palettes are light, so components no longer assume a dark page. Three
+pairs of tokens carry what "accent" used to do alone:
+
+- `--color-tile` and `--color-on-tile`: tiles, avatars, group headers, toasts.
+- `--color-fill` and `--color-on-fill`: the "on" part of a control, such as a
+  switch, a slider, a progress bar or an accent button. It is the tile color,
+  or the ink when the tiles are grey.
+- `--bg-wash-1` to `--bg-wash-3`: the page color stepped toward the tile
+  color, for large quiet surfaces behind content such as `DitherBackdrop`
+  (experimental). The step is the same in every palette and under every
+  Colorclock accent, and the generator fails if second-line text would fall
+  under 4.5 to 1 on the strongest.
+- `--grain-blend`, `--grain-opacity` and their `--grain-ground-*` pair: how
+  `NoiseGrain` (experimental) lays its noise on. The blend depends on how
+  light the page is, because soft light does nothing to black or white.
+  Grain belongs to a surface, so each `NoiseGrain` has its own. A `StartTile`
+  carries one that shows only inside an element with `data-grain`.
+- `--color-accent`: text and outlines on the page. It is the tile color when
+  that reads on the page at 4.5 to 1, and otherwise the same hue made lighter
+  or darker until it does.
+
+A palette is the whole scheme, so inside one the `hue` props and nested
+`data-accent` scopes do nothing. Palettes can nest: a dark panel on a light
+page is `data-palette="kim-charcoal"` on the panel.
+
+Kim's deck gives no values. The colors were sampled from his slide, and the
+rules above for text and controls are this library's, not his. He drew
+`kim-cyan` with white ink on pale cyan, which is about 1.6 to 1; it is kept as
+drawn.
+
+## The desk (experimental)
+
+Experiments/Desktop in Storybook is a prototype of the same language for a
+mouse, a keyboard and a trackpad. It lives in `stories/desk` and is not part
+of the library yet. What it tries:
+
+- **One plane of places.** Each place is a panorama with the window opened
+  wide enough to see all of it: its sections are columns, and the bars
+  between them drag. Alt and one notch of the wheel, a pinch, or Space pulls
+  back to see every place at once, each reduced to its name and a sketch of
+  its rows. Only the plane moves while it does: the rows change to their
+  sketch at once instead of fading there one by one, and the far view's
+  ground is drawn after the plane has arrived, so the move keeps its frames.
+
+- **A timetable.** Rows are 27 pixels tall and set on shared columns. The
+  only structure is type and alignment.
+
+- **Pivots that peek.** A column's views are a pivot at a third of the phone's
+  size, cut off by the column's edge. The wheel turns them when the pointer is
+  on them, and a mark says so. A sideways swipe on a trackpad turns them from
+  anywhere in the column.
+
+- **One cursor.** The pointer and the keys move the same cursor. WASD, HJKL
+  and the arrows all move it; with Shift they slide the window to the next
+  place, and 1 to 9 go straight to one.
+
+- **Keys under the left hand.** `x` deletes, `c` duplicates, `v` selects, `f`
+  flags, `r` marks read, `z` undoes and Shift+`z` redoes, `q` and `e` turn
+  the pivot. There is no mode to enter.
+
+- **Hints, hung off what they are about.** `?` turns them off and on. They
+  have no glow and take no color of their own, and they are the same size
+  wherever they are: small type beside a key drawn as a key, an upright
+  rectangle 14 by 18 pixels, square at the corners, with its letter on it.
+  The key has no ground either; it is set off the way the type is. Only what
+  acts on the thing a hint hangs off is hinted there: undo and redo act on
+  the whole desk, so their keys are along the bottom with the others.
+  - _On a row: the action rail._ A row is a small thing to point at, so its
+    hints belong to it and not to the pointer. Rest the pointer on a row,
+    right-click it, let the keys rest, or press Tab, and the row hangs a rail
+    under itself: a line of type with no ground, lifted off the row beneath
+    by a second copy set off in the ground color. It holds on to its own row
+    by four pixels, which puts its words in the space between two lines of
+    type; it is never wider than its row, and at the bottom of a list it
+    goes over the row instead. Floating UI places it,
+    through `@atom.io/spa/floating`.
+  - _On a canvas: at the pointer._ Hints sprung from the pointer are only for
+    a target big enough to be inside of, where no edge is near enough to hang
+    anything from and the pointer is the only thing that says which part is
+    meant. `DeskCanvas` is one: its keys act where the pointer is, and a rest
+    or a right-click springs their hints out there, from three o'clock
+    clockwise to six. They are type with no ground, lifted off the sheet by a
+    second copy set off in the ground color; packed, with two pixels between
+    one key and the next; below the pointer and to its right only, and never
+    more than three deep. Near an edge they do not turn around; `placeHints`
+    changes their shape instead, from a bow to a block, a row or a column,
+    and then cuts each hint down to its key.
+
+- **A wheel clicks and a trackpad carries.** One click of a mouse wheel is
+  one step, wherever the wheel steps something: Alt and one click pulls back
+  or comes in, and one click over a column's headers turns its view. Fingers
+  on a trackpad are not clicks. Going sideways over a column they carry its
+  page with them, with the next view's page beside it, the way a finger
+  carries a pivot on the phone. Past the middle the page turns; let go a
+  fifth of the way along it turns too, and short of that it goes back. One
+  swipe turns one page, however long it coasts. No browser says which of the
+  two it is hearing, so the desk goes by what each sends: a wheel's old
+  measure of 120 to the click, a first event that is a jump, or a small one
+  that nothing follows.
+
+- **Nothing is said from the edge of the window.** A desk has no toasts and
+  no line of news. Whatever is done to a row is said on that row: `RowNote`
+  sets a word on its upper edge, which goes by itself after a moment, and a
+  form's row says it in its own remark. The line at the bottom only says
+  where the cursor is and which keys to start with. `/` or the backtick
+  turns it into a command line that prints each command's key.
+
+- **Two keys back and on, two keys no and yes.** `q` and `e` go back and
+  on wherever there is a before and an after: a pivot, a month, a group of a
+  list. Under them, `c` cancels and `v` confirms in every question. On the
+  timetable the same two keys still duplicate and select a row, which is not
+  yet settled.
+
+- **Motion sized to the input.** A keystroke gets less than a click.
+
+- **The controls, on a sheet of rows.** Control Set is a form set like the
+  timetable: a name, a control and a remark on shared tracks, one row tall.
+  Tab goes on, and so do W and S, J and K and the arrows unless a letter is
+  being typed; A and D, H and L and the sideways arrows change the row they
+  are on. What each phone control became:
+
+  | Phone                  | Desk         | What changed                                             |
+  | ---------------------- | ------------ | -------------------------------------------------------- |
+  | `TextBox`              | `FormField`  | one row tall; the name sits beside it, not above         |
+  | `ListPicker`           | `FormPicker` | type to narrow; the list floats and never moves the rows |
+  | `RadioButton`          | `FormChoice` | every option in view on one line, like a pivot           |
+  | `CheckBox`             | `FormCheck`  | a 16 pixel box; Space ticks it                           |
+  | `ToggleSwitch`         | `FormSwitch` | small enough for a row; left and right set it            |
+  | `RangeSlider`          | `FormSlider` | a hairline with its figure; the wheel steps it           |
+  | `PushButton`           | `FormButton` | one row tall; it can print its key                       |
+  | `DatePicker`           | `FormDate`   | see below                                                |
+  | `PageHeader`, `AppBar` | `FormSheet`  | a heading above and a line of keys below                 |
+
+- **A date you type or walk.** The desk's date field shows `2026-12-04` and
+  takes eight digits straight into it, each replacing the figure it stands
+  on. Enter drops a month under it, set like a page of the timetable: seven
+  columns of days and one of week numbers, under a heading set like a pivot's
+  with the months to come beside it. The cursor keys walk the days, a week at
+  a time up and down; `q` and `e` turn the month, with Shift the year; `t` is
+  today; the wheel turns the month. Floating UI places it.
+
+- **A long list with its letters in the margin.** Lists and Folds has
+  `JumpList`, the desk's `LongList`. No row is spent on a group heading: each
+  group's letter hangs in the margin beside its first row and stays at the top
+  while the group passes. `q` and `e` go a group back and a group on. The
+  phone's jump list, which fills the screen with every letter, is here a small
+  block of tiles that drops from the letter it was asked from. `g` brings it
+  out, or a click on a letter in the margin; then a letter is a place to go
+  and not a command, so `g` then `k` is two keystrokes to anything under K.
+  The arrows walk the tiles and Enter goes to the lit one. Letters with
+  nothing under them are dim. The list is one Tab stop, and Tab leaves it.
+
+- **Rows filed under rows.** `DeskFold` is the desk's `ExpanderView`: a row
+  one row tall that says what is inside it while it is shut. Open, its rows
+  hang from a rule on the column's own tracks, so the controls inside line up
+  with the ones outside. Right opens it and left shuts it, as they set a
+  switch; Enter, Space or a click turns it over; the cursor skips what a shut
+  fold holds. The rows arrive together from a few pixels up, not one after
+  another from 150 as they do on the phone.
+
+- **A question, asked where you are looking.** `DeskMessage` is the desk's
+  `MessageBox`, but it is not docked to the top of the window as the phone's
+  is. It hangs off the row or button that had the keys when it was asked, as
+  wide as that row, as though the row had opened downward. The rest of the
+  page is washed back and that row is not. Its answers lie in the order of
+  their keys, `c` to cancel on the left and `v` to confirm on the right,
+  and each prints its key. Enter gives the one the keys are on, which is
+  confirm to begin with; the arrows and Tab go between them, and Escape
+  cancels. It is a native modal `<dialog>`, so the page behind takes no keys
+  until it is answered, and the keys go back to the row afterwards.
+
+## What the evaluation found
+
+**It works.** The package exports 46 components, one CSS Module
+each, and `lasertag check` reports no dead CSS.
+
+What Lasertag made easier:
+
+- One root tag and one class per component left no naming to do. Metro's parts
+  (`tile-art`, `switch-thumb`, `panorama-track`) became tags, and the
+  stylesheets read like the markup.
+- The ownership checks caught real mistakes. Twice a component styled an
+  element sitting beside `{children}`, which would have leaked onto whatever a
+  caller passed in. Both were fixed by giving the caller's content its own
+  slot.
+- `header-main-footer-as-group` and the other lint rules needed no exceptions.
+- State as `data-*` attributes fed from atoms styled cleanly with `&[data-…]`.
+
+Where it pushed back:
+
+- **A parent cannot choreograph children it does not own.** A feathered
+  turnstile staggers the tiles in a `TileGrid` and the rows of a page, none
+  of which the turnstile renders. In CSS that means selecting `> *` across an
+  ownership boundary, and the first version did, under the package's one
+  `@lasertag-disable`. Where the stagger could be kept inside the component,
+  it was: `ExpanderView` and `LongList` take `items` rather than `children`
+  and wrap each in their own `<li>`. That is sound, but it bends the API, and
+  a library of staggered motion will meet this often. The feathered
+  `TurnstileView` now goes a third way: a `FeatherGroup` (or a `TileGrid`
+  with `feather`) marks whose children take part, and script animates them
+  (`feather.ts`), because it has to measure which parts are on screen and
+  which one was pressed anyway. The package now has no `@lasertag-disable`,
+  but only because the choreography left CSS, where Lasertag has nothing to
+  say about it, for better and worse.
+- **Callers cannot restyle a component's root**, so every layout variation a
+  caller might want has to be a prop. `PushButton` grew `stretch` for exactly
+  this reason. Expect a component library on Lasertag to carry more props
+  than a utility-class one.
+- **Theming sits outside the analysis.** The Colorclock tokens and the
+  `[data-accent]` and `[data-palette]` scopes are global CSS. Lasertag has
+  nothing to say about them, for or against.
+
+What SPA made easier or harder:
+
+- Hyphenated tags are typed out of the box, so Lasertag's custom roots needed
+  no declarations.
+- There are no portals. Overlays use `<dialog>` and the top layer instead,
+  which turned out to be the better design.
+- Under `exactOptionalPropertyTypes`, forwarding an optional prop from one
+  component to another needs `| undefined` on the receiving side.
+- `@atom.io/spa` is at 0.0.14. Its API may move under this package.
+
+What was not evaluated:
+
+- **Some of it, by a test.** The unit tests cover the calendar and clock
+  arithmetic, the data table's sorting and search, the chart's axis, and the
+  placing of the desk's hints. The browser specs drive the pickers, the text
+  boxes, the rating, the status bar, the long and multiselect lists, the
+  pivot, the page transitions, the data table and chart, and the desk, with
+  real keys and a real pointer. The components no spec drives, among them
+  the tiles, the panorama, the app bar, the message box, the toast, the
+  context menu and the expander, have only the type checker, Lasertag,
+  ESLint, and screenshots of their stories in headless Chromium.
+- **Other browsers and real touch.** Only desktop Chromium was run. The
+  panorama parallax uses scroll-driven animations; a browser without them
+  holds the panorama's title and backdrop still. The pivot's header strip
+  uses the Web Animations API. The feathered turnstile did too, until mobile
+  Safari was seen leaving parts stuck part of the way through; it now sets
+  each part's pose from script once a frame. The author confirmed the cure
+  on a phone; no WebKit browser was available to test it here. The pivot's drag and flick were exercised
+  with synthetic pointer events, not a finger.
+  `LongList` and `PivotView` do not yet offer their rows and headers to a
+  feathered turnstile.
+- **Assistive technology.** Roles, labels and focus outlines are in place, but
+  nothing was run through a screen reader.
+- **Publishing.** No build and no emitted declarations. Brahmin's font
+  files are meant to ship with the package, by the author's decision; the
+  license they ship under is not yet written down here.
