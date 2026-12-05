@@ -16,6 +16,8 @@ const LEGEND: [keys: string, use: string][] = [
 	[`wasd`, `move`],
 	[`q e`, `turn`],
 	[`space`, `zoom`],
+	[`z`, `undo`],
+	[`shift z`, `redo`],
 	[`/`, `say`],
 ]
 

@@ -119,6 +119,8 @@ export function shownRows(
 
 type Snapshot = { lists: Record<string, DeskRowData[]>; selection: string[] }
 const history: Snapshot[] = []
+/** What was undone, latest last, until something new is done. */
+const undone: Snapshot[] = []
 let copies = 0
 
 /** Everything about where the cursor is, read at once. */
@@ -482,12 +484,17 @@ function targets(): { list: string; ids: string[] } | undefined {
 	return { list: pivot.list, ids: ids.map((each) => each.id) }
 }
 
-function remember(): void {
-	history.push({
+function snapshot(): Snapshot {
+	return {
 		lists: getState(deskListsAtom),
 		selection: [...getState(deskSelectionAtom)],
-	})
+	}
+}
+
+function remember(): void {
+	history.push(snapshot())
 	if (history.length > 50) history.shift()
+	undone.length = 0
 }
 
 /**
@@ -565,9 +572,23 @@ function undo(): void {
 		note(`nothing to undo`)
 		return
 	}
+	undone.push(snapshot())
 	setState(deskListsAtom, before.lists)
 	setState(deskSelectionAtom, before.selection)
 	note(`undone`)
+}
+
+function redo(): void {
+	const after = undone.pop()
+	closeHint()
+	if (after === undefined) {
+		note(`nothing to redo`)
+		return
+	}
+	history.push(snapshot())
+	setState(deskListsAtom, after.lists)
+	setState(deskSelectionAtom, after.selection)
+	note(`redone`)
 }
 
 /** A click on a row: alone, with Ctrl or Command, or with Shift. */
@@ -642,11 +663,16 @@ export const ROW_COMMANDS: DeskCommand[] = [
 	{ key: `v`, label: `select`, run: () => act(`select`) },
 	{ key: `f`, label: `flag`, run: () => act(`flag`) },
 	{ key: `r`, label: `read`, run: () => act(`read`) },
-	{ key: `z`, label: `undo`, run: undo },
 ]
 
+/**
+ * Undo and redo are about the whole desk, not about the row the cursor is
+ * on, so they are not hung off it: their keys are along the bottom.
+ */
 export const DESK_COMMANDS: DeskCommand[] = [
 	...ROW_COMMANDS,
+	{ key: `z`, label: `undo`, run: undo },
+	{ key: `shift z`, label: `redo`, run: redo },
 	{ key: `q`, label: `turn to the view before`, run: () => turnPivot(-1) },
 	{ key: `e`, label: `turn to the next view`, run: () => turnPivot(1) },
 	{ key: `space`, label: `zoom out or in`, run: toggleZoom },
@@ -664,6 +690,7 @@ export const DESK_COMMANDS: DeskCommand[] = [
 /** Put the desk back as it began, zoomed in or out. */
 export function resetDesk(zoom: DeskView[`zoom`] = `in`): void {
 	history.length = 0
+	undone.length = 0
 	for (const timers of [letGo, coast]) {
 		for (const timer of timers.values()) clearTimeout(timer)
 		timers.clear()

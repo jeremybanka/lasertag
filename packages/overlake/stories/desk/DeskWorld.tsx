@@ -51,9 +51,9 @@ const MEANT = 3
 type LegacyWheel = { wheelDeltaX?: number; wheelDeltaY?: number }
 
 const KEYED = new Map(
-	DESK_COMMANDS.filter((command) => command.key.length === 1).map(
-		(command) => [command.key, command] as const,
-	),
+	DESK_COMMANDS.filter(
+		(command) => command.key.length === 1 || command.key.startsWith(`shift `),
+	).map((command) => [command.key, command] as const),
 )
 
 function datum(element: Element | null, name: string): number | undefined {
@@ -392,7 +392,9 @@ export function DeskWorld(props: { start?: `overview` | `rail` }): SpaElement {
 				if (event.ctrlKey || event.metaKey || event.altKey) return
 				const key = event.key.length === 1 ? event.key.toLowerCase() : event.key
 				const direction = DIRECTION_KEYS[key]
-				const command = KEYED.get(key)
+				const command =
+					(event.shiftKey ? KEYED.get(`shift ${key}`) : undefined) ??
+					KEYED.get(key)
 				const view = getState(deskViewAtom)
 				const hinted = getState(deskHintAtom).open
 				clearTimeout(dwell)

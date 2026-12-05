@@ -92,6 +92,8 @@ test(`resting the pointer on a row hangs its hints under the row, not at the poi
 	// A row is too small a thing for hints sprung from the pointer.
 	await expect(page.locator(`key-fan`)).toHaveCount(0)
 	expect(await hanging(page)).toBe(`under`)
+	// Undo acts on the whole desk, not on the row, so it is not on the rail.
+	await expect(rail(page)).not.toContainText(`undo`)
 
 	// It is this row's rail, and the row is whole above it.
 	const hung = await rail(page).boundingBox()
@@ -224,6 +226,10 @@ test(`what is done to a row is said on that row, and nowhere else`, async ({
 	await expect(note).toHaveText(`undone`)
 	await page.keyboard.press(`z`)
 	await expect(note).toHaveText(`nothing to undo`)
+	await page.keyboard.press(`Shift+Z`)
+	await expect(note).toHaveText(`redone`)
+	await page.keyboard.press(`Shift+Z`)
+	await expect(note).toHaveText(`nothing to redo`)
 
 	// The line at the bottom says where the cursor is, and carries no news.
 	await expect(page.locator(`status-line output`)).toHaveCount(0)

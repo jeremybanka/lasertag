@@ -119,11 +119,18 @@ test(`resting the pointer on the sheet springs hints below it and to its right`,
 		.locator(`hint-plate`)
 		.evaluateAll((plates) =>
 			plates.map((plate) => ({
-				key: plate.querySelector(`kbd`)?.getBoundingClientRect().width,
+				key: [
+					plate.querySelector(`kbd`)?.getBoundingClientRect().width,
+					plate.querySelector(`kbd`)?.getBoundingClientRect().height,
+				].join(`×`),
 				top: plate.getBoundingClientRect().top,
 			})),
 		)
-	expect(sizes.map((size) => size.key)).toEqual([18, 18, 18, 18, 18, 18])
+	// An upright key, 14 by 18.
+	expect([...new Set(sizes.map((size) => size.key))]).toEqual([`14×18`])
+	// Undo acts on the whole sheet, not here, so it is not hinted here.
+	await expect(fan(page).locator(`hint-plate`)).toHaveCount(5)
+	await expect(fan(page)).not.toContainText(`undo`)
 	const tops = [...new Set(sizes.map((size) => size.top))].sort((a, b) => a - b)
 	expect(tops.length).toBe(3)
 	expect((tops[2] ?? 0) - (tops[0] ?? 0)).toBe(40)
@@ -181,13 +188,29 @@ test(`a key acts where the pointer is, and the mark it leaves is the news`, asyn
 	expect(Math.abs(made.y - 300)).toBeLessThanOrEqual(1)
 	await expect(marks(page).last()).toHaveText(`flag`)
 
-	// `x` takes up the mark nearest the pointer, and `z` puts it back.
+	// `x` takes up the mark nearest the pointer, `z` puts it back, and Shift
+	// and `z` takes it up again.
 	await page.keyboard.press(`x`)
 	await expect(marks(page)).toHaveCount(6)
 	await page.keyboard.press(`z`)
 	await expect(marks(page)).toHaveCount(7)
 	await page.keyboard.press(`z`)
 	await expect(marks(page)).toHaveCount(6)
+	await page.keyboard.press(`Shift+Z`)
+	await expect(marks(page)).toHaveCount(7)
+	await page.keyboard.press(`Shift+Z`)
+	await expect(marks(page)).toHaveCount(6)
+	// Anything new done, there is nothing left to redo.
+	await page.keyboard.press(`z`)
+	await page.keyboard.press(`g`)
+	await page.keyboard.press(`Shift+Z`)
+	await settled(page)
+	await expect(marks(page)).toHaveCount(7)
+	await expect(page.locator(`canvas-sheet[data-grid]`)).toHaveCount(0)
+	await page.keyboard.press(`z`)
+	await page.keyboard.press(`z`)
+	await expect(marks(page)).toHaveCount(6)
+	await expect(page.locator(`canvas-sheet[data-grid]`)).toHaveCount(1)
 
 	// Away from every mark, `x` takes up nothing.
 	await page.mouse.move(1300, 120)

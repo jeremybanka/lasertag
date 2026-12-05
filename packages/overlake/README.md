@@ -269,12 +269,15 @@ of the library yet. What it tries:
   and the arrows all move it; with Shift they slide the window to the next
   place, and 1 to 9 go straight to one.
 - **Keys under the left hand.** `x` deletes, `c` duplicates, `v` selects, `f`
-  flags, `r` marks read, `z` undoes, `q` and `e` turn the pivot. There is no
-  mode to enter.
+  flags, `r` marks read, `z` undoes and Shift+`z` redoes, `q` and `e` turn
+  the pivot. There is no mode to enter.
 - **Hints, hung off what they are about.** `?` turns them off and on. They
   have no glow and take no color of their own, and they are the same size
-  wherever they are: small type beside a key 18 pixels across, named by its
-  capital.
+  wherever they are: small type beside a key drawn as a key, an upright
+  rectangle 14 by 18 pixels, square at the corners, with its letter on it.
+  The key has no ground either; it is set off the way the type is. Only what
+  acts on the thing a hint hangs off is hinted there: undo and redo act on
+  the whole desk, so their keys are along the bottom with the others.
   - _On a row: the action rail._ A row is a small thing to point at, so its
     hints belong to it and not to the pointer. Rest the pointer on a row,
     right-click it, let the keys rest, or press Tab, and the row hangs a rail

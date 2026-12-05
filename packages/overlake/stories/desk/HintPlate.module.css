@@ -33,44 +33,43 @@ hint-plate.class {
 		text-shadow: none;
 
 		> kbd {
-			background: none;
 			box-shadow: none;
 		}
 	}
 
 	/*
-	 * The key keeps its ring, set off the same way as the type. In the ring is
-	 * the key's capital, in Brahmin's Adaptive Caps: set smaller than the word
-	 * beside it so the ring has air in it, and a weight heavier so that, at
-	 * that size, its strokes are as thick as the word's.
+	 * The key is drawn as a key: an upright rectangle, square at the corners,
+	 * with its letter on it. It has no ground either. Like the type, it is set
+	 * off by a copy of itself down and to the right in the ground color: the
+	 * outer shadow is that copy's outside edge, the inset one its inside edge.
+	 *
+	 * The letter is set just as the word beside it is, in the same size and
+	 * weight. The key's stroke is a little lighter than the letter's.
 	 */
 	> kbd {
+		--key-height: var(--hint-key, calc(28 * var(--wp)));
 		display: block;
 		flex: none;
 		align-content: center;
-		width: var(--hint-key, calc(28 * var(--wp)));
-		height: var(--hint-key, calc(28 * var(--wp)));
-		border: var(--stroke) solid currentcolor;
-		border-radius: 50%;
-		background: var(--bg-color);
-		box-shadow: var(--offset) var(--offset) 0 var(--bg-color);
+		box-sizing: border-box;
+		width: round(calc(var(--key-height) * 0.78), 1px);
+		height: var(--key-height);
+		border: calc(0.75 * var(--stroke)) solid currentcolor;
+		box-shadow:
+			var(--offset) var(--offset) 0 var(--bg-color),
+			inset var(--offset) var(--offset) 0 var(--bg-color);
 		font: inherit;
-		font-size: 0.76em;
-		font-weight: 700;
 		line-height: 1;
 		text-align: center;
 		/*
-		 * A capital has nothing under the line, so a line of type centred in
-		 * the ring leaves the letter high. Cut the line down to the capital
-		 * and it is the letter that is centred.
+		 * Centre the body of the letter, from its baseline to its x-height:
+		 * what rises above it or hangs below is let go either way.
 		 */
-		text-box: trim-both cap alphabetic;
-		text-shadow: none;
-		text-transform: uppercase;
+		text-box: trim-both ex alphabetic;
 
 		/* Where the line cannot be cut down, push the letter down instead. */
-		@supports not (text-box: trim-both cap alphabetic) {
-			padding-top: 0.2em;
+		@supports not (text-box: trim-both ex alphabetic) {
+			padding-top: 0.1em;
 		}
 	}
 

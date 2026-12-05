@@ -49,15 +49,25 @@ export const canvasHintAtom = atom<CanvasHint>({
 	default: { open: false, x: 0, y: 0, layout: undefined },
 })
 
-const history: { marks: readonly CanvasMark[]; grid: boolean }[] = []
+type Snapshot = { marks: readonly CanvasMark[]; grid: boolean }
+const history: Snapshot[] = []
+/** What was undone, latest last, until something new is done. */
+const undone: Snapshot[] = []
 let made = MARKS.length
 
+function snapshot(): Snapshot {
+	return { marks: getState(canvasMarksAtom), grid: getState(canvasGridAtom) }
+}
+
+function restore(to: Snapshot): void {
+	setState(canvasMarksAtom, [...to.marks])
+	setState(canvasGridAtom, to.grid)
+}
+
 function remember(): void {
-	history.push({
-		marks: getState(canvasMarksAtom),
-		grid: getState(canvasGridAtom),
-	})
+	history.push(snapshot())
 	if (history.length > 50) history.shift()
+	undone.length = 0
 }
 
 export function closeCanvasHint(): void {
@@ -108,13 +118,21 @@ export function toggleCanvasGrid(): void {
 export function undoCanvas(): void {
 	const before = history.pop()
 	if (before === undefined) return
-	setState(canvasMarksAtom, [...before.marks])
-	setState(canvasGridAtom, before.grid)
+	undone.push(snapshot())
+	restore(before)
+}
+
+export function redoCanvas(): void {
+	const after = undone.pop()
+	if (after === undefined) return
+	history.push(snapshot())
+	restore(after)
 }
 
 /** Put the sheet back as it began. */
 export function resetCanvas(): void {
 	history.length = 0
+	undone.length = 0
 	made = MARKS.length
 	resetState(canvasMarksAtom)
 	resetState(canvasGridAtom)

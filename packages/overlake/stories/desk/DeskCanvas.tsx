@@ -10,6 +10,7 @@ import {
 	closeCanvasHint,
 	eraseCanvas,
 	markCanvas,
+	redoCanvas,
 	resetCanvas,
 	toggleCanvasGrid,
 	undoCanvas,
@@ -38,6 +39,7 @@ const LEGEND: [keys: string, use: string][] = [
 	[`x`, `take up`],
 	[`g`, `grid`],
 	[`z`, `undo`],
+	[`shift z`, `redo`],
 	[`right-click`, `ask`],
 ]
 
@@ -53,6 +55,9 @@ const LEGEND: [keys: string, use: string][] = [
  * or on a right-click. `?` turns them off and on.
  *
  * What a key does is said by the mark it leaves, where it leaves it.
+ *
+ * Undo and redo are about the whole sheet, not the point under the pointer,
+ * so they are not among the hints there: their keys are along the bottom.
  */
 export function DeskCanvas(props: { start?: `hints` }): SpaElement {
 	const getMarks = useGetter(canvasMarksAtom)
@@ -88,7 +93,6 @@ export function DeskCanvas(props: { start?: `hints` }): SpaElement {
 		},
 		{ key: `x`, label: `take up`, run: () => eraseCanvas(here().x, here().y) },
 		{ key: `g`, label: `grid`, run: toggleCanvasGrid },
-		{ key: `z`, label: `undo`, run: undoCanvas },
 	].map((command) => ({
 		...command,
 		run: () => {
@@ -198,6 +202,10 @@ export function DeskCanvas(props: { start?: `hints` }): SpaElement {
 					setState(canvasHintsAtom, (on) => !on)
 					closeCanvasHint()
 				} else if (key === `Escape`) {
+					closeCanvasHint()
+				} else if (key === `z`) {
+					if (event.shiftKey) redoCanvas()
+					else undoCanvas()
 					closeCanvasHint()
 				} else if (command !== undefined) {
 					command.run()

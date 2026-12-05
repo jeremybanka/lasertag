@@ -33,8 +33,8 @@ export type HintPlates = Record<HintForm, { width: number; height: number }>
 
 /**
  * The plates when nothing else is said. The type and the key are the action
- * rail's, the same size: a key 18 pixels across, with two pixels between
- * one ring and the next. Wide enough for a word like `duplicate`; a set of
+ * rail's, the same size: a key 18 pixels tall, with two pixels between
+ * one key and the next. Wide enough for a word like `duplicate`; a set of
  * shorter words can be packed closer by passing narrower plates.
  */
 export const HINT_PLATE: HintPlates = {

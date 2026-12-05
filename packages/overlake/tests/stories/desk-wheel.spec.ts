@@ -57,24 +57,62 @@ function stroke(target: Locator, x: number, y: number): Promise<void> {
 		[x, y] as const,
 	)
 }
+/** How far apart a trackpad sends its events, in milliseconds. */
+const CADENCE = 12
+
 /**
- * Fingers going sideways on a trackpad: a stream of small events. Returns
- * the furthest the page was seen from where it rests, and the most rows
- * seen beside it, on the way.
+ * Fingers on a trackpad: a stream of small events, `CADENCE` apart. A
+ * trackpad's stream is told from a wheel's clicks partly by how close
+ * together it comes, so it is sent from inside the page, where a busy test
+ * machine cannot stretch the gaps the way it stretches each call into it.
+ *
+ * Returns the furthest the column's page was seen from where it rests, and
+ * the most rows seen beside it, on the way.
  */
-async function swipe(
+function stream(
+	target: Locator,
+	x: number,
+	y: number,
+	count: number,
+): Promise<{ furthest: number; besideIt: number }> {
+	return target.evaluate(
+		async (element, [deltaX, deltaY, times, gap]) => {
+			const column = element.closest(`desk-column`)
+			let furthest = 0
+			let besideIt = 0
+			for (let sent = 0; sent < times; sent++) {
+				element.dispatchEvent(
+					new WheelEvent(`wheel`, {
+						deltaX,
+						deltaY,
+						bubbles: true,
+						cancelable: true,
+					}),
+				)
+				const page = column?.querySelector(`desk-list:not([data-ghost])`)
+				if (page) {
+					const adrift = Number.parseFloat(getComputedStyle(page).translate)
+					furthest = Math.max(furthest, Math.abs(adrift) || 0)
+				}
+				besideIt = Math.max(
+					besideIt,
+					column?.querySelectorAll(`desk-list[data-ghost] desk-row`).length ??
+						0,
+				)
+				await new Promise((resolve) => setTimeout(resolve, gap))
+			}
+			return { furthest, besideIt }
+		},
+		[x, y, count, CADENCE] as const,
+	)
+}
+/** Fingers going sideways over the column's page, for `distance` pixels. */
+function swipe(
 	page: Page,
 	distance: number,
 ): Promise<{ furthest: number; besideIt: number }> {
 	const each = distance > 0 ? 16 : -16
-	let furthest = 0
-	let besideIt = 0
-	for (let gone = 0; Math.abs(gone) < Math.abs(distance); gone += each) {
-		await stroke(list(page), each, 0)
-		furthest = Math.max(furthest, Math.abs(await adrift(page)))
-		besideIt = Math.max(besideIt, await beside(page).count())
-	}
-	return { furthest, besideIt }
+	return stream(list(page), each, 0, Math.ceil(Math.abs(distance) / 16))
 }
 
 test(`one click of the wheel over the headers turns one view`, async ({
@@ -115,8 +153,7 @@ test(`a small event that nothing follows is taken for a click`, async ({
 test(`up and down on a trackpad over the headers turns one view for a swipe`, async ({
 	page,
 }) => {
-	const headers = column(page).locator(`header`)
-	for (let sent = 0; sent < 30; sent++) await stroke(headers, 0, 9)
+	await stream(column(page).locator(`header`), 0, 9, 30)
 	await expect(showing(page)).toHaveText(`flagged`)
 	await page.waitForTimeout(300)
 	await expect(showing(page)).toHaveText(`flagged`)
