@@ -225,42 +225,49 @@ The aim is parity with what shadcn's core set lets you build, not a
 one-for-one copy. Metro answers several of the same needs with a different
 shape.
 
-| shadcn/ui                   | Here                                         | Note                                                 |
-| --------------------------- | -------------------------------------------- | ---------------------------------------------------- |
-| Button                      | `PushButton`, `IconButton`, `LinkButton`     |                                                      |
-| Input, Textarea, Label      | `TextBox`                                    | the header is the label; `multiline` for a text area |
-| Field, Input Group          | `TextBox`                                    | `description`, `invalid`, `maxLength`, `action`      |
-| Combobox, Command           | `AutoCompleteBox`                            | suggestions drop under the field as you type         |
-| Checkbox, Toggle            | `CheckBox`                                   |                                                      |
-| Radio Group                 | `RadioButton`                                | group by `name`                                      |
-| Switch                      | `ToggleSwitch`                               |                                                      |
-| Slider                      | `RangeSlider`                                |                                                      |
-| Select, Native Select       | `ListPicker`                                 | unfolds in place, or a page of its own past five     |
-| Calendar, Date Picker       | `DatePicker`, `TimePicker`, `TimeSpanPicker` | wheels on a page of their own; no grid               |
-| Tabs                        | `PivotView`                                  |                                                      |
-| Carousel                    | `PanoramaView`                               |                                                      |
-| Card                        | `StartTile`, `LiveTile`                      | a tile is always a door, so always a button          |
-| Dialog, Alert Dialog        | `MessageBox`                                 | docked to the top of the screen                      |
-| Sonner, Toast, Alert        | `ToastBanner`                                | one toast at a time                                  |
-| Dropdown Menu, Context Menu | `ContextMenu`                                | `trigger="press"` for a dropdown                     |
-| Menubar, Sheet, Drawer      | `AppBar`                                     | four icons and a menu                                |
-| Accordion, Collapsible      | `ExpanderView`                               |                                                      |
-| Progress, Spinner, Skeleton | `ProgressBar`                                | five dots when the length is unknown                 |
-| Avatar                      | `ContactAvatar`                              | square                                               |
-| Badge                       | `CountBadge`                                 |                                                      |
-| Scroll Area                 | `LongList`, `ListRow`                        | pinned headers, and a jump list from any of them     |
-| Table, Data Table           | `DataTable`                                  | sort, search and check rows; no pages, it scrolls    |
-| Chart                       | `DataChart`                                  | columns or lines, up to five series                  |
-| List row selection          | `MultiselectList`                            | a touch on a row's left edge checks it               |
-| Typography                  | `TextBlock`, `PageHeader`                    |                                                      |
+| shadcn/ui                   | Here                                         | Note                                                   |
+| --------------------------- | -------------------------------------------- | ------------------------------------------------------ |
+| Button                      | `PushButton`, `IconButton`, `LinkButton`     |                                                        |
+| Button Group                | `AppBar`                                     | up to four icon buttons in a row, the rest in its menu |
+| Input, Textarea, Label      | `TextBox`                                    | the header is the label; `multiline` for a text area   |
+| Field, Input Group          | `TextBox`                                    | `description`, `invalid`, `maxLength`, `action`        |
+| Combobox, Command           | `AutoCompleteBox`                            | suggestions drop under the field as you type           |
+| Checkbox, Toggle            | `CheckBox`                                   |                                                        |
+| Toggle Group                | `CheckBox`, `RadioButton`                    | several choices, or one of several                     |
+| Radio Group                 | `RadioButton`                                | group by `name`                                        |
+| Switch                      | `ToggleSwitch`                               |                                                        |
+| Slider                      | `RangeSlider`                                |                                                        |
+| Select, Native Select       | `ListPicker`                                 | unfolds in place, or a page of its own past five       |
+| Calendar, Date Picker       | `DatePicker`, `TimePicker`, `TimeSpanPicker` | wheels on a page of their own; no grid                 |
+| Tabs                        | `PivotView`                                  |                                                        |
+| Carousel                    | `PanoramaView`                               |                                                        |
+| Card                        | `StartTile`, `LiveTile`                      | a tile is always a door, so always a button            |
+| Dialog, Alert Dialog        | `MessageBox`                                 | docked to the top of the screen                        |
+| Sonner, Toast, Alert        | `ToastBanner`                                | one toast at a time                                    |
+| Dropdown Menu, Context Menu | `ContextMenu`                                | `trigger="press"` for a dropdown                       |
+| Menubar, Sheet, Drawer      | `AppBar`                                     | four icons and a menu                                  |
+| Accordion, Collapsible      | `ExpanderView`                               |                                                        |
+| Progress, Spinner, Skeleton | `ProgressBar`                                | five dots when the length is unknown                   |
+| Avatar                      | `ContactAvatar`                              | square                                                 |
+| Badge                       | `CountBadge`                                 |                                                        |
+| Item                        | `ListRow`                                    | a line or two of large type, with art beside it        |
+| Scroll Area                 | `LongList`, `ListRow`                        | pinned headers, and a jump list from any of them       |
+| Table, Data Table           | `DataTable`                                  | sort, search and check rows; no pages, it scrolls      |
+| Chart                       | `DataChart`                                  | columns or lines, up to five series                    |
+| List row selection          | `MultiselectList`                            | a touch on a row's left edge checks it                 |
+| Typography                  | `TextBlock`, `PageHeader`                    |                                                        |
+| Empty                       | `TextBlock`                                  | an empty view says so in a subtle sentence             |
 
 Left out on purpose, because the language has no place for them:
 
 - **Separator.** Space and type size separate things.
-- **Tooltip, Hover Card, Popover.** Nothing here responds to hover.
+- **Tooltip, Hover Card, Popover.** Nothing here waits on hover: what a
+  tooltip would hold is on the page already, as the chart's readout is.
 - **Breadcrumb, Pagination, Navigation Menu, Sidebar.** Depth is a turnstile;
   breadth is a pivot or a panorama.
 - **Aspect Ratio, Resizable.** Layout utilities, not Metro controls.
+- **Kbd, Input OTP.** The phone had no keys to name, and a code is a
+  `TextBox` with `type="tel"` and a `maxLength`.
 
 ## Coming from the Windows Phone Toolkit
 
