@@ -10,6 +10,7 @@ import {
 
 import css from "./ListPicker.module.css"
 import { listPickerAtoms, pickListItem } from "./state/list-picker.ts"
+import { tilt } from "./tilt.ts"
 
 /** How many items a picker unfolds in place before it opens a page instead. */
 const IN_PLACE = 5
@@ -148,10 +149,12 @@ export function ListPicker(props: {
 									key={index}
 									role="option"
 									tabIndex={-1}
+									style={`--order: ${index + 1}`}
 									aria-selected={getPicker().index === index}
 									onClick={() => {
 										take(index)
 									}}
+									{...tilt}
 								>
 									{item}
 								</li>

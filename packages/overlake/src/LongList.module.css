@@ -43,9 +43,11 @@ long-list.class {
 	}
 
 	/*
-	 * The jump list covers the screen, the list dimmed under it. Filed by
-	 * letter, it is four squares across, each the group header's square
-	 * grown to fill its place; a letter with nothing filed under it is grey.
+	 * The jump list covers the screen, the list dimmed under it by the page
+	 * color at alpha 0xA0, as the toolkit's does. Filed by letter, it is four
+	 * squares across, each the group header's square grown to fill its place;
+	 * a letter with nothing filed under it is grey. The squares swing down
+	 * from 60 degrees in 85ms, as the toolkit's sample has them.
 	 */
 	> jump-list {
 		position: fixed;
@@ -57,7 +59,7 @@ long-list.class {
 		padding: var(--space-4) var(--space-2) var(--space-2);
 		overflow-y: auto;
 		overscroll-behavior: contain;
-		background: color-mix(in srgb, var(--bg-color) 95%, transparent);
+		background: color-mix(in srgb, var(--bg-color) 63%, transparent);
 		visibility: hidden;
 
 		&[data-form="grid"] {
@@ -117,19 +119,21 @@ long-list.class {
 
 	&[data-jump-open] > jump-list {
 		visibility: visible;
-		animation: jump-in 200ms var(--ease-out-exponential-5) both;
+
+		> button {
+			animation: tile-down 85ms var(--ease-out-quadratic) both;
+		}
 	}
 }
 
-@keyframes jump-in {
+@keyframes tile-down {
 	from {
-		opacity: 0;
-		scale: 1.1;
+		transform: perspective(var(--perspective)) rotateX(60deg);
 	}
 }
 
 @media (prefers-reduced-motion: reduce) {
-	long-list.class[data-jump-open] > jump-list {
+	long-list.class[data-jump-open] > jump-list > button {
 		animation: none;
 	}
 }

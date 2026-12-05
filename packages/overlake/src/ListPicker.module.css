@@ -104,9 +104,11 @@ list-picker.class {
 	}
 
 	/*
-	 * The page of the full mode: the whole screen, a small heading, and the
-	 * items in large light type, one to a line, as the phone's ringtone and
-	 * accent pickers set them.
+	 * The page of the full mode: the whole screen in the chrome color, a small
+	 * heading, and the items in large light type, one to a line, as the
+	 * phone's ringtone and accent pickers set them. The heading and then each
+	 * item swing up into place 30ms after the one before: edge-on until its
+	 * turn, then from 45 degrees in 350ms, as ListPickerPage does.
 	 */
 	> list-page {
 		position: fixed;
@@ -114,7 +116,7 @@ list-picker.class {
 		z-index: 10;
 		display: grid;
 		grid-template-rows: auto minmax(0, 1fr);
-		background: var(--bg-color);
+		background: var(--bg-tint-1);
 		color: var(--fg-color);
 		visibility: hidden;
 
@@ -132,7 +134,7 @@ list-picker.class {
 
 			> ol {
 				margin: 0;
-				padding: 0 var(--space-2) var(--space-4);
+				padding: var(--space-1) var(--space-2) var(--space-4);
 				list-style: none;
 
 				> li {
@@ -166,20 +168,37 @@ list-picker.class {
 
 	&[data-open] > list-page {
 		visibility: visible;
-		animation: arrive 250ms var(--ease-out-exponential-5) both;
+
+		> header,
+		> main > ol > li {
+			animation: swivel-item 350ms backwards;
+			animation-delay: calc(30ms * var(--order, 0));
+		}
 	}
 }
 
-@keyframes arrive {
-	from {
-		opacity: 0;
-		transform: translateY(calc(48 * var(--wp)));
+/* Silverlight's RotationX of -90 and -45 are CSS's 90 and 45 degrees. */
+@keyframes swivel-item {
+	0% {
+		transform: perspective(var(--perspective)) rotateX(90deg);
+	}
+
+	0.1% {
+		transform: perspective(var(--perspective)) rotateX(45deg);
+		animation-timing-function: var(--ease-out-exponential-5);
+	}
+
+	100% {
+		transform: perspective(var(--perspective)) rotateX(0deg);
 	}
 }
 
 @media (prefers-reduced-motion: reduce) {
 	list-picker.class[data-open] > list-page {
-		animation: none;
+		> header,
+		> main > ol > li {
+			animation: none;
+		}
 	}
 
 	list-picker.class > ul {
