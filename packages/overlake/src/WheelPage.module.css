@@ -1,0 +1,55 @@
+/*
+ * The toolkit's picker page. It is the whole screen: a small heading, the
+ * wheels side by side, and a bar at the bottom with a tick and a cross.
+ */
+wheel-page.class {
+	position: fixed;
+	inset: 0;
+	z-index: 10;
+	display: grid;
+	grid-template-rows: auto minmax(0, 1fr) auto;
+	background: var(--bg-color);
+	color: var(--fg-color);
+	visibility: hidden;
+
+	> header {
+		padding: calc(40 * var(--wp)) var(--space-2) var(--space-2);
+		font-size: var(--font-size-normal);
+		font-weight: var(--font-weight-semibold);
+		text-transform: uppercase;
+	}
+
+	> main {
+		display: flex;
+		justify-content: center;
+		gap: var(--space-1);
+		min-height: 0;
+	}
+
+	> footer {
+		display: flex;
+		justify-content: center;
+		gap: var(--space-2);
+		min-height: var(--touch-target);
+		padding: var(--space-1);
+		background: var(--bg-tint-1);
+	}
+
+	&[data-open] {
+		visibility: visible;
+		animation: arrive 250ms var(--ease-out-exponential-5) both;
+	}
+}
+
+@keyframes arrive {
+	from {
+		opacity: 0;
+		transform: translateY(calc(48 * var(--wp)));
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	wheel-page.class[data-open] {
+		animation: none;
+	}
+}

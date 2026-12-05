@@ -137,16 +137,27 @@ the month is too short for it. The date is kept in `datePickerAtoms` as
 own and keeps no state, and `dates.ts` has the calendar arithmetic both date
 pickers use (`addDays`, `addMonths`, `isoWeek`, `monthWeeks` and the rest).
 
+`TimePicker` is the same slab and page with a wheel for the hour and one for
+the minute, and on a 12-hour clock a third for AM and PM, which does not go
+around. `clock` is 12 or 24, and the locale's if it is left out; the time is
+kept in `timePickerAtoms` as `18:30` either way. Both pickers' pages are a
+`WheelPage`, which any picker made of a few wheels can use.
+
+`ListPicker` unfolds in place with five items or fewer. With more, it opens a
+page of its own, the way the phone picks a ringtone: the items one to a line
+in large light type, the chosen one in the accent color, and a touch on one
+takes it. `mode` overrides the count.
+
 ## What is in it
 
-| Group      | Components                                                                                                                                                   |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Type       | `TextBlock`, `PageHeader`, `MetroIcon`                                                                                                                       |
-| Tiles      | `StartTile`, `LiveTile`, `TileGrid`                                                                                                                          |
-| Navigation | `TurnstileView`, `FeatherGroup`, `PivotView`, `PanoramaView`, `PanoramaItem`, `AppBar`                                                                       |
-| Controls   | `PushButton`, `IconButton`, `LinkButton`, `TextBox`, `CheckBox`, `RadioButton`, `ToggleSwitch`, `RangeSlider`, `ListPicker`, `DatePicker`, `LoopingSelector` |
-| Feedback   | `ProgressBar`, `MessageBox`, `ToastBanner`, `ContextMenu`                                                                                                    |
-| Lists      | `ListRow`, `LongList`, `GroupHeader`, `ExpanderView`, `CountBadge`, `ContactAvatar`                                                                          |
+| Group      | Components                                                                                                                                                                              |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Type       | `TextBlock`, `PageHeader`, `MetroIcon`                                                                                                                                                  |
+| Tiles      | `StartTile`, `LiveTile`, `TileGrid`                                                                                                                                                     |
+| Navigation | `TurnstileView`, `FeatherGroup`, `PivotView`, `PanoramaView`, `PanoramaItem`, `AppBar`                                                                                                  |
+| Controls   | `PushButton`, `IconButton`, `LinkButton`, `TextBox`, `CheckBox`, `RadioButton`, `ToggleSwitch`, `RangeSlider`, `ListPicker`, `DatePicker`, `TimePicker`, `LoopingSelector`, `WheelPage` |
+| Feedback   | `ProgressBar`, `MessageBox`, `ToastBanner`, `ContextMenu`                                                                                                                               |
+| Lists      | `ListRow`, `LongList`, `GroupHeader`, `ExpanderView`, `CountBadge`, `ContactAvatar`                                                                                                     |
 
 ## Coming from shadcn/ui
 
@@ -162,8 +173,8 @@ shape.
 | Radio Group                 | `RadioButton`                            | group by `name`                                      |
 | Switch                      | `ToggleSwitch`                           |                                                      |
 | Slider                      | `RangeSlider`                            |                                                      |
-| Select                      | `ListPicker`                             | unfolds in place; no floating list                   |
-| Calendar, Date Picker       | `DatePicker`                             | three wheels on a page of their own; no grid         |
+| Select, Native Select       | `ListPicker`                             | unfolds in place, or a page of its own past five     |
+| Calendar, Date Picker       | `DatePicker`, `TimePicker`               | wheels on a page of their own; no grid               |
 | Tabs                        | `PivotView`                              |                                                      |
 | Carousel                    | `PanoramaView`                           |                                                      |
 | Card                        | `StartTile`, `LiveTile`                  | a tile is always a door, so always a button          |
@@ -175,7 +186,7 @@ shape.
 | Progress, Spinner, Skeleton | `ProgressBar`                            | five dots when the length is unknown                 |
 | Avatar                      | `ContactAvatar`                          | square                                               |
 | Badge                       | `CountBadge`                             |                                                      |
-| Scroll Area, Table          | `LongList`, `ListRow`                    | grouped rows with pinned headers                     |
+| Scroll Area, Table          | `LongList`, `ListRow`                    | pinned headers, and a jump list from any of them     |
 | Typography                  | `TextBlock`, `PageHeader`                |                                                      |
 
 Left out on purpose, because the language has no place for them:
@@ -186,9 +197,7 @@ Left out on purpose, because the language has no place for them:
   breadth is a pivot or a panorama.
 - **Aspect Ratio, Resizable.** Layout utilities, not Metro controls.
 
-Not built yet, and worth building: a time picker (`LoopingSelector` is the
-wheel it needs), a full-page list picker for long lists, an autocomplete box,
-and a data table.
+Not built yet, and worth building: an autocomplete box and a data table.
 
 ## Palettes
 

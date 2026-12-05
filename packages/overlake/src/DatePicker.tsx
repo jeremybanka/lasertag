@@ -20,7 +20,6 @@ import {
 	weekdayOf,
 	wrap,
 } from "./dates.ts"
-import { IconButton } from "./IconButton.tsx"
 import { LoopingSelector } from "./LoopingSelector.tsx"
 import {
 	dateOf,
@@ -30,6 +29,7 @@ import {
 	LAST_YEAR,
 	turnDraft,
 } from "./state/date-picker.ts"
+import { WheelPage } from "./WheelPage.tsx"
 
 function two(value: number): string {
 	return String(value).padStart(2, `0`)
@@ -70,7 +70,6 @@ export function DatePicker(props: {
 		})
 	}
 	let field: HTMLButtonElement | null = null
-	let page: HTMLElement | null = null
 
 	const shown = (): CalendarDate =>
 		fromIso(getPicker().value) ??
@@ -99,8 +98,7 @@ export function DatePicker(props: {
 	onCommit(
 		() => getPicker().open,
 		(open, was) => {
-			if (open) page?.querySelector(`ol`)?.focus({ preventScroll: true })
-			else if (was) field?.focus({ preventScroll: true })
+			if (!open && was) field?.focus({ preventScroll: true })
 		},
 	)
 
@@ -125,62 +123,42 @@ export function DatePicker(props: {
 			>
 				{spoken(shown())}
 			</button>
-			<date-page
-				role="dialog"
-				aria-modal="true"
-				aria-label="Choose date"
-				ref={(element) => {
-					page = element
-				}}
-				onKeyDown={(event) => {
-					if (event.key === `Enter`) keep()
-					else if (event.key === `Escape`) leave()
-					else if (event.key === `ArrowLeft` || event.key === `ArrowRight`) {
-						// Left and right go from wheel to wheel.
-						const wheels = [...event.currentTarget.querySelectorAll(`ol`)]
-						const at = wheels.findIndex((wheel) => wheel.matches(`:focus`))
-						const next = at + (event.key === `ArrowRight` ? 1 : -1)
-						wheels[next]?.focus({ preventScroll: true })
-					} else return
-					event.preventDefault()
-				}}
+			<WheelPage
+				open={getPicker().open}
+				heading="choose date"
+				label="Choose date"
+				onKeep={keep}
+				onLeave={leave}
 			>
-				<header>choose date</header>
-				<main>
-					<LoopingSelector
-						label="Month"
-						position={() => getPicker().draft.monthTurn}
-						figure={(position) => two(wrap(position, 12) + 1)}
-						caption={(position) => MONTH_NAMES[wrap(position, 12)] ?? ``}
-						onTurn={turn(`month`)}
-					/>
-					<LoopingSelector
-						label="Day"
-						position={() => getPicker().draft.dayTurn}
-						figure={(position) => two(wrap(position, days()) + 1)}
-						caption={(position) =>
-							WEEKDAY_NAMES[
-								weekdayOf({ ...draft(), day: wrap(position, days()) + 1 })
-							] ?? ``
-						}
-						onTurn={turn(`day`)}
-					/>
-					<LoopingSelector
-						label="Year"
-						position={() => getPicker().draft.year}
-						figure={(position) =>
-							position < FIRST_YEAR || position > LAST_YEAR
-								? ``
-								: String(position)
-						}
-						onTurn={turn(`year`)}
-					/>
-				</main>
-				<footer>
-					<IconButton icon="check" label="done" onClick={keep} />
-					<IconButton icon="close" label="cancel" onClick={leave} />
-				</footer>
-			</date-page>
+				<LoopingSelector
+					label="Month"
+					position={() => getPicker().draft.monthTurn}
+					figure={(position) => two(wrap(position, 12) + 1)}
+					caption={(position) => MONTH_NAMES[wrap(position, 12)] ?? ``}
+					onTurn={turn(`month`)}
+				/>
+				<LoopingSelector
+					label="Day"
+					position={() => getPicker().draft.dayTurn}
+					figure={(position) => two(wrap(position, days()) + 1)}
+					caption={(position) =>
+						WEEKDAY_NAMES[
+							weekdayOf({ ...draft(), day: wrap(position, days()) + 1 })
+						] ?? ``
+					}
+					onTurn={turn(`day`)}
+				/>
+				<LoopingSelector
+					label="Year"
+					position={() => getPicker().draft.year}
+					figure={(position) =>
+						position < FIRST_YEAR || position > LAST_YEAR
+							? ``
+							: String(position)
+					}
+					onTurn={turn(`year`)}
+				/>
+			</WheelPage>
 		</date-picker>
 	)
 }

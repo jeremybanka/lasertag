@@ -20,3 +20,9 @@ export const contextMenuAtoms = atomFamily<ContextMenuState, string>({
 	key: `overlakeContextMenu`,
 	default: { open: false, side: `below`, edge: 0, left: 0 },
 })
+
+/** Whether a `LongList` has its jump list out. Keyed by the list's name or own id. */
+export const jumpListOpenAtoms = atomFamily<boolean, string>({
+	key: `overlakeJumpListOpen`,
+	default: false,
+})

@@ -12,8 +12,10 @@ import { PushButton } from "../src/PushButton.tsx"
 import { RadioButton } from "../src/RadioButton.tsx"
 import { RangeSlider } from "../src/RangeSlider.tsx"
 import { datePickerAtoms, draftOf } from "../src/state/date-picker.ts"
+import { timeDraftOf, timePickerAtoms } from "../src/state/time-picker.ts"
 import { TextBlock } from "../src/TextBlock.tsx"
 import { TextBox } from "../src/TextBox.tsx"
+import { TimePicker } from "../src/TimePicker.tsx"
 import { ToggleSwitch } from "../src/ToggleSwitch.tsx"
 
 export function Buttons(): SpaElement {
@@ -69,6 +71,28 @@ export function Choices(): SpaElement {
 				header="Accent color"
 				name="demo-accent"
 				items={[`cyan`, `magenta`, `lime`, `orange`, `violet`]}
+			/>
+			<ListPicker
+				header="Ringtone"
+				name="demo-ringtone"
+				items={[
+					`Afro Funk`,
+					`Beep Beep`,
+					`Bubbles`,
+					`Clock Tower`,
+					`Cymbal Crash`,
+					`Dial Up`,
+					`Factory`,
+					`Finch`,
+					`Glass Harp`,
+					`Hand Bell`,
+					`Jungle`,
+					`Marimba`,
+					`Pulse`,
+					`Ring Ring`,
+					`Sonar`,
+					`Tidal`,
+				]}
 			/>
 			<demo-stack>
 				<CheckBox defaultChecked>Show artist art</CheckBox>
@@ -132,6 +156,53 @@ export function DatePage(): SpaElement {
 			<demo-screen>
 				<PageHeader application="Controls" title="dates" />
 				<DatePicker header="Leaving" name="demo-chosen" />
+			</demo-screen>
+		</demo-phone>
+	)
+}
+
+export function Times(): SpaElement {
+	return (
+		<demo-phone>
+			<demo-screen>
+				<PageHeader application="Controls" title="times" />
+				<TimePicker
+					header="Alarm"
+					name="demo-alarm"
+					defaultValue="06:45"
+					clock={12}
+				/>
+				<TimePicker
+					header="Departure (24-hour)"
+					name="demo-departure"
+					defaultValue="18:30"
+					clock={24}
+				/>
+				<TimePicker
+					header="Quiet hours (disabled)"
+					defaultValue="22:00"
+					clock={12}
+					disabled
+				/>
+			</demo-screen>
+		</demo-phone>
+	)
+}
+
+/** The time picker with its page already open, as a touch leaves it. */
+export function TimePage(): SpaElement {
+	onMount(() => {
+		setState(timePickerAtoms, `demo-time-chosen`, {
+			open: true,
+			value: `06:45`,
+			draft: timeDraftOf({ hour: 6, minute: 45 }, 12),
+		})
+	})
+	return (
+		<demo-phone>
+			<demo-screen>
+				<PageHeader application="Controls" title="times" />
+				<TimePicker header="Alarm" name="demo-time-chosen" clock={12} />
 			</demo-screen>
 		</demo-phone>
 	)

@@ -31,7 +31,7 @@ export { FeatherGroup } from "./FeatherGroup.tsx"
 export { PanoramaItem } from "./PanoramaItem.tsx"
 export { PanoramaView } from "./PanoramaView.tsx"
 export { PivotView } from "./PivotView.tsx"
-export { appBarOpenAtoms } from "./state/disclosure.ts"
+export { appBarOpenAtoms, jumpListOpenAtoms } from "./state/disclosure.ts"
 export type { PivotSelection } from "./state/pivot.ts"
 export { pivotAtoms, pivotTo } from "./state/pivot.ts"
 export type { TurnstileNavigation } from "./state/turnstile.ts"
@@ -70,7 +70,23 @@ export { dateOf, datePickerAtoms, draftOf } from "./state/date-picker.ts"
 export type { ListPickerState } from "./state/list-picker.ts"
 export { listPickerAtoms, pickListItem } from "./state/list-picker.ts"
 export { TextBox } from "./TextBox.tsx"
+export type {
+	ClockFace,
+	ClockTime,
+	TimeDraft,
+	TimePickerState,
+} from "./state/time-picker.ts"
+export {
+	fromClock,
+	spokenTime,
+	timeDraftOf,
+	timeOf,
+	timePickerAtoms,
+	toClock,
+} from "./state/time-picker.ts"
+export { TimePicker } from "./TimePicker.tsx"
 export { ToggleSwitch } from "./ToggleSwitch.tsx"
+export { WheelPage } from "./WheelPage.tsx"
 
 // Feedback and overlays
 export type { ContextMenuItem } from "./ContextMenu.tsx"
