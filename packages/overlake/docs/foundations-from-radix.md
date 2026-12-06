@@ -581,7 +581,7 @@ same cursor the keys do, and motion is sized to the input that caused it.
 | `typeahead`     | typing an item's first letters goes to it, and one letter again goes on to the next                           | a letter is a command, so a picker narrows its list as it is typed into, and after `g` a letter is a place to go     |
 | `modality`      | touch, pen or keys                                                                                            | keys, pointer or gesture, with a keystroke's motion at 0.48 of the pointer's (`DESK_MOTION`)                         |
 | `wheel`         | a notch is 100 px                                                                                             | a notch is 50 px, and a trackpad's swipe is one step once it has gone a notch, however long it coasts                |
-| `press`, `hold` | a finger held 500 ms within 10 px, and the click after it is swallowed                                        | nothing is held: the pointer resting 650 ms asks, or 450 ms after keys                                               |
+| `press`, `hold` | a finger held 500 ms within 10 px, and the click after it is swallowed                                        | nothing is held: the pointer resting 650 ms asks; the keys resting 450 ms is the desk's world's to time              |
 | `press`, `drag` | 10 px before a press is a drag, and a fast release flicks                                                     | 3 px, and a mouse's release never flicks                                                                             |
 | `focus`         | the first control that is not a link takes the keys, and they go back when it closes                          | the same, and `keepKeys`: a press of the pointer does not carry the keys off                                         |
 | `presence`      | `settled()` waits out the storyboard; reduced motion does not wait                                            | the same, with the shorter durations of keys coming from `DESK_MOTION` in the stylesheet                             |
@@ -590,9 +590,12 @@ same cursor the keys do, and motion is sized to the input that caused it.
 | `formValue`     | the same on both: a form is a form                                                                            | the same                                                                                                             |
 
 `hold` also hears the mouse's other button, the menu key and Shift+F10 on
-both. A press outside waits for the click on the phone because a finger that
-goes on to scroll never clicks. The back button comes through `CloseWatcher`
-where the browser has one.
+both, except in a field typed into, whose own menu has its copy and paste.
+A wheel's click is a step on both, and an event that carries several clicks
+(its old measure, 120 to a click, says how many) is that many steps. A press
+outside waits for the click on the phone because a finger that goes on to
+scroll never clicks. The back button comes through `CloseWatcher` where the
+browser has one.
 
 ### Where it is used
 
@@ -606,7 +609,9 @@ where the browser has one.
 | `AppBar`                 | `layers`; the keys go back to the ellipsis                                           |
 | `MessageBox`             | `layers`; `presence` closes the dialog once it has swivelled away                    |
 | `TurnstileView`          | `settled` and `focusFirst`: the keys go to the page that arrives                     |
-| the desk's `DeskWorld`   | `keys`, `wheel`, and the rest times from `press`                                     |
+| `PivotView`              | `drag`, sideways only: a flick or a third of its width turns it                      |
+| `LoopingSelector`        | `drag`, and the `WheelReader`: a click of a wheel is an item, a trackpad carries it  |
+| the desk's `DeskWorld`   | `keys`, `wheel`, `trackInput`, `hold` for the rest and the menu, and `keepKeys`      |
 | the desk's `DeskMessage` | `layers`, `presence`, `focusFirst`, `returnFocus` and the desk's answers             |
 | the desk's `JumpList`    | the desk's turns and jump key; `layers`, put away when the keys leave it             |
 | the desk's `FormPicker`  | `narrow`; `roving` with active descendant, following the pointer                     |
@@ -619,9 +624,9 @@ compares the event's own time with when the layer was laid.
 
 - `formValue` is used nowhere. The desk's form sheet is not a `<form>`, and the
   phone's pickers wait on the `name` question below. It does not do validity.
-- `trackInput`, `drag`, `contain`, `keepKeys` and the resting `hold` are built
-  and unused. `DeskWorld` keeps its own dwell and its own record of the
-  input; `PivotView`, `LoopingSelector` and the panorama keep their own drags.
+- `contain` is built and unused: every overlay so far is a modal dialog or
+  makes the rest inert, which keeps the keys in already.
+- `StarRating` and the desk's column gutters keep drags of their own.
 - `exitCapability`, at `overlake/foundations/spa`, has never run: SPA holds a
   node only through Motion's coordinator, and nothing here installs Motion.
 - `CloseWatcher` has not been tried on a phone, and nothing has run outside
@@ -669,7 +674,7 @@ were checked by hand. The last column says what foundations has done about it.
 | `src/PickerField.tsx:34-48`                                    | The header is not part of the button's name.                                                        | open                                                             |
 | `src/StatusBar.tsx:95-105`                                     | Clickable, but has no role and no keyboard access.                                                  | open                                                             |
 | `src/ToastBanner.tsx`                                          | Does not pause on hover or focus, and Escape does not dismiss it.                                   | open                                                             |
-| `stories/desk`                                                 | The hint plates are `menuitem`s that cannot be focused; no `aria-keyshortcuts` beside printed keys. | open                                                             |
+| `stories/desk`                                                 | The hint plates are `menuitem`s that cannot be focused; no `aria-keyshortcuts` beside printed keys. | fixed: buttons with `aria-keyshortcuts`                          |
 
 ## Sources
 

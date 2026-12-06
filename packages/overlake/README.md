@@ -270,14 +270,14 @@ Sizes are exact minified and level-9 gzip JavaScript byte counts. Declarations, 
 
 | Import                 | Minified JS |  Gzip JS |
 | ---------------------- | ----------: | -------: |
-| `overlake`             |    83,619 B | 29,139 B |
-| `overlake/foundations` |    18,149 B |  6,701 B |
+| `overlake`             |    85,293 B | 29,744 B |
+| `overlake/foundations` |    18,348 B |  6,792 B |
 
 ### Usage examples
 
 | Recipe       | Entry                       | Minified JS | Gzip JS |
 | ------------ | --------------------------- | ----------: | ------: |
-| start screen | `examples/start-screen.tsx` |    12,255 B | 3,697 B |
+| start screen | `examples/start-screen.tsx` |    12,255 B | 3,698 B |
 
 Report maintained with [tonnage](https://github.com/jeremybanka/tonnage).
 
@@ -459,13 +459,20 @@ of the library yet. What it tries:
   the whole desk, so their keys are along the bottom with the others.
   - _On a row: the action rail._ A row is a small thing to point at, so its
     hints belong to it and not to the pointer. Rest the pointer on a row,
-    right-click it, let the keys rest, or press Tab, and the row hangs a rail
-    under itself: a line of type with no ground, lifted off the row beneath
-    by a second copy set off in the ground color. It holds on to its own row
-    by four pixels, which puts its words in the space between two lines of
-    type; it is never wider than its row, and at the bottom of a list it
-    goes over the row instead. Floating UI places it,
+    right-click it, let the keys rest, or press Tab or the menu key, and the
+    row hangs a rail under itself: a line of type with no ground, lifted off
+    the row beneath by a second copy set off in the ground color. It holds on
+    to its own row by four pixels, which puts its words in the space between
+    two lines of type; it is never wider than its row, and at the bottom of a
+    list it goes over the row instead. Floating UI places it,
     through `@atom.io/spa/floating`.
+
+    Each hint is a button as well, which does what its key does and leaves
+    the rail out, as the key does. A press of it does not take the keys from
+    the desk. However the rail was asked for, the pointer can reach it: one
+    the keys put out stays while the pointer heads for it, and the rows the
+    pointer crosses on the way do not take the cursor. Once the pointer turns
+    away, it has the cursor again.
   - _On a canvas: at the pointer._ Hints sprung from the pointer are only for
     a target big enough to be inside of, where no edge is near enough to hang
     anything from and the pointer is the only thing that says which part is
