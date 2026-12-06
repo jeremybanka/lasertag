@@ -1,8 +1,12 @@
 import type { SpaElement } from "@atom.io/spa"
-import { useGetter, useId, useSetter } from "@atom.io/spa"
+import { onCleanup, onCommit, useGetter, useId, useSetter } from "@atom.io/spa"
 import type {} from "@atom.io/spa/floating"
 import { flip, offset, size } from "@floating-ui/dom"
 
+import type { RovingOptions } from "../../src/foundations/roving.ts"
+import { roving } from "../../src/foundations/roving.ts"
+import type { Binding } from "../../src/foundations/surface.ts"
+import { narrow } from "../../src/foundations/typeahead.ts"
 import { formPickerAtoms, formTextAtoms } from "./form-state.ts"
 import css from "./FormPicker.module.css"
 
@@ -24,8 +28,10 @@ const MIDDLEWARE = [
  * A choice of one from many. On a phone a long list takes over the screen
  * and is scrolled with a thumb. At a desk the field is typed in: every
  * letter narrows the list, up and down move through what is left, and Enter
- * takes the lit one. The list hangs under the field and covers what is
- * there, because it is gone again in a moment.
+ * takes the lit one. The pointer lights what it passes over, as it moves the
+ * cursor everywhere on the desk. The list hangs under the field and covers
+ * what is there, because it is gone again in a moment. The lit item is
+ * announced, though the keys stay in the field.
  *
  * This is the desk's long list picker.
  */
@@ -40,12 +46,30 @@ export function FormPicker(props: {
 	const getPicker = useGetter(formPickerAtoms, props.name)
 	const setPicker = useSetter(formPickerAtoms, props.name)
 
-	const matches = (): string[] => {
-		const query = getPicker().query.trim().toLowerCase()
-		return props.items
-			.filter((item) => item.toLowerCase().includes(query))
-			.slice(0, OFFERED)
-	}
+	const matches = (): string[] =>
+		narrow(props.items, getPicker().query).slice(0, OFFERED)
+	let list: HTMLElement | null = null
+	let walked: Binding<RovingOptions> | undefined
+	const walking = (): RovingOptions => ({
+		surface: `desk`,
+		mode: `active-descendant`,
+		loop: true,
+		items: () => [...(list?.querySelectorAll<HTMLElement>(`li`) ?? [])],
+		active: () => getPicker().index,
+		enabled: () => getPicker().open,
+		onMove: (index) => {
+			setPicker((now) => ({ ...now, index }))
+		},
+	})
+	onCleanup(() => {
+		walked?.dispose()
+	})
+	onCommit(
+		() => `${getPicker().open}/${getPicker().index}/${getPicker().query}`,
+		() => {
+			walked?.update(walking())
+		},
+	)
 	const fold = (): void => {
 		setPicker((now) => (now.open ? { open: false, query: ``, index: 0 } : now))
 	}
@@ -69,8 +93,14 @@ export function FormPicker(props: {
 				aria-expanded={getPicker().open}
 				spellcheck={false}
 				autocomplete="off"
+				aria-controls={`${fieldId}-list`}
 				value={getPicker().open ? getPicker().query : getChosen()}
 				placeholder={getPicker().open ? getChosen() : undefined}
+				ref={(element) => {
+					if (element !== null && walked === undefined) {
+						walked = roving(element, walking())
+					}
+				}}
 				onInput={(event) => {
 					setPicker({ open: true, query: event.currentTarget.value, index: 0 })
 				}}
@@ -84,17 +114,10 @@ export function FormPicker(props: {
 				onBlur={fold}
 				onKeyDown={(event) => {
 					const { open, index } = getPicker()
-					const count = Math.max(matches().length, 1)
 					if (!open) {
 						// Enter goes in. Until then the arrows belong to the form.
 						if (event.key !== `Enter`) return
 						setPicker({ open: true, query: ``, index: 0 })
-					} else if (event.key === `ArrowDown` || event.key === `ArrowUp`) {
-						const step = event.key === `ArrowDown` ? 1 : -1
-						setPicker((now) => ({
-							...now,
-							index: (index + step + count) % count,
-						}))
 					} else if (event.key === `Enter`) {
 						take(matches()[index])
 					} else if (event.key === `Escape`) {
@@ -107,7 +130,11 @@ export function FormPicker(props: {
 			/>
 			<ol
 				role="listbox"
+				id={`${fieldId}-list`}
 				aria-label={props.label}
+				ref={(element) => {
+					list = element
+				}}
 				floating:reference={
 					getPicker().open ? document.getElementById(fieldId) : null
 				}

@@ -1,8 +1,13 @@
 import type { SpaElement } from "@atom.io/spa"
-import { useGetter, useId, useSetter } from "@atom.io/spa"
+import { onCleanup, onCommit, useGetter, useId, useSetter } from "@atom.io/spa"
 import type {} from "@atom.io/spa/floating"
 import { flip, offset, shift } from "@floating-ui/dom"
 
+import { keyOf, turn } from "../../src/foundations/keys.ts"
+import type { LayerOptions } from "../../src/foundations/layers.ts"
+import { layer } from "../../src/foundations/layers.ts"
+import type { Binding } from "../../src/foundations/surface.ts"
+import { DESK_JUMP_KEY } from "../../src/foundations/typeahead.ts"
 import css from "./JumpList.module.css"
 import { jumpListAtoms } from "./list-state.ts"
 
@@ -21,16 +26,6 @@ const WALKS: Record<string, number> = {
 	ArrowUp: -COLUMNS,
 	ArrowDown: COLUMNS,
 }
-/** A group back or a group on, as the same keys turn a pivot or a month. */
-const TURNS: Record<string, -1 | 1> = {
-	q: -1,
-	"[": -1,
-	PageUp: -1,
-	e: 1,
-	"]": 1,
-	PageDown: 1,
-}
-
 /** Under the letter it was asked from; over it when there is no room. */
 const MIDDLEWARE = [offset(2), flip(), shift({ padding: 6 })]
 
@@ -45,7 +40,8 @@ const MIDDLEWARE = [offset(2), flip(), shift({ padding: 6 })]
  * on a letter in the margin. Then a letter is a place to go, not a command:
  * `g` then `k` is two keystrokes to anywhere under K. The arrows walk the
  * tiles and Enter goes to the lit one. Letters with nothing under them are
- * dim and cannot be gone to.
+ * dim and cannot be gone to. Escape, the keys going elsewhere, or a press
+ * anywhere but the list and the index puts it away.
  *
  * With the index away, `q` and `e` go a group back and a group on. `x` asks
  * for a row to be struck, and `onStrike` decides what that means.
@@ -61,6 +57,26 @@ export function JumpList(props: {
 	const setList = useSetter(jumpListAtoms, props.name)
 	let list: HTMLElement | null = null
 	let scroller: HTMLElement | null = null
+	let layered: Binding<LayerOptions> | undefined
+	const layering = (): LayerOptions => ({
+		open: getList().open,
+		surface: `desk`,
+		focusOut: true,
+		// The keys stay on the rows while the index is out.
+		inside: () => [scroller],
+		onDismiss: () => {
+			close()
+		},
+	})
+	onCleanup(() => {
+		layered?.dispose()
+	})
+	onCommit(
+		() => getList().open,
+		() => {
+			layered?.update(layering())
+		},
+	)
 
 	const labels = (): string[] => props.groups.map((group) => group.label)
 	const has = (letter: string): boolean => labels().includes(letter)
@@ -100,11 +116,6 @@ export function JumpList(props: {
 			ref={(element) => {
 				list = element
 			}}
-			onFocusOut={(event) => {
-				const next = event.relatedTarget
-				if (next instanceof Node && event.currentTarget.contains(next)) return
-				close()
-			}}
 		>
 			<header>{props.title}</header>
 			<list-scroll
@@ -120,9 +131,8 @@ export function JumpList(props: {
 					setList((now) => ({ ...now, cursor: row }))
 				}}
 				onKeyDown={(event) => {
-					if (event.ctrlKey || event.metaKey || event.altKey) return
-					const key =
-						event.key.length === 1 ? event.key.toLowerCase() : event.key
+					const key = keyOf(event)
+					if (key === undefined) return
 					const target =
 						event.target instanceof HTMLElement ? event.target : null
 					if (getList().open) {
@@ -131,8 +141,7 @@ export function JumpList(props: {
 							close()
 							return
 						}
-						if (key === `Escape`) close()
-						else if (key === `Enter`) jump(getList().lit)
+						if (key === `Enter`) jump(getList().lit)
 						else if (key in WALKS) walk(WALKS[key] ?? 0)
 						else if (has(key)) jump(key)
 						event.preventDefault()
@@ -140,9 +149,10 @@ export function JumpList(props: {
 					}
 					const here = target?.closest<HTMLElement>(`section`)?.dataset[`group`]
 					const row = target?.dataset[`row`]
-					if (key === `g` && here !== undefined) open(here)
-					else if (key in TURNS && here !== undefined) {
-						const next = labels()[labels().indexOf(here) + (TURNS[key] ?? 0)]
+					const way = turn(key, `desk`)
+					if (key === DESK_JUMP_KEY && here !== undefined) open(here)
+					else if (way !== undefined && here !== undefined) {
+						const next = labels()[labels().indexOf(here) + way]
 						if (next !== undefined) jump(next)
 					} else if ((key === `x` || key === `Delete`) && row !== undefined) {
 						props.onStrike?.(row)
@@ -196,6 +206,11 @@ export function JumpList(props: {
 				))}
 			</list-scroll>
 			<jump-grid
+				ref={(element) => {
+					if (element !== null && layered === undefined) {
+						layered = layer(element, layering())
+					}
+				}}
 				role="dialog"
 				aria-label={`${props.title}: jump to a letter`}
 				floating:reference={

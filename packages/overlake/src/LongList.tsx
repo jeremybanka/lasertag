@@ -8,6 +8,9 @@ import {
 	useSetter,
 } from "@atom.io/spa"
 
+import type { LayerOptions } from "./foundations/layers.ts"
+import { layer } from "./foundations/layers.ts"
+import type { Binding } from "./foundations/surface.ts"
 import { GroupHeader } from "./GroupHeader.tsx"
 import css from "./LongList.module.css"
 import { jumpListOpenAtoms } from "./state/disclosure.ts"
@@ -33,7 +36,9 @@ const ACROSS = 4
  * the list, to go straight to one. When the groups are filed by letter it
  * is a grid of the whole alphabet, with the letters that have no group in
  * them set down in grey; otherwise it is the groups' names, one to a line.
- * `jump={false}` leaves the headers as headers.
+ * It is modal while it is out; Escape, the back button or a touch beside
+ * the letters puts it away and gives the focus back to the header it came
+ * from. `jump={false}` leaves the headers as headers.
  */
 export function LongList(props: {
 	groups: LongListGroup[]
@@ -52,6 +57,18 @@ export function LongList(props: {
 	}
 	let list: HTMLElement | null = null
 	let from = 0
+	let layered: Binding<LayerOptions> | undefined
+	const layering = (): LayerOptions => ({
+		open: getOpen(),
+		surface: `phone`,
+		modal: true,
+		onDismiss: () => {
+			setOpen(false)
+		},
+	})
+	onCleanup(() => {
+		layered?.dispose()
+	})
 
 	const jumps = (): boolean => props.jump ?? props.groups.length > 1
 	const lettered = (): boolean =>
@@ -78,6 +95,8 @@ export function LongList(props: {
 	onCommit(
 		() => getOpen(),
 		(open, was) => {
+			// First, so the header is no longer inert when it takes the focus.
+			layered?.update(layering())
 			if (open) {
 				const label = props.groups[from]?.label.toLowerCase() ?? ``
 				list
@@ -131,6 +150,11 @@ export function LongList(props: {
 					aria-modal="true"
 					aria-label="Jump to a group"
 					data-form={lettered() ? `grid` : `words`}
+					ref={(element) => {
+						if (element !== null && layered === undefined) {
+							layered = layer(element, layering())
+						}
+					}}
 					onClick={(event) => {
 						if (event.target === event.currentTarget) setOpen(false)
 					}}
@@ -148,8 +172,7 @@ export function LongList(props: {
 							ArrowDown: across,
 							ArrowUp: -across,
 						}
-						if (event.key === `Escape`) setOpen(false)
-						else if (step[event.key] !== undefined) {
+						if (step[event.key] !== undefined) {
 							const next = at + (step[event.key] ?? 0)
 							items[Math.min(Math.max(next, 0), items.length - 1)]?.focus()
 						} else return

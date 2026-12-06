@@ -1,6 +1,10 @@
 import type { Children, SpaElement } from "@atom.io/spa"
-import { onCommit } from "@atom.io/spa"
+import { onCleanup, onCommit } from "@atom.io/spa"
 
+import { answer } from "./foundations/keys.ts"
+import type { LayerOptions } from "./foundations/layers.ts"
+import { layer } from "./foundations/layers.ts"
+import type { Binding } from "./foundations/surface.ts"
 import { IconButton } from "./IconButton.tsx"
 import css from "./PickerPage.module.css"
 
@@ -9,8 +13,11 @@ import css from "./PickerPage.module.css"
  * what is being chosen with, and a bar at the bottom with a tick that keeps
  * what was chosen and a cross that leaves what was there before.
  *
- * Enter keeps and Escape leaves. Left and right go from wheel to wheel, and
- * the first wheel, or the first check box, has the focus when it opens.
+ * It is modal: while it is open the page behind it is inert and does not
+ * scroll. Enter keeps, except on the bar's buttons, which do what they say;
+ * Escape, or the back button where the browser hears it, leaves. Left and
+ * right go from wheel to wheel, and the first wheel, or the first check box,
+ * has the focus when it opens.
  *
  * `DatePicker`, `TimePicker`, `TimeSpanPicker` and `RecurringDaysPicker` are
  * built on it, and so can any picker whose choice is made on a page.
@@ -26,9 +33,24 @@ export function PickerPage(props: {
 	onLeave: () => void
 }): SpaElement {
 	let page: HTMLElement | null = null
+	let layered: Binding<LayerOptions> | undefined
+	const layering = (): LayerOptions => ({
+		open: props.open,
+		surface: `phone`,
+		modal: true,
+		// It covers the screen: there is nowhere outside it to press.
+		outsidePress: false,
+		onDismiss: () => {
+			props.onLeave()
+		},
+	})
+	onCleanup(() => {
+		layered?.dispose()
+	})
 	onCommit(
 		() => props.open,
 		(open) => {
+			layered?.update(layering())
 			if (!open) return
 			page
 				?.querySelector<HTMLElement>(`main :is(ol[tabindex], input)`)
@@ -44,10 +66,12 @@ export function PickerPage(props: {
 			data-open={props.open ? `` : undefined}
 			ref={(element) => {
 				page = element
+				if (element !== null && layered === undefined) {
+					layered = layer(element, layering())
+				}
 			}}
 			onKeyDown={(event) => {
-				if (event.key === `Enter`) props.onKeep()
-				else if (event.key === `Escape`) props.onLeave()
+				if (answer(event, `phone`, event.target) === `confirm`) props.onKeep()
 				else if (event.key === `ArrowLeft` || event.key === `ArrowRight`) {
 					const wheels = [
 						...event.currentTarget.querySelectorAll<HTMLElement>(

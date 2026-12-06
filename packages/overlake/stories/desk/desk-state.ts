@@ -7,6 +7,7 @@ import {
 	setState,
 } from "atom.io"
 
+import type { Direction } from "../../src/foundations/keys.ts"
 import type { DeskPivot, DeskRowData } from "./desk-data.ts"
 import { DESK_ACROSS, DESK_LISTS, DESK_SPACES } from "./desk-data.ts"
 
@@ -165,24 +166,6 @@ export function toggleHints(): boolean {
 	setState(deskHintsAtom, on)
 	if (!on) closeHint()
 	return on
-}
-
-export type Direction = `down` | `left` | `right` | `up`
-
-/** WASD under the left hand, HJKL under the right, and the arrows. */
-export const DIRECTION_KEYS: Record<string, Direction> = {
-	w: `up`,
-	a: `left`,
-	s: `down`,
-	d: `right`,
-	k: `up`,
-	h: `left`,
-	j: `down`,
-	l: `right`,
-	ArrowUp: `up`,
-	ArrowLeft: `left`,
-	ArrowDown: `down`,
-	ArrowRight: `right`,
 }
 
 /** The place next to `space` that way, or `undefined` at the edge. */

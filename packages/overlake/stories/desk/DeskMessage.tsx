@@ -1,27 +1,33 @@
 import type { SpaElement } from "@atom.io/spa"
-import { onCommit, useId } from "@atom.io/spa"
+import { onCleanup, onCommit, useId } from "@atom.io/spa"
 import { computePosition, flip, offset, shift } from "@floating-ui/dom"
 
+import { focusFirst, returnFocus } from "../../src/foundations/focus.ts"
+import type { Answer } from "../../src/foundations/keys.ts"
+import { answer, DESK_ANSWERS } from "../../src/foundations/keys.ts"
+import type { LayerOptions } from "../../src/foundations/layers.ts"
+import { layer } from "../../src/foundations/layers.ts"
+import type { PresenceOptions } from "../../src/foundations/presence.ts"
+import { presence } from "../../src/foundations/presence.ts"
+import type { Binding } from "../../src/foundations/surface.ts"
 import css from "./DeskMessage.module.css"
 import { FormButton } from "./FormButton.tsx"
-
-/** What an answer does to the thing being asked about. */
-type AnswerMeaning = `cancel` | `confirm`
 
 export type DeskAnswer = {
 	label: string
 	/** Whether this answer goes ahead or backs out. It decides the key. */
-	means: AnswerMeaning
+	means: Answer
 	onClick?: () => void
 }
 
 /**
- * The two keys that answer every question: C cancels and V confirms. They
- * lie side by side under the left hand, below the Q and E that go back and
- * on, and they never change from one question to the next, so the hand can
- * answer before the words are read.
+ * The key printed on each answer: C cancels and V confirms, in every
+ * question (`DESK_ANSWERS`), so the hand can answer before the words are
+ * read.
  */
-const ANSWER_KEYS: Record<AnswerMeaning, string> = { cancel: `c`, confirm: `v` }
+const ANSWER_KEYS = Object.fromEntries(
+	Object.entries(DESK_ANSWERS).map(([key, means]) => [means, key]),
+) as Record<Answer, string>
 
 /** From answer to answer, on the arrows. */
 const STEPS: Record<string, -1 | 1> = {
@@ -45,7 +51,9 @@ const EDGE = 6
  * in the order of their keys, cancel on the left and confirm on the right,
  * and each prints its key. Enter gives the answer the keys are on, which is
  * confirm to begin with; the arrows and Tab go between them. Escape cancels,
- * and so does C when no answer is a cancel: `onDismiss` hears of both.
+ * and so does C when no answer is a cancel: `onDismiss` hears of both. A
+ * press outside does nothing: a question is answered. Once it is answered
+ * the box plays its exit, closes, and gives the keys back to the row.
  *
  * `open` is yours to hold. `anchor` names something else to hang from, for
  * a question that is not about what has the keys.
@@ -60,6 +68,29 @@ export function DeskMessage(props: {
 }): SpaElement {
 	const captionId = useId()
 	let dialog: HTMLDialogElement | null = null
+	let giveBack: ReturnType<typeof returnFocus> | undefined
+	let layered: Binding<LayerOptions> | undefined
+	let leaving: Binding<PresenceOptions> | undefined
+	const layering = (): LayerOptions => ({
+		open: props.open,
+		surface: `desk`,
+		outsidePress: false,
+		onDismiss: () => {
+			props.onDismiss?.()
+		},
+	})
+	const following = (): PresenceOptions => ({
+		open: props.open,
+		onExited: () => {
+			if (dialog?.open !== true) return
+			dialog.close()
+			giveBack?.(dialog)
+		},
+	})
+	onCleanup(() => {
+		layered?.dispose()
+		leaving?.dispose()
+	})
 	const ordered = (): DeskAnswer[] => [
 		...props.answers.filter((answer) => answer.means === `cancel`),
 		...props.answers.filter((answer) => answer.means === `confirm`),
@@ -68,14 +99,14 @@ export function DeskMessage(props: {
 		() => props.open,
 		(open) => {
 			const box = dialog
+			layered?.update(layering())
+			leaving?.update(following())
 			if (!open || box === null) return
 			// Before the box takes the keys: whatever has them is what is asked about.
 			const anchor = props.anchor?.() ?? document.activeElement
+			giveBack = returnFocus()
 			if (!box.open) box.showModal()
-			const confirm = box.querySelector<HTMLElement>(
-				`[data-variant="accent"] button`,
-			)
-			;(confirm ?? box.querySelector<HTMLElement>(`button`))?.focus()
+			focusFirst(box, { prefer: `[data-variant="accent"] button` })
 			if (anchor === null || anchor === document.body) {
 				box.style.removeProperty(`translate`)
 				box.style.removeProperty(`min-width`)
@@ -109,37 +140,28 @@ export function DeskMessage(props: {
 			<dialog
 				ref={(element) => {
 					dialog = element
+					if (element === null || layered !== undefined) return
+					layered = layer(element, layering())
+					leaving = presence(element, following())
 				}}
 				data-state={props.open ? `open` : `closed`}
 				aria-labelledby={captionId}
-				onCancel={(event) => {
-					event.preventDefault()
-					props.onDismiss?.()
-				}}
-				onAnimationEnd={(event) => {
-					if (event.target !== event.currentTarget || props.open) return
-					event.currentTarget.close()
-				}}
 				onKeyDown={(event) => {
 					// The page behind is not listening.
 					event.stopPropagation()
-					if (event.ctrlKey || event.metaKey || event.altKey) return
-					const key =
-						event.key.length === 1 ? event.key.toLowerCase() : event.key
-					const answer = props.answers.find(
-						(each) => ANSWER_KEYS[each.means] === key,
-					)
-					if (answer !== undefined) {
+					// Escape is the layer's; Enter works the answer it is on.
+					const given =
+						event.key === `Escape` || event.key === `Enter`
+							? undefined
+							: answer(event, `desk`, event.target)
+					if (given !== undefined) {
 						event.preventDefault()
-						answer.onClick?.()
+						const chosen = props.answers.find((each) => each.means === given)
+						if (chosen !== undefined) chosen.onClick?.()
+						else if (given === `cancel`) props.onDismiss?.()
 						return
 					}
-					if (key === ANSWER_KEYS.cancel) {
-						event.preventDefault()
-						props.onDismiss?.()
-						return
-					}
-					const step = STEPS[key]
+					const step = STEPS[event.key]
 					if (step === undefined) return
 					event.preventDefault()
 					const answers = [

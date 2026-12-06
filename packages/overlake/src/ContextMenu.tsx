@@ -9,6 +9,13 @@ import {
 } from "@atom.io/spa"
 
 import css from "./ContextMenu.module.css"
+import type { LayerOptions } from "./foundations/layers.ts"
+import { layer } from "./foundations/layers.ts"
+import type { HoldOptions } from "./foundations/press.ts"
+import { hold } from "./foundations/press.ts"
+import type { RovingOptions } from "./foundations/roving.ts"
+import { roving } from "./foundations/roving.ts"
+import type { Binding } from "./foundations/surface.ts"
 import { contextMenuAtoms } from "./state/disclosure.ts"
 import { tilt } from "./tilt.ts"
 
@@ -18,13 +25,16 @@ export type ContextMenuItem = {
 	onSelect?: () => void
 }
 
-const HOLD = 500
-
 /**
  * Commands for the thing it wraps. Press and hold the target (or right-click
- * it) and a white sheet unfolds beside it: a line is drawn across, then the
- * sheet drops open. With `trigger="press"` an ordinary press opens it too,
- * which makes this the library's dropdown menu as well.
+ * it, or press the menu key or Shift+F10 on it) and a white sheet unfolds
+ * beside it: a line is drawn across, then the sheet drops open. With
+ * `trigger="press"` an ordinary press opens it too, which makes this the
+ * library's dropdown menu as well.
+ *
+ * It is a menu: the arrows walk its items and come round at the ends, Home
+ * and End go to the first and last, and typing an item's first letters goes
+ * to it. Escape, the back button or a touch beside it folds it away.
  */
 export function ContextMenu(props: {
 	children?: Children
@@ -36,17 +46,42 @@ export function ContextMenu(props: {
 	const setMenu = useSetter(contextMenuAtoms, id)
 	const dispose = useDisposal()
 	let dialog: HTMLDialogElement | null = null
-	let hold: ReturnType<typeof setTimeout> | undefined
+	let menu: HTMLMenuElement | null = null
+	let held: Binding<HoldOptions> | undefined
+	let layered: Binding<LayerOptions> | undefined
+	let walked: Binding<RovingOptions> | undefined
+	const layering = (): LayerOptions => ({
+		open: getMenu().open,
+		surface: `phone`,
+		onDismiss: () => {
+			fold()
+		},
+	})
+	const items = (): HTMLElement[] => [
+		...(menu?.querySelectorAll<HTMLElement>(`button`) ?? []),
+	]
+	const walking = (): RovingOptions => ({
+		surface: `phone`,
+		items,
+		active: () => items().findIndex((item) => item === document.activeElement),
+		onMove: () => {},
+		loop: true,
+		label: (item) => item.textContent ?? undefined,
+	})
 	onCleanup(() => {
-		clearTimeout(hold)
+		held?.dispose()
+		layered?.dispose()
+		walked?.dispose()
 		dispose(contextMenuAtoms, id)
 	})
 	onCommit(
 		() => getMenu().open,
 		(open) => {
+			layered?.update(layering())
 			if (dialog === null) return
 			if (open && !dialog.open) dialog.showModal()
 			if (!open && dialog.open) dialog.close()
+			walked?.update(walking())
 		},
 	)
 	const unfold = (target: Element): void => {
@@ -71,29 +106,17 @@ export function ContextMenu(props: {
 	return (
 		<context-menu class={css.class}>
 			<menu-target
-				onContextMenu={(event) => {
-					event.preventDefault()
-					unfold(event.currentTarget)
+				ref={(element) => {
+					if (element === null || held !== undefined) return
+					held = hold(element, {
+						surface: `phone`,
+						onHold: () => {
+							unfold(element)
+						},
+					})
 				}}
 				onClick={(event) => {
 					if (props.trigger === `press`) unfold(event.currentTarget)
-				}}
-				onPointerDown={(event) => {
-					if (event.pointerType !== `touch`) return
-					const target = event.currentTarget
-					clearTimeout(hold)
-					hold = setTimeout(() => {
-						unfold(target)
-					}, HOLD)
-				}}
-				onPointerUp={() => {
-					clearTimeout(hold)
-				}}
-				onPointerCancel={() => {
-					clearTimeout(hold)
-				}}
-				onPointerLeave={() => {
-					clearTimeout(hold)
 				}}
 			>
 				{props.children}
@@ -101,19 +124,27 @@ export function ContextMenu(props: {
 			<dialog
 				ref={(element) => {
 					dialog = element
+					if (element !== null && layered === undefined) {
+						layered = layer(element, layering())
+					}
 				}}
 				data-side={getMenu().side}
 				style={placement()}
-				onClick={(event) => {
-					if (event.target === event.currentTarget) fold()
-				}}
-				onClose={fold}
 			>
-				<menu>
+				<menu
+					role="menu"
+					ref={(element) => {
+						menu = element
+						if (element !== null && walked === undefined) {
+							walked = roving(element, walking())
+						}
+					}}
+				>
 					{props.items.map((item, index) => (
-						<li key={index}>
+						<li key={index} role="none">
 							<button
 								type="button"
+								role="menuitem"
 								disabled={item.disabled}
 								onClick={() => {
 									fold()

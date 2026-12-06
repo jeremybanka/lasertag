@@ -8,6 +8,11 @@ import {
 	useSetter,
 } from "@atom.io/spa"
 
+import type { LayerOptions } from "./foundations/layers.ts"
+import { layer } from "./foundations/layers.ts"
+import type { RovingOptions } from "./foundations/roving.ts"
+import { roving } from "./foundations/roving.ts"
+import type { Binding } from "./foundations/surface.ts"
 import css from "./ListPicker.module.css"
 import { PickerField } from "./PickerField.tsx"
 import { listPickerAtoms, pickListItem } from "./state/list-picker.ts"
@@ -23,8 +28,10 @@ const IN_PLACE = 5
  * rather than floating a menu over it. With more than five it opens a page
  * of its own instead: the whole screen, headed `choose` and the picker's
  * header, with the items in large type and the chosen one in the accent
- * color. A touch on an item takes it and goes back; Escape goes back with
- * nothing changed. `mode` says which, if the count should not decide.
+ * color. The page is modal. A touch on an item takes it and goes back;
+ * Escape, or the back button, goes back with nothing changed. The arrows,
+ * Home and End walk the items, and typing an item's first letters goes to
+ * it. `mode` says which, if the count should not decide.
  *
  * This is the library's select.
  */
@@ -73,13 +80,40 @@ export function ListPicker(props: {
 	}
 
 	let list: HTMLElement | null = null
+	let layered: Binding<LayerOptions> | undefined
+	let walked: Binding<RovingOptions> | undefined
+	const layering = (): LayerOptions => ({
+		open: paged() && getPicker().open,
+		surface: `phone`,
+		modal: true,
+		outsidePress: false,
+		onDismiss: fold,
+	})
+	const options = (): HTMLElement[] => [
+		...(list?.querySelectorAll<HTMLElement>(`:scope > li`) ?? []),
+	]
+	const walking = (): RovingOptions => ({
+		surface: `phone`,
+		items: options,
+		active: () =>
+			options().findIndex((item) => item === document.activeElement),
+		// The focus is the cursor: moving it is all there is to do.
+		onMove: () => {},
+		label: (item) => item.textContent ?? undefined,
+	})
+	onCleanup(() => {
+		layered?.dispose()
+		walked?.dispose()
+	})
 	onCommit(
 		() => paged() && getPicker().open,
 		(open) => {
+			layered?.update(layering())
 			if (!open) return
 			const chosen = list?.querySelector<HTMLElement>(`[aria-selected="true"]`)
 			chosen?.scrollIntoView({ block: `center` })
 			chosen?.focus({ preventScroll: true })
+			walked?.update(walking())
 		},
 	)
 
@@ -105,21 +139,15 @@ export function ListPicker(props: {
 					role="dialog"
 					aria-modal="true"
 					aria-label={props.pageHeader ?? `Choose ${props.header ?? `an item`}`}
+					ref={(element) => {
+						if (element !== null && layered === undefined) {
+							layered = layer(element, layering())
+						}
+					}}
 					onKeyDown={(event) => {
-						const items = [
-							...event.currentTarget.querySelectorAll<HTMLElement>(`li`),
-						]
-						const at = items.findIndex((item) => item.matches(`:focus`))
-						if (event.key === `Escape`) fold()
-						else if (event.key === `ArrowDown` || event.key === `ArrowUp`) {
-							const way = event.key === `ArrowDown` ? 1 : -1
-							const next = Math.min(Math.max(at + way, 0), items.length - 1)
-							items[next]?.focus()
-						} else if (event.key === `Home`) items[0]?.focus()
-						else if (event.key === `End`) items.at(-1)?.focus()
-						else if (event.key === `Enter` || event.key === ` `) {
-							if (at !== -1) take(at)
-						} else return
+						if (event.key !== `Enter` && event.key !== ` `) return
+						const at = options().findIndex((item) => item.matches(`:focus`))
+						if (at !== -1) take(at)
 						event.preventDefault()
 					}}
 				>
@@ -134,6 +162,9 @@ export function ListPicker(props: {
 							aria-label={props.header}
 							ref={(element) => {
 								list = element
+								if (element !== null && walked === undefined) {
+									walked = roving(element, walking())
+								}
 							}}
 						>
 							{props.items.map((item, index) => (

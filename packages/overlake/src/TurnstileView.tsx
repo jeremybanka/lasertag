@@ -2,6 +2,8 @@ import type { Children, SpaElement } from "@atom.io/spa"
 import { onCommit, useGetter } from "@atom.io/spa"
 
 import { featherTurnstile } from "./feather.ts"
+import { focusFirst } from "./foundations/focus.ts"
+import { settled } from "./foundations/presence.ts"
 import { turnstileAtoms } from "./state/turnstile.ts"
 import css from "./TurnstileView.module.css"
 
@@ -41,7 +43,9 @@ export type PageTransition =
  * part that was pressed is the last to leave.
  *
  * Navigation lives in `turnstileAtoms` under this view's `name`. Any component
- * can move the view with `turnstileForward` or `turnstileBackward`.
+ * can move the view with `turnstileForward` or `turnstileBackward`. If the
+ * keys were on the page that left, they go to the first control of the page
+ * that arrives, once it has.
  */
 export function TurnstileView(props: {
 	name: string
@@ -65,10 +69,29 @@ export function TurnstileView(props: {
 	let view: HTMLElement | null = null
 	// The last thing pressed inside the view: going forward, it leaves last.
 	let pressed: Element | null = null
-	onCommit(getNavigation, (navigation) => {
+	onCommit(getNavigation, (navigation, was) => {
 		const cause = pressed
 		pressed = null
-		if (!feathered() || view === null) return
+		if (view === null) return
+		const incoming = view.querySelector<HTMLElement>(
+			`:scope > section[data-state="in"]`,
+		)
+		const had = document.activeElement
+		// The page that left is inert now, and would drop the keys on the page.
+		const left =
+			had === document.body ||
+			(had !== null && view.contains(had) && !incoming?.contains(had))
+		if (was !== undefined && incoming !== null && left) {
+			void settled(view).then(() => {
+				if (
+					document.activeElement === document.body ||
+					document.activeElement === had
+				) {
+					focusFirst(incoming)
+				}
+			})
+		}
+		if (!feathered()) return
 		return featherTurnstile(
 			view,
 			view.querySelector<HTMLElement>(`:scope > section[data-state="out"]`),

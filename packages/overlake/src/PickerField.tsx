@@ -23,7 +23,12 @@ export function PickerField(props: {
 	onCommit(
 		() => props.open,
 		(open, was) => {
-			if (!open && was) field?.focus({ preventScroll: true })
+			if (!open && was) {
+				// After this commit, once the page has let the rest of the page go.
+				queueMicrotask(() => {
+					field?.focus({ preventScroll: true })
+				})
+			}
 		},
 	)
 	return (

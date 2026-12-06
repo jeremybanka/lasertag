@@ -1,0 +1,182 @@
+/* cspell:ignore activedescendant */
+import type { Locator, Page } from "@playwright/test"
+import { expect, test } from "@playwright/test"
+
+/**
+ * What `overlake/foundations` brought to the components: modal pages, one
+ * way to put a layer away, a menu that is a menu, focus that is not lost,
+ * and on the desk a combobox that says which item is lit.
+ */
+
+test.use({ viewport: { width: 480, height: 900 } })
+
+async function open(page: Page, id: string): Promise<void> {
+	await page.goto(`/iframe.html?id=${id}&viewMode=story`)
+	await page.evaluate(async () => {
+		await document.fonts.ready
+	})
+}
+
+function inert(locator: Locator): Promise<boolean> {
+	return locator.evaluate((element) => element.closest(`[inert]`) !== null)
+}
+
+test(`a picker's page is modal, and gives the focus back when it goes`, async ({
+	page,
+}) => {
+	await open(page, `controls--choice-set`)
+	const picker = page.locator(`list-picker[data-mode="page"]`)
+	const field = picker.locator(`picker-field > button`)
+	const accent = page.locator(`list-picker:not([data-mode]) ul`)
+	await field.click()
+	await expect(picker).toHaveAttribute(`data-open`, ``)
+	// The page behind takes no pointer and no keys, and does not scroll.
+	expect(await inert(accent)).toBe(true)
+	expect(
+		await page.evaluate(() => document.documentElement.style.overflow),
+	).toBe(`hidden`)
+	await page.keyboard.press(`Escape`)
+	await expect(picker).not.toHaveAttribute(`data-open`, ``)
+	await expect(field).toBeFocused()
+	expect(await inert(accent)).toBe(false)
+	expect(
+		await page.evaluate(() => document.documentElement.style.overflow),
+	).toBe(``)
+})
+
+test(`typing on a picker's page goes to the item it begins`, async ({
+	page,
+}) => {
+	await open(page, `controls--choice-set`)
+	const picker = page.locator(`list-picker[data-mode="page"]`)
+	await picker.locator(`picker-field > button`).click()
+	const item = (name: string): Locator =>
+		picker.locator(`list-page li`, { hasText: name })
+	await expect(item(`Afro Funk`)).toBeFocused()
+	await page.keyboard.press(`m`)
+	await expect(item(`Marimba`)).toBeFocused()
+	// The same letter again goes on to the next that begins with it.
+	await page.keyboard.press(`c`)
+	await page.waitForTimeout(1100)
+	await page.keyboard.press(`c`)
+	await expect(item(`Clock Tower`)).toBeFocused()
+	await page.keyboard.press(`c`)
+	await expect(item(`Cymbal Crash`)).toBeFocused()
+})
+
+test(`Enter on the page's cancel button cancels`, async ({ page }) => {
+	await open(page, `controls--date-entry`)
+	const field = page.locator(`date-picker picker-field > button`).first()
+	const before = await field.textContent()
+	await field.click()
+	const wheel = page.locator(`picker-page[data-open] ol[tabindex]`).first()
+	await expect(wheel).toBeFocused()
+	await page.keyboard.press(`ArrowDown`)
+	await page
+		.locator(`picker-page[data-open] footer button[aria-label="cancel"]`)
+		.focus()
+	await page.keyboard.press(`Enter`)
+	await expect(page.locator(`picker-page[data-open]`)).toHaveCount(0)
+	await expect(field).toHaveText(before ?? ``)
+})
+
+test(`Escape lowers the application bar and the focus goes back to the ellipsis`, async ({
+	page,
+}) => {
+	await open(page, `navigation--application-bar`)
+	const bar = page.locator(`app-bar`)
+	const more = bar.locator(`button[aria-label="More"]`)
+	await more.click()
+	await expect(bar).toHaveAttribute(`data-open`, ``)
+	await bar.locator(`menu button`, { hasText: `folders` }).focus()
+	await page.keyboard.press(`Escape`)
+	await expect(bar).not.toHaveAttribute(`data-open`, ``)
+	await expect(more).toBeFocused()
+	// And a touch elsewhere lowers it too.
+	await more.click()
+	await expect(bar).toHaveAttribute(`data-open`, ``)
+	await page.locator(`page-header`).click()
+	await expect(bar).not.toHaveAttribute(`data-open`, ``)
+})
+
+test(`the context menu is a menu: the arrows walk it and come round`, async ({
+	page,
+}) => {
+	await open(page, `feedback--context-menus`)
+	const target = page.locator(`menu-target`).nth(1)
+	await target.click({ button: `right` })
+	const menu = page.locator(`context-menu dialog[open] [role="menu"]`)
+	await expect(menu).toHaveCount(1)
+	const item = (name: string): Locator =>
+		menu.locator(`[role="menuitem"]`, { hasText: name })
+	await expect(item(`pin to start`)).toBeFocused()
+	// `edit` is disabled here, so the cursor passes over it.
+	await page.keyboard.press(`ArrowDown`)
+	await expect(item(`delete`)).toBeFocused()
+	await page.keyboard.press(`ArrowDown`)
+	await expect(item(`pin to start`)).toBeFocused()
+	await page.keyboard.press(`End`)
+	await expect(item(`delete`)).toBeFocused()
+	await page.keyboard.press(`p`)
+	await expect(item(`pin to start`)).toBeFocused()
+	await page.keyboard.press(`Escape`)
+	await expect(page.locator(`context-menu dialog[open]`)).toHaveCount(0)
+	// A press beside the menu folds it as well.
+	await target.click({ button: `right` })
+	await expect(menu).toHaveCount(1)
+	await page.mouse.click(470, 890)
+	await expect(page.locator(`context-menu dialog[open]`)).toHaveCount(0)
+})
+
+test(`the message box closes once it has swivelled away`, async ({ page }) => {
+	await open(page, `feedback--message-boxes`)
+	await page.locator(`push-button button`, { hasText: `delete thread` }).click()
+	const dialog = page.locator(`message-box dialog`)
+	await expect(dialog).toHaveAttribute(`data-state`, `open`)
+	await page.keyboard.press(`Escape`)
+	await expect(dialog).toHaveAttribute(`data-state`, `closed`)
+	await expect(page.locator(`message-box dialog[open]`)).toHaveCount(0)
+	await expect(
+		page.locator(`text-block`, { hasText: `Last answer` }),
+	).toHaveText(/dismissed/)
+})
+
+test(`a turn of the turnstile takes the keys to the page that arrives`, async ({
+	page,
+}) => {
+	await open(page, `navigation--turnstile`)
+	const row = page.locator(`list-row button`, { hasText: `ringtones + sounds` })
+	await row.focus()
+	await page.keyboard.press(`Enter`)
+	const arrived = page.locator(`turnstile-view > section[data-page="sounds"]`)
+	await expect(arrived).toHaveAttribute(`data-state`, `in`)
+	await expect
+		.poll(() =>
+			arrived.evaluate((section) => section.contains(document.activeElement)),
+		)
+		.toBe(true)
+})
+
+test(`the desk's picker announces the item it has lit, and the pointer lights it`, async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 1280, height: 900 })
+	await open(page, `experiments-desktop--control-set`)
+	const field = page.locator(`form-picker input`).first()
+	await field.click()
+	await page.keyboard.type(`har`)
+	await page.keyboard.press(`ArrowDown`)
+	const lit = page.locator(`form-picker[data-open] li[aria-selected="true"]`)
+	await expect(lit).toHaveText(`Harbour West`)
+	const id = await lit.getAttribute(`id`)
+	expect(id).toBeTruthy()
+	await expect(field).toHaveAttribute(`aria-activedescendant`, id ?? ``)
+	const first = page.locator(`form-picker[data-open] li`).first()
+	const box = await first.boundingBox()
+	if (box === null) throw new Error(`no list`)
+	await page.mouse.move(box.x + 10, box.y + box.height / 2)
+	await page.mouse.move(box.x + 20, box.y + box.height / 2)
+	await expect(first).toHaveAttribute(`aria-selected`, `true`)
+	await page.keyboard.press(`Escape`)
+	await expect(field).not.toHaveAttribute(`aria-activedescendant`, /./)
+})
