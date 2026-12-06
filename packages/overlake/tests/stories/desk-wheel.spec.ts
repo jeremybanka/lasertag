@@ -66,20 +66,25 @@ const CADENCE = 12
  * together it comes, so it is sent from inside the page, where a busy test
  * machine cannot stretch the gaps the way it stretches each call into it.
  *
- * Returns the furthest the column's page was seen from where it rests, and
- * the most rows seen beside it, on the way.
+ * Returns the furthest the column's page was seen from where it rests, the
+ * most rows seen beside it, on the way, and how many events had been sent
+ * when the column first showed another view (0 if it never did).
  */
 function stream(
 	target: Locator,
 	x: number,
 	y: number,
 	count: number,
-): Promise<{ furthest: number; besideIt: number }> {
+): Promise<{ furthest: number; besideIt: number; turnedAt: number }> {
 	return target.evaluate(
 		async (element, [deltaX, deltaY, times, gap]) => {
 			const column = element.closest(`desk-column`)
+			const view = (): string | null | undefined =>
+				column?.querySelector(`nav button[aria-current="true"]`)?.textContent
+			const before = view()
 			let furthest = 0
 			let besideIt = 0
+			let turnedAt = 0
 			for (let sent = 0; sent < times; sent++) {
 				element.dispatchEvent(
 					new WheelEvent(`wheel`, {
@@ -100,8 +105,9 @@ function stream(
 						0,
 				)
 				await new Promise((resolve) => setTimeout(resolve, gap))
+				if (turnedAt === 0 && view() !== before) turnedAt = sent + 1
 			}
-			return { furthest, besideIt }
+			return { furthest, besideIt, turnedAt }
 		},
 		[x, y, count, CADENCE] as const,
 	)
@@ -110,7 +116,7 @@ function stream(
 function swipe(
 	page: Page,
 	distance: number,
-): Promise<{ furthest: number; besideIt: number }> {
+): Promise<{ furthest: number; besideIt: number; turnedAt: number }> {
 	const each = distance > 0 ? 16 : -16
 	return stream(list(page), each, 0, Math.ceil(Math.abs(distance) / 16))
 }
@@ -192,14 +198,19 @@ test(`fingers on a trackpad carry the page, and past the middle it turns once`, 
 }) => {
 	await list(page).hover()
 	const width = await list(page).evaluate((element) => element.clientWidth)
-	const { furthest, besideIt } = await swipe(page, width * 0.5 + 16)
+	// The fingers carry the page past the middle and lift, and the swipe
+	// coasts on as far again. A trackpad sends that as one stream; sent as
+	// two, a busy test machine leaves a gap between them that no trackpad
+	// would, and the coast is taken for a second swipe.
+	const fingers = Math.ceil((width * 0.5 + 16) / 16)
+	const { furthest, besideIt, turnedAt } = await swipe(page, width * 1.5 + 16)
 	// It went with the fingers, with the next view's page beside it.
 	expect(furthest).toBeGreaterThan(width * 0.25)
 	expect(besideIt).toBeGreaterThan(0)
-	await expect(showing(page)).toHaveText(`flagged`)
-
-	// The swipe coasts on after the fingers lift, and turns nothing more.
-	await swipe(page, width)
+	// It turned past the middle, while the fingers were still on it...
+	expect(turnedAt).toBeGreaterThan(0)
+	expect(turnedAt).toBeLessThanOrEqual(fingers)
+	// ...and the coast turned nothing more.
 	await expect(showing(page)).toHaveText(`flagged`)
 
 	// Both pages come to rest, and the one that was left is put away.
