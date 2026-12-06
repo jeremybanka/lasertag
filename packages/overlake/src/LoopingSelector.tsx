@@ -1,20 +1,22 @@
 import type { SpaElement } from "@atom.io/spa"
 import { onCleanup } from "@atom.io/spa"
 
+import type { DragOptions } from "./foundations/press.ts"
+import { drag } from "./foundations/press.ts"
+import type { Binding } from "./foundations/surface.ts"
+import { PHONE_WHEEL, WheelReader, wheelTravel } from "./foundations/wheel.ts"
 import css from "./LoopingSelector.module.css"
 
 /** How many items are kept either side of the chosen one. */
 const REACH = 4
-/** How much wheel travel turns the wheel one item, in CSS pixels. */
-const NOTCH = 100
-/** How far a press may move and still be a tap, in CSS pixels. */
-const SLOP = 5
 
 /**
  * One wheel of a picker: a column of square items that goes around forever,
  * with the chosen one in the middle, filled with the accent color. Drag it,
- * flick the wheel over it, tap an item to bring it to the middle, or use the
- * arrow keys. The rest of the wheel shows only while it is being used.
+ * tap an item to bring it to the middle, or use the arrow keys. A mouse's
+ * wheel turns it an item a click; fingers on a trackpad carry it, an item
+ * for each notch of travel. The rest of the wheel shows only while it is
+ * being used.
  *
  * It keeps no state. `position` says how far the wheel has been turned, and
  * may be any whole number; `figure` and `caption` say what the item at a
@@ -29,11 +31,13 @@ export function LoopingSelector(props: {
 	onTurn: (steps: number) => void
 }): SpaElement {
 	let wheel: HTMLElement | null = null
+	let dragged: Binding<DragOptions> | undefined
+	const reader = new WheelReader(PHONE_WHEEL)
+	/** Trackpad travel not yet a whole item. */
+	let carried = 0
+	/** How far the drag has pulled the middle item from its place. */
 	let pulled = 0
-	let distance = 0
-	let rolled = 0
-	let lastY = 0
-	let dragging = false
+	let lastDy = 0
 
 	const pitch = (): number => {
 		const item = wheel?.querySelector(`li`)
@@ -56,14 +60,52 @@ export function LoopingSelector(props: {
 	}
 	const onWheel = (event: WheelEvent): void => {
 		event.preventDefault()
-		const scale = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 40 : 1
-		rolled += event.deltaY * scale
-		while (Math.abs(rolled) >= NOTCH) {
-			const way = rolled > 0 ? 1 : -1
-			rolled -= way * NOTCH
+		const { dy } = wheelTravel(event)
+		if (reader.hear(event)) {
+			carried = 0
+			reader.step(dy, (way) => {
+				turn(way)
+			})
+			return
+		}
+		carried += dy
+		while (Math.abs(carried) >= PHONE_WHEEL.notch) {
+			const way = carried > 0 ? 1 : -1
+			carried -= way * PHONE_WHEEL.notch
 			turn(way)
 		}
 	}
+	const letGo = (): void => {
+		if (wheel === null) return
+		delete wheel.dataset[`dragging`]
+		wheel.style.removeProperty(`--pulled`)
+	}
+	const dragging = (): DragOptions => ({
+		surface: `phone`,
+		onStart: () => {
+			if (wheel !== null) wheel.dataset[`dragging`] = ``
+			pulled = 0
+			lastDy = 0
+		},
+		onMove: ({ dy }) => {
+			if (wheel === null) return
+			const step = pitch()
+			pulled += dy - lastDy
+			lastDy = dy
+			// Every item's height of travel hands the middle to the next.
+			while (Math.abs(pulled) > step / 2) {
+				const way = pulled > 0 ? -1 : 1
+				if (!turn(way)) {
+					pulled = Math.sign(pulled) * (step / 2)
+					break
+				}
+				pulled += way * step
+			}
+			wheel.style.setProperty(`--pulled`, `${pulled}px`)
+		},
+		onEnd: letGo,
+		onCancel: letGo,
+	})
 	const slots = (): number[] =>
 		Array.from(
 			{ length: REACH * 2 + 1 },
@@ -72,6 +114,8 @@ export function LoopingSelector(props: {
 
 	onCleanup(() => {
 		wheel?.removeEventListener(`wheel`, onWheel)
+		dragged?.dispose()
+		reader.reset()
 	})
 
 	return (
@@ -81,10 +125,15 @@ export function LoopingSelector(props: {
 				tabIndex={0}
 				aria-label={props.label}
 				ref={(element) => {
+					if (element === wheel) return
 					wheel?.removeEventListener(`wheel`, onWheel)
+					dragged?.dispose()
 					wheel = element
+					dragged = undefined
+					if (element === null) return
 					// Not passive: the wheel turns this, not the page.
-					element?.addEventListener(`wheel`, onWheel, { passive: false })
+					element.addEventListener(`wheel`, onWheel, { passive: false })
+					dragged = drag(element, dragging())
 				}}
 				onKeyDown={(event) => {
 					const steps =
@@ -94,53 +143,18 @@ export function LoopingSelector(props: {
 					turn(steps)
 				}}
 				onPointerDown={(event) => {
-					if (event.button !== 0) return
-					event.currentTarget.setPointerCapture(event.pointerId)
-					event.currentTarget.focus({ preventScroll: true })
-					dragging = true
-					lastY = event.clientY
-					pulled = 0
-					distance = 0
-				}}
-				onPointerMove={(event) => {
-					if (!dragging) return
-					const list = event.currentTarget
-					const step = pitch()
-					const moved = event.clientY - lastY
-					lastY = event.clientY
-					distance += Math.abs(moved)
-					pulled += moved
-					if (distance > SLOP) list.dataset[`dragging`] = ``
-					// Every item's height of travel hands the middle to the next.
-					while (Math.abs(pulled) > step / 2) {
-						const way = pulled > 0 ? -1 : 1
-						if (!turn(way)) {
-							pulled = Math.sign(pulled) * (step / 2)
-							break
-						}
-						pulled += way * step
+					if (event.button === 0) {
+						event.currentTarget.focus({ preventScroll: true })
 					}
-					list.style.setProperty(`--pulled`, `${pulled}px`)
 				}}
-				onPointerUp={(event) => {
-					if (!dragging) return
-					const list = event.currentTarget
-					dragging = false
-					delete list.dataset[`dragging`]
-					list.style.removeProperty(`--pulled`)
-					if (distance > SLOP) return
-					// A tap on an item brings it to the middle.
-					// The wheel holds the pointer, so ask what is under it.
-					const item = document
-						.elementFromPoint(event.clientX, event.clientY)
-						?.closest<HTMLElement>(`li`)
+				onClick={(event) => {
+					// A tap on an item brings it to the middle. A drag's end is no tap.
+					const item =
+						event.target instanceof Element
+							? event.target.closest<HTMLElement>(`li`)
+							: null
 					const slot = Number(item?.dataset[`slot`])
 					if (Number.isFinite(slot) && slot !== 0) turn(slot)
-				}}
-				onPointerCancel={(event) => {
-					dragging = false
-					delete event.currentTarget.dataset[`dragging`]
-					event.currentTarget.style.removeProperty(`--pulled`)
 				}}
 			>
 				{slots().map((position) => (

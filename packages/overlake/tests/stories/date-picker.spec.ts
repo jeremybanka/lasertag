@@ -85,7 +85,8 @@ test(`a mouse wheel turns one item for each notch`, async ({ page }) => {
 	await expect(figure(page, `Day`)).toHaveText(`05`)
 	await page.mouse.wheel(0, 100)
 	await expect(figure(page, `Day`)).toHaveText(`06`)
-	await page.mouse.wheel(0, -300)
+	// Chrome counts each of these as one click of the wheel, whatever its size.
+	for (let click = 0; click < 3; click++) await page.mouse.wheel(0, -100)
 	await expect(figure(page, `Day`)).toHaveText(`03`)
 })
 

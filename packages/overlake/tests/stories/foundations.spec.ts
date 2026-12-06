@@ -157,6 +157,34 @@ test(`a turn of the turnstile takes the keys to the page that arrives`, async ({
 		.toBe(true)
 })
 
+test(`a pivot dragged a third of its width turns; less goes back`, async ({
+	page,
+}) => {
+	await open(page, `navigation--pivot`)
+	const tab = (name: string): Locator =>
+		page.getByRole(`tab`, { name, exact: true, includeHidden: true })
+	await expect(tab(`all`)).toHaveAttribute(`aria-selected`, `true`)
+	const box = await page.locator(`pivot-view > main`).boundingBox()
+	if (box === null) throw new Error(`the pivot has no box`)
+	const y = box.y + box.height / 2
+	const drag = async (from: number, to: number): Promise<void> => {
+		await page.mouse.move(from, y)
+		await page.mouse.down()
+		// Slowly enough that it is a drag and not a flick.
+		for (let step = 1; step <= 10; step++) {
+			await page.mouse.move(from + ((to - from) * step) / 10, y)
+			await page.waitForTimeout(20)
+		}
+		await page.waitForTimeout(150)
+		await page.mouse.up()
+	}
+	await drag(box.x + box.width * 0.8, box.x + box.width * 0.7)
+	await page.waitForTimeout(300)
+	await expect(tab(`all`)).toHaveAttribute(`aria-selected`, `true`)
+	await drag(box.x + box.width * 0.8, box.x + box.width * 0.3)
+	await expect(tab(`unread`)).toHaveAttribute(`aria-selected`, `true`)
+})
+
 test(`the desk's picker announces the item it has lit, and the pointer lights it`, async ({
 	page,
 }) => {

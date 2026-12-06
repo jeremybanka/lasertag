@@ -9,8 +9,11 @@ import {
 } from "@atom.io/spa"
 
 import { tokenEasing } from "./easing.ts"
+import type { DragOptions } from "./foundations/press.ts"
+import { drag, PHONE_SLOP } from "./foundations/press.ts"
+import type { Binding } from "./foundations/surface.ts"
 import type { PivotHeaders } from "./pivot-motion.ts"
-import { pivotDrag, pivotHeaders } from "./pivot-motion.ts"
+import { pivotHeaders } from "./pivot-motion.ts"
 import css from "./PivotView.module.css"
 import { slideInLines } from "./slide-in.ts"
 import { pivotAtoms, pivotTo } from "./state/pivot.ts"
@@ -56,7 +59,7 @@ export function PivotView(props: {
 	let tablist: HTMLElement | null = null
 	let mirror: HTMLElement | null = null
 	let headers: PivotHeaders | null = null
-	let stopDrag: (() => void) | null = null
+	let dragged: Binding<DragOptions> | undefined
 	let busyUntil = 0
 
 	const turn = (delta: -1 | 1): number => {
@@ -90,8 +93,56 @@ export function PivotView(props: {
 			}
 		}
 	})
+	/** A drag let go short of a turn: the item goes back to its place. */
+	const release = (): void => {
+		const section = shown()
+		const pan = section?.style.getPropertyValue(`--pan`)
+		if (section && pan) {
+			section.style.removeProperty(`--pan`)
+			section.animate(
+				[{ transform: `translateX(${pan})` }, { transform: `translateX(0px)` }],
+				{
+					duration: SLIDE,
+					easing: tokenEasing(
+						getComputedStyle(section),
+						`--ease-out-quartic`,
+						`cubic-bezier(0.25, 1, 0.5, 1)`,
+					),
+				},
+			)
+		}
+		headers?.restore(SLIDE)
+	}
+	/**
+	 * Sideways only, past twelve reference pixels. Let go, a flick turns it
+	 * whichever way it went, and so does a third of its width.
+	 */
+	const dragging = (): DragOptions => ({
+		surface: `phone`,
+		axis: `x`,
+		slop: () =>
+			(view &&
+				Number.parseFloat(
+					getComputedStyle(view).getPropertyValue(`--pivot-dead-zone`),
+				)) ||
+			PHONE_SLOP,
+		enabled: () => props.items.length > 1 && !props.locked,
+		onMove: ({ dx }) => {
+			// The control ignores the finger while an item is still arriving.
+			if (performance.now() < busyUntil) return
+			shown()?.style.setProperty(`--pan`, `${dx}px`)
+			headers?.pan(dx, view?.clientWidth ?? 0)
+		},
+		onEnd: ({ dx, flick }) => {
+			const width = view?.clientWidth ?? 0
+			if (flick !== 0) turn(flick < 0 ? 1 : -1)
+			else if (Math.abs(dx) >= width / 3) turn(dx <= 0 ? 1 : -1)
+			else release()
+		},
+		onCancel: release,
+	})
 	onCleanup(() => {
-		stopDrag?.()
+		dragged?.dispose()
 	})
 
 	const stateOf = (index: number): `idle` | `in` | `out` => {
@@ -108,41 +159,10 @@ export function PivotView(props: {
 				getSelection().index === getSelection().previous ? `` : undefined
 			}
 			ref={(element) => {
-				stopDrag?.()
+				if (element === view) return
+				dragged?.dispose()
 				view = element
-				if (element === null) return
-				stopDrag = pivotDrag(element, {
-					enabled: () => props.items.length > 1 && !props.locked,
-					drag(distance, width) {
-						// The control ignores the finger while an item is still arriving.
-						if (performance.now() < busyUntil) return
-						shown()?.style.setProperty(`--pan`, `${distance}px`)
-						headers?.pan(distance, width)
-					},
-					release() {
-						const section = shown()
-						const pan = section?.style.getPropertyValue(`--pan`)
-						if (section && pan) {
-							section.style.removeProperty(`--pan`)
-							section.animate(
-								[
-									{ transform: `translateX(${pan})` },
-									{ transform: `translateX(0px)` },
-								],
-								{
-									duration: SLIDE,
-									easing: tokenEasing(
-										getComputedStyle(section),
-										`--ease-out-quartic`,
-										`cubic-bezier(0.25, 1, 0.5, 1)`,
-									),
-								},
-							)
-						}
-						headers?.restore(SLIDE)
-					},
-					turn,
-				})
+				dragged = element === null ? undefined : drag(element, dragging())
 			}}
 		>
 			<header>
