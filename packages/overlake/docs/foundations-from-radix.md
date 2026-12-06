@@ -1,4 +1,4 @@
-<!-- cspell:ignore activedescendant alertdialog closedby commandfor dismissable focusgroup interestfor keyshortcuts labelledby describedby radiogroup tabbable typeahead valuetext Kashey chaance labelled animationcancel animationend chakra exitcomplete focusin focusout pointerdown pointermove WAAPI -->
+<!-- cspell:ignore activedescendant alertdialog closedby commandfor dismissable focusgroup interestfor keyshortcuts labelledby describedby radiogroup tabbable typeahead valuetext Kashey chaance labelled animationcancel animationend chakra exitcomplete focusin focusout pointerdown pointermove WAAPI Konva -->
 
 # Foundations: what to take from Radix
 
@@ -226,7 +226,8 @@ cancelled ones that were replaced, and resolves at once under reduced motion
 or a hidden document. Overlays set `data-state="closed"`, switch off their
 trap, layer and pointer handling at once, and close or unmount when
 `settled()` resolves. Where SPA removes a node, the same function backs a
-capability's `exit()`. Reduced motion goes through one path, the duration
+capability's `exit()`, which SPA honors today only on a root that installs
+Motion (see [who owns what](#who-owns-what-overlake-or-spa)). Reduced motion goes through one path, the duration
 tokens, so script and CSS agree.
 
 ### Roving focus and collections
@@ -432,6 +433,57 @@ almost all of its commits since January 2025 come from one maintainer, and the
 request to use native `<dialog>` was closed as not planned in June 2026
 without a reason given.
 
+## Who owns what: overlake or SPA
+
+SPA draws the line itself. Its README's floating section says "keyboard
+behavior, focus management, dismissal, and top-layer mounting remain
+application responsibilities", and its exit section leaves "presence wrappers"
+out of scope. Its client runtime is budgeted at 5,500 bytes, and everything
+past that is an entrypoint the host opts into, each adapting an engine from
+outside: Motion, Floating UI, Konva, Three.js. Many of its users draw scenes
+or hydrate Astro islands and will never open a dialog. And overlake plans
+implementations in several frameworks over one set of stylesheets; nothing
+that lives in SPA can be shared with them.
+
+So SPA owns only what a renderer alone can do. Overlake owns the behavior, in
+a part that does not depend on SPA: the mechanisms, and Metro's choices about
+them, once for the phone and once for the desk.
+
+| What                                                                                     | Owner                                  | Why                                                |
+| ---------------------------------------------------------------------------------------- | -------------------------------------- | -------------------------------------------------- |
+| Keeping a removed node until its exit has played                                         | SPA                                    | only the reconciler knows that a node was removed  |
+| Ids, ownership and disposal, refs, event normalization                                   | SPA, already                           | they are the renderer                              |
+| Anchoring an overlay from script                                                         | SPA's `floating:*`, already            | it adapts Floating UI, as `motion:*` adapts Motion |
+| Layers and dismissal, focus, roving focus, typeahead, press, modality, keys, form values | `overlake/foundations`                 | DOM behavior, not rendering; SPA disclaims it      |
+| The back button, hold and flick thresholds, the desk's keys, motion sized to the input   | `overlake/foundations`, phone and desk | every framework's components need the same ones    |
+| Which ARIA pattern each component follows, `data-state`, storyboards                     | the components and their stylesheets   | the design language                                |
+
+**Presence splits in two.** Overlays stay mounted and close: they set
+`data-state="closed"`, wait for their animations and then hide, which is also
+how `<dialog>` and `popover` behave. That needs nothing from SPA. Things that
+leave the tree, such as a toast an application removes, a deleted row or an
+unpinned tile, need the renderer to hold the node, and SPA does that only
+through Motion. Its presence coordinator is created by `motionCapability`
+alone (`src/motion.ts`) and is not exported, and a root takes one coordinator
+(`spa: multiple presence coordinators`, `src/core.ts`). Any capability with an
+`exit()` takes part once a coordinator exists, so a CSS exit can be held today
+only on a root that also installs Motion. The fix belongs in SPA: create the
+coordinator in the runtime, or export it, so that a capability waiting on
+`getAnimations()` can hold a node without Motion.
+
+**One contract between them:** focus moves when an overlay closes, not when
+its node is removed. During an exit SPA blurs focus inside the subtree and
+does not restore it, so a focus module that waited for removal would drop
+focus on `<body>`.
+
+**Where the code lives for now.** In `src/foundations/`, exported at
+`overlake/foundations`, and a lint rule keeps `@atom.io/spa` out of it. It
+becomes a package of its own when a second framework implementation needs it,
+or when SPA wants a capability over it, since a renderer should not depend on
+a design system. Until SPA closes the presence gap, the CSS exit capability
+that belongs there goes in `src/foundations/spa.ts`, the one file allowed to
+know about SPA, exported at `overlake/foundations/spa`.
+
 ## A shape for overlake/foundations
 
 Plain modules in `src/foundations/`, exported at `overlake/foundations`, with
@@ -507,9 +559,8 @@ that, so each module needs the checks that would have caught them:
 - **Should `name` keep two meanings?** It is the atom's key for a picker and
   the form field's name for a text box. If pickers submit, one prop doing both
   is convenient until a form needs two pickers bound to one atom.
-- **Package or subpath?** The README plans one stylesheet set shared across
-  framework implementations. Foundations is the script half of that and could
-  be its own package from the start.
+- **Package or subpath?** Settled: a subpath for now. See
+  [who owns what](#who-owns-what-overlake-or-spa).
 - **How should the back button take part?** Base UI reports a `close-watcher`
   reason, which suggests it uses the CloseWatcher API; support for it outside
   Chromium was not checked for this dossier.
