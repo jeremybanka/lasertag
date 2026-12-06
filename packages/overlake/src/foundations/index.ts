@@ -12,7 +12,7 @@
  */
 export type { Binding, Surface } from "./surface.ts"
 
-export type { ContainOptions } from "./focus.ts"
+export type { ContainOptions, KeepKeysOptions } from "./focus.ts"
 export {
 	contain,
 	focusFirst,

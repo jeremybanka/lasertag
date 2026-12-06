@@ -261,6 +261,20 @@ void describe(`wheel`, () => {
 		assert.deepEqual(steps, [1, 1, 1])
 	})
 
+	void test(`clicks sent together as one event are each a step`, () => {
+		const reader = new WheelReader(DESK_WHEEL)
+		const steps: number[] = []
+		reader.hear(wheel({ deltaY: -300, wheelDeltaY: 360 }))
+		reader.step(-300, (way) => steps.push(way))
+		assert.deepEqual(steps, [-1, -1, -1])
+		// Without the old measure there is no telling: one step, not three.
+		reader.reset()
+		steps.length = 0
+		reader.hear(wheel({ deltaY: -300, timeStamp: 1000 }))
+		reader.step(-300, (way) => steps.push(way))
+		assert.deepEqual(steps, [-1])
+	})
+
 	void test(`a trackpad's swipe is one step however long it coasts`, () => {
 		const reader = new WheelReader(DESK_WHEEL)
 		const steps: number[] = []

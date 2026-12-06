@@ -8,8 +8,10 @@
  *   does not flick; fingers on a trackpad carry, which is the wheel's
  *   business (`wheel.ts`).
  *
- * On both, the keyboard's menu key and Shift+F10 ask as well.
+ * On both, the keyboard's menu key and Shift+F10 ask as well, except in a
+ * field typed into, whose own menu has its copy and paste.
  */
+import { isTyping } from "./keys.ts"
 import type { Binding, Surface } from "./surface.ts"
 
 /** How long a finger is held before it asks for commands, in milliseconds. */
@@ -111,6 +113,8 @@ export function hold(
 		if (far > PHONE_SLOP) stop()
 	}
 	const contextmenu = (event: MouseEvent): void => {
+		// A field's own menu, with its copy and paste, is the field's.
+		if (isTyping(event.target)) return
 		event.preventDefault()
 		stop()
 		// A long press sends the menu event too; the hold has already asked.
@@ -124,6 +128,7 @@ export function hold(
 		event.stopPropagation()
 	}
 	const keydown = (event: KeyboardEvent): void => {
+		if (isTyping(event.target)) return
 		if (
 			event.key === `ContextMenu` ||
 			(event.shiftKey && event.key === `F10`)
@@ -180,8 +185,11 @@ export type DragOptions = {
 	 * past the slop is mostly along that axis; otherwise it is left to scroll.
 	 */
 	axis?: `both` | `x` | `y`
-	/** How far a press wanders before it is a drag; by default the surface's. */
-	slop?: number
+	/**
+	 * How far a press wanders before it is a drag; by default the surface's.
+	 * A function is asked at each press, for a slop that scales with the page.
+	 */
+	slop?: number | (() => number)
 	/** False while there is nothing to drag. */
 	enabled?: () => boolean
 	onStart?: (event: PointerEvent) => void
@@ -207,9 +215,13 @@ export function drag(
 	let dragging = false
 	let swallowClick = false
 	let trail: (Point & { time: number })[] = []
+	let zone = PHONE_SLOP
 
-	const slop = (): number =>
-		options.slop ?? (options.surface === `desk` ? DESK_SLOP : PHONE_SLOP)
+	const slop = (): number => {
+		const given = options.slop
+		if (typeof given === `function`) return given()
+		return given ?? (options.surface === `desk` ? DESK_SLOP : PHONE_SLOP)
+	}
 	const end = (): void => {
 		pointer = undefined
 		dragging = false
@@ -224,13 +236,13 @@ export function drag(
 		dragging = false
 		swallowClick = false
 		trail = []
+		zone = slop()
 	}
 	const move = (event: PointerEvent): void => {
 		if (event.pointerId !== pointer) return
 		const dx = event.clientX - origin.x
 		const dy = event.clientY - origin.y
 		if (!dragging) {
-			const zone = slop()
 			if (Math.abs(dx) <= zone && Math.abs(dy) <= zone) return
 			const axis = options.axis ?? `both`
 			if (

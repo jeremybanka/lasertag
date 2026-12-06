@@ -90,6 +90,8 @@ export class WheelReader {
 	private heardAt = -Infinity
 	private armed = true
 	private clicking = false
+	/** How many clicks the event just heard carries. */
+	private clicks = 1
 	private lone: ReturnType<typeof setTimeout> | undefined
 	private readonly tuning: Readonly<WheelTuning>
 	constructor(tuning: Readonly<WheelTuning> = DESK_WHEEL) {
@@ -112,6 +114,9 @@ export class WheelReader {
 		const legacy = Math.abs(
 			(sideways ? event.wheelDeltaX : event.wheelDeltaY) ?? 0,
 		)
+		// A wheel spun fast may send several clicks as one event; the old
+		// measure counts them, 120 to a click.
+		this.clicks = legacy > 0 && legacy % 120 === 0 ? legacy / 120 : 1
 		if (
 			event.deltaMode !== 0 ||
 			(legacy > 0 && legacy % 120 === 0 && legacy !== Math.abs(delta) * 3)
@@ -123,12 +128,14 @@ export class WheelReader {
 
 	/**
 	 * Turn the travel of the event just heard into steps, for what changes in
-	 * steps. Every click of a wheel is a step. A trackpad's swipe is one step
-	 * once it has gone a notch, however long it coasts.
+	 * steps. Every click of a wheel is a step, even when one event carries
+	 * several. A trackpad's swipe is one step once it has gone a notch,
+	 * however long it coasts.
 	 */
 	step(delta: number, act: (way: -1 | 1) => void): void {
 		if (this.clicking) {
-			act(delta > 0 ? 1 : -1)
+			const way = delta > 0 ? 1 : -1
+			for (let click = 0; click < this.clicks; click++) act(way)
 			return
 		}
 		if (!this.armed) return
@@ -154,5 +161,6 @@ export class WheelReader {
 		this.heardAt = -Infinity
 		this.armed = true
 		this.clicking = false
+		this.clicks = 1
 	}
 }

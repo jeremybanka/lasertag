@@ -186,16 +186,30 @@ export function contain(
 	}
 }
 
+export type KeepKeysOptions = {
+	/**
+	 * Where a press leaves the keys where they are, such as a list that
+	 * belongs to a field: a selector, matched from the press upward.
+	 */
+	leave?: string
+}
+
 /**
- * The desk's: the keys belong to `element`, so a press of the pointer inside
- * it does not move them, except into something that is typed into. A press
- * that lands on nothing that takes them gives them to `element`.
+ * The desk's: the keys belong to `element`. A press of the pointer inside it
+ * gives them to `element` and to nothing else, so they are not carried off
+ * to a button that is about to go away. A press in something typed into
+ * gives them to that, as usual, and a press inside `leave` keeps them where
+ * they are.
  */
-export function keepKeys(element: HTMLElement): Binding<void> {
+export function keepKeys(
+	element: HTMLElement,
+	initial: KeepKeysOptions = {},
+): Binding<KeepKeysOptions> {
+	let options = initial
 	const mousedown = (event: MouseEvent): void => {
 		const target = event.target
+		if (!(target instanceof Element)) return
 		if (
-			target instanceof Element &&
 			target.closest(
 				`input, textarea, select, [contenteditable]:not([contenteditable="false"])`,
 			) !== null
@@ -203,13 +217,16 @@ export function keepKeys(element: HTMLElement): Binding<void> {
 			return
 		}
 		event.preventDefault()
-		if (!element.contains(document.activeElement)) {
-			element.focus({ preventScroll: true })
+		if (options.leave !== undefined && target.closest(options.leave) !== null) {
+			return
 		}
+		element.focus({ preventScroll: true })
 	}
 	element.addEventListener(`mousedown`, mousedown)
 	return {
-		update() {},
+		update(next) {
+			options = next
+		},
 		dispose() {
 			element.removeEventListener(`mousedown`, mousedown)
 		},
