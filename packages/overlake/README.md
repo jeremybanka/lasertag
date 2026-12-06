@@ -109,6 +109,27 @@ setState(toastAtom, raiseToast("Messaging", "Ana: are we still on for six?"))
 An application that uses its own atom.io store, rather than the implicit one,
 must install these atoms into it.
 
+### Behavior on its own
+
+`overlake/foundations` is the behavior under the components, as plain DOM
+functions that know nothing of SPA: layers that go away on Escape, the back
+button or a press outside; focus that goes in and comes back; one cursor over
+a set of items; typeahead; holds, drags and wheels; and the keys. Each takes a
+`surface`, `"phone"` or `"desk"`, and makes Metro's choice for it.
+[docs/foundations-from-radix.md](docs/foundations-from-radix.md#what-foundations-has-now)
+says what each does on each surface.
+
+```ts
+import { layer } from "overlake/foundations"
+
+const layered = layer(sheet, {
+	open: true,
+	surface: "desk",
+	onDismiss: (reason) => close(reason),
+})
+// Later: layered.update({ ...options, open: false }), then layered.dispose().
+```
+
 ### Typeface
 
 `globals.css` brings Brahmin with it. To set everything in another typeface,
@@ -247,15 +268,16 @@ Sizes are exact minified and level-9 gzip JavaScript byte counts. Declarations, 
 
 ### Package exports
 
-| Import     | Minified JS |  Gzip JS |
-| ---------- | ----------: | -------: |
-| `overlake` |    71,253 B | 24,686 B |
+| Import                 | Minified JS |  Gzip JS |
+| ---------------------- | ----------: | -------: |
+| `overlake`             |    83,619 B | 29,139 B |
+| `overlake/foundations` |    18,149 B |  6,701 B |
 
 ### Usage examples
 
 | Recipe       | Entry                       | Minified JS | Gzip JS |
 | ------------ | --------------------------- | ----------: | ------: |
-| start screen | `examples/start-screen.tsx` |    11,622 B | 3,440 B |
+| start screen | `examples/start-screen.tsx` |    12,255 B | 3,697 B |
 
 Report maintained with [tonnage](https://github.com/jeremybanka/tonnage).
 

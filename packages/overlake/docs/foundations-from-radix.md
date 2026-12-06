@@ -486,6 +486,9 @@ know about SPA, exported at `overlake/foundations/spa`.
 
 ## A shape for overlake/foundations
 
+_Proposed here, then built; [what was built](#what-foundations-has-now) says
+what came of it._
+
 Plain modules in `src/foundations/`, exported at `overlake/foundations`, with
 no dependency on SPA, so the framework implementations the README plans can
 share them:
@@ -535,6 +538,9 @@ read better in markup.
 5. **`formValue`.** Pickers, the rating and the desk's fields submit.
 6. **Positioning** through anchor positioning, starting with `ContextMenu`.
 
+The first four are done, with the exceptions listed under
+[not yet](#not-yet).
+
 ### How to know it works
 
 Radix's correctness came from users filing bugs. Overlake cannot wait for
@@ -549,13 +555,87 @@ that, so each module needs the checks that would have caught them:
 - one pass with real screen readers, VoiceOver on iOS and macOS and NVDA on
   Windows, before any of it is called done.
 
+So far there are 20 unit tests on the pure parts (`tests/unit/foundations.test.ts`)
+and a browser spec for what the components gained
+(`tests/stories/foundations.spec.ts`), both run in Chromium only. The WebKit
+run and the screen readers are still to do.
+
+## What foundations has now
+
+Ten modules in `src/foundations/`, besides the shared types in `surface.ts`
+and the SPA capability in `spa.ts`. Each attachment has the shape above: made
+in a component's `ref`, updated from `onCommit`, disposed in `onCleanup`.
+Where Metro's two premises differ, it takes `surface: "phone" | "desk"`, and
+each choice is a named constant (`DESK_DIRECTIONS`, `DESK_REST`,
+`DESK_WHEEL`, …) rather than a number inside a component.
+
+### The phone and the desk
+
+On the phone, a finger touches what it means and the back button goes back.
+On the desk the keys come first, a letter is a command, the pointer moves the
+same cursor the keys do, and motion is sized to the input that caused it.
+
+| Module          | On the phone                                                                                                  | On the desk                                                                                                          |
+| --------------- | ------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `keys`          | the arrows; PageUp and PageDown turn; Escape cancels, and Enter confirms unless it is on a control of its own | WASD, HJKL and the arrows; `q`, `[` and PageUp turn back, `e`, `]` and PageDown on; `c` cancels and `v` confirms too |
+| `typeahead`     | typing an item's first letters goes to it, and one letter again goes on to the next                           | a letter is a command, so a picker narrows its list as it is typed into, and after `g` a letter is a place to go     |
+| `modality`      | touch, pen or keys                                                                                            | keys, pointer or gesture, with a keystroke's motion at 0.48 of the pointer's (`DESK_MOTION`)                         |
+| `wheel`         | a notch is 100 px                                                                                             | a notch is 50 px, and a trackpad's swipe is one step once it has gone a notch, however long it coasts                |
+| `press`, `hold` | a finger held 500 ms within 10 px, and the click after it is swallowed                                        | nothing is held: the pointer resting 650 ms asks, or 450 ms after keys                                               |
+| `press`, `drag` | 10 px before a press is a drag, and a fast release flicks                                                     | 3 px, and a mouse's release never flicks                                                                             |
+| `focus`         | the first control that is not a link takes the keys, and they go back when it closes                          | the same, and `keepKeys`: a press of the pointer does not carry the keys off                                         |
+| `presence`      | `settled()` waits out the storyboard; reduced motion does not wait                                            | the same, with the shorter durations of keys coming from `DESK_MOTION` in the stylesheet                             |
+| `layers`        | the back button and Escape put a layer away as `back`; a press outside counts once it is a click              | Escape puts it away as `escape`, and a press outside at once                                                         |
+| `roving`        | the arrows, Home, End and typeahead                                                                           | the desk's directions; the pointer moves the same cursor; active descendant for a field that keeps its caret         |
+| `formValue`     | the same on both: a form is a form                                                                            | the same                                                                                                             |
+
+`hold` also hears the mouse's other button, the menu key and Shift+F10 on
+both. A press outside waits for the click on the phone because a finger that
+goes on to scroll never clicks. The back button comes through `CloseWatcher`
+where the browser has one.
+
+### Where it is used
+
+| Component                | Uses                                                                                 |
+| ------------------------ | ------------------------------------------------------------------------------------ |
+| `PickerPage`             | `layers`, modal; `answer`, so Enter on the cancel button cancels                     |
+| `PickerField`            | gives the keys back once the page has let go of the rest                             |
+| `ListPicker`             | `layers`, modal, for its page; `roving` with typeahead                               |
+| `LongList`               | `layers`, modal, for its jump list                                                   |
+| `ContextMenu`            | `hold`; `layers`; `roving` over a `menu` of `menuitem`s that comes round at the ends |
+| `AppBar`                 | `layers`; the keys go back to the ellipsis                                           |
+| `MessageBox`             | `layers`; `presence` closes the dialog once it has swivelled away                    |
+| `TurnstileView`          | `settled` and `focusFirst`: the keys go to the page that arrives                     |
+| the desk's `DeskWorld`   | `keys`, `wheel`, and the rest times from `press`                                     |
+| the desk's `DeskMessage` | `layers`, `presence`, `focusFirst`, `returnFocus` and the desk's answers             |
+| the desk's `JumpList`    | the desk's turns and jump key; `layers`, put away when the keys leave it             |
+| the desk's `FormPicker`  | `narrow`; `roving` with active descendant, following the pointer                     |
+
+The browser spec found one bug in `layers` on the way: an outside press was
+armed by a `setTimeout(0)`, which a click 5 ms after opening beat. It now
+compares the event's own time with when the layer was laid.
+
+### Not yet
+
+- `formValue` is used nowhere. The desk's form sheet is not a `<form>`, and the
+  phone's pickers wait on the `name` question below. It does not do validity.
+- `trackInput`, `drag`, `contain`, `keepKeys` and the resting `hold` are built
+  and unused. `DeskWorld` keeps its own dwell and its own record of the
+  input; `PivotView`, `LoopingSelector` and the panorama keep their own drags.
+- `exitCapability`, at `overlake/foundations/spa`, has never run: SPA holds a
+  node only through Motion's coordinator, and nothing here installs Motion.
+- `CloseWatcher` has not been tried on a phone, and nothing has run outside
+  Chromium.
+- Positioning, the sixth step, has not started.
+
 ## Open questions
 
 - **Should the page overlays be dialogs?** `PickerPage`, the list picker's
   page and the jump list would get the browser's modality and focus
   containment from `showModal()`. Their swivel and turnstile entrances would
   then run in the top layer, and their exits need `overlay` to animate, which
-  was not confirmed outside Chromium.
+  was not confirmed outside Chromium. For now they are modal without it:
+  `layers` makes the rest of the page inert and stops it scrolling.
 - **Should `name` keep two meanings?** It is the atom's key for a picker and
   the form field's name for a text box. If pickers submit, one prop doing both
   is convenient until a form needs two pickers bound to one atom.
@@ -563,32 +643,33 @@ that, so each module needs the checks that would have caught them:
   [who owns what](#who-owns-what-overlake-or-spa).
 - **How should the back button take part?** Base UI reports a `close-watcher`
   reason, which suggests it uses the CloseWatcher API; support for it outside
-  Chromium was not checked for this dossier.
+  Chromium was not checked for this dossier. `layers` now uses one where the
+  browser has it and reports `back`; on a phone it is untried.
 
 ## Defects the audit found
 
 Each is a file and line in this package as of this dossier. The first three
-were checked by hand.
+were checked by hand. The last column says what foundations has done about it.
 
-| Where                                                          | What                                                                                                |
-| -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `src/PickerPage.tsx:49`                                        | Enter anywhere in the page keeps the draft, so Enter on the cancel button keeps it too.             |
-| `src/TurnstileView.tsx:96-101`                                 | The page being left turns `inert` while it may hold focus, so focus falls to `<body>`.              |
-| `src/DataTable.tsx:156`                                        | `aria-selected` on the rows of a plain table, where it has no meaning.                              |
-| `src/PickerPage.tsx`, `src/ListPicker.tsx`, `src/LongList.tsx` | `aria-modal` with the page behind still focusable and not inert.                                    |
-| `src/ContextMenu.tsx:52-70`                                    | Positioned once, never clamped on the right, not updated on scroll or resize.                       |
-| `src/ContextMenu.tsx:81-97`                                    | The hold has no movement threshold, so a finger that drifts without scrolling still opens the menu. |
-| `src/ContextMenu.tsx`                                          | No `menu` or `menuitem` roles, no arrows or typeahead, no name, no `aria-haspopup` on the trigger.  |
-| `src/MessageBox.tsx`                                           | The dialog is not labelled by its caption.                                                          |
-| `src/AppBar.tsx`                                               | No Escape, no outside dismissal, no `aria-controls`.                                                |
-| `src/PivotView.tsx`                                            | Tabs and panels are not linked; Home and End do nothing; the snap-back ignores reduced motion.      |
-| `src/ListPicker.tsx`                                           | In place, `aria-expanded` sits on a `listbox` and the active option is not exposed.                 |
-| `src/LoopingSelector.tsx`                                      | The wheel does not expose its active option.                                                        |
-| `src/TextBox.tsx:134-147`                                      | The description and the error are not linked with `aria-describedby`.                               |
-| `src/PickerField.tsx:34-48`                                    | The header is not part of the button's name.                                                        |
-| `src/StatusBar.tsx:95-105`                                     | Clickable, but has no role and no keyboard access.                                                  |
-| `src/ToastBanner.tsx`                                          | Does not pause on hover or focus, and Escape does not dismiss it.                                   |
-| `stories/desk`                                                 | The hint plates are `menuitem`s that cannot be focused; no `aria-keyshortcuts` beside printed keys. |
+| Where                                                          | What                                                                                                | Now                                                              |
+| -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `src/PickerPage.tsx:49`                                        | Enter anywhere in the page keeps the draft, so Enter on the cancel button keeps it too.             | fixed: `answer`                                                  |
+| `src/TurnstileView.tsx:96-101`                                 | The page being left turns `inert` while it may hold focus, so focus falls to `<body>`.              | fixed: `settled`, `focusFirst`                                   |
+| `src/DataTable.tsx:156`                                        | `aria-selected` on the rows of a plain table, where it has no meaning.                              | open                                                             |
+| `src/PickerPage.tsx`, `src/ListPicker.tsx`, `src/LongList.tsx` | `aria-modal` with the page behind still focusable and not inert.                                    | fixed: `layers`, modal                                           |
+| `src/ContextMenu.tsx:52-70`                                    | Positioned once, never clamped on the right, not updated on scroll or resize.                       | open                                                             |
+| `src/ContextMenu.tsx:81-97`                                    | The hold has no movement threshold, so a finger that drifts without scrolling still opens the menu. | fixed: `hold`                                                    |
+| `src/ContextMenu.tsx`                                          | No `menu` or `menuitem` roles, no arrows or typeahead, no name, no `aria-haspopup` on the trigger.  | roles, arrows and typeahead fixed; name and `aria-haspopup` open |
+| `src/MessageBox.tsx`                                           | The dialog is not labelled by its caption.                                                          | open                                                             |
+| `src/AppBar.tsx`                                               | No Escape, no outside dismissal, no `aria-controls`.                                                | Escape and outside press fixed; `aria-controls` open             |
+| `src/PivotView.tsx`                                            | Tabs and panels are not linked; Home and End do nothing; the snap-back ignores reduced motion.      | open                                                             |
+| `src/ListPicker.tsx`                                           | In place, `aria-expanded` sits on a `listbox` and the active option is not exposed.                 | open                                                             |
+| `src/LoopingSelector.tsx`                                      | The wheel does not expose its active option.                                                        | open                                                             |
+| `src/TextBox.tsx:134-147`                                      | The description and the error are not linked with `aria-describedby`.                               | open                                                             |
+| `src/PickerField.tsx:34-48`                                    | The header is not part of the button's name.                                                        | open                                                             |
+| `src/StatusBar.tsx:95-105`                                     | Clickable, but has no role and no keyboard access.                                                  | open                                                             |
+| `src/ToastBanner.tsx`                                          | Does not pause on hover or focus, and Escape does not dismiss it.                                   | open                                                             |
+| `stories/desk`                                                 | The hint plates are `menuitem`s that cannot be focused; no `aria-keyshortcuts` beside printed keys. | open                                                             |
 
 ## Sources
 

@@ -1,10 +1,11 @@
 import { defineConfig } from "tonnage"
 
-// The README's bundle report. Only the package root carries script; the
-// stylesheet exports are CSS, which tonnage does not count.
+// The README's bundle report. The package root and its foundations carry
+// script; the stylesheet exports are CSS, which tonnage does not count, and
+// `./foundations/spa` is a capability for SPA's renderer, measured with it.
 export default defineConfig({
 	platform: `browser`,
-	exports: { include: [`.`] },
+	exports: { include: [`.`, `./foundations`] },
 	recipes: [
 		{
 			name: `start screen`,
