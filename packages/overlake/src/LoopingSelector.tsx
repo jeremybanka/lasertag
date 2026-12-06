@@ -10,13 +10,17 @@ import css from "./LoopingSelector.module.css"
 /** How many items are kept either side of the chosen one. */
 const REACH = 4
 
+/** One item and the gap after it, in the toolkit's pixels: 136 and 12. */
+const PITCH = 148
+
 /**
  * One wheel of a picker: a column of square items that goes around forever,
  * with the chosen one in the middle, filled with the accent color. Drag it,
- * tap an item to bring it to the middle, or use the arrow keys. A mouse's
- * wheel turns it an item a click; fingers on a trackpad carry it, an item
- * for each notch of travel. The rest of the wheel shows only while it is
- * being used.
+ * tap an item to bring it to the middle, or use the arrow keys. Flicked, it
+ * spins on and slows as the toolkit's wheels did, and comes to rest on an
+ * item; a touch catches it. A mouse's wheel turns it an item a click;
+ * fingers on a trackpad carry it, an item for each notch of travel. The
+ * rest of the wheel shows only while it is being used.
  *
  * It keeps no state. `position` says how far the wheel has been turned, and
  * may be any whole number; `figure` and `caption` say what the item at a
@@ -82,26 +86,38 @@ export function LoopingSelector(props: {
 	}
 	const dragging = (): DragOptions => ({
 		surface: `phone`,
+		inertia: {
+			scale: () => pitch() / PITCH,
+			// A glide comes to rest with an item in the middle.
+			snap: ({ dy }) => {
+				const step = pitch()
+				return { dx: 0, dy: Math.round((pulled + dy) / step) * step - pulled }
+			},
+		},
 		onStart: () => {
 			if (wheel !== null) wheel.dataset[`dragging`] = ``
 			pulled = 0
 			lastDy = 0
 		},
 		onMove: ({ dy }) => {
-			if (wheel === null) return
+			if (wheel === null) return false
 			const step = pitch()
 			pulled += dy - lastDy
 			lastDy = dy
+			let open = true
 			// Every item's height of travel hands the middle to the next.
 			while (Math.abs(pulled) > step / 2) {
 				const way = pulled > 0 ? -1 : 1
 				if (!turn(way)) {
 					pulled = Math.sign(pulled) * (step / 2)
+					open = false
 					break
 				}
 				pulled += way * step
 			}
 			wheel.style.setProperty(`--pulled`, `${pulled}px`)
+			// At a gap, a glide stops.
+			return open
 		},
 		onEnd: letGo,
 		onCancel: letGo,

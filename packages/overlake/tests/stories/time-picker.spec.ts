@@ -93,3 +93,64 @@ test(`a 24-hour field has two wheels, and the cross keeps nothing`, async ({
 test(`a disabled field does not open`, async ({ page }) => {
 	await expect(field(page, 2)).toBeDisabled()
 })
+
+/**
+ * Flick a wheel upward as a finger would: five strokes of 30 pixels, a frame
+ * apart, let go while still moving. Gives where the wheel's middle was.
+ */
+async function flick(page: Page, label: string): Promise<[number, number]> {
+	const box = await wheel(page, label).boundingBox()
+	if (box === null) throw new Error(`the wheel has no box`)
+	const x = box.x + box.width / 2
+	const y = box.y + box.height / 2
+	await page.mouse.move(x, y)
+	await page.mouse.down()
+	for (let stroke = 1; stroke <= 5; stroke++) {
+		await page.waitForTimeout(16)
+		await page.mouse.move(x, y - stroke * 30)
+	}
+	await page.mouse.up()
+	return [x, y]
+}
+
+/** The wheel has come to rest, with an item in the middle and none pulled. */
+async function atRest(page: Page, label: string): Promise<void> {
+	await expect(wheel(page, label)).not.toHaveAttribute(`data-dragging`)
+	expect(
+		await wheel(page, label).evaluate((ol) =>
+			ol.style.getPropertyValue(`--pulled`),
+		),
+	).toBe(``)
+}
+
+test(`a flicked wheel spins on, slows, and comes to rest on an item`, async ({
+	page,
+}) => {
+	await field(page, 1).click()
+	await expect(figure(page, `Minute`)).toHaveText(`30`)
+	await flick(page, `Minute`)
+	// The strokes themselves carry it one item, and then it glides.
+	await page.waitForTimeout(100)
+	await expect(wheel(page, `Minute`)).toHaveAttribute(`data-dragging`)
+	await atRest(page, `Minute`)
+	// Further than the strokes carried it, and not without end.
+	const minute = Number(await figure(page, `Minute`).textContent())
+	expect(minute).toBeGreaterThanOrEqual(33)
+	expect(minute).toBeLessThan(50)
+})
+
+test(`a touch catches a spinning wheel where it is, and is no tap`, async ({
+	page,
+}) => {
+	await field(page, 1).click()
+	const [x, y] = await flick(page, `Minute`)
+	await page.waitForTimeout(80)
+	await page.mouse.click(x, y)
+	const caught = await figure(page, `Minute`).textContent()
+	await atRest(page, `Minute`)
+	await page.waitForTimeout(400)
+	await expect(figure(page, `Minute`)).toHaveText(caught ?? ``)
+	// Caught early, it went less far than a glide left alone.
+	expect(Number(caught)).toBeLessThan(35)
+	await expect(openPages(page)).toHaveCount(1)
+})
