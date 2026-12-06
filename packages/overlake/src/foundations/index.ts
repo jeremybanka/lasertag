@@ -55,6 +55,7 @@ export type {
 	DragMove,
 	DragOptions,
 	DragRelease,
+	Glide,
 	HoldCause,
 	HoldOptions,
 } from "./press.ts"
@@ -64,6 +65,10 @@ export {
 	DESK_SLOP,
 	drag,
 	FLICK,
+	GLIDE,
+	glideAt,
+	glideProgress,
+	glideTo,
 	hold,
 	PHONE_HOLD,
 	PHONE_SLOP,

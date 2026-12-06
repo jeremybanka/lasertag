@@ -13,6 +13,12 @@ import {
 } from "../../src/foundations/keys.ts"
 import { pointerInput } from "../../src/foundations/modality.ts"
 import {
+	GLIDE,
+	glideAt,
+	glideProgress,
+	glideTo,
+} from "../../src/foundations/press.ts"
+import {
 	narrow,
 	TYPEAHEAD_START,
 	typeahead,
@@ -232,6 +238,51 @@ void describe(`modality`, () => {
 		assert.equal(pointerInput(`touch`, `phone`), `touch`)
 		assert.equal(pointerInput(`pen`, `phone`), `pen`)
 		assert.equal(pointerInput(`mouse`, `phone`), `mouse`)
+	})
+})
+
+void describe(`glide`, () => {
+	const near = (actual: number, expected: number, within = 1e-6): void => {
+		assert.ok(
+			Math.abs(actual - expected) <= within,
+			`${actual} is not ${expected}`,
+		)
+	}
+	const ln = Math.log(GLIDE.friction)
+
+	void test(`a glide is the toolkit's: v₀μᵗ until it parks at 80`, () => {
+		const { reach, duration } = glideAt(1000)
+		const seconds = Math.log(80 / 1000) / ln
+		near(duration, seconds * 1000)
+		// The toolkit's own form of the distance.
+		near(reach, (1000 * (GLIDE.friction ** seconds - 1)) / ln)
+		near(glideAt(-1000).reach, -reach)
+	})
+
+	void test(`it never starts above 4000, nor at all below 80`, () => {
+		assert.deepEqual(glideAt(9000), glideAt(4000))
+		near(glideAt(4000).reach, 3920 / -ln)
+		assert.deepEqual(glideAt(80), { reach: 0, duration: 0 })
+		assert.deepEqual(glideAt(-30), { reach: 0, duration: 0 })
+	})
+
+	void test(`a glide snapped to a stop is the one some release would have made`, () => {
+		const natural = glideAt(2500)
+		near(glideTo(natural.reach).duration, natural.duration)
+		// Further takes longer, and nearer less.
+		assert.ok(glideTo(natural.reach + 60).duration > natural.duration)
+		assert.ok(glideTo(natural.reach - 60).duration < natural.duration)
+	})
+
+	void test(`it leaves at the release's speed and parks at 80`, () => {
+		const { reach, duration } = glideAt(1500)
+		const at = (t: number): number => reach * glideProgress(duration, t)
+		const dt = 1e-6
+		near(at(0), 0)
+		near(at(1), reach)
+		// Speed is in pixels per second; t runs over `duration` milliseconds.
+		near(((at(dt) - at(0)) / dt / duration) * 1000, 1500, 0.01)
+		near(((at(1) - at(1 - dt)) / dt / duration) * 1000, 80, 0.01)
 	})
 })
 

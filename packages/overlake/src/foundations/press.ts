@@ -2,16 +2,19 @@
  * Pressing, holding and dragging.
  *
  * - On the phone a finger presses, holds and drags, and a drag let go fast
- *   enough is a flick. Holding asks a thing for its commands.
+ *   enough is a flick. Holding asks a thing for its commands. A drag can be
+ *   inertial: let go moving, the thing glides on and slows, and a touch
+ *   catches it.
  * - On the desk nothing is held. Resting the pointer on a thing asks it for
  *   its commands, and so does the mouse's other button, at once. A mouse
- *   does not flick; fingers on a trackpad carry, which is the wheel's
- *   business (`wheel.ts`).
+ *   does not flick or glide; fingers on a trackpad carry, which is the
+ *   wheel's business (`wheel.ts`).
  *
  * On both, the keyboard's menu key and Shift+F10 ask as well, except in a
  * field typed into, whose own menu has its copy and paste.
  */
 import { isTyping } from "./keys.ts"
+import { prefersReducedMotion } from "./presence.ts"
 import type { Binding, Surface } from "./surface.ts"
 
 /** How long a finger is held before it asks for commands, in milliseconds. */
@@ -38,6 +41,53 @@ export const FLICK = 0.3
 
 /** How much of the drag's end is read for its speed, in milliseconds. */
 const TRAIL = 100
+
+/**
+ * The toolkit's flick physics (`Common/PhysicsConstants.cs`), in its own
+ * pixels per second: a glide's speed falls to a fifth each second, it stops
+ * once it is under 80, and it never starts above 4000.
+ */
+export const GLIDE = { friction: 0.2, parking: 80, fastest: 4000 } as const
+
+/** How far a glide carries, signed, and how long it takes in milliseconds. */
+export type Glide = { reach: number; duration: number }
+
+const LN_FRICTION = Math.log(GLIDE.friction)
+
+/**
+ * The glide a release at `speed` makes, in reference pixels per second.
+ * Speed is `v₀·μᵗ`, so it parks after `ln(80/|v₀|) / ln μ` seconds, having
+ * carried `v₀(μᵗ − 1) / ln μ`, which comes to `(|v₀| − 80) / −ln μ`.
+ */
+export function glideAt(speed: number): Glide {
+	const fast = Math.min(Math.abs(speed), GLIDE.fastest)
+	if (fast <= GLIDE.parking) return { reach: 0, duration: 0 }
+	const seconds = Math.log(GLIDE.parking / fast) / LN_FRICTION
+	const reach = (fast - GLIDE.parking) / -LN_FRICTION
+	return { reach: Math.sign(speed) * reach, duration: seconds * 1000 }
+}
+
+/**
+ * The glide that carries exactly `reach`: the one a slightly different
+ * release would have made. A glide snapped onto a stop is played as this.
+ */
+export function glideTo(reach: number): Glide {
+	if (reach === 0) return { reach: 0, duration: 0 }
+	const speed = GLIDE.parking + Math.abs(reach) * -LN_FRICTION
+	const seconds = Math.log(GLIDE.parking / speed) / LN_FRICTION
+	return { reach, duration: seconds * 1000 }
+}
+
+/**
+ * How much of its reach a glide has covered `t` of the way through its
+ * time, from 0 to 1. This is the toolkit's `ExponentialEase` in `EaseIn`
+ * mode with the exponent `t_stop · ln μ`, which is the motion itself.
+ */
+export function glideProgress(duration: number, t: number): number {
+	const exponent = (duration / 1000) * LN_FRICTION
+	if (exponent === 0) return t
+	return (Math.exp(exponent * t) - 1) / (Math.exp(exponent) - 1)
+}
 
 type Point = { x: number; y: number }
 
@@ -192,8 +242,29 @@ export type DragOptions = {
 	slop?: number | (() => number)
 	/** False while there is nothing to drag. */
 	enabled?: () => boolean
+	/**
+	 * Let go moving, the thing glides on along the drag's axis and slows, by
+	 * the toolkit's physics (`GLIDE`), and a press catches it where it is. It
+	 * glides only where a release can flick: on the phone, or under a finger
+	 * or a pen. `onMove` hears the glide as more of the drag, and `onEnd`
+	 * comes once it is at rest.
+	 */
+	inertia?: {
+		/** CSS pixels to a reference pixel, for the physics' speeds. */
+		scale?: () => number
+		/**
+		 * Where a glide may come to rest. Given how far it would carry from
+		 * the release, say how far it should. A glide snapped back against
+		 * its own way is no glide.
+		 */
+		snap?: (carry: DragMove) => DragMove
+	}
 	onStart?: (event: PointerEvent) => void
-	onMove: (moved: DragMove, event: PointerEvent) => void
+	/**
+	 * The drag has moved, or its glide has, without an event. Return false
+	 * when the thing can go no further that way, and a glide stops there.
+	 */
+	onMove: (moved: DragMove, event: PointerEvent | undefined) => boolean | void
 	onEnd: (release: DragRelease, event: PointerEvent) => void
 	/** The drag was taken away: the pointer was cancelled mid-drag. */
 	onCancel?: () => void
@@ -216,27 +287,117 @@ export function drag(
 	let swallowClick = false
 	let trail: (Point & { time: number })[] = []
 	let zone = PHONE_SLOP
+	/** A glide under way: where it has got to, and how to stop it there. */
+	let gliding: { at: DragMove; stop: () => void } | undefined
 
 	const slop = (): number => {
 		const given = options.slop
 		if (typeof given === `function`) return given()
 		return given ?? (options.surface === `desk` ? DESK_SLOP : PHONE_SLOP)
 	}
+	/*
+	 * A press is followed at the document, so a mouse that leaves a narrow
+	 * handle before it has gone the slop still drags it. Once it is a drag,
+	 * the element has the pointer captured and the events come through it.
+	 */
+	const doc = element.ownerDocument
+	const listen = (): void => {
+		doc.addEventListener(`pointermove`, move, true)
+		doc.addEventListener(`pointerup`, up, true)
+		doc.addEventListener(`pointercancel`, cancel, true)
+	}
 	const end = (): void => {
+		doc.removeEventListener(`pointermove`, move, true)
+		doc.removeEventListener(`pointerup`, up, true)
+		doc.removeEventListener(`pointercancel`, cancel, true)
 		pointer = undefined
 		dragging = false
 		trail = []
 		element.style.userSelect = ``
 	}
+	/**
+	 * Glide on from `release`, if it was moving and may. False if it does
+	 * not, and the drag ends now.
+	 */
+	const glide = (
+		release: DragRelease,
+		event: PointerEvent,
+		flicks: boolean,
+	): boolean => {
+		const inertia = options.inertia
+		if (inertia === undefined || !flicks) return false
+		const axis = options.axis ?? `both`
+		const vx = axis === `y` ? 0 : release.vx
+		const vy = axis === `x` ? 0 : release.vy
+		const speed = Math.hypot(vx, vy)
+		if (speed === 0) return false
+		const scale = inertia.scale?.() || 1
+		const natural = glideAt((speed * 1000) / scale).reach * scale
+		const carry = { dx: (vx / speed) * natural, dy: (vy / speed) * natural }
+		const to = inertia.snap?.(carry) ?? carry
+		const reach = Math.hypot(to.dx, to.dy)
+		if (reach === 0 || to.dx * carry.dx + to.dy * carry.dy <= 0) return false
+		const { duration } = glideTo(reach / scale)
+		const from = { dx: release.dx, dy: release.dy }
+		const start = performance.now()
+		const still = prefersReducedMotion()
+		let frame = 0
+		const run = (now: number): void => {
+			const t = still ? 1 : Math.min((now - start) / duration, 1)
+			const covered = glideProgress(duration, t)
+			const at = {
+				dx: from.dx + to.dx * covered,
+				dy: from.dy + to.dy * covered,
+			}
+			if (gliding) gliding.at = at
+			if (options.onMove(at, undefined) === false || t >= 1) {
+				gliding = undefined
+				options.onEnd({ ...release, ...at }, event)
+				return
+			}
+			frame = requestAnimationFrame(run)
+		}
+		gliding = {
+			at: from,
+			stop: () => {
+				cancelAnimationFrame(frame)
+			},
+		}
+		frame = requestAnimationFrame(run)
+		return true
+	}
+	/** A press on a gliding thing stops it there, and drags it on from there. */
+	const catchGlide = (event: PointerEvent): void => {
+		if (gliding === undefined) return
+		const { at } = gliding
+		gliding.stop()
+		gliding = undefined
+		pointer = event.pointerId
+		origin = { x: event.clientX - at.dx, y: event.clientY - at.dy }
+		dragging = true
+		swallowClick = false
+		trail = []
+		listen()
+		try {
+			element.setPointerCapture(event.pointerId)
+		} catch {}
+		element.style.userSelect = `none`
+	}
 	const down = (event: PointerEvent): void => {
-		if (pointer !== undefined || options.enabled?.() === false) return
+		if (pointer !== undefined) return
 		if (event.pointerType === `mouse` && event.button !== 0) return
+		if (gliding !== undefined) {
+			catchGlide(event)
+			return
+		}
+		if (options.enabled?.() === false) return
 		pointer = event.pointerId
 		origin = { x: event.clientX, y: event.clientY }
 		dragging = false
 		swallowClick = false
 		trail = []
 		zone = slop()
+		listen()
 	}
 	const move = (event: PointerEvent): void => {
 		if (event.pointerId !== pointer) return
@@ -297,7 +458,8 @@ export function drag(
 			swallowClick = false
 		})
 		end()
-		options.onEnd({ dx, dy, vx, vy, flick }, event)
+		const release = { dx, dy, vx, vy, flick } as const
+		if (!glide(release, event, flicks)) options.onEnd(release, event)
 	}
 	const cancel = (event: PointerEvent): void => {
 		if (event.pointerId !== pointer) return
@@ -318,9 +480,6 @@ export function drag(
 	}
 
 	element.addEventListener(`pointerdown`, down)
-	element.addEventListener(`pointermove`, move)
-	element.addEventListener(`pointerup`, up)
-	element.addEventListener(`pointercancel`, cancel)
 	element.addEventListener(`click`, click, true)
 	element.addEventListener(`dragstart`, dragstart)
 
@@ -330,10 +489,9 @@ export function drag(
 		},
 		dispose() {
 			end()
+			gliding?.stop()
+			gliding = undefined
 			element.removeEventListener(`pointerdown`, down)
-			element.removeEventListener(`pointermove`, move)
-			element.removeEventListener(`pointerup`, up)
-			element.removeEventListener(`pointercancel`, cancel)
 			element.removeEventListener(`click`, click, true)
 			element.removeEventListener(`dragstart`, dragstart)
 		},
