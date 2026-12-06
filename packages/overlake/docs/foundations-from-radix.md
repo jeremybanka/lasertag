@@ -575,19 +575,19 @@ On the phone, a finger touches what it means and the back button goes back.
 On the desk the keys come first, a letter is a command, the pointer moves the
 same cursor the keys do, and motion is sized to the input that caused it.
 
-| Module          | On the phone                                                                                                  | On the desk                                                                                                          |
-| --------------- | ------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `keys`          | the arrows; PageUp and PageDown turn; Escape cancels, and Enter confirms unless it is on a control of its own | WASD, HJKL and the arrows; `q`, `[` and PageUp turn back, `e`, `]` and PageDown on; `c` cancels and `v` confirms too |
-| `typeahead`     | typing an item's first letters goes to it, and one letter again goes on to the next                           | a letter is a command, so a picker narrows its list as it is typed into, and after `g` a letter is a place to go     |
-| `modality`      | touch, pen or keys                                                                                            | keys, pointer or gesture, with a keystroke's motion at 0.48 of the pointer's (`DESK_MOTION`)                         |
-| `wheel`         | a notch is 100 px                                                                                             | a notch is 50 px, and a trackpad's swipe is one step once it has gone a notch, however long it coasts                |
-| `press`, `hold` | a finger held 500 ms within 10 px, and the click after it is swallowed                                        | nothing is held: the pointer resting 650 ms asks; the keys resting 450 ms is the desk's world's to time              |
-| `press`, `drag` | 10 px before a press is a drag, and a fast release flicks                                                     | 3 px, and a mouse's release never flicks                                                                             |
-| `focus`         | the first control that is not a link takes the keys, and they go back when it closes                          | the same, and `keepKeys`: a press of the pointer does not carry the keys off                                         |
-| `presence`      | `settled()` waits out the storyboard; reduced motion does not wait                                            | the same, with the shorter durations of keys coming from `DESK_MOTION` in the stylesheet                             |
-| `layers`        | the back button and Escape put a layer away as `back`; a press outside counts once it is a click              | Escape puts it away as `escape`, and a press outside at once                                                         |
-| `roving`        | the arrows, Home, End and typeahead                                                                           | the desk's directions; the pointer moves the same cursor; active descendant for a field that keeps its caret         |
-| `formValue`     | the same on both: a form is a form                                                                            | the same                                                                                                             |
+| Module          | On the phone                                                                                                   | On the desk                                                                                                          |
+| --------------- | -------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `keys`          | the arrows; PageUp and PageDown turn; Escape cancels, and Enter confirms unless it is on a control of its own  | WASD, HJKL and the arrows; `q`, `[` and PageUp turn back, `e`, `]` and PageDown on; `c` cancels and `v` confirms too |
+| `typeahead`     | typing an item's first letters goes to it, and one letter again goes on to the next                            | a letter is a command, so a picker narrows its list as it is typed into, and after `g` a letter is a place to go     |
+| `modality`      | touch, pen or keys                                                                                             | keys, pointer or gesture, with a keystroke's motion at 0.48 of the pointer's (`DESK_MOTION`)                         |
+| `wheel`         | a notch is 100 px                                                                                              | a notch is 50 px, and a trackpad's swipe is one step once it has gone a notch, however long it coasts                |
+| `press`, `hold` | a finger held 500 ms within 10 px, and the click after it is swallowed                                         | nothing is held: the pointer resting 650 ms asks; the keys resting 450 ms is the desk's world's to time              |
+| `press`, `drag` | 10 px before a press is a drag, a fast release flicks, and an inertial drag glides on until a press catches it | 3 px, and a mouse's release never flicks or glides                                                                   |
+| `focus`         | the first control that is not a link takes the keys, and they go back when it closes                           | the same, and `keepKeys`: a press of the pointer does not carry the keys off                                         |
+| `presence`      | `settled()` waits out the storyboard; reduced motion does not wait                                             | the same, with the shorter durations of keys coming from `DESK_MOTION` in the stylesheet                             |
+| `layers`        | the back button and Escape put a layer away as `back`; a press outside counts once it is a click               | Escape puts it away as `escape`, and a press outside at once                                                         |
+| `roving`        | the arrows, Home, End and typeahead                                                                            | the desk's directions; the pointer moves the same cursor; active descendant for a field that keeps its caret         |
+| `formValue`     | the same on both: a form is a form                                                                             | the same                                                                                                             |
 
 `hold` also hears the mouse's other button, the menu key and Shift+F10 on
 both, except in a field typed into, whose own menu has its copy and paste.
@@ -597,28 +597,56 @@ outside waits for the click on the phone because a finger that goes on to
 scroll never clicks. The back button comes through `CloseWatcher` where the
 browser has one.
 
+An inertial drag is the toolkit's `LoopingSelector` flick, from
+`Common/PhysicsConstants.cs`. Let go, the thing goes on at the speed it was
+let go at, which falls to a fifth each second; it stops once it is under 80
+of the toolkit's pixels a second, and it never starts above 4000. The
+toolkit played this as an `ExponentialEase` in `EaseIn` mode whose exponent
+is the stop time times `ln 0.2`, which is the motion itself, and so does
+`glideProgress`. A glide that has to come to rest on a stop (an item, for a
+wheel) is played as the glide some other release would have made to reach
+exactly that stop. The toolkit scaled the time by a ratio of positions
+instead, which drifts the longer a wheel is used. A press during a glide
+catches it where it is, and is not a tap. The glide's frames come to the
+component through the drag's own `onMove`, and `onMove` returning false
+(at a wheel's gap) stops it.
+
+It does not use `@atom.io/spa/motion`. That integration animates declared
+targets with Motion's springs and timed curves, and a root has to install it and
+Motion. A glide has to turn a wheel one item at a time as it goes and stop
+wherever a press catches it, which is a loop of frames over the drag, not a
+target. The physics needs nothing past the toolkit's two formulas.
+
 ### Where it is used
 
-| Component                | Uses                                                                                 |
-| ------------------------ | ------------------------------------------------------------------------------------ |
-| `PickerPage`             | `layers`, modal; `answer`, so Enter on the cancel button cancels                     |
-| `PickerField`            | gives the keys back once the page has let go of the rest                             |
-| `ListPicker`             | `layers`, modal, for its page; `roving` with typeahead                               |
-| `LongList`               | `layers`, modal, for its jump list                                                   |
-| `ContextMenu`            | `hold`; `layers`; `roving` over a `menu` of `menuitem`s that comes round at the ends |
-| `AppBar`                 | `layers`; the keys go back to the ellipsis                                           |
-| `MessageBox`             | `layers`; `presence` closes the dialog once it has swivelled away                    |
-| `TurnstileView`          | `settled` and `focusFirst`: the keys go to the page that arrives                     |
-| `PivotView`              | `drag`, sideways only: a flick or a third of its width turns it                      |
-| `LoopingSelector`        | `drag`, and the `WheelReader`: a click of a wheel is an item, a trackpad carries it  |
-| the desk's `DeskWorld`   | `keys`, `wheel`, `trackInput`, `hold` for the rest and the menu, and `keepKeys`      |
-| the desk's `DeskMessage` | `layers`, `presence`, `focusFirst`, `returnFocus` and the desk's answers             |
-| the desk's `JumpList`    | the desk's turns and jump key; `layers`, put away when the keys leave it             |
-| the desk's `FormPicker`  | `narrow`; `roving` with active descendant, following the pointer                     |
+| Component                | Uses                                                                                   |
+| ------------------------ | -------------------------------------------------------------------------------------- |
+| `PickerPage`             | `layers`, modal; `answer`, so Enter on the cancel button cancels                       |
+| `PickerField`            | gives the keys back once the page has let go of the rest                               |
+| `ListPicker`             | `layers`, modal, for its page; `roving` with typeahead                                 |
+| `LongList`               | `layers`, modal, for its jump list                                                     |
+| `ContextMenu`            | `hold`; `layers`; `roving` over a `menu` of `menuitem`s that comes round at the ends   |
+| `AppBar`                 | `layers`; the keys go back to the ellipsis                                             |
+| `MessageBox`             | `layers`; `presence` closes the dialog once it has swivelled away                      |
+| `TurnstileView`          | `settled` and `focusFirst`: the keys go to the page that arrives                       |
+| `PivotView`              | `drag`, sideways only: a flick or a third of its width turns it                        |
+| `LoopingSelector`        | `drag` with inertia, coming to rest on an item; the `WheelReader` for a wheel's clicks |
+| `StarRating`             | `drag`, along the row only, so up and down still scrolls the page                      |
+| the desk's `DeskWorld`   | `keys`, `wheel`, `trackInput`, `hold` for the rest and the menu, and `keepKeys`        |
+| the desk's `DeskSpace`   | `drag`, sideways, for the gutters between its columns                                  |
+| the desk's `DeskMessage` | `layers`, `presence`, `focusFirst`, `returnFocus` and the desk's answers               |
+| the desk's `JumpList`    | the desk's turns and jump key; `layers`, put away when the keys leave it               |
+| the desk's `FormPicker`  | `narrow`; `roving` with active descendant, following the pointer                       |
 
 The browser spec found one bug in `layers` on the way: an outside press was
 armed by a `setTimeout(0)`, which a click 5 ms after opening beat. It now
-compares the event's own time with when the layer was laid.
+compares the event's own time with when the layer was laid. It found one in
+`drag` too: the pointer was captured only once a press had gone the slop, so
+a mouse that left the desk's narrow gutter before then lost the drag, and a
+release outside the element was never heard. A press is now followed at the
+document until it is a drag. The gutters had also measured a drag against
+the whole row, gutters and margins included, so a column moved 56 px for
+60; they now measure against the width the columns share.
 
 ### Not yet
 
@@ -626,7 +654,8 @@ compares the event's own time with when the layer was laid.
   phone's pickers wait on the `name` question below. It does not do validity.
 - `contain` is built and unused: every overlay so far is a modal dialog or
   makes the rest inert, which keeps the keys in already.
-- `StarRating` and the desk's column gutters keep drags of their own.
+- A glide has run only under a scripted mouse, never under a finger, and its
+  feel has not been set against a phone.
 - `exitCapability`, at `overlake/foundations/spa`, has never run: SPA holds a
   node only through Motion's coordinator, and nothing here installs Motion.
 - `CloseWatcher` has not been tried on a phone, and nothing has run outside

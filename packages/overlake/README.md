@@ -114,7 +114,7 @@ must install these atoms into it.
 `overlake/foundations` is the behavior under the components, as plain DOM
 functions that know nothing of SPA: layers that go away on Escape, the back
 button or a press outside; focus that goes in and comes back; one cursor over
-a set of items; typeahead; holds, drags and wheels; and the keys. Each takes a
+a set of items; typeahead; holds, drags that can glide on, and wheels; and the keys. Each takes a
 `surface`, `"phone"` or `"desk"`, and makes Metro's choice for it.
 [docs/foundations-from-radix.md](docs/foundations-from-radix.md#what-foundations-has-now)
 says what each does on each surface.
@@ -175,8 +175,10 @@ of an item, anywhere in it, or the start of any word, as `filter` says.
 `DatePicker` is the phone's: a slab that shows the date in words and opens a
 page with three wheels, for the month, the day and the year, each of which
 goes around forever. A tick keeps the date and a cross leaves the old one.
-The wheels drag, turn under a mouse wheel, take a tap on any item, and answer
-the arrow keys; turning the month or the year keeps the day, pulled back if
+The wheels drag, and a flicked wheel spins on and slows to rest on an item,
+by the toolkit's own physics, unless a touch catches it first. They turn
+under a mouse wheel, take a tap on any item, and answer the arrow keys;
+turning the month or the year keeps the day, pulled back if
 the month is too short for it. The date is kept in `datePickerAtoms` as
 `2026-12-04`, under the picker's `name`. `LoopingSelector` is one wheel on its
 own and keeps no state, and `dates.ts` has the calendar arithmetic both date
@@ -198,8 +200,8 @@ side by side or, with `form="list"`, runs its contents down the page.
 
 `StarRating` is the toolkit's Rating: accent stars up to the rating and grey
 ones past it. A touch or a drag along the row sets it, as do the arrow keys,
-Home and End; `half` stops on halves, and `readOnly` draws a small picture of
-a rating.
+Home and End, while a drag up or down on it still scrolls the page; `half`
+stops on halves, and `readOnly` draws a small picture of a rating.
 
 `ListPicker` unfolds in place with five items or fewer. With more, it opens a
 page of its own, the way the phone picks a ringtone: the items one to a line
@@ -270,14 +272,14 @@ Sizes are exact minified and level-9 gzip JavaScript byte counts. Declarations, 
 
 | Import                 | Minified JS |  Gzip JS |
 | ---------------------- | ----------: | -------: |
-| `overlake`             |    85,293 B | 29,744 B |
-| `overlake/foundations` |    18,348 B |  6,792 B |
+| `overlake`             |    86,965 B | 30,476 B |
+| `overlake/foundations` |    19,913 B |  7,459 B |
 
 ### Usage examples
 
 | Recipe       | Entry                       | Minified JS | Gzip JS |
 | ------------ | --------------------------- | ----------: | ------: |
-| start screen | `examples/start-screen.tsx` |    12,255 B | 3,698 B |
+| start screen | `examples/start-screen.tsx` |    12,324 B | 3,744 B |
 
 Report maintained with [tonnage](https://github.com/jeremybanka/tonnage).
 
@@ -636,8 +638,8 @@ What was not evaluated:
   uses the Web Animations API. The feathered turnstile did too, until mobile
   Safari was seen leaving parts stuck part of the way through; it now sets
   each part's pose from script once a frame. The author confirmed the cure
-  on a phone; no WebKit browser was available to test it here. The pivot's drag and flick were exercised
-  with synthetic pointer events, not a finger.
+  on a phone; no WebKit browser was available to test it here. The pivot's drag and flick, and a
+  wheel's glide, were exercised with synthetic pointer events, not a finger.
   `LongList` and `PivotView` do not yet offer their rows and headers to a
   feathered turnstile.
 - **Assistive technology.** Roles, labels and focus outlines are in place, but
