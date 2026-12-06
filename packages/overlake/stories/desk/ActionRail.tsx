@@ -4,7 +4,12 @@ import type {} from "@atom.io/spa/floating"
 import { flip, offset, shift, size } from "@floating-ui/dom"
 
 import css from "./ActionRail.module.css"
-import { deskHintAtom, ROW_COMMANDS } from "./desk-state.ts"
+import {
+	cursorRowId,
+	deskHintAtom,
+	openRail,
+	ROW_COMMANDS,
+} from "./desk-state.ts"
 import { HintPlate } from "./HintPlate.tsx"
 
 /** How tall a hint on the rail is, and its key, in CSS pixels. */
@@ -40,18 +45,29 @@ const MIDDLEWARE = [
  *
  * It is how a row's hints are shown however they were asked for: by the
  * pointer resting on the row, by a right-click, by the keys going quiet, or
- * by Tab. Hints sprung from the pointer are for a target big enough to be
- * inside of, and a row is not one. Floating UI keeps the rail against the
- * row, which needs `floatingCapability` on the root.
+ * by Tab or the menu key. Hints sprung from the pointer are for a target big
+ * enough to be inside of, and a row is not one. Floating UI keeps the rail
+ * against the row, which needs `floatingCapability` on the root.
+ *
+ * Each hint is a button, so the rail is a group of them. However the rail
+ * was asked for, the pointer can go to it and press one: one the keys put
+ * out stays while the pointer heads for it (`DeskWorld`). A pressed hint
+ * leaves the rail out, now under the cursor row, as its key does.
  */
 export function ActionRail(): SpaElement {
 	const getHint = useGetter(deskHintAtom)
 	const anchor = (): HTMLElement | null =>
 		getHint().open ? document.getElementById(getHint().anchor) : null
+	const stay = (): void => {
+		const id = cursorRowId()
+		if (id !== undefined && document.getElementById(id) !== null) {
+			openRail(id, getHint().by)
+		}
+	}
 	return (
 		<action-rail
 			class={css.class}
-			role="menu"
+			role="group"
 			aria-label="Do to this row"
 			data-open={getHint().open ? `` : undefined}
 			style={`--hint-height: ${HEIGHT}px; --hint-key: ${HEIGHT}px`}
@@ -61,7 +77,7 @@ export function ActionRail(): SpaElement {
 		>
 			{ROW_COMMANDS.map((command) => (
 				<rail-slot key={command.key}>
-					<HintPlate command={command} />
+					<HintPlate command={command} onPressed={stay} />
 				</rail-slot>
 			))}
 		</action-rail>

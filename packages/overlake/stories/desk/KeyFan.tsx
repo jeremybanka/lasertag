@@ -35,7 +35,7 @@ export function KeyFan(props: {
 	return (
 		<key-fan
 			class={css.class}
-			role="menu"
+			role="group"
 			aria-label={props.label}
 			data-open={props.open ? `` : undefined}
 			data-form={form()}

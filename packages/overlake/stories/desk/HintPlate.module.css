@@ -7,9 +7,18 @@
  * Only the hint being pointed at gets a ground. Its size, the size of its
  * type and key, and whether it shows its word are up to whatever lays it
  * out, through the `--hint-*` properties.
+ *
+ * It is a button, so the browser's button is taken off first.
  */
-hint-plate.class {
+button.class {
 	--offset: var(--hint-offset, calc(1.5 * var(--wp)));
+	appearance: none;
+	margin: 0;
+	border: 0;
+	background: none;
+	font-family: inherit;
+	letter-spacing: inherit;
+	text-align: start;
 	display: flex;
 	align-items: center;
 	justify-content: var(--hint-justify, flex-start);

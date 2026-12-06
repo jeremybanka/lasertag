@@ -76,15 +76,20 @@ export const deskHintsAtom = atom<boolean>({
 })
 
 /**
- * A row's hints: whether they are out, and the element id of the row they
- * are hung from. A row is a small thing to point at, so its hints belong to
- * it and not to the pointer, however they were asked for.
+ * A row's hints: whether they are out, the element id of the row they are
+ * hung from, and what asked for them. A row is a small thing to point at,
+ * so its hints belong to it and not to the pointer, however they were asked
+ * for; what asked says how long they stay when the pointer moves.
  */
-export type DeskHint = { open: boolean; anchor: string }
+export type DeskHint = {
+	open: boolean
+	anchor: string
+	by: `keys` | `pointer`
+}
 
 export const deskHintAtom = atom<DeskHint>({
 	key: `deskHint`,
-	default: { open: false, anchor: `` },
+	default: { open: false, anchor: ``, by: `pointer` },
 })
 
 /**
@@ -156,8 +161,8 @@ export function closeHint(): void {
 	)
 }
 
-export function openRail(anchor: string): void {
-	setState(deskHintAtom, { open: true, anchor })
+export function openRail(anchor: string, by: DeskHint[`by`]): void {
+	setState(deskHintAtom, { open: true, anchor, by })
 }
 
 /** Turn hints on or off. Returns whether they are now on. */

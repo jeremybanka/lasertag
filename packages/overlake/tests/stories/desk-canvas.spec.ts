@@ -56,7 +56,7 @@ function landing(page: Page, x: number, y: number): Promise<Landing> {
 			for (const animation of out.getAnimations({ subtree: true })) {
 				animation.finish()
 			}
-			const plates = [...out.querySelectorAll(`hint-plate`)].map((plate) =>
+			const plates = [...out.querySelectorAll(`button`)].map((plate) =>
 				plate.getBoundingClientRect(),
 			)
 			for (const plate of plates) {
@@ -116,7 +116,7 @@ test(`resting the pointer on the sheet springs hints below it and to its right`,
 
 	// They are the action rail's hints: the same key, packed three deep.
 	const sizes = await fan(page)
-		.locator(`hint-plate`)
+		.locator(`button`)
 		.evaluateAll((plates) =>
 			plates.map((plate) => ({
 				key: [
@@ -129,14 +129,14 @@ test(`resting the pointer on the sheet springs hints below it and to its right`,
 	// An upright key, 14 by 18.
 	expect([...new Set(sizes.map((size) => size.key))]).toEqual([`14×18`])
 	// Undo acts on the whole sheet, not here, so it is not hinted here.
-	await expect(fan(page).locator(`hint-plate`)).toHaveCount(5)
+	await expect(fan(page).locator(`button`)).toHaveCount(5)
 	await expect(fan(page)).not.toContainText(`undo`)
 	const tops = [...new Set(sizes.map((size) => size.top))].sort((a, b) => a - b)
 	expect(tops.length).toBe(3)
 	expect((tops[2] ?? 0) - (tops[0] ?? 0)).toBe(40)
 
 	// The hints hold while the pointer goes down to the last of them.
-	const last = await fan(page).locator(`hint-plate`).last().boundingBox()
+	const last = await fan(page).locator(`button`).last().boundingBox()
 	if (last === null) throw new Error(`the last hint has no box`)
 	await page.mouse.move(last.x + 20, last.y + last.height / 2, { steps: 12 })
 	await settled(page)
@@ -231,7 +231,7 @@ test(`a hint can be clicked, and acts where it was asked for`, async ({
 	await page.mouse.move(600, 500)
 	await page.mouse.click(600, 500, { button: `right` })
 	await expect(fan(page)).toHaveCount(1)
-	await fan(page).locator(`hint-plate`).nth(1).click()
+	await fan(page).locator(`button`).nth(1).click()
 	await expect(fan(page)).toHaveCount(0)
 	await expect(marks(page)).toHaveCount(7)
 	await expect(marks(page).last()).toHaveText(`stop`)

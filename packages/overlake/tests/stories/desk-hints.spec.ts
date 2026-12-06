@@ -1,3 +1,4 @@
+/* cspell:ignore keyshortcuts */
 import type { Locator, Page } from "@playwright/test"
 import { expect, test } from "@playwright/test"
 
@@ -102,7 +103,7 @@ test(`resting the pointer on a row hangs its hints under the row, not at the poi
 	expect(box.y + box.height - hung.y).toBeGreaterThanOrEqual(0)
 
 	// It holds while the pointer goes down to the last of its hints.
-	const last = await rail(page).locator(`hint-plate`).last().boundingBox()
+	const last = await rail(page).locator(`button`).last().boundingBox()
 	if (last === null) throw new Error(`the last hint has no box`)
 	await page.mouse.move(last.x + 20, last.y + last.height / 2, { steps: 12 })
 	await settled(page)
@@ -160,6 +161,73 @@ test(`at rest the keys hang a rail under the cursor row, and Tab asks for it at 
 	await expect(rail(page)).toHaveCount(1)
 	await page.keyboard.press(`Escape`)
 	await expect(rail(page)).toHaveCount(0)
+})
+
+test(`each hint is a button too, even on a rail the keys put out`, async ({
+	page,
+}) => {
+	await page.keyboard.press(`s`)
+	await page.keyboard.press(`s`)
+	await expect(rail(page)).toHaveCount(1)
+	await expect(world(page)).toHaveAttribute(`data-input`, `keys`)
+	const flag = rail(page).locator(`button[aria-keyshortcuts="F"]`)
+	await expect(flag).toHaveText(/flag/)
+	const row = page.locator(`desk-row[data-cursor]`)
+	const id = await row.getAttribute(`id`)
+	const flagged = (await row.getAttribute(`data-flagged`)) !== null
+
+	// The rail stays while the pointer heads for it, across the rows between.
+	const box = await flag.boundingBox()
+	if (box === null) throw new Error(`the hint has no box`)
+	await page.mouse.move(box.x + box.width / 2 + 300, box.y + 260)
+	await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, {
+		steps: 12,
+	})
+	await expect(rail(page)).toHaveCount(1)
+	await expect(world(page)).toHaveAttribute(`data-input`, `pointer`)
+	await flag.click()
+	// Flag turns the flag over, as F does.
+	await expect(page.locator(`row-note[data-open]`)).toHaveText(
+		flagged ? `unflagged` : `flagged`,
+	)
+	expect(await page.locator(`[id="${id}"]`).getAttribute(`data-flagged`)).toBe(
+		flagged ? null : ``,
+	)
+	// The rail stays out, as it does for the key, and the keys stay with the desk.
+	await expect(rail(page)).toHaveCount(1)
+	await expect(world(page)).toBeFocused()
+
+	// Turned away from it, the pointer has the cursor back.
+	await page.keyboard.press(`Tab`)
+	await expect(rail(page)).toHaveCount(0)
+	await page.keyboard.press(`Tab`)
+	await expect(rail(page)).toHaveCount(1)
+	await page.mouse.move(4, 4, { steps: 8 })
+	await expect(rail(page)).toHaveCount(0)
+})
+
+test(`the action rail's own story can be pressed from the pointer`, async ({
+	page,
+}) => {
+	await page.goto(
+		`/iframe.html?id=experiments-desktop--action-rail&viewMode=story`,
+	)
+	await expect(rail(page)).toHaveCount(1)
+	const read = rail(page).getByRole(`button`, { name: `read` })
+	await expect(read).toHaveAttribute(`aria-keyshortcuts`, `R`)
+	await read.click()
+	await expect(page.locator(`row-note[data-open]`)).toHaveText(/marked/)
+})
+
+test(`the menu key asks for the cursor row's hints`, async ({ page }) => {
+	await page.keyboard.press(`?`)
+	await page.keyboard.press(`s`)
+	await expect(rail(page)).toHaveCount(0)
+	await page.keyboard.press(`ContextMenu`)
+	await expect(rail(page)).toHaveCount(1)
+	expect(await hanging(page)).toBe(`under`)
+	await page.keyboard.press(`Escape`)
+	await page.keyboard.press(`?`)
 })
 
 test(`? turns the hints off and on; off, they come only when asked`, async ({
