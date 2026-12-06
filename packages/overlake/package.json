@@ -9,6 +9,8 @@
 		".": "./src/index.ts",
 		"./base.css": "./src/base.css",
 		"./brahmin.css": "./src/brahmin.css",
+		"./foundations": "./src/foundations/index.ts",
+		"./foundations/spa": "./src/foundations/spa.ts",
 		"./globals.css": "./src/globals.css"
 	},
 	"scripts": {
