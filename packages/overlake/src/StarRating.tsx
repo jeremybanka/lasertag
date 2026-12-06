@@ -7,15 +7,19 @@ import {
 	useSetter,
 } from "@atom.io/spa"
 
+import type { DragOptions } from "./foundations/press.ts"
+import { drag } from "./foundations/press.ts"
+import type { Binding } from "./foundations/surface.ts"
 import css from "./StarRating.module.css"
 import { starRatingAtoms } from "./state/star-rating.ts"
 
 /**
  * A rating in stars. The toolkit's Rating: a row of flat stars, the ones up
  * to the rating filled with the accent color and the rest grey. A touch on
- * a star sets the rating to it, and a drag along the row carries it; the
- * arrow keys step it, Home clears it and End fills it. `half` lets it stop
- * on half a star. `readOnly` makes it a small picture of a rating.
+ * a star sets the rating to it, and a drag along the row carries it, while
+ * a drag up or down still scrolls the page; the arrow keys step it, Home
+ * clears it and End fills it. `half` lets it stop on half a star.
+ * `readOnly` makes it a small picture of a rating.
  *
  * The rating is held in `starRatingAtoms` under `name`, if it has one.
  */
@@ -57,8 +61,31 @@ export function StarRating(props: {
 		return Math.ceil((share * count()) / step()) * step()
 	}
 
+	let stars: HTMLElement | null = null
+	let dragged: Binding<DragOptions> | undefined
+	const dragging = (): DragOptions => ({
+		surface: `phone`,
+		axis: `x`,
+		enabled: () => !props.readOnly,
+		onMove: (_, event) => {
+			if (stars !== null && event !== undefined) {
+				rate(at(stars, event.clientX))
+			}
+		},
+		onEnd: () => {},
+	})
+	onCleanup(() => {
+		dragged?.dispose()
+	})
+
 	return (
 		<star-rating
+			ref={(element) => {
+				if (element === stars) return
+				dragged?.dispose()
+				stars = element
+				dragged = element === null ? undefined : drag(element, dragging())
+			}}
 			class={css.class}
 			role={props.readOnly ? `img` : `slider`}
 			tabIndex={props.readOnly ? undefined : 0}
@@ -68,15 +95,9 @@ export function StarRating(props: {
 			aria-valuenow={props.readOnly ? undefined : rating()}
 			aria-valuetext={props.readOnly ? undefined : spoken()}
 			data-read-only={props.readOnly ? `` : undefined}
-			onPointerDown={(event) => {
-				if (props.readOnly) return
-				event.currentTarget.setPointerCapture(event.pointerId)
-				rate(at(event.currentTarget, event.clientX))
-			}}
-			onPointerMove={(event) => {
-				if (props.readOnly) return
-				if (!event.currentTarget.hasPointerCapture(event.pointerId)) return
-				rate(at(event.currentTarget, event.clientX))
+			onClick={(event) => {
+				// A drag's end is no touch; `drag` keeps that click from coming.
+				if (!props.readOnly) rate(at(event.currentTarget, event.clientX))
 			}}
 			onKeyDown={(event) => {
 				if (props.readOnly) return

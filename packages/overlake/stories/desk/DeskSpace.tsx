@@ -1,9 +1,11 @@
 import type { SpaElement } from "@atom.io/spa"
-import { useGetter, useSetter } from "@atom.io/spa"
-import type { JSX } from "@atom.io/spa/jsx-runtime"
+import { onCleanup, useGetter, useSetter } from "@atom.io/spa"
 import { getState } from "atom.io"
 
 import { DitherBackdrop } from "../../src/DitherBackdrop.tsx"
+import type { DragOptions } from "../../src/foundations/press.ts"
+import { drag } from "../../src/foundations/press.ts"
+import type { Binding } from "../../src/foundations/surface.ts"
 import { NoiseGrain } from "../../src/NoiseGrain.tsx"
 import { DESK_SPACES } from "./desk-data.ts"
 import { deskSpaceAtoms, deskViewAtom } from "./desk-state.ts"
@@ -12,6 +14,71 @@ import css from "./DeskSpace.module.css"
 
 /** No column may be dragged narrower than this share of its place. */
 const NARROWEST = 0.14
+
+/**
+ * The bar before column `right` of place `space`. Dragged sideways, it
+ * makes the column on one side wider at the cost of the other.
+ */
+function DeskGutter(props: { space: number; right: number }): SpaElement {
+	const setSpace = useSetter(deskSpaceAtoms, props.space)
+	let gutter: HTMLElement | null = null
+	let dragged: Binding<DragOptions> | undefined
+	/**
+	 * The width the columns share by their weights, without the gutters and
+	 * the margins, and their weights, when the drag began.
+	 */
+	let width = 0
+	let start: number[] = []
+
+	const dragging = (): DragOptions => ({
+		surface: `desk`,
+		axis: `x`,
+		onStart: () => {
+			width = 0
+			for (const column of gutter?.parentElement?.querySelectorAll(
+				`:scope > desk-column`,
+			) ?? []) {
+				width += column.getBoundingClientRect().width
+			}
+			start = getState(deskSpaceAtoms, props.space).weights
+		},
+		onMove: ({ dx }) => {
+			if (width === 0) return
+			const total = start.reduce((sum, weight) => sum + weight, 0)
+			const shift = (dx / width) * total
+			const before = (start[props.right - 1] ?? 0) + shift
+			const after = (start[props.right] ?? 0) - shift
+			if (before < total * NARROWEST || after < total * NARROWEST) return
+			setSpace((now) => ({
+				...now,
+				weights: start.map((weight, index) =>
+					index === props.right - 1
+						? before
+						: index === props.right
+							? after
+							: weight,
+				),
+			}))
+		},
+		onEnd: () => {},
+	})
+	onCleanup(() => {
+		dragged?.dispose()
+	})
+
+	return (
+		<desk-gutter
+			role="separator"
+			aria-orientation="vertical"
+			ref={(element) => {
+				if (element === gutter) return
+				dragged?.dispose()
+				gutter = element
+				dragged = element === null ? undefined : drag(element, dragging())
+			}}
+		/>
+	)
+}
 
 /**
  * One place on the desk: a panorama with the window opened wide enough to see
@@ -26,41 +93,7 @@ const NARROWEST = 0.14
 export function DeskSpace(props: { index: number }): SpaElement {
 	const plan = DESK_SPACES[props.index] ?? DESK_SPACES[0]
 	const getSpace = useGetter(deskSpaceAtoms, props.index)
-	const setSpace = useSetter(deskSpaceAtoms, props.index)
 	const getView = useGetter(deskViewAtom)
-
-	const drag =
-		(right: number): JSX.IntrinsicElements[`desk-gutter`][`onPointerDown`] =>
-		(event) => {
-			const gutter = event.currentTarget
-			const width = gutter.parentElement?.getBoundingClientRect().width
-			if (!width || event.button !== 0) return
-			event.preventDefault()
-			gutter.setPointerCapture(event.pointerId)
-			const startX = event.clientX
-			const start = getState(deskSpaceAtoms, props.index).weights
-			const total = start.reduce((sum, weight) => sum + weight, 0)
-			const move = (moved: PointerEvent): void => {
-				const shift = ((moved.clientX - startX) / width) * total
-				const before = (start[right - 1] ?? 0) + shift
-				const after = (start[right] ?? 0) - shift
-				if (before < total * NARROWEST || after < total * NARROWEST) return
-				setSpace((now) => ({
-					...now,
-					weights: start.map((weight, index) =>
-						index === right - 1 ? before : index === right ? after : weight,
-					),
-				}))
-			}
-			const stop = (): void => {
-				gutter.removeEventListener(`pointermove`, move)
-				gutter.removeEventListener(`pointerup`, stop)
-				gutter.removeEventListener(`pointercancel`, stop)
-			}
-			gutter.addEventListener(`pointermove`, move)
-			gutter.addEventListener(`pointerup`, stop)
-			gutter.addEventListener(`pointercancel`, stop)
-		}
 
 	return (
 		<desk-space
@@ -89,11 +122,10 @@ export function DeskSpace(props: { index: number }): SpaElement {
 			<desk-columns>
 				{plan?.columns.flatMap((_, column) => [
 					column > 0 ? (
-						<desk-gutter
+						<DeskGutter
 							key={`gutter-${column}`}
-							role="separator"
-							aria-orientation="vertical"
-							onPointerDown={drag(column)}
+							space={props.index}
+							right={column}
 						/>
 					) : null,
 					<DeskColumn

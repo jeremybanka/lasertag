@@ -8,7 +8,8 @@ star-rating.class {
 	gap: calc(6 * var(--wp));
 	padding: var(--space-half) 0;
 	cursor: pointer;
-	touch-action: none;
+	/* A drag along the row is the rating's; up and down is the page's. */
+	touch-action: pan-y;
 	-webkit-user-select: none;
 	user-select: none;
 

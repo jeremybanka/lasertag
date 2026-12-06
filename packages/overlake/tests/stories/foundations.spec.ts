@@ -208,3 +208,35 @@ test(`the desk's picker announces the item it has lit, and the pointer lights it
 	await page.keyboard.press(`Escape`)
 	await expect(field).not.toHaveAttribute(`aria-activedescendant`, /./)
 })
+
+test(`a desk gutter dragged sideways widens one column at its neighbor's cost`, async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 1440, height: 900 })
+	await open(page, `experiments-desktop--desk`)
+	await page.locator(`desk-row`).first().hover({ trial: true })
+	const columns = page.locator(`desk-space[data-current] desk-column`)
+	const widths = (): Promise<number[]> =>
+		columns.evaluateAll((all) =>
+			all.map((column) => Math.round(column.getBoundingClientRect().width)),
+		)
+	const before = await widths()
+	const gutter = page.locator(`desk-space[data-current] desk-gutter`).first()
+	const box = await gutter.boundingBox()
+	if (box === null) throw new Error(`no gutter`)
+	const x = box.x + box.width / 2
+	const y = box.y + box.height / 2
+	await page.mouse.move(x, y)
+	await page.mouse.down()
+	await page.mouse.move(x + 60, y, { steps: 6 })
+	await page.mouse.up()
+	const after = await widths()
+	// The first column took the sixty pixels from the second; the rest kept theirs.
+	expect(Math.abs((after[0] ?? 0) - (before[0] ?? 0) - 60)).toBeLessThanOrEqual(
+		2,
+	)
+	expect(Math.abs((before[1] ?? 0) - (after[1] ?? 0) - 60)).toBeLessThanOrEqual(
+		2,
+	)
+	expect(after.slice(2)).toEqual(before.slice(2))
+})
