@@ -1,4 +1,4 @@
-import type { Meta } from "@storybook/react-vite"
+import type { Meta } from "@storybook/html-vite"
 
 import { Badges, Expanders, People, Selection } from "./Lists.demo.tsx"
 import { stage } from "./SpaStage.ts"

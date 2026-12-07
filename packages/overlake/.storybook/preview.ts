@@ -1,7 +1,7 @@
 import "../src/globals.css"
 import "../stories/stage.css"
 
-import type { Preview } from "@storybook/react-vite"
+import type { Preview } from "@storybook/html-vite"
 
 import { COLORCLOCK } from "../src/colorclock.ts"
 import { PALETTE_NAMES } from "../src/palettes.ts"

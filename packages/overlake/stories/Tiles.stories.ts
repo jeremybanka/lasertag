@@ -1,4 +1,4 @@
-import type { Meta } from "@storybook/react-vite"
+import type { Meta } from "@storybook/html-vite"
 
 import { stage } from "./SpaStage.ts"
 import { StartScreen, TileSizes } from "./Tiles.demo.tsx"

@@ -1,7 +1,7 @@
 import { dirname, join, resolve } from "node:path"
 
 import spa from "@atom.io/spa/vite"
-import type { StorybookConfig } from "@storybook/react-vite"
+import type { StorybookConfig } from "@storybook/html-vite"
 import { mergeConfig } from "vite"
 
 /**
@@ -17,11 +17,11 @@ const config: StorybookConfig = {
 	addons: [getAbsolutePath(`@storybook/addon-docs`)],
 	core: { disableTelemetry: true },
 	framework: {
-		name: getAbsolutePath(`@storybook/react-vite`),
+		name: getAbsolutePath(`@storybook/html-vite`),
 		options: {},
 	},
-	// Storybook itself is a React app. Every `.tsx` file in this package is an
-	// SPA view; the stories mount them through `stories/SpaStage.ts`.
+	// Every `.tsx` file in this package is an SPA view; the stories mount them
+	// with SPA's own `stage`, through `stories/SpaStage.ts`.
 	viteFinal: (cfg) =>
 		mergeConfig(cfg, {
 			plugins: [

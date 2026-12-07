@@ -1,5 +1,6 @@
 /* Layout for story demos only. Component styling lives in CSS Modules. */
-spa-stage {
+/* The host SPA's `stage` mounts each story in. */
+atom-io-spa-story {
 	display: block;
 	min-height: 100vh;
 }

@@ -33,8 +33,9 @@ The short answer is yes. The findings are [at the end](#what-the-evaluation-foun
 pnpm --filter overlake storybook
 ```
 
-Storybook is a React application and the library is not, so each story mounts
-an SPA view inside a small React host (`stories/SpaStage.ts`). The toolbar's
+It runs Storybook's HTML framework, and each story mounts an SPA view with
+SPA's own `stage`, from `@atom.io/spa/storybook` (`stories/SpaStage.ts`); no
+React is involved. The toolbar's
 accent control moves the whole page around the Colorclock, and its palette
 control swaps the Colorclock for one of the fixed palettes below.
 
