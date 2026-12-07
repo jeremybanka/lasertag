@@ -1,4 +1,5 @@
 import "overlake/globals.css"
+import "overlake/components.css"
 
 import { render } from "@atom.io/spa"
 import { PageHeader, StartTile, TileGrid } from "overlake"

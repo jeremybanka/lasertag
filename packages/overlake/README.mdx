@@ -77,11 +77,16 @@ put in one before the README will write.
 
 ## Use it
 
+```bash
+pnpm add overlake @atom.io/spa atom.io
+```
+
 <StartScreen />
 
-The package exports TypeScript and CSS Modules as source. The application's
-bundler needs the SPA Vite plugin and CSS Modules; there is no build step here
-yet.
+The components ship compiled by SPA, so the application compiles only its own
+views. Their styles are in `components.css`, which nothing imports for you:
+import it once, after `globals.css` or `base.css`. The JavaScript itself
+imports no CSS, so it loads under SSR as well.
 
 State that more than one component cares about lives in atom.io atoms, which
 the package exports beside the components. For example, any component can
@@ -587,6 +592,10 @@ What was not evaluated:
   feathered turnstile.
 - **Assistive technology.** Roles, labels and focus outlines are in place, but
   nothing was run through a screen reader.
-- **Publishing.** No build and no emitted declarations. Brahmin's font
-  files are meant to ship with the package, by the author's decision; the
-  license they ship under is not yet written down here.
+- **Publishing.** `pnpm --filter overlake build` writes `dist` with
+  `vp pack`: the components compiled by SPA's own plugin, their types, one
+  `components.css` with classes named `overlake-…`, and the global
+  stylesheets, tokens and Brahmin's files as they are. Brahmin ships under
+  the package's license, MPL-2.0. A Vite application that installed the
+  packed tarball rendered a start screen in Brahmin and flipped a switch;
+  nothing else has consumed it yet.
