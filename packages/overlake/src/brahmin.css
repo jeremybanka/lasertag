@@ -4,6 +4,9 @@
  *
  * Brahmin ships as eight static masters, 0r (lightest) through 7r (heaviest).
  * They map onto the CSS weight scale one hundred at a time.
+ *
+ * The font files are part of overlake and ship under its license, the Mozilla
+ * Public License 2.0.
  */
 @font-face {
 	font-family: "Brahmin";

@@ -1,0 +1,6 @@
+/*
+ * In the source, each component imports its own styles. The published
+ * package gathers them all here, so an application imports this once, after
+ * `globals.css` or `base.css`. It is empty here so the same import works in
+ * both.
+ */
