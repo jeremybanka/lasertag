@@ -7,9 +7,8 @@ export default defineConfig(
 	globalIgnores(["storybook-static/"]),
 	{
 		// Foundations is shared by every framework's components, so it does not
-		// depend on SPA. `spa.ts` is the one adapter, until SPA takes it over.
+		// depend on SPA.
 		files: ["src/foundations/**/*.ts"],
-		ignores: ["src/foundations/spa.ts"],
 		languageOptions: { parser },
 		rules: {
 			"no-restricted-imports": [
@@ -19,7 +18,7 @@ export default defineConfig(
 						{
 							group: ["@atom.io/spa", "@atom.io/spa/*"],
 							message:
-								"overlake/foundations does not depend on SPA; put SPA adapters in src/foundations/spa.ts.",
+								"overlake/foundations does not depend on SPA, so other frameworks' components can share it.",
 						},
 					],
 				},

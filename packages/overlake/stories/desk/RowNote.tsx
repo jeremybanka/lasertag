@@ -43,7 +43,7 @@ export function RowNote(): SpaElement {
 			class={css.class}
 			role="status"
 			data-open={anchor() === null ? undefined : ``}
-			style={`--note-height: ${HEIGHT}px`}
+			style={{ "--note-height": `${HEIGHT}px` }}
 			floating:reference={anchor()}
 			floating:placement="top-end"
 			floating:middleware={MIDDLEWARE}

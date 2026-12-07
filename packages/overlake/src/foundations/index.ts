@@ -2,8 +2,7 @@
 /**
  * `overlake/foundations`: the behavior under the components, as plain DOM
  * attachments. Nothing here imports `@atom.io/spa`, so implementations in
- * other frameworks can share it; `overlake/foundations/spa` is the one
- * exception.
+ * other frameworks can share it.
  *
  * Each attachment takes an element and options and returns `{ update,
  * dispose }`. Each comes in Metro's two versions, chosen by `surface`: the

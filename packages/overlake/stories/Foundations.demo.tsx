@@ -45,7 +45,7 @@ export function BrahminWeights(): SpaElement {
 		<demo-page data-wide>
 			<PageHeader application="Metro for the web" title="brahmin" />
 			{WEIGHTS.map((weight) => (
-				<demo-weight key={weight} style={`font-weight: ${weight}`}>
+				<demo-weight key={weight} style={{ "font-weight": weight }}>
 					{weight} pack my box with five dozen liquor jugs
 				</demo-weight>
 			))}
@@ -64,13 +64,18 @@ export function Colorclock(): SpaElement {
 			<demo-clock>
 				{COLORCLOCK.map((hue) => (
 					<demo-hue key={hue}>
-						<demo-swatch data-true style={`background: var(--chroma-${hue})`} />
+						<demo-swatch
+							data-true
+							style={{ background: `var(--chroma-${hue})` }}
+						/>
 						{[`loud`, `drab`, `muted`].map((loudness) => (
 							<demo-scale key={loudness}>
 								{DARKNESS.map((step) => (
 									<demo-swatch
 										key={step}
-										style={`background: var(--chroma-${hue}-${loudness}-${step})`}
+										style={{
+											background: `var(--chroma-${hue}-${loudness}-${step})`,
+										}}
 									/>
 								))}
 							</demo-scale>
@@ -102,7 +107,7 @@ export function Colorclock(): SpaElement {
 					`--fg-color`,
 				].map((token) => (
 					<demo-chip key={token}>
-						<demo-swatch style={`background: var(${token})`} />
+						<demo-swatch style={{ background: `var(${token})` }} />
 						<small>{token.slice(2)}</small>
 					</demo-chip>
 				))}

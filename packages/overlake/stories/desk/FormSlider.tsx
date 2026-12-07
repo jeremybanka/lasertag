@@ -63,7 +63,9 @@ export function FormSlider(props: {
 				max={max}
 				step={step}
 				value={getValue()}
-				style={`--fill: ${(((getValue() - min) / (max - min)) * 100).toFixed(2)}%`}
+				style={{
+					"--fill": `${(((getValue() - min) / (max - min)) * 100).toFixed(2)}%`,
+				}}
 				onInput={(event) => {
 					setValue(event.currentTarget.valueAsNumber)
 				}}

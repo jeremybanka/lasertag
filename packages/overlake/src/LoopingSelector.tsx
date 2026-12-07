@@ -180,7 +180,7 @@ export function LoopingSelector(props: {
 						aria-selected={position === props.position()}
 						data-slot={position - props.position()}
 						data-gap={props.figure(position) === `` ? `` : undefined}
-						style={`--slot: ${position - props.position()}`}
+						style={{ "--slot": position - props.position() }}
 					>
 						<b>{props.figure(position)}</b>
 						<small>{props.caption?.(position)}</small>

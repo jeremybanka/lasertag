@@ -1,4 +1,4 @@
-import type { Children, SpaElement } from "@atom.io/spa"
+import type { Children, ForwardableProps, SpaElement } from "@atom.io/spa"
 
 import css from "./TileGrid.module.css"
 
@@ -10,16 +10,18 @@ import css from "./TileGrid.module.css"
  * it, as they do when an application launches from Start. The pressed tile is
  * the last to go. The number is the group's `order`.
  */
-export function TileGrid(props: {
-	children?: Children
-	columns?: number
-	feather?: number | undefined
-}): SpaElement {
+export function TileGrid(
+	props: ForwardableProps<{
+		children?: Children
+		columns?: number
+		feather?: number
+	}>,
+): SpaElement {
 	return (
 		<tile-grid
 			class={css.class}
 			data-feather={props.feather}
-			style={`--tile-columns: ${props.columns ?? 2}`}
+			style={{ "--tile-columns": props.columns ?? 2 }}
 		>
 			{props.children}
 		</tile-grid>

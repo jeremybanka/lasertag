@@ -172,7 +172,7 @@ export function ListPicker(props: {
 									key={index}
 									role="option"
 									tabIndex={-1}
-									style={`--order: ${index + 1}`}
+									style={{ "--order": index + 1 }}
 									aria-selected={getPicker().index === index}
 									onClick={() => {
 										take(index)
@@ -194,7 +194,10 @@ export function ListPicker(props: {
 			class={css.class}
 			data-open={getPicker().open ? `` : undefined}
 			data-disabled={props.disabled ? `` : undefined}
-			style={`--items: ${props.items.length}; --selected: ${getPicker().index}`}
+			style={{
+				"--items": props.items.length,
+				"--selected": getPicker().index,
+			}}
 		>
 			{props.header ? <small>{props.header}</small> : null}
 			<ul

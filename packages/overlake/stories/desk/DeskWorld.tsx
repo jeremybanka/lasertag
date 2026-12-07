@@ -295,7 +295,10 @@ export function DeskWorld(props: { start?: `overview` | `rail` }): SpaElement {
 			data-zoom={getView().zoom}
 			data-hints={getHints() ? `on` : `off`}
 			data-accent={DESK_SPACES[getView().space]?.hue}
-			style={`--desk-across: ${getView().space % DESK_ACROSS}; --desk-down: ${Math.floor(getView().space / DESK_ACROSS)}`}
+			style={{
+				"--desk-across": getView().space % DESK_ACROSS,
+				"--desk-down": Math.floor(getView().space / DESK_ACROSS),
+			}}
 			ref={(element) => {
 				if (element === world) return
 				world?.removeEventListener(`wheel`, onWheel)

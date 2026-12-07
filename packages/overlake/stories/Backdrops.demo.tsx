@@ -338,12 +338,12 @@ export function GrainBoard(): SpaElement {
 					<demo-plate
 						key={trial.name}
 						data-grain={trial.tiles ? `` : undefined}
-						style={[
-							trial.image ? `--grain-image: ${grainImage(trial.image)}` : ``,
-							trial.strength ? `--grain-strength: ${trial.strength}` : ``,
-						]
-							.filter(Boolean)
-							.join(`; `)}
+						style={{
+							"--grain-image": trial.image
+								? grainImage(trial.image)
+								: undefined,
+							"--grain-strength": trial.strength || undefined,
+						}}
 					>
 						{trial.ground ? (
 							<NoiseGrain blend="ground" {...trial.ground} />

@@ -118,7 +118,9 @@ export function StarRating(props: {
 			{Array.from({ length: count() }, (_, index) => (
 				<span
 					key={index}
-					style={`--fill: ${Math.min(Math.max(rating() - index, 0), 1) * 100}%`}
+					style={{
+						"--fill": `${Math.min(Math.max(rating() - index, 0), 1) * 100}%`,
+					}}
 				/>
 			))}
 		</star-rating>

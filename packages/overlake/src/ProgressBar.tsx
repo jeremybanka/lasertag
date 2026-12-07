@@ -1,4 +1,4 @@
-import type { SpaElement } from "@atom.io/spa"
+import type { ForwardableProps, SpaElement } from "@atom.io/spa"
 
 import css from "./ProgressBar.module.css"
 
@@ -7,11 +7,13 @@ import css from "./ProgressBar.module.css"
  * Without one it is indeterminate: five dots that cross the page, bunching in
  * the middle. This is the library's spinner and its loading skeleton.
  */
-export function ProgressBar(props: {
-	label: string
-	value?: number | undefined
-	max?: number
-}): SpaElement {
+export function ProgressBar(
+	props: ForwardableProps<{
+		label: string
+		value?: number
+		max?: number
+	}>,
+): SpaElement {
 	return (
 		<progress-bar class={css.class}>
 			{props.value === undefined ? (

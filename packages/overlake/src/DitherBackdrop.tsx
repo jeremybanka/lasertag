@@ -33,13 +33,13 @@ export function DitherBackdrop(
 		<dither-backdrop
 			class={css.class}
 			aria-hidden="true"
-			style={[
-				`--dither-mask: ${mask.image}`,
-				`--dither-columns: ${mask.columns}`,
-				`--dither-rows: ${mask.rows}`,
-				`--dither-cell: calc(${cell ?? 30} * var(--wp))`,
-				`--dither-color: var(--bg-wash-${level ?? 2})`,
-			].join(`; `)}
+			style={{
+				"--dither-mask": mask.image,
+				"--dither-columns": mask.columns,
+				"--dither-rows": mask.rows,
+				"--dither-cell": `calc(${cell ?? 30} * var(--wp))`,
+				"--dither-color": `var(--bg-wash-${level ?? 2})`,
+			}}
 		>
 			{children}
 		</dither-backdrop>

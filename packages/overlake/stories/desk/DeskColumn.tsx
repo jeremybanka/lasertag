@@ -117,7 +117,12 @@ export function DeskColumn(props: {
 	return (
 		<desk-column
 			class={css.class}
-			style={`flex-grow: ${props.weight}; --swipe-x: ${-getSwipe().offset}px; --swipe-side: ${getSwipe().side}; --swipe-settle: ${SWIPE_SETTLE}ms`}
+			style={{
+				"flex-grow": props.weight,
+				"--swipe-x": `${-getSwipe().offset}px`,
+				"--swipe-side": getSwipe().side,
+				"--swipe-settle": `${SWIPE_SETTLE}ms`,
+			}}
 			data-space={props.space}
 			data-column={props.column}
 			data-swiping={getSwipe().ghost === undefined ? undefined : ``}

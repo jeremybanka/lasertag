@@ -15,7 +15,6 @@
 		"./brahmin.css": "./src/brahmin.css",
 		"./components.css": "./src/components.css",
 		"./foundations": "./src/foundations/index.ts",
-		"./foundations/spa": "./src/foundations/spa.ts",
 		"./globals.css": "./src/globals.css"
 	},
 	"files": [
@@ -36,7 +35,7 @@
 		"tokens": "node scripts/generate-tokens.node.ts"
 	},
 	"devDependencies": {
-		"@atom.io/spa": "0.0.14",
+		"@atom.io/spa": "0.0.16",
 		"@floating-ui/dom": "1.8.0",
 		"@playwright/test": "1.65.2",
 		"@storybook/addon-docs": "10.6.10",
@@ -58,7 +57,7 @@
 		"vite": "catalog:"
 	},
 	"peerDependencies": {
-		"@atom.io/spa": "^0.0.14",
+		"@atom.io/spa": "^0.0.16",
 		"atom.io": "^0.54.13"
 	},
 	"publishConfig": {
@@ -74,10 +73,6 @@
 			"./foundations": {
 				"types": "./dist/foundations/index.d.ts",
 				"import": "./dist/foundations/index.js"
-			},
-			"./foundations/spa": {
-				"types": "./dist/foundations/spa.d.ts",
-				"import": "./dist/foundations/spa.js"
 			},
 			"./globals.css": "./dist/globals.css"
 		}

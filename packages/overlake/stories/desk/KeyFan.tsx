@@ -40,12 +40,21 @@ export function KeyFan(props: {
 			data-open={props.open ? `` : undefined}
 			data-form={form()}
 			data-shape={props.layout?.shape}
-			style={`--fan-x: ${props.x}px; --fan-y: ${props.y}px; --hint-width: ${size().width}px; --hint-height: ${size().height}px`}
+			style={{
+				"--fan-x": `${props.x}px`,
+				"--fan-y": `${props.y}px`,
+				"--hint-width": `${size().width}px`,
+				"--hint-height": `${size().height}px`,
+			}}
 		>
 			{props.commands.map((command, index) => (
 				<fan-slot
 					key={command.key}
-					style={`--x: ${at(index).x}px; --y: ${at(index).y}px; --order: ${index}`}
+					style={{
+						"--x": `${at(index).x}px`,
+						"--y": `${at(index).y}px`,
+						"--order": index,
+					}}
 				>
 					<HintPlate command={command} />
 				</fan-slot>

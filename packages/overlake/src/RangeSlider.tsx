@@ -54,7 +54,7 @@ export function RangeSlider(props: {
 					value={props.value}
 					defaultValue={props.defaultValue}
 					disabled={props.disabled}
-					style={`--fill: ${share(start(), min(), max())}`}
+					style={{ "--fill": share(start(), min(), max()) }}
 					onInput={(event) => {
 						const input = event.currentTarget
 						props.onInput?.(input.valueAsNumber)

@@ -23,10 +23,11 @@ export type ChartSeries = { label: string; values: number[] }
 const SAID = new Intl.NumberFormat(`en-US`)
 
 /** The series' color: one of the five, then the de-emphasis grey. */
-function seriesColor(index: number): string {
-	return index < SERIES_LIMIT
-		? `--series: var(--series-${index + 1})`
-		: `--series: var(--fg-soft-3)`
+function seriesColor(index: number): { "--series": string } {
+	return {
+		"--series":
+			index < SERIES_LIMIT ? `var(--series-${index + 1})` : `var(--fg-soft-3)`,
+	}
 }
 
 /** Roughly how wide a line of text is, at a type size of `font` pixels. */

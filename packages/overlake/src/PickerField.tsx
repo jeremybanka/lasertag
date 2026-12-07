@@ -1,4 +1,4 @@
-import type { SpaElement } from "@atom.io/spa"
+import type { ForwardableProps, SpaElement } from "@atom.io/spa"
 import { onCommit } from "@atom.io/spa"
 
 import css from "./PickerField.module.css"
@@ -11,14 +11,16 @@ import css from "./PickerField.module.css"
  * `DatePicker`, `TimePicker`, `TimeSpanPicker`, `RecurringDaysPicker` and a
  * `ListPicker` with a page of its own all wear it.
  */
-export function PickerField(props: {
-	text: string
-	open: boolean
-	header?: string | undefined
-	disabled?: boolean | undefined
-	opens?: `dialog` | `listbox`
-	onOpen: () => void
-}): SpaElement {
+export function PickerField(
+	props: ForwardableProps<{
+		text: string
+		open: boolean
+		header?: string
+		disabled?: boolean
+		opens?: `dialog` | `listbox`
+		onOpen: () => void
+	}>,
+): SpaElement {
 	let field: HTMLButtonElement | null = null
 	onCommit(
 		() => props.open,

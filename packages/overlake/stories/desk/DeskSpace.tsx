@@ -100,7 +100,7 @@ export function DeskSpace(props: { index: number }): SpaElement {
 			class={css.class}
 			data-accent={plan?.hue}
 			data-space={props.index}
-			style={`--space-index: ${props.index}`}
+			style={{ "--space-index": props.index }}
 			data-current={getView().space === props.index ? `` : undefined}
 		>
 			<space-ground aria-hidden="true">

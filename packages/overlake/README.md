@@ -278,14 +278,14 @@ Sizes are exact minified and level-9 gzip JavaScript byte counts. Declarations, 
 
 | Import                 | Minified JS |  Gzip JS |
 | ---------------------- | ----------: | -------: |
-| `overlake`             |    86,965 B | 30,476 B |
+| `overlake`             |    86,947 B | 30,463 B |
 | `overlake/foundations` |    19,913 B |  7,459 B |
 
 ### Usage examples
 
 | Recipe       | Entry                       | Minified JS | Gzip JS |
 | ------------ | --------------------------- | ----------: | ------: |
-| start screen | `examples/start-screen.tsx` |    12,324 B | 3,746 B |
+| start screen | `examples/start-screen.tsx` |    12,337 B | 3,734 B |
 
 Report maintained with [tonnage](https://github.com/jeremybanka/tonnage).
 
@@ -600,9 +600,10 @@ Where it pushed back:
   of which the turnstile renders. In CSS that means selecting `> *` across an
   ownership boundary, and the first version did, under the package's one
   `@lasertag-disable`. Where the stagger could be kept inside the component,
-  it was: `ExpanderView` and `LongList` take `items` rather than `children`
-  and wrap each in their own `<li>`. That is sound, but it bends the API, and
-  a library of staggered motion will meet this often. The feathered
+  it was: `ExpanderView` and `LongList` took `items` rather than `children`
+  and wrapped each in their own `<li>`. That was sound, but it bent the API.
+  SPA's `mapChildren` now lets `ExpanderView` take children and wrap each
+  one; `LongList` keeps its rows as data, which its jump list groups. The feathered
   `TurnstileView` now goes a third way: a `FeatherGroup` (or a `TileGrid`
   with `feather`) marks whose children take part, and script animates them
   (`feather.ts`), because it has to measure which parts are on screen and
@@ -624,8 +625,10 @@ What SPA made easier or harder:
 - There are no portals. Overlays use `<dialog>` and the top layer instead,
   which turned out to be the better design.
 - Under `exactOptionalPropertyTypes`, forwarding an optional prop from one
-  component to another needs `| undefined` on the receiving side.
-- `@atom.io/spa` is at 0.0.14. Its API may move under this package.
+  component to another needed `| undefined` on the receiving side. The
+  components that take forwarded props now use SPA's `ForwardableProps`.
+- `@atom.io/spa` is at 0.0.16. Its API may move under this package, as it did
+  in 0.0.16, when `style` went from a CSS string to an object.
 
 What was not evaluated:
 

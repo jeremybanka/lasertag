@@ -54,15 +54,14 @@ export function NoiseGrain(
 			aria-hidden="true"
 			data-blend={blend ?? `surface`}
 			data-scoped={scoped ? `` : undefined}
-			style={[
-				`--grain-x: ${(x * 100).toFixed(1)}%`,
-				`--grain-y: ${(y * 100).toFixed(1)}%`,
-				custom ? `--grain-image: ${grainImage(options)}` : ``,
-				strength === undefined ? `` : `--grain-strength: ${strength}`,
-				size === undefined ? `` : `--grain-size: calc(${size} * var(--wp))`,
-			]
-				.filter(Boolean)
-				.join(`; `)}
+			style={{
+				"--grain-x": `${(x * 100).toFixed(1)}%`,
+				"--grain-y": `${(y * 100).toFixed(1)}%`,
+				"--grain-image": custom ? grainImage(options) : undefined,
+				"--grain-strength": strength,
+				"--grain-size":
+					size === undefined ? undefined : `calc(${size} * var(--wp))`,
+			}}
 		/>
 	)
 }

@@ -67,9 +67,9 @@ export function PanoramaView(props: {
 			ref={(element) => {
 				root = element
 			}}
-			style={
-				props.image ? `--panorama-image: url("${props.image}")` : undefined
-			}
+			style={{
+				"--panorama-image": props.image ? `url("${props.image}")` : undefined,
+			}}
 		>
 			<panorama-backdrop>{props.backdrop}</panorama-backdrop>
 			<h1>{props.title}</h1>

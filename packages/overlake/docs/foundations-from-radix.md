@@ -462,14 +462,16 @@ them, once for the phone and once for the desk.
 `data-state="closed"`, wait for their animations and then hide, which is also
 how `<dialog>` and `popover` behave. That needs nothing from SPA. Things that
 leave the tree, such as a toast an application removes, a deleted row or an
-unpinned tile, need the renderer to hold the node, and SPA does that only
-through Motion. Its presence coordinator is created by `motionCapability`
-alone (`src/motion.ts`) and is not exported, and a root takes one coordinator
-(`spa: multiple presence coordinators`, `src/core.ts`). Any capability with an
-`exit()` takes part once a coordinator exists, so a CSS exit can be held today
-only on a root that also installs Motion. The fix belongs in SPA: create the
-coordinator in the runtime, or export it, so that a capability waiting on
-`getAnimations()` can hold a node without Motion.
+unpinned tile, need the renderer to hold the node. Until SPA 0.0.16 it did
+that only through Motion. Its presence coordinator was created by
+`motionCapability` alone (`src/motion.ts`) and was not exported, and a root
+takes one coordinator (`spa: multiple presence coordinators`, `src/core.ts`).
+Any capability with an `exit()` took part once a coordinator existed, so a CSS
+exit could be held only on a root that also installed Motion. The fix belonged
+in SPA, and 0.0.16 made it: `cssPresenceCapability`, from
+`@atom.io/spa/css-presence`, brings the same coordinator without Motion. Its
+`css:exit` marks a leaving node `data-spa-exit` and holds it until the CSS
+animations and transitions that the marker started have finished.
 
 **One contract between them:** focus moves when an overlay closes, not when
 its node is removed. During an exit SPA blurs focus inside the subtree and
@@ -480,9 +482,9 @@ focus on `<body>`.
 `overlake/foundations`, and a lint rule keeps `@atom.io/spa` out of it. It
 becomes a package of its own when a second framework implementation needs it,
 or when SPA wants a capability over it, since a renderer should not depend on
-a design system. Until SPA closes the presence gap, the CSS exit capability
-that belongs there goes in `src/foundations/spa.ts`, the one file allowed to
-know about SPA, exported at `overlake/foundations/spa`.
+a design system. The CSS exit capability that waited here for SPA,
+`src/foundations/spa.ts`, went once SPA had its own, so no file in
+foundations knows about SPA.
 
 ## A shape for overlake/foundations
 
@@ -562,8 +564,8 @@ run and the screen readers are still to do.
 
 ## What foundations has now
 
-Ten modules in `src/foundations/`, besides the shared types in `surface.ts`
-and the SPA capability in `spa.ts`. Each attachment has the shape above: made
+Ten modules in `src/foundations/`, besides the shared types in `surface.ts`.
+Each attachment has the shape above: made
 in a component's `ref`, updated from `onCommit`, disposed in `onCleanup`.
 Where Metro's two premises differ, it takes `surface: "phone" | "desk"`, and
 each choice is a named constant (`DESK_DIRECTIONS`, `DESK_REST`,
@@ -656,8 +658,8 @@ the whole row, gutters and margins included, so a column moved 56 px for
   makes the rest inert, which keeps the keys in already.
 - A glide has run only under a scripted mouse, never under a finger, and its
   feel has not been set against a phone.
-- `exitCapability`, at `overlake/foundations/spa`, has never run: SPA holds a
-  node only through Motion's coordinator, and nothing here installs Motion.
+- Nothing that leaves the tree plays an exit yet. SPA's `css:exit` would hold
+  it, and no component uses it.
 - `CloseWatcher` has not been tried on a phone, and nothing has run outside
   Chromium.
 - Positioning, the sixth step, has not started.

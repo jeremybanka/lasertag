@@ -70,7 +70,7 @@ export function ActionRail(): SpaElement {
 			role="group"
 			aria-label="Do to this row"
 			data-open={getHint().open ? `` : undefined}
-			style={`--hint-height: ${HEIGHT}px; --hint-key: ${HEIGHT}px`}
+			style={{ "--hint-height": `${HEIGHT}px`, "--hint-key": `${HEIGHT}px` }}
 			floating:reference={anchor()}
 			floating:placement="bottom-start"
 			floating:middleware={MIDDLEWARE}

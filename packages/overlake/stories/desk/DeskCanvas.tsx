@@ -228,7 +228,7 @@ export function DeskCanvas(props: { start?: `hints` }): SpaElement {
 					<canvas-mark
 						key={mark.id}
 						data-kind={mark.kind}
-						style={`left: ${mark.x}px; top: ${mark.y}px`}
+						style={{ left: `${mark.x}px`, top: `${mark.y}px` }}
 					>
 						<b />
 						<span>{mark.kind}</span>

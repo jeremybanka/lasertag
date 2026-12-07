@@ -51,7 +51,6 @@ export default defineConfig({
 			entry: {
 				index: "src/index.ts",
 				"foundations/index": "src/foundations/index.ts",
-				"foundations/spa": "src/foundations/spa.ts",
 			},
 			format: "esm",
 			outDir: "dist",

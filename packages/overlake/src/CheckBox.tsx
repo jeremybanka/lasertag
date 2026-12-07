@@ -1,4 +1,4 @@
-import type { Children, SpaElement } from "@atom.io/spa"
+import type { Children, ForwardableProps, SpaElement } from "@atom.io/spa"
 
 import css from "./CheckBox.module.css"
 
@@ -12,15 +12,17 @@ import css from "./CheckBox.module.css"
  * A box with no words beside it, such as one that checks a table row, needs
  * a `label` to be known by.
  */
-export function CheckBox(props: {
-	children?: Children
-	label?: string | undefined
-	name?: string
-	checked?: boolean
-	defaultChecked?: boolean
-	disabled?: boolean
-	onChange?: (checked: boolean) => void
-}): SpaElement {
+export function CheckBox(
+	props: ForwardableProps<{
+		children?: Children
+		label?: string
+		name?: string
+		checked?: boolean
+		defaultChecked?: boolean
+		disabled?: boolean
+		onChange?: (checked: boolean) => void
+	}>,
+): SpaElement {
 	return (
 		<check-box class={css.class}>
 			<label>

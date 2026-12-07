@@ -7,6 +7,7 @@ import {
 	useId,
 	useSetter,
 } from "@atom.io/spa"
+import type { StyleObject } from "@atom.io/spa/jsx-runtime"
 
 import css from "./ContextMenu.module.css"
 import type { LayerOptions } from "./foundations/layers.ts"
@@ -97,11 +98,12 @@ export function ContextMenu(props: {
 	const fold = (): void => {
 		setMenu((now) => (now.open ? { ...now, open: false } : now))
 	}
-	const placement = (): string => {
+	const placement = (): StyleObject => {
 		const menu = getMenu()
+		const edge = `${menu.edge}px`
 		return menu.side === `below`
-			? `left: ${menu.left}px; top: ${menu.edge}px; bottom: auto`
-			: `left: ${menu.left}px; top: auto; bottom: ${menu.edge}px`
+			? { left: `${menu.left}px`, top: edge, bottom: `auto` }
+			: { left: `${menu.left}px`, top: `auto`, bottom: edge }
 	}
 	return (
 		<context-menu class={css.class}>

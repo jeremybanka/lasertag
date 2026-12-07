@@ -65,33 +65,23 @@ export function People(): SpaElement {
 	)
 }
 
-function line(primary: string, secondary: string): () => Children {
-	return () => <ListRow primary={primary} secondary={secondary} />
-}
-
 export function Expanders(): SpaElement {
 	return (
 		<demo-page>
 			<PageHeader application="Lists" title="expander" />
-			<ExpanderView
-				header="design review"
-				detail="4 messages, 1 unread"
-				open
-				items={[
-					line(`Ana Ferreira`, `Prints are ready for Thursday`),
-					line(`Kofi Mensah`, `Re: type specimens`),
-					line(`Lin Wei`, `I can bring the loupe`),
-					line(`Studio B`, `Room booked`),
-				]}
-			/>
-			<ExpanderView
-				header="lunch"
-				detail="2 messages"
-				items={[
-					line(`Lin Wei`, `Lunch?`),
-					line(`Ana Ferreira`, `Yes. The usual place.`),
-				]}
-			/>
+			<ExpanderView header="design review" detail="4 messages, 1 unread" open>
+				<ListRow
+					primary="Ana Ferreira"
+					secondary="Prints are ready for Thursday"
+				/>
+				<ListRow primary="Kofi Mensah" secondary="Re: type specimens" />
+				<ListRow primary="Lin Wei" secondary="I can bring the loupe" />
+				<ListRow primary="Studio B" secondary="Room booked" />
+			</ExpanderView>
+			<ExpanderView header="lunch" detail="2 messages">
+				<ListRow primary="Lin Wei" secondary="Lunch?" />
+				<ListRow primary="Ana Ferreira" secondary="Yes. The usual place." />
+			</ExpanderView>
 		</demo-page>
 	)
 }
