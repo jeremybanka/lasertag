@@ -5,9 +5,9 @@
 	"type": "module",
 	"dependencies": {
 		"@babel/core": "8.1.5",
-		"@solidjs/babel-plugin": "2.0.3",
-		"@solidjs/web": "2.0.4",
-		"solid-js": "2.0.4",
+		"@solidjs/babel-plugin": "2.0.4",
+		"@solidjs/web": "2.0.5",
+		"solid-js": "2.0.5",
 		"typescript": "7.1.0-dev.20261202.1"
 	}
 }
