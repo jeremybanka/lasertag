@@ -9,6 +9,7 @@ import { MetroIcon } from "../src/MetroIcon.tsx"
 import { PageHeader } from "../src/PageHeader.tsx"
 import { PALETTE_NAMES } from "../src/palettes.ts"
 import { PushButton } from "../src/PushButton.tsx"
+import { DAYPARTS, SKIES, SKY_CONDITIONS, skyPalette } from "../src/sky.ts"
 import { StartTile } from "../src/StartTile.tsx"
 import { TextBlock } from "../src/TextBlock.tsx"
 import { TileGrid } from "../src/TileGrid.tsx"
@@ -151,10 +152,33 @@ export function Palettes(): SpaElement {
 			</TextBlock>
 			<demo-board>
 				<PaletteSample />
-				{PALETTE_NAMES.map((name) => (
+				{PALETTE_NAMES.filter((name) => !(name in SKIES)).map((name) => (
 					<PaletteSample key={name} name={name} />
 				))}
 			</demo-board>
+		</demo-page>
+	)
+}
+
+/** The sky palettes: every condition at dawn, by day, at dusk and by night. */
+export function Skies(): SpaElement {
+	return (
+		<demo-page data-wide>
+			<PageHeader application="Metro for the web" title="skies" />
+			<TextBlock variant="subtle">
+				A palette for each weather condition at each part of the day. Pick one
+				from the palette toolbar and the page fades to it.
+			</TextBlock>
+			{SKY_CONDITIONS.map((condition) => (
+				<demo-board key={condition}>
+					{DAYPARTS.map((daypart) => (
+						<PaletteSample
+							key={daypart}
+							name={skyPalette(condition, daypart)}
+						/>
+					))}
+				</demo-board>
+			))}
 		</demo-page>
 	)
 }
