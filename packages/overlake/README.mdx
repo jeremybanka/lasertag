@@ -8,21 +8,22 @@ import config from "./tonnage.config.ts"
 
 # overlake
 
-A component library for [`@atom.io/spa`](https://www.npmjs.com/package/@atom.io/spa)
-in the Windows Phone 7 design language, written to the Lasertag conventions.
+A component library for [`@atom.io/spa`](https://www.npmjs.com/package/@atom.io/spa),
+written to the Lasertag conventions. overlake is inspired by the Metro design
+language of the early 2010s, and is a functional extension of the principles
+set forth by it.
 
-Overlake is a codename, and may change. The longer plan is a cluster of
-packages: one set of module stylesheets, checked continuously against
+The longer plan for overlake is a cluster of packages: one set of module stylesheets, checked continuously against
 component implementations in several frameworks. This package is the first of
 those, for SPA, and for now the stylesheets live in it beside the components.
 
 This package is an evaluation: can Lasertag carry a whole component library?
 The short answer is yes. The findings are [at the end](#what-the-evaluation-found).
 
-- [docs/style-guide.md](docs/style-guide.md) is the design language, restated
+- [docs/style-guide.md](docs/style-guide.md) is overlake's design language,
   for the web.
-- [docs/wp7-reference-digest.md](docs/wp7-reference-digest.md) is the evidence:
-  every duration, curve and dimension, with where it was read.
+- [docs/principles.md](docs/principles.md) is overlake's principles: every
+  duration, curve and dimension the components hold to.
 - [docs/foundations-from-radix.md](docs/foundations-from-radix.md) is the case
   for a shared layer of behavior under the components, and what to take from
   Radix to build it.
@@ -157,18 +158,18 @@ value in an atom and update that from `onInput` or `onChange`. For a control
 that should simply start somewhere and then be the person's, use the
 `default` prop.
 
-`TextBox` also carries what the phone's text box added: a `description`
+`TextBox` also carries what Metro's text box added: a `description`
 under it, an `invalid` message in its place, a count against `maxLength`
 while it has focus, and an `action` glyph at its end, such as a search,
 which is handed the text, as Enter is. `AutoCompleteBox` is a text box whose
 matching items drop down under it as the letters go in; it matches the start
 of an item, anywhere in it, or the start of any word, as `filter` says.
 
-`DatePicker` is the phone's: a slab that shows the date in words and opens a
+`DatePicker` is Metro's: a slab that shows the date in words and opens a
 page with three wheels, for the month, the day and the year, each of which
 goes around forever. A tick keeps the date and a cross leaves the old one.
 The wheels drag, and a flicked wheel spins on and slows to rest on an item,
-by the toolkit's own physics, unless a touch catches it first. They turn
+unless a touch catches it first. They turn
 under a mouse wheel, take a tap on any item, and answer the arrow keys;
 turning the month or the year keeps the day, pulled back if
 the month is too short for it. The date is kept in `datePickerAtoms` as
@@ -184,45 +185,45 @@ kept in `timePickerAtoms` as `18:30` either way.
 `TimeSpanPicker` picks a length of time on wheels for the hours, the minutes
 and, unless `seconds` is false, the seconds, and keeps it in
 `timeSpanPickerAtoms` as a count of seconds. `RecurringDaysPicker` says the
-days an alarm goes off the way the phone does (`weekdays`, `weekends`,
+days an alarm goes off the way Metro does (`weekdays`, `weekends`,
 `every day`, `only once`, or `Mon, Wed, Fri`) and opens a page with a check
 box for each day. Every one of these pickers is a `PickerField`, the slab,
 and a `PickerPage`, the page with the tick and the cross, which sets wheels
 side by side or, with `form="list"`, runs its contents down the page.
 
-`StarRating` is the toolkit's Rating: accent stars up to the rating and grey
-ones past it. A touch or a drag along the row sets it, as do the arrow keys,
+`StarRating` is a rating: accent stars up to the rating and grey ones past
+it. A touch or a drag along the row sets it, as do the arrow keys,
 Home and End, while a drag up or down on it still scrolls the page; `half`
 stops on halves, and `readOnly` draws a small picture of a rating.
 
 `ListPicker` unfolds in place with five items or fewer. With more, it opens a
-page of its own, the way the phone picks a ringtone: the items one to a line
+page of its own, the way Metro picks a ringtone: the items one to a line
 in large light type, the chosen one in the accent color, and a touch on one
 takes it. `mode` overrides the count.
 
 ### Chrome
 
-`StatusBar` is the phone's system tray: 32 pixels across the top of the page
+`StatusBar` is Metro's status bar: 32 pixels across the top of the page
 with the clock at its right. The signal, network, Wi-Fi and battery stay out
 of sight until it is tapped, then slide in for eight seconds; `pinned` keeps
-them out. With `progress` it is also the WP7.5 progress indicator, a line of
+them out. With `progress` it is also the progress indicator, a line of
 text with the five dots, or a thin bar for a known share, along its top. It
 keeps the local time itself unless it is given a `time`.
 
-`PivotView` takes `locked` to hold it on the item it is showing, as the
-toolkit's LockablePivot does while a list is in selection mode: the other
-headers go and a swipe stays put.
+`PivotView` takes `locked` to hold it on the item it is showing, as a pivot
+is held while a list on it is in selection mode: the other headers go and a
+swipe stays put.
 
 ### Motion
 
-`TurnstileView` changes pages through the toolkit's transitions, the
-turnstile by default; `transition` picks `slide-up`, `slide-left`, `swivel`,
-`swivel-full-screen` or `rotate` instead, each with the toolkit's durations
-and curves, and each running one way going forward and the other going back.
+`TurnstileView` changes pages through Metro's transitions, the turnstile by
+default; `transition` picks `slide-up`, `slide-left`, `swivel`,
+`swivel-full-screen` or `rotate` instead, each with the durations and curves
+in [docs/principles.md](docs/principles.md), and each running one way going
+forward and the other going back.
 `rotate` turns a quarter; set `--rotate-angle: 180deg` for the half turn.
-As a pivot item arrives, its lines come in on a slant, as the toolkit's
-SlideInEffect has them: each line marked with `slideIn` starts 50 pixels
-further out than the one above it. A `ListRow` marks its two lines itself.
+As a pivot item arrives, its lines come in on a slant: each line marked
+with `slideIn` starts 50 pixels further out than the one above it. A `ListRow` marks its two lines itself.
 
 ### Data
 
@@ -292,41 +293,40 @@ Left out on purpose, because the language has no place for them:
 - **Breadcrumb, Pagination, Navigation Menu, Sidebar.** Depth is a turnstile;
   breadth is a pivot or a panorama.
 - **Aspect Ratio, Resizable.** Layout utilities, not Metro controls.
-- **Kbd, Input OTP.** The phone had no keys to name, and a code is a
+- **Kbd, Input OTP.** A phone has no keys to name, and a code is a
   `TextBox` with `type="tel"` and a `maxLength`.
 
-## Coming from the Windows Phone Toolkit
+## Metro's controls
 
-The toolkit filled in what the phone's own controls left out, so between the
-two it is the whole of the WP7 system.
+The controls Metro is known for, and where each one is here.
 
-| Toolkit                                 | Here                                          |
-| --------------------------------------- | --------------------------------------------- |
-| AutoCompleteBox                         | `AutoCompleteBox`                             |
-| ContextMenu                             | `ContextMenu`                                 |
-| CustomMessageBox                        | `MessageBox`                                  |
-| DatePicker, TimePicker, LoopingSelector | `DatePicker`, `TimePicker`, `LoopingSelector` |
-| ExpanderView                            | `ExpanderView`                                |
-| HubTile                                 | `LiveTile`                                    |
-| ListPicker                              | `ListPicker`                                  |
-| LockablePivot                           | `PivotView` with `locked`                     |
-| LongListSelector                        | `LongList`                                    |
-| LongListMultiSelector, MultiselectList  | `MultiselectList`                             |
-| PerformanceProgressBar                  | `ProgressBar`                                 |
-| PhoneTextBox                            | `TextBox`                                     |
-| Rating                                  | `StarRating`                                  |
-| RecurringDaysPicker                     | `RecurringDaysPicker`                         |
-| SlideInEffect                           | `slideIn`, on a `PivotView`                   |
-| SystemTray, ProgressIndicator           | `StatusBar`                                   |
-| TiltEffect                              | `tilt`                                        |
-| TimeSpanPicker                          | `TimeSpanPicker`                              |
-| ToggleSwitch                            | `ToggleSwitch`                                |
-| TurnstileFeatherEffect                  | `FeatherGroup`, `featherTurnstile`            |
-| TransitionService                       | `TurnstileView` with `transition`             |
+| Metro                                 | Here                                          |
+| ------------------------------------- | --------------------------------------------- |
+| Auto-complete box                     | `AutoCompleteBox`                             |
+| Context menu                          | `ContextMenu`                                 |
+| Message box                           | `MessageBox`                                  |
+| Date and time pickers, looping wheel  | `DatePicker`, `TimePicker`, `LoopingSelector` |
+| Expander                              | `ExpanderView`                                |
+| Live tile                             | `LiveTile`                                    |
+| List picker                           | `ListPicker`                                  |
+| Lockable pivot                        | `PivotView` with `locked`                     |
+| Long list with a jump list            | `LongList`                                    |
+| Multiselect list                      | `MultiselectList`                             |
+| Indeterminate progress, the five dots | `ProgressBar`                                 |
+| Text box with a hint, count or action | `TextBox`                                     |
+| Rating                                | `StarRating`                                  |
+| Recurring days picker                 | `RecurringDaysPicker`                         |
+| Slide-in                              | `slideIn`, on a `PivotView`                   |
+| System tray, progress indicator       | `StatusBar`                                   |
+| Tilt                                  | `tilt`                                        |
+| Time span picker                      | `TimeSpanPicker`                              |
+| Toggle switch                         | `ToggleSwitch`                                |
+| Feathered turnstile                   | `FeatherGroup`, `featherTurnstile`            |
+| Page transitions                      | `TurnstileView` with `transition`             |
 
-Left out: the Roll storyboard, which has no arriving half to pair it with;
-MapExtensions and GestureService, which belong to the platform rather than
-the language; and WrapPanel, which is CSS's `flex-wrap`.
+Left out: the roll transition, which has no arriving half to pair it with;
+maps and raw gestures, which belong to a platform rather than the language;
+and a wrap panel, which is CSS's `flex-wrap`.
 
 ## Palettes
 
@@ -338,16 +338,16 @@ palette instead:
 <html data-palette="kim-orange"></html>
 ```
 
-| Name           | Page      | Tiles     | Ink on tiles | From                                    |
-| -------------- | --------- | --------- | ------------ | --------------------------------------- |
-| `wp-blue`      | black     | `#1ba1e2` | white        | Windows Phone 7, dark theme, blue       |
-| `wp-green`     | black     | `#339933` | white        | Windows Phone 7, dark theme, green      |
-| `kim-grey`     | `#bcbcbc` | `#dcdcdc` | black        | Andrew Kim, "The Next Microsoft" (2012) |
-| `kim-charcoal` | black     | `#262626` | white        | the same                                |
-| `kim-orange`   | black     | `#ff420a` | white        | the same                                |
-| `kim-lime`     | `#bcbcbc` | `#cbff00` | black        | the same                                |
-| `kim-cyan`     | black     | `#7bddea` | white        | the same                                |
-| `kim-navy`     | black     | `#14285b` | white        | the same                                |
+| Name           | Page      | Tiles     | Ink on tiles | From                               |
+| -------------- | --------- | --------- | ------------ | ---------------------------------- |
+| `wp-blue`      | black     | `#1ba1e2` | white        | Metro's dark theme, blue accent    |
+| `wp-green`     | black     | `#339933` | white        | Metro's dark theme, green accent   |
+| `kim-grey`     | `#bcbcbc` | `#dcdcdc` | black        | Andrew Kim, a brand concept (2012) |
+| `kim-charcoal` | black     | `#262626` | white        | the same                           |
+| `kim-orange`   | black     | `#ff420a` | white        | the same                           |
+| `kim-lime`     | `#bcbcbc` | `#cbff00` | black        | the same                           |
+| `kim-cyan`     | black     | `#7bddea` | white        | the same                           |
+| `kim-navy`     | black     | `#14285b` | white        | the same                           |
 
 A palette is four colors in `src/palettes.ts`: page, ink, tile and ink on
 tile. `pnpm --filter overlake run tokens` works every other token out from
@@ -399,8 +399,8 @@ of the library yet. What it tries:
   ground is drawn after the plane has arrived, so the move keeps its frames.
 - **A timetable.** Rows are 27 pixels tall and set on shared columns. The
   only structure is type and alignment.
-- **Pivots that peek.** A column's views are a pivot at a third of the phone's
-  size, cut off by the column's edge. The wheel turns them when the pointer is
+- **Pivots that peek.** A column's views are a pivot at a third of the phone
+  surface's size, cut off by the column's edge. The wheel turns them when the pointer is
   on them, and a mark says so. A sideways swipe on a trackpad turns them from
   anywhere in the column.
 - **One cursor.** The pointer and the keys move the same cursor. WASD, HJKL
@@ -448,7 +448,7 @@ of the library yet. What it tries:
   or comes in, and one click over a column's headers turns its view. Fingers
   on a trackpad are not clicks. Going sideways over a column they carry its
   page with them, with the next view's page beside it, the way a finger
-  carries a pivot on the phone. Past the middle the page turns; let go a
+  carries a pivot on the phone surface. Past the middle the page turns; let go a
   fifth of the way along it turns too, and short of that it goes back. One
   swipe turns one page, however long it coasts. No browser says which of the
   two it is hearing, so the desk goes by what each sends: a wheel's old
@@ -470,7 +470,7 @@ of the library yet. What it tries:
   timetable: a name, a control and a remark on shared tracks, one row tall.
   Tab goes on, and so do W and S, J and K and the arrows unless a letter is
   being typed; A and D, H and L and the sideways arrows change the row they
-  are on. What each phone control became:
+  are on. What each phone-surface control became:
 
   | Phone                  | Desk         | What changed                                             |
   | ---------------------- | ------------ | -------------------------------------------------------- |
@@ -495,7 +495,7 @@ of the library yet. What it tries:
   `JumpList`, the desk's `LongList`. No row is spent on a group heading: each
   group's letter hangs in the margin beside its first row and stays at the top
   while the group passes. `q` and `e` go a group back and a group on. The
-  phone's jump list, which fills the screen with every letter, is here a small
+  phone surface's jump list, which fills the screen with every letter, is here a small
   block of tiles that drops from the letter it was asked from. `g` brings it
   out, or a click on a letter in the margin; then a letter is a place to go
   and not a command, so `g` then `k` is two keystrokes to anything under K.
@@ -507,10 +507,10 @@ of the library yet. What it tries:
   with the ones outside. Right opens it and left shuts it, as they set a
   switch; Enter, Space or a click turns it over; the cursor skips what a shut
   fold holds. The rows arrive together from a few pixels up, not one after
-  another from 150 as they do on the phone.
+  another from 150 as they do on the phone surface.
 - **A question, asked where you are looking.** `DeskMessage` is the desk's
-  `MessageBox`, but it is not docked to the top of the window as the phone's
-  is. It hangs off the row or button that had the keys when it was asked, as
+  `MessageBox`, but it is not docked to the top of the window as the phone
+  surface's is. It hangs off the row or button that had the keys when it was asked, as
   wide as that row, as though the row had opened downward. The rest of the
   page is washed back and that row is not. Its answers lie in the order of
   their keys, `c` to cancel on the left and `v` to confirm on the right,

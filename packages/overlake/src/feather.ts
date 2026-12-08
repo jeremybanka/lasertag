@@ -5,21 +5,19 @@ import {
 } from "./easing.ts"
 
 /**
- * The Windows Phone Toolkit's TurnstileFeatherEffect: instead of the page
- * swinging as one sheet, its parts swing one after another, top to bottom.
+ * A feathered turnstile: instead of the page swinging as one sheet, its parts
+ * swing one after another, top to bottom.
  *
- * This follows `TurnstileFeatherEffect.cs`. The parts are the children of
- * every `FeatherGroup` on the page, taken in group order and then in document
- * order. Only parts that are on screen take a turn, so a long list costs no
- * more time than the rows you can see. Each part hinges a fifth of its own
- * width to its left, and all of them share one vanishing point at the middle
- * of the view. Parts leaving stay until their turn and vanish as it ends;
- * parts arriving stay hidden until their turn begins.
+ * The parts are the children of every `FeatherGroup` on the page, taken in
+ * group order and then in document order. Only parts that are on screen take a
+ * turn, so a long list costs no more time than the rows you can see. Each part
+ * hinges a fifth of its own width to its left, and all of them share one
+ * vanishing point at the middle of the view. Parts leaving stay until their
+ * turn and vanish as it ends; parts arriving stay hidden until their turn
+ * begins.
  *
- * Going forward, the part that was pressed leaves last. The toolkit does not
- * do this; the phone's own Start screen and lists are remembered doing it,
- * and no published number says how long the pressed part lingered, so here
- * it simply takes the last turn.
+ * Going forward, the part that was pressed leaves last. It simply takes the
+ * last turn, and lingers no longer than any other part.
  *
  * The script sets each part's pose itself, once a frame, rather than handing
  * the browser a set of animations to run. Mobile Safari left parts stuck
@@ -29,7 +27,7 @@ import {
  *
  * Durations, delays and angles are read from the tokens in
  * `tokens/motion.css`, so the reduced-motion override there applies here as
- * well. The curves are ExponentialEase with an exponent of 6, computed
+ * well. The curves are exponential eases with an exponent of 6, computed
  * exactly rather than read from the tokens' approximations.
  */
 const TURNS = {
@@ -60,8 +58,9 @@ const EASE_OUT = exponentialEaseOut(6)
 const EASE_IN = exponentialEaseIn(6)
 
 /**
- * `FeatheringCenterOfRotationX` is -0.2: the hinge is 70% of the part's width
- * to the left of its middle. CSS turns the opposite way to PlaneProjection.
+ * The hinge is a fifth of the part's width beyond its left edge: 70% of its
+ * width to the left of its middle. The angle tokens turn the other way to
+ * CSS's `rotateY`, so the angle is negated, as the stylesheet does.
  */
 function turned(degrees: number): string {
 	return `perspective(var(--perspective)) translateX(-70%) rotateY(${(-degrees).toFixed(3)}deg) translateX(70%)`

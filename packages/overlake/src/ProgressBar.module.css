@@ -1,8 +1,8 @@
 /*
- * The indeterminate bar is the toolkit's PerformanceProgressBar: five 4 by 4
- * dots on a 4.4 second loop, each starting 200ms after the last. A dot runs
- * to a third of the width in 500ms (ExponentialEase EaseOut, Exponent 1),
- * drifts to two thirds over 1.5 seconds, then leaves in 500ms (EaseIn).
+ * The indeterminate bar is five 4 by 4 dots on a 4.4 second loop, each starting
+ * 200ms after the last. A dot runs to a third of the width in 500ms (an
+ * exponential ease-out, exponent 1), drifts to two thirds over 1.5 seconds,
+ * then leaves in 500ms (the matching ease-in).
  */
 progress-bar.class {
 	display: block;

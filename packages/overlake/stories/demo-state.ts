@@ -8,7 +8,7 @@ export const messageBoxOpenAtom = atom<boolean>({
 	default: false,
 })
 
-/** Which of the toolkit's page transitions the transitions demo shows. */
+/** Which page transition the transitions demo shows. */
 export const transitionKindAtom = atom<PageTransition>({
 	key: `demoTransitionKind`,
 	default: `slide-up`,

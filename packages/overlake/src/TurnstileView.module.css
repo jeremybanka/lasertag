@@ -1,11 +1,12 @@
 /*
- * The toolkit's page transitions (`Transitions/Storyboards/*.xaml`). The
- * outgoing page always finishes leaving before the incoming one starts to
- * arrive. Each transition sets how long each half takes and on what curve;
- * the default is the turnstile's: 250ms out on ExponentialEase EaseIn and
- * 350ms in on EaseOut, both with an exponent of 6.
+ * Page transitions. The outgoing page always finishes leaving before the
+ * incoming one starts to arrive. Each transition sets how long each half
+ * takes and on what curve; the default is the turnstile's: 250ms out on an
+ * exponential ease-in and 350ms in on the ease-out, both with an exponent
+ * of 6.
  *
- * CSS turns the opposite way to PlaneProjection, so every angle is negated.
+ * The turnstile and swivel angle tokens count the other way from CSS's
+ * rotations, so their keyframes negate them.
  */
 turnstile-view.class {
 	--page-in-duration: var(--duration-enter);
@@ -69,7 +70,7 @@ turnstile-view.class {
 		}
 	}
 
-	/* Slide: 350ms in and 250ms out, and the toolkit leaves on EaseOut too. */
+	/* Slide: 350ms in and 250ms out, and it leaves on the ease-out too. */
 	&[data-transition="slide-up"] {
 		--page-out-ease: var(--ease-enter);
 
@@ -123,7 +124,8 @@ turnstile-view.class {
 
 	/*
 	 * Swivel: the page tips about its horizontal middle. Going forward it
-	 * leaves on a much sharper curve, ExponentialEase with an exponent of 15.
+	 * leaves on a much sharper curve, an exponential ease-in with an exponent
+	 * of 15.
 	 * Coming back it holds edge-on for 200ms, then settles; its keyframes
 	 * carry their own curves.
 	 */
@@ -178,8 +180,9 @@ turnstile-view.class {
 	}
 
 	/*
-	 * Rotate: 250ms each way. The turn is on ExponentialEase with an exponent
-	 * of 1 and the fade on SineEase, so each is an animation of its own.
+	 * Rotate: 250ms each way. The turn is on an exponential ease with an
+	 * exponent of 1 and the fade on a sine ease-out, so each is an animation
+	 * of its own.
 	 */
 	&[data-transition="rotate"] {
 		--page-in-duration: var(--duration-exit);
@@ -365,7 +368,7 @@ turnstile-view.class {
 	}
 }
 
-/* Edge-on and hidden for 200ms, then 150ms to settle on Exp(6) EaseOut. */
+/* Edge-on and hidden for 200ms, then 150ms to settle on the ease-out. */
 @keyframes swivel-backward-in {
 	from {
 		opacity: 0;

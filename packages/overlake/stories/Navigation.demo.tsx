@@ -281,7 +281,7 @@ function TransitionDetail(): SpaElement {
 
 const TRANSITION_PAGES = { home: TransitionHome, detail: TransitionDetail }
 
-/** The toolkit's page transitions, one at a time. */
+/** The page transitions, one at a time. */
 export function TransitionsDemo(): SpaElement {
 	const getKind = useGetter(transitionKindAtom)
 	return (
@@ -296,7 +296,7 @@ export function TransitionsDemo(): SpaElement {
 	)
 }
 
-/** The toolkit's LockablePivot: a pivot that can be held on one item. */
+/** A pivot that can be held on one item. */
 export function LockedPivotDemo(): SpaElement {
 	const getLocked = useGetter(pivotLockedAtom)
 	return (

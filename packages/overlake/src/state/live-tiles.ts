@@ -1,7 +1,7 @@
 import { atomFamily } from "atom.io"
 
 /**
- * The four faces of a live tile, after the toolkit's HubTile.
+ * The four faces of a live tile.
  *
  * - `expanded`: the artwork fills the tile.
  * - `semiexpanded`: the title block slides down over the top of the artwork.
@@ -21,7 +21,7 @@ export const liveTileAtoms = atomFamily<LiveTileFace, string>({
 	default: { state: `expanded`, previous: `expanded` },
 })
 
-/** HubTileService's state machine: one step of a tile's cycle. */
+/** The live tiles' state machine: one step of a tile's cycle. */
 export function nextLiveTileFace(
 	face: LiveTileFace,
 	canFlip: boolean,
@@ -42,7 +42,7 @@ export function nextLiveTileFace(
 }
 
 /*
- * HubTileService's scheduler. One timer serves every tile on the page. It
+ * The live tiles' scheduler. One timer serves every tile on the page. It
  * first fires 2.5 seconds after the first tile enlists, then at a random
  * interval of 100 to 3000 milliseconds. Each tick advances one tile, and that
  * tile then sits out the next three ticks.

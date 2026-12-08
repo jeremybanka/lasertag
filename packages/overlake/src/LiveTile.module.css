@@ -1,7 +1,7 @@
 /*
- * After the toolkit's HubTile. Every state change takes 850ms on CubicEase
- * EaseOut. The title panel is two tiles tall: the title block above, the
- * artwork below. It rests at 0, -0.4566 or -1 tile heights.
+ * A live tile. Every state change takes 850ms on a cubic ease-out. The title
+ * panel is two tiles tall: the title block above, the artwork below. It rests
+ * at 0, -0.4566 or -1 tile heights.
  */
 live-tile.class {
 	display: block;

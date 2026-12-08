@@ -5,8 +5,8 @@
  * - `chromata.css` and `accents.css` from `chromata.json`, the swatch table
  *   sampled from the figures of "Sound & Vision" (see docs/style-guide.md).
  * - `palettes.css` from the four colors of each palette in `palettes.ts`.
- * - `motion.css` from the Silverlight easing formulas and the Windows Phone
- *   Toolkit storyboards, sampled into CSS `linear()` easing functions.
+ * - `easings.css` from the exponential, power and sine easing formulas,
+ *   sampled into CSS `linear()` easing functions.
  *
  * Run with `pnpm tokens`. The outputs are committed; do not edit them by hand.
  */
@@ -283,7 +283,7 @@ function legible(hex: string, ground: string, ratio: number): string {
 	return toward < 0 ? `#000000` : `#ffffff`
 }
 
-/** `over` laid on `under` at `alpha`, the way the phone blended its brushes. */
+/** `over` laid on `under` at `alpha`, mixed channel by channel. */
 function blend(under: string, over: string, alpha: number): string {
 	const channel = (hex: string, at: number) =>
 		Number.parseInt(hex.slice(at, at + 2), 16)
@@ -385,7 +385,7 @@ const TEXT_CONTRAST = 4.5
  * read on the page, and otherwise the same hue at the nearest lightness that
  * can. A tile with no hue at all hands both jobs to the ink. The page's
  * tints, the soft text colors and the borders are the ink laid on the page
- * at the opacities of the phone's dark theme.
+ * at the opacities of the dark theme.
  */
 function paletteTokens(palette: Palette): string[] {
 	const { scheme, page, ink, tile, onTile } = palette
@@ -474,7 +474,7 @@ function palettesCss(): string {
 
 type Ease = (t: number) => number
 
-/** Silverlight's EasingFunctionBase: every function defines only its EaseIn. */
+/** Each easing is defined by its ease-in; the other two modes mirror it. */
 const easeIn = (f: Ease): Ease => f
 const easeOut =
 	(f: Ease): Ease =>
@@ -485,17 +485,17 @@ const easeInOut =
 	(t) =>
 		t < 0.5 ? f(t * 2) / 2 : 1 - f((1 - t) * 2) / 2
 
-/** ExponentialEase: (e^(at) - 1) / (e^a - 1). */
+/** Exponential: (e^(at) - 1) / (e^a - 1). */
 const exponential =
 	(exponent: number): Ease =>
 	(t) =>
 		exponent === 0 ? t : (Math.exp(exponent * t) - 1) / (Math.exp(exponent) - 1)
-/** PowerEase: t^p. QuadraticEase, CubicEase and QuarticEase are p = 2, 3, 4. */
+/** Power: t^p. Quadratic, cubic and quartic are p = 2, 3, 4. */
 const power =
 	(p: number): Ease =>
 	(t) =>
 		t ** p
-/** SineEase: 1 - sin(pi/2 * (1 - t)). */
+/** Sine: 1 - sin(pi/2 * (1 - t)). */
 const sine: Ease = (t) => 1 - Math.sin((Math.PI / 2) * (1 - t))
 
 /**
@@ -535,67 +535,67 @@ function toLinear(f: Ease, tolerance = 0.0015): string {
 const EASINGS: [name: string, source: string, f: Ease][] = [
 	[
 		`--ease-enter`,
-		`ExponentialEase EaseOut, Exponent 6: turnstile, slide and swivel arrivals`,
+		`exponential ease-out, exponent 6: turnstile, slide and swivel arrivals`,
 		easeOut(exponential(6)),
 	],
 	[
 		`--ease-exit`,
-		`ExponentialEase EaseIn, Exponent 6: turnstile and swivel departures`,
+		`exponential ease-in, exponent 6: turnstile and swivel departures`,
 		easeIn(exponential(6)),
 	],
 	[
 		`--ease-out-exponential-5`,
-		`ExponentialEase EaseOut, Exponent 5: panorama flick, snap and entrance; SlideInEffect`,
+		`exponential ease-out, exponent 5: panorama flick, snap and entrance; slide-in`,
 		easeOut(exponential(5)),
 	],
 	[
 		`--ease-in-exponential-5`,
-		`ExponentialEase EaseIn, Exponent 5: full-page picker departure`,
+		`exponential ease-in, exponent 5: full-page picker departure`,
 		easeIn(exponential(5)),
 	],
 	[
 		`--ease-in-out-exponential-4`,
-		`ExponentialEase EaseInOut, Exponent 4: ListPicker expansion`,
+		`exponential ease-in-out, exponent 4: list picker expansion`,
 		easeInOut(exponential(4)),
 	],
 	[
 		`--ease-in-out-exponential-2`,
-		`ExponentialEase EaseInOut, default Exponent 2: ContextMenu backdrop`,
+		`exponential ease-in-out, exponent 2: context menu backdrop`,
 		easeInOut(exponential(2)),
 	],
 	[
 		`--ease-out-exponential-1`,
-		`ExponentialEase EaseOut, Exponent 1: progress dots arriving`,
+		`exponential ease-out, exponent 1: progress dots arriving`,
 		easeOut(exponential(1)),
 	],
 	[
 		`--ease-in-exponential-1`,
-		`ExponentialEase EaseIn, Exponent 1: progress dots leaving`,
+		`exponential ease-in, exponent 1: progress dots leaving`,
 		easeIn(exponential(1)),
 	],
 	[
 		`--ease-in-exponential-15`,
-		`ExponentialEase EaseIn, Exponent 15: SwivelForwardOut`,
+		`exponential ease-in, exponent 15: forward swivel departure`,
 		easeIn(exponential(15)),
 	],
 	[
 		`--ease-out-quadratic`,
-		`QuadraticEase EaseOut: ExpanderView items`,
+		`quadratic ease-out: expander items`,
 		easeOut(power(2)),
 	],
 	[
 		`--ease-out-cubic`,
-		`CubicEase EaseOut: HubTile state changes`,
+		`cubic ease-out: live tile state changes`,
 		easeOut(power(3)),
 	],
 	[
 		`--ease-out-quartic`,
-		`QuarticEase, default mode EaseOut: Pivot content and headers`,
+		`quartic ease-out: pivot content and headers`,
 		easeOut(power(4)),
 	],
 	[
 		`--ease-out-sine`,
-		`SineEase EaseOut: rotate transition opacity`,
+		`sine ease-out: rotate transition opacity`,
 		easeOut(sine),
 	],
 ]

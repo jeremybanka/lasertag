@@ -1,41 +1,34 @@
-# Metro for the web: style guide
+# overlake style guide
 
-This is the guide the library follows. It restates the Windows Phone 7 design
-language for a browser, and says where it departs from the phone and why.
-Every number here traces to [wp7-reference-digest.md](wp7-reference-digest.md),
-which records where each one was read.
+This is the guide overlake follows. overlake is inspired by, and is a
+functional extension of principles set forth by, the Metro design language of
+the early 2010s. This guide states those principles as overlake's own, for a
+browser, and says where overlake departs from Metro on the phone, and why.
+Every duration, curve and dimension overlake holds to is in
+[principles.md](principles.md).
 
 ## What Metro is
 
-Microsoft's
-[General design principles for Windows Phone](https://learn.microsoft.com/en-us/previous-versions/visualstudio/hh202906(v=vs.105))
-is the reference for what the language is trying to do. It describes Metro as
-"typified by clean, uncluttered application screens that operate quickly,
-minimize typing, and surface new information automatically." It gives eight
-principles. Six of them bear on a component library:
+Metro asks for clean, uncluttered screens that work quickly, ask for as
+little typing as they can, and bring new information up on their own. It is
+commonly summed up in five phrases: clean, light, open and fast; alive in
+motion; celebrate typography; content, not chrome; authentically digital.
 
-| Principle                                 | In Microsoft's words                                                                                                  | What it means here                                                                                      |
-| ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| **Be modern**                             | "undecorated, free of chrome elements, and minimally designed" and "the content is the interface"                     | No title bars, cards, borders, shadows or dividers. "Make ample use of empty space."                    |
-| **Be clean**                              | "Use space around controls and content and make labels succinct."                                                     | Everything pressable is at least 72 reference pixels tall. Labels are a word or two.                    |
-| **Be in motion**                          | "screens should feel light to the touch and animations should subtly inform the user about navigation and operations" | Motion says where you went: deeper is a turnstile, sideways is a pivot. It is never decoration.         |
-| **Be simple, readable, and minimalistic** | "Present to the user only what is absolutely necessary."                                                              | Four application bar buttons. Five menu items. Five list picker items. A message box asks one question. |
-| **Be consistent**                         | "the manner of interaction needs to be consistent within and across applications"                                     | One way to do each thing. There is one dialog, one menu and one kind of tab.                            |
-| **Be authentic**                          | "employ its own color scheme and high-quality visual elements"                                                        | The accent and its chord are yours to choose. The shapes are not.                                       |
+overlake holds to six principles:
 
-The same page asks that it be "obvious what is 'tappable' and what is
-static." Pressable things here invert or tilt the moment they are touched;
-static text never does.
+| Principle         | What it means here                                                                                                                |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| **Be modern**     | The content is the interface. No title bars, cards, borders, shadows or dividers. Empty space is used freely.                     |
+| **Be clean**      | Controls and content have room around them. Everything pressable is at least 72 reference pixels tall. Labels are a word or two.  |
+| **Be in motion**  | Motion is light, and says where you went: deeper is a turnstile, sideways is a pivot. It is never decoration.                     |
+| **Be simple**     | Show only what is needed. Four application bar buttons. Five menu items. Five list picker items. A message box asks one question. |
+| **Be consistent** | Interaction works the same way everywhere. One way to do each thing. There is one dialog, one menu and one kind of tab.           |
+| **Be authentic**  | An application brings its own color. The accent and its chord are yours to choose. The shapes are not.                            |
 
-The other two principles, _be "on the go" capable_ and _be innovative_, are
-about what an application should do rather than how its controls look. One
-line of the first is worth keeping in mind when building forms: "Place a
-minimal amount of data entry on any form that you require."
+It is always obvious what can be pressed and what is static. Pressable things
+invert or tilt the moment they are touched; static text never does.
 
-The language's designers also described it in five phrases, which are the
-ones most often quoted: clean, light, open and fast; alive in motion;
-celebrate typography ("Type is information, type is beautiful"); content, not
-chrome; authentically digital.
+Forms ask for as little data entry as they can.
 
 In practice:
 
@@ -55,13 +48,12 @@ In practice:
 
 ## Words
 
-Microsoft's design library is specific about wording, and the components
-assume you follow it.
+overlake is specific about wording, and the components assume you follow it.
 
-- **Buttons** "should never include more than two words." The text "should be
-  concise and typically be a verb." Show one or two buttons at a time.
-- **Application bar hints** are one short word: "Instead of 'flip
-  horizontally,' 'flip' would be sufficient."
+- **Buttons** never have more than two words. The text is short, and usually
+  a verb. Show one or two buttons at a time.
+- **Application bar hints** are one short word: "flip", not "flip
+  horizontally".
 - **Application bar menu items** run to 14 to 20 characters at most, and
   there are never more than five.
 - **Progress** in motion is labeled with an -ing verb: connecting,
@@ -76,15 +68,16 @@ assume you follow it.
 
 ## The reference pixel
 
-Windows Phone 7 had one screen: 480 by 800. Every measurement in the reference
-is in those pixels. The library keeps them as a unit:
+overlake measures in reference pixels, on a 480 × 800 reference screen. The
+library keeps the reference pixel as a unit:
 
 ```css
 --wp: 0.05rem;
 ```
 
-`PhoneFontSizeNormal` is 20, so `calc(20 * var(--wp))` is 1rem: body text lands
-on the reader's own font size, and everything else keeps its proportion to it.
+Normal body text is 20 reference pixels, so `calc(20 * var(--wp))` is 1rem:
+body text lands on the reader's own font size, and everything else keeps its
+proportion to it.
 A 480-unit column is 24rem wide. Strokes are the exception. `--stroke` is three
 reference pixels, rounded to a whole device pixel and never thinner than two.
 
@@ -99,19 +92,19 @@ reference pixels, rounded to a whole device pixel and never thinner than two.
 
 ## Type
 
-The typeface is Brahmin, eight weights, in place of Segoe WP. It is a
-default, not a requirement: `--font-family` and the four weight tokens below
-change the typeface everywhere, and the README shows how. The system's four
-weights map onto Brahmin like this:
+The default typeface is Brahmin, in eight weights. It is a default, not a
+requirement: `--font-family` and the four weight tokens below change the
+typeface everywhere, and the README shows how. overlake uses four weights,
+and maps them onto Brahmin like this:
 
-| Windows Phone | Token                     | Brahmin weight |
-| ------------- | ------------------------- | -------------- |
-| Light         | `--font-weight-light`     | 200            |
-| SemiLight     | `--font-weight-semilight` | 300            |
-| Normal        | `--font-weight-normal`    | 400            |
-| SemiBold      | `--font-weight-semibold`  | 600            |
+| Weight    | Token                     | Brahmin weight |
+| --------- | ------------------------- | -------------- |
+| Light     | `--font-weight-light`     | 200            |
+| SemiLight | `--font-weight-semilight` | 300            |
+| Normal    | `--font-weight-normal`    | 400            |
+| SemiBold  | `--font-weight-semibold`  | 600            |
 
-The sizes are the phone's own, as `--font-size-*`:
+The sizes are tokens, as `--font-size-*`:
 
 | Token               | Size    | Where it is used                                     |
 | ------------------- | ------- | ---------------------------------------------------- |
@@ -178,10 +171,9 @@ palette (below) neither does anything.
 The essay's rule that neighboring colors sit at least 10K apart is why the
 three soft text colors are 10, 40 and 60 rather than three adjacent steps.
 
-Microsoft's theme guidance reaches the same place from the other side: "Use
-loud colors sparingly, and if you can't decide on a color, default to neutral
-or monochromatic tones." The phone's default was a dark background with a blue
-accent, and so is this library's.
+overlake reaches the same place from the other side: loud color is used
+sparingly, and where no color has been chosen, the tones are neutral. The
+default is a dark ground with a blue accent.
 
 Semantic colors are fixed hues, not part of the chord: red for error, orange
 for warning, green for success.
@@ -191,9 +183,9 @@ for warning, green for success.
 The Colorclock is the default, not the only scheme. `data-palette` on any
 element replaces it with one of eight fixed palettes: two from the phone
 (`wp-blue`, `wp-green`: its black page with its blue and green accents), and
-the six themes Andrew Kim drew on the "New palette" slide of "The Next
-Microsoft" in 2012 (`kim-grey`, `kim-charcoal`, `kim-orange`, `kim-lime`,
-`kim-cyan`, `kim-navy`).
+the six themes Andrew Kim drew on the "New palette" slide of his 2012 brand
+concept (`kim-grey`, `kim-charcoal`, `kim-orange`, `kim-lime`, `kim-cyan`,
+`kim-navy`).
 
 Kim's slide does three things the phone did not. Two of his six have no hue
 at all. The ink turns black on the two light ones, page and tiles both. And in
@@ -225,45 +217,43 @@ application.
 
 ## Motion
 
-Motion is where the phone's character lived, so every curve here is the
-original, reproduced exactly.
+Motion is where Metro's character lives, so overlake holds every curve
+exactly.
 
-Silverlight's easing functions are not cubic Béziers and cannot be written as
-one. The library computes each from its definition and emits it as a CSS
-`linear()` function, accurate to 0.15% of the range:
+overlake's curves are exponential eases. They are not cubic Béziers and cannot
+be written as one. The library computes each from its definition and emits it
+as a CSS `linear()` function, accurate to 0.15% of the range:
 
 ```
-EaseIn(t)  = (e^(a·t) − 1) / (e^a − 1)        ExponentialEase, exponent a
-EaseOut(t) = 1 − EaseIn(1 − t)
+in(t)  = (e^(a·t) − 1) / (e^a − 1)        exponent a
+out(t) = 1 − in(1 − t)
 ```
 
-| Token                                                 | Curve                        | Used for                             |
-| ----------------------------------------------------- | ---------------------------- | ------------------------------------ |
-| `--ease-enter`                                        | ExponentialEase EaseOut, 6   | anything arriving: 350ms             |
-| `--ease-exit`                                         | ExponentialEase EaseIn, 6    | anything leaving: 250ms              |
-| `--ease-out-exponential-5`                            | ExponentialEase EaseOut, 5   | panorama flick and entrance: 800ms   |
-| `--ease-in-out-exponential-4`                         | ExponentialEase EaseInOut, 4 | list picker: 200ms                   |
-| `--ease-in-out-exponential-2`                         | ExponentialEase EaseInOut, 2 | the dim behind a context menu: 420ms |
-| `--ease-out-exponential-1`, `--ease-in-exponential-1` | Exponent 1                   | progress dots                        |
-| `--ease-out-quartic`                                  | QuarticEase EaseOut          | pivot: 500ms header, 250ms content   |
-| `--ease-out-cubic`                                    | CubicEase EaseOut            | live tiles: 850ms                    |
-| `--ease-out-quadratic`                                | QuadraticEase EaseOut        | expander items                       |
+| Token                                                 | Curve                      | Used for                             |
+| ----------------------------------------------------- | -------------------------- | ------------------------------------ |
+| `--ease-enter`                                        | exponential ease-out, 6    | anything arriving: 350ms             |
+| `--ease-exit`                                         | exponential ease-in, 6     | anything leaving: 250ms              |
+| `--ease-out-exponential-5`                            | exponential ease-out, 5    | panorama flick and entrance: 800ms   |
+| `--ease-in-out-exponential-4`                         | exponential ease-in-out, 4 | list picker: 200ms                   |
+| `--ease-in-out-exponential-2`                         | exponential ease-in-out, 2 | the dim behind a context menu: 420ms |
+| `--ease-out-exponential-1`, `--ease-in-exponential-1` | exponent 1                 | progress dots                        |
+| `--ease-out-quartic`                                  | quartic ease-out           | pivot: 500ms header, 250ms content   |
+| `--ease-out-cubic`                                    | cubic ease-out             | live tiles: 850ms                    |
+| `--ease-out-quadratic`                                | quadratic ease-out         | expander items                       |
 
-Microsoft's own motion guidance names three kinds of easing and gives no
-numbers for them. They line up with the curves found in the source:
+overlake has three kinds of easing:
 
-| Microsoft's name | Its description                                                        | Token                        |
-| ---------------- | ---------------------------------------------------------------------- | ---------------------------- |
-| Logarithmic      | entering the screen, "sliding to a nice, easy stop"                    | `--ease-enter`               |
-| Exponential      | leaving, it "builds tension and then quickly flies the object off"     | `--ease-exit`                |
-| SCurve           | for "larger moves on the screen", when Logarithmic "feels too jarring" | the `--ease-in-out-*` curves |
+| Kind        | What it is for                                                          | Token                        |
+| ----------- | ----------------------------------------------------------------------- | ---------------------------- |
+| Logarithmic | entering the screen, sliding to an easy stop                            | `--ease-enter`               |
+| Exponential | leaving: it builds tension, then flies the object off quickly           | `--ease-exit`                |
+| S-curve     | larger moves across the screen, where logarithmic would feel too abrupt | the `--ease-in-out-*` curves |
 
-The same guidance sets the limits: "Make sure motion serves a purpose." "Each
-animation serves a purpose, and gets out of the way quickly." "No animation
-should stand out as different." Animations are "2.5 dimensions, not 3-D", with
-no textures, lighting or extrusion. And when something grows, "it should expand
-the page downward in an animated way", which is why the list picker pushes the
-page rather than covering it.
+The limits: motion serves a purpose and gets out of the way quickly. No
+animation stands out from the rest. Animation is two and a half dimensions,
+not three, with no textures, lighting or extrusion. And when something grows,
+it expands the page downward as it animates, which is why the list picker
+pushes the page rather than covering it.
 
 The rule that covers most cases: **things arrive in 350ms decelerating hard,
 and leave in 250ms accelerating hard**, and the thing leaving finishes before
@@ -286,7 +276,7 @@ The named motions:
 - **Pivot.** A wheel of views. Drag it and the item follows the finger while
   the headers creep along with it; let go past a third of the width, or
   flick, and it turns. The old item leaves in 250ms with no easing and the
-  new one arrives from the other side in 250ms on QuarticEase. The header
+  new one arrives from the other side in 250ms on a quartic ease-out. The header
   strip takes 500ms to bring the selected header to the left, then sends the
   old one round to the far end. Past the last item is the first again, in
   both directions. Pressing a header always turns forward. `PivotView`.
@@ -297,8 +287,9 @@ The named motions:
   a 200ms wait. Spread `tilt` onto any button.
 - **Parallax.** A panorama's sections, backdrop and title pan at three speeds.
 
-CSS rotates the opposite way to Silverlight's `PlaneProjection` on both axes,
-so the stylesheets negate every angle taken from the reference.
+The angles in this guide and in the motion tokens turn the opposite way to
+CSS's `rotateX()` and `rotateY()` on both axes, so the stylesheets and scripts
+negate each angle where they apply it.
 
 Under `prefers-reduced-motion` the turns, slides and flips collapse to a
 millisecond. Nothing is hidden; it just arrives.
@@ -326,7 +317,7 @@ millisecond. Nothing is hidden; it just arrives.
 
 | The phone                                                    | Here                                                                     | Why                                            |
 | ------------------------------------------------------------ | ------------------------------------------------------------------------ | ---------------------------------------------- |
-| Segoe WP                                                     | Brahmin                                                                  | the brief                                      |
+| its own typeface                                             | Brahmin                                                                  | the brief                                      |
 | `#000` ground, grey chrome `#1F1F1F`                         | black and chrome tinted by the ink hue                                   | Sound & Vision                                 |
 | Ten standard accent colors                                   | twelve Colorclock hues                                                   | Sound & Vision                                 |
 | Wide tile 356 across                                         | 358, two tiles and a gutter                                              | it lines up with the grid; the phone's did not |
@@ -339,39 +330,26 @@ millisecond. Nothing is hidden; it just arrives.
 | Toast shows the application's icon                           | shows a glyph from the icon set, if given one                            | there is no application icon on the web        |
 | A pivot turns only by touch                                  | also by dragging with a mouse and with the arrow keys                    | there are mice and keyboards                   |
 
-## What was not verified
+## What is still open
 
-Two pieces of motion rest on memory rather than a source. **The pressed part
-leaving last** in a feathered turnstile is how the phone's Start screen and
-lists are remembered; the toolkit's effect does not do it, and nothing read
-says how long the pressed part lingered, so it simply takes the last turn.
-**What counts as a flick** on a pivot was decided by the phone's platform,
-not the control; this library calls a release faster than 0.3 pixels a
-millisecond a flick.
+The motion is firm. Every duration, curve and angle in
+[principles.md](principles.md) is held exactly. So are the application bar's
+dimensions (72 tall, 48 by 48 buttons, a 26 by 26 glyph) and the status bar's
+(32 tall).
 
-The motion in this library was read from Microsoft's own source and a
-decompiled system assembly. The principles and the wording rules above were
-read from Microsoft's archived design library. The static dimensions of the
-built-in controls are not in either.
+Two pieces of motion are overlake's own choices. **The pressed part leaving
+last** in a feathered turnstile has no set length of its own; it simply takes
+the last turn. **What counts as a flick** on a pivot: overlake calls a release
+faster than 0.3 pixels a millisecond a flick.
 
-The design library's pages for the button, check box, radio button, slider,
-text box, password box and progress bar were all read for this purpose. They
-describe behavior and wording and give no sizes; the only dimensions the
-library states are the application bar's (72 tall, 48 by 48 buttons, a 26 by
-26 glyph) and the status bar's (32 tall). The numbers that would settle the
-rest are in the phone SDK's default control templates and the original UI
-Design and Interaction Guide PDF, neither of which could be obtained.
-
-So these are from secondary sources or memory, and are the first things to
-check against a real device:
+The static dimensions of the other controls are overlake's own values for the
+web, and the first things to revisit:
 
 - check box and radio button size (32) and their marks
 - slider track thickness and thumb
 - the determinate progress bar's thickness
 - text box padding
 - application bar menu type size, and how fast the bar rises
-- the toast's height and motion (it was drawn by the system, not by any
-  control library)
-- the tile counter: the design library says it takes the user's accent color,
-  which cannot be told apart from an accent tile, so this library draws it in
-  black
+- the toast's height and motion
+- the tile counter, which is drawn in black: in the accent color it could not
+  be told apart from an accent tile

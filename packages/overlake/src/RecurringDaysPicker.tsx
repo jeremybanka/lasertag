@@ -21,11 +21,10 @@ import {
 } from "./state/recurring-days.ts"
 
 /**
- * The days an alarm goes off on. The toolkit's RecurringDaysPicker: a slab
- * that says the days the way the phone's alarms do (`weekdays`, `weekends`,
- * `every day`, `only once`, or `Mon, Wed, Fri`) and opens a page with a check
- * box for each day of the week. A tick keeps the days and a cross leaves the
- * old ones.
+ * The days an alarm goes off on: a slab that says the days in a few words
+ * (`weekdays`, `weekends`, `every day`, `only once`, or `Mon, Wed, Fri`) and
+ * opens a page with a check box for each day of the week. A tick keeps the days
+ * and a cross leaves the old ones.
  *
  * The days are held in `recurringDaysAtoms` as ISO weekday numbers, 1 for
  * Monday to 7 for Sunday, under `name` if the picker has one.

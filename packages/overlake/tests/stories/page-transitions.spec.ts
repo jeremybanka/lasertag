@@ -27,7 +27,7 @@ const EXPECTED = {
 	rotate: [`rotate-clockwise`, `rotate-counterclockwise`],
 } as const
 
-test(`each transition leaves and arrives on the toolkit's storyboards`, async ({
+test(`each transition leaves and arrives on its own storyboards`, async ({
 	page,
 }) => {
 	await page.goto(`/iframe.html?id=navigation--page-transitions&viewMode=story`)

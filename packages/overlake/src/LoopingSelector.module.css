@@ -1,5 +1,5 @@
 /*
- * The toolkit's LoopingSelector. Items are 136 square with 12 between them.
+ * A looping selector. Items are 136 square with 12 between them.
  * The chosen one is filled with the accent color; the rest are outlined, and
  * are there only while the wheel has focus, is under the pointer or is being
  * dragged. A turn settles in 200ms.

@@ -28,12 +28,12 @@ demo-stack {
 	display: block;
 }
 
-/* Pivot and panorama content sits 12 pixels inside its item, as on the phone. */
+/* Pivot and panorama content sits 12 pixels inside its item. */
 pivot-view demo-stack {
 	padding: 0 var(--space-1);
 }
 
-/* A phone-shaped window: 480 by 800, the one screen Windows Phone 7 had. */
+/* A phone-shaped window: 480 by 800, the reference screen. */
 demo-phone {
 	display: block;
 	position: relative;
@@ -57,7 +57,7 @@ demo-screen {
 	scrollbar-width: none;
 }
 
-/* Start leaves room above its tiles where the phone's status bar sat. */
+/* Start leaves room above its tiles for a status bar. */
 demo-screen[data-start] {
 	padding-top: calc(72 * var(--wp));
 }

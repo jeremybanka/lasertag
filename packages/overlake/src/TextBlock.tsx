@@ -3,7 +3,7 @@ import type { Children, ForwardableProps, SpaElement } from "@atom.io/spa"
 import css from "./TextBlock.module.css"
 
 /**
- * The Windows Phone text styles. Hierarchy comes from size and weight, never
+ * The text styles. Hierarchy comes from size and weight, never
  * from rules or boxes.
  */
 export type TextVariant =

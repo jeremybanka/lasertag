@@ -35,7 +35,7 @@ export const DESK_SLOP = 3
 
 /**
  * The speed, in pixels per millisecond, above which a release counts as a
- * flick. The phone left this to the platform and no number was published.
+ * flick.
  */
 export const FLICK = 0.3
 
@@ -43,9 +43,9 @@ export const FLICK = 0.3
 const TRAIL = 100
 
 /**
- * The toolkit's flick physics (`Common/PhysicsConstants.cs`), in its own
- * pixels per second: a glide's speed falls to a fifth each second, it stops
- * once it is under 80, and it never starts above 4000.
+ * The flick physics, in reference pixels per second: a glide's speed falls
+ * to a fifth each second, it stops once it is under 80, and it never starts
+ * above 4000.
  */
 export const GLIDE = { friction: 0.2, parking: 80, fastest: 4000 } as const
 
@@ -80,8 +80,8 @@ export function glideTo(reach: number): Glide {
 
 /**
  * How much of its reach a glide has covered `t` of the way through its
- * time, from 0 to 1. This is the toolkit's `ExponentialEase` in `EaseIn`
- * mode with the exponent `t_stop · ln μ`, which is the motion itself.
+ * time, from 0 to 1. This is an exponential ease in (`exponentialEaseIn`)
+ * with the exponent `t_stop · ln μ`, which is the motion itself.
  */
 export function glideProgress(duration: number, t: number): number {
 	const exponent = (duration / 1000) * LN_FRICTION
@@ -244,7 +244,7 @@ export type DragOptions = {
 	enabled?: () => boolean
 	/**
 	 * Let go moving, the thing glides on along the drag's axis and slows, by
-	 * the toolkit's physics (`GLIDE`), and a press catches it where it is. It
+	 * the flick physics (`GLIDE`), and a press catches it where it is. It
 	 * glides only where a release can flick: on the phone, or under a finger
 	 * or a pen. `onMove` hears the glide as more of the drag, and `onEnd`
 	 * comes once it is at rest.

@@ -24,8 +24,7 @@ export type MultiselectItem = {
 }
 
 /**
- * A list whose rows can be checked, the way the phone's mail is. The toolkit's
- * MultiselectList.
+ * A list whose rows can be checked, so that several can be acted on at once.
  *
  * A touch on a row opens it. A touch on a row's left edge checks it instead,
  * and with that every row brings out a check box, sliding over to make room.

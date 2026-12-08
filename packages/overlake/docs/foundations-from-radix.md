@@ -24,7 +24,7 @@ It rests on three pieces of evidence, gathered the same day:
 Radix's value is not its components. It is about a dozen small modules under
 them (a focus scope, a dismissable layer, presence, roving focus, a collection,
 typeahead, a popper, hidden form inputs), each of which encodes edge cases that
-were learned one bug report at a time. Overlake has none of them. Each
+were learned one bug report at a time. overlake has none of them. Each
 component hand-rolls a part of each, differently: focus moves into an overlay
 in five different ways and comes back in four; arrow keys walk items through
 `querySelectorAll` in five places and through a roving tabindex in two; only
@@ -36,14 +36,14 @@ Three things change the recipe for overlake:
 1. **The browser does more of it now.** `showModal()` gives the top layer,
    modality, an inert page and focus containment; `popover` gives light
    dismissal; CSS anchor positioning is in every engine. Radix declined native
-   `<dialog>` and still does it all in script. Overlake already uses
+   `<dialog>` and still does it all in script. overlake already uses
    `<dialog>`, and should lean further on the platform.
 2. **SPA already has the hooks.** `@atom.io/spa` has capabilities: behavior
    attached to an element through namespaced attributes, with an `exit()` the
    renderer waits on before removing a node. Its `floating:*` capability is
-   Radix's Popper, and `motion:exit` is its Presence. Overlake uses neither in
+   Radix's Popper, and `motion:exit` is its Presence. overlake uses neither in
    `src`.
-3. **Overlake is not React.** Half of Radix's code works around React:
+3. **overlake is not React.** Half of Radix's code works around React:
    portals, synthetic events that bubble through them, effect timing. The
    mechanisms carry over; the shapes do not.
 
@@ -107,7 +107,7 @@ original one, so a consumer can veto it with `preventDefault()`. Branches mark
 outside elements as inside (a toast viewport, a nested popover). Menus close
 when the window loses focus.
 
-**Overlake** has no stack. Escape comes from the native dialog's `cancel` in
+**overlake** has no stack. Escape comes from the native dialog's `cancel` in
 two places and from per-component `keydown` handlers elsewhere; outside
 presses are a `target === currentTarget` check on two backdrops, and blur
 closes six components without asking where focus went. `AppBar` has no
@@ -144,7 +144,7 @@ scope pauses the one below. Since 1.7.0, scopes accept branches, so a popover
 inside a modal can take focus. Focus guards at the ends of `<body>` keep focus
 events catchable when content is portalled.
 
-**Overlake** traps focus only through `showModal()`. Focus goes into an
+**overlake** traps focus only through `showModal()`. Focus goes into an
 overlay through a `querySelector` in `onCommit` in five places and comes back
 through `PickerField`, `LongList`, `StatusLine` or the browser.
 
@@ -178,7 +178,7 @@ for the lost scrollbar, and non-passive wheel and touch listeners for iOS.
 Pointer events outside are blocked by setting `pointer-events: none` on the
 body, at the cost of a second click outside.
 
-**Overlake** relies on `showModal()` for the dialogs and on nothing for the
+**overlake** relies on `showModal()` for the dialogs and on nothing for the
 pages, which say `aria-modal` while the page behind is still live. No scroll
 is locked.
 
@@ -208,7 +208,7 @@ further: it waits on `element.getAnimations()` and each animation's
 alike, and re-queries when an animation is replaced. Zag unmounts at once when
 the document is hidden.
 
-**Overlake** animates the exit of two dialogs, through two copies of
+**overlake** animates the exit of two dialogs, through two copies of
 `data-state` plus an `animationend` handler that calls `close()`. Everything
 else hides at once. SPA's `motion:exit` and its presence coordinator are
 unused.
@@ -242,7 +242,7 @@ PageDown to the last; `loop` wraps; disabled items stay rendered but are
 skipped. The `Collection` orders items by their position in the document,
 and its newer version re-sorts on `childList` mutations.
 
-**Overlake** has a true roving tabindex in `PivotView` and the desk's
+**overlake** has a true roving tabindex in `PivotView` and the desk's
 `JumpList`. Five other places walk a `querySelectorAll` from the focused
 index, and three keep the active item in state without telling assistive
 technology (`aria-activedescendant` only in `AutoCompleteBox`).
@@ -267,7 +267,7 @@ the current item and wraps; matching is a case-insensitive `startsWith` on the
 item's trimmed text; disabled items are skipped; and while a search is under
 way Space is a letter, not a selection.
 
-**Overlake** has none, except the desk's letter jump in `JumpList`.
+**overlake** has none, except the desk's letter jump in `JumpList`.
 
 **Foundations:** a `typeahead(items, current, key)` function on those rules,
 used by `ListPicker`'s page, the jump list, `ContextMenu` and the wheels. It
@@ -285,7 +285,7 @@ the submenu's far edge, for 300 ms. `Select` opens on `pointerdown` for a
 mouse and on `click` for touch and pen, so a scroll does not open it.
 Tooltips ignore touch.
 
-**Overlake**'s `ContextMenu` opens on a 500 ms hold with no movement
+**overlake**'s `ContextMenu` opens on a 500 ms hold with no movement
 threshold of its own: it relies on the browser cancelling the pointer when a
 scroll starts, so a finger that drifts without scrolling still opens it. Its
 items have no `menu` roles, no arrows and no typeahead.
@@ -306,7 +306,7 @@ back until the first position is known. It inserts a wrapper element and
 copies the content's `z-index` to it, which overlake's one-root rule forbids
 and the top layer makes unnecessary.
 
-**Overlake** positions `ContextMenu` by hand once, without clamping the right
+**overlake** positions `ContextMenu` by hand once, without clamping the right
 edge or following scroll. The desk uses SPA's `floating:*` attributes, with
 the same middleware written out several times, and `DeskMessage` calls
 Floating UI once without updating.
@@ -326,7 +326,7 @@ not `undefined`, and calls `onChange` only when the value differs. Each
 component names its callbacks `on<Thing>Change`. Base UI adds the reason for
 every change and a way to cancel it.
 
-**Overlake** keeps state in atom families keyed by `name`, which already
+**overlake** keeps state in atom families keyed by `name`, which already
 gives what Radix needed context for: any component can read or drive another.
 What it lacks is one convention.
 
@@ -349,7 +349,7 @@ starting value on the form's `reset`. `Slider` keeps one input per thumb,
 never `type="hidden"`, so `FormData` sees it. `Checkbox` ignores Enter, as the
 pattern says.
 
-**Overlake**'s native controls submit; its pickers, `StarRating`,
+**overlake**'s native controls submit; its pickers, `StarRating`,
 `ListPicker` and the desk's choice and date fields do not.
 
 **Foundations:** a `formValue(element, { name, value, form })` attachment
@@ -369,7 +369,7 @@ Cancel first, the least destructive answer. React Aria adds visually hidden
 dismiss buttons at the edges of popovers for screen reader users on phones,
 who have no Escape key.
 
-**Overlake** names few of its parts. `MessageBox` and `ContextMenu` have no
+**overlake** names few of its parts. `MessageBox` and `ContextMenu` have no
 accessible name; `TextBox` does not link its description or error;
 `PickerField`'s header is not part of its button's name; `PivotView`'s tabs
 and panels are not linked.
@@ -386,7 +386,7 @@ such as `data-disabled` and `data-highlighted`, `data-orientation`,
 `data-side`, `data-align`, and namespaced CSS variables. Stylesheets target
 the attributes, not class names.
 
-**Overlake** already works this way (`data-state` on pivots, turnstiles and
+**overlake** already works this way (`data-state` on pivots, turnstiles and
 dialogs; `data-open` on overlays), but with two vocabularies for one idea.
 
 **Foundations:** adopt one vocabulary, Radix's, and write it into the style
@@ -396,7 +396,7 @@ and styles `&[data-state="closed"]`.
 ## What not to copy
 
 - **`Slot` and `asChild`.** A Radix part can merge its props into a child the
-  caller supplies. Overlake components own their root, and Lasertag forbids
+  caller supplies. overlake components own their root, and Lasertag forbids
   styling another component's root, so behavior attaches to an element the
   component renders.
 - **Portals, focus guards and the copied `z-index`.** The top layer replaces
@@ -445,7 +445,7 @@ or hydrate Astro islands and will never open a dialog. And overlake plans
 implementations in several frameworks over one set of stylesheets; nothing
 that lives in SPA can be shared with them.
 
-So SPA owns only what a renderer alone can do. Overlake owns the behavior, in
+So SPA owns only what a renderer alone can do. overlake owns the behavior, in
 a part that does not depend on SPA: the mechanisms, and Metro's choices about
 them, once for the phone and once for the desk.
 
@@ -545,7 +545,7 @@ The first four are done, with the exceptions listed under
 
 ### How to know it works
 
-Radix's correctness came from users filing bugs. Overlake cannot wait for
+Radix's correctness came from users filing bugs. overlake cannot wait for
 that, so each module needs the checks that would have caught them:
 
 - a browser spec per WAI-ARIA pattern a component claims (dialog, menu
@@ -554,8 +554,8 @@ that, so each module needs the checks that would have caught them:
   normalization);
 - a run in WebKit, where several of Radix's bugs lived and where this package
   has never been tested;
-- one pass with real screen readers, VoiceOver on iOS and macOS and NVDA on
-  Windows, before any of it is called done.
+- one pass with real screen readers, VoiceOver on iOS and macOS and NVDA,
+  before any of it is called done.
 
 So far there are 20 unit tests on the pure parts (`tests/unit/foundations.test.ts`)
 and a browser spec for what the components gained
@@ -586,7 +586,7 @@ same cursor the keys do, and motion is sized to the input that caused it.
 | `press`, `hold` | a finger held 500 ms within 10 px, and the click after it is swallowed                                         | nothing is held: the pointer resting 650 ms asks; the keys resting 450 ms is the desk's world's to time              |
 | `press`, `drag` | 10 px before a press is a drag, a fast release flicks, and an inertial drag glides on until a press catches it | 3 px, and a mouse's release never flicks or glides                                                                   |
 | `focus`         | the first control that is not a link takes the keys, and they go back when it closes                           | the same, and `keepKeys`: a press of the pointer does not carry the keys off                                         |
-| `presence`      | `settled()` waits out the storyboard; reduced motion does not wait                                             | the same, with the shorter durations of keys coming from `DESK_MOTION` in the stylesheet                             |
+| `presence`      | `settled()` waits out the animation; reduced motion does not wait                                              | the same, with the shorter durations of keys coming from `DESK_MOTION` in the stylesheet                             |
 | `layers`        | the back button and Escape put a layer away as `back`; a press outside counts once it is a click               | Escape puts it away as `escape`, and a press outside at once                                                         |
 | `roving`        | the arrows, Home, End and typeahead                                                                            | the desk's directions; the pointer moves the same cursor; active descendant for a field that keeps its caret         |
 | `formValue`     | the same on both: a form is a form                                                                             | the same                                                                                                             |
@@ -599,16 +599,15 @@ outside waits for the click on the phone because a finger that goes on to
 scroll never clicks. The back button comes through `CloseWatcher` where the
 browser has one.
 
-An inertial drag is the toolkit's `LoopingSelector` flick, from
-`Common/PhysicsConstants.cs`. Let go, the thing goes on at the speed it was
-let go at, which falls to a fifth each second; it stops once it is under 80
-of the toolkit's pixels a second, and it never starts above 4000. The
-toolkit played this as an `ExponentialEase` in `EaseIn` mode whose exponent
-is the stop time times `ln 0.2`, which is the motion itself, and so does
-`glideProgress`. A glide that has to come to rest on a stop (an item, for a
-wheel) is played as the glide some other release would have made to reach
-exactly that stop. The toolkit scaled the time by a ratio of positions
-instead, which drifts the longer a wheel is used. A press during a glide
+An inertial drag is a looping selector's flick. Let go, the thing goes on at
+the speed it was let go at, which falls to a fifth each second; it stops once
+it is under 80 reference pixels a second, and it never starts above 4000.
+That is an exponential ease-in whose exponent is the stop time times
+`ln 0.2`, which is the motion itself, and `glideProgress` plays it so. A
+glide that has to come to rest on a stop (an item, for a wheel) is played as
+the glide some other release would have made to reach exactly that stop.
+Scaling the time by a ratio of positions instead would drift the longer a
+wheel is used. A press during a glide
 catches it where it is, and is not a tap. The glide's frames come to the
 component through the drag's own `onMove`, and `onMove` returning false
 (at a wheel's gap) stops it.
@@ -617,7 +616,7 @@ It does not use `@atom.io/spa/motion`. That integration animates declared
 targets with Motion's springs and timed curves, and a root has to install it and
 Motion. A glide has to turn a wheel one item at a time as it goes and stop
 wherever a press catches it, which is a loop of frames over the drag, not a
-target. The physics needs nothing past the toolkit's two formulas.
+target. The physics needs nothing past those two formulas.
 
 ### Where it is used
 

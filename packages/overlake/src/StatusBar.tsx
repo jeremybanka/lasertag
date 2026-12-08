@@ -14,7 +14,7 @@ import type { ClockFace, ClockTime } from "./state/time-picker.ts"
 import { fromClock, localClockFace, toClock } from "./state/time-picker.ts"
 import css from "./StatusBar.module.css"
 
-/** What the toolkit's `SystemTray.ProgressIndicator` shows. */
+/** What the status bar's progress indicator shows. */
 export type StatusProgress = {
 	/** Said in small type at the bar's left, where the indicators would be. */
 	text?: string
@@ -29,13 +29,13 @@ const ARCS = [
 ]
 
 /**
- * The phone's status bar, the system tray: a 32-pixel strip across the top
- * of the page with the clock at its right. The rest of the indicators
- * (signal, network, Wi-Fi and battery) stay out of sight until the bar is
- * tapped, then slide in for eight seconds; `pinned` keeps them out.
+ * The status bar: a 32-pixel strip across the top of the page with the clock at
+ * its right. The rest of the indicators (signal, network, Wi-Fi and battery)
+ * stay out of sight until the bar is tapped, then slide in for eight seconds;
+ * `pinned` keeps them out.
  *
- * With `progress` it is also the WP7.5 progress indicator: a line of text on
- * the left and the five dots, or a thin bar, along the top.
+ * With `progress` it is also a progress indicator: a line of text on the left
+ * and the five dots, or a thin bar, along the top.
  *
  * Without a `time` it keeps the local time itself, on the locale's `clock`.
  */

@@ -1,9 +1,8 @@
 /*
- * The toolkit's ContextMenu. Opening takes 420ms, all of it linear: the
- * near edge is drawn across in the first 300ms, the sheet unfolds away from
- * it between 300ms and 420ms, and the far edge appears at 410ms. The page
- * behind dims to 0.3 over the same 420ms on ExponentialEase EaseInOut,
- * Exponent 2. Closing is instant.
+ * A context menu. Opening takes 420ms, all of it linear: the near edge is drawn
+ * across in the first 300ms, the sheet unfolds away from it between 300ms and
+ * 420ms, and the far edge appears at 410ms. The page behind dims to 0.3 over
+ * the same 420ms on an exponential ease-in-out, exponent 2. Closing is instant.
  *
  * On the dark ground the sheet is white with black type.
  */

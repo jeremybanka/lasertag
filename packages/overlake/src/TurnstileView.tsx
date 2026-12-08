@@ -8,8 +8,8 @@ import { turnstileAtoms } from "./state/turnstile.ts"
 import css from "./TurnstileView.module.css"
 
 /**
- * How a `TurnstileView` changes pages: the toolkit's page transitions. Each
- * runs one way going forward and the other way going back.
+ * How a `TurnstileView` changes pages. Each runs one way going forward and the
+ * other way going back.
  *
  * - `turnstile`: the page hinges on its left edge like a revolving door.
  * - `slide-up`: pages slide up and fade going forward, and down going back.
@@ -17,10 +17,10 @@ import css from "./TurnstileView.module.css"
  *   back. These are slower: 500ms in and 300ms out.
  * - `swivel`: the page tips about its horizontal middle, as dialogs and
  *   pickers arrive.
- * - `swivel-full-screen`: the gentler swivel the toolkit gives a page that
- *   covers the whole screen.
+ * - `swivel-full-screen`: the gentler swivel for a page that covers the whole
+ *   screen.
  * - `rotate`: the page turns a quarter about its middle, clockwise going
- *   forward. The phone used it for a change of orientation.
+ *   forward. It is for a change of orientation.
  */
 export type PageTransition =
 	| `turnstile`
@@ -33,8 +33,8 @@ export type PageTransition =
 /**
  * A stack of pages that change places. By default they turn through a
  * turnstile: the page hinges on its left edge like a revolving door; set
- * `transition` for another of the toolkit's. The outgoing page finishes
- * leaving before the incoming page starts to arrive.
+ * `transition` for another. The outgoing page finishes leaving before the
+ * incoming page starts to arrive.
  *
  * Set `feather` and the page no longer swings as one sheet. Its parts swing
  * one after another instead: wrap the title and the rows of each page in a

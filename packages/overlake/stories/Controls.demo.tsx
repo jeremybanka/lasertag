@@ -233,7 +233,7 @@ export function Times(): SpaElement {
 	)
 }
 
-/** The toolkit's alarm pickers together, as the phone's alarm page has them. */
+/** The pickers an alarm needs, together on one page. */
 export function Alarms(): SpaElement {
 	return (
 		<demo-phone>

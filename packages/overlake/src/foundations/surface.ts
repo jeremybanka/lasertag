@@ -1,9 +1,10 @@
 /**
  * Which of Metro's two surfaces a behavior is for.
  *
- * - `phone`: the Windows Phone 7 language as the library restates it for a
- *   browser. A finger presses, holds and flicks; the back button closes what
- *   is on top; keys are a courtesy, and the arrows are all of them.
+ * - `phone`: the Metro language for a touch screen held in the hand, as the
+ *   library restates it for a browser. A finger presses, holds and flicks; the
+ *   back button closes what is on top; keys are a courtesy, and the arrows are
+ *   all of them.
  * - `desk`: the same language re-derived for a mouse, a keyboard and a
  *   trackpad (`stories/desk`). The pointer and the keys move one cursor;
  *   single keys under the left hand act with no mode to enter; a wheel clicks

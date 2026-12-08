@@ -1,7 +1,7 @@
 /*
- * After Microsoft.Phone.Controls.Panorama. With N equal sections, the furthest
- * the track can scroll is (N - 1) / N of its content, so each layer's travel
- * at full scroll is its pan rate times that:
+ * A panorama. With N equal sections, the furthest the track can scroll is
+ * (N - 1) / N of its content, so each layer's travel at full scroll is its
+ * pan rate times that:
  *
  *   title:    (title width + 0.625 window - 0.8 window) * (N - 1) / N
  *   backdrop: (backdrop width - 0.8 window) * (N - 1) / N

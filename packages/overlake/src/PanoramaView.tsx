@@ -4,7 +4,7 @@ import { onCleanup, onMount } from "@atom.io/spa"
 import { animate, exponentialEaseOut } from "./easing.ts"
 import css from "./PanoramaView.module.css"
 
-/** Panorama's flick, snap and entrance: 800ms on ExponentialEase, Exponent 5. */
+/** The panorama's flick, snap and entrance: 800ms on an exponential ease, exponent 5. */
 const PAN_DURATION = 800
 const panEase = exponentialEaseOut(5)
 

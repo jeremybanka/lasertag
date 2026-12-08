@@ -1,9 +1,9 @@
 /*
- * After Microsoft.Phone.Controls.Pivot. The outgoing item slides a full width
- * away in 250ms with no easing, from wherever a drag left it; the incoming
- * item then slides in from the other side in 250ms on QuarticEase. Unselected
- * headers sit at 0.4 opacity and switch instantly. The header strip and the
- * drag itself are driven from `pivot-motion.ts`.
+ * A pivot. The outgoing item slides a full width away in 250ms with no easing,
+ * from wherever a drag left it; the incoming item then slides in from the other
+ * side in 250ms on a quartic ease-out. Unselected headers sit at 0.4 opacity
+ * and switch instantly. The header strip and the drag itself are driven from
+ * `pivot-motion.ts`.
  */
 @property --pivot-dead-zone {
 	syntax: "<length>";

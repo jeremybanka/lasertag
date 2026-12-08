@@ -1,5 +1,5 @@
 /*
- * The toolkit's picker field: the text box's slab, which cannot be typed in.
+ * A picker field: the text box's slab, which cannot be typed in.
  * It lights as a text box does while it has the focus.
  */
 picker-field.class {

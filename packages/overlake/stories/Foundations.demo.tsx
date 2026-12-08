@@ -145,9 +145,9 @@ export function Palettes(): SpaElement {
 		<demo-page data-wide>
 			<PageHeader application="Metro for the web" title="palettes" />
 			<TextBlock variant="subtle">
-				The first is the Colorclock, with the accent from the toolbar. Then two
-				from Windows Phone 7, and the six Andrew Kim proposed in 2012. Pick one
-				for everything from the toolbar.
+				The first is the Colorclock, with the accent from the toolbar. Then
+				Metro's dark theme with two accents, and the six Andrew Kim proposed in
+				2012. Pick one for everything from the toolbar.
 			</TextBlock>
 			<demo-board>
 				<PaletteSample />

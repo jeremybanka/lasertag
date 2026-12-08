@@ -7,7 +7,7 @@
  * closed. Reduced motion has one path, the duration tokens, and a hidden
  * page does not wait.
  *
- * - On the phone the storyboards are the toolkit's: a swivel, a turnstile.
+ * - On the phone the storyboards are a swivel and a turnstile.
  * - On the desk, motion is sized to the input: `trackInput` (`modality.ts`)
  *   writes `data-input`, and a desk's stylesheet shortens what a keystroke
  *   started by `DESK_MOTION`, as the desk's plane does. Rows arrive

@@ -1,5 +1,5 @@
 /*
- * The toolkit's Rating: flat stars with no outline, filled with the accent
+ * A star rating: flat stars with no outline, filled with the accent
  * color up to the rating and grey past it. Each star is a span cut to the
  * star's shape, so half a star fills from the left by a hard stop.
  */

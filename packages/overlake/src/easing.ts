@@ -1,16 +1,16 @@
 /**
- * Silverlight's easing functions, for the few animations that script has to
- * drive. Everything else uses the same curves from `tokens/easings.css`.
+ * Exponential easing, for the few animations that script has to drive.
+ * Everything else uses the same curves from `tokens/easings.css`.
  */
 export type Ease = (t: number) => number
 
-/** ExponentialEase in EaseOut mode: 1 - (e^(a(1 - t)) - 1) / (e^a - 1). */
+/** An exponential ease out: 1 - (e^(a(1 - t)) - 1) / (e^a - 1). */
 export function exponentialEaseOut(exponent: number): Ease {
 	return (t) =>
 		1 - (Math.exp(exponent * (1 - t)) - 1) / (Math.exp(exponent) - 1)
 }
 
-/** ExponentialEase in EaseIn mode: (e^(at) - 1) / (e^a - 1). */
+/** An exponential ease in: (e^(at) - 1) / (e^a - 1). */
 export function exponentialEaseIn(exponent: number): Ease {
 	return (t) => (Math.exp(exponent * t) - 1) / (Math.exp(exponent) - 1)
 }

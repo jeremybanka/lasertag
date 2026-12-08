@@ -23,14 +23,14 @@ export type Palette = {
 }
 
 export const PALETTES = {
-	/** Windows Phone 7's default accent on its dark theme. */
+	/** Metro's dark theme with its default blue accent. */
 	"wp-blue": {
 		scheme: `dark`,
 		page: `#000000`,
 		ink: `#ffffff`,
 		tile: `#1ba1e2`,
 		onTile: `#ffffff`,
-		source: `Windows Phone 7 dark theme, accent "blue"`,
+		source: `Metro's dark theme, blue accent`,
 	},
 	"wp-green": {
 		scheme: `dark`,
@@ -38,11 +38,11 @@ export const PALETTES = {
 		ink: `#ffffff`,
 		tile: `#339933`,
 		onTile: `#ffffff`,
-		source: `Windows Phone 7 dark theme, accent "green"`,
+		source: `Metro's dark theme, green accent`,
 	},
 	/*
-	 * The six themes on the "New palette" slide of Andrew Kim's "The Next
-	 * Microsoft" (2012), in the order he drew them. He published no values;
+	 * The six themes on the "New palette" slide of Andrew Kim's brand concept
+	 * (2012), in the order he drew them. He published no values;
 	 * these were sampled from the slide.
 	 */
 	"kim-grey": {
@@ -51,7 +51,7 @@ export const PALETTES = {
 		ink: `#000000`,
 		tile: `#dcdcdc`,
 		onTile: `#000000`,
-		source: `Andrew Kim, "The Next Microsoft", new palette 1`,
+		source: `Andrew Kim, a brand concept (2012), new palette 1`,
 	},
 	"kim-charcoal": {
 		scheme: `dark`,
@@ -59,7 +59,7 @@ export const PALETTES = {
 		ink: `#ffffff`,
 		tile: `#262626`,
 		onTile: `#ffffff`,
-		source: `Andrew Kim, "The Next Microsoft", new palette 2`,
+		source: `Andrew Kim, a brand concept (2012), new palette 2`,
 	},
 	"kim-orange": {
 		scheme: `dark`,
@@ -67,7 +67,7 @@ export const PALETTES = {
 		ink: `#ffffff`,
 		tile: `#ff420a`,
 		onTile: `#ffffff`,
-		source: `Andrew Kim, "The Next Microsoft", new palette 3`,
+		source: `Andrew Kim, a brand concept (2012), new palette 3`,
 	},
 	"kim-lime": {
 		scheme: `light`,
@@ -75,7 +75,7 @@ export const PALETTES = {
 		ink: `#000000`,
 		tile: `#cbff00`,
 		onTile: `#000000`,
-		source: `Andrew Kim, "The Next Microsoft", new palette 4`,
+		source: `Andrew Kim, a brand concept (2012), new palette 4`,
 	},
 	"kim-cyan": {
 		scheme: `dark`,
@@ -83,7 +83,7 @@ export const PALETTES = {
 		ink: `#ffffff`,
 		tile: `#7bddea`,
 		onTile: `#ffffff`,
-		source: `Andrew Kim, "The Next Microsoft", new palette 5`,
+		source: `Andrew Kim, a brand concept (2012), new palette 5`,
 	},
 	"kim-navy": {
 		scheme: `dark`,
@@ -91,7 +91,7 @@ export const PALETTES = {
 		ink: `#ffffff`,
 		tile: `#14285b`,
 		onTile: `#ffffff`,
-		source: `Andrew Kim, "The Next Microsoft", new palette 6`,
+		source: `Andrew Kim, a brand concept (2012), new palette 6`,
 	},
 } as const satisfies Record<string, Palette>
 

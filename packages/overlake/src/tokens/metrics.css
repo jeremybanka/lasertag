@@ -1,11 +1,11 @@
 /*
- * Windows Phone 7 metrics. Every measurement in the source material is in
- * pixels of the 480 x 800 reference screen, so the tokens keep those numbers
- * and scale them through one unit: `--wp`, one Windows Phone pixel.
+ * Metrics. Every measurement is in pixels of the 480 x 800 reference
+ * screen, so the tokens keep those numbers and scale them through one unit:
+ * `--wp`, one reference pixel.
  *
- * At 0.05rem, PhoneFontSizeNormal (20) is exactly 1rem. Set `--wp: 1px` for
- * the original pixel grid, or `--wp: calc(1rem / 30)` for the phone's
- * physical density.
+ * At 0.05rem, the normal font size (20) is exactly 1rem. Set `--wp: 1px` for
+ * a one-to-one pixel grid, or `--wp: calc(1rem / 30)` for the reference
+ * screen's physical density.
  */
 :root {
 	--wp: 0.05rem;
@@ -19,7 +19,7 @@
 	--space-4: calc(48 * var(--wp));
 	--space-6: calc(72 * var(--wp));
 
-	/* PhoneBorderThickness and PhoneStrokeThickness are both 3. */
+	/* Borders and strokes are both 3 reference pixels. */
 	--stroke: max(2px, round(calc(3 * var(--wp)), 1px));
 
 	/* Start screen. */
@@ -32,8 +32,9 @@
 
 	/*
 	 * Typography. Set `--font-family` to change the typeface everywhere. The
-	 * four weights are named for Windows Phone's; point them at the weights
-	 * your typeface has. Metro wants a true light: 200 or 300, not 400.
+	 * four weights are light, semilight, normal and semibold; point them at
+	 * the weights your typeface has. Metro wants a true light: 200 or 300,
+	 * not 400.
 	 */
 	--font-family:
 		"Brahmin",

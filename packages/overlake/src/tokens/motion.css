@@ -1,9 +1,9 @@
 /*
- * Durations, delays and angles from the Windows Phone Toolkit sources. The
- * easing curves they pair with are generated into `easings.css`.
+ * Durations, delays and angles. The easing curves they pair with are
+ * generated into `easings.css`.
  *
  * Arrivals take 350ms and decelerate; departures take 250ms and accelerate.
- * Both use ExponentialEase with an exponent of 6.
+ * Both use an exponential ease with an exponent of 6.
  */
 :root {
 	--duration-enter: 350ms;
@@ -14,7 +14,7 @@
 	--turnstile-forward-out-angle: 50deg;
 	--turnstile-backward-in-angle: 50deg;
 	--turnstile-backward-out-angle: -80deg;
-	/* TurnstileFeatherEffect: each item trails the one before it. */
+	/* Feather: each item trails the one before it. */
 	--feather-enter-delay: 40ms;
 	--feather-exit-delay: 50ms;
 
@@ -33,16 +33,16 @@
 	/* Rotate: a quarter turn about the page's middle. */
 	--rotate-angle: 90deg;
 
-	/* SlideInEffect: each line of a pivot item starts 50 pixels further out. */
+	/* Slide-in: each line of a pivot item starts 50 pixels further out. */
 	--slide-in-offset: calc(50 * var(--wp));
 
-	/* TiltEffect: 0.3 radians at the edge, 25 pixels deep at the center. */
+	/* Tilt: 0.3 radians at the edge, 25 pixels deep at the center. */
 	--tilt-max-angle: 0.3rad;
 	--tilt-max-depression: calc(25 * var(--wp));
 	--tilt-return-delay: 200ms;
 	--tilt-return-duration: 100ms;
 
-	/* The projection distance Silverlight's PlaneProjection implies. */
+	/* The perspective for every 3D turn: 1000 reference pixels away. */
 	--perspective: calc(1000 * var(--wp));
 }
 

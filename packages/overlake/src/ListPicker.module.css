@@ -1,7 +1,7 @@
 /*
- * The toolkit's ListPicker. In its in-place mode, folding and unfolding take
- * 200ms on ExponentialEase EaseInOut, Exponent 4: the box changes height
- * while the items slide so that the chosen one stays in view.
+ * A list picker. In its in-place mode, folding and unfolding take 200ms on an
+ * exponential ease-in-out, exponent 4: the box changes height while the items
+ * slide so that the chosen one stays in view.
  */
 list-picker.class {
 	--row: var(--control-height);
@@ -74,10 +74,9 @@ list-picker.class {
 
 	/*
 	 * The page of the full mode: the whole screen in the chrome color, a small
-	 * heading, and the items in large light type, one to a line, as the
-	 * phone's ringtone and accent pickers set them. The heading and then each
-	 * item swing up into place 30ms after the one before: edge-on until its
-	 * turn, then from 45 degrees in 350ms, as ListPickerPage does.
+	 * heading, and the items in large light type, one to a line. The heading
+	 * and then each item swing up into place 30ms after the one before:
+	 * edge-on until its turn, then from 45 degrees in 350ms.
 	 */
 	> list-page {
 		position: fixed;
@@ -146,7 +145,7 @@ list-picker.class {
 	}
 }
 
-/* Silverlight's RotationX of -90 and -45 are CSS's 90 and 45 degrees. */
+/* Edge-on at 90 degrees until its turn, then from 45 degrees to flat. */
 @keyframes swivel-item {
 	0% {
 		transform: perspective(var(--perspective)) rotateX(90deg);

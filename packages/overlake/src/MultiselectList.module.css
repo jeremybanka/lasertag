@@ -1,5 +1,5 @@
 /*
- * The toolkit's MultiselectList. Each row keeps a strip at its left edge
+ * A list whose rows can be checked. Each row keeps a strip at its left edge
  * that checks it. The check boxes stand in that strip; they are out of
  * sight until one is checked, and then every row slides right to show its
  * own, in 200ms on an exponential ease.

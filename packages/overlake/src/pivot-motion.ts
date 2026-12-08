@@ -1,15 +1,15 @@
 /**
- * The moving part of `Microsoft.Phone.Controls.Pivot` that CSS cannot do by
- * itself: the header strip that turns like a wheel. The drag and flick that
- * move the pivot sideways are `drag`'s, in `foundations/press.ts`.
+ * The moving part of `PivotView` that CSS cannot do by itself: the header strip
+ * that turns like a wheel. The drag and flick that move the pivot sideways are
+ * `drag`'s, in `foundations/press.ts`.
  *
- * This follows the control's own code. The strip shows each header once,
- * starting with the selected one; a copy of the header before it waits just
- * off the left edge. Going forward, the strip slides left by the width of the
- * header that was selected, and that header then moves to the far end. Going
- * back, the header before takes the front and the strip slides in from the
- * left. A header chosen by pressing it is always reached by going forward,
- * through every header on the way, in half a second altogether.
+ * The strip shows each header once, starting with the selected one; a copy of
+ * the header before it waits just off the left edge. Going forward, the strip
+ * slides left by the width of the header that was selected, and that header
+ * then moves to the far end. Going back, the header before takes the front and
+ * the strip slides in from the left. A header chosen by pressing it is always
+ * reached by going forward, through every header on the way, in half a second
+ * altogether.
  */
 import { tokenEasing } from "./easing.ts"
 

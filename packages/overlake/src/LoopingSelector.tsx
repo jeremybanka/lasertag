@@ -10,17 +10,17 @@ import css from "./LoopingSelector.module.css"
 /** How many items are kept either side of the chosen one. */
 const REACH = 4
 
-/** One item and the gap after it, in the toolkit's pixels: 136 and 12. */
+/** One item and the gap after it, in reference pixels: 136 and 12. */
 const PITCH = 148
 
 /**
  * One wheel of a picker: a column of square items that goes around forever,
- * with the chosen one in the middle, filled with the accent color. Drag it,
- * tap an item to bring it to the middle, or use the arrow keys. Flicked, it
- * spins on and slows as the toolkit's wheels did, and comes to rest on an
- * item; a touch catches it. A mouse's wheel turns it an item a click;
- * fingers on a trackpad carry it, an item for each notch of travel. The
- * rest of the wheel shows only while it is being used.
+ * with the chosen one in the middle, filled with the accent color. Drag it, tap
+ * an item to bring it to the middle, or use the arrow keys. Flicked, it spins
+ * on and slows, and comes to rest on an item; a touch catches it. A mouse's
+ * wheel turns it an item a click; fingers on a trackpad carry it, an item for
+ * each notch of travel. The rest of the wheel shows only while it is being
+ * used.
  *
  * It keeps no state. `position` says how far the wheel has been turned, and
  * may be any whole number; `figure` and `caption` say what the item at a

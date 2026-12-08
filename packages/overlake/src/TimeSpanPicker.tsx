@@ -25,10 +25,10 @@ function two(value: number): string {
 }
 
 /**
- * A length of time, such as a timer's or a snooze's. The toolkit's
- * TimeSpanPicker: a slab showing the length as a clock writes it, `5:30`,
- * that opens a page with wheels for the hours, the minutes and the seconds.
- * A tick keeps the length and a cross leaves the old one.
+ * A length of time, such as a timer's or a snooze's: a slab showing the length
+ * as a clock writes it, `5:30`, that opens a page with wheels for the hours,
+ * the minutes and the seconds. A tick keeps the length and a cross leaves the
+ * old one.
  *
  * The length is held in `timeSpanPickerAtoms` in whole seconds, under `name`
  * if the picker has one. `seconds={false}` leaves the seconds wheel off.

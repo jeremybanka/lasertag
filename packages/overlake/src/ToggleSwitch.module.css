@@ -1,5 +1,5 @@
 /*
- * The toolkit's ToggleSwitch. The track is 89 by 34: a three-pixel outline,
+ * A toggle switch. The track is 89 by 34: a three-pixel outline,
  * a four-pixel gap, then the fill. The thumb is 20 wide between two
  * four-pixel gaps, taller than the track at 38, and travels 69 pixels in
  * 50ms with no easing.

@@ -1,10 +1,11 @@
 /*
- * The toolkit's CustomMessageBox. It arrives on SwivelBackwardIn: tipped 45
- * degrees and invisible, it turns to 30 degrees over 200ms with no easing,
- * appears within the next 10ms, and settles flat by 350ms on ExponentialEase
- * EaseOut, Exponent 6. It leaves on SwivelBackwardOut: 60 degrees the other
- * way in 250ms on ExponentialEase EaseIn, Exponent 6, vanishing in the last
- * 10ms. CSS turns the opposite way to PlaneProjection, so angles are negated.
+ * A message box. It arrives on a backward swivel: tipped 45 degrees and
+ * invisible, it turns to 30 degrees over 200ms with no easing, appears
+ * within the next 10ms, and settles flat by 350ms on an exponential
+ * ease-out, exponent 6. It leaves on a backward swivel out: 60 degrees the
+ * other way in 250ms on an exponential ease-in, exponent 6, vanishing in the
+ * last 10ms. The swivel angle tokens count the other way from CSS's
+ * `rotateX`, so each keyframe negates its angle.
  */
 message-box.class {
 	display: contents;

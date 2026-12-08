@@ -1,7 +1,7 @@
 /*
  * The bar is 72 reference pixels tall and sits on the chrome color. How fast
  * the system raised it was never published; this uses the standard arrival
- * and departure (350ms and 250ms on ExponentialEase, Exponent 6).
+ * and departure (350ms and 250ms on an exponential ease, exponent 6).
  */
 app-bar.class {
 	position: fixed;

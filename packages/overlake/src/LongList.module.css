@@ -1,6 +1,6 @@
 /*
- * The toolkit's LongListSelector. Headers pin to the top while their rows
- * scroll under them; a touch on one brings out the jump list over the page.
+ * A grouped long list. Headers pin to the top while their rows scroll under
+ * them; a touch on one brings out the jump list over the page.
  */
 long-list.class {
 	display: block;
@@ -44,10 +44,10 @@ long-list.class {
 
 	/*
 	 * The jump list covers the screen, the list dimmed under it by the page
-	 * color at alpha 0xA0, as the toolkit's does. Filed by letter, it is four
+	 * color at alpha 0xA0. Filed by letter, it is four
 	 * squares across, each the group header's square grown to fill its place;
 	 * a letter with nothing filed under it is grey. The squares swing down
-	 * from 60 degrees in 85ms, as the toolkit's sample has them.
+	 * from 60 degrees in 85ms.
 	 */
 	> jump-list {
 		position: fixed;

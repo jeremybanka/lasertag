@@ -1,10 +1,10 @@
 /**
- * The Windows Phone tilt effect: a pressed control leans toward the finger.
+ * The tilt effect: a pressed control leans toward the finger.
  *
- * This follows the toolkit's `TiltEffect.cs`. A press at the center pushes the
- * control straight back by the maximum depression. A press toward an edge
- * trades depression for rotation, up to the maximum angle. The pose applies
- * at once on press; on release it holds for the return delay, then recovers.
+ * A press at the center pushes the control straight back by the maximum
+ * depression. A press toward an edge trades depression for rotation, up to the
+ * maximum angle. The pose applies at once on press; on release it holds for the
+ * return delay, then recovers.
  *
  * Angles and depths stay in CSS (`--tilt-max-angle`, `--tilt-max-depression`),
  * so the reduced-motion override in `motion.css` disables the effect.
@@ -17,8 +17,8 @@ function pose(element: HTMLElement, clientX: number, clientY: number): void {
 	const yMagnitude = Math.abs(y - 0.5)
 	const magnitude = xMagnitude + yMagnitude
 	const xShare = magnitude > 0 ? xMagnitude / magnitude : 0
-	// CSS rotates the opposite way to Silverlight's PlaneProjection on both
-	// axes: the pressed side must move away from the viewer.
+	// The pressed side must move away from the viewer: in CSS a positive
+	// rotateY pushes the right edge away, and a negative rotateX the bottom.
 	const rotateY = magnitude * xShare * Math.sign(x - 0.5)
 	const rotateX = magnitude * (1 - xShare) * -Math.sign(y - 0.5)
 	element.style.transition = `none`

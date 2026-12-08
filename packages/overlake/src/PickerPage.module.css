@@ -1,8 +1,8 @@
 /*
- * The toolkit's picker page. It is the whole screen in the chrome color: a
- * small heading, the wheels side by side or a list of check boxes, and a bar
- * at the bottom with a tick and a cross. It opens by swinging up from 50 degrees about its middle
- * in 200ms, on no easing, as the toolkit's DatePickerPage does.
+ * A picker page. It is the whole screen in the chrome color: a small heading,
+ * the wheels side by side or a list of check boxes, and a bar at the bottom
+ * with a tick and a cross. It opens by swinging up from 50 degrees about its
+ * middle in 200ms, on no easing.
  */
 picker-page.class {
 	position: fixed;
@@ -51,7 +51,7 @@ picker-page.class {
 	}
 }
 
-/* Silverlight's RotationX of -50 is CSS's rotateX of 50: the two turn opposite ways. */
+/* From 50 degrees about the horizontal middle to flat. */
 @keyframes swivel-open {
 	from {
 		transform: perspective(var(--perspective)) rotateX(50deg);

@@ -1,8 +1,8 @@
 /*
- * The toolkit's ExpanderView. Every item starts 150 pixels high and
- * invisible. Item i lands at 225ms + 35ms * i, so later items fall for
- * longer rather than starting later. Each fades in from 75ms + 35ms * i to
- * 250ms + 35ms * i. Both run on QuadraticEase EaseOut.
+ * An expander. Every item starts 150 pixels high and invisible. Item i lands at
+ * 225ms + 35ms * i, so later items fall for longer rather than starting later.
+ * Each fades in from 75ms + 35ms * i to 250ms + 35ms * i. Both run on a
+ * quadratic ease-out.
  */
 expander-view.class {
 	display: block;

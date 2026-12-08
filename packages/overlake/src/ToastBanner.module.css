@@ -1,8 +1,7 @@
 /*
- * The system's toast was not an application control, so its motion is not in
- * the toolkit. This one borrows the toolkit's slide transitions: down and in
- * over 350ms on ExponentialEase EaseOut, Exponent 6; up and out over 250ms
- * on EaseIn.
+ * A toast banner. It moves on the slide transition: down and in over 350ms
+ * on an exponential ease-out, exponent 6; up and out over 250ms on the
+ * matching ease-in.
  */
 toast-banner.class {
 	position: fixed;

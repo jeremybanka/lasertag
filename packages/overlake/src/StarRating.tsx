@@ -14,12 +14,11 @@ import css from "./StarRating.module.css"
 import { starRatingAtoms } from "./state/star-rating.ts"
 
 /**
- * A rating in stars. The toolkit's Rating: a row of flat stars, the ones up
- * to the rating filled with the accent color and the rest grey. A touch on
- * a star sets the rating to it, and a drag along the row carries it, while
- * a drag up or down still scrolls the page; the arrow keys step it, Home
- * clears it and End fills it. `half` lets it stop on half a star.
- * `readOnly` makes it a small picture of a rating.
+ * A rating in stars: a row of flat stars, the ones up to the rating filled with
+ * the accent color and the rest grey. A touch on a star sets the rating to it,
+ * and a drag along the row carries it, while a drag up or down still scrolls
+ * the page; the arrow keys step it, Home clears it and End fills it. `half`
+ * lets it stop on half a star. `readOnly` makes it a small picture of a rating.
  *
  * The rating is held in `starRatingAtoms` under `name`, if it has one.
  */

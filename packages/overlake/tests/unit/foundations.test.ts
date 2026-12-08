@@ -250,11 +250,11 @@ void describe(`glide`, () => {
 	}
 	const ln = Math.log(GLIDE.friction)
 
-	void test(`a glide is the toolkit's: v₀μᵗ until it parks at 80`, () => {
+	void test(`a glide's speed is v₀μᵗ until it parks at 80`, () => {
 		const { reach, duration } = glideAt(1000)
 		const seconds = Math.log(80 / 1000) / ln
 		near(duration, seconds * 1000)
-		// The toolkit's own form of the distance.
+		// The distance as v₀(μᵗ − 1) / ln μ, before it simplifies.
 		near(reach, (1000 * (GLIDE.friction ** seconds - 1)) / ln)
 		near(glideAt(-1000).reach, -reach)
 	})

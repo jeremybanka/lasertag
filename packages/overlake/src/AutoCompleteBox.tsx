@@ -12,11 +12,10 @@ import type { AutoCompleteFilter } from "./state/auto-complete.ts"
 import { autoCompleteAtoms, suggest } from "./state/auto-complete.ts"
 
 /**
- * A text box that offers to finish what is being typed. The toolkit's
- * AutoCompleteBox: as the letters go in, the items that match drop down
- * under the field in the field's own colors, and a touch on one fills the
- * field with it. Down and up light one, Enter takes it, Escape puts them
- * away.
+ * A text box that offers to finish what is being typed. As the letters go in,
+ * the items that match drop down under the field in the field's own colors, and
+ * a touch on one fills the field with it. Down and up light one, Enter takes
+ * it, Escape puts them away.
  *
  * It never insists: what is typed stays what is typed until a suggestion is
  * taken. `filter` says how an item matches (`starts`, the default, matches

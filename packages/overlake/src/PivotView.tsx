@@ -26,15 +26,14 @@ const SLIDE = 250
  * large type that runs off the edge of the page: the selected header is at
  * full strength at the left and the rest are dimmed beside it.
  *
- * A pivot is a wheel. Flick or drag it sideways to turn to the next item or
- * the one before, and past the last item is the first again. Pressing a header
+ * A pivot is a wheel. Flick or drag it sideways to turn to the next item or the
+ * one before, and past the last item is the first again. Pressing a header
  * turns forward to it. The arrow keys turn it from the headers. As an item
- * arrives, its lines marked with `slideIn` come in on a slant, as the
- * toolkit's SlideInEffect has them; a `ListRow`'s are marked already.
+ * arrives, its lines marked with `slideIn` come in on a slant; a `ListRow`'s
+ * are marked already.
  *
- * `locked` holds it on the item it is showing, as the toolkit's LockablePivot
- * does while that item is busy, such as while its rows are being checked:
- * the other headers go and it will not turn.
+ * `locked` holds it on the item it is showing, while that item is busy, such as
+ * while its rows are being checked: the other headers go and it will not turn.
  *
  * This is the library's tabs.
  */
