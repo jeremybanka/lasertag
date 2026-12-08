@@ -10,7 +10,7 @@ demo-page {
 	flex-direction: column;
 	gap: var(--space-2);
 	padding: var(--space-2);
-	max-width: calc(480 * var(--wp));
+	max-width: calc(480 * var(--rpx));
 }
 
 demo-page[data-wide] {
@@ -37,8 +37,8 @@ pivot-view demo-stack {
 demo-phone {
 	display: block;
 	position: relative;
-	width: calc(480 * var(--wp));
-	height: calc(800 * var(--wp));
+	width: calc(480 * var(--rpx));
+	height: calc(800 * var(--rpx));
 	max-height: 100vh;
 	overflow: hidden;
 	background: var(--bg-color);
@@ -52,14 +52,14 @@ demo-screen {
 	flex-direction: column;
 	gap: var(--space-1);
 	height: 100%;
-	padding: 0 var(--space-2) calc(96 * var(--wp));
+	padding: 0 var(--space-2) calc(96 * var(--rpx));
 	overflow-y: auto;
 	scrollbar-width: none;
 }
 
 /* Start leaves room above its tiles for a status bar. */
 demo-screen[data-start] {
-	padding-top: calc(72 * var(--wp));
+	padding-top: calc(72 * var(--rpx));
 }
 
 demo-weight {
@@ -83,7 +83,7 @@ demo-hue {
 demo-hue > small,
 demo-chip > small {
 	color: var(--fg-soft-2);
-	font-size: calc(13 * var(--wp));
+	font-size: calc(13 * var(--rpx));
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
@@ -95,16 +95,16 @@ demo-scale {
 
 demo-swatch {
 	display: block;
-	height: calc(14 * var(--wp));
+	height: calc(14 * var(--rpx));
 }
 
 demo-swatch[data-true] {
-	height: calc(56 * var(--wp));
+	height: calc(56 * var(--rpx));
 }
 
 demo-palette {
 	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(calc(110 * var(--wp)), 1fr));
+	grid-template-columns: repeat(auto-fill, minmax(calc(110 * var(--rpx)), 1fr));
 	gap: var(--space-1);
 }
 
@@ -114,7 +114,7 @@ demo-chip {
 }
 
 demo-chip > demo-swatch {
-	height: calc(56 * var(--wp));
+	height: calc(56 * var(--rpx));
 	box-shadow: 0 0 0 1px var(--bg-tint-2);
 }
 
@@ -129,7 +129,7 @@ demo-sample {
 	display: flex;
 	flex-direction: column;
 	gap: var(--space-1);
-	width: calc(406 * var(--wp));
+	width: calc(406 * var(--rpx));
 	padding: var(--space-2);
 	box-shadow: 0 0 0 1px var(--bg-tint-2);
 }
@@ -138,8 +138,8 @@ demo-sample {
 demo-plate {
 	display: block;
 	position: relative;
-	width: calc(480 * var(--wp));
-	height: calc(520 * var(--wp));
+	width: calc(480 * var(--rpx));
+	height: calc(520 * var(--rpx));
 	overflow: hidden;
 	box-shadow: 0 0 0 1px var(--bg-tint-2);
 }

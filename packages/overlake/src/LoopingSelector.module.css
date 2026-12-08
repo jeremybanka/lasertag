@@ -9,8 +9,8 @@ looping-selector.class {
 	min-height: 0;
 
 	> ol {
-		--item: calc(136 * var(--wp));
-		--gap: calc(12 * var(--wp));
+		--item: calc(136 * var(--rpx));
+		--gap: calc(12 * var(--rpx));
 		position: relative;
 		display: block;
 		/* Read by the component to learn how far one item is from the next. */
@@ -36,7 +36,7 @@ looping-selector.class {
 			justify-content: flex-end;
 			width: var(--item);
 			height: var(--item);
-			padding: calc(8 * var(--wp)) calc(10 * var(--wp));
+			padding: calc(8 * var(--rpx)) calc(10 * var(--rpx));
 			border: var(--stroke) solid var(--fg-faint);
 			color: var(--fg-soft-2);
 			opacity: 0;
@@ -58,7 +58,7 @@ looping-selector.class {
 			}
 
 			> b {
-				font-size: calc(48 * var(--wp));
+				font-size: calc(48 * var(--rpx));
 				font-weight: var(--font-weight-semilight);
 				line-height: 1;
 			}

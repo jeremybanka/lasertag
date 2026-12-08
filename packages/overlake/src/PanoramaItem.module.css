@@ -1,6 +1,6 @@
 panorama-item.class {
 	display: block;
-	flex: 0 0 calc(100cqw - 48 * var(--wp));
+	flex: 0 0 calc(100cqw - 48 * var(--rpx));
 	min-width: 0;
 	padding-left: var(--space-1);
 	overflow-y: auto;
@@ -8,7 +8,7 @@ panorama-item.class {
 	scrollbar-width: none;
 
 	> header > h2 {
-		margin: calc(-2 * var(--wp)) 0 calc(26 * var(--wp)) calc(10 * var(--wp));
+		margin: calc(-2 * var(--rpx)) 0 calc(26 * var(--rpx)) calc(10 * var(--rpx));
 		color: var(--fg-color);
 		font-size: var(--font-size-extra-extra-large);
 		font-weight: var(--font-weight-light);

@@ -5,11 +5,11 @@ form-button.class {
 		appearance: none;
 		display: flex;
 		align-items: center;
-		gap: calc(9 * var(--wp));
-		height: calc(28 * var(--wp));
-		min-width: calc(90 * var(--wp));
+		gap: calc(9 * var(--rpx));
+		height: calc(28 * var(--rpx));
+		min-width: calc(90 * var(--rpx));
 		margin: 0;
-		padding: calc(2 * var(--wp)) calc(12 * var(--wp)) 0;
+		padding: calc(2 * var(--rpx)) calc(12 * var(--rpx)) 0;
 		border: var(--stroke) solid var(--fg-color);
 		border-radius: 0;
 		background: transparent;

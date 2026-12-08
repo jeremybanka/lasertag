@@ -24,7 +24,7 @@ auto-complete-box.class {
 			width: 100%;
 			min-height: var(--control-height);
 			margin: 0;
-			padding: calc(5 * var(--wp)) calc(8 * var(--wp));
+			padding: calc(5 * var(--rpx)) calc(8 * var(--rpx));
 			border: var(--stroke) solid transparent;
 			border-radius: 0;
 			background: var(--field-color);
@@ -70,7 +70,7 @@ auto-complete-box.class {
 			display: flex;
 			align-items: center;
 			min-height: var(--control-height);
-			padding: 0 calc(10 * var(--wp));
+			padding: 0 calc(10 * var(--rpx));
 			overflow: hidden;
 			font-size: var(--font-size-medium-large);
 			white-space: nowrap;

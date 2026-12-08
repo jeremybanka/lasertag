@@ -20,17 +20,17 @@ icon-button.class {
 		> icon-ring {
 			display: grid;
 			place-items: center;
-			width: calc(48 * var(--wp));
-			height: calc(48 * var(--wp));
+			width: calc(48 * var(--rpx));
+			height: calc(48 * var(--rpx));
 			border: var(--stroke) solid currentcolor;
 			border-radius: 50%;
-			font-size: calc(26 * var(--wp));
+			font-size: calc(26 * var(--rpx));
 		}
 
 		> small {
 			max-width: var(--touch-target);
 			overflow: hidden;
-			font-size: calc(14 * var(--wp));
+			font-size: calc(14 * var(--rpx));
 			line-height: 1.2;
 			text-overflow: ellipsis;
 			text-transform: lowercase;

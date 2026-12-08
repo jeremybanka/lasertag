@@ -10,8 +10,8 @@ form-switch.class {
 		position: relative;
 		display: flex;
 		align-items: center;
-		gap: calc(12 * var(--wp));
-		height: calc(28 * var(--wp));
+		gap: calc(12 * var(--rpx));
+		height: calc(28 * var(--rpx));
 		cursor: pointer;
 		-webkit-user-select: none;
 		user-select: none;
@@ -30,20 +30,20 @@ form-switch.class {
 			position: relative;
 			display: block;
 			flex: none;
-			width: calc(48 * var(--wp));
-			height: calc(20 * var(--wp));
-			margin: 0 calc(3 * var(--wp));
+			width: calc(48 * var(--rpx));
+			height: calc(20 * var(--rpx));
+			margin: 0 calc(3 * var(--rpx));
 			border: var(--stroke) solid var(--fg-color);
-			box-shadow: inset 0 0 0 calc(2 * var(--wp)) var(--bg-color);
+			box-shadow: inset 0 0 0 calc(2 * var(--rpx)) var(--bg-color);
 
 			> switch-thumb {
 				position: absolute;
-				top: calc(-2 * var(--wp) - var(--stroke));
-				left: calc(-3 * var(--wp) - var(--stroke));
-				width: calc(18 * var(--wp));
-				height: calc(24 * var(--wp));
+				top: calc(-2 * var(--rpx) - var(--stroke));
+				left: calc(-3 * var(--rpx) - var(--stroke));
+				width: calc(18 * var(--rpx));
+				height: calc(24 * var(--rpx));
 				border: solid var(--bg-color);
-				border-width: 0 calc(3 * var(--wp));
+				border-width: 0 calc(3 * var(--rpx));
 				background: var(--fg-color);
 				background-clip: padding-box;
 				transition: transform 50ms linear;
@@ -58,7 +58,7 @@ form-switch.class {
 			background: var(--color-fill);
 
 			> switch-thumb {
-				transform: translateX(calc(36 * var(--wp) + var(--stroke) * 2));
+				transform: translateX(calc(36 * var(--rpx) + var(--stroke) * 2));
 			}
 		}
 

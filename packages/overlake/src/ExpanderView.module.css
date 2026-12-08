@@ -42,7 +42,7 @@ expander-view.class {
 		> ul {
 			margin: var(--space-half) 0 var(--space-1) var(--space-1);
 			padding: 0 0 0 var(--space-2);
-			border-left: calc(2 * var(--wp)) solid var(--fg-soft-3);
+			border-left: calc(2 * var(--rpx)) solid var(--fg-soft-3);
 			list-style: none;
 			overflow: clip;
 		}
@@ -58,7 +58,7 @@ expander-view.class {
 
 @keyframes drop {
 	from {
-		translate: 0 calc(-150 * var(--wp));
+		translate: 0 calc(-150 * var(--rpx));
 	}
 	to {
 		translate: 0 0;

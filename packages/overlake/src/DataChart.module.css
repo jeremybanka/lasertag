@@ -85,7 +85,7 @@ data-chart.class {
 				> i {
 					display: block;
 					align-self: center;
-					width: calc(16 * var(--wp));
+					width: calc(16 * var(--rpx));
 					height: 2px;
 					background: var(--series);
 				}
@@ -107,7 +107,7 @@ data-chart.class {
 	> svg {
 		display: block;
 		width: 100%;
-		height: calc(220 * var(--wp));
+		height: calc(220 * var(--rpx));
 		overflow: visible;
 		font-size: var(--font-size-small);
 		outline: none;
@@ -208,12 +208,12 @@ data-chart.class {
 
 			> i {
 				display: block;
-				width: calc(12 * var(--wp));
-				height: calc(12 * var(--wp));
+				width: calc(12 * var(--rpx));
+				height: calc(12 * var(--rpx));
 				background: var(--series);
 
 				&[data-kind="line"] {
-					width: calc(16 * var(--wp));
+					width: calc(16 * var(--rpx));
 					height: 2px;
 				}
 			}

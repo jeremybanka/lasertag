@@ -26,8 +26,8 @@ radio-button.class {
 			flex: none;
 			display: grid;
 			place-items: center;
-			width: calc(32 * var(--wp));
-			height: calc(32 * var(--wp));
+			width: calc(32 * var(--rpx));
+			height: calc(32 * var(--rpx));
 			border: var(--stroke) solid var(--fg-color);
 			border-radius: 50%;
 			background: var(--bg-shade-3);

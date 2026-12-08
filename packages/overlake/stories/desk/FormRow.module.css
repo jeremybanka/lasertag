@@ -6,7 +6,7 @@ form-row.class {
 	grid-template-columns: subgrid;
 	align-items: center;
 	/* A fold sets its rows in from the margin. */
-	padding-left: calc(30 * var(--wp) + var(--row-indent, 0px));
+	padding-left: calc(30 * var(--rpx) + var(--row-indent, 0px));
 	font-size: var(--font-size-small);
 	line-height: 1.35;
 	white-space: nowrap;

@@ -9,7 +9,7 @@ list-picker.class {
 
 	> small {
 		display: block;
-		margin-bottom: calc(8 * var(--wp));
+		margin-bottom: calc(8 * var(--rpx));
 		color: var(--fg-soft-2);
 		font-size: var(--font-size-normal);
 	}
@@ -38,7 +38,7 @@ list-picker.class {
 			display: flex;
 			align-items: center;
 			height: var(--row);
-			padding: 0 calc(10 * var(--wp));
+			padding: 0 calc(10 * var(--rpx));
 			overflow: hidden;
 			font-size: var(--font-size-medium-large);
 			white-space: nowrap;
@@ -89,7 +89,7 @@ list-picker.class {
 		visibility: hidden;
 
 		> header {
-			padding: calc(40 * var(--wp)) var(--space-2) var(--space-2);
+			padding: calc(40 * var(--rpx)) var(--space-2) var(--space-2);
 			font-size: var(--font-size-normal);
 			font-weight: var(--font-weight-semibold);
 			text-transform: uppercase;

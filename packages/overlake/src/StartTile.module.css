@@ -39,7 +39,7 @@ start-tile.class {
 			display: grid;
 			place-items: center;
 			padding-bottom: var(--space-1);
-			font-size: calc(72 * var(--wp));
+			font-size: calc(72 * var(--rpx));
 			font-weight: var(--font-weight-light);
 			line-height: 1;
 		}

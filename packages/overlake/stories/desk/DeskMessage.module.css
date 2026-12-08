@@ -20,11 +20,11 @@ desk-message.class {
 		inset: 0 auto auto 0;
 		box-sizing: border-box;
 		width: max-content;
-		max-width: min(calc(560 * var(--wp)), calc(100vw - 12px));
+		max-width: min(calc(560 * var(--rpx)), calc(100vw - 12px));
 		margin: 0;
 		--anchor-height: 0px;
-		padding: calc(var(--anchor-height) + 8 * var(--wp)) calc(18 * var(--wp))
-			calc(12 * var(--wp)) calc(30 * var(--wp));
+		padding: calc(var(--anchor-height) + 8 * var(--rpx)) calc(18 * var(--rpx))
+			calc(12 * var(--rpx)) calc(30 * var(--rpx));
 		border: 0;
 		background: linear-gradient(
 			to bottom,
@@ -38,8 +38,8 @@ desk-message.class {
 		outline: none;
 
 		&[data-side="above"] {
-			padding-top: calc(8 * var(--wp));
-			padding-bottom: calc(var(--anchor-height) + 12 * var(--wp));
+			padding-top: calc(8 * var(--rpx));
+			padding-bottom: calc(var(--anchor-height) + 12 * var(--rpx));
 			background: linear-gradient(
 				to top,
 				transparent var(--anchor-height),
@@ -70,7 +70,7 @@ desk-message.class {
 
 			> p {
 				max-width: 60ch;
-				margin: calc(2 * var(--wp)) 0 0;
+				margin: calc(2 * var(--rpx)) 0 0;
 				color: var(--fg-soft-1);
 				font-size: var(--font-size-small);
 				line-height: 1.35;
@@ -80,7 +80,7 @@ desk-message.class {
 		> footer {
 			display: flex;
 			gap: var(--space-1);
-			margin-top: calc(10 * var(--wp));
+			margin-top: calc(10 * var(--rpx));
 			font-size: var(--font-size-small);
 		}
 	}
@@ -89,14 +89,14 @@ desk-message.class {
 @keyframes open-down {
 	from {
 		opacity: 0;
-		transform: translateY(calc(-6 * var(--wp)));
+		transform: translateY(calc(-6 * var(--rpx)));
 	}
 }
 
 @keyframes shut-up {
 	to {
 		opacity: 0;
-		transform: translateY(calc(-6 * var(--wp)));
+		transform: translateY(calc(-6 * var(--rpx)));
 	}
 }
 

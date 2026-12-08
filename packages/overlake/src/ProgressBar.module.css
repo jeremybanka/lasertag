@@ -11,7 +11,7 @@ progress-bar.class {
 		appearance: none;
 		display: block;
 		width: 100%;
-		height: calc(4 * var(--wp));
+		height: calc(4 * var(--rpx));
 		border: 0;
 		background: color-mix(in srgb, var(--color-fill) 20%, transparent);
 		color: var(--color-fill);
@@ -32,7 +32,7 @@ progress-bar.class {
 	> dot-track {
 		position: relative;
 		display: block;
-		height: calc(4 * var(--wp));
+		height: calc(4 * var(--rpx));
 		overflow: hidden;
 		container-type: inline-size;
 
@@ -41,8 +41,8 @@ progress-bar.class {
 			position: absolute;
 			top: 0;
 			left: 0;
-			width: calc(4 * var(--wp));
-			height: calc(4 * var(--wp));
+			width: calc(4 * var(--rpx));
+			height: calc(4 * var(--rpx));
 			background: var(--color-accent);
 			opacity: 0;
 			animation: cross 4400ms calc(var(--dot) * 200ms) infinite;
@@ -97,7 +97,7 @@ progress-bar.class {
 @media (prefers-reduced-motion: reduce) {
 	progress-bar.class > dot-track > progress-dot {
 		opacity: 1;
-		translate: calc(50cqw + (var(--dot) - 2) * 12 * var(--wp)) 0;
+		translate: calc(50cqw + (var(--dot) - 2) * 12 * var(--rpx)) 0;
 		animation: none;
 	}
 }

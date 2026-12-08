@@ -44,7 +44,7 @@ data-table.class {
 				}
 
 				&[data-select] {
-					width: calc(48 * var(--wp));
+					width: calc(48 * var(--rpx));
 					padding-right: 0;
 				}
 
@@ -69,8 +69,8 @@ data-table.class {
 					}
 
 					> svg {
-						width: calc(12 * var(--wp));
-						height: calc(12 * var(--wp));
+						width: calc(12 * var(--rpx));
+						height: calc(12 * var(--rpx));
 						fill: none;
 						stroke: var(--color-accent);
 						stroke-width: 2;

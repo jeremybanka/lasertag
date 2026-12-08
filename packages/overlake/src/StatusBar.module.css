@@ -8,7 +8,7 @@ status-bar.class {
 	display: grid;
 	grid-template-columns: 1fr auto;
 	align-items: center;
-	height: calc(32 * var(--wp));
+	height: calc(32 * var(--rpx));
 	padding: 0 var(--space-1);
 	overflow: hidden;
 	background: var(--bg-color);
@@ -28,16 +28,16 @@ status-bar.class {
 	> tray-end {
 		display: flex;
 		align-items: center;
-		gap: calc(10 * var(--wp));
+		gap: calc(10 * var(--rpx));
 	}
 
 	> tray-start {
 		grid-area: 1 / 1;
-		translate: 0 calc(-32 * var(--wp));
+		translate: 0 calc(-32 * var(--rpx));
 		transition: translate 250ms var(--ease-out-exponential-5);
 
 		> svg {
-			height: calc(18 * var(--wp));
+			height: calc(18 * var(--rpx));
 			fill: currentcolor;
 
 			> rect[data-off],
@@ -53,7 +53,7 @@ status-bar.class {
 		}
 
 		> abbr {
-			font-size: calc(14 * var(--wp));
+			font-size: calc(14 * var(--rpx));
 			font-weight: var(--font-weight-semibold);
 			text-decoration: none;
 		}
@@ -72,9 +72,9 @@ status-bar.class {
 		grid-area: 1 / 2;
 
 		> svg {
-			height: calc(14 * var(--wp));
+			height: calc(14 * var(--rpx));
 			fill: currentcolor;
-			translate: 0 calc(-32 * var(--wp));
+			translate: 0 calc(-32 * var(--rpx));
 			transition: translate 250ms var(--ease-out-exponential-5);
 
 			> rect[data-case] {

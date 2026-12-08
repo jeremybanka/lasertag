@@ -62,7 +62,7 @@ export function NoiseGrain(
 				"--grain-image": custom ? grainImage(options) : undefined,
 				"--grain-strength": strength,
 				"--grain-size":
-					size === undefined ? undefined : `calc(${size} * var(--wp))`,
+					size === undefined ? undefined : `calc(${size} * var(--rpx))`,
 			}}
 		/>
 	)

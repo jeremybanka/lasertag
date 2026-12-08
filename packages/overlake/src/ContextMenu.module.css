@@ -18,7 +18,7 @@ context-menu.class {
 
 	> dialog {
 		position: fixed;
-		width: min(calc(480 * var(--wp)), 100vw);
+		width: min(calc(480 * var(--rpx)), 100vw);
 		max-width: none;
 		max-height: none;
 		margin: 0;
@@ -44,7 +44,7 @@ context-menu.class {
 		&::after {
 			content: "";
 			display: block;
-			height: calc(4 * var(--wp));
+			height: calc(4 * var(--rpx));
 		}
 
 		&::before {
@@ -58,7 +58,7 @@ context-menu.class {
 
 		> menu {
 			margin: 0;
-			padding: calc(18 * var(--wp)) 0 calc(28 * var(--wp));
+			padding: calc(18 * var(--rpx)) 0 calc(28 * var(--rpx));
 			background: var(--fg-color);
 			list-style: none;
 			transform-origin: center top;
@@ -69,8 +69,8 @@ context-menu.class {
 				display: block;
 				width: 100%;
 				margin: 0;
-				padding: calc(10 * var(--wp)) 0 calc(10 * var(--wp))
-					calc(25 * var(--wp));
+				padding: calc(10 * var(--rpx)) 0 calc(10 * var(--rpx))
+					calc(25 * var(--rpx));
 				border: 0;
 				background: none;
 				color: inherit;

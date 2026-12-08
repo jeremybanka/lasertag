@@ -44,9 +44,10 @@ panorama-view.class {
 	> h1 {
 		position: relative;
 		width: max-content;
-		margin: calc(-18 * var(--wp)) 0 calc(-12 * var(--wp)) calc(10 * var(--wp));
+		margin: calc(-18 * var(--rpx)) 0 calc(-12 * var(--rpx))
+			calc(10 * var(--rpx));
 		color: var(--fg-color);
-		font-size: calc(187 * var(--wp));
+		font-size: calc(187 * var(--rpx));
 		font-weight: var(--font-weight-light);
 		line-height: 1.1;
 		text-transform: lowercase;
@@ -68,7 +69,7 @@ panorama-view.class {
 		position: relative;
 		display: flex;
 		min-height: 0;
-		padding-inline-end: calc(48 * var(--wp));
+		padding-inline-end: calc(48 * var(--rpx));
 		overflow-x: auto;
 		overflow-y: hidden;
 		overscroll-behavior-x: contain;

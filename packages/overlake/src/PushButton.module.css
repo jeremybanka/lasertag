@@ -3,10 +3,10 @@ push-button.class {
 
 	> button {
 		appearance: none;
-		min-width: calc(108 * var(--wp));
+		min-width: calc(108 * var(--rpx));
 		min-height: var(--control-height);
 		margin: 0;
-		padding: calc(3 * var(--wp)) calc(10 * var(--wp)) calc(5 * var(--wp));
+		padding: calc(3 * var(--rpx)) calc(10 * var(--rpx)) calc(5 * var(--rpx));
 		border: var(--stroke) solid var(--fg-color);
 		border-radius: 0;
 		background: transparent;

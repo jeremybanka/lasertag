@@ -39,11 +39,11 @@ message-box.class {
 		}
 
 		> header {
-			padding: calc(16 * var(--wp)) var(--space-2) 0;
+			padding: calc(16 * var(--rpx)) var(--space-2) 0;
 
 			> small {
 				display: block;
-				margin-bottom: calc(2 * var(--wp));
+				margin-bottom: calc(2 * var(--rpx));
 				font-size: var(--font-size-normal);
 				font-weight: var(--font-weight-semibold);
 				text-transform: uppercase;
@@ -57,7 +57,7 @@ message-box.class {
 			}
 
 			> p {
-				margin: calc(11 * var(--wp)) 0 0;
+				margin: calc(11 * var(--rpx)) 0 0;
 				font-size: var(--font-size-medium);
 				font-weight: var(--font-weight-semilight);
 				line-height: 1.3;

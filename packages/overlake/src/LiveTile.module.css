@@ -65,12 +65,12 @@ live-tile.class {
 					display: flex;
 					align-items: flex-end;
 					min-height: 0;
-					padding: 0 calc(10 * var(--wp)) var(--space-half);
+					padding: 0 calc(10 * var(--rpx)) var(--space-half);
 
 					> strong {
-						font-size: calc(41 * var(--wp));
+						font-size: calc(41 * var(--rpx));
 						font-weight: var(--font-weight-semilight);
-						line-height: calc(39 * var(--wp));
+						line-height: calc(39 * var(--rpx));
 						white-space: nowrap;
 					}
 				}
@@ -79,7 +79,7 @@ live-tile.class {
 					display: grid;
 					place-items: center;
 					min-height: 0;
-					font-size: calc(72 * var(--wp));
+					font-size: calc(72 * var(--rpx));
 					font-weight: var(--font-weight-light);
 					line-height: 1;
 				}
@@ -98,21 +98,21 @@ live-tile.class {
 				transform: rotateX(180deg);
 
 				> b {
-					margin: calc(8 * var(--wp)) calc(8 * var(--wp)) 0;
+					margin: calc(8 * var(--rpx)) calc(8 * var(--rpx)) 0;
 					font-size: var(--font-size-large);
 					font-weight: var(--font-weight-semilight);
 					line-height: 1;
 				}
 
 				> p {
-					margin: calc(10 * var(--wp)) calc(10 * var(--wp)) 0;
+					margin: calc(10 * var(--rpx)) calc(10 * var(--rpx)) 0;
 					overflow: hidden;
 					font-size: var(--font-size-normal);
-					line-height: calc(23.333 * var(--wp));
+					line-height: calc(23.333 * var(--rpx));
 				}
 
 				> strong {
-					margin: 0 calc(10 * var(--wp)) var(--space-half);
+					margin: 0 calc(10 * var(--rpx)) var(--space-half);
 					font-size: var(--font-size-normal);
 					font-weight: var(--font-weight-semibold);
 					white-space: nowrap;

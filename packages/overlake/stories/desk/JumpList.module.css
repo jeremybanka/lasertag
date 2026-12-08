@@ -5,8 +5,8 @@
  * somewhere to go.
  */
 jump-list.class {
-	--row: calc(34 * var(--wp));
-	--margin: calc(30 * var(--wp));
+	--row: calc(34 * var(--rpx));
+	--margin: calc(30 * var(--rpx));
 	position: relative;
 	display: grid;
 	grid-template-rows: auto minmax(0, 1fr);
@@ -15,8 +15,8 @@ jump-list.class {
 	min-height: 0;
 
 	> header {
-		padding: 0 0 calc(10 * var(--wp)) var(--margin);
-		font-size: calc(32 * var(--wp));
+		padding: 0 0 calc(10 * var(--rpx)) var(--margin);
+		font-size: calc(32 * var(--rpx));
 		font-weight: var(--font-weight-semilight);
 		line-height: 1.2;
 		text-transform: lowercase;
@@ -71,11 +71,11 @@ jump-list.class {
 
 				> li {
 					display: grid;
-					grid-template-columns: calc(220 * var(--wp)) minmax(0, 1fr);
+					grid-template-columns: calc(220 * var(--rpx)) minmax(0, 1fr);
 					align-items: center;
-					column-gap: calc(15 * var(--wp));
+					column-gap: calc(15 * var(--rpx));
 					height: var(--row);
-					padding: 0 calc(12 * var(--wp)) 0 var(--margin);
+					padding: 0 calc(12 * var(--rpx)) 0 var(--margin);
 					white-space: nowrap;
 					outline: none;
 					cursor: default;
@@ -116,14 +116,14 @@ jump-list.class {
 	}
 
 	> jump-grid {
-		--cell: calc(34 * var(--wp));
-		--gap: calc(3 * var(--wp));
+		--cell: calc(34 * var(--rpx));
+		--gap: calc(3 * var(--rpx));
 		position: absolute;
 		top: 0;
 		left: 0;
 		z-index: 5;
 		display: block;
-		padding: calc(8 * var(--wp));
+		padding: calc(8 * var(--rpx));
 		background: var(--bg-tint-2);
 		color: var(--fg-soft-1);
 		visibility: hidden;
@@ -175,9 +175,9 @@ jump-list.class {
 		> footer {
 			display: flex;
 			gap: var(--space-1);
-			padding-top: calc(8 * var(--wp));
+			padding-top: calc(8 * var(--rpx));
 			color: var(--fg-soft-3);
-			font-size: calc(15 * var(--wp));
+			font-size: calc(15 * var(--rpx));
 
 			> span > kbd {
 				margin-right: var(--space-half);

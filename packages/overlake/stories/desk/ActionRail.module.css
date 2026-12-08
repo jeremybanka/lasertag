@@ -11,9 +11,9 @@ action-rail.class {
 	top: 0;
 	left: 0;
 	z-index: 2;
-	--hint-type: calc(16 * var(--wp));
+	--hint-type: calc(16 * var(--rpx));
 	--hint-offset: 1px;
-	--hint-padding: 0 calc(12 * var(--wp)) 0 0;
+	--hint-padding: 0 calc(12 * var(--rpx)) 0 0;
 	display: flex;
 	flex-wrap: wrap;
 	box-sizing: border-box;

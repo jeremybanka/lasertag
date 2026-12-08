@@ -1,5 +1,5 @@
 contact-avatar.class {
-	--avatar-size: calc(62 * var(--wp));
+	--avatar-size: calc(62 * var(--rpx));
 	display: inline-grid;
 	place-items: center;
 	width: var(--avatar-size);
@@ -11,7 +11,7 @@ contact-avatar.class {
 	user-select: none;
 
 	&[data-size="medium"] {
-		--avatar-size: calc(99 * var(--wp));
+		--avatar-size: calc(99 * var(--rpx));
 	}
 
 	&[data-size="large"] {

@@ -5,8 +5,8 @@
  * own, in 200ms on an exponential ease.
  */
 multiselect-list.class {
-	--edge: calc(48 * var(--wp));
-	--room: calc(56 * var(--wp));
+	--edge: calc(48 * var(--rpx));
+	--room: calc(56 * var(--rpx));
 	display: block;
 
 	> ul {
@@ -41,9 +41,9 @@ multiselect-list.class {
 				display: grid;
 				place-items: center;
 				box-sizing: border-box;
-				width: calc(32 * var(--wp));
-				height: calc(32 * var(--wp));
-				margin-top: calc(-16 * var(--wp));
+				width: calc(32 * var(--rpx));
+				height: calc(32 * var(--rpx));
+				margin-top: calc(-16 * var(--rpx));
 				border: var(--stroke) solid var(--fg-color);
 				background: var(--bg-shade-3);
 				color: var(--fg-color);

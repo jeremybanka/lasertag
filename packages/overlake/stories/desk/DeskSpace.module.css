@@ -33,8 +33,8 @@ desk-space.class {
 		display: flex;
 		align-items: baseline;
 		gap: var(--space-1);
-		padding: calc(14 * var(--wp)) var(--space-2) calc(6 * var(--wp))
-			calc(54 * var(--wp));
+		padding: calc(14 * var(--rpx)) var(--space-2) calc(6 * var(--rpx))
+			calc(54 * var(--rpx));
 		opacity: calc(1 - var(--desk-greek, 0));
 		transition: opacity 160ms linear;
 

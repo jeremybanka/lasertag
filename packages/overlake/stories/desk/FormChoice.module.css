@@ -4,8 +4,8 @@
  */
 form-choice.class {
 	display: flex;
-	gap: calc(15 * var(--wp));
-	height: calc(28 * var(--wp));
+	gap: calc(15 * var(--rpx));
+	height: calc(28 * var(--rpx));
 	outline: none;
 
 	> button {

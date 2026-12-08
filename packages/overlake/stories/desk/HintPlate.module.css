@@ -11,7 +11,7 @@
  * It is a button, so the browser's button is taken off first.
  */
 button.class {
-	--offset: var(--hint-offset, calc(1.5 * var(--wp)));
+	--offset: var(--hint-offset, calc(1.5 * var(--rpx)));
 	appearance: none;
 	margin: 0;
 	border: 0;
@@ -22,11 +22,11 @@ button.class {
 	display: flex;
 	align-items: center;
 	justify-content: var(--hint-justify, flex-start);
-	gap: calc(8 * var(--wp));
+	gap: calc(8 * var(--rpx));
 	box-sizing: border-box;
 	width: var(--hint-width, max-content);
-	height: var(--hint-height, calc(40 * var(--wp)));
-	padding: var(--hint-padding, 0 calc(14 * var(--wp)) 0 calc(5 * var(--wp)));
+	height: var(--hint-height, calc(40 * var(--rpx)));
+	padding: var(--hint-padding, 0 calc(14 * var(--rpx)) 0 calc(5 * var(--rpx)));
 	color: var(--fg-color);
 	font-size: var(--hint-type, var(--font-size-normal));
 	font-weight: var(--font-weight-semibold);
@@ -56,7 +56,7 @@ button.class {
 	 * weight. The key's stroke is a little lighter than the letter's.
 	 */
 	> kbd {
-		--key-height: var(--hint-key, calc(28 * var(--wp)));
+		--key-height: var(--hint-key, calc(28 * var(--rpx)));
 		display: block;
 		flex: none;
 		align-content: center;

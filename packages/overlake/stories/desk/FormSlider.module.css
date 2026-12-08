@@ -1,12 +1,12 @@
 form-slider.class {
 	display: grid;
-	grid-template-columns: minmax(0, 1fr) max-content calc(20 * var(--wp));
+	grid-template-columns: minmax(0, 1fr) max-content calc(20 * var(--rpx));
 	align-items: center;
-	gap: calc(12 * var(--wp));
-	height: calc(28 * var(--wp));
+	gap: calc(12 * var(--rpx));
+	height: calc(28 * var(--rpx));
 
 	> input {
-		--track: calc(4 * var(--wp));
+		--track: calc(4 * var(--rpx));
 		appearance: none;
 		width: 100%;
 		height: 100%;
@@ -21,16 +21,16 @@ form-slider.class {
 
 		&::-webkit-slider-thumb {
 			appearance: none;
-			width: calc(6 * var(--wp));
-			height: calc(18 * var(--wp));
+			width: calc(6 * var(--rpx));
+			height: calc(18 * var(--rpx));
 			border: 0;
 			border-radius: 0;
 			background: var(--fg-color);
 		}
 
 		&::-moz-range-thumb {
-			width: calc(6 * var(--wp));
-			height: calc(18 * var(--wp));
+			width: calc(6 * var(--rpx));
+			height: calc(18 * var(--rpx));
 			border: 0;
 			border-radius: 0;
 			background: var(--fg-color);
@@ -41,7 +41,7 @@ form-slider.class {
 		}
 
 		&:hover {
-			--track: calc(6 * var(--wp));
+			--track: calc(6 * var(--rpx));
 		}
 
 		&:focus-visible::-webkit-slider-thumb {
@@ -69,8 +69,8 @@ form-slider.class {
 
 		> svg {
 			display: block;
-			width: calc(20 * var(--wp));
-			height: calc(20 * var(--wp));
+			width: calc(20 * var(--rpx));
+			height: calc(20 * var(--rpx));
 			overflow: visible;
 
 			> path {

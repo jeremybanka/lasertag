@@ -5,7 +5,7 @@
  */
 star-rating.class {
 	display: inline-flex;
-	gap: calc(6 * var(--wp));
+	gap: calc(6 * var(--rpx));
 	padding: var(--space-half) 0;
 	cursor: pointer;
 	/* A drag along the row is the rating's; up and down is the page's. */
@@ -15,8 +15,8 @@ star-rating.class {
 
 	> span {
 		display: block;
-		width: calc(36 * var(--wp));
-		height: calc(36 * var(--wp));
+		width: calc(36 * var(--rpx));
+		height: calc(36 * var(--rpx));
 		background: linear-gradient(
 			to right,
 			var(--color-accent) var(--fill),
@@ -32,13 +32,13 @@ star-rating.class {
 	}
 
 	&[data-read-only] {
-		gap: calc(3 * var(--wp));
+		gap: calc(3 * var(--rpx));
 		cursor: default;
 		touch-action: auto;
 
 		> span {
-			width: calc(20 * var(--wp));
-			height: calc(20 * var(--wp));
+			width: calc(20 * var(--rpx));
+			height: calc(20 * var(--rpx));
 		}
 	}
 }

@@ -5,9 +5,9 @@ form-field.class {
 		appearance: none;
 		display: block;
 		width: 100%;
-		height: calc(28 * var(--wp));
+		height: calc(28 * var(--rpx));
 		margin: 0;
-		padding: calc(2 * var(--wp)) calc(8 * var(--wp)) 0;
+		padding: calc(2 * var(--rpx)) calc(8 * var(--rpx)) 0;
 		border: var(--stroke) solid transparent;
 		border-radius: 0;
 		background: var(--field-color);

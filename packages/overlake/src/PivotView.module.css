@@ -19,7 +19,7 @@ pivot-view.class {
 	/* Up and down scroll the item; sideways belongs to the pivot. */
 	touch-action: pan-y;
 	/* How far a finger moves before the control calls it a drag. */
-	--pivot-dead-zone: calc(12 * var(--wp));
+	--pivot-dead-zone: calc(12 * var(--rpx));
 
 	> header {
 		min-width: 0;
@@ -28,7 +28,7 @@ pivot-view.class {
 
 		> small {
 			display: block;
-			margin: calc(17 * var(--wp)) 0 calc(-7 * var(--wp)) var(--space-2);
+			margin: calc(17 * var(--rpx)) 0 calc(-7 * var(--rpx)) var(--space-2);
 			color: var(--fg-color);
 			font-size: var(--font-size-normal);
 			font-weight: var(--font-weight-semibold);
@@ -53,7 +53,7 @@ pivot-view.class {
 				position: absolute;
 				top: 0;
 				right: 100%;
-				padding: 0 calc(1 * var(--wp)) 0 calc(21 * var(--wp));
+				padding: 0 calc(1 * var(--rpx)) 0 calc(21 * var(--rpx));
 				opacity: 0.4;
 			}
 
@@ -63,7 +63,7 @@ pivot-view.class {
 				> button {
 					appearance: none;
 					margin: 0;
-					padding: 0 calc(1 * var(--wp)) 0 calc(21 * var(--wp));
+					padding: 0 calc(1 * var(--rpx)) 0 calc(21 * var(--rpx));
 					border: 0;
 					background: none;
 					font: inherit;
@@ -104,7 +104,7 @@ pivot-view.class {
 			grid-area: 1 / 1;
 			min-width: 0;
 			min-height: 0;
-			padding: calc(28 * var(--wp)) var(--space-1) 0;
+			padding: calc(28 * var(--rpx)) var(--space-1) 0;
 			overflow-y: auto;
 			/* Set while a finger drags the item aside. */
 			transform: translateX(var(--pan, 0px));

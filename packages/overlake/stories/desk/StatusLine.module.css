@@ -5,8 +5,8 @@ status-line.class {
 	grid-template-columns: minmax(0, 1fr) auto;
 	align-items: center;
 	gap: var(--space-3);
-	height: calc(44 * var(--wp));
-	padding: 0 var(--space-2) 0 calc(54 * var(--wp));
+	height: calc(44 * var(--rpx));
+	padding: 0 var(--space-2) 0 calc(54 * var(--rpx));
 	background: var(--bg-tint-1);
 	color: var(--fg-soft-2);
 	font-size: var(--font-size-small);
@@ -63,7 +63,7 @@ status-line.class {
 				position: absolute;
 				bottom: 100%;
 				left: 0;
-				min-width: calc(480 * var(--wp));
+				min-width: calc(480 * var(--rpx));
 				margin: 0;
 				padding: var(--space-half) 0;
 				background: var(--bg-tint-1);
@@ -74,8 +74,8 @@ status-line.class {
 					display: flex;
 					align-items: center;
 					gap: var(--space-1);
-					height: calc(38 * var(--wp));
-					padding: 0 var(--space-2) 0 calc(54 * var(--wp));
+					height: calc(38 * var(--rpx));
+					padding: 0 var(--space-2) 0 calc(54 * var(--rpx));
 					cursor: pointer;
 
 					> kbd {

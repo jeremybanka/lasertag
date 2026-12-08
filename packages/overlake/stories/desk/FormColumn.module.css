@@ -4,8 +4,8 @@ form-column.class {
 	min-width: 0;
 
 	> header {
-		padding: 0 0 calc(10 * var(--wp)) calc(30 * var(--wp));
-		font-size: calc(32 * var(--wp));
+		padding: 0 0 calc(10 * var(--rpx)) calc(30 * var(--rpx));
+		font-size: calc(32 * var(--rpx));
 		font-weight: var(--font-weight-semilight);
 		line-height: 1.2;
 		text-transform: lowercase;
@@ -20,11 +20,11 @@ form-column.class {
 		display: grid;
 		grid-template-columns:
 			max-content
-			minmax(calc(120 * var(--wp)), calc(300 * var(--wp)))
+			minmax(calc(120 * var(--rpx)), calc(300 * var(--rpx)))
 			minmax(max-content, 1fr);
 		/* One row tall, unless it is a fold with rows of its own inside. */
-		grid-auto-rows: minmax(calc(34 * var(--wp)), auto);
-		column-gap: calc(15 * var(--wp));
+		grid-auto-rows: minmax(calc(34 * var(--rpx)), auto);
+		column-gap: calc(15 * var(--rpx));
 		align-content: start;
 	}
 }

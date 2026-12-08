@@ -18,8 +18,8 @@ desk-row.class {
 	> row-mark {
 		display: block;
 		justify-self: end;
-		width: calc(6 * var(--wp));
-		height: calc(6 * var(--wp));
+		width: calc(6 * var(--rpx));
+		height: calc(6 * var(--rpx));
 	}
 
 	&[data-flagged] > row-mark {

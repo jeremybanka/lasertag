@@ -32,9 +32,9 @@ toast-banner.class {
 		align-items: baseline;
 		gap: var(--space-1);
 		width: 100%;
-		min-height: calc(60 * var(--wp));
+		min-height: calc(60 * var(--rpx));
 		margin: 0;
-		padding: calc(14 * var(--wp)) var(--space-2);
+		padding: calc(14 * var(--rpx)) var(--space-2);
 		border: 0;
 		background: var(--color-tile);
 		color: var(--color-on-tile);
@@ -49,7 +49,7 @@ toast-banner.class {
 			flex: none;
 			align-self: center;
 			display: block;
-			font-size: calc(26 * var(--wp));
+			font-size: calc(26 * var(--rpx));
 			line-height: 0;
 		}
 

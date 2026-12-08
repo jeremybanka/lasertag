@@ -14,17 +14,17 @@ desk-fold.class {
 		grid-column: 1 / -1;
 		display: flex;
 		align-items: baseline;
-		gap: calc(12 * var(--wp));
-		height: calc(34 * var(--wp));
+		gap: calc(12 * var(--rpx));
+		height: calc(34 * var(--rpx));
 		margin: 0;
-		padding: 0 calc(12 * var(--wp)) 0 calc(30 * var(--wp));
+		padding: 0 calc(12 * var(--rpx)) 0 calc(30 * var(--rpx));
 		border: 0;
 		border-radius: 0;
 		background: none;
 		color: var(--fg-color);
 		font: inherit;
 		font-size: var(--font-size-small);
-		line-height: calc(34 * var(--wp));
+		line-height: calc(34 * var(--rpx));
 		text-align: left;
 		white-space: nowrap;
 		outline: none;
@@ -75,21 +75,21 @@ desk-fold.class {
 	}
 
 	> fold-body {
-		--row-indent: calc(18 * var(--wp));
+		--row-indent: calc(18 * var(--rpx));
 		position: relative;
 		display: none;
 		grid-column: 1 / -1;
 		grid-template-columns: subgrid;
-		grid-auto-rows: minmax(calc(34 * var(--wp)), auto);
-		padding-bottom: calc(8 * var(--wp));
+		grid-auto-rows: minmax(calc(34 * var(--rpx)), auto);
+		padding-bottom: calc(8 * var(--rpx));
 
 		/* What the rows hang from. */
 		&::before {
 			content: "";
 			position: absolute;
-			top: calc(5 * var(--wp));
-			bottom: calc(13 * var(--wp));
-			left: calc(33 * var(--wp));
+			top: calc(5 * var(--rpx));
+			bottom: calc(13 * var(--rpx));
+			left: calc(33 * var(--rpx));
 			width: var(--stroke);
 			background: var(--fg-soft-3);
 			pointer-events: none;
@@ -111,7 +111,7 @@ desk-fold.class {
 @keyframes unfold {
 	from {
 		opacity: 0;
-		translate: 0 calc(-8 * var(--wp));
+		translate: 0 calc(-8 * var(--rpx));
 	}
 }
 

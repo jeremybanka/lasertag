@@ -7,7 +7,7 @@ link-button.class {
 		color: var(--fg-color);
 		font-size: var(--font-size-medium);
 		text-decoration: underline;
-		text-decoration-thickness: max(1px, calc(1.5 * var(--wp)));
+		text-decoration-thickness: max(1px, calc(1.5 * var(--rpx)));
 		text-underline-offset: 0.2em;
 		-webkit-user-select: none;
 		user-select: none;

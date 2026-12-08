@@ -31,7 +31,7 @@ app-bar.class {
 			display: grid;
 			place-items: center;
 			width: var(--touch-target);
-			height: calc(36 * var(--wp));
+			height: calc(36 * var(--rpx));
 			margin: 0;
 			padding: 0;
 			border: 0;
@@ -40,13 +40,13 @@ app-bar.class {
 			cursor: pointer;
 
 			> more-dots {
-				width: calc(4 * var(--wp));
-				height: calc(4 * var(--wp));
+				width: calc(4 * var(--rpx));
+				height: calc(4 * var(--rpx));
 				border-radius: 50%;
 				background: currentcolor;
 				box-shadow:
-					calc(-9 * var(--wp)) 0 0 currentcolor,
-					calc(9 * var(--wp)) 0 0 currentcolor;
+					calc(-9 * var(--rpx)) 0 0 currentcolor,
+					calc(9 * var(--rpx)) 0 0 currentcolor;
 			}
 
 			&:focus-visible {

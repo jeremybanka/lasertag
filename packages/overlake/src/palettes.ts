@@ -24,7 +24,7 @@ export type Palette = {
 
 export const PALETTES = {
 	/** Metro's dark theme with its default blue accent. */
-	"wp-blue": {
+	"metro-blue": {
 		scheme: `dark`,
 		page: `#000000`,
 		ink: `#ffffff`,
@@ -32,7 +32,7 @@ export const PALETTES = {
 		onTile: `#ffffff`,
 		source: `Metro's dark theme, blue accent`,
 	},
-	"wp-green": {
+	"metro-green": {
 		scheme: `dark`,
 		page: `#000000`,
 		ink: `#ffffff`,

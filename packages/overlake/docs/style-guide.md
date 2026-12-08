@@ -72,10 +72,10 @@ overlake measures in reference pixels, on a 480 × 800 reference screen. The
 library keeps the reference pixel as a unit:
 
 ```css
---wp: 0.05rem;
+--rpx: 0.05rem;
 ```
 
-Normal body text is 20 reference pixels, so `calc(20 * var(--wp))` is 1rem:
+Normal body text is 20 reference pixels, so `calc(20 * var(--rpx))` is 1rem:
 body text lands on the reader's own font size, and everything else keeps its
 proportion to it.
 A 480-unit column is 24rem wide. Strokes are the exception. `--stroke` is three
@@ -182,7 +182,7 @@ for warning, green for success.
 
 The Colorclock is the default, not the only scheme. `data-palette` on any
 element replaces it with one of eight fixed palettes: two from the phone
-(`wp-blue`, `wp-green`: its black page with its blue and green accents), and
+(`metro-blue`, `metro-green`: its black page with its blue and green accents), and
 the six themes Andrew Kim drew on the "New palette" slide of his 2012 brand
 concept (`kim-grey`, `kim-charcoal`, `kim-orange`, `kim-lime`, `kim-cyan`,
 `kim-navy`).

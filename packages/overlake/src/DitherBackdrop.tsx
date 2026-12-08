@@ -39,7 +39,7 @@ export function DitherBackdrop(
 				"--dither-mask": mask.image,
 				"--dither-columns": mask.columns,
 				"--dither-rows": mask.rows,
-				"--dither-cell": `calc(${cell ?? 30} * var(--wp))`,
+				"--dither-cell": `calc(${cell ?? 30} * var(--rpx))`,
 				"--dither-color": `var(--bg-wash-${level ?? 2})`,
 			}}
 		>

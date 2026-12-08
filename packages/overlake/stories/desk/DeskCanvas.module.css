@@ -6,7 +6,7 @@ desk-canvas.class {
 	display: grid;
 	grid-template-rows: auto minmax(0, 1fr) auto;
 	height: 100vh;
-	min-height: calc(560 * var(--wp));
+	min-height: calc(560 * var(--rpx));
 	overflow: hidden;
 	background: var(--bg-color);
 	outline: 0;
@@ -14,8 +14,8 @@ desk-canvas.class {
 	user-select: none;
 
 	> header {
-		padding: calc(14 * var(--wp)) var(--space-2) calc(6 * var(--wp))
-			calc(54 * var(--wp));
+		padding: calc(14 * var(--rpx)) var(--space-2) calc(6 * var(--rpx))
+			calc(54 * var(--rpx));
 
 		> small {
 			font-size: var(--font-size-normal);
@@ -41,7 +41,7 @@ desk-canvas.class {
 				var(--fg-soft-3) 1px,
 				transparent 1.5px
 			);
-			background-size: calc(40 * var(--wp)) calc(40 * var(--wp));
+			background-size: calc(40 * var(--rpx)) calc(40 * var(--rpx));
 		}
 
 		/* A mark is drawn around its point, with its name beside it. */
@@ -57,12 +57,12 @@ desk-canvas.class {
 
 			> b {
 				position: absolute;
-				top: calc(-6 * var(--wp));
-				left: calc(-6 * var(--wp));
+				top: calc(-6 * var(--rpx));
+				left: calc(-6 * var(--rpx));
 				display: block;
 				box-sizing: border-box;
-				width: calc(12 * var(--wp));
-				height: calc(12 * var(--wp));
+				width: calc(12 * var(--rpx));
+				height: calc(12 * var(--rpx));
 				border: var(--stroke) solid currentcolor;
 				border-radius: 50%;
 				background: var(--bg-color);
@@ -70,8 +70,8 @@ desk-canvas.class {
 
 			> span {
 				position: absolute;
-				top: calc(-8 * var(--wp));
-				left: calc(14 * var(--wp));
+				top: calc(-8 * var(--rpx));
+				left: calc(14 * var(--rpx));
 				color: var(--fg-soft-1);
 			}
 
@@ -95,8 +95,8 @@ desk-canvas.class {
 		display: flex;
 		align-items: center;
 		gap: var(--space-2);
-		height: calc(44 * var(--wp));
-		padding: 0 var(--space-2) 0 calc(54 * var(--wp));
+		height: calc(44 * var(--rpx));
+		padding: 0 var(--space-2) 0 calc(54 * var(--rpx));
 		background: var(--bg-tint-1);
 		color: var(--fg-soft-2);
 		font-size: var(--font-size-small);

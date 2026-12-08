@@ -69,10 +69,10 @@ long-list.class {
 				display: flex;
 				align-items: flex-end;
 				aspect-ratio: 1;
-				padding: 0 calc(8 * var(--wp)) calc(4 * var(--wp));
+				padding: 0 calc(8 * var(--rpx)) calc(4 * var(--rpx));
 				background: var(--color-tile);
 				color: var(--color-on-tile);
-				font-size: calc(48 * var(--wp));
+				font-size: calc(48 * var(--rpx));
 				font-weight: var(--font-weight-semilight);
 				line-height: 1;
 

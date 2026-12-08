@@ -1,6 +1,6 @@
 page-header.class {
 	display: block;
-	padding: calc(17 * var(--wp)) 0 calc(28 * var(--wp)) var(--space-1);
+	padding: calc(17 * var(--rpx)) 0 calc(28 * var(--rpx)) var(--space-1);
 
 	> small {
 		display: block;
@@ -16,7 +16,7 @@ page-header.class {
 	}
 
 	> h1 {
-		margin: calc(-7 * var(--wp)) 0 0 calc(-3 * var(--wp));
+		margin: calc(-7 * var(--rpx)) 0 0 calc(-3 * var(--rpx));
 		color: var(--fg-color);
 		font-size: var(--font-size-extra-extra-large);
 		font-weight: var(--font-weight-light);

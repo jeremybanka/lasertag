@@ -5,15 +5,15 @@
  * the months to come waiting beside it.
  */
 form-date.class {
-	--cell: calc(34 * var(--wp));
+	--cell: calc(34 * var(--rpx));
 	position: relative;
 	display: block;
 
 	> date-field {
 		display: flex;
 		align-items: center;
-		height: calc(28 * var(--wp));
-		padding: calc(2 * var(--wp)) calc(8 * var(--wp)) 0;
+		height: calc(28 * var(--rpx));
+		padding: calc(2 * var(--rpx)) calc(8 * var(--rpx)) 0;
 		border: var(--stroke) solid transparent;
 		background: var(--field-color);
 		color: var(--field-ink);
@@ -49,7 +49,7 @@ form-date.class {
 		}
 
 		> small {
-			margin-left: calc(10 * var(--wp));
+			margin-left: calc(10 * var(--rpx));
 			color: color-mix(in srgb, var(--field-ink) 60%, transparent);
 			font-size: inherit;
 			text-transform: lowercase;
@@ -66,7 +66,7 @@ form-date.class {
 		width: calc(var(--cell) * 8 + var(--space-1) * 2);
 		/* Never narrower than its field, or the rows beneath show at the edge. */
 		min-width: 100%;
-		padding: calc(6 * var(--wp)) var(--space-1) var(--space-half);
+		padding: calc(6 * var(--rpx)) var(--space-1) var(--space-half);
 		background: var(--bg-tint-2);
 		color: var(--fg-soft-1);
 		visibility: hidden;
@@ -75,10 +75,10 @@ form-date.class {
 
 		> header {
 			display: flex;
-			gap: calc(14 * var(--wp));
+			gap: calc(14 * var(--rpx));
 			overflow: hidden;
 			padding-left: var(--cell);
-			font-size: calc(32 * var(--wp));
+			font-size: calc(32 * var(--rpx));
 			font-weight: var(--font-weight-semilight);
 			line-height: 1.2;
 			text-transform: lowercase;
@@ -123,7 +123,7 @@ form-date.class {
 			/* The year sits over the week numbers, and is as quiet as they are. */
 			> span:first-child {
 				color: var(--fg-faint);
-				font-size: calc(14 * var(--wp));
+				font-size: calc(14 * var(--rpx));
 			}
 		}
 
@@ -162,7 +162,7 @@ form-date.class {
 
 				&[data-week] {
 					color: var(--fg-faint);
-					font-size: calc(14 * var(--wp));
+					font-size: calc(14 * var(--rpx));
 					cursor: default;
 
 					&:hover {
@@ -175,9 +175,9 @@ form-date.class {
 		> footer {
 			display: flex;
 			gap: var(--space-1);
-			padding: calc(8 * var(--wp)) 0 0 var(--cell);
+			padding: calc(8 * var(--rpx)) 0 0 var(--cell);
 			color: var(--fg-soft-3);
-			font-size: calc(15 * var(--wp));
+			font-size: calc(15 * var(--rpx));
 
 			> span > kbd {
 				margin-right: var(--space-half);

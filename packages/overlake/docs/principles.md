@@ -4,7 +4,7 @@ This is every duration, curve and dimension overlake holds to: how things move, 
 
 ## Units and notation
 
-- Lengths are reference pixels, on a 480 × 800 reference screen. The token `--wp` is one reference pixel.
+- Lengths are reference pixels, on a 480 × 800 reference screen. The token `--rpx` is one reference pixel.
 - Times are milliseconds unless a unit is given. Angles are degrees unless a unit is given. They turn the opposite way to CSS's `rotateX()` and `rotateY()`, so the stylesheets and scripts negate each one where they apply it.
 - Margins and paddings written as four numbers read left, top, right, bottom. Two numbers read horizontal, then vertical. This is not CSS order.
 - Colors are CSS hex. Where there are eight digits, the last pair is alpha: `#00000099` is black at 60% opacity.

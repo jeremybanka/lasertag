@@ -280,14 +280,14 @@ Sizes are exact minified and level-9 gzip JavaScript byte counts. Declarations, 
 
 | Import                 | Minified JS |  Gzip JS |
 | ---------------------- | ----------: | -------: |
-| `overlake`             |    86,939 B | 30,457 B |
+| `overlake`             |    86,947 B | 30,467 B |
 | `overlake/foundations` |    19,913 B |  7,459 B |
 
 ### Usage examples
 
 | Recipe       | Entry                       | Minified JS | Gzip JS |
 | ------------ | --------------------------- | ----------: | ------: |
-| start screen | `examples/start-screen.tsx` |    12,329 B | 3,727 B |
+| start screen | `examples/start-screen.tsx` |    12,336 B | 3,729 B |
 
 Report maintained with [tonnage](https://github.com/jeremybanka/tonnage).
 
@@ -385,8 +385,8 @@ palette instead:
 
 | Name           | Page      | Tiles     | Ink on tiles | From                               |
 | -------------- | --------- | --------- | ------------ | ---------------------------------- |
-| `wp-blue`      | black     | `#1ba1e2` | white        | Metro's dark theme, blue accent    |
-| `wp-green`     | black     | `#339933` | white        | Metro's dark theme, green accent   |
+| `metro-blue`   | black     | `#1ba1e2` | white        | Metro's dark theme, blue accent    |
+| `metro-green`  | black     | `#339933` | white        | Metro's dark theme, green accent   |
 | `kim-grey`     | `#bcbcbc` | `#dcdcdc` | black        | Andrew Kim, a brand concept (2012) |
 | `kim-charcoal` | black     | `#262626` | white        | the same                           |
 | `kim-orange`   | black     | `#ff420a` | white        | the same                           |

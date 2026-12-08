@@ -1,10 +1,10 @@
 count-badge.class {
 	display: inline-grid;
 	place-items: center;
-	min-width: calc(37 * var(--wp));
-	height: calc(37 * var(--wp));
-	padding: 0 calc(10 * var(--wp));
-	border-radius: calc(18.5 * var(--wp));
+	min-width: calc(37 * var(--rpx));
+	height: calc(37 * var(--rpx));
+	padding: 0 calc(10 * var(--rpx));
+	border-radius: calc(18.5 * var(--rpx));
 	background: var(--color-fill);
 	color: var(--color-on-fill);
 	-webkit-user-select: none;

@@ -22,7 +22,7 @@ text-box.class {
 			width: 100%;
 			min-height: var(--control-height);
 			margin: 0;
-			padding: calc(5 * var(--wp)) calc(8 * var(--wp));
+			padding: calc(5 * var(--rpx)) calc(8 * var(--rpx));
 			border: var(--stroke) solid transparent;
 			border-radius: 0;
 			background: var(--field-color);
@@ -69,7 +69,7 @@ text-box.class {
 			border: var(--stroke) solid transparent;
 			background: none;
 			color: var(--field-ink);
-			font-size: calc(26 * var(--wp));
+			font-size: calc(26 * var(--rpx));
 			cursor: pointer;
 			outline: none;
 			touch-action: manipulation;

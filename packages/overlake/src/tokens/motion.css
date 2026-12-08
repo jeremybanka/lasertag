@@ -28,22 +28,22 @@
 	--swivel-full-screen-out-angle: 30deg;
 
 	/* Slide: 200 reference pixels of travel, fading. */
-	--slide-distance: calc(200 * var(--wp));
+	--slide-distance: calc(200 * var(--rpx));
 
 	/* Rotate: a quarter turn about the page's middle. */
 	--rotate-angle: 90deg;
 
 	/* Slide-in: each line of a pivot item starts 50 pixels further out. */
-	--slide-in-offset: calc(50 * var(--wp));
+	--slide-in-offset: calc(50 * var(--rpx));
 
 	/* Tilt: 0.3 radians at the edge, 25 pixels deep at the center. */
 	--tilt-max-angle: 0.3rad;
-	--tilt-max-depression: calc(25 * var(--wp));
+	--tilt-max-depression: calc(25 * var(--rpx));
 	--tilt-return-delay: 200ms;
 	--tilt-return-duration: 100ms;
 
 	/* The perspective for every 3D turn: 1000 reference pixels away. */
-	--perspective: calc(1000 * var(--wp));
+	--perspective: calc(1000 * var(--rpx));
 }
 
 @media (prefers-reduced-motion: reduce) {

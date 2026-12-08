@@ -14,7 +14,7 @@ row-note.class {
 	padding-right: var(--space-half);
 	visibility: hidden;
 	color: var(--fg-color);
-	font-size: calc(16 * var(--wp));
+	font-size: calc(16 * var(--rpx));
 	font-weight: var(--font-weight-semibold);
 	line-height: var(--note-height);
 	text-shadow: 1px 1px 0 var(--bg-color);

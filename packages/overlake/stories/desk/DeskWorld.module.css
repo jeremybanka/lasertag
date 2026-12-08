@@ -18,7 +18,7 @@ desk-world.class {
 	display: grid;
 	grid-template-rows: minmax(0, 1fr) auto;
 	height: 100vh;
-	min-height: calc(560 * var(--wp));
+	min-height: calc(560 * var(--rpx));
 	overflow: hidden;
 	background: var(--bg-color);
 	outline: 0;

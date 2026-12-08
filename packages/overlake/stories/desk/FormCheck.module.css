@@ -5,8 +5,8 @@ form-check.class {
 		position: relative;
 		display: flex;
 		align-items: center;
-		gap: calc(9 * var(--wp));
-		height: calc(28 * var(--wp));
+		gap: calc(9 * var(--rpx));
+		height: calc(28 * var(--rpx));
 		cursor: pointer;
 		-webkit-user-select: none;
 		user-select: none;
@@ -25,8 +25,8 @@ form-check.class {
 			flex: none;
 			display: grid;
 			place-items: center;
-			width: calc(20 * var(--wp));
-			height: calc(20 * var(--wp));
+			width: calc(20 * var(--rpx));
+			height: calc(20 * var(--rpx));
 			border: var(--stroke) solid var(--fg-color);
 			color: var(--fg-color);
 

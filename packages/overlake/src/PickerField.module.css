@@ -7,7 +7,7 @@ picker-field.class {
 
 	> small {
 		display: block;
-		margin-bottom: calc(8 * var(--wp));
+		margin-bottom: calc(8 * var(--rpx));
 		color: var(--fg-soft-2);
 		font-size: var(--font-size-normal);
 	}
@@ -18,7 +18,7 @@ picker-field.class {
 		width: 100%;
 		min-height: var(--control-height);
 		margin: 0;
-		padding: calc(5 * var(--wp)) calc(8 * var(--wp));
+		padding: calc(5 * var(--rpx)) calc(8 * var(--rpx));
 		border: var(--stroke) solid transparent;
 		border-radius: 0;
 		background: var(--field-color);

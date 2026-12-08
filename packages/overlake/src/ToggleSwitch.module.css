@@ -60,21 +60,21 @@ toggle-switch.class {
 			grid-area: track;
 			position: relative;
 			display: block;
-			width: calc(89 * var(--wp));
-			height: calc(34 * var(--wp));
-			margin: var(--space-half) calc(4 * var(--wp));
+			width: calc(89 * var(--rpx));
+			height: calc(34 * var(--rpx));
+			margin: var(--space-half) calc(4 * var(--rpx));
 			border: var(--stroke) solid var(--fg-color);
 			background: transparent;
-			box-shadow: inset 0 0 0 calc(4 * var(--wp)) var(--bg-color);
+			box-shadow: inset 0 0 0 calc(4 * var(--rpx)) var(--bg-color);
 
 			> switch-thumb {
 				position: absolute;
-				top: calc(-2 * var(--wp) - var(--stroke));
-				left: calc(-4 * var(--wp) - var(--stroke));
-				width: calc(28 * var(--wp));
-				height: calc(38 * var(--wp));
+				top: calc(-2 * var(--rpx) - var(--stroke));
+				left: calc(-4 * var(--rpx) - var(--stroke));
+				width: calc(28 * var(--rpx));
+				height: calc(38 * var(--rpx));
 				border: solid var(--bg-color);
-				border-width: 0 calc(4 * var(--wp));
+				border-width: 0 calc(4 * var(--rpx));
 				background: var(--fg-color);
 				background-clip: padding-box;
 				transition: transform 50ms linear;
@@ -85,7 +85,7 @@ toggle-switch.class {
 			background: var(--color-fill);
 
 			> switch-thumb {
-				transform: translateX(calc(69 * var(--wp)));
+				transform: translateX(calc(69 * var(--rpx)));
 			}
 		}
 

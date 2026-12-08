@@ -13,10 +13,10 @@ key-fan.class {
 	left: var(--fan-x, 0);
 	z-index: 4;
 	/* The action rail's hints, at the action rail's size, packed. */
-	--hint-type: calc(16 * var(--wp));
+	--hint-type: calc(16 * var(--rpx));
 	--hint-key: 18px;
 	--hint-offset: 1px;
-	--hint-padding: 0 calc(8 * var(--wp)) 0 1px;
+	--hint-padding: 0 calc(8 * var(--rpx)) 0 1px;
 	display: block;
 	width: 0;
 	height: 0;

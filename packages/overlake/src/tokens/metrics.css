@@ -1,34 +1,34 @@
 /*
  * Metrics. Every measurement is in pixels of the 480 x 800 reference
  * screen, so the tokens keep those numbers and scale them through one unit:
- * `--wp`, one reference pixel.
+ * `--rpx`, one reference pixel.
  *
- * At 0.05rem, the normal font size (20) is exactly 1rem. Set `--wp: 1px` for
- * a one-to-one pixel grid, or `--wp: calc(1rem / 30)` for the reference
+ * At 0.05rem, the normal font size (20) is exactly 1rem. Set `--rpx: 1px` for
+ * a one-to-one pixel grid, or `--rpx: calc(1rem / 30)` for the reference
  * screen's physical density.
  */
 :root {
-	--wp: 0.05rem;
+	--rpx: 0.05rem;
 
 	/* The 12-pixel grid. */
-	--space-quarter: calc(3 * var(--wp));
-	--space-half: calc(6 * var(--wp));
-	--space-1: calc(12 * var(--wp));
-	--space-2: calc(24 * var(--wp));
-	--space-3: calc(36 * var(--wp));
-	--space-4: calc(48 * var(--wp));
-	--space-6: calc(72 * var(--wp));
+	--space-quarter: calc(3 * var(--rpx));
+	--space-half: calc(6 * var(--rpx));
+	--space-1: calc(12 * var(--rpx));
+	--space-2: calc(24 * var(--rpx));
+	--space-3: calc(36 * var(--rpx));
+	--space-4: calc(48 * var(--rpx));
+	--space-6: calc(72 * var(--rpx));
 
 	/* Borders and strokes are both 3 reference pixels. */
-	--stroke: max(2px, round(calc(3 * var(--wp)), 1px));
+	--stroke: max(2px, round(calc(3 * var(--rpx)), 1px));
 
 	/* Start screen. */
-	--tile-size: calc(173 * var(--wp));
-	--tile-gap: calc(12 * var(--wp));
+	--tile-size: calc(173 * var(--rpx));
+	--tile-gap: calc(12 * var(--rpx));
 
 	/* Smallest comfortable touch target: 9mm, 72 reference pixels. */
-	--touch-target: calc(72 * var(--wp));
-	--control-height: calc(48 * var(--wp));
+	--touch-target: calc(72 * var(--rpx));
+	--control-height: calc(48 * var(--rpx));
 
 	/*
 	 * Typography. Set `--font-family` to change the typeface everywhere. The
@@ -48,12 +48,12 @@
 	--font-weight-normal: 400;
 	--font-weight-semibold: 600;
 
-	--font-size-small: calc(18.667 * var(--wp));
-	--font-size-normal: calc(20 * var(--wp));
-	--font-size-medium: calc(22.667 * var(--wp));
-	--font-size-medium-large: calc(25.333 * var(--wp));
-	--font-size-large: calc(32 * var(--wp));
-	--font-size-extra-large: calc(42.667 * var(--wp));
-	--font-size-extra-extra-large: calc(72 * var(--wp));
-	--font-size-huge: calc(186.667 * var(--wp));
+	--font-size-small: calc(18.667 * var(--rpx));
+	--font-size-normal: calc(20 * var(--rpx));
+	--font-size-medium: calc(22.667 * var(--rpx));
+	--font-size-medium-large: calc(25.333 * var(--rpx));
+	--font-size-large: calc(32 * var(--rpx));
+	--font-size-extra-large: calc(42.667 * var(--rpx));
+	--font-size-extra-extra-large: calc(72 * var(--rpx));
+	--font-size-huge: calc(186.667 * var(--rpx));
 }
