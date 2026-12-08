@@ -1,4 +1,4 @@
-import type { SpaElement } from "@atom.io/spa"
+import type { ForwardableProps, SpaElement } from "@atom.io/spa"
 import {
 	onCleanup,
 	useDisposal,
@@ -45,14 +45,16 @@ function now(): ClockTime {
  * the one the person's locale keeps if it is left out. `defaultValue` is
  * what it shows until a time is chosen, and now if that is left out.
  */
-export function TimePicker(props: {
-	header?: string
-	name?: string
-	defaultValue?: string
-	clock?: ClockFace
-	disabled?: boolean
-	onChange?: (value: string) => void
-}): SpaElement {
+export function TimePicker(
+	props: ForwardableProps<{
+		header?: string
+		name?: string
+		defaultValue?: string
+		clock?: ClockFace
+		disabled?: boolean
+		onChange?: (value: string) => void
+	}>,
+): SpaElement {
 	const ownId = useId()
 	const key = props.name ?? ownId
 	const getPicker = useGetter(timePickerAtoms, key)

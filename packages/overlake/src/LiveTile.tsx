@@ -1,4 +1,4 @@
-import type { Children, SpaElement } from "@atom.io/spa"
+import type { Children, ForwardableProps, SpaElement } from "@atom.io/spa"
 import {
 	onCleanup,
 	onMount,
@@ -25,17 +25,19 @@ import { tilt } from "./tilt.ts"
  * Every live tile on a page shares one schedule, so they never all move at
  * once. Set `frozen` to keep a tile still.
  */
-export function LiveTile(props: {
-	title: string
-	image?: string
-	children?: Children
-	message?: string
-	notification?: string
-	size?: `medium` | `wide`
-	hue?: AccentHue
-	frozen?: boolean
-	onClick?: JSX.IntrinsicElements[`button`][`onClick`]
-}): SpaElement {
+export function LiveTile(
+	props: ForwardableProps<{
+		title: string
+		image?: string
+		children?: Children
+		message?: string
+		notification?: string
+		size?: `medium` | `wide`
+		hue?: AccentHue
+		frozen?: boolean
+		onClick?: JSX.IntrinsicElements[`button`][`onClick`]
+	}>,
+): SpaElement {
 	const id = useId()
 	const getFace = useGetter(liveTileAtoms, id)
 	const setFace = useSetter(liveTileAtoms, id)

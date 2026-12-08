@@ -1,4 +1,4 @@
-import type { SpaElement } from "@atom.io/spa"
+import type { ForwardableProps, SpaElement } from "@atom.io/spa"
 import {
 	onCleanup,
 	useDisposal,
@@ -23,16 +23,18 @@ import { starRatingAtoms } from "./state/star-rating.ts"
  *
  * The rating is held in `starRatingAtoms` under `name`, if it has one.
  */
-export function StarRating(props: {
-	label: string
-	name?: string
-	count?: number
-	defaultValue?: number
-	value?: number
-	half?: boolean
-	readOnly?: boolean
-	onChange?: (value: number) => void
-}): SpaElement {
+export function StarRating(
+	props: ForwardableProps<{
+		label: string
+		name?: string
+		count?: number
+		defaultValue?: number
+		value?: number
+		half?: boolean
+		readOnly?: boolean
+		onChange?: (value: number) => void
+	}>,
+): SpaElement {
 	const ownId = useId()
 	const key = props.name ?? ownId
 	const getStored = useGetter(starRatingAtoms, key)

@@ -1,4 +1,4 @@
-import type { Children, SpaElement } from "@atom.io/spa"
+import type { Children, ForwardableProps, SpaElement } from "@atom.io/spa"
 import { onCleanup, onMount } from "@atom.io/spa"
 
 import { animate, exponentialEaseOut } from "./easing.ts"
@@ -19,12 +19,14 @@ const panEase = exponentialEaseOut(5)
  * The backdrop is `image`, or whatever is given as `backdrop`, such as a
  * `DitherBackdrop`. It is two and a bit windows wide and pans with the rest.
  */
-export function PanoramaView(props: {
-	title: string
-	children?: Children
-	image?: string
-	backdrop?: Children
-}): SpaElement {
+export function PanoramaView(
+	props: ForwardableProps<{
+		title: string
+		children?: Children
+		image?: string
+		backdrop?: Children
+	}>,
+): SpaElement {
 	let root: HTMLElement | null = null
 	let track: HTMLElement | null = null
 	let stop = (): void => {}

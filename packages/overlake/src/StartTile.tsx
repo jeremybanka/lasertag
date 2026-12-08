@@ -1,4 +1,4 @@
-import type { Children, SpaElement } from "@atom.io/spa"
+import type { Children, ForwardableProps, SpaElement } from "@atom.io/spa"
 import type { JSX } from "@atom.io/spa/jsx-runtime"
 
 import type { AccentHue } from "./colorclock.ts"
@@ -16,14 +16,16 @@ import { tilt } from "./tilt.ts"
  *
  * Inside a `data-grain` scope each tile has grain of its own.
  */
-export function StartTile(props: {
-	title: string
-	children?: Children
-	count?: number
-	size?: `medium` | `wide`
-	hue?: AccentHue
-	onClick?: JSX.IntrinsicElements[`button`][`onClick`]
-}): SpaElement {
+export function StartTile(
+	props: ForwardableProps<{
+		title: string
+		children?: Children
+		count?: number
+		size?: `medium` | `wide`
+		hue?: AccentHue
+		onClick?: JSX.IntrinsicElements[`button`][`onClick`]
+	}>,
+): SpaElement {
 	return (
 		<start-tile
 			class={css.class}

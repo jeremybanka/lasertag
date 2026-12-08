@@ -1,4 +1,4 @@
-import type { SpaElement } from "@atom.io/spa"
+import type { ForwardableProps, SpaElement } from "@atom.io/spa"
 import {
 	onCleanup,
 	onCommit,
@@ -38,11 +38,13 @@ export type AppBarMenuItem = {
  *
  * This stands in for a menubar, a toolbar and a bottom sheet.
  */
-export function AppBar(props: {
-	buttons?: AppBarButton[]
-	menu?: AppBarMenuItem[]
-	name?: string
-}): SpaElement {
+export function AppBar(
+	props: ForwardableProps<{
+		buttons?: AppBarButton[]
+		menu?: AppBarMenuItem[]
+		name?: string
+	}>,
+): SpaElement {
 	const ownId = useId()
 	const key = props.name ?? ownId
 	const isOpen = useGetter(appBarOpenAtoms, key)

@@ -1,4 +1,4 @@
-import type { SpaElement } from "@atom.io/spa"
+import type { ForwardableProps, SpaElement } from "@atom.io/spa"
 import {
 	onCleanup,
 	useDisposal,
@@ -53,16 +53,18 @@ function textWidth(text: string, font: number): number {
  * they mean error, warning and success here. `area` washes the space under
  * each line with its color.
  */
-export function DataChart(props: {
-	title: string
-	kind: `column` | `line`
-	categories: string[]
-	series: ChartSeries[]
-	categoryLabel?: string
-	area?: boolean
-	name?: string
-	format?: (value: number) => string
-}): SpaElement {
+export function DataChart(
+	props: ForwardableProps<{
+		title: string
+		kind: `column` | `line`
+		categories: string[]
+		series: ChartSeries[]
+		categoryLabel?: string
+		area?: boolean
+		name?: string
+		format?: (value: number) => string
+	}>,
+): SpaElement {
 	const ownId = useId()
 	const key = props.name ?? ownId
 	const getChart = useGetter(dataChartAtoms, key)

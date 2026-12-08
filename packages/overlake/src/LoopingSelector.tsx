@@ -1,4 +1,4 @@
-import type { SpaElement } from "@atom.io/spa"
+import type { ForwardableProps, SpaElement } from "@atom.io/spa"
 import { onCleanup } from "@atom.io/spa"
 
 import type { DragOptions } from "./foundations/press.ts"
@@ -27,13 +27,15 @@ const PITCH = 148
  * position shows. An item whose `figure` is empty is a gap: the wheel will
  * not turn onto it. `onTurn` asks for the wheel to be turned.
  */
-export function LoopingSelector(props: {
-	label: string
-	position: () => number
-	figure: (position: number) => string
-	caption?: (position: number) => string
-	onTurn: (steps: number) => void
-}): SpaElement {
+export function LoopingSelector(
+	props: ForwardableProps<{
+		label: string
+		position: () => number
+		figure: (position: number) => string
+		caption?: (position: number) => string
+		onTurn: (steps: number) => void
+	}>,
+): SpaElement {
 	let wheel: HTMLElement | null = null
 	let dragged: Binding<DragOptions> | undefined
 	const reader = new WheelReader(PHONE_WHEEL)

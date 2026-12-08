@@ -1,4 +1,4 @@
-import type { Children, SpaElement } from "@atom.io/spa"
+import type { Children, ForwardableProps, SpaElement } from "@atom.io/spa"
 
 import css from "./TextBlock.module.css"
 
@@ -19,10 +19,12 @@ export type TextVariant =
 	| `group-header`
 	| `huge`
 
-export function TextBlock(props: {
-	children?: Children
-	variant?: TextVariant
-}): SpaElement {
+export function TextBlock(
+	props: ForwardableProps<{
+		children?: Children
+		variant?: TextVariant
+	}>,
+): SpaElement {
 	return (
 		<text-block class={css.class} data-variant={props.variant ?? `normal`}>
 			{props.children}

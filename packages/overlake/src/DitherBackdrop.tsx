@@ -1,4 +1,4 @@
-import type { Children, SpaElement } from "@atom.io/spa"
+import type { Children, ForwardableProps, SpaElement } from "@atom.io/spa"
 
 import type { DitherOptions } from "./dither.ts"
 import { ditherMask } from "./dither.ts"
@@ -21,11 +21,13 @@ import css from "./DitherBackdrop.module.css"
  * is how a `NoiseGrain` grains the field and leaves the page alone.
  */
 export function DitherBackdrop(
-	props: DitherOptions & {
-		cell?: number
-		level?: 1 | 2 | 3
-		children?: Children
-	},
+	props: ForwardableProps<
+		DitherOptions & {
+			cell?: number
+			level?: 1 | 2 | 3
+			children?: Children
+		}
+	>,
 ): SpaElement {
 	const { cell, level, children, ...options } = props
 	const mask = ditherMask(options)

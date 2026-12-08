@@ -13,23 +13,23 @@
 export type DitherMatrix = `bayer2` | `bayer4` | `bayer8` | `cluster` | `noise`
 
 export type DitherOptions = {
-	matrix?: DitherMatrix
+	matrix?: DitherMatrix | undefined
 	/** How many cells tall the fade is. */
-	rows?: number
+	rows?: number | undefined
 	/** Solid rows under the fade. */
-	floor?: number
+	floor?: number | undefined
 	/** Corner radius as a share of a cell, from 0 (square) to 0.5 (round). */
-	radius?: number
+	radius?: number | undefined
 	/** Round the inward corners too, so neighboring cells melt together. */
-	melt?: boolean
+	melt?: boolean | undefined
 	/** 1 thins evenly. Above 1 it thins sooner; below 1 it stays full longer. */
-	falloff?: number
+	falloff?: number | undefined
 	/** How many rows the top of the fade rises and falls by across the tile. */
-	swell?: number
+	swell?: number | undefined
 	/** How many cells wide one rise and fall is. */
-	swellPeriod?: number
+	swellPeriod?: number | undefined
 	/** Picks the `noise` pattern, and where the swell starts. */
-	seed?: number
+	seed?: number | undefined
 }
 
 export type DitherPattern = {

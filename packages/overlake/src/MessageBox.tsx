@@ -1,4 +1,4 @@
-import type { Children, SpaElement } from "@atom.io/spa"
+import type { Children, ForwardableProps, SpaElement } from "@atom.io/spa"
 import { onCleanup, onCommit } from "@atom.io/spa"
 
 import type { LayerOptions } from "./foundations/layers.ts"
@@ -28,15 +28,17 @@ export type MessageBoxAction = {
  *
  * This is the library's dialog and alert dialog.
  */
-export function MessageBox(props: {
-	open: boolean
-	caption: string
-	title?: string
-	message?: string
-	children?: Children
-	actions?: MessageBoxAction[]
-	onDismiss?: () => void
-}): SpaElement {
+export function MessageBox(
+	props: ForwardableProps<{
+		open: boolean
+		caption: string
+		title?: string
+		message?: string
+		children?: Children
+		actions?: MessageBoxAction[]
+		onDismiss?: () => void
+	}>,
+): SpaElement {
 	let dialog: HTMLDialogElement | null = null
 	let layered: Binding<LayerOptions> | undefined
 	let leaving: Binding<PresenceOptions> | undefined

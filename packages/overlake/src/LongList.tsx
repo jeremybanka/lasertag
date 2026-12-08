@@ -1,4 +1,4 @@
-import type { Children, SpaElement } from "@atom.io/spa"
+import type { Children, ForwardableProps, SpaElement } from "@atom.io/spa"
 import {
 	onCleanup,
 	onCommit,
@@ -40,11 +40,13 @@ const ACROSS = 4
  * the letters puts it away and gives the focus back to the header it came
  * from. `jump={false}` leaves the headers as headers.
  */
-export function LongList(props: {
-	groups: LongListGroup[]
-	name?: string
-	jump?: boolean
-}): SpaElement {
+export function LongList(
+	props: ForwardableProps<{
+		groups: LongListGroup[]
+		name?: string
+		jump?: boolean
+	}>,
+): SpaElement {
 	const ownId = useId()
 	const key = props.name ?? ownId
 	const getOpen = useGetter(jumpListOpenAtoms, key)

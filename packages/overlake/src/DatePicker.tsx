@@ -1,4 +1,4 @@
-import type { SpaElement } from "@atom.io/spa"
+import type { ForwardableProps, SpaElement } from "@atom.io/spa"
 import {
 	onCleanup,
 	useDisposal,
@@ -52,13 +52,15 @@ function spoken(date: CalendarDate): string {
  * picker has one. `defaultValue` is what it shows until a date is chosen,
  * and today if that is left out.
  */
-export function DatePicker(props: {
-	header?: string
-	name?: string
-	defaultValue?: string
-	disabled?: boolean
-	onChange?: (value: string) => void
-}): SpaElement {
+export function DatePicker(
+	props: ForwardableProps<{
+		header?: string
+		name?: string
+		defaultValue?: string
+		disabled?: boolean
+		onChange?: (value: string) => void
+	}>,
+): SpaElement {
 	const ownId = useId()
 	const key = props.name ?? ownId
 	const getPicker = useGetter(datePickerAtoms, key)

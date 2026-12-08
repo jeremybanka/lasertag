@@ -1,4 +1,4 @@
-import type { SpaElement } from "@atom.io/spa"
+import type { ForwardableProps, SpaElement } from "@atom.io/spa"
 import {
 	onCleanup,
 	useDisposal,
@@ -34,14 +34,16 @@ function two(value: number): string {
  * if the picker has one. `seconds={false}` leaves the seconds wheel off.
  * `defaultValue` is what it shows until a length is chosen.
  */
-export function TimeSpanPicker(props: {
-	header?: string
-	name?: string
-	defaultValue?: number
-	seconds?: boolean
-	disabled?: boolean
-	onChange?: (seconds: number) => void
-}): SpaElement {
+export function TimeSpanPicker(
+	props: ForwardableProps<{
+		header?: string
+		name?: string
+		defaultValue?: number
+		seconds?: boolean
+		disabled?: boolean
+		onChange?: (seconds: number) => void
+	}>,
+): SpaElement {
 	const ownId = useId()
 	const key = props.name ?? ownId
 	const getPicker = useGetter(timeSpanPickerAtoms, key)

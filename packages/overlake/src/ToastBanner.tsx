@@ -1,4 +1,4 @@
-import type { SpaElement } from "@atom.io/spa"
+import type { ForwardableProps, SpaElement } from "@atom.io/spa"
 import { onCommit, useGetter, useSetter } from "@atom.io/spa"
 
 import { MetroIcon } from "./MetroIcon.tsx"
@@ -13,7 +13,9 @@ import css from "./ToastBanner.module.css"
  * A toast leaves by itself after `duration` milliseconds (ten seconds unless
  * you say otherwise), or at once when pressed.
  */
-export function ToastBanner(props: { duration?: number }): SpaElement {
+export function ToastBanner(
+	props: ForwardableProps<{ duration?: number }>,
+): SpaElement {
 	const getToast = useGetter(toastAtom)
 	const setToast = useSetter(toastAtom)
 	onCommit(

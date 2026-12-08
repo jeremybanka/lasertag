@@ -1,4 +1,4 @@
-import type { SpaElement } from "@atom.io/spa"
+import type { ForwardableProps, SpaElement } from "@atom.io/spa"
 import {
 	onCleanup,
 	useDisposal,
@@ -30,13 +30,15 @@ import {
  * The days are held in `recurringDaysAtoms` as ISO weekday numbers, 1 for
  * Monday to 7 for Sunday, under `name` if the picker has one.
  */
-export function RecurringDaysPicker(props: {
-	header?: string
-	name?: string
-	defaultValue?: Weekday[]
-	disabled?: boolean
-	onChange?: (days: Weekday[]) => void
-}): SpaElement {
+export function RecurringDaysPicker(
+	props: ForwardableProps<{
+		header?: string
+		name?: string
+		defaultValue?: Weekday[]
+		disabled?: boolean
+		onChange?: (days: Weekday[]) => void
+	}>,
+): SpaElement {
 	const ownId = useId()
 	const key = props.name ?? ownId
 	const getPicker = useGetter(recurringDaysAtoms, key)

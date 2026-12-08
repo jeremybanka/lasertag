@@ -9,11 +9,11 @@
  */
 export type GrainOptions = {
 	/** `feTurbulence`'s base frequency. Lower is coarser. */
-	frequency?: number
+	frequency?: number | undefined
 	/** How many octaves of detail are summed. */
-	octaves?: number
+	octaves?: number | undefined
 	/** Grey grain instead of the recipe's colored speckle. */
-	mono?: boolean
+	mono?: boolean | undefined
 }
 
 const images = new Map<string, string>()

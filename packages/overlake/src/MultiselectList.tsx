@@ -1,4 +1,4 @@
-import type { Children, SpaElement } from "@atom.io/spa"
+import type { Children, ForwardableProps, SpaElement } from "@atom.io/spa"
 import {
 	onCleanup,
 	useDisposal,
@@ -36,13 +36,15 @@ export type MultiselectItem = {
  *
  * With the keys, each row's check box is its own stop: Space checks it.
  */
-export function MultiselectList(props: {
-	items: MultiselectItem[]
-	label: string
-	name?: string
-	onOpen?: (id: string) => void
-	onSelectionChange?: (ids: string[]) => void
-}): SpaElement {
+export function MultiselectList(
+	props: ForwardableProps<{
+		items: MultiselectItem[]
+		label: string
+		name?: string
+		onOpen?: (id: string) => void
+		onSelectionChange?: (ids: string[]) => void
+	}>,
+): SpaElement {
 	const ownId = useId()
 	const key = props.name ?? ownId
 	const getList = useGetter(multiselectAtoms, key)

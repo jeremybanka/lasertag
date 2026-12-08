@@ -1,4 +1,4 @@
-import type { SpaElement } from "@atom.io/spa"
+import type { ForwardableProps, SpaElement } from "@atom.io/spa"
 
 import type { GrainOptions } from "./grain.ts"
 import { grainImage } from "./grain.ts"
@@ -37,13 +37,15 @@ function scatter(seed: number): [x: number, y: number] {
  * an element with `data-grain`, so grain is one switch for a whole screen.
  */
 export function NoiseGrain(
-	props: GrainOptions & {
-		blend?: `ground` | `surface`
-		strength?: number
-		size?: number
-		seed?: number
-		scoped?: boolean
-	},
+	props: ForwardableProps<
+		GrainOptions & {
+			blend?: `ground` | `surface`
+			strength?: number
+			size?: number
+			seed?: number
+			scoped?: boolean
+		}
+	>,
 ): SpaElement {
 	const { blend, strength, size, seed, scoped, ...options } = props
 	const [x, y] = scatter(seed ?? ++grains)

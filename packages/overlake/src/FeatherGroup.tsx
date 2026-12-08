@@ -1,4 +1,4 @@
-import type { Children, SpaElement } from "@atom.io/spa"
+import type { Children, ForwardableProps, SpaElement } from "@atom.io/spa"
 
 import css from "./FeatherGroup.module.css"
 
@@ -16,10 +16,12 @@ import css from "./FeatherGroup.module.css"
  * Each child must be able to take a transform, so give bare text a block
  * element of its own.
  */
-export function FeatherGroup(props: {
-	children?: Children
-	order?: number
-}): SpaElement {
+export function FeatherGroup(
+	props: ForwardableProps<{
+		children?: Children
+		order?: number
+	}>,
+): SpaElement {
 	return (
 		<feather-group class={css.class} data-feather={props.order ?? 0}>
 			{props.children}

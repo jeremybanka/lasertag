@@ -1,4 +1,4 @@
-import type { SpaElement } from "@atom.io/spa"
+import type { ForwardableProps, SpaElement } from "@atom.io/spa"
 import type { JSX } from "@atom.io/spa/jsx-runtime"
 
 import css from "./IconButton.module.css"
@@ -10,13 +10,15 @@ import { MetroIcon } from "./MetroIcon.tsx"
  * pressed. `label` always names the button for assistive technology;
  * `showLabel` also prints it underneath, as an expanded application bar does.
  */
-export function IconButton(props: {
-	icon: IconName
-	label: string
-	showLabel?: boolean
-	disabled?: boolean
-	onClick?: JSX.IntrinsicElements[`button`][`onClick`]
-}): SpaElement {
+export function IconButton(
+	props: ForwardableProps<{
+		icon: IconName
+		label: string
+		showLabel?: boolean
+		disabled?: boolean
+		onClick?: JSX.IntrinsicElements[`button`][`onClick`]
+	}>,
+): SpaElement {
 	return (
 		<icon-button class={css.class}>
 			<button

@@ -1,4 +1,4 @@
-import type { SpaElement } from "@atom.io/spa"
+import type { ForwardableProps, SpaElement } from "@atom.io/spa"
 import {
 	onCleanup,
 	onMount,
@@ -39,17 +39,19 @@ const ARCS = [
  *
  * Without a `time` it keeps the local time itself, on the locale's `clock`.
  */
-export function StatusBar(props: {
-	time?: string
-	clock?: ClockFace
-	signal?: number
-	network?: string
-	wifi?: number
-	battery?: number
-	charging?: boolean
-	progress?: StatusProgress
-	pinned?: boolean
-}): SpaElement {
+export function StatusBar(
+	props: ForwardableProps<{
+		time?: string
+		clock?: ClockFace
+		signal?: number
+		network?: string
+		wifi?: number
+		battery?: number
+		charging?: boolean
+		progress?: StatusProgress
+		pinned?: boolean
+	}>,
+): SpaElement {
 	const id = useId()
 	const getBar = useGetter(statusBarAtoms, id)
 	const setBar = useSetter(statusBarAtoms, id)

@@ -1,4 +1,4 @@
-import type { Children, SpaElement } from "@atom.io/spa"
+import type { Children, ForwardableProps, SpaElement } from "@atom.io/spa"
 import { onCleanup, onCommit } from "@atom.io/spa"
 
 import { answer } from "./foundations/keys.ts"
@@ -22,16 +22,18 @@ import css from "./PickerPage.module.css"
  * `DatePicker`, `TimePicker`, `TimeSpanPicker` and `RecurringDaysPicker` are
  * built on it, and so can any picker whose choice is made on a page.
  */
-export function PickerPage(props: {
-	open: boolean
-	heading: string
-	label: string
-	/** `wheels` side by side, the default, or a `list` running down the page. */
-	form?: `wheels` | `list`
-	children: Children
-	onKeep: () => void
-	onLeave: () => void
-}): SpaElement {
+export function PickerPage(
+	props: ForwardableProps<{
+		open: boolean
+		heading: string
+		label: string
+		/** `wheels` side by side, the default, or a `list` running down the page. */
+		form?: `wheels` | `list`
+		children: Children
+		onKeep: () => void
+		onLeave: () => void
+	}>,
+): SpaElement {
 	let page: HTMLElement | null = null
 	let layered: Binding<LayerOptions> | undefined
 	const layering = (): LayerOptions => ({

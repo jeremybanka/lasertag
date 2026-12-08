@@ -279,7 +279,7 @@ Sizes are exact minified and level-9 gzip JavaScript byte counts. Declarations, 
 
 | Import                 | Minified JS |  Gzip JS |
 | ---------------------- | ----------: | -------: |
-| `overlake`             |    86,947 B | 30,463 B |
+| `overlake`             |    86,947 B | 30,465 B |
 | `overlake/foundations` |    19,913 B |  7,459 B |
 
 ### Usage examples
@@ -626,8 +626,10 @@ What SPA made easier or harder:
 - There are no portals. Overlays use `<dialog>` and the top layer instead,
   which turned out to be the better design.
 - Under `exactOptionalPropertyTypes`, forwarding an optional prop from one
-  component to another needed `| undefined` on the receiving side. The
-  components that take forwarded props now use SPA's `ForwardableProps`.
+  component to another needed `| undefined` on the receiving side. Every component with an
+  optional prop now takes its props through SPA's `ForwardableProps`, so an
+  application can pass `undefined` through to any of them, as it would leave
+  the prop out.
 - `@atom.io/spa` is at 0.0.16. Its API may move under this package, as it did
   in 0.0.16, when `style` went from a CSS string to an object.
 

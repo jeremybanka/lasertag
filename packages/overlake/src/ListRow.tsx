@@ -1,4 +1,4 @@
-import type { Children, SpaElement } from "@atom.io/spa"
+import type { Children, ForwardableProps, SpaElement } from "@atom.io/spa"
 
 import css from "./ListRow.module.css"
 import { slideIn } from "./slide-in.ts"
@@ -9,12 +9,14 @@ import { tilt } from "./tilt.ts"
  * like, a picture in front. There are no dividers between rows. Size and
  * space do that work.
  */
-export function ListRow(props: {
-	primary: string
-	secondary?: string
-	leading?: Children
-	onClick?: () => void
-}): SpaElement {
+export function ListRow(
+	props: ForwardableProps<{
+		primary: string
+		secondary?: string
+		leading?: Children
+		onClick?: () => void
+	}>,
+): SpaElement {
 	return (
 		<list-row class={css.class}>
 			<button

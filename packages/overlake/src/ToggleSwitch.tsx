@@ -1,4 +1,4 @@
-import type { SpaElement } from "@atom.io/spa"
+import type { ForwardableProps, SpaElement } from "@atom.io/spa"
 
 import css from "./ToggleSwitch.module.css"
 
@@ -11,16 +11,18 @@ import css from "./ToggleSwitch.module.css"
  * `checked` makes it yours to drive: it stays as `checked` says, so keep the
  * value in an atom and update it from `onChange`.
  */
-export function ToggleSwitch(props: {
-	header: string
-	name?: string
-	checked?: boolean
-	defaultChecked?: boolean
-	disabled?: boolean
-	onLabel?: string
-	offLabel?: string
-	onChange?: (checked: boolean) => void
-}): SpaElement {
+export function ToggleSwitch(
+	props: ForwardableProps<{
+		header: string
+		name?: string
+		checked?: boolean
+		defaultChecked?: boolean
+		disabled?: boolean
+		onLabel?: string
+		offLabel?: string
+		onChange?: (checked: boolean) => void
+	}>,
+): SpaElement {
 	return (
 		<toggle-switch
 			class={css.class}

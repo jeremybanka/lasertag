@@ -1,4 +1,4 @@
-import type { SpaElement } from "@atom.io/spa"
+import type { ForwardableProps, SpaElement } from "@atom.io/spa"
 import {
 	onCleanup,
 	useDisposal,
@@ -37,17 +37,19 @@ function rowsSaid(count: number): string {
  * The sort, the search and the checked rows are held in `dataTableAtoms`,
  * under `name` if the table has one.
  */
-export function DataTable<Row>(props: {
-	label: string
-	columns: DataColumn<Row>[]
-	rows: Row[]
-	rowKey: (row: Row) => string
-	name?: string
-	search?: string
-	selectable?: boolean
-	empty?: string
-	onSelect?: (keys: string[]) => void
-}): SpaElement {
+export function DataTable<Row>(
+	props: ForwardableProps<{
+		label: string
+		columns: DataColumn<Row>[]
+		rows: Row[]
+		rowKey: (row: Row) => string
+		name?: string
+		search?: string
+		selectable?: boolean
+		empty?: string
+		onSelect?: (keys: string[]) => void
+	}>,
+): SpaElement {
 	const ownId = useId()
 	const key = props.name ?? ownId
 	const getTable = useGetter(dataTableAtoms, key)

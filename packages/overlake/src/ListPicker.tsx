@@ -1,4 +1,4 @@
-import type { SpaElement } from "@atom.io/spa"
+import type { ForwardableProps, SpaElement } from "@atom.io/spa"
 import {
 	onCleanup,
 	onCommit,
@@ -35,15 +35,17 @@ const IN_PLACE = 5
  *
  * This is the library's select.
  */
-export function ListPicker(props: {
-	items: string[]
-	header?: string
-	name?: string
-	disabled?: boolean
-	mode?: `in-place` | `page`
-	pageHeader?: string
-	onChange?: (item: string, index: number) => void
-}): SpaElement {
+export function ListPicker(
+	props: ForwardableProps<{
+		items: string[]
+		header?: string
+		name?: string
+		disabled?: boolean
+		mode?: `in-place` | `page`
+		pageHeader?: string
+		onChange?: (item: string, index: number) => void
+	}>,
+): SpaElement {
 	const ownId = useId()
 	const key = props.name ?? ownId
 	const getPicker = useGetter(listPickerAtoms, key)

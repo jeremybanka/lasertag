@@ -1,4 +1,4 @@
-import type { SpaElement } from "@atom.io/spa"
+import type { ForwardableProps, SpaElement } from "@atom.io/spa"
 import {
 	onCleanup,
 	useDisposal,
@@ -34,21 +34,23 @@ export type TextBoxAction = {
  * person. `value` makes it yours to drive: it keeps what `value` says, so
  * keep the text in an atom and update it from `onInput`.
  */
-export function TextBox(props: {
-	header?: string
-	name?: string
-	type?: `text` | `password` | `email` | `search` | `number` | `tel` | `url`
-	value?: string
-	defaultValue?: string
-	placeholder?: string
-	multiline?: boolean
-	disabled?: boolean
-	description?: string
-	invalid?: string
-	maxLength?: number
-	action?: TextBoxAction
-	onInput?: (value: string) => void
-}): SpaElement {
+export function TextBox(
+	props: ForwardableProps<{
+		header?: string
+		name?: string
+		type?: `text` | `password` | `email` | `search` | `number` | `tel` | `url`
+		value?: string
+		defaultValue?: string
+		placeholder?: string
+		multiline?: boolean
+		disabled?: boolean
+		description?: string
+		invalid?: string
+		maxLength?: number
+		action?: TextBoxAction
+		onInput?: (value: string) => void
+	}>,
+): SpaElement {
 	const key = useId()
 	const getLength = useGetter(textLengthAtoms, key)
 	const setLength = useSetter(textLengthAtoms, key)

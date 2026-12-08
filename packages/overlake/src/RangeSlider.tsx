@@ -1,4 +1,4 @@
-import type { SpaElement } from "@atom.io/spa"
+import type { ForwardableProps, SpaElement } from "@atom.io/spa"
 
 import css from "./RangeSlider.module.css"
 
@@ -23,17 +23,19 @@ function paint(input: HTMLInputElement): void {
  * person. `value` makes it yours to drive: it stays where `value` says, so
  * keep the value in an atom and update it from `onInput`.
  */
-export function RangeSlider(props: {
-	header?: string
-	name?: string
-	min?: number
-	max?: number
-	step?: number
-	value?: number
-	defaultValue?: number
-	disabled?: boolean
-	onInput?: (value: number) => void
-}): SpaElement {
+export function RangeSlider(
+	props: ForwardableProps<{
+		header?: string
+		name?: string
+		min?: number
+		max?: number
+		step?: number
+		value?: number
+		defaultValue?: number
+		disabled?: boolean
+		onInput?: (value: number) => void
+	}>,
+): SpaElement {
 	const min = (): number => props.min ?? 0
 	const max = (): number => props.max ?? 100
 	const start = (): number =>

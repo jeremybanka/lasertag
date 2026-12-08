@@ -1,4 +1,4 @@
-import type { Children, SpaElement } from "@atom.io/spa"
+import type { Children, ForwardableProps, SpaElement } from "@atom.io/spa"
 import {
 	onCleanup,
 	onCommit,
@@ -38,12 +38,14 @@ const SLIDE = 250
  *
  * This is the library's tabs.
  */
-export function PivotView(props: {
-	title: string
-	items: { header: string; view: () => Children }[]
-	name?: string
-	locked?: boolean
-}): SpaElement {
+export function PivotView(
+	props: ForwardableProps<{
+		title: string
+		items: { header: string; view: () => Children }[]
+		name?: string
+		locked?: boolean
+	}>,
+): SpaElement {
 	const ownId = useId()
 	const key = props.name ?? ownId
 	const getSelection = useGetter(pivotAtoms, key)

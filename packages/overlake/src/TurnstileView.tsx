@@ -1,4 +1,4 @@
-import type { Children, SpaElement } from "@atom.io/spa"
+import type { Children, ForwardableProps, SpaElement } from "@atom.io/spa"
 import { onCommit, useGetter } from "@atom.io/spa"
 
 import { featherTurnstile } from "./feather.ts"
@@ -47,13 +47,15 @@ export type PageTransition =
  * keys were on the page that left, they go to the first control of the page
  * that arrives, once it has.
  */
-export function TurnstileView(props: {
-	name: string
-	initial: string
-	pages: Record<string, () => Children>
-	feather?: boolean
-	transition?: PageTransition
-}): SpaElement {
+export function TurnstileView(
+	props: ForwardableProps<{
+		name: string
+		initial: string
+		pages: Record<string, () => Children>
+		feather?: boolean
+		transition?: PageTransition
+	}>,
+): SpaElement {
 	const getNavigation = useGetter(turnstileAtoms, props.name)
 	const transition = (): PageTransition => props.transition ?? `turnstile`
 	// Only a turnstile feathers.

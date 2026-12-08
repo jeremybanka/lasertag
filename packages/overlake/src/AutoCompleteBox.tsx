@@ -1,4 +1,4 @@
-import type { SpaElement } from "@atom.io/spa"
+import type { ForwardableProps, SpaElement } from "@atom.io/spa"
 import {
 	onCleanup,
 	useDisposal,
@@ -26,18 +26,20 @@ import { autoCompleteAtoms, suggest } from "./state/auto-complete.ts"
  * This is the library's combobox. What has been typed is kept in
  * `autoCompleteAtoms` under `name`, if the box has one.
  */
-export function AutoCompleteBox(props: {
-	items: readonly string[]
-	header?: string
-	name?: string
-	placeholder?: string
-	defaultValue?: string
-	filter?: AutoCompleteFilter
-	limit?: number
-	disabled?: boolean
-	onInput?: (value: string) => void
-	onPick?: (item: string) => void
-}): SpaElement {
+export function AutoCompleteBox(
+	props: ForwardableProps<{
+		items: readonly string[]
+		header?: string
+		name?: string
+		placeholder?: string
+		defaultValue?: string
+		filter?: AutoCompleteFilter
+		limit?: number
+		disabled?: boolean
+		onInput?: (value: string) => void
+		onPick?: (item: string) => void
+	}>,
+): SpaElement {
 	const ownId = useId()
 	const key = props.name ?? ownId
 	const listId = `${ownId}-suggestions`

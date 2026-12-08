@@ -1,4 +1,4 @@
-import type { SpaElement } from "@atom.io/spa"
+import type { ForwardableProps, SpaElement } from "@atom.io/spa"
 
 import type { AccentHue } from "./colorclock.ts"
 import css from "./ContactAvatar.module.css"
@@ -23,12 +23,14 @@ function initials(name: string): string {
  * A person, as a square. It shows their picture, or their initials on the
  * accent color when there is none. Faces are never cropped to circles here.
  */
-export function ContactAvatar(props: {
-	name: string
-	image?: string
-	size?: `small` | `medium` | `large`
-	hue?: AccentHue
-}): SpaElement {
+export function ContactAvatar(
+	props: ForwardableProps<{
+		name: string
+		image?: string
+		size?: `small` | `medium` | `large`
+		hue?: AccentHue
+	}>,
+): SpaElement {
 	return (
 		<contact-avatar
 			class={css.class}

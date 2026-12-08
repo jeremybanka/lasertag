@@ -1,4 +1,4 @@
-import type { Children, SpaElement } from "@atom.io/spa"
+import type { Children, ForwardableProps, SpaElement } from "@atom.io/spa"
 
 import css from "./RadioButton.module.css"
 
@@ -9,15 +9,17 @@ import css from "./RadioButton.module.css"
  * `checked` makes it yours to drive: it stays as `checked` says, so keep the
  * value in an atom and update it from `onChange`.
  */
-export function RadioButton(props: {
-	children?: Children
-	name: string
-	value: string
-	checked?: boolean
-	defaultChecked?: boolean
-	disabled?: boolean
-	onChange?: (value: string) => void
-}): SpaElement {
+export function RadioButton(
+	props: ForwardableProps<{
+		children?: Children
+		name: string
+		value: string
+		checked?: boolean
+		defaultChecked?: boolean
+		disabled?: boolean
+		onChange?: (value: string) => void
+	}>,
+): SpaElement {
 	return (
 		<radio-button class={css.class}>
 			<label>

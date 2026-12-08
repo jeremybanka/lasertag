@@ -1,4 +1,4 @@
-import type { Children, SpaElement } from "@atom.io/spa"
+import type { Children, ForwardableProps, SpaElement } from "@atom.io/spa"
 import {
 	onCleanup,
 	onCommit,
@@ -37,11 +37,13 @@ export type ContextMenuItem = {
  * and End go to the first and last, and typing an item's first letters goes
  * to it. Escape, the back button or a touch beside it folds it away.
  */
-export function ContextMenu(props: {
-	children?: Children
-	items: ContextMenuItem[]
-	trigger?: `hold` | `press`
-}): SpaElement {
+export function ContextMenu(
+	props: ForwardableProps<{
+		children?: Children
+		items: ContextMenuItem[]
+		trigger?: `hold` | `press`
+	}>,
+): SpaElement {
 	const id = useId()
 	const getMenu = useGetter(contextMenuAtoms, id)
 	const setMenu = useSetter(contextMenuAtoms, id)

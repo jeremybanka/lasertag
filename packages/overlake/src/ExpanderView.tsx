@@ -1,4 +1,4 @@
-import type { Children, SpaElement } from "@atom.io/spa"
+import type { Children, ForwardableProps, SpaElement } from "@atom.io/spa"
 import { mapChildren } from "@atom.io/spa/children"
 
 import css from "./ExpanderView.module.css"
@@ -11,12 +11,14 @@ import css from "./ExpanderView.module.css"
  *
  * This is the library's accordion and collapsible.
  */
-export function ExpanderView(props: {
-	header: string
-	detail?: string
-	children?: Children
-	open?: boolean
-}): SpaElement {
+export function ExpanderView(
+	props: ForwardableProps<{
+		header: string
+		detail?: string
+		children?: Children
+		open?: boolean
+	}>,
+): SpaElement {
 	const items = mapChildren(
 		() => props.children,
 		(child, index, key) => (
