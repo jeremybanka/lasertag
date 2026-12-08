@@ -118,9 +118,15 @@ export function Colorclock(): SpaElement {
 }
 
 function PaletteSample(props: { name?: string }): SpaElement {
+	const name = props.name ?? `colorclock`
+	// The Colorclock takes its hour from the accent toolbar.
+	const accent =
+		name === `colorclock`
+			? document.documentElement.dataset[`accent`]
+			: undefined
 	return (
-		<demo-sample data-palette={props.name}>
-			<TextBlock variant="group-header">{props.name ?? `colorclock`}</TextBlock>
+		<demo-sample data-palette={name} data-accent={accent}>
+			<TextBlock variant="group-header">{name}</TextBlock>
 			<TileGrid>
 				<StartTile title="People" count={2}>
 					<MetroIcon name="people" />

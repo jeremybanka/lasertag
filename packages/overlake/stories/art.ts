@@ -42,6 +42,10 @@ export function art(
  */
 export function onLightPage(): boolean {
 	const name = document.documentElement.dataset[`palette`]
+	// With no palette named, the page is a clear sky, light unless the system is dark.
+	if (name === undefined) {
+		return !matchMedia(`(prefers-color-scheme: dark)`).matches
+	}
 	const palettes: Record<string, Palette> = PALETTES
-	return name !== undefined && palettes[name]?.scheme === `light`
+	return palettes[name]?.scheme === `light`
 }

@@ -173,15 +173,17 @@ three soft text colors are 10, 40 and 60 rather than three adjacent steps.
 
 overlake reaches the same place from the other side: loud color is used
 sparingly, and where no color has been chosen, the tones are neutral. The
-default is a dark ground with a blue accent.
+Colorclock's own default is a dark ground with a cyan accent, but a page that
+names no palette is a clear sky.
 
 Semantic colors are fixed hues, not part of the chord: red for error, orange
 for warning, green for success.
 
 ### Fixed palettes
 
-The Colorclock is the default, not the only scheme. `data-palette` on any
-element replaces it with one of eight fixed palettes: two from the phone
+The default is a clear sky (below), and `data-palette="colorclock"` brings
+the Colorclock back. `data-palette` on any element can also name one of eight
+fixed palettes: two from the phone
 (`metro-blue`, `metro-green`: its black page with its blue and green accents), and
 the six themes Andrew Kim drew on the "New palette" slide of his 2012 brand
 concept (`kim-grey`, `kim-charcoal`, `kim-orange`, `kim-lime`, `kim-cyan`,
@@ -226,6 +228,10 @@ None of it is a picture of weather. The page holds only a cast of the sky,
 little enough that it reads as white or black until it sits beside another,
 and the tiles carry the color, as an accent does. One sky fades into the next
 over 1.6 seconds, because the light outside does not switch.
+
+A page that names no palette is a clear sky: by day, or by night when the
+system is dark. An application that knows the weather and the hour names the
+sky for them.
 
 An image that sits under text, as a panorama's does, has to suit the page it
 is on. The library cannot repaint a photograph, so that choice stays with the
