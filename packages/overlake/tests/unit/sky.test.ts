@@ -95,6 +95,7 @@ void describe(`sky palettes`, () => {
 			`--bg-color: #ffffff;`,
 			`--fg-color: #777777;`,
 			`--color-tile: #0000ff;`,
+			`--bg-wash-1: #ffffff;`,
 		]
 		const problems = principleViolations(`test`, resolveTokens(night), {
 			night: true,
@@ -106,5 +107,6 @@ void describe(`sky palettes`, () => {
 		)
 		assert.ok(problems.some((line) => line.includes(`is white`)))
 		assert.ok(problems.some((line) => line.includes(`is blue at night`)))
+		assert.ok(problems.some((line) => line.includes(`not the mild 1.15`)))
 	})
 })

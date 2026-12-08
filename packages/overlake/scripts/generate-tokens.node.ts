@@ -32,6 +32,7 @@ import {
 } from "./color.ts"
 import {
 	BACKGROUND_MAX_L,
+	WASH_CONTRAST,
 	principleViolations,
 	resolveTokens,
 	TEXT_CONTRAST,
@@ -128,7 +129,7 @@ function accentTokens(accent: Hue): string[] {
 	// The same mix as --bg-color, worked out here so the washes can start from it.
 	const [inkL, inkA, inkB] = toLab(parseHex(table.muted[ink].k))
 	const page = toHex(fromLab([inkL * 0.16, inkA * 0.16, inkB * 0.16]))
-	const wash = washes(page, table.true[accent].hex, `dark`, {
+	const wash = washes(page, table.true[accent].hex, {
 		[`${accent}, second-line text`]: table.muted[paper][`40`],
 	})
 	return [
@@ -249,49 +250,44 @@ function grainTokens(page: string): string[] {
 	]
 }
 
-/** How light each wash is on a dark page, in Oklab lightness. */
-const WASH_LIGHTNESS = [0.18, 0.24, 0.3] as const
-/** How far each wash steps from a light page. */
-const WASH_STEPS = [0.04, 0.07, 0.1] as const
 /** The most color a wash carries, however loud the tile color is. */
 const WASH_CHROMA = 0.06
-/** How much color each wash takes on where it cannot step in lightness. */
-const WASH_CHROMA_STEPS = [0.02, 0.035, 0.05] as const
 
 /**
- * Three washes: the page color moved a fixed step of lightness toward the
- * tile color, with the tile's hue and a capped share of its chroma. They are
- * for large quiet surfaces behind content, such as a dithered backdrop.
+ * Three washes: the page color moved toward the tile color, with the tile's
+ * hue and a capped share of its chroma. They are for large quiet surfaces
+ * behind content, and they are the dots of a dithered backdrop, so each
+ * stands a fixed, mild contrast from the page (`WASH_CONTRAST`): enough to
+ * be seen, not enough to compete with text. The ratios are the same in
+ * every palette, so no palette's backdrop is louder than another's.
  *
- * The steps are the same for every palette, so no palette's backdrop is
- * louder than another's, and each `reader` (a text color that may sit on a
- * wash) is checked against the strongest one.
- *
- * A light page with darker tiles, as the sky's are by dawn and day, is the
- * exception. Stepping that page darker would bury its soft text, so there
- * the washes keep the page's lightness and step up in color instead.
+ * A wash steps toward the tile's lightness where there is room to reach its
+ * contrast that way without turning white, and away from it otherwise. Each
+ * `reader` (a text color that may sit on a wash) is checked against the
+ * strongest one.
  */
 function washes(
 	page: string,
 	tile: string,
-	scheme: `dark` | `light`,
 	readers: Record<string, string>,
 ): [string, string, string] {
 	const [pageL] = toLab(parseHex(page))
 	const [tileL, tileA, tileB] = toLab(parseHex(tile))
 	const chroma = Math.hypot(tileA, tileB)
 	const share = chroma > WASH_CHROMA ? WASH_CHROMA / chroma : 1
-	const tinted = scheme === `light` && tileL < pageL
-	const result = [0, 1, 2].map((index) => {
-		if (tinted) {
-			const step = WASH_CHROMA_STEPS[index as 0 | 1 | 2]
-			return relit(tile, pageL, Math.min(step / chroma, 1))
+	const reach = (target: number, toward: 1 | -1): string | undefined => {
+		for (let l = pageL; l >= 0 && l <= TOP_L; l += 0.001 * toward) {
+			const wash = relit(tile, l, share)
+			if (contrast(wash, page) >= target) return wash
 		}
-		const lightness =
-			scheme === `dark`
-				? Math.max(WASH_LIGHTNESS[index as 0 | 1 | 2], pageL + 0.04)
-				: pageL + WASH_STEPS[index as 0 | 1 | 2] * (tileL >= pageL ? 1 : -1)
-		return relit(tile, Math.min(Math.max(lightness, 0), 0.98), share)
+		return undefined
+	}
+	const toward = tileL >= pageL ? 1 : -1
+	const result = WASH_CONTRAST.map((target) => {
+		const wash = reach(target, toward) ?? reach(target, toward === 1 ? -1 : 1)
+		if (wash === undefined)
+			throw new Error(`no wash of ${page} reaches ${target} to 1`)
+		return wash
 	}) as [string, string, string]
 	for (const [name, color] of Object.entries(readers)) {
 		const ratio = contrast(color, result[2])
@@ -326,13 +322,13 @@ function paletteTokens(palette: Palette, name = palette.source): string[] {
 	const over = (alpha: number) => blend(page, ink, alpha)
 	// Soft text is the ink at the phone's opacities, or as much more as it
 	// takes to read on the page and on the strongest wash.
-	const strongest = washes(page, tile, scheme, {})[2]
+	const strongest = washes(page, tile, {})[2]
 	const soft = (alpha: number) =>
 		legible(legible(over(alpha), page, TEXT_CONTRAST), strongest, TEXT_CONTRAST)
 	// The lightest surface there is: the page's hue, short of white.
 	const top = relit(page, TOP_L, 0.5)
 	const shade = scheme === `dark` ? page : top
-	const wash = washes(page, tile, scheme, {
+	const wash = washes(page, tile, {
 		[`${name}, second-line text`]: soft(0.6),
 	})
 	return [

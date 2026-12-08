@@ -110,9 +110,9 @@ export function DitherBoard(): SpaElement {
 			<PageHeader application="Experiments" title="dithered backdrops" />
 			<TextBlock variant="subtle">
 				A field that is solid at the bottom and thins out as it climbs, in big
-				cells. Its color is the page color stepped toward the tile color by the
-				same amount in every palette, so each palette recolors it and none
-				shouts.
+				cells. Its color is the page color moved toward the tile color until it
+				stands a mild 1.3 to 1 from the page, the same in every palette, so each
+				palette recolors it and none shouts.
 			</TextBlock>
 			<demo-board>
 				{TRIALS.map((trial) => (

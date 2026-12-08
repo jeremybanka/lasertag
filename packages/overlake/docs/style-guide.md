@@ -216,7 +216,7 @@ draw, this library had to decide:
 
 ### Principles
 
-Three rules hold for every color on the page, and the token generator
+Four rules hold for every color on the page, and the token generator
 refuses to write a palette that breaks one:
 
 1. **Contrast is sufficient.** Body text at 7 to 1 on the page; every other
@@ -227,6 +227,9 @@ refuses to write a palette that breaks one:
    is lit at night: red, amber, olive and warm grey.
 3. **No white backgrounds.** Nothing a page draws on is lighter than 0.93 in
    Oklab lightness. White is for text.
+4. **Quiet surfaces are mildly distinct.** The washes behind content, and the
+   dots of a dithered backdrop, stand 1.15, 1.3 and 1.5 to 1 from the page in
+   every palette: there to be seen, never loud enough to compete with text.
 
 The Colorclock and the Metro and Kim palettes predate these, and some of their
 defining colors break the first: white on Metro's blue, or indigo on black.
