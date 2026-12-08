@@ -44,7 +44,7 @@
 	--border-hard-3: #fff;
 
 	--field-color: color-mix(in srgb, #fff 75%, transparent);
-	--field-edit-color: #fff;
+	--field-edit-color: #e6e6e6;
 	--field-ink: #000;
 
 	--color-error: var(--chroma-red);

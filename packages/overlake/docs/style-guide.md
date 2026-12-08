@@ -209,9 +209,28 @@ draw, this library had to decide:
   opacities: 12, 20 and 30 percent for chrome, 60 percent for subtle text, 40
   for disabled.
 - **Text boxes.** The phone's: 75 percent white on a dark page, 15 percent
-  black on a light one, black text either way.
+  black on a light one, black text either way. While one is edited it turns
+  the page's own hue just short of white, where the phone turned it white.
 - **White on pale cyan.** He drew `kim-cyan` with white ink on its tiles,
   about 1.6 to 1. It is kept as he drew it.
+
+### Principles
+
+Three rules hold for every color on the page, and the token generator
+refuses to write a palette that breaks one:
+
+1. **Contrast is sufficient.** Body text at 7 to 1 on the page; every other
+   text at 4.5 to 1 on whatever it sits on; tiles and controls at 3 to 1 from
+   the page. Only disabled text is exempt.
+2. **No blue at night.** A night palette has no color on the blue side of
+   Oklab's blue-yellow axis, not even its white. Night is lit the way a room
+   is lit at night: red, amber, olive and warm grey.
+3. **No white backgrounds.** Nothing a page draws on is lighter than 0.93 in
+   Oklab lightness. White is for text.
+
+The Colorclock and the Metro and Kim palettes predate these, and some of their
+defining colors break the first: white on Metro's blue, or indigo on black.
+The generator reports those rather than refusing them, until each is settled.
 
 ### Skies
 
@@ -219,13 +238,14 @@ The fixed palettes also include the sky: one for each of six weather
 conditions (clear, partly cloudy, cloudy, rain, snow, smog) at dawn, by day,
 at dusk and by night. Light follows the sun, so dawn and day are light pages
 and dusk and night dark ones. The weather sets the hue and how much of it
-there is: a clear sky is apricot, then blue, then ember under violet; cloud
-takes color away until overcast is nearly grey; rain is wet slate; snow is the
-brightest by day and keeps the night from going black; smog turns everything
-warm and brown.
+there is: a clear sky is apricot, then blue, then ember under violet, then
+the deep red of an observatory; cloud takes color away until overcast is
+nearly grey; rain is wet slate, and olive by night; snow is the brightest by
+day and keeps the night a warm grey; smog turns everything warm and brown,
+and lights its nights with sodium.
 
 None of it is a picture of weather. The page holds only a cast of the sky,
-little enough that it reads as white or black until it sits beside another,
+little enough that it reads as paper or as dark until it sits beside another,
 and the tiles carry the color, as an accent does. One sky fades into the next
 over 1.6 seconds, because the light outside does not switch.
 

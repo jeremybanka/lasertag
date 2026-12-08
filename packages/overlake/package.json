@@ -32,6 +32,7 @@
 		"storybook:build": "storybook build",
 		"test": "node --test \"tests/unit/*.test.ts\"",
 		"test:stories": "playwright test",
+		"skies": "node scripts/solve-skies.node.ts",
 		"tokens": "node scripts/generate-tokens.node.ts"
 	},
 	"devDependencies": {

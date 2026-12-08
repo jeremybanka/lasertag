@@ -282,14 +282,14 @@ Sizes are exact minified and level-9 gzip JavaScript byte counts. Declarations, 
 
 | Import                 | Minified JS |  Gzip JS |
 | ---------------------- | ----------: | -------: |
-| `overlake`             |    88,785 B | 31,243 B |
+| `overlake`             |    88,845 B | 31,255 B |
 | `overlake/foundations` |    19,913 B |  7,459 B |
 
 ### Usage examples
 
 | Recipe       | Entry                       | Minified JS | Gzip JS |
 | ------------ | --------------------------- | ----------: | ------: |
-| start screen | `examples/start-screen.tsx` |    13,773 B | 4,289 B |
+| start screen | `examples/start-screen.tsx` |    13,833 B | 4,307 B |
 
 Report maintained with [tonnage](https://github.com/jeremybanka/tonnage).
 
@@ -437,6 +437,40 @@ no palette keeps them: a `data-accent` scope on the default sky is a patch of
 the Colorclock. Palettes can nest: a dark panel on a light
 page is `data-palette="kim-charcoal"` on the panel.
 
+Kim's deck gives no values. The colors were sampled from his slide, and the
+rules above for text and controls are this library's, not his. He drew
+`kim-cyan` with white ink on pale cyan, which is about 1.6 to 1; it is kept as
+drawn.
+
+### Color principles
+
+Three rules hold for every color overlake puts on a page:
+
+- **Contrast is sufficient.** Body text stands 7 to 1 from the page. Every
+  other text, from second lines to the ink on a tile, stands 4.5 to 1 from
+  whatever it sits on. Tiles and the "on" part of a control stand 3 to 1 from
+  the page, so they read as things. Disabled text is exempt, as WCAG exempts
+  it.
+- **No blue at night.** Every color in a night palette, its white included,
+  sits on the warm side of Oklab's blue-yellow axis.
+- **No white backgrounds.** No surface is lighter than 0.93 in Oklab
+  lightness: not the page, its tints and shades, the washes, the text fields
+  or the tiles. White is for text.
+
+They live in `scripts/principles.ts`. `pnpm tokens` checks every palette it
+derives against them and refuses to write one that breaks them, and the unit
+tests check the stylesheet it wrote. Some of the derived tokens changed to
+keep them. A text field being edited, and the shades of a light page, are now
+the page's own hue just short of white, not white. Soft text is the ink at
+the phone's opacities, or as much more as it takes to read on the page and
+on the strongest wash.
+
+The Colorclock and the palettes from Metro and Andrew Kim predate the
+principles, and some of their defining colors break them: white on Metro's
+blue is 2.9 to 1, and indigo and violet on black are under 3. Those are
+reported when the tokens are generated, not refused, until each one is
+settled.
+
 ### Skies
 
 There is also a palette for each weather condition at each part of the day,
@@ -444,7 +478,18 @@ so the screen can take on the light outside: `clear`, `partly-cloudy`,
 `cloudy`, `rain`, `snow` and `smog`, each at `dawn`, `day`, `dusk` and
 `night`, named `rain-dusk` and so on. Dawn and day are light; dusk and night
 are dark. The page carries the sky only as a cast, and the tiles carry the
-rest, with white text on them at 4.5 to 1 or better.
+rest. With no palette named, the page is `clear-day`, or `clear-night` when
+the system is dark.
+
+Night has no blue, so it is lit the way people light a room at night: a clear
+night is the deep red of an observatory, rain is wet olive, snow is warm
+grey, smog is sodium. Its text is a warm white, never `#ffffff`.
+
+Each sky is written as intent in `scripts/solve-skies.node.ts`: the page, the
+ink, and the hue and chroma of the tiles, in Oklch. `pnpm skies` solves each
+tile's lightness so its text and its edge both clear their contrast with a
+margin, taking the lightest tile by day and the middle of the window by
+night, and writes the table in `src/sky.ts`.
 
 overlake does not know the weather. The application does, and names the
 palette:
@@ -465,11 +510,6 @@ at once under `prefers-reduced-motion`. `SKY_CONDITIONS`, `DAYPARTS` and
 On a light page whose tiles are darker than it, stepping the washes darker
 would bury second-line text, so there they keep the page's lightness and take
 on more of the tile's color instead.
-
-Kim's deck gives no values. The colors were sampled from his slide, and the
-rules above for text and controls are this library's, not his. He drew
-`kim-cyan` with white ink on pale cyan, which is about 1.6 to 1; it is kept as
-drawn.
 
 ## The desk (experimental)
 
