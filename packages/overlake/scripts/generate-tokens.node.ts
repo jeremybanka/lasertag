@@ -5,7 +5,8 @@
  * - `chromata.css` and `accents.css` from `chromata.json`, the swatch table
  *   sampled from the figures of "Sound & Vision" (see docs/style-guide.md).
  * - `palettes.css` from the four colors of each palette in `palettes.ts`,
- *   with the sky palettes of `sky.ts` registered to fade into each other.
+ *   with a clear sky as the default, the Colorclock as a palette, and the
+ *   sky palettes of `sky.ts` registered to fade into each other.
  * - `easings.css` from the exponential, power and sine easing formulas,
  *   sampled into CSS `linear()` easing functions.
  *
@@ -487,7 +488,10 @@ function skyFade(): string[] {
 			``,
 		)
 	}
-	const skies = Object.keys(SKIES).map((name) => `[data-palette="${name}"]`)
+	const skies = [
+		`:root:not([data-palette])`,
+		...Object.keys(SKIES).map((name) => `[data-palette="${name}"]`),
+	]
 	lines.push(
 		`:is(${skies.join(`, `)}) {`,
 		`\ttransition-property: ${colors.join(`, `)};`,
@@ -505,6 +509,54 @@ function skyFade(): string[] {
 	return lines
 }
 
+/** The sky a page has when it names no palette: clear, by day or by night. */
+const DEFAULT_SKY = { light: `clear-day`, dark: `clear-night` } as const
+
+/**
+ * With no palette named, the page is a clear sky: by day, or by night when
+ * the system is dark. An application that knows the weather and the hour
+ * names the sky palette for them instead.
+ */
+function defaultSky(): string[] {
+	const block = (name: keyof typeof SKIES, indent: string) => [
+		`${indent}:root:not([data-palette]) {`,
+		...paletteTokens(SKIES[name], name).map((token) =>
+			token ? `${indent}\t${token}` : ``,
+		),
+		`${indent}}`,
+	]
+	return [
+		`/* With no palette named, a clear sky. */`,
+		...block(DEFAULT_SKY.light, ``),
+		``,
+		`@media (prefers-color-scheme: dark) {`,
+		...block(DEFAULT_SKY.dark, `\t`),
+		`}`,
+		``,
+	]
+}
+
+/**
+ * The Colorclock as a palette, for a page that wants it back:
+ * `data-palette="colorclock"`, with `data-accent` choosing the hour. Inside
+ * it, nested `data-accent` scopes and the tiles' `hue` keep working.
+ */
+function colorclockPalette(): string[] {
+	return [
+		`/* The Colorclock: its default hour, unless data-accent names another. */`,
+		`[data-palette="colorclock"] {`,
+		`\tcolor-scheme: dark;`,
+		`\tbackground-color: var(--bg-color);`,
+		`\tcolor: var(--fg-color);`,
+		`}`,
+		``,
+		`[data-palette="colorclock"]:not([data-accent]) {`,
+		...accentTokens(DEFAULT_ACCENT).map((token) => (token ? `\t${token}` : ``)),
+		`}`,
+		``,
+	]
+}
+
 function palettesCss(): string {
 	const lines: string[] = [HEADER]
 	for (const [name, palette] of Object.entries(PALETTES)) {
@@ -514,9 +566,9 @@ function palettesCss(): string {
 		}
 		lines.push(`}`, ``)
 	}
-	lines.push(...skyFade())
+	lines.push(...defaultSky(), ...colorclockPalette(), ...skyFade())
 	// A palette has one tile color, so the hours of the Colorclock stand down.
-	lines.push(`[data-palette] [data-accent] {`)
+	lines.push(`[data-palette]:not([data-palette="colorclock"]) [data-accent] {`)
 	for (const token of accentTokens(DEFAULT_ACCENT)) {
 		if (token) lines.push(`\t${token.slice(0, token.indexOf(`:`))}: inherit;`)
 	}

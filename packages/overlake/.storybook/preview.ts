@@ -5,6 +5,28 @@ import type { Preview } from "@storybook/html-vite"
 
 import { COLORCLOCK } from "../src/colorclock.ts"
 import { PALETTE_NAMES } from "../src/palettes.ts"
+import type { Daypart, SkyCondition } from "../src/sky.ts"
+import {
+	DAYPARTS,
+	daypartAt,
+	SKIES,
+	SKY_CONDITIONS,
+	skyPalette,
+} from "../src/sky.ts"
+
+/**
+ * The part of the day on this computer's clock. Storybook does not know where
+ * it is, so the sun rises at seven and sets at seven.
+ */
+function daypartNow(): Daypart {
+	const now = new Date()
+	const at = (hour: number) => {
+		const time = new Date(now)
+		time.setHours(hour, 0, 0, 0)
+		return time
+	}
+	return daypartAt(now, { sunrise: at(7), sunset: at(19) })
+}
 
 /**
  * What an application would put in its own stylesheet to change the typeface:
@@ -48,11 +70,36 @@ const preview: Preview = {
 			},
 		},
 		palette: {
-			description: `Palette: the Colorclock, or a fixed scheme`,
+			description: `Palette: the sky, the Colorclock, or a fixed scheme`,
 			toolbar: {
 				title: `Palette`,
 				icon: `contrast`,
-				items: [`colorclock`, ...PALETTE_NAMES],
+				items: [
+					`sky`,
+					`colorclock`,
+					...PALETTE_NAMES.filter((name) => !(name in SKIES)),
+				],
+				dynamicTitle: true,
+			},
+		},
+		weather: {
+			description: `The weather, for the sky palette`,
+			toolbar: {
+				title: `Weather`,
+				icon: `cloud`,
+				items: [...SKY_CONDITIONS],
+				dynamicTitle: true,
+			},
+		},
+		daypart: {
+			description: `The part of the day, for the sky palette`,
+			toolbar: {
+				title: `Time`,
+				icon: `time`,
+				items: [
+					{ value: `now`, title: `now` },
+					...DAYPARTS.map((daypart) => ({ value: daypart, title: daypart })),
+				],
 				dynamicTitle: true,
 			},
 		},
@@ -72,17 +119,26 @@ const preview: Preview = {
 	},
 	initialGlobals: {
 		accent: `cyan`,
-		palette: `colorclock`,
+		palette: `sky`,
+		weather: `clear`,
+		daypart: `now`,
 		typeface: `brahmin`,
 	},
 	decorators: [
 		(Story, context) => {
 			const root = document.documentElement
 			root.dataset[`accent`] = String(context.globals[`accent`] ?? `cyan`)
-			// With no palette set, the Colorclock and its accent are in charge.
-			const palette = String(context.globals[`palette`] ?? `colorclock`)
-			if (palette === `colorclock`) delete root.dataset[`palette`]
-			else root.dataset[`palette`] = palette
+			// The sky names its palette from the weather and the hour; the
+			// Colorclock's hour is the accent.
+			const palette = String(context.globals[`palette`] ?? `sky`)
+			if (palette === `sky`) {
+				const weather = String(context.globals[`weather`] ?? `clear`)
+				const daypart = String(context.globals[`daypart`] ?? `now`)
+				root.dataset[`palette`] = skyPalette(
+					weather as SkyCondition,
+					daypart === `now` ? daypartNow() : (daypart as Daypart),
+				)
+			} else root.dataset[`palette`] = palette
 			const typeface = TYPEFACES[String(context.globals[`typeface`])] ?? {}
 			for (const token of TYPEFACE_TOKENS) {
 				const value = typeface[token]

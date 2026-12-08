@@ -31,8 +31,10 @@ pnpm --filter overlake storybook
 It runs Storybook's HTML framework, and each story mounts an SPA view with
 SPA's own `stage`, from `@atom.io/spa/storybook` (`stories/SpaStage.ts`); no
 React is involved. The toolbar's
-accent control moves the whole page around the Colorclock, and its palette
-control swaps the Colorclock for one of the fixed palettes below.
+palette control starts on the sky, which its weather and time controls set
+("now" reads this computer's clock, with the sun up from seven to seven). It
+can swap the sky for the Colorclock, which the accent control moves around,
+or for one of the fixed palettes below.
 
 ```bash
 pnpm --filter overlake run check:types
@@ -375,13 +377,22 @@ and a wrap panel, which is CSS's `flex-wrap`.
 
 ## Palettes
 
-With nothing set, color comes from the Colorclock and `data-accent` picks the
-hue. Put `data-palette` on any element and everything inside it takes a fixed
-palette instead:
+With nothing set, the page is a clear sky (see [Skies](#skies)): `clear-day`,
+or `clear-night` when the system is dark. Put `data-palette` on any element
+and everything inside it takes another palette instead:
 
 ```html
 <html data-palette="kim-orange"></html>
 ```
+
+`data-palette="colorclock"` brings back the Colorclock, with `data-accent`
+choosing its hour:
+
+```html
+<html data-palette="colorclock" data-accent="magenta"></html>
+```
+
+The other fixed palettes:
 
 | Name           | Page      | Tiles     | Ink on tiles | From                               |
 | -------------- | --------- | --------- | ------------ | ---------------------------------- |
@@ -421,7 +432,9 @@ pairs of tokens carry what "accent" used to do alone:
   or darker until it does.
 
 A palette is the whole scheme, so inside one the `hue` props and nested
-`data-accent` scopes do nothing. Palettes can nest: a dark panel on a light
+`data-accent` scopes do nothing, except in the Colorclock. A page that names
+no palette keeps them: a `data-accent` scope on the default sky is a patch of
+the Colorclock. Palettes can nest: a dark panel on a light
 page is `data-palette="kim-charcoal"` on the panel.
 
 ### Skies

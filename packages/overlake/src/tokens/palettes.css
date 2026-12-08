@@ -1632,6 +1632,158 @@
 	--field-ink: #000000;
 }
 
+/* With no palette named, a clear sky. */
+:root:not([data-palette]) {
+	color-scheme: light;
+	background-color: var(--bg-color);
+	color: var(--fg-color);
+
+	--color-accent: #0574b7;
+	--color-accent-soft: #3e99df;
+	--color-accent-hard: #0574b7;
+	--color-accent-drab: #4c7394;
+	--color-accent-muted: #5f7181;
+	--color-on-accent: #ffffff;
+	--color-link: var(--color-accent);
+	--color-tile: #0574b7;
+	--color-on-tile: #ffffff;
+	--color-fill: #0574b7;
+	--color-on-fill: #ffffff;
+
+	--bg-color: #edf7fd;
+	--bg-tint-1: #d1dbe1;
+	--bg-tint-2: #bec8ce;
+	--bg-tint-3: #a7b0b6;
+	--bg-shade-1: #ffffff;
+	--bg-shade-2: #ffffff;
+	--bg-shade-3: #ffffff;
+	--bg-wash-1: #edf7ff;
+	--bg-wash-2: #eef6fe;
+	--bg-wash-3: #edf7ff;
+	--grain-blend: multiply;
+	--grain-opacity: 0.12;
+	--grain-ground-blend: multiply;
+	--grain-ground-opacity: 0.12;
+
+	--fg-color: #030a10;
+	--fg-soft-1: #262e34;
+	--fg-soft-2: #61696f;
+	--fg-soft-3: #788187;
+	--fg-faint: #8f989e;
+
+	--border-soft-1: #cad3d9;
+	--border-soft-2: #b3bcc2;
+	--border-soft-3: #8f989e;
+	--border-hard-1: #61696f;
+	--border-hard-2: #3e454b;
+	--border-hard-3: #030a10;
+
+	--field-color: color-mix(in srgb, #030a10 15%, transparent);
+	--field-edit-color: #ffffff;
+	--field-ink: #000000;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root:not([data-palette]) {
+		color-scheme: dark;
+		background-color: var(--bg-color);
+		color: var(--fg-color);
+
+		--color-accent: #6178b6;
+		--color-accent-soft: #849ddd;
+		--color-accent-hard: #5d74b1;
+		--color-accent-drab: #6e7a99;
+		--color-accent-muted: #747b8a;
+		--color-on-accent: #000000;
+		--color-link: var(--color-accent);
+		--color-tile: #3b4f8a;
+		--color-on-tile: #ffffff;
+		--color-fill: #3b4f8a;
+		--color-on-fill: #ffffff;
+
+		--bg-color: #060b18;
+		--bg-tint-1: #222733;
+		--bg-tint-2: #353945;
+		--bg-tint-3: #4c505b;
+		--bg-shade-1: #060b18;
+		--bg-shade-2: #060b18;
+		--bg-shade-3: #060b18;
+		--bg-wash-1: #09112f;
+		--bg-wash-2: #131d3b;
+		--bg-wash-3: #212c4c;
+		--grain-blend: soft-light;
+		--grain-opacity: 0.35;
+		--grain-ground-blend: soft-light;
+		--grain-ground-opacity: 0.35;
+
+		--fg-color: #eff2f7;
+		--fg-soft-1: #cccfd6;
+		--fg-soft-2: #92969e;
+		--fg-soft-3: #7b7f88;
+		--fg-faint: #636771;
+
+		--border-soft-1: #292e39;
+		--border-soft-2: #404550;
+		--border-soft-3: #636771;
+		--border-hard-1: #92969e;
+		--border-hard-2: #b5b8bf;
+		--border-hard-3: #eff2f7;
+
+		--field-color: color-mix(in srgb, #eff2f7 75%, transparent);
+		--field-edit-color: #ffffff;
+		--field-ink: #000000;
+	}
+}
+
+/* The Colorclock: its default hour, unless data-accent names another. */
+[data-palette="colorclock"] {
+	color-scheme: dark;
+	background-color: var(--bg-color);
+	color: var(--fg-color);
+}
+
+[data-palette="colorclock"]:not([data-accent]) {
+	--color-accent: var(--chroma-cyan);
+	--color-accent-soft: var(--chroma-cyan-loud-40);
+	--color-accent-hard: var(--chroma-cyan-loud-k);
+	--color-accent-drab: var(--chroma-cyan-drab-60);
+	--color-accent-muted: var(--chroma-cyan-muted-80);
+	--color-on-accent: #fff;
+	--color-link: var(--color-accent);
+	--color-tile: var(--color-accent);
+	--color-on-tile: var(--color-on-accent);
+	--color-fill: var(--color-accent);
+	--color-on-fill: var(--color-on-accent);
+
+	--bg-color: color-mix(in oklab, var(--chroma-flava-muted-k) 16%, #000);
+	--bg-tint-1: color-mix(in oklab, var(--chroma-flava-muted-k) 40%, #000);
+	--bg-tint-2: color-mix(in oklab, var(--chroma-flava-muted-k) 66%, #000);
+	--bg-tint-3: var(--chroma-flava-muted-k);
+	--bg-shade-1: #000;
+	--bg-shade-2: #000;
+	--bg-shade-3: #000;
+	--bg-wash-1: #001420;
+	--bg-wash-2: #002334;
+	--bg-wash-3: #043247;
+	--grain-blend: soft-light;
+	--grain-opacity: 0.35;
+	--grain-ground-blend: screen;
+	--grain-ground-opacity: 0.14;
+
+	--fg-color: #fff;
+	--fg-soft-1: var(--chroma-magenta-muted-10);
+	--fg-soft-2: var(--chroma-magenta-muted-40);
+	--fg-soft-3: var(--chroma-magenta-muted-60);
+	--fg-faint: var(--chroma-flava-muted-80);
+
+	--border-soft-1: var(--chroma-flava-muted-k);
+	--border-soft-2: var(--chroma-flava-muted-80);
+	--border-soft-3: var(--chroma-magenta-muted-60);
+	--border-hard-1: var(--chroma-magenta-muted-40);
+	--border-hard-2: var(--chroma-magenta-muted-10);
+	--border-hard-3: #fff;
+}
+
 @property --color-accent {
 	syntax: "<color>";
 	inherits: true;
@@ -1842,7 +1994,7 @@
 	initial-value: transparent;
 }
 
-:is([data-palette="clear-dawn"], [data-palette="clear-day"], [data-palette="clear-dusk"], [data-palette="clear-night"], [data-palette="partly-cloudy-dawn"], [data-palette="partly-cloudy-day"], [data-palette="partly-cloudy-dusk"], [data-palette="partly-cloudy-night"], [data-palette="cloudy-dawn"], [data-palette="cloudy-day"], [data-palette="cloudy-dusk"], [data-palette="cloudy-night"], [data-palette="rain-dawn"], [data-palette="rain-day"], [data-palette="rain-dusk"], [data-palette="rain-night"], [data-palette="snow-dawn"], [data-palette="snow-day"], [data-palette="snow-dusk"], [data-palette="snow-night"], [data-palette="smog-dawn"], [data-palette="smog-day"], [data-palette="smog-dusk"], [data-palette="smog-night"]) {
+:is(:root:not([data-palette]), [data-palette="clear-dawn"], [data-palette="clear-day"], [data-palette="clear-dusk"], [data-palette="clear-night"], [data-palette="partly-cloudy-dawn"], [data-palette="partly-cloudy-day"], [data-palette="partly-cloudy-dusk"], [data-palette="partly-cloudy-night"], [data-palette="cloudy-dawn"], [data-palette="cloudy-day"], [data-palette="cloudy-dusk"], [data-palette="cloudy-night"], [data-palette="rain-dawn"], [data-palette="rain-day"], [data-palette="rain-dusk"], [data-palette="rain-night"], [data-palette="snow-dawn"], [data-palette="snow-day"], [data-palette="snow-dusk"], [data-palette="snow-night"], [data-palette="smog-dawn"], [data-palette="smog-day"], [data-palette="smog-dusk"], [data-palette="smog-night"]) {
 	transition-property:
 		--color-accent,
 		--color-accent-soft,
@@ -1884,12 +2036,12 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-	:is([data-palette="clear-dawn"], [data-palette="clear-day"], [data-palette="clear-dusk"], [data-palette="clear-night"], [data-palette="partly-cloudy-dawn"], [data-palette="partly-cloudy-day"], [data-palette="partly-cloudy-dusk"], [data-palette="partly-cloudy-night"], [data-palette="cloudy-dawn"], [data-palette="cloudy-day"], [data-palette="cloudy-dusk"], [data-palette="cloudy-night"], [data-palette="rain-dawn"], [data-palette="rain-day"], [data-palette="rain-dusk"], [data-palette="rain-night"], [data-palette="snow-dawn"], [data-palette="snow-day"], [data-palette="snow-dusk"], [data-palette="snow-night"], [data-palette="smog-dawn"], [data-palette="smog-day"], [data-palette="smog-dusk"], [data-palette="smog-night"]) {
+	:is(:root:not([data-palette]), [data-palette="clear-dawn"], [data-palette="clear-day"], [data-palette="clear-dusk"], [data-palette="clear-night"], [data-palette="partly-cloudy-dawn"], [data-palette="partly-cloudy-day"], [data-palette="partly-cloudy-dusk"], [data-palette="partly-cloudy-night"], [data-palette="cloudy-dawn"], [data-palette="cloudy-day"], [data-palette="cloudy-dusk"], [data-palette="cloudy-night"], [data-palette="rain-dawn"], [data-palette="rain-day"], [data-palette="rain-dusk"], [data-palette="rain-night"], [data-palette="snow-dawn"], [data-palette="snow-day"], [data-palette="snow-dusk"], [data-palette="snow-night"], [data-palette="smog-dawn"], [data-palette="smog-day"], [data-palette="smog-dusk"], [data-palette="smog-night"]) {
 		transition-duration: 0s;
 	}
 }
 
-[data-palette] [data-accent] {
+[data-palette]:not([data-palette="colorclock"]) [data-accent] {
 	--color-accent: inherit;
 	--color-accent-soft: inherit;
 	--color-accent-hard: inherit;
