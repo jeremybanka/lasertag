@@ -1,6 +1,6 @@
 {
 	"name": "overlake",
-	"version": "0.0.0",
+	"version": "0.0.1",
 	"description": "a Metro component library for @atom.io/spa, built on lasertag",
 	"repository": {
 		"type": "git",
