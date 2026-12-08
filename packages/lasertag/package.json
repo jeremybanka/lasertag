@@ -96,7 +96,7 @@
 		"@types/react": "19.3.3",
 		"@typescript-eslint/parser": "8.74.0",
 		"babel-preset-solid": "1.9.19",
-		"breakage": "0.10.2",
+		"breakage": "0.10.3",
 		"css-modules-content-mapper": "0.5.0",
 		"eslint": "10.16.0",
 		"hono": "4.13.23",
