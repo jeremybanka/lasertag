@@ -282,14 +282,14 @@ Sizes are exact minified and level-9 gzip JavaScript byte counts. Declarations, 
 
 | Import                 | Minified JS |  Gzip JS |
 | ---------------------- | ----------: | -------: |
-| `overlake`             |    88,845 B | 31,255 B |
+| `overlake`             |    88,849 B | 31,261 B |
 | `overlake/foundations` |    19,913 B |  7,459 B |
 
 ### Usage examples
 
 | Recipe       | Entry                       | Minified JS | Gzip JS |
 | ------------ | --------------------------- | ----------: | ------: |
-| start screen | `examples/start-screen.tsx` |    13,833 B | 4,307 B |
+| start screen | `examples/start-screen.tsx` |    13,837 B | 4,314 B |
 
 Report maintained with [tonnage](https://github.com/jeremybanka/tonnage).
 
@@ -417,11 +417,13 @@ pairs of tokens carry what "accent" used to do alone:
 - `--color-fill` and `--color-on-fill`: the "on" part of a control, such as a
   switch, a slider, a progress bar or an accent button. It is the tile color,
   or the ink when the tiles are grey.
-- `--bg-wash-1` to `--bg-wash-3`: the page color stepped toward the tile
-  color, for large quiet surfaces behind content such as `DitherBackdrop`
-  (experimental). The step is the same in every palette and under every
-  Colorclock accent, and the generator fails if second-line text would fall
-  under 4.5 to 1 on the strongest.
+- `--bg-wash-1` to `--bg-wash-3`: the page color moved toward the tile
+  color, for large quiet surfaces behind content and for the dots of
+  `DitherBackdrop` (experimental). Each stands a mild, fixed contrast from
+  the page, 1.15, 1.3 and 1.5 to 1, the same in every palette and under every
+  Colorclock accent. A wash steps toward the tile's lightness where it can
+  reach that without turning white, and away otherwise. The generator fails
+  if second-line text would fall under 4.5 to 1 on the strongest.
 - `--grain-blend`, `--grain-opacity` and their `--grain-ground-*` pair: how
   `NoiseGrain` (experimental) lays its noise on. The blend depends on how
   light the page is, because soft light does nothing to black or white.
@@ -444,7 +446,7 @@ drawn.
 
 ### Color principles
 
-Three rules hold for every color overlake puts on a page:
+Four rules hold for every color overlake puts on a page:
 
 - **Contrast is sufficient.** Body text stands 7 to 1 from the page. Every
   other text, from second lines to the ink on a tile, stands 4.5 to 1 from
@@ -456,6 +458,9 @@ Three rules hold for every color overlake puts on a page:
 - **No white backgrounds.** No surface is lighter than 0.93 in Oklab
   lightness: not the page, its tints and shades, the washes, the text fields
   or the tiles. White is for text.
+- **Quiet surfaces are mildly distinct.** The three washes, which are also
+  the dots of a dithered backdrop, stand 1.15, 1.3 and 1.5 to 1 from the
+  page: enough to see, never enough to compete with text.
 
 They live in `scripts/principles.ts`. `pnpm tokens` checks every palette it
 derives against them and refuses to write one that breaks them, and the unit
@@ -506,10 +511,6 @@ around sunset dusk; a third argument changes that. When one sky palette
 replaces another, every color fades over `--duration-sky` (1.6 seconds), or
 at once under `prefers-reduced-motion`. `SKY_CONDITIONS`, `DAYPARTS` and
 `SKIES` are exported for building a picker.
-
-On a light page whose tiles are darker than it, stepping the washes darker
-would bury second-line text, so there they keep the page's lightness and take
-on more of the tile's color instead.
 
 ## The desk (experimental)
 

@@ -12,6 +12,9 @@
  * 3. No white backgrounds. No surface is lighter than `BACKGROUND_MAX_L`
  *    in Oklab lightness: not the page, its tints and shades, the washes,
  *    the text fields or the tiles. White is for text.
+ * 4. Quiet surfaces are mildly distinct. The three washes, which are also
+ *    the dots of a dithered backdrop, stand `WASH_CONTRAST` from the page:
+ *    enough to be seen, never enough to compete with text.
  */
 import chromata from "../src/tokens/chromata.json" with { type: "json" }
 import { blend, contrast, fromLab, parseHex, toHex, toLab } from "./color.ts"
@@ -24,6 +27,10 @@ export const TEXT_CONTRAST = 4.5
 export const SHAPE_CONTRAST = 3
 /** The lightest a surface may be, in Oklab lightness. */
 export const BACKGROUND_MAX_L = 0.93
+/** How far each wash stands from the page, from the faintest. */
+export const WASH_CONTRAST = [1.15, 1.3, 1.5] as const
+/** How far a wash may miss its contrast. */
+export const WASH_TOLERANCE = 0.05
 /** How far toward blue a night color may lean on Oklab's b axis: rounding. */
 export const NIGHT_BLUE_TOLERANCE = 0.002
 
@@ -198,6 +205,16 @@ export function principleViolations(
 			)
 		}
 	}
+	WASH_CONTRAST.forEach((target, index) => {
+		const wash = color(`--bg-wash-${index + 1}`)
+		if (wash === undefined || page === undefined) return
+		const measured = contrast(wash, page)
+		if (Math.abs(measured - target) > WASH_TOLERANCE) {
+			problems.push(
+				`${name}: --bg-wash-${index + 1} (${wash}) is ${measured.toFixed(2)} to 1 from the page (${page}), not the mild ${target}`,
+			)
+		}
+	})
 	if (options.night) {
 		for (const [token, hex] of Object.entries(tokens)) {
 			const [, , b] = toLab(parseHex(hex))

@@ -12,9 +12,9 @@ import css from "./DitherBackdrop.module.css"
  * painting order, so give the content over it `position: relative`.
  *
  * Its color is one of the palette's three washes (`--bg-wash-1` to `3`): the
- * page color stepped toward the tile color by an amount that is the same in
- * every palette. `level` picks which; second-line text stays readable on all
- * three. `cell` is the size of one cell in reference pixels; multiples of 10
+ * page color moved toward the tile color until it stands a mild contrast
+ * from the page, 1.15, 1.3 or 1.5 to 1, the same in every palette. `level`
+ * picks which; second-line text stays readable on all three. `cell` is the size of one cell in reference pixels; multiples of 10
  * land on whole screen pixels at the default scale.
  *
  * Anything given as children is cut to the field's shape along with it, which
