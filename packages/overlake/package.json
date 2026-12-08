@@ -1,0 +1,76 @@
+{
+	"name": "overlake",
+	"version": "0.0.0",
+	"description": "a Metro component library for @atom.io/spa, built on lasertag",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/jeremybanka/lasertag.git",
+		"directory": "packages/overlake"
+	},
+	"license": "MPL-2.0",
+	"type": "module",
+	"exports": {
+		".": "./src/index.ts",
+		"./base.css": "./src/base.css",
+		"./brahmin.css": "./src/brahmin.css",
+		"./components.css": "./src/components.css",
+		"./foundations": "./src/foundations/index.ts",
+		"./globals.css": "./src/globals.css"
+	},
+	"files": [
+		"LICENSE",
+		"dist"
+	],
+	"scripts": {
+		"build": "vp pack",
+		"check:docs": "galley check",
+		"check:eslint": "eslint",
+		"check:lasertag": "lasertag check",
+		"check:types": "tsc -p tsconfig.json",
+		"docs:write": "galley write",
+		"storybook": "storybook dev -p 6006",
+		"storybook:build": "storybook build",
+		"test": "node --test \"tests/unit/*.test.ts\"",
+		"test:stories": "playwright test",
+		"tokens": "node scripts/generate-tokens.node.ts"
+	},
+	"devDependencies": {
+		"@atom.io/spa": "0.0.16",
+		"@floating-ui/dom": "1.8.0",
+		"@playwright/test": "1.65.2",
+		"@storybook/addon-docs": "11.0.2",
+		"@storybook/html-vite": "11.0.2",
+		"@types/node": "26.6.11",
+		"@typescript-eslint/parser": "8.74.0",
+		"atom.io": "0.54.13",
+		"eslint": "10.16.0",
+		"galley.md": "0.3.1",
+		"jiti": "2.7.0",
+		"lasertag": "workspace:*",
+		"storybook": "11.0.2",
+		"tonnage": "0.5.2",
+		"typescript": "7.1.0-dev.20261202.1",
+		"vite": "catalog:"
+	},
+	"peerDependencies": {
+		"@atom.io/spa": "^0.0.16",
+		"atom.io": "^0.54.13"
+	},
+	"publishConfig": {
+		"exports": {
+			"./package.json": "./package.json",
+			".": {
+				"types": "./dist/index.d.ts",
+				"import": "./dist/index.js"
+			},
+			"./base.css": "./dist/base.css",
+			"./brahmin.css": "./dist/brahmin.css",
+			"./components.css": "./dist/components.css",
+			"./foundations": {
+				"types": "./dist/foundations/index.d.ts",
+				"import": "./dist/foundations/index.js"
+			},
+			"./globals.css": "./dist/globals.css"
+		}
+	}
+}

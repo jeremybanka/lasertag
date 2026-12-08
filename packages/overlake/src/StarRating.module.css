@@ -1,0 +1,44 @@
+/*
+ * A star rating: flat stars with no outline, filled with the accent
+ * color up to the rating and grey past it. Each star is a span cut to the
+ * star's shape, so half a star fills from the left by a hard stop.
+ */
+star-rating.class {
+	display: inline-flex;
+	gap: calc(6 * var(--rpx));
+	padding: var(--space-half) 0;
+	cursor: pointer;
+	/* A drag along the row is the rating's; up and down is the page's. */
+	touch-action: pan-y;
+	-webkit-user-select: none;
+	user-select: none;
+
+	> span {
+		display: block;
+		width: calc(36 * var(--rpx));
+		height: calc(36 * var(--rpx));
+		background: linear-gradient(
+			to right,
+			var(--color-accent) var(--fill),
+			var(--fg-faint) var(--fill)
+		);
+		mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1.5l3.1 6.9 7.4.8-5.6 5 1.6 7.4L12 17.8l-6.5 3.8 1.6-7.4-5.6-5 7.4-.8z'/%3E%3C/svg%3E")
+			center / contain no-repeat;
+	}
+
+	&:focus-visible {
+		outline: var(--stroke) solid var(--color-accent);
+		outline-offset: var(--stroke);
+	}
+
+	&[data-read-only] {
+		gap: calc(3 * var(--rpx));
+		cursor: default;
+		touch-action: auto;
+
+		> span {
+			width: calc(20 * var(--rpx));
+			height: calc(20 * var(--rpx));
+		}
+	}
+}

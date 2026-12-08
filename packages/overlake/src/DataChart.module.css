@@ -1,0 +1,222 @@
+/*
+ * A chart in Metro's terms. The marks are square, as everything here is;
+ * lines are 2 pixels, end on a dot with a ring of the page around it, and
+ * wash the space under them at a tenth of their color. Guides are hairlines
+ * one step off the page. Words wear the page's text colors, never a series
+ * color: the color sits on a key beside them.
+ *
+ * The five series colors were run through a color-blind separation and
+ * contrast check: the first set against the dark pages, the second against
+ * the grey light ones. `light-dark()` picks by the palette's color scheme.
+ */
+/* cspell:ignore nums */
+data-chart.class {
+	--series-1: light-dark(var(--chroma-blue-loud-k), var(--chroma-cyan-loud-80));
+	--series-2: light-dark(var(--chroma-magenta-loud-k), var(--chroma-magenta));
+	--series-3: light-dark(var(--chroma-lime-loud-k), var(--chroma-lime-loud-60));
+	--series-4: light-dark(
+		var(--chroma-violet-loud-80),
+		var(--chroma-violet-loud-60)
+	);
+	--series-5: light-dark(
+		var(--chroma-flava-loud-80),
+		var(--chroma-flava-loud-60)
+	);
+	display: block;
+
+	> chart-head {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: var(--space-1);
+
+		> span {
+			color: var(--fg-soft-2);
+			font-size: var(--font-size-normal);
+		}
+
+		> button {
+			appearance: none;
+			min-height: var(--control-height);
+			margin: 0;
+			padding: 0;
+			border: 0;
+			background: none;
+			color: var(--fg-soft-2);
+			font: inherit;
+			font-size: var(--font-size-normal);
+			cursor: pointer;
+			touch-action: manipulation;
+
+			&[aria-pressed="true"] {
+				color: var(--color-accent);
+			}
+
+			&:focus-visible {
+				outline: var(--stroke) solid var(--color-accent);
+				outline-offset: var(--stroke);
+			}
+		}
+	}
+
+	> chart-readout {
+		display: block;
+		margin-bottom: var(--space-1);
+
+		> small {
+			display: block;
+			color: var(--fg-soft-2);
+			font-size: var(--font-size-small);
+		}
+
+		> ul {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0 var(--space-2);
+			margin: 0;
+			padding: 0;
+			list-style: none;
+
+			> li {
+				display: flex;
+				align-items: baseline;
+				gap: var(--space-half);
+
+				> i {
+					display: block;
+					align-self: center;
+					width: calc(16 * var(--rpx));
+					height: 2px;
+					background: var(--series);
+				}
+
+				> strong {
+					font-size: var(--font-size-extra-large);
+					font-weight: var(--font-weight-light);
+					line-height: 1.2;
+				}
+
+				> span {
+					color: var(--fg-soft-2);
+					font-size: var(--font-size-small);
+				}
+			}
+		}
+	}
+
+	> svg {
+		display: block;
+		width: 100%;
+		height: calc(220 * var(--rpx));
+		overflow: visible;
+		font-size: var(--font-size-small);
+		outline: none;
+		touch-action: pan-y;
+
+		&:focus-visible {
+			outline: var(--stroke) solid var(--color-accent);
+			outline-offset: var(--stroke);
+		}
+
+		> rect[data-band] {
+			fill: var(--bg-tint-1);
+			visibility: hidden;
+		}
+
+		> line[data-crosshair] {
+			stroke: var(--fg-faint);
+			stroke-width: 1;
+			visibility: hidden;
+		}
+
+		&[data-active] {
+			> rect[data-band],
+			> line[data-crosshair] {
+				visibility: visible;
+			}
+		}
+
+		> line[data-grid] {
+			stroke: var(--border-soft-1);
+			stroke-width: 1;
+			shape-rendering: crispEdges;
+		}
+
+		> line[data-grid="zero"] {
+			stroke: var(--fg-faint);
+		}
+
+		> text[data-tick] {
+			fill: var(--fg-soft-2);
+			font-variant-numeric: tabular-nums;
+			text-anchor: end;
+			dominant-baseline: middle;
+		}
+
+		> text[data-category] {
+			fill: var(--fg-soft-2);
+			text-anchor: middle;
+
+			&[data-at] {
+				fill: var(--fg-color);
+			}
+		}
+
+		> text[data-name] {
+			fill: var(--fg-soft-1);
+			dominant-baseline: middle;
+		}
+
+		> g {
+			> rect {
+				fill: var(--series);
+			}
+
+			> path[data-area] {
+				fill: var(--series);
+				opacity: 0.1;
+			}
+
+			> path[data-line] {
+				fill: none;
+				stroke: var(--series);
+				stroke-width: 2;
+				stroke-linecap: round;
+				stroke-linejoin: round;
+			}
+
+			> circle {
+				fill: var(--series);
+				stroke: var(--bg-color);
+				stroke-width: 2;
+			}
+		}
+	}
+
+	> chart-legend {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-half) var(--space-2);
+		margin-top: var(--space-1);
+		color: var(--fg-soft-2);
+		font-size: var(--font-size-small);
+
+		> span {
+			display: flex;
+			align-items: center;
+			gap: var(--space-half);
+
+			> i {
+				display: block;
+				width: calc(12 * var(--rpx));
+				height: calc(12 * var(--rpx));
+				background: var(--series);
+
+				&[data-kind="line"] {
+					width: calc(16 * var(--rpx));
+					height: 2px;
+				}
+			}
+		}
+	}
+}

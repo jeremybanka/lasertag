@@ -1,0 +1,19 @@
+metro-icon.class {
+	display: inline-grid;
+	width: 1em;
+	height: 1em;
+
+	> svg {
+		width: 100%;
+		height: 100%;
+		overflow: visible;
+
+		> path {
+			fill: none;
+			stroke: currentcolor;
+			stroke-width: 2.25;
+			stroke-linecap: square;
+			stroke-linejoin: miter;
+		}
+	}
+}

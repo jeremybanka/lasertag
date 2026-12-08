@@ -1,0 +1,62 @@
+import { createRequire } from "node:module"
+import path from "node:path"
+
+import spa from "@atom.io/spa/vite"
+import { defineConfig } from "vite-plus"
+
+// Vite Plus 1.0 detects only TypeScript 7.0 when choosing its native generator.
+const requireFromTypescript = createRequire(
+	import.meta.resolve("typescript/package.json"),
+)
+const typescriptExecutable = path.join(
+	path.dirname(
+		requireFromTypescript.resolve(
+			`@typescript/typescript-${process.platform}-${process.arch}/package.json`,
+		),
+	),
+	"lib",
+	process.platform === "win32" ? "tsc.exe" : "tsc",
+)
+
+/**
+ * The published package. SPA's plugin leaves anything under `node_modules`
+ * alone, so an application cannot compile these components itself: they
+ * ship compiled. Their stylesheets are gathered into `components.css`,
+ * which the JavaScript does not import, so the package loads under SSR too.
+ * The page's own stylesheets, their tokens and Brahmin's files are copied as
+ * they are.
+ */
+export default defineConfig({
+	pack: [
+		{
+			clean: true,
+			copy: [
+				"src/base.css",
+				"src/brahmin.css",
+				"src/globals.css",
+				"src/tokens",
+				"src/fonts",
+			],
+			css: {
+				fileName: "components.css",
+				inject: false,
+				modules: { generateScopedName: "overlake-[name]-[local]" },
+				splitting: false,
+				target: false,
+			},
+			dts: {
+				generator: "tsgo",
+				tsgo: { path: typescriptExecutable },
+			},
+			entry: {
+				index: "src/index.ts",
+				"foundations/index": "src/foundations/index.ts",
+			},
+			format: "esm",
+			outDir: "dist",
+			platform: "neutral",
+			plugins: [spa({ include: /\/src\/.*\.tsx$/ })],
+			sourcemap: true,
+		},
+	],
+})

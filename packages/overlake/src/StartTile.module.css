@@ -1,0 +1,77 @@
+start-tile.class {
+	display: block;
+	width: var(--tile-size);
+	height: var(--tile-size);
+
+	&[data-size="wide"] {
+		grid-column: span 2;
+		width: calc(var(--tile-size) * 2 + var(--tile-gap));
+	}
+
+	> button {
+		appearance: none;
+		position: relative;
+		display: block;
+		width: 100%;
+		height: 100%;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		border-radius: 0;
+		background: var(--color-tile);
+		color: var(--color-on-tile);
+		text-align: left;
+		cursor: pointer;
+		touch-action: manipulation;
+		/* Keeps the tile's grain, where a screen asks for grain, to the tile. */
+		isolation: isolate;
+		-webkit-user-select: none;
+		user-select: none;
+
+		&:focus-visible {
+			outline: var(--stroke) solid var(--fg-color);
+			outline-offset: var(--stroke);
+		}
+
+		> tile-art {
+			position: absolute;
+			inset: 0;
+			display: grid;
+			place-items: center;
+			padding-bottom: var(--space-1);
+			font-size: calc(72 * var(--rpx));
+			font-weight: var(--font-weight-light);
+			line-height: 1;
+		}
+
+		> data {
+			position: absolute;
+			top: var(--space-1);
+			right: var(--space-1);
+			display: grid;
+			place-items: center;
+			min-width: var(--space-3);
+			height: var(--space-3);
+			padding: 0 var(--space-half);
+			border-radius: var(--space-3);
+			background: var(--bg-shade-3);
+			color: var(--fg-color);
+			font-size: var(--font-size-normal);
+			font-weight: var(--font-weight-semibold);
+			line-height: 1;
+		}
+
+		> strong {
+			position: absolute;
+			left: var(--space-1);
+			right: var(--space-1);
+			bottom: var(--space-half);
+			overflow: hidden;
+			font-size: var(--font-size-normal);
+			font-weight: var(--font-weight-normal);
+			line-height: 1.2;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+	}
+}

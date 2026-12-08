@@ -1,0 +1,96 @@
+/*
+ * An auto-complete box: a text box, and under it, while there is
+ * something to offer, a slab in the field's colors with one suggestion to a
+ * line. It lies over what is below rather than pushing it down, because it
+ * comes and goes with every letter.
+ */
+auto-complete-box.class {
+	position: relative;
+	display: block;
+
+	> label {
+		display: grid;
+		gap: var(--space-half);
+
+		> span {
+			color: var(--fg-soft-2);
+			font-size: var(--font-size-normal);
+			-webkit-user-select: none;
+			user-select: none;
+		}
+
+		> input {
+			appearance: none;
+			width: 100%;
+			min-height: var(--control-height);
+			margin: 0;
+			padding: calc(5 * var(--rpx)) calc(8 * var(--rpx));
+			border: var(--stroke) solid transparent;
+			border-radius: 0;
+			background: var(--field-color);
+			color: var(--field-ink);
+			caret-color: var(--field-ink);
+			font-size: var(--font-size-medium-large);
+			line-height: 1.2;
+			outline: none;
+
+			&::placeholder {
+				color: color-mix(in srgb, var(--field-ink) 55%, transparent);
+			}
+
+			&:focus {
+				border-color: var(--color-accent);
+				background: var(--field-edit-color);
+			}
+
+			&:disabled {
+				border-color: var(--fg-faint);
+				background: transparent;
+				color: var(--fg-faint);
+			}
+		}
+	}
+
+	> ul {
+		position: absolute;
+		top: 100%;
+		right: 0;
+		left: 0;
+		z-index: 5;
+		margin: 0;
+		padding: var(--space-half) 0;
+		border: var(--stroke) solid var(--color-accent);
+		border-top: 0;
+		background: var(--field-edit-color);
+		color: var(--field-ink);
+		list-style: none;
+		visibility: hidden;
+
+		> li {
+			display: flex;
+			align-items: center;
+			min-height: var(--control-height);
+			padding: 0 calc(10 * var(--rpx));
+			overflow: hidden;
+			font-size: var(--font-size-medium-large);
+			white-space: nowrap;
+			text-overflow: ellipsis;
+			cursor: pointer;
+			-webkit-user-select: none;
+			user-select: none;
+
+			&[aria-selected="true"] {
+				background: var(--color-fill);
+				color: var(--color-on-fill);
+			}
+		}
+	}
+
+	&[data-open] > ul {
+		visibility: visible;
+	}
+
+	&[data-disabled] > label > span {
+		color: var(--fg-faint);
+	}
+}

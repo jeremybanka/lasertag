@@ -1,0 +1,102 @@
+/*
+ * A looping selector. Items are 136 square with 12 between them.
+ * The chosen one is filled with the accent color; the rest are outlined, and
+ * are there only while the wheel has focus, is under the pointer or is being
+ * dragged. A turn settles in 200ms.
+ */
+looping-selector.class {
+	display: block;
+	min-height: 0;
+
+	> ol {
+		--item: calc(136 * var(--rpx));
+		--gap: calc(12 * var(--rpx));
+		position: relative;
+		display: block;
+		/* Read by the component to learn how far one item is from the next. */
+		row-gap: var(--gap);
+		width: var(--item);
+		height: 100%;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		overflow: hidden;
+		outline: none;
+		cursor: grab;
+		touch-action: none;
+		-webkit-user-select: none;
+		user-select: none;
+
+		> li {
+			position: absolute;
+			top: calc(50% - var(--item) / 2);
+			left: 0;
+			display: flex;
+			flex-direction: column;
+			justify-content: flex-end;
+			width: var(--item);
+			height: var(--item);
+			padding: calc(8 * var(--rpx)) calc(10 * var(--rpx));
+			border: var(--stroke) solid var(--fg-faint);
+			color: var(--fg-soft-2);
+			opacity: 0;
+			translate: 0
+				calc(var(--slot) * (var(--item) + var(--gap)) + var(--pulled, 0px));
+			transition:
+				translate 200ms var(--ease-out-exponential-5),
+				opacity 200ms linear;
+
+			&[aria-selected="true"] {
+				border-color: var(--color-fill);
+				background: var(--color-fill);
+				color: var(--color-on-fill);
+				opacity: 1;
+			}
+
+			&[data-gap] {
+				visibility: hidden;
+			}
+
+			> b {
+				font-size: calc(48 * var(--rpx));
+				font-weight: var(--font-weight-semilight);
+				line-height: 1;
+			}
+
+			> small {
+				min-height: 1.2em;
+				font-size: var(--font-size-normal);
+				line-height: 1.2;
+				overflow: hidden;
+				text-overflow: ellipsis;
+				white-space: nowrap;
+			}
+		}
+
+		&:hover > li,
+		&:focus > li,
+		&[data-dragging] > li {
+			opacity: 1;
+		}
+
+		/* Under the finger the wheel follows it exactly. */
+		&[data-dragging] {
+			cursor: grabbing;
+
+			> li {
+				transition: opacity 200ms linear;
+			}
+		}
+
+		&:focus-visible > li[aria-selected="true"] {
+			outline: var(--stroke) solid var(--fg-color);
+			outline-offset: calc(var(--stroke) * -2);
+		}
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	looping-selector.class > ol > li {
+		transition-duration: 1ms;
+	}
+}

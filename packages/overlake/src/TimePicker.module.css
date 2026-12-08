@@ -1,0 +1,4 @@
+/* A time picker: a `PickerField` that opens a `PickerPage`. */
+time-picker.class {
+	display: block;
+}

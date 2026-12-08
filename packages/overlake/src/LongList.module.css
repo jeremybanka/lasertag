@@ -1,0 +1,139 @@
+/*
+ * A grouped long list. Headers pin to the top while their rows scroll under
+ * them; a touch on one brings out the jump list over the page.
+ */
+long-list.class {
+	display: block;
+
+	> section {
+		> list-heading,
+		> button {
+			display: block;
+			position: sticky;
+			top: 0;
+			z-index: 1;
+			padding: var(--space-half) 0;
+			background: var(--bg-color);
+		}
+
+		> button {
+			appearance: none;
+			width: 100%;
+			margin: 0;
+			border: 0;
+			border-radius: 0;
+			color: inherit;
+			font: inherit;
+			text-align: left;
+			cursor: pointer;
+			outline: none;
+			touch-action: manipulation;
+
+			&:focus-visible {
+				outline: var(--stroke) solid var(--color-accent);
+				outline-offset: calc(-1 * var(--stroke));
+			}
+		}
+
+		> ul {
+			margin: 0 0 var(--space-1);
+			padding: 0;
+			list-style: none;
+		}
+	}
+
+	/*
+	 * The jump list covers the screen, the list dimmed under it by the page
+	 * color at alpha 0xA0. Filed by letter, it is four
+	 * squares across, each the group header's square grown to fill its place;
+	 * a letter with nothing filed under it is grey. The squares swing down
+	 * from 60 degrees in 85ms.
+	 */
+	> jump-list {
+		position: fixed;
+		inset: 0;
+		z-index: 10;
+		display: grid;
+		align-content: start;
+		gap: var(--space-1);
+		padding: var(--space-4) var(--space-2) var(--space-2);
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		background: color-mix(in srgb, var(--bg-color) 63%, transparent);
+		visibility: hidden;
+
+		&[data-form="grid"] {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+
+			> button {
+				display: flex;
+				align-items: flex-end;
+				aspect-ratio: 1;
+				padding: 0 calc(8 * var(--rpx)) calc(4 * var(--rpx));
+				background: var(--color-tile);
+				color: var(--color-on-tile);
+				font-size: calc(48 * var(--rpx));
+				font-weight: var(--font-weight-semilight);
+				line-height: 1;
+
+				&[aria-disabled="true"] {
+					background: var(--fg-faint);
+					color: var(--fg-soft-2);
+					cursor: default;
+				}
+			}
+		}
+
+		&[data-form="words"] {
+			grid-template-columns: minmax(0, 1fr);
+
+			> button {
+				min-height: var(--touch-target);
+				background: none;
+				color: var(--color-accent);
+				font-size: var(--font-size-extra-large);
+				font-weight: var(--font-weight-semilight);
+				text-align: left;
+				text-transform: lowercase;
+			}
+		}
+
+		> button {
+			appearance: none;
+			margin: 0;
+			border: 0;
+			border-radius: 0;
+			font-family: inherit;
+			cursor: pointer;
+			outline: none;
+			touch-action: manipulation;
+			-webkit-user-select: none;
+			user-select: none;
+
+			&:focus-visible {
+				outline: var(--stroke) solid var(--fg-color);
+				outline-offset: var(--stroke);
+			}
+		}
+	}
+
+	&[data-jump-open] > jump-list {
+		visibility: visible;
+
+		> button {
+			animation: tile-down 85ms var(--ease-out-quadratic) both;
+		}
+	}
+}
+
+@keyframes tile-down {
+	from {
+		transform: perspective(var(--perspective)) rotateX(60deg);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	long-list.class[data-jump-open] > jump-list > button {
+		animation: none;
+	}
+}

@@ -1,0 +1,69 @@
+/*
+ * Opening springs the plates out of the pointer one after another, in the
+ * order they are read; closing is instant.
+ *
+ * The plates start underneath a pointer that is standing still, and a
+ * browser does not look again at what is under a still pointer. So until
+ * they have landed they cannot be pointed at, or the last one out would stay
+ * lit as though it were.
+ */
+key-fan.class {
+	position: absolute;
+	top: var(--fan-y, 0);
+	left: var(--fan-x, 0);
+	z-index: 4;
+	/* The action rail's hints, at the action rail's size, packed. */
+	--hint-type: calc(16 * var(--rpx));
+	--hint-key: 18px;
+	--hint-offset: 1px;
+	--hint-padding: 0 calc(8 * var(--rpx)) 0 1px;
+	display: block;
+	width: 0;
+	height: 0;
+	visibility: hidden;
+
+	/* Cut down to the keys, for where there is no room for the words. */
+	&[data-form="compact"] {
+		--hint-label-display: none;
+		--hint-justify: center;
+		--hint-padding: 0;
+	}
+
+	&[data-open] {
+		visibility: visible;
+		animation: land 340ms step-end;
+
+		> fan-slot {
+			animation: spring 220ms var(--ease-out-exponential-5) both;
+			animation-delay: calc(var(--order) * 18ms);
+		}
+	}
+
+	> fan-slot {
+		position: absolute;
+		top: var(--y);
+		left: var(--x);
+		display: block;
+		transform-origin: 0 0;
+	}
+}
+
+@keyframes land {
+	from {
+		pointer-events: none;
+	}
+}
+
+@keyframes spring {
+	from {
+		opacity: 0;
+		transform: translate(calc(var(--x) * -1), calc(var(--y) * -1)) scale(0.5);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	key-fan.class[data-open],
+	key-fan.class[data-open] > fan-slot {
+		animation: none;
+	}
+}

@@ -1,0 +1,122 @@
+/*
+ * The phone's expander drops its items 150 pixels, one after another. At a
+ * desk that is a lot of motion for one keystroke: the rows arrive together,
+ * from six pixels up, in well under the time the phone takes.
+ */
+desk-fold.class {
+	display: grid;
+	/* The column's tracks, so rows inside line up with rows outside. */
+	grid-column: 1 / -1;
+	grid-template-columns: subgrid;
+
+	> button {
+		appearance: none;
+		grid-column: 1 / -1;
+		display: flex;
+		align-items: baseline;
+		gap: calc(12 * var(--rpx));
+		height: calc(34 * var(--rpx));
+		margin: 0;
+		padding: 0 calc(12 * var(--rpx)) 0 calc(30 * var(--rpx));
+		border: 0;
+		border-radius: 0;
+		background: none;
+		color: var(--fg-color);
+		font: inherit;
+		font-size: var(--font-size-small);
+		line-height: calc(34 * var(--rpx));
+		text-align: left;
+		white-space: nowrap;
+		outline: none;
+		cursor: pointer;
+		-webkit-user-select: none;
+		user-select: none;
+
+		> strong {
+			font-weight: var(--font-weight-semibold);
+			text-transform: lowercase;
+		}
+
+		> small {
+			overflow: hidden;
+			color: var(--fg-soft-3);
+			font-size: inherit;
+			text-overflow: ellipsis;
+		}
+
+		/* The key that turns it over, said only while it is being looked at. */
+		> span {
+			margin-left: auto;
+			color: var(--fg-soft-3);
+			opacity: 0;
+
+			> kbd {
+				margin-right: var(--space-half);
+				color: var(--fg-soft-1);
+				font: inherit;
+				font-weight: var(--font-weight-semibold);
+			}
+		}
+
+		&:hover {
+			background: color-mix(in srgb, var(--bg-tint-1) 55%, transparent);
+		}
+
+		&:hover > span,
+		&:focus-visible > span {
+			opacity: 1;
+		}
+
+		/* The same band and bar as the cursor row of a list. */
+		&:focus-visible {
+			background: var(--bg-tint-1);
+			box-shadow: inset var(--stroke) 0 0 var(--color-accent);
+		}
+	}
+
+	> fold-body {
+		--row-indent: calc(18 * var(--rpx));
+		position: relative;
+		display: none;
+		grid-column: 1 / -1;
+		grid-template-columns: subgrid;
+		grid-auto-rows: minmax(calc(34 * var(--rpx)), auto);
+		padding-bottom: calc(8 * var(--rpx));
+
+		/* What the rows hang from. */
+		&::before {
+			content: "";
+			position: absolute;
+			top: calc(5 * var(--rpx));
+			bottom: calc(13 * var(--rpx));
+			left: calc(33 * var(--rpx));
+			width: var(--stroke);
+			background: var(--fg-soft-3);
+			pointer-events: none;
+		}
+	}
+
+	&[data-open] {
+		> button > strong {
+			color: var(--color-accent);
+		}
+
+		> fold-body {
+			display: grid;
+			animation: unfold 140ms var(--ease-out-exponential-5) both;
+		}
+	}
+}
+
+@keyframes unfold {
+	from {
+		opacity: 0;
+		translate: 0 calc(-8 * var(--rpx));
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	desk-fold.class[data-open] > fold-body {
+		animation: none;
+	}
+}

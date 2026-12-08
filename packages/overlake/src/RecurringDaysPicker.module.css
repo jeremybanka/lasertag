@@ -1,0 +1,7 @@
+/*
+ * A picker for the days of the week something recurs on: a `PickerField`
+ * that opens a `PickerPage` of check boxes.
+ */
+recurring-days-picker.class {
+	display: block;
+}

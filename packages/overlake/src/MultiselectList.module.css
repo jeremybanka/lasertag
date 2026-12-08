@@ -1,0 +1,158 @@
+/*
+ * A list whose rows can be checked. Each row keeps a strip at its left edge
+ * that checks it. The check boxes stand in that strip; they are out of
+ * sight until one is checked, and then every row slides right to show its
+ * own, in 200ms on an exponential ease.
+ */
+multiselect-list.class {
+	--edge: calc(48 * var(--rpx));
+	--room: calc(56 * var(--rpx));
+	display: block;
+
+	> ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+
+		> li {
+			position: relative;
+			display: flex;
+			align-items: center;
+			min-height: var(--touch-target);
+			transition: padding-left 200ms var(--ease-out-exponential-5);
+
+			/* The strip at the left edge: the check box's own hit area. */
+			> input {
+				position: absolute;
+				top: 0;
+				bottom: 0;
+				left: 0;
+				z-index: 1;
+				width: var(--edge);
+				margin: 0;
+				opacity: 0;
+				cursor: pointer;
+			}
+
+			> check-mark {
+				position: absolute;
+				top: 50%;
+				left: 0;
+				display: grid;
+				place-items: center;
+				box-sizing: border-box;
+				width: calc(32 * var(--rpx));
+				height: calc(32 * var(--rpx));
+				margin-top: calc(-16 * var(--rpx));
+				border: var(--stroke) solid var(--fg-color);
+				background: var(--bg-shade-3);
+				color: var(--fg-color);
+				opacity: 0;
+				translate: calc(-1 * var(--room)) 0;
+				transition:
+					translate 200ms var(--ease-out-exponential-5),
+					opacity 200ms var(--ease-out-exponential-5);
+
+				&::after {
+					content: "";
+					width: 32%;
+					height: 64%;
+					margin-top: -12%;
+					border: solid currentcolor;
+					border-width: 0 var(--stroke) var(--stroke) 0;
+					transform: rotate(40deg) scale(0);
+				}
+			}
+
+			> input:checked + check-mark::after {
+				transform: rotate(40deg);
+			}
+
+			> input:focus-visible + check-mark {
+				opacity: 1;
+				translate: 0 0;
+				outline: var(--stroke) solid var(--color-accent);
+				outline-offset: var(--stroke);
+			}
+
+			> button {
+				appearance: none;
+				display: flex;
+				flex: 1;
+				align-items: center;
+				gap: var(--space-1);
+				min-width: 0;
+				min-height: var(--touch-target);
+				margin: 0;
+				padding: var(--space-half) 0;
+				border: 0;
+				background: none;
+				color: var(--fg-color);
+				text-align: left;
+				cursor: pointer;
+				touch-action: manipulation;
+				-webkit-user-select: none;
+				user-select: none;
+
+				&:focus-visible {
+					outline: var(--stroke) solid var(--color-accent);
+					outline-offset: var(--stroke);
+				}
+
+				> row-art {
+					flex: none;
+					display: block;
+				}
+
+				> row-text {
+					display: block;
+					min-width: 0;
+
+					> strong {
+						display: block;
+						overflow: hidden;
+						font-size: var(--font-size-extra-large);
+						font-weight: var(--font-weight-semilight);
+						line-height: 1.15;
+						text-overflow: ellipsis;
+						white-space: nowrap;
+					}
+
+					> small {
+						display: block;
+						overflow: hidden;
+						color: var(--fg-soft-2);
+						font-size: var(--font-size-normal);
+						line-height: 1.3;
+						text-overflow: ellipsis;
+						white-space: nowrap;
+					}
+				}
+			}
+		}
+	}
+
+	&[data-selecting] > ul > li {
+		padding-left: var(--room);
+
+		> input {
+			right: 0;
+			width: auto;
+		}
+
+		> check-mark {
+			opacity: 1;
+			translate: 0 0;
+		}
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	multiselect-list.class > ul > li {
+		transition-duration: 1ms;
+
+		> check-mark {
+			transition-duration: 1ms;
+		}
+	}
+}

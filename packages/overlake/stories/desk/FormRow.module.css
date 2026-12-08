@@ -1,0 +1,48 @@
+form-row.class {
+	position: relative;
+	display: grid;
+	/* The column's tracks, so controls line up down the whole column. */
+	grid-column: 1 / -1;
+	grid-template-columns: subgrid;
+	align-items: center;
+	/* A fold sets its rows in from the margin. */
+	padding-left: calc(30 * var(--rpx) + var(--row-indent, 0px));
+	font-size: var(--font-size-small);
+	line-height: 1.35;
+	white-space: nowrap;
+
+	> small {
+		color: var(--fg-soft-2);
+		font-size: inherit;
+		text-transform: lowercase;
+	}
+
+	> row-control {
+		display: block;
+		min-width: 0;
+	}
+
+	> span {
+		overflow: hidden;
+		color: var(--fg-soft-3);
+		text-overflow: ellipsis;
+	}
+
+	&:hover {
+		background: color-mix(in srgb, var(--bg-tint-1) 55%, transparent);
+	}
+
+	/* Where the keys are: the same band and bar as the cursor row of a list. */
+	&:focus-within {
+		background: var(--bg-tint-1);
+		box-shadow: inset var(--stroke) 0 0 var(--color-accent);
+
+		> small {
+			color: var(--fg-color);
+		}
+
+		> span {
+			color: var(--fg-soft-1);
+		}
+	}
+}

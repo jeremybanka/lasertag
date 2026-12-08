@@ -8,6 +8,7 @@
 		"change": "changeset",
 		"check": "pnpm run \"/^check:.*/\"",
 		"check:correctly": "correctly check --offline",
+		"check:docs": "vp run -r check:docs",
 		"check:eslint": "vp run -r check:eslint",
 		"check:fmt": "dprint check",
 		"check:vp": "vp check --no-fmt",

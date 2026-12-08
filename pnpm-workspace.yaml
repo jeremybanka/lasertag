@@ -4,6 +4,8 @@ packages:
 allowBuilds:
   "@vscode/vsce-sign": false
   dprint: true
+  # Storybook's bundler; its platform binary works without the install script.
+  esbuild: false
   keytar: false
 
 blockExoticSubdeps: true
@@ -12,6 +14,7 @@ minimumReleaseAgeExclude:
   # Consumed jeremybanka packages are exempt at every version.
   # Keep aligned with the npm rule in renovate.json.
   - "@atom.io/eslint-plugin"
+  - "@atom.io/spa"
   - atom.io
   - "@breakage/changesets"
   - breakage

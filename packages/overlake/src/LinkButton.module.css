@@ -1,0 +1,28 @@
+link-button.class {
+	display: inline-block;
+
+	> a {
+		display: inline-block;
+		padding: var(--space-half) 0;
+		color: var(--fg-color);
+		font-size: var(--font-size-medium);
+		text-decoration: underline;
+		text-decoration-thickness: max(1px, calc(1.5 * var(--rpx)));
+		text-underline-offset: 0.2em;
+		-webkit-user-select: none;
+		user-select: none;
+
+		&:hover {
+			color: var(--color-accent);
+		}
+
+		&:active {
+			opacity: 0.6;
+		}
+
+		&:focus-visible {
+			outline: var(--stroke) solid var(--color-accent);
+			outline-offset: var(--stroke);
+		}
+	}
+}

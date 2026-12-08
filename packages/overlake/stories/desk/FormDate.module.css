@@ -1,0 +1,194 @@
+/*
+ * The field is the form's text box with figures in it. The calendar is a
+ * small page of the timetable: seven columns of days and one of week
+ * numbers, on squares one row tall, under a heading set like a pivot's with
+ * the months to come waiting beside it.
+ */
+form-date.class {
+	--cell: calc(34 * var(--rpx));
+	position: relative;
+	display: block;
+
+	> date-field {
+		display: flex;
+		align-items: center;
+		height: calc(28 * var(--rpx));
+		padding: calc(2 * var(--rpx)) calc(8 * var(--rpx)) 0;
+		border: var(--stroke) solid transparent;
+		background: var(--field-color);
+		color: var(--field-ink);
+		/* cspell:ignore nums */
+		font-variant-numeric: tabular-nums;
+		line-height: 1;
+		outline: none;
+		cursor: pointer;
+		-webkit-user-select: none;
+		user-select: none;
+
+		&:hover {
+			background: color-mix(
+				in srgb,
+				var(--field-edit-color) 88%,
+				transparent
+			);
+		}
+
+		&:focus {
+			border-color: var(--color-accent);
+			background: var(--field-edit-color);
+		}
+
+		> b {
+			font-weight: inherit;
+		}
+
+		/* What has not been typed yet. */
+		> i {
+			color: color-mix(in srgb, var(--field-ink) 40%, transparent);
+			font-style: normal;
+		}
+
+		> small {
+			margin-left: calc(10 * var(--rpx));
+			color: color-mix(in srgb, var(--field-ink) 60%, transparent);
+			font-size: inherit;
+			text-transform: lowercase;
+		}
+	}
+
+	> date-grid {
+		position: absolute;
+		top: 0;
+		left: 0;
+		z-index: 5;
+		display: block;
+		box-sizing: border-box;
+		width: calc(var(--cell) * 8 + var(--space-1) * 2);
+		/* Never narrower than its field, or the rows beneath show at the edge. */
+		min-width: 100%;
+		padding: calc(6 * var(--rpx)) var(--space-1) var(--space-half);
+		background: var(--bg-tint-2);
+		color: var(--fg-soft-1);
+		visibility: hidden;
+		-webkit-user-select: none;
+		user-select: none;
+
+		> header {
+			display: flex;
+			gap: calc(14 * var(--rpx));
+			overflow: hidden;
+			padding-left: var(--cell);
+			font-size: calc(32 * var(--rpx));
+			font-weight: var(--font-weight-semilight);
+			line-height: 1.2;
+			text-transform: lowercase;
+			white-space: nowrap;
+
+			> button {
+				appearance: none;
+				flex: none;
+				margin: 0;
+				padding: 0;
+				border: 0;
+				background: none;
+				color: var(--fg-soft-3);
+				font: inherit;
+				text-transform: inherit;
+				cursor: pointer;
+
+				&[aria-current="true"],
+				&:hover {
+					color: var(--fg-color);
+				}
+			}
+		}
+
+		> grid-head,
+		> ol {
+			display: grid;
+			grid-template-columns: repeat(8, var(--cell));
+			font-variant-numeric: tabular-nums;
+		}
+
+		> grid-head {
+			height: var(--cell);
+			align-items: center;
+			color: var(--fg-soft-3);
+			text-transform: lowercase;
+
+			> span {
+				text-align: center;
+			}
+
+			/* The year sits over the week numbers, and is as quiet as they are. */
+			> span:first-child {
+				color: var(--fg-faint);
+				font-size: calc(14 * var(--rpx));
+			}
+		}
+
+		> ol {
+			grid-auto-rows: var(--cell);
+			margin: 0;
+			padding: 0;
+			list-style: none;
+
+			> li {
+				display: grid;
+				place-items: center;
+				color: var(--fg-color);
+				cursor: pointer;
+
+				&:hover {
+					background: var(--bg-tint-3);
+				}
+
+				&[data-outside] {
+					color: var(--fg-faint);
+				}
+
+				&[data-today] {
+					box-shadow: inset 0 calc(var(--stroke) * -1) 0 var(--color-accent);
+					color: var(--color-accent);
+					font-weight: var(--font-weight-semibold);
+				}
+
+				&[aria-pressed="true"] {
+					background: var(--color-fill);
+					box-shadow: none;
+					color: var(--color-on-fill);
+					font-weight: var(--font-weight-semibold);
+				}
+
+				&[data-week] {
+					color: var(--fg-faint);
+					font-size: calc(14 * var(--rpx));
+					cursor: default;
+
+					&:hover {
+						background: none;
+					}
+				}
+			}
+		}
+
+		> footer {
+			display: flex;
+			gap: var(--space-1);
+			padding: calc(8 * var(--rpx)) 0 0 var(--cell);
+			color: var(--fg-soft-3);
+			font-size: calc(15 * var(--rpx));
+
+			> span > kbd {
+				margin-right: var(--space-half);
+				color: var(--fg-soft-1);
+				font: inherit;
+				font-weight: var(--font-weight-semibold);
+			}
+		}
+	}
+
+	&[data-open] > date-grid {
+		visibility: visible;
+	}
+}

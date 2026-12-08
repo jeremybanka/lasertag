@@ -1,0 +1,69 @@
+/*
+ * A picker page. It is the whole screen in the chrome color: a small heading,
+ * the wheels side by side or a list of check boxes, and a bar at the bottom
+ * with a tick and a cross. It opens by swinging up from 50 degrees about its
+ * middle in 200ms, on no easing.
+ */
+picker-page.class {
+	position: fixed;
+	inset: 0;
+	z-index: 10;
+	display: grid;
+	grid-template-rows: auto minmax(0, 1fr) auto;
+	background: var(--bg-tint-1);
+	color: var(--fg-color);
+	visibility: hidden;
+
+	> header {
+		padding: calc(40 * var(--rpx)) var(--space-2) var(--space-2);
+		font-size: var(--font-size-normal);
+		font-weight: var(--font-weight-semibold);
+		text-transform: uppercase;
+	}
+
+	> main {
+		display: flex;
+		justify-content: center;
+		gap: var(--space-1);
+		min-height: 0;
+
+		&[data-form="list"] {
+			flex-direction: column;
+			justify-content: flex-start;
+			gap: 0;
+			padding: 0 var(--space-2);
+			overflow-y: auto;
+			overscroll-behavior: contain;
+		}
+	}
+
+	> footer {
+		display: flex;
+		justify-content: center;
+		gap: var(--space-2);
+		min-height: var(--touch-target);
+		padding: var(--space-1);
+	}
+
+	&[data-open] {
+		visibility: visible;
+		animation: swivel-open 200ms linear both;
+	}
+}
+
+/* From 50 degrees about the horizontal middle to flat. */
+@keyframes swivel-open {
+	from {
+		transform: perspective(var(--perspective)) rotateX(50deg);
+	}
+
+	to {
+		transform: perspective(var(--perspective)) rotateX(0deg);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	picker-page.class[data-open] {
+		animation: none;
+	}
+}

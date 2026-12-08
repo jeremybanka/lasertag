@@ -1,0 +1,125 @@
+/*
+ * A message box. It arrives on a backward swivel: tipped 45 degrees and
+ * invisible, it turns to 30 degrees over 200ms with no easing, appears
+ * within the next 10ms, and settles flat by 350ms on an exponential
+ * ease-out, exponent 6. It leaves on a backward swivel out: 60 degrees the
+ * other way in 250ms on an exponential ease-in, exponent 6, vanishing in the
+ * last 10ms. The swivel angle tokens count the other way from CSS's
+ * `rotateX`, so each keyframe negates its angle.
+ */
+message-box.class {
+	display: contents;
+
+	> dialog {
+		position: fixed;
+		inset: 0 0 auto;
+		width: 100%;
+		max-width: none;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		background: var(--bg-tint-1);
+		color: var(--fg-color);
+		transform-origin: center;
+
+		&::backdrop {
+			background: rgb(0 0 0 / 0.5);
+		}
+
+		&[data-state="open"] {
+			animation:
+				swivel-in var(--duration-enter) linear both,
+				show var(--duration-enter) linear both;
+		}
+
+		&[data-state="closed"] {
+			animation:
+				swivel-out var(--duration-exit) var(--ease-exit) both,
+				hide var(--duration-exit) linear both;
+		}
+
+		> header {
+			padding: calc(16 * var(--rpx)) var(--space-2) 0;
+
+			> small {
+				display: block;
+				margin-bottom: calc(2 * var(--rpx));
+				font-size: var(--font-size-normal);
+				font-weight: var(--font-weight-semibold);
+				text-transform: uppercase;
+			}
+
+			> h2 {
+				margin: 0;
+				font-size: var(--font-size-large);
+				font-weight: var(--font-weight-semibold);
+				line-height: 1.2;
+			}
+
+			> p {
+				margin: calc(11 * var(--rpx)) 0 0;
+				font-size: var(--font-size-medium);
+				font-weight: var(--font-weight-semilight);
+				line-height: 1.3;
+			}
+		}
+
+		> main {
+			padding: 0 var(--space-2);
+		}
+
+		> footer {
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+			gap: var(--space-1);
+			padding: var(--space-2) var(--space-1) var(--space-1);
+		}
+	}
+}
+
+@keyframes swivel-in {
+	from {
+		transform: perspective(var(--perspective))
+			rotateX(calc(var(--swivel-backward-in-angle) * -1));
+		animation-timing-function: linear;
+	}
+	57.143% {
+		transform: perspective(var(--perspective))
+			rotateX(calc(var(--swivel-backward-in-hold-angle) * -1));
+		animation-timing-function: var(--ease-enter);
+	}
+	to {
+		transform: perspective(var(--perspective)) rotateX(0deg);
+	}
+}
+
+@keyframes show {
+	from,
+	57.143% {
+		opacity: 0;
+	}
+	60%,
+	to {
+		opacity: 1;
+	}
+}
+
+@keyframes swivel-out {
+	from {
+		transform: perspective(var(--perspective)) rotateX(0deg);
+	}
+	to {
+		transform: perspective(var(--perspective))
+			rotateX(calc(var(--swivel-backward-out-angle) * -1));
+	}
+}
+
+@keyframes hide {
+	from,
+	96% {
+		opacity: 1;
+	}
+	to {
+		opacity: 0;
+	}
+}

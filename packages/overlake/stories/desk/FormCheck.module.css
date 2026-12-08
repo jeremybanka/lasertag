@@ -1,0 +1,61 @@
+form-check.class {
+	display: block;
+
+	> label {
+		position: relative;
+		display: flex;
+		align-items: center;
+		gap: calc(9 * var(--rpx));
+		height: calc(28 * var(--rpx));
+		cursor: pointer;
+		-webkit-user-select: none;
+		user-select: none;
+
+		> input {
+			position: absolute;
+			inset: 0;
+			width: 100%;
+			height: 100%;
+			margin: 0;
+			opacity: 0;
+			cursor: inherit;
+		}
+
+		> check-mark {
+			flex: none;
+			display: grid;
+			place-items: center;
+			width: calc(20 * var(--rpx));
+			height: calc(20 * var(--rpx));
+			border: var(--stroke) solid var(--fg-color);
+			color: var(--fg-color);
+
+			&::after {
+				content: "";
+				width: 30%;
+				height: 62%;
+				margin-top: -14%;
+				border: solid currentcolor;
+				border-width: 0 var(--stroke) var(--stroke) 0;
+				transform: rotate(40deg) scale(0);
+			}
+		}
+
+		&:hover > check-mark {
+			background: var(--bg-tint-3);
+		}
+
+		> input:checked + check-mark::after {
+			transform: rotate(40deg);
+		}
+
+		> input:active + check-mark {
+			background: var(--fg-color);
+			color: var(--bg-color);
+		}
+
+		> input:focus-visible + check-mark {
+			border-color: var(--color-accent);
+		}
+	}
+}

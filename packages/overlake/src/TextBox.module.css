@@ -1,0 +1,139 @@
+text-box.class {
+	display: block;
+
+	> label {
+		display: grid;
+		grid-template-areas: "header" "field";
+		grid-template-rows: auto auto;
+
+		> span {
+			grid-area: header;
+			margin-bottom: var(--space-half);
+			color: var(--fg-soft-2);
+			font-size: var(--font-size-normal);
+			-webkit-user-select: none;
+			user-select: none;
+		}
+
+		> input,
+		> textarea {
+			grid-area: field;
+			appearance: none;
+			width: 100%;
+			min-height: var(--control-height);
+			margin: 0;
+			padding: calc(5 * var(--rpx)) calc(8 * var(--rpx));
+			border: var(--stroke) solid transparent;
+			border-radius: 0;
+			background: var(--field-color);
+			color: var(--field-ink);
+			caret-color: var(--field-ink);
+			font-size: var(--font-size-medium-large);
+			line-height: 1.2;
+			outline: none;
+
+			&::placeholder {
+				color: color-mix(in srgb, var(--field-ink) 55%, transparent);
+			}
+
+			&:focus {
+				border-color: var(--color-accent);
+				background: var(--field-edit-color);
+			}
+
+			&:disabled {
+				border-color: var(--fg-faint);
+				background: transparent;
+				color: var(--fg-faint);
+			}
+		}
+
+		> textarea {
+			resize: vertical;
+		}
+
+		/*
+		 * The phone's action icon: a bare glyph in the field's own colors at
+		 * its end, over the field rather than beside it.
+		 */
+		> button {
+			grid-area: field;
+			justify-self: end;
+			align-self: stretch;
+			appearance: none;
+			display: grid;
+			place-items: center;
+			width: var(--control-height);
+			margin: 0;
+			padding: 0;
+			border: var(--stroke) solid transparent;
+			background: none;
+			color: var(--field-ink);
+			font-size: calc(26 * var(--rpx));
+			cursor: pointer;
+			outline: none;
+			touch-action: manipulation;
+
+			&:focus-visible {
+				outline: var(--stroke) solid var(--color-accent);
+				outline-offset: calc(-2 * var(--stroke));
+			}
+
+			&:active {
+				color: var(--color-accent-hard);
+			}
+
+			&:disabled {
+				color: var(--fg-faint);
+				cursor: default;
+			}
+		}
+	}
+
+	&[data-action] > label > input {
+		padding-right: var(--control-height);
+	}
+
+	/* What goes in, or what is wrong with it, and the count at the right. */
+	> text-notes {
+		display: flex;
+		gap: var(--space-1);
+		margin-top: var(--space-half);
+		font-size: var(--font-size-small);
+
+		> small {
+			flex: 1;
+			color: var(--fg-soft-2);
+			font-size: inherit;
+
+			&[role="alert"] {
+				color: var(--color-error);
+			}
+		}
+
+		> output {
+			margin-left: auto;
+			color: var(--fg-soft-2);
+			/* cspell:ignore nums */
+			font-variant-numeric: tabular-nums;
+			visibility: hidden;
+		}
+	}
+
+	&:focus-within > text-notes > output {
+		visibility: visible;
+	}
+
+	/* A disabled control takes its label with it. */
+	&[data-disabled] > label > span,
+	&[data-disabled] > text-notes > small {
+		color: var(--fg-faint);
+	}
+
+	&[data-invalid] > label {
+		> input,
+		> textarea {
+			border-color: var(--color-error);
+		}
+	}
+}

@@ -1,0 +1,156 @@
+/* Layout for story demos only. Component styling lives in CSS Modules. */
+/* The host SPA's `stage` mounts each story in. */
+atom-io-spa-story {
+	display: block;
+	min-height: 100vh;
+}
+
+demo-page {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2);
+	padding: var(--space-2);
+	max-width: calc(480 * var(--rpx));
+}
+
+demo-page[data-wide] {
+	max-width: none;
+}
+
+demo-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--space-1);
+}
+
+demo-stack {
+	display: block;
+}
+
+/* Pivot and panorama content sits 12 pixels inside its item. */
+pivot-view demo-stack {
+	padding: 0 var(--space-1);
+}
+
+/* A phone-shaped window: 480 by 800, the reference screen. */
+demo-phone {
+	display: block;
+	position: relative;
+	width: calc(480 * var(--rpx));
+	height: calc(800 * var(--rpx));
+	max-height: 100vh;
+	overflow: hidden;
+	background: var(--bg-color);
+	box-shadow: 0 0 0 1px var(--bg-tint-2);
+	/* Makes the phone the containing block for the fixed bars inside it. */
+	contain: layout paint;
+}
+
+demo-screen {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-1);
+	height: 100%;
+	padding: 0 var(--space-2) calc(96 * var(--rpx));
+	overflow-y: auto;
+	scrollbar-width: none;
+}
+
+/* Start leaves room above its tiles for a status bar. */
+demo-screen[data-start] {
+	padding-top: calc(72 * var(--rpx));
+}
+
+demo-weight {
+	display: block;
+	font-size: var(--font-size-large);
+	line-height: 1.2;
+	white-space: nowrap;
+}
+
+demo-clock {
+	display: grid;
+	grid-template-columns: repeat(12, minmax(0, 1fr));
+	gap: var(--space-quarter);
+}
+
+demo-hue {
+	display: grid;
+	gap: var(--space-quarter);
+}
+
+demo-hue > small,
+demo-chip > small {
+	color: var(--fg-soft-2);
+	font-size: calc(13 * var(--rpx));
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+demo-scale {
+	display: grid;
+}
+
+demo-swatch {
+	display: block;
+	height: calc(14 * var(--rpx));
+}
+
+demo-swatch[data-true] {
+	height: calc(56 * var(--rpx));
+}
+
+demo-palette {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(calc(110 * var(--rpx)), 1fr));
+	gap: var(--space-1);
+}
+
+demo-chip {
+	display: grid;
+	gap: var(--space-quarter);
+}
+
+demo-chip > demo-swatch {
+	height: calc(56 * var(--rpx));
+	box-shadow: 0 0 0 1px var(--bg-tint-2);
+}
+
+/* One sample screen per palette, side by side. */
+demo-board {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-2);
+}
+
+demo-sample {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-1);
+	width: calc(406 * var(--rpx));
+	padding: var(--space-2);
+	box-shadow: 0 0 0 1px var(--bg-tint-2);
+}
+
+/* One backdrop experiment: a labelled window with room for the fade. */
+demo-plate {
+	display: block;
+	position: relative;
+	width: calc(480 * var(--rpx));
+	height: calc(520 * var(--rpx));
+	overflow: hidden;
+	box-shadow: 0 0 0 1px var(--bg-tint-2);
+}
+
+demo-plate > demo-caption {
+	display: block;
+	position: relative;
+	padding: var(--space-2);
+}
+
+/* Content over a backdrop has to be positioned to paint above it. */
+demo-phone > demo-screen[data-over] {
+	position: relative;
+}

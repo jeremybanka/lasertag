@@ -1,0 +1,49 @@
+/*
+ * A picker field: the text box's slab, which cannot be typed in.
+ * It lights as a text box does while it has the focus.
+ */
+picker-field.class {
+	display: block;
+
+	> small {
+		display: block;
+		margin-bottom: calc(8 * var(--rpx));
+		color: var(--fg-soft-2);
+		font-size: var(--font-size-normal);
+	}
+
+	> button {
+		appearance: none;
+		display: block;
+		width: 100%;
+		min-height: var(--control-height);
+		margin: 0;
+		padding: calc(5 * var(--rpx)) calc(8 * var(--rpx));
+		border: var(--stroke) solid transparent;
+		border-radius: 0;
+		background: var(--field-color);
+		color: var(--field-ink);
+		font-size: var(--font-size-medium-large);
+		line-height: 1.2;
+		text-align: left;
+		cursor: pointer;
+		outline: none;
+		touch-action: manipulation;
+
+		&:focus-visible {
+			border-color: var(--color-accent);
+			background: var(--field-edit-color);
+		}
+
+		&:disabled {
+			border-color: var(--fg-faint);
+			background: transparent;
+			color: var(--fg-faint);
+			cursor: default;
+		}
+	}
+
+	&[data-disabled] > small {
+		color: var(--fg-faint);
+	}
+}

@@ -1,0 +1,6 @@
+tile-grid.class {
+	display: grid;
+	grid-template-columns: repeat(var(--tile-columns, 2), var(--tile-size));
+	gap: var(--tile-gap);
+	width: max-content;
+}

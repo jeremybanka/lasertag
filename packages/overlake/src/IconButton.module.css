@@ -1,0 +1,62 @@
+icon-button.class {
+	display: inline-block;
+
+	> button {
+		appearance: none;
+		display: grid;
+		justify-items: center;
+		gap: var(--space-quarter);
+		min-width: var(--touch-target);
+		margin: 0;
+		padding: var(--space-1) var(--space-half);
+		border: 0;
+		background: none;
+		color: var(--fg-color);
+		cursor: pointer;
+		touch-action: manipulation;
+		-webkit-user-select: none;
+		user-select: none;
+
+		> icon-ring {
+			display: grid;
+			place-items: center;
+			width: calc(48 * var(--rpx));
+			height: calc(48 * var(--rpx));
+			border: var(--stroke) solid currentcolor;
+			border-radius: 50%;
+			font-size: calc(26 * var(--rpx));
+		}
+
+		> small {
+			max-width: var(--touch-target);
+			overflow: hidden;
+			font-size: calc(14 * var(--rpx));
+			line-height: 1.2;
+			text-overflow: ellipsis;
+			text-transform: lowercase;
+			white-space: nowrap;
+		}
+
+		&:active > icon-ring {
+			border-color: var(--fg-color);
+			background: var(--fg-color);
+			color: var(--bg-color);
+		}
+
+		&:focus-visible > icon-ring {
+			outline: var(--stroke) solid var(--color-accent);
+			outline-offset: var(--stroke);
+		}
+
+		&:disabled {
+			color: var(--fg-faint);
+			cursor: default;
+
+			> icon-ring {
+				border-color: currentcolor;
+				background: none;
+				color: inherit;
+			}
+		}
+	}
+}

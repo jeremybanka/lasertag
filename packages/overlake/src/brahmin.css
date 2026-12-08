@@ -1,0 +1,73 @@
+/*
+ * The Brahmin typeface, on its own so an application can leave it out: import
+ * `base.css` instead of `globals.css` and set `--font-family`.
+ *
+ * Brahmin ships as eight static masters, 0r (lightest) through 7r (heaviest).
+ * They map onto the CSS weight scale one hundred at a time.
+ *
+ * The font files are part of overlake and ship under its license, the Mozilla
+ * Public License 2.0.
+ */
+@font-face {
+	font-family: "Brahmin";
+	font-weight: 100;
+	font-style: normal;
+	font-display: swap;
+	src: url("./fonts/Brahmin-0r.otf") format("opentype");
+}
+
+@font-face {
+	font-family: "Brahmin";
+	font-weight: 200;
+	font-style: normal;
+	font-display: swap;
+	src: url("./fonts/Brahmin-1r.otf") format("opentype");
+}
+
+@font-face {
+	font-family: "Brahmin";
+	font-weight: 300;
+	font-style: normal;
+	font-display: swap;
+	src: url("./fonts/Brahmin-2r.otf") format("opentype");
+}
+
+@font-face {
+	font-family: "Brahmin";
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+	src: url("./fonts/Brahmin-3r.otf") format("opentype");
+}
+
+@font-face {
+	font-family: "Brahmin";
+	font-weight: 500;
+	font-style: normal;
+	font-display: swap;
+	src: url("./fonts/Brahmin-4r.otf") format("opentype");
+}
+
+@font-face {
+	font-family: "Brahmin";
+	font-weight: 600;
+	font-style: normal;
+	font-display: swap;
+	src: url("./fonts/Brahmin-5r.otf") format("opentype");
+}
+
+@font-face {
+	font-family: "Brahmin";
+	font-weight: 700;
+	font-style: normal;
+	font-display: swap;
+	src: url("./fonts/Brahmin-6r.otf") format("opentype");
+}
+
+@font-face {
+	font-family: "Brahmin";
+	font-weight: 800;
+	font-style: normal;
+	font-display: swap;
+	src: url("./fonts/Brahmin-7r.otf") format("opentype");
+}

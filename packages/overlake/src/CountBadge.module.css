@@ -1,0 +1,19 @@
+count-badge.class {
+	display: inline-grid;
+	place-items: center;
+	min-width: calc(37 * var(--rpx));
+	height: calc(37 * var(--rpx));
+	padding: 0 calc(10 * var(--rpx));
+	border-radius: calc(18.5 * var(--rpx));
+	background: var(--color-fill);
+	color: var(--color-on-fill);
+	-webkit-user-select: none;
+	user-select: none;
+
+	> b {
+		font-size: var(--font-size-normal);
+		font-weight: var(--font-weight-semibold);
+		line-height: 1;
+		white-space: nowrap;
+	}
+}

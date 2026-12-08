@@ -1,0 +1,58 @@
+/*
+ * Durations, delays and angles. The easing curves they pair with are
+ * generated into `easings.css`.
+ *
+ * Arrivals take 350ms and decelerate; departures take 250ms and accelerate.
+ * Both use an exponential ease with an exponent of 6.
+ */
+:root {
+	--duration-enter: 350ms;
+	--duration-exit: 250ms;
+
+	/* Turnstile: the page swings on its left edge like a revolving door. */
+	--turnstile-forward-in-angle: -80deg;
+	--turnstile-forward-out-angle: 50deg;
+	--turnstile-backward-in-angle: 50deg;
+	--turnstile-backward-out-angle: -80deg;
+	/* Feather: each item trails the one before it. */
+	--feather-enter-delay: 40ms;
+	--feather-exit-delay: 50ms;
+
+	/* Swivel: dialogs tip in around their horizontal centerline. */
+	--swivel-forward-in-angle: -45deg;
+	--swivel-forward-out-angle: 90deg;
+	--swivel-backward-in-angle: -45deg;
+	--swivel-backward-in-hold-angle: -30deg;
+	--swivel-backward-out-angle: 60deg;
+	--swivel-full-screen-in-angle: -30deg;
+	--swivel-full-screen-out-angle: 30deg;
+
+	/* Slide: 200 reference pixels of travel, fading. */
+	--slide-distance: calc(200 * var(--rpx));
+
+	/* Rotate: a quarter turn about the page's middle. */
+	--rotate-angle: 90deg;
+
+	/* Slide-in: each line of a pivot item starts 50 pixels further out. */
+	--slide-in-offset: calc(50 * var(--rpx));
+
+	/* Tilt: 0.3 radians at the edge, 25 pixels deep at the center. */
+	--tilt-max-angle: 0.3rad;
+	--tilt-max-depression: calc(25 * var(--rpx));
+	--tilt-return-delay: 200ms;
+	--tilt-return-duration: 100ms;
+
+	/* The perspective for every 3D turn: 1000 reference pixels away. */
+	--perspective: calc(1000 * var(--rpx));
+}
+
+@media (prefers-reduced-motion: reduce) {
+	:root {
+		--duration-enter: 1ms;
+		--duration-exit: 1ms;
+		--feather-enter-delay: 0ms;
+		--feather-exit-delay: 0ms;
+		--tilt-max-angle: 0rad;
+		--tilt-max-depression: 0px;
+	}
+}

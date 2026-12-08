@@ -1,0 +1,87 @@
+form-slider.class {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) max-content calc(20 * var(--rpx));
+	align-items: center;
+	gap: calc(12 * var(--rpx));
+	height: calc(28 * var(--rpx));
+
+	> input {
+		--track: calc(4 * var(--rpx));
+		appearance: none;
+		width: 100%;
+		height: 100%;
+		margin: 0;
+		background:
+			linear-gradient(var(--color-fill) 0 0) left center / var(--fill, 50%)
+			var(--track) no-repeat,
+			linear-gradient(color-mix(in srgb, var(--fg-color) 24%, transparent) 0 0)
+			center / 100% var(--track) no-repeat;
+		outline: none;
+		cursor: pointer;
+
+		&::-webkit-slider-thumb {
+			appearance: none;
+			width: calc(6 * var(--rpx));
+			height: calc(18 * var(--rpx));
+			border: 0;
+			border-radius: 0;
+			background: var(--fg-color);
+		}
+
+		&::-moz-range-thumb {
+			width: calc(6 * var(--rpx));
+			height: calc(18 * var(--rpx));
+			border: 0;
+			border-radius: 0;
+			background: var(--fg-color);
+		}
+
+		&::-moz-range-track {
+			background: none;
+		}
+
+		&:hover {
+			--track: calc(6 * var(--rpx));
+		}
+
+		&:focus-visible::-webkit-slider-thumb {
+			background: var(--color-accent);
+		}
+
+		&:focus-visible::-moz-range-thumb {
+			background: var(--color-accent);
+		}
+	}
+
+	> output {
+		min-width: 4ch;
+		color: var(--fg-color);
+		/* cspell:ignore nums */
+		font-variant-numeric: tabular-nums;
+	}
+
+	/* The wheel moves this: shown only while the pointer is on it. */
+	> wheel-hint {
+		display: block;
+		color: var(--color-accent);
+		opacity: 0;
+		transition: opacity 120ms linear;
+
+		> svg {
+			display: block;
+			width: calc(20 * var(--rpx));
+			height: calc(20 * var(--rpx));
+			overflow: visible;
+
+			> path {
+				fill: none;
+				stroke: currentcolor;
+				stroke-width: 2.25;
+			}
+		}
+	}
+
+	&:hover > wheel-hint {
+		opacity: 1;
+	}
+}

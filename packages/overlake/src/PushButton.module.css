@@ -1,0 +1,70 @@
+push-button.class {
+	display: inline-block;
+
+	> button {
+		appearance: none;
+		min-width: calc(108 * var(--rpx));
+		min-height: var(--control-height);
+		margin: 0;
+		padding: calc(3 * var(--rpx)) calc(10 * var(--rpx)) calc(5 * var(--rpx));
+		border: var(--stroke) solid var(--fg-color);
+		border-radius: 0;
+		background: transparent;
+		color: var(--fg-color);
+		font-size: var(--font-size-medium-large);
+		font-weight: var(--font-weight-semibold);
+		line-height: 1.2;
+		text-align: center;
+		cursor: pointer;
+		touch-action: manipulation;
+		-webkit-user-select: none;
+		user-select: none;
+
+		&:active {
+			background: var(--fg-color);
+			color: var(--bg-color);
+		}
+
+		&:focus-visible {
+			outline: var(--stroke) solid var(--color-accent);
+			outline-offset: var(--stroke);
+		}
+
+		&:disabled {
+			border-color: var(--fg-faint);
+			background: transparent;
+			color: var(--fg-faint);
+			cursor: default;
+		}
+	}
+
+	&[data-stretch] {
+		display: block;
+
+		> button {
+			width: 100%;
+		}
+	}
+
+	&[data-variant="accent"] > button:not(:disabled) {
+		border-color: var(--color-fill);
+		background: var(--color-fill);
+		color: var(--color-on-fill);
+
+		&:active {
+			border-color: var(--fg-color);
+			background: var(--fg-color);
+			color: var(--bg-color);
+		}
+	}
+
+	&[data-variant="danger"] > button:not(:disabled) {
+		border-color: var(--color-error);
+		color: var(--color-error);
+
+		&:active {
+			background: var(--color-error);
+			color: #fff;
+		}
+	}
+}
