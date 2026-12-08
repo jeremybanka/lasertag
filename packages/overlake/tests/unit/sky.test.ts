@@ -1,5 +1,9 @@
 import assert from "node:assert/strict"
+import { readFileSync } from "node:fs"
+import { resolve } from "node:path"
 import { describe, test } from "node:test"
+
+import { principleViolations, resolveTokens } from "../../scripts/principles.ts"
 
 import { PALETTES } from "../../src/palettes.ts"
 import {
@@ -10,20 +14,19 @@ import {
 	skyPalette,
 } from "../../src/sky.ts"
 
-const luminance = (hex: string): number => {
-	const [r, g, b] = [1, 3, 5].map((at) => {
-		const v = Number.parseInt(hex.slice(at, at + 2), 16) / 255
-		return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
-	}) as [number, number, number]
-	return 0.2126 * r + 0.7152 * g + 0.0722 * b
-}
-
-const contrast = (a: string, b: string): number => {
-	const [low, high] = [luminance(a), luminance(b)].sort((x, y) => x - y) as [
-		number,
-		number,
-	]
-	return (high + 0.05) / (low + 0.05)
+/** The declarations of each `[data-palette]` block the generator wrote. */
+function generatedPalettes(): Map<string, string[]> {
+	const css = readFileSync(
+		resolve(import.meta.dirname, `../../src/tokens/palettes.css`),
+		`utf8`,
+	)
+	const blocks = new Map<string, string[]>()
+	for (const match of css.matchAll(
+		/\[data-palette="([\w-]+)"\] \{([^}]*)\}/g,
+	)) {
+		blocks.set(match[1] as string, (match[2] as string).split(`\n`))
+	}
+	return blocks
 }
 
 const at = (time: string) => new Date(`2026-12-07T${time}:00`)
@@ -73,12 +76,35 @@ void describe(`sky palettes`, () => {
 			assert.equal(palette.scheme, light ? `light` : `dark`, name)
 		}
 	})
-	void test(`text reads on the page and on the tiles`, () => {
-		for (const [name, palette] of Object.entries(SKIES)) {
-			const onPage = contrast(palette.ink, palette.page)
-			const onTile = contrast(palette.onTile, palette.tile)
-			assert.ok(onPage >= 7, `${name}: ink on page is ${onPage.toFixed(2)}`)
-			assert.ok(onTile >= 4.5, `${name}: ink on tile is ${onTile.toFixed(2)}`)
+	void test(`every sky in the stylesheet keeps the color principles`, () => {
+		const blocks = generatedPalettes()
+		const problems: string[] = []
+		for (const name of Object.keys(SKIES)) {
+			const lines = blocks.get(name)
+			assert.ok(lines, `${name} is in palettes.css`)
+			problems.push(
+				...principleViolations(name, resolveTokens(lines), {
+					night: name.endsWith(`-night`),
+				}),
+			)
 		}
+		assert.deepEqual(problems, [])
+	})
+	void test(`the checks catch what they are for`, () => {
+		const night = [
+			`--bg-color: #ffffff;`,
+			`--fg-color: #777777;`,
+			`--color-tile: #0000ff;`,
+		]
+		const problems = principleViolations(`test`, resolveTokens(night), {
+			night: true,
+		})
+		assert.ok(
+			problems.some((line) =>
+				line.includes(`--fg-color (#777777) on --bg-color`),
+			),
+		)
+		assert.ok(problems.some((line) => line.includes(`is white`)))
+		assert.ok(problems.some((line) => line.includes(`is blue at night`)))
 	})
 })
