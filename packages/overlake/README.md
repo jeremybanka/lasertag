@@ -280,14 +280,14 @@ Sizes are exact minified and level-9 gzip JavaScript byte counts. Declarations, 
 
 | Import                 | Minified JS |  Gzip JS |
 | ---------------------- | ----------: | -------: |
-| `overlake`             |    86,947 B | 30,467 B |
+| `overlake`             |    88,785 B | 31,243 B |
 | `overlake/foundations` |    19,913 B |  7,459 B |
 
 ### Usage examples
 
 | Recipe       | Entry                       | Minified JS | Gzip JS |
 | ------------ | --------------------------- | ----------: | ------: |
-| start screen | `examples/start-screen.tsx` |    12,336 B | 3,729 B |
+| start screen | `examples/start-screen.tsx` |    13,773 B | 4,289 B |
 
 Report maintained with [tonnage](https://github.com/jeremybanka/tonnage).
 
@@ -423,6 +423,35 @@ pairs of tokens carry what "accent" used to do alone:
 A palette is the whole scheme, so inside one the `hue` props and nested
 `data-accent` scopes do nothing. Palettes can nest: a dark panel on a light
 page is `data-palette="kim-charcoal"` on the panel.
+
+### Skies
+
+There is also a palette for each weather condition at each part of the day,
+so the screen can take on the light outside: `clear`, `partly-cloudy`,
+`cloudy`, `rain`, `snow` and `smog`, each at `dawn`, `day`, `dusk` and
+`night`, named `rain-dusk` and so on. Dawn and day are light; dusk and night
+are dark. The page carries the sky only as a cast, and the tiles carry the
+rest, with white text on them at 4.5 to 1 or better.
+
+overlake does not know the weather. The application does, and names the
+palette:
+
+```ts
+import { daypartAt, skyPalette } from "overlake"
+
+const daypart = daypartAt(new Date(), { sunrise, sunset })
+document.documentElement.dataset.palette = skyPalette(`rain`, daypart)
+```
+
+`daypartAt` calls the 45 minutes on either side of sunrise dawn, and the same
+around sunset dusk; a third argument changes that. When one sky palette
+replaces another, every color fades over `--duration-sky` (1.6 seconds), or
+at once under `prefers-reduced-motion`. `SKY_CONDITIONS`, `DAYPARTS` and
+`SKIES` are exported for building a picker.
+
+On a light page whose tiles are darker than it, stepping the washes darker
+would bury second-line text, so there they keep the page's lightness and take
+on more of the tile's color instead.
 
 Kim's deck gives no values. The colors were sampled from his slide, and the
 rules above for text and controls are this library's, not his. He drew

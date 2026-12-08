@@ -211,6 +211,22 @@ draw, this library had to decide:
 - **White on pale cyan.** He drew `kim-cyan` with white ink on its tiles,
   about 1.6 to 1. It is kept as he drew it.
 
+### Skies
+
+The fixed palettes also include the sky: one for each of six weather
+conditions (clear, partly cloudy, cloudy, rain, snow, smog) at dawn, by day,
+at dusk and by night. Light follows the sun, so dawn and day are light pages
+and dusk and night dark ones. The weather sets the hue and how much of it
+there is: a clear sky is apricot, then blue, then ember under violet; cloud
+takes color away until overcast is nearly grey; rain is wet slate; snow is the
+brightest by day and keeps the night from going black; smog turns everything
+warm and brown.
+
+None of it is a picture of weather. The page holds only a cast of the sky,
+little enough that it reads as white or black until it sits beside another,
+and the tiles carry the color, as an accent does. One sky fades into the next
+over 1.6 seconds, because the light outside does not switch.
+
 An image that sits under text, as a panorama's does, has to suit the page it
 is on. The library cannot repaint a photograph, so that choice stays with the
 application.

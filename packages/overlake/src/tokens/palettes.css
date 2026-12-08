@@ -408,6 +408,1487 @@
 	--field-ink: #000000;
 }
 
+/* overlake's sky */
+[data-palette="clear-dawn"] {
+	color-scheme: light;
+	background-color: var(--bg-color);
+	color: var(--fg-color);
+
+	--color-accent: #a95040;
+	--color-accent-soft: #d17462;
+	--color-accent-hard: #a95040;
+	--color-accent-drab: #8e6259;
+	--color-accent-muted: #7f6864;
+	--color-on-accent: #ffffff;
+	--color-link: var(--color-accent);
+	--color-tile: #b05646;
+	--color-on-tile: #ffffff;
+	--color-fill: #b05646;
+	--color-on-fill: #ffffff;
+
+	--bg-color: #f9e9e2;
+	--bg-tint-1: #ddcec7;
+	--bg-tint-2: #cabcb6;
+	--bg-tint-3: #b3a59f;
+	--bg-shade-1: #ffffff;
+	--bg-shade-2: #ffffff;
+	--bg-shade-3: #ffffff;
+	--bg-wash-1: #fae8e5;
+	--bg-wash-2: #ffe7e1;
+	--bg-wash-3: #fee7e2;
+	--grain-blend: multiply;
+	--grain-opacity: 0.12;
+	--grain-ground-blend: multiply;
+	--grain-ground-opacity: 0.12;
+
+	--fg-color: #100704;
+	--fg-soft-1: #332925;
+	--fg-soft-2: #6d615d;
+	--fg-soft-3: #857873;
+	--fg-faint: #9c8f89;
+
+	--border-soft-1: #d6c7c1;
+	--border-soft-2: #bfb1ab;
+	--border-soft-3: #9c8f89;
+	--border-hard-1: #6d615d;
+	--border-hard-2: #4a403c;
+	--border-hard-3: #100704;
+
+	--field-color: color-mix(in srgb, #100704 15%, transparent);
+	--field-edit-color: #ffffff;
+	--field-ink: #000000;
+}
+
+/* overlake's sky */
+[data-palette="clear-day"] {
+	color-scheme: light;
+	background-color: var(--bg-color);
+	color: var(--fg-color);
+
+	--color-accent: #0574b7;
+	--color-accent-soft: #3e99df;
+	--color-accent-hard: #0574b7;
+	--color-accent-drab: #4c7394;
+	--color-accent-muted: #5f7181;
+	--color-on-accent: #ffffff;
+	--color-link: var(--color-accent);
+	--color-tile: #0574b7;
+	--color-on-tile: #ffffff;
+	--color-fill: #0574b7;
+	--color-on-fill: #ffffff;
+
+	--bg-color: #edf7fd;
+	--bg-tint-1: #d1dbe1;
+	--bg-tint-2: #bec8ce;
+	--bg-tint-3: #a7b0b6;
+	--bg-shade-1: #ffffff;
+	--bg-shade-2: #ffffff;
+	--bg-shade-3: #ffffff;
+	--bg-wash-1: #edf7ff;
+	--bg-wash-2: #eef6fe;
+	--bg-wash-3: #edf7ff;
+	--grain-blend: multiply;
+	--grain-opacity: 0.12;
+	--grain-ground-blend: multiply;
+	--grain-ground-opacity: 0.12;
+
+	--fg-color: #030a10;
+	--fg-soft-1: #262e34;
+	--fg-soft-2: #61696f;
+	--fg-soft-3: #788187;
+	--fg-faint: #8f989e;
+
+	--border-soft-1: #cad3d9;
+	--border-soft-2: #b3bcc2;
+	--border-soft-3: #8f989e;
+	--border-hard-1: #61696f;
+	--border-hard-2: #3e454b;
+	--border-hard-3: #030a10;
+
+	--field-color: color-mix(in srgb, #030a10 15%, transparent);
+	--field-edit-color: #ffffff;
+	--field-ink: #000000;
+}
+
+/* overlake's sky */
+[data-palette="clear-dusk"] {
+	color-scheme: dark;
+	background-color: var(--bg-color);
+	color: var(--fg-color);
+
+	--color-accent: #cd6037;
+	--color-accent-soft: #f7855c;
+	--color-accent-hard: #c1552c;
+	--color-accent-drab: #ac7662;
+	--color-accent-muted: #997e74;
+	--color-on-accent: #000000;
+	--color-link: var(--color-accent);
+	--color-tile: #c1552c;
+	--color-on-tile: #ffffff;
+	--color-fill: #c1552c;
+	--color-on-fill: #ffffff;
+
+	--bg-color: #1d1327;
+	--bg-tint-1: #372e40;
+	--bg-tint-2: #483f50;
+	--bg-tint-3: #5d5565;
+	--bg-shade-1: #1d1327;
+	--bg-shade-2: #1d1327;
+	--bg-shade-3: #1d1327;
+	--bg-wash-1: #391609;
+	--bg-wash-2: #391609;
+	--bg-wash-3: #472215;
+	--grain-blend: soft-light;
+	--grain-opacity: 0.35;
+	--grain-ground-blend: soft-light;
+	--grain-ground-opacity: 0.35;
+
+	--fg-color: #f3f0f6;
+	--fg-soft-1: #d3cfd7;
+	--fg-soft-2: #9d98a3;
+	--fg-soft-3: #88828f;
+	--fg-faint: #736b7a;
+
+	--border-soft-1: #3d3446;
+	--border-soft-2: #534a5b;
+	--border-soft-3: #736b7a;
+	--border-hard-1: #9d98a3;
+	--border-hard-2: #beb9c2;
+	--border-hard-3: #f3f0f6;
+
+	--field-color: color-mix(in srgb, #f3f0f6 75%, transparent);
+	--field-edit-color: #ffffff;
+	--field-ink: #000000;
+}
+
+/* overlake's sky */
+[data-palette="clear-night"] {
+	color-scheme: dark;
+	background-color: var(--bg-color);
+	color: var(--fg-color);
+
+	--color-accent: #6178b6;
+	--color-accent-soft: #849ddd;
+	--color-accent-hard: #5d74b1;
+	--color-accent-drab: #6e7a99;
+	--color-accent-muted: #747b8a;
+	--color-on-accent: #000000;
+	--color-link: var(--color-accent);
+	--color-tile: #3b4f8a;
+	--color-on-tile: #ffffff;
+	--color-fill: #3b4f8a;
+	--color-on-fill: #ffffff;
+
+	--bg-color: #060b18;
+	--bg-tint-1: #222733;
+	--bg-tint-2: #353945;
+	--bg-tint-3: #4c505b;
+	--bg-shade-1: #060b18;
+	--bg-shade-2: #060b18;
+	--bg-shade-3: #060b18;
+	--bg-wash-1: #09112f;
+	--bg-wash-2: #131d3b;
+	--bg-wash-3: #212c4c;
+	--grain-blend: soft-light;
+	--grain-opacity: 0.35;
+	--grain-ground-blend: soft-light;
+	--grain-ground-opacity: 0.35;
+
+	--fg-color: #eff2f7;
+	--fg-soft-1: #cccfd6;
+	--fg-soft-2: #92969e;
+	--fg-soft-3: #7b7f88;
+	--fg-faint: #636771;
+
+	--border-soft-1: #292e39;
+	--border-soft-2: #404550;
+	--border-soft-3: #636771;
+	--border-hard-1: #92969e;
+	--border-hard-2: #b5b8bf;
+	--border-hard-3: #eff2f7;
+
+	--field-color: color-mix(in srgb, #eff2f7 75%, transparent);
+	--field-edit-color: #ffffff;
+	--field-ink: #000000;
+}
+
+/* overlake's sky */
+[data-palette="partly-cloudy-dawn"] {
+	color-scheme: light;
+	background-color: var(--bg-color);
+	color: var(--fg-color);
+
+	--color-accent: #8e5259;
+	--color-accent-soft: #b4757b;
+	--color-accent-hard: #8e5259;
+	--color-accent-drab: #7b5d60;
+	--color-accent-muted: #716263;
+	--color-on-accent: #ffffff;
+	--color-link: var(--color-accent);
+	--color-tile: #94585f;
+	--color-on-tile: #ffffff;
+	--color-fill: #94585f;
+	--color-on-fill: #ffffff;
+
+	--bg-color: #ecdedb;
+	--bg-tint-1: #d2c4c1;
+	--bg-tint-2: #c0b3b0;
+	--bg-tint-3: #aa9d9b;
+	--bg-shade-1: #ffffff;
+	--bg-shade-2: #ffffff;
+	--bg-shade-3: #ffffff;
+	--bg-wash-1: #efdcde;
+	--bg-wash-2: #f8d9db;
+	--bg-wash-3: #fed6d9;
+	--grain-blend: multiply;
+	--grain-opacity: 0.12;
+	--grain-ground-blend: multiply;
+	--grain-ground-opacity: 0.12;
+
+	--fg-color: #100605;
+	--fg-soft-1: #312625;
+	--fg-soft-2: #685c5b;
+	--fg-soft-3: #7e7270;
+	--fg-faint: #948885;
+
+	--border-soft-1: #cbbebb;
+	--border-soft-2: #b5a8a6;
+	--border-soft-3: #948885;
+	--border-hard-1: #685c5b;
+	--border-hard-2: #473c3b;
+	--border-hard-3: #100605;
+
+	--field-color: color-mix(in srgb, #100605 15%, transparent);
+	--field-edit-color: #ffffff;
+	--field-ink: #000000;
+}
+
+/* overlake's sky */
+[data-palette="partly-cloudy-day"] {
+	color-scheme: light;
+	background-color: var(--bg-color);
+	color: var(--fg-color);
+
+	--color-accent: #27739f;
+	--color-accent-soft: #4f97c5;
+	--color-accent-hard: #27739f;
+	--color-accent-drab: #507086;
+	--color-accent-muted: #5f6e79;
+	--color-on-accent: #ffffff;
+	--color-link: var(--color-accent);
+	--color-tile: #317ca8;
+	--color-on-tile: #ffffff;
+	--color-fill: #317ca8;
+	--color-on-fill: #ffffff;
+
+	--bg-color: #e8f0f4;
+	--bg-tint-1: #ccd5d9;
+	--bg-tint-2: #bac2c6;
+	--bg-tint-3: #a3abb0;
+	--bg-shade-1: #ffffff;
+	--bg-shade-2: #ffffff;
+	--bg-shade-3: #ffffff;
+	--bg-wash-1: #e3f1fb;
+	--bg-wash-2: #dff2ff;
+	--bg-wash-3: #dff2fe;
+	--grain-blend: multiply;
+	--grain-opacity: 0.12;
+	--grain-ground-blend: multiply;
+	--grain-ground-opacity: 0.12;
+
+	--fg-color: #020b10;
+	--fg-soft-1: #252d32;
+	--fg-soft-2: #5e676b;
+	--fg-soft-3: #757e82;
+	--fg-faint: #8c9499;
+
+	--border-soft-1: #c6ced2;
+	--border-soft-2: #afb7bb;
+	--border-soft-3: #8c9499;
+	--border-hard-1: #5e676b;
+	--border-hard-2: #3c4449;
+	--border-hard-3: #020b10;
+
+	--field-color: color-mix(in srgb, #020b10 15%, transparent);
+	--field-edit-color: #ffffff;
+	--field-ink: #000000;
+}
+
+/* overlake's sky */
+[data-palette="partly-cloudy-dusk"] {
+	color-scheme: dark;
+	background-color: var(--bg-color);
+	color: var(--fg-color);
+
+	--color-accent: #b76b83;
+	--color-accent-soft: #df8fa8;
+	--color-accent-hard: #aa5f77;
+	--color-accent-drab: #a07984;
+	--color-accent-muted: #938085;
+	--color-on-accent: #000000;
+	--color-link: var(--color-accent);
+	--color-tile: #974e66;
+	--color-on-tile: #ffffff;
+	--color-fill: #974e66;
+	--color-on-fill: #ffffff;
+
+	--bg-color: #1f1725;
+	--bg-tint-1: #38313e;
+	--bg-tint-2: #49424f;
+	--bg-tint-3: #5f5864;
+	--bg-shade-1: #1f1725;
+	--bg-shade-2: #1f1725;
+	--bg-shade-3: #1f1725;
+	--bg-wash-1: #3b1623;
+	--bg-wash-2: #3b1623;
+	--bg-wash-3: #46202c;
+	--grain-blend: soft-light;
+	--grain-opacity: 0.35;
+	--grain-ground-blend: soft-light;
+	--grain-ground-opacity: 0.35;
+
+	--fg-color: #f3f0f6;
+	--fg-soft-1: #d3cfd7;
+	--fg-soft-2: #9e99a2;
+	--fg-soft-3: #89848e;
+	--fg-faint: #746e79;
+
+	--border-soft-1: #3f3844;
+	--border-soft-2: #544d59;
+	--border-soft-3: #746e79;
+	--border-hard-1: #9e99a2;
+	--border-hard-2: #bebac2;
+	--border-hard-3: #f3f0f6;
+
+	--field-color: color-mix(in srgb, #f3f0f6 75%, transparent);
+	--field-edit-color: #ffffff;
+	--field-ink: #000000;
+}
+
+/* overlake's sky */
+[data-palette="partly-cloudy-night"] {
+	color-scheme: dark;
+	background-color: var(--bg-color);
+	color: var(--fg-color);
+
+	--color-accent: #617da5;
+	--color-accent-soft: #84a2cb;
+	--color-accent-hard: #5b779f;
+	--color-accent-drab: #6f7d91;
+	--color-accent-muted: #757c86;
+	--color-on-accent: #000000;
+	--color-link: var(--color-accent);
+	--color-tile: #344e73;
+	--color-on-tile: #ffffff;
+	--color-fill: #344e73;
+	--color-on-fill: #ffffff;
+
+	--bg-color: #091019;
+	--bg-tint-1: #242b34;
+	--bg-tint-2: #373d45;
+	--bg-tint-3: #4e545c;
+	--bg-shade-1: #091019;
+	--bg-shade-2: #091019;
+	--bg-shade-3: #091019;
+	--bg-wash-1: #051833;
+	--bg-wash-2: #0b1f3b;
+	--bg-wash-3: #192e4b;
+	--grain-blend: soft-light;
+	--grain-opacity: 0.35;
+	--grain-ground-blend: soft-light;
+	--grain-ground-opacity: 0.35;
+
+	--fg-color: #eef2f7;
+	--fg-soft-1: #ccd0d6;
+	--fg-soft-2: #92989e;
+	--fg-soft-3: #7c8188;
+	--fg-faint: #656a72;
+
+	--border-soft-1: #2b323a;
+	--border-soft-2: #424951;
+	--border-soft-3: #656a72;
+	--border-hard-1: #92989e;
+	--border-hard-2: #b5bac0;
+	--border-hard-3: #eef2f7;
+
+	--field-color: color-mix(in srgb, #eef2f7 75%, transparent);
+	--field-edit-color: #ffffff;
+	--field-ink: #000000;
+}
+
+/* overlake's sky */
+[data-palette="cloudy-dawn"] {
+	color-scheme: light;
+	background-color: var(--bg-color);
+	color: var(--fg-color);
+
+	--color-accent: #685666;
+	--color-accent-soft: #8b7889;
+	--color-accent-hard: #685666;
+	--color-accent-drab: #625961;
+	--color-accent-muted: #605b5f;
+	--color-on-accent: #ffffff;
+	--color-link: var(--color-accent);
+	--color-tile: #786576;
+	--color-on-tile: #ffffff;
+	--color-fill: #786576;
+	--color-on-fill: #ffffff;
+
+	--bg-color: #dad1d7;
+	--bg-tint-1: #c2b9bf;
+	--bg-tint-2: #b1a8ae;
+	--bg-tint-3: #9d949a;
+	--bg-shade-1: #ffffff;
+	--bg-shade-2: #ffffff;
+	--bg-shade-3: #ffffff;
+	--bg-wash-1: #dcd0db;
+	--bg-wash-2: #e2ccdf;
+	--bg-wash-3: #e2ccdf;
+	--grain-blend: soft-light;
+	--grain-opacity: 0.35;
+	--grain-ground-blend: soft-light;
+	--grain-ground-opacity: 0.35;
+
+	--fg-color: #0f060c;
+	--fg-soft-1: #2d242a;
+	--fg-soft-2: #60575d;
+	--fg-soft-3: #756c72;
+	--fg-faint: #898086;
+
+	--border-soft-1: #bcb3b9;
+	--border-soft-2: #a79ea4;
+	--border-soft-3: #898086;
+	--border-hard-1: #60575d;
+	--border-hard-2: #42393f;
+	--border-hard-3: #0f060c;
+
+	--field-color: color-mix(in srgb, #0f060c 15%, transparent);
+	--field-edit-color: #ffffff;
+	--field-ink: #000000;
+}
+
+/* overlake's sky */
+[data-palette="cloudy-day"] {
+	color-scheme: light;
+	background-color: var(--bg-color);
+	color: var(--fg-color);
+
+	--color-accent: #57646e;
+	--color-accent-soft: #798792;
+	--color-accent-hard: #57646e;
+	--color-accent-drab: #5d6368;
+	--color-accent-muted: #5f6265;
+	--color-on-accent: #ffffff;
+	--color-link: var(--color-accent);
+	--color-tile: #58656f;
+	--color-on-tile: #ffffff;
+	--color-fill: #58656f;
+	--color-on-fill: #ffffff;
+
+	--bg-color: #dbdee1;
+	--bg-tint-1: #c1c5c8;
+	--bg-tint-2: #b0b4b7;
+	--bg-tint-3: #9a9ea3;
+	--bg-shade-1: #ffffff;
+	--bg-shade-2: #ffffff;
+	--bg-shade-3: #ffffff;
+	--bg-wash-1: #d3e0ea;
+	--bg-wash-2: #d1e0ec;
+	--bg-wash-3: #d1e0ec;
+	--grain-blend: soft-light;
+	--grain-opacity: 0.35;
+	--grain-ground-blend: soft-light;
+	--grain-ground-opacity: 0.35;
+
+	--fg-color: #030a11;
+	--fg-soft-1: #232a30;
+	--fg-soft-2: #595f64;
+	--fg-soft-3: #6f7479;
+	--fg-faint: #85898e;
+
+	--border-soft-1: #bbbec2;
+	--border-soft-2: #a5a9ad;
+	--border-soft-3: #85898e;
+	--border-hard-1: #595f64;
+	--border-hard-2: #393f45;
+	--border-hard-3: #030a11;
+
+	--field-color: color-mix(in srgb, #030a11 15%, transparent);
+	--field-edit-color: #ffffff;
+	--field-ink: #000000;
+}
+
+/* overlake's sky */
+[data-palette="cloudy-dusk"] {
+	color-scheme: dark;
+	background-color: var(--bg-color);
+	color: var(--fg-color);
+
+	--color-accent: #888195;
+	--color-accent-soft: #ada5ba;
+	--color-accent-hard: #797286;
+	--color-accent-drab: #86838d;
+	--color-accent-muted: #868489;
+	--color-on-accent: #000000;
+	--color-link: var(--color-accent);
+	--color-tile: #585264;
+	--color-on-tile: #ffffff;
+	--color-fill: #585264;
+	--color-on-fill: #ffffff;
+
+	--bg-color: #1e1b23;
+	--bg-tint-1: #37353c;
+	--bg-tint-2: #48464d;
+	--bg-tint-3: #5e5b62;
+	--bg-shade-1: #1e1b23;
+	--bg-shade-2: #1e1b23;
+	--bg-shade-3: #1e1b23;
+	--bg-wash-1: #282333;
+	--bg-wash-2: #282333;
+	--bg-wash-3: #302a3b;
+	--grain-blend: soft-light;
+	--grain-opacity: 0.35;
+	--grain-ground-blend: soft-light;
+	--grain-ground-opacity: 0.35;
+
+	--fg-color: #f2f1f6;
+	--fg-soft-1: #d2d1d6;
+	--fg-soft-2: #9d9ba2;
+	--fg-soft-3: #88868d;
+	--fg-faint: #737177;
+
+	--border-soft-1: #3e3b43;
+	--border-soft-2: #535158;
+	--border-soft-3: #737177;
+	--border-hard-1: #9d9ba2;
+	--border-hard-2: #bdbcc1;
+	--border-hard-3: #f2f1f6;
+
+	--field-color: color-mix(in srgb, #f2f1f6 75%, transparent);
+	--field-edit-color: #ffffff;
+	--field-ink: #000000;
+}
+
+/* overlake's sky */
+[data-palette="cloudy-night"] {
+	color-scheme: dark;
+	background-color: var(--bg-color);
+	color: var(--fg-color);
+
+	--color-accent: #eff2f7;
+	--color-accent-soft: #f2f5fa;
+	--color-accent-hard: #73767a;
+	--color-accent-drab: #f0f2f4;
+	--color-accent-muted: #f1f2f3;
+	--color-on-accent: #000000;
+	--color-link: var(--color-accent);
+	--color-tile: #3e434a;
+	--color-on-tile: #ffffff;
+	--color-fill: #eff2f7;
+	--color-on-fill: #101215;
+
+	--bg-color: #101215;
+	--bg-tint-1: #2b2d30;
+	--bg-tint-2: #3d3f42;
+	--bg-tint-3: #535559;
+	--bg-shade-1: #101215;
+	--bg-shade-2: #101215;
+	--bg-shade-3: #101215;
+	--bg-wash-1: #171b21;
+	--bg-wash-2: #1b2026;
+	--bg-wash-3: #292e35;
+	--grain-blend: soft-light;
+	--grain-opacity: 0.35;
+	--grain-ground-blend: soft-light;
+	--grain-ground-opacity: 0.35;
+
+	--fg-color: #eff2f7;
+	--fg-soft-1: #ced0d5;
+	--fg-soft-2: #96989d;
+	--fg-soft-3: #808286;
+	--fg-faint: #696c6f;
+
+	--border-soft-1: #313437;
+	--border-soft-2: #484a4e;
+	--border-soft-3: #696c6f;
+	--border-hard-1: #96989d;
+	--border-hard-2: #b7babf;
+	--border-hard-3: #eff2f7;
+
+	--field-color: color-mix(in srgb, #eff2f7 75%, transparent);
+	--field-edit-color: #ffffff;
+	--field-ink: #000000;
+}
+
+/* overlake's sky */
+[data-palette="rain-dawn"] {
+	color-scheme: light;
+	background-color: var(--bg-color);
+	color: var(--fg-color);
+
+	--color-accent: #3a5f69;
+	--color-accent-soft: #5c828c;
+	--color-accent-hard: #3a5f69;
+	--color-accent-drab: #4b5c61;
+	--color-accent-muted: #525a5d;
+	--color-on-accent: #ffffff;
+	--color-link: var(--color-accent);
+	--color-tile: #456a75;
+	--color-on-tile: #ffffff;
+	--color-fill: #456a75;
+	--color-on-fill: #ffffff;
+
+	--bg-color: #c7d3d7;
+	--bg-tint-1: #afbbbf;
+	--bg-tint-2: #a0abaf;
+	--bg-tint-3: #8c979b;
+	--bg-shade-1: #ffffff;
+	--bg-shade-2: #ffffff;
+	--bg-shade-3: #ffffff;
+	--bg-wash-1: #c3d4d9;
+	--bg-wash-2: #b8d7e0;
+	--bg-wash-3: #b0d8e5;
+	--grain-blend: soft-light;
+	--grain-opacity: 0.35;
+	--grain-ground-blend: soft-light;
+	--grain-ground-opacity: 0.35;
+
+	--fg-color: #020b0e;
+	--fg-soft-1: #20292c;
+	--fg-soft-2: #515b5e;
+	--fg-soft-3: #656f73;
+	--fg-faint: #788387;
+
+	--border-soft-1: #a9b5b9;
+	--border-soft-2: #96a1a5;
+	--border-soft-3: #788387;
+	--border-hard-1: #515b5e;
+	--border-hard-2: #333d40;
+	--border-hard-3: #020b0e;
+
+	--field-color: color-mix(in srgb, #020b0e 15%, transparent);
+	--field-edit-color: #ffffff;
+	--field-ink: #000000;
+}
+
+/* overlake's sky */
+[data-palette="rain-day"] {
+	color-scheme: light;
+	background-color: var(--bg-color);
+	color: var(--fg-color);
+
+	--color-accent: #33636e;
+	--color-accent-soft: #568692;
+	--color-accent-hard: #33636e;
+	--color-accent-drab: #4a5f65;
+	--color-accent-muted: #535d60;
+	--color-on-accent: #ffffff;
+	--color-link: var(--color-accent);
+	--color-tile: #366671;
+	--color-on-tile: #ffffff;
+	--color-fill: #366671;
+	--color-on-fill: #ffffff;
+
+	--bg-color: #ccd7d8;
+	--bg-tint-1: #b4bfc0;
+	--bg-tint-2: #a3aeb0;
+	--bg-tint-3: #8f9a9b;
+	--bg-shade-1: #ffffff;
+	--bg-shade-2: #ffffff;
+	--bg-shade-3: #ffffff;
+	--bg-wash-1: #c7d8dd;
+	--bg-wash-2: #bcdbe3;
+	--bg-wash-3: #b0dee9;
+	--grain-blend: soft-light;
+	--grain-opacity: 0.35;
+	--grain-ground-blend: soft-light;
+	--grain-ground-opacity: 0.35;
+
+	--fg-color: #010b0e;
+	--fg-soft-1: #1f2a2c;
+	--fg-soft-2: #525d5f;
+	--fg-soft-3: #677173;
+	--fg-faint: #7b8587;
+
+	--border-soft-1: #aeb8ba;
+	--border-soft-2: #99a4a6;
+	--border-soft-3: #7b8587;
+	--border-hard-1: #525d5f;
+	--border-hard-2: #343e41;
+	--border-hard-3: #010b0e;
+
+	--field-color: color-mix(in srgb, #010b0e 15%, transparent);
+	--field-edit-color: #ffffff;
+	--field-ink: #000000;
+}
+
+/* overlake's sky */
+[data-palette="rain-dusk"] {
+	color-scheme: dark;
+	background-color: var(--bg-color);
+	color: var(--fg-color);
+
+	--color-accent: #6681b1;
+	--color-accent-soft: #89a6d8;
+	--color-accent-hard: #5c77a6;
+	--color-accent-drab: #748199;
+	--color-accent-muted: #7a818d;
+	--color-on-accent: #000000;
+	--color-link: var(--color-accent);
+	--color-tile: #3f5885;
+	--color-on-tile: #ffffff;
+	--color-fill: #3f5885;
+	--color-on-fill: #ffffff;
+
+	--bg-color: #0d1721;
+	--bg-tint-1: #28313b;
+	--bg-tint-2: #3a434c;
+	--bg-tint-3: #515961;
+	--bg-shade-1: #0d1721;
+	--bg-shade-2: #0d1721;
+	--bg-shade-3: #0d1721;
+	--bg-wash-1: #0e1e3b;
+	--bg-wash-2: #0e1e3b;
+	--bg-wash-3: #1c2d4c;
+	--grain-blend: soft-light;
+	--grain-opacity: 0.35;
+	--grain-ground-blend: soft-light;
+	--grain-ground-opacity: 0.35;
+
+	--fg-color: #eef2f7;
+	--fg-soft-1: #ccd1d7;
+	--fg-soft-2: #949aa1;
+	--fg-soft-3: #7e858c;
+	--fg-faint: #676f77;
+
+	--border-soft-1: #2f3841;
+	--border-soft-2: #454e57;
+	--border-soft-3: #676f77;
+	--border-hard-1: #949aa1;
+	--border-hard-2: #b6bbc2;
+	--border-hard-3: #eef2f7;
+
+	--field-color: color-mix(in srgb, #eef2f7 75%, transparent);
+	--field-edit-color: #ffffff;
+	--field-ink: #000000;
+}
+
+/* overlake's sky */
+[data-palette="rain-night"] {
+	color-scheme: dark;
+	background-color: var(--bg-color);
+	color: var(--fg-color);
+
+	--color-accent: #57808d;
+	--color-accent-soft: #7aa5b2;
+	--color-accent-hard: #537c88;
+	--color-accent-drab: #697c83;
+	--color-accent-muted: #717b7e;
+	--color-on-accent: #000000;
+	--color-link: var(--color-accent);
+	--color-tile: #254e5a;
+	--color-on-tile: #ffffff;
+	--color-fill: #254e5a;
+	--color-on-fill: #ffffff;
+
+	--bg-color: #030d11;
+	--bg-tint-1: #1f292c;
+	--bg-tint-2: #323b3f;
+	--bg-tint-3: #495256;
+	--bg-shade-1: #030d11;
+	--bg-shade-2: #030d11;
+	--bg-shade-3: #030d11;
+	--bg-wash-1: #00171f;
+	--bg-wash-2: #00242e;
+	--bg-wash-3: #07333f;
+	--grain-blend: soft-light;
+	--grain-opacity: 0.35;
+	--grain-ground-blend: screen;
+	--grain-ground-opacity: 0.14;
+
+	--fg-color: #ecf3f6;
+	--fg-soft-1: #c9d1d4;
+	--fg-soft-2: #8f979a;
+	--fg-soft-3: #788084;
+	--fg-faint: #60696d;
+
+	--border-soft-1: #263033;
+	--border-soft-2: #3d474a;
+	--border-soft-3: #60696d;
+	--border-hard-1: #8f979a;
+	--border-hard-2: #b2babd;
+	--border-hard-3: #ecf3f6;
+
+	--field-color: color-mix(in srgb, #ecf3f6 75%, transparent);
+	--field-edit-color: #ffffff;
+	--field-ink: #000000;
+}
+
+/* overlake's sky */
+[data-palette="snow-dawn"] {
+	color-scheme: light;
+	background-color: var(--bg-color);
+	color: var(--fg-color);
+
+	--color-accent: #6d6793;
+	--color-accent-soft: #908ab9;
+	--color-accent-hard: #6d6793;
+	--color-accent-drab: #6d6b81;
+	--color-accent-muted: #6d6c77;
+	--color-on-accent: #ffffff;
+	--color-link: var(--color-accent);
+	--color-tile: #6e6895;
+	--color-on-tile: #ffffff;
+	--color-fill: #6e6895;
+	--color-on-fill: #ffffff;
+
+	--bg-color: #f0edf7;
+	--bg-tint-1: #d4d1db;
+	--bg-tint-2: #c2bfc9;
+	--bg-tint-3: #aba8b2;
+	--bg-shade-1: #ffffff;
+	--bg-shade-2: #ffffff;
+	--bg-shade-3: #ffffff;
+	--bg-wash-1: #eeedfc;
+	--bg-wash-2: #eeedfe;
+	--bg-wash-3: #eeedfe;
+	--grain-blend: multiply;
+	--grain-opacity: 0.12;
+	--grain-ground-blend: multiply;
+	--grain-ground-opacity: 0.12;
+
+	--fg-color: #0a0710;
+	--fg-soft-1: #2d2a33;
+	--fg-soft-2: #66636c;
+	--fg-soft-3: #7d7a84;
+	--fg-faint: #94919b;
+
+	--border-soft-1: #cecbd4;
+	--border-soft-2: #b7b4bd;
+	--border-soft-3: #94919b;
+	--border-hard-1: #66636c;
+	--border-hard-2: #44414a;
+	--border-hard-3: #0a0710;
+
+	--field-color: color-mix(in srgb, #0a0710 15%, transparent);
+	--field-edit-color: #ffffff;
+	--field-ink: #000000;
+}
+
+/* overlake's sky */
+[data-palette="snow-day"] {
+	color-scheme: light;
+	background-color: var(--bg-color);
+	color: var(--fg-color);
+
+	--color-accent: #417990;
+	--color-accent-soft: #659db5;
+	--color-accent-hard: #417990;
+	--color-accent-drab: #5c7581;
+	--color-accent-muted: #677379;
+	--color-on-accent: #ffffff;
+	--color-link: var(--color-accent);
+	--color-tile: #457d95;
+	--color-on-tile: #ffffff;
+	--color-fill: #457d95;
+	--color-on-fill: #ffffff;
+
+	--bg-color: #f5f9fc;
+	--bg-tint-1: #d8dce0;
+	--bg-tint-2: #c4c9cd;
+	--bg-tint-3: #acb2b5;
+	--bg-shade-1: #ffffff;
+	--bg-shade-2: #ffffff;
+	--bg-shade-3: #ffffff;
+	--bg-wash-1: #f1faff;
+	--bg-wash-2: #f1fafe;
+	--bg-wash-3: #f1fafe;
+	--grain-blend: multiply;
+	--grain-opacity: 0.12;
+	--grain-ground-blend: multiply;
+	--grain-ground-opacity: 0.12;
+
+	--fg-color: #020b10;
+	--fg-soft-1: #262f33;
+	--fg-soft-2: #636a6e;
+	--fg-soft-3: #7c8286;
+	--fg-faint: #949a9e;
+
+	--border-soft-1: #d1d5d9;
+	--border-soft-2: #b8bec1;
+	--border-soft-3: #949a9e;
+	--border-hard-1: #636a6e;
+	--border-hard-2: #3f474b;
+	--border-hard-3: #020b10;
+
+	--field-color: color-mix(in srgb, #020b10 15%, transparent);
+	--field-edit-color: #ffffff;
+	--field-ink: #000000;
+}
+
+/* overlake's sky */
+[data-palette="snow-dusk"] {
+	color-scheme: dark;
+	background-color: var(--bg-color);
+	color: var(--fg-color);
+
+	--color-accent: #7e89c5;
+	--color-accent-soft: #a2aeed;
+	--color-accent-hard: #6873ad;
+	--color-accent-drab: #858caa;
+	--color-accent-muted: #898d9c;
+	--color-on-accent: #000000;
+	--color-link: var(--color-accent);
+	--color-tile: #606aa3;
+	--color-on-tile: #ffffff;
+	--color-fill: #606aa3;
+	--color-on-fill: #ffffff;
+
+	--bg-color: #20253a;
+	--bg-tint-1: #393e51;
+	--bg-tint-2: #4a4e60;
+	--bg-tint-3: #5e6373;
+	--bg-shade-1: #20253a;
+	--bg-shade-2: #20253a;
+	--bg-shade-3: #20253a;
+	--bg-wash-1: #282d4e;
+	--bg-wash-2: #282d4e;
+	--bg-wash-3: #282d4e;
+	--grain-blend: soft-light;
+	--grain-opacity: 0.35;
+	--grain-ground-blend: soft-light;
+	--grain-ground-opacity: 0.35;
+
+	--fg-color: #f0f2f7;
+	--fg-soft-1: #d1d3db;
+	--fg-soft-2: #9da0ab;
+	--fg-soft-3: #888c99;
+	--fg-faint: #737786;
+
+	--border-soft-1: #3f4456;
+	--border-soft-2: #545869;
+	--border-soft-3: #737786;
+	--border-hard-1: #9da0ab;
+	--border-hard-2: #bcbfc8;
+	--border-hard-3: #f0f2f7;
+
+	--field-color: color-mix(in srgb, #f0f2f7 75%, transparent);
+	--field-edit-color: #ffffff;
+	--field-ink: #000000;
+}
+
+/* overlake's sky */
+[data-palette="snow-night"] {
+	color-scheme: dark;
+	background-color: var(--bg-color);
+	color: var(--fg-color);
+
+	--color-accent: #6e8598;
+	--color-accent-soft: #92aabe;
+	--color-accent-hard: #62798c;
+	--color-accent-drab: #78838d;
+	--color-accent-muted: #7d8387;
+	--color-on-accent: #000000;
+	--color-link: var(--color-accent);
+	--color-tile: #455b6d;
+	--color-on-tile: #ffffff;
+	--color-fill: #455b6d;
+	--color-on-fill: #ffffff;
+
+	--bg-color: #141b24;
+	--bg-tint-1: #2e353d;
+	--bg-tint-2: #40464e;
+	--bg-tint-3: #555c63;
+	--bg-shade-1: #141b24;
+	--bg-shade-2: #141b24;
+	--bg-shade-3: #141b24;
+	--bg-wash-1: #122636;
+	--bg-wash-2: #122636;
+	--bg-wash-3: #1b3040;
+	--grain-blend: soft-light;
+	--grain-opacity: 0.35;
+	--grain-ground-blend: soft-light;
+	--grain-ground-opacity: 0.35;
+
+	--fg-color: #eef2f7;
+	--fg-soft-1: #cdd2d7;
+	--fg-soft-2: #979ca3;
+	--fg-soft-3: #81878e;
+	--fg-faint: #6b7178;
+
+	--border-soft-1: #353b44;
+	--border-soft-2: #4b5159;
+	--border-soft-3: #6b7178;
+	--border-hard-1: #979ca3;
+	--border-hard-2: #b8bcc2;
+	--border-hard-3: #eef2f7;
+
+	--field-color: color-mix(in srgb, #eef2f7 75%, transparent);
+	--field-edit-color: #ffffff;
+	--field-ink: #000000;
+}
+
+/* overlake's sky */
+[data-palette="smog-dawn"] {
+	color-scheme: light;
+	background-color: var(--bg-color);
+	color: var(--fg-color);
+
+	--color-accent: #825330;
+	--color-accent-soft: #a77652;
+	--color-accent-hard: #825330;
+	--color-accent-drab: #725a4a;
+	--color-accent-muted: #695d55;
+	--color-on-accent: #ffffff;
+	--color-link: var(--color-accent);
+	--color-tile: #996845;
+	--color-on-tile: #ffffff;
+	--color-fill: #996845;
+	--color-on-fill: #ffffff;
+
+	--bg-color: #e6d4c3;
+	--bg-tint-1: #ccbbac;
+	--bg-tint-2: #bbab9d;
+	--bg-tint-3: #a69789;
+	--bg-shade-1: #ffffff;
+	--bg-shade-2: #ffffff;
+	--bg-shade-3: #ffffff;
+	--bg-wash-1: #e2d4cb;
+	--bg-wash-2: #ead2c2;
+	--bg-wash-3: #f2d0b9;
+	--grain-blend: soft-light;
+	--grain-opacity: 0.35;
+	--grain-ground-blend: soft-light;
+	--grain-ground-opacity: 0.35;
+
+	--fg-color: #0f0703;
+	--fg-soft-1: #2f2620;
+	--fg-soft-2: #655950;
+	--fg-soft-3: #7b6e63;
+	--fg-faint: #908276;
+
+	--border-soft-1: #c6b5a6;
+	--border-soft-2: #b0a193;
+	--border-soft-3: #908276;
+	--border-hard-1: #655950;
+	--border-hard-2: #453a33;
+	--border-hard-3: #0f0703;
+
+	--field-color: color-mix(in srgb, #0f0703 15%, transparent);
+	--field-edit-color: #ffffff;
+	--field-ink: #000000;
+}
+
+/* overlake's sky */
+[data-palette="smog-day"] {
+	color-scheme: light;
+	background-color: var(--bg-color);
+	color: var(--fg-color);
+
+	--color-accent: #73603a;
+	--color-accent-soft: #97835c;
+	--color-accent-hard: #73603a;
+	--color-accent-drab: #6b6250;
+	--color-accent-muted: #676259;
+	--color-on-accent: #ffffff;
+	--color-link: var(--color-accent);
+	--color-tile: #796640;
+	--color-on-tile: #ffffff;
+	--color-fill: #796640;
+	--color-on-fill: #ffffff;
+
+	--bg-color: #e4decc;
+	--bg-tint-1: #cac4b4;
+	--bg-tint-2: #b9b3a4;
+	--bg-tint-3: #a39e8f;
+	--bg-shade-1: #ffffff;
+	--bg-shade-2: #ffffff;
+	--bg-shade-3: #ffffff;
+	--bg-wash-1: #e4ddd0;
+	--bg-wash-2: #e9ddc5;
+	--bg-wash-3: #eedcb9;
+	--grain-blend: multiply;
+	--grain-opacity: 0.12;
+	--grain-ground-blend: multiply;
+	--grain-ground-opacity: 0.12;
+
+	--fg-color: #0c0902;
+	--fg-soft-1: #2c2920;
+	--fg-soft-2: #625e53;
+	--fg-soft-3: #787467;
+	--fg-faint: #8e897b;
+
+	--border-soft-1: #c4beae;
+	--border-soft-2: #aea99a;
+	--border-soft-3: #8e897b;
+	--border-hard-1: #625e53;
+	--border-hard-2: #423e35;
+	--border-hard-3: #0c0902;
+
+	--field-color: color-mix(in srgb, #0c0902 15%, transparent);
+	--field-edit-color: #ffffff;
+	--field-ink: #000000;
+}
+
+/* overlake's sky */
+[data-palette="smog-dusk"] {
+	color-scheme: dark;
+	background-color: var(--bg-color);
+	color: var(--fg-color);
+
+	--color-accent: #bf7051;
+	--color-accent-soft: #e79575;
+	--color-accent-hard: #af6142;
+	--color-accent-drab: #a57d6e;
+	--color-accent-muted: #97837b;
+	--color-on-accent: #000000;
+	--color-link: var(--color-accent);
+	--color-tile: #a65a3b;
+	--color-on-tile: #ffffff;
+	--color-fill: #a65a3b;
+	--color-on-fill: #ffffff;
+
+	--bg-color: #271a12;
+	--bg-tint-1: #40342c;
+	--bg-tint-2: #51453e;
+	--bg-tint-3: #655a54;
+	--bg-shade-1: #271a12;
+	--bg-shade-2: #271a12;
+	--bg-shade-3: #271a12;
+	--bg-wash-1: #3f1b0d;
+	--bg-wash-2: #3f1b0d;
+	--bg-wash-3: #462314;
+	--grain-blend: soft-light;
+	--grain-opacity: 0.35;
+	--grain-ground-blend: soft-light;
+	--grain-ground-opacity: 0.35;
+
+	--fg-color: #f7f0ed;
+	--fg-soft-1: #d8d0cc;
+	--fg-soft-2: #a49a95;
+	--fg-soft-3: #8f8580;
+	--fg-faint: #7a706a;
+
+	--border-soft-1: #463a33;
+	--border-soft-2: #5b5049;
+	--border-soft-3: #7a706a;
+	--border-hard-1: #a49a95;
+	--border-hard-2: #c3bbb6;
+	--border-hard-3: #f7f0ed;
+
+	--field-color: color-mix(in srgb, #f7f0ed 75%, transparent);
+	--field-edit-color: #ffffff;
+	--field-ink: #000000;
+}
+
+/* overlake's sky */
+[data-palette="smog-night"] {
+	color-scheme: dark;
+	background-color: var(--bg-color);
+	color: var(--fg-color);
+
+	--color-accent: #977658;
+	--color-accent-soft: #bd9a7b;
+	--color-accent-hard: #917052;
+	--color-accent-drab: #8b7a6b;
+	--color-accent-muted: #847c74;
+	--color-on-accent: #000000;
+	--color-link: var(--color-accent);
+	--color-tile: #6a4b2f;
+	--color-on-tile: #ffffff;
+	--color-fill: #6a4b2f;
+	--color-on-fill: #ffffff;
+
+	--bg-color: #150e06;
+	--bg-tint-1: #302922;
+	--bg-tint-2: #423b34;
+	--bg-tint-3: #59524b;
+	--bg-shade-1: #150e06;
+	--bg-shade-2: #150e06;
+	--bg-shade-3: #150e06;
+	--bg-wash-1: #281200;
+	--bg-wash-2: #321800;
+	--bg-wash-3: #432609;
+	--grain-blend: soft-light;
+	--grain-opacity: 0.35;
+	--grain-ground-blend: soft-light;
+	--grain-ground-opacity: 0.35;
+
+	--fg-color: #f6f1ec;
+	--fg-soft-1: #d4cfca;
+	--fg-soft-2: #9c9690;
+	--fg-soft-3: #868079;
+	--fg-faint: #6f6962;
+
+	--border-soft-1: #373029;
+	--border-soft-2: #4d4740;
+	--border-soft-3: #6f6962;
+	--border-hard-1: #9c9690;
+	--border-hard-2: #beb8b3;
+	--border-hard-3: #f6f1ec;
+
+	--field-color: color-mix(in srgb, #f6f1ec 75%, transparent);
+	--field-edit-color: #ffffff;
+	--field-ink: #000000;
+}
+
+@property --color-accent {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: transparent;
+}
+
+@property --color-accent-soft {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: transparent;
+}
+
+@property --color-accent-hard {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: transparent;
+}
+
+@property --color-accent-drab {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: transparent;
+}
+
+@property --color-accent-muted {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: transparent;
+}
+
+@property --color-on-accent {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: transparent;
+}
+
+@property --color-link {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: transparent;
+}
+
+@property --color-tile {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: transparent;
+}
+
+@property --color-on-tile {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: transparent;
+}
+
+@property --color-fill {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: transparent;
+}
+
+@property --color-on-fill {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: transparent;
+}
+
+@property --bg-color {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: transparent;
+}
+
+@property --bg-tint-1 {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: transparent;
+}
+
+@property --bg-tint-2 {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: transparent;
+}
+
+@property --bg-tint-3 {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: transparent;
+}
+
+@property --bg-shade-1 {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: transparent;
+}
+
+@property --bg-shade-2 {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: transparent;
+}
+
+@property --bg-shade-3 {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: transparent;
+}
+
+@property --bg-wash-1 {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: transparent;
+}
+
+@property --bg-wash-2 {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: transparent;
+}
+
+@property --bg-wash-3 {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: transparent;
+}
+
+@property --fg-color {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: transparent;
+}
+
+@property --fg-soft-1 {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: transparent;
+}
+
+@property --fg-soft-2 {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: transparent;
+}
+
+@property --fg-soft-3 {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: transparent;
+}
+
+@property --fg-faint {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: transparent;
+}
+
+@property --border-soft-1 {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: transparent;
+}
+
+@property --border-soft-2 {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: transparent;
+}
+
+@property --border-soft-3 {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: transparent;
+}
+
+@property --border-hard-1 {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: transparent;
+}
+
+@property --border-hard-2 {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: transparent;
+}
+
+@property --border-hard-3 {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: transparent;
+}
+
+@property --field-color {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: transparent;
+}
+
+@property --field-edit-color {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: transparent;
+}
+
+@property --field-ink {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: transparent;
+}
+
+:is([data-palette="clear-dawn"], [data-palette="clear-day"], [data-palette="clear-dusk"], [data-palette="clear-night"], [data-palette="partly-cloudy-dawn"], [data-palette="partly-cloudy-day"], [data-palette="partly-cloudy-dusk"], [data-palette="partly-cloudy-night"], [data-palette="cloudy-dawn"], [data-palette="cloudy-day"], [data-palette="cloudy-dusk"], [data-palette="cloudy-night"], [data-palette="rain-dawn"], [data-palette="rain-day"], [data-palette="rain-dusk"], [data-palette="rain-night"], [data-palette="snow-dawn"], [data-palette="snow-day"], [data-palette="snow-dusk"], [data-palette="snow-night"], [data-palette="smog-dawn"], [data-palette="smog-day"], [data-palette="smog-dusk"], [data-palette="smog-night"]) {
+	transition-property:
+		--color-accent,
+		--color-accent-soft,
+		--color-accent-hard,
+		--color-accent-drab,
+		--color-accent-muted,
+		--color-on-accent,
+		--color-link,
+		--color-tile,
+		--color-on-tile,
+		--color-fill,
+		--color-on-fill,
+		--bg-color,
+		--bg-tint-1,
+		--bg-tint-2,
+		--bg-tint-3,
+		--bg-shade-1,
+		--bg-shade-2,
+		--bg-shade-3,
+		--bg-wash-1,
+		--bg-wash-2,
+		--bg-wash-3,
+		--fg-color,
+		--fg-soft-1,
+		--fg-soft-2,
+		--fg-soft-3,
+		--fg-faint,
+		--border-soft-1,
+		--border-soft-2,
+		--border-soft-3,
+		--border-hard-1,
+		--border-hard-2,
+		--border-hard-3,
+		--field-color,
+		--field-edit-color,
+		--field-ink;
+	transition-duration: var(--duration-sky);
+	transition-timing-function: ease-in-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	:is([data-palette="clear-dawn"], [data-palette="clear-day"], [data-palette="clear-dusk"], [data-palette="clear-night"], [data-palette="partly-cloudy-dawn"], [data-palette="partly-cloudy-day"], [data-palette="partly-cloudy-dusk"], [data-palette="partly-cloudy-night"], [data-palette="cloudy-dawn"], [data-palette="cloudy-day"], [data-palette="cloudy-dusk"], [data-palette="cloudy-night"], [data-palette="rain-dawn"], [data-palette="rain-day"], [data-palette="rain-dusk"], [data-palette="rain-night"], [data-palette="snow-dawn"], [data-palette="snow-day"], [data-palette="snow-dusk"], [data-palette="snow-night"], [data-palette="smog-dawn"], [data-palette="smog-day"], [data-palette="smog-dusk"], [data-palette="smog-night"]) {
+		transition-duration: 0s;
+	}
+}
+
 [data-palette] [data-accent] {
 	--color-accent: inherit;
 	--color-accent-soft: inherit;

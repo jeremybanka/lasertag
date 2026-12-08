@@ -1,3 +1,5 @@
+import { SKIES } from "./sky.ts"
+
 /**
  * Fixed palettes: whole-screen color schemes that are not chords of the
  * Colorclock. Set one on any element with `data-palette="kim-orange"` and
@@ -93,6 +95,8 @@ export const PALETTES = {
 		onTile: `#ffffff`,
 		source: `Andrew Kim, a brand concept (2012), new palette 6`,
 	},
+	/* A palette for each weather condition at each part of the day. */
+	...SKIES,
 } as const satisfies Record<string, Palette>
 
 export type PaletteName = keyof typeof PALETTES

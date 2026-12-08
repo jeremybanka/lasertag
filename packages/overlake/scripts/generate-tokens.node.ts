@@ -4,7 +4,8 @@
  *
  * - `chromata.css` and `accents.css` from `chromata.json`, the swatch table
  *   sampled from the figures of "Sound & Vision" (see docs/style-guide.md).
- * - `palettes.css` from the four colors of each palette in `palettes.ts`.
+ * - `palettes.css` from the four colors of each palette in `palettes.ts`,
+ *   with the sky palettes of `sky.ts` registered to fade into each other.
  * - `easings.css` from the exponential, power and sine easing formulas,
  *   sampled into CSS `linear()` easing functions.
  *
@@ -15,6 +16,7 @@ import { resolve } from "node:path"
 
 import type { Palette } from "../src/palettes.ts"
 import { PALETTES } from "../src/palettes.ts"
+import { SKIES } from "../src/sky.ts"
 import chromata from "../src/tokens/chromata.json" with { type: "json" }
 
 const TOKENS_DIR = resolve(import.meta.dirname, "../src/tokens")
@@ -338,6 +340,8 @@ const WASH_LIGHTNESS = [0.18, 0.24, 0.3] as const
 const WASH_STEPS = [0.04, 0.07, 0.1] as const
 /** The most color a wash carries, however loud the tile color is. */
 const WASH_CHROMA = 0.06
+/** How much color each wash takes on where it cannot step in lightness. */
+const WASH_CHROMA_STEPS = [0.02, 0.035, 0.05] as const
 
 /**
  * Three washes: the page color moved a fixed step of lightness toward the
@@ -347,6 +351,10 @@ const WASH_CHROMA = 0.06
  * The steps are the same for every palette, so no palette's backdrop is
  * louder than another's, and each `reader` (a text color that may sit on a
  * wash) is checked against the strongest one.
+ *
+ * A light page with darker tiles, as the sky's are by dawn and day, is the
+ * exception. Stepping that page darker would bury its soft text, so there
+ * the washes keep the page's lightness and step up in color instead.
  */
 function washes(
 	page: string,
@@ -358,7 +366,12 @@ function washes(
 	const [tileL, tileA, tileB] = toLab(parseHex(tile))
 	const chroma = Math.hypot(tileA, tileB)
 	const share = chroma > WASH_CHROMA ? WASH_CHROMA / chroma : 1
+	const tinted = scheme === `light` && tileL < pageL
 	const result = [0, 1, 2].map((index) => {
+		if (tinted) {
+			const step = WASH_CHROMA_STEPS[index as 0 | 1 | 2]
+			return relit(tile, pageL, Math.min(step / chroma, 1))
+		}
 		const lightness =
 			scheme === `dark`
 				? Math.max(WASH_LIGHTNESS[index as 0 | 1 | 2], pageL + 0.04)
@@ -387,7 +400,7 @@ const TEXT_CONTRAST = 4.5
  * tints, the soft text colors and the borders are the ink laid on the page
  * at the opacities of the dark theme.
  */
-function paletteTokens(palette: Palette): string[] {
+function paletteTokens(palette: Palette, name = palette.source): string[] {
 	const { scheme, page, ink, tile, onTile } = palette
 	const neutral = chromaOf(tile) < NEUTRAL_CHROMA
 	const accent = neutral ? ink : legible(tile, page, TEXT_CONTRAST)
@@ -400,7 +413,7 @@ function paletteTokens(palette: Palette): string[] {
 	const [lightness] = toLab(parseHex(accent))
 	const over = (alpha: number) => blend(page, ink, alpha)
 	const wash = washes(page, tile, scheme, {
-		[`${palette.source}, second-line text`]: over(0.6),
+		[`${name}, second-line text`]: over(0.6),
 	})
 	return [
 		`color-scheme: ${scheme};`,
@@ -450,15 +463,58 @@ function paletteTokens(palette: Palette): string[] {
 	]
 }
 
+/**
+ * The sky changes slowly, so a sky palette fades into the next instead of
+ * switching. A custom property only animates once it is registered with a
+ * type, so every color a palette sets is registered here as a `<color>`. Each
+ * starts as the default Colorclock page's color, which `accents.css` sets on
+ * the root in any case.
+ */
+function skyFade(): string[] {
+	const colors = paletteTokens(PALETTES[`metro-blue`])
+		.map((token) => /^(--[\w-]+): (.+);$/.exec(token))
+		.filter((match): match is RegExpExecArray => match !== null)
+		.map((match) => match[1] as string)
+		.filter((name) => !name.startsWith(`--grain-`))
+	const lines: string[] = []
+	for (const name of colors) {
+		lines.push(
+			`@property ${name} {`,
+			`\tsyntax: "<color>";`,
+			`\tinherits: true;`,
+			`\tinitial-value: transparent;`,
+			`}`,
+			``,
+		)
+	}
+	const skies = Object.keys(SKIES).map((name) => `[data-palette="${name}"]`)
+	lines.push(
+		`:is(${skies.join(`, `)}) {`,
+		`\ttransition-property: ${colors.join(`, `)};`,
+		`\ttransition-duration: var(--duration-sky);`,
+		`\ttransition-timing-function: ease-in-out;`,
+		`}`,
+		``,
+		`@media (prefers-reduced-motion: reduce) {`,
+		`\t:is(${skies.join(`, `)}) {`,
+		`\t\ttransition-duration: 0s;`,
+		`\t}`,
+		`}`,
+		``,
+	)
+	return lines
+}
+
 function palettesCss(): string {
 	const lines: string[] = [HEADER]
 	for (const [name, palette] of Object.entries(PALETTES)) {
 		lines.push(`/* ${palette.source} */`, `[data-palette="${name}"] {`)
-		for (const token of paletteTokens(palette)) {
+		for (const token of paletteTokens(palette, name)) {
 			lines.push(token ? `\t${token}` : ``)
 		}
 		lines.push(`}`, ``)
 	}
+	lines.push(...skyFade())
 	// A palette has one tile color, so the hours of the Colorclock stand down.
 	lines.push(`[data-palette] [data-accent] {`)
 	for (const token of accentTokens(DEFAULT_ACCENT)) {
