@@ -343,7 +343,7 @@ importers:
     devDependencies:
       '@atom.io/spa':
         specifier: 0.0.16
-        version: 0.0.16(@floating-ui/dom@1.8.0)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261202.1)(yaml@2.9.1))(atom.io@0.54.13)
+        version: 0.0.16(@floating-ui/dom@1.8.0)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261202.1)(yaml@2.9.1))(atom.io@0.54.21)
       '@floating-ui/dom':
         specifier: 1.8.0
         version: 1.8.0
@@ -363,8 +363,8 @@ importers:
         specifier: 8.74.0
         version: 8.74.0(eslint@10.16.0(jiti@2.7.0))
       atom.io:
-        specifier: 0.54.13
-        version: 0.54.13
+        specifier: 0.54.21
+        version: 0.54.21
       eslint:
         specifier: 10.16.0
         version: 10.16.0(jiti@2.7.0)
@@ -3120,14 +3120,6 @@ packages:
     resolution: {integrity: sha512-LElXdjswlqjWrPpJFg1Fx4wpkOCxj1TDHlSV4PlaRxHGWko024xICaa97ZkMfs6DRKlCguiAI+rbXv5GWwXIkg==}
     hasBin: true
 
-  atom.io@0.54.13:
-    resolution: {integrity: sha512-bZ7+AMWAIK6p9FYIXVLZywhxvA8KwVCePSMDKBipJUtx6sd+jKSingNzIGX36bop9wC9Fgj2q5yjjgTSCUzgNw==}
-    peerDependencies:
-      happy-dom: '>=17.4.4'
-    peerDependenciesMeta:
-      happy-dom:
-        optional: true
-
   atom.io@0.54.21:
     resolution: {integrity: sha512-KQYK57aFU34GAnijbfRyYnGUeG6LY9UeYaPTVKeCu+C1l0UnPayE8Rh/2Ug5rKJ67ZqY7EIkgG8aUbJb1tW0vw==}
     peerDependencies:
@@ -4985,11 +4977,11 @@ snapshots:
       - '@typescript/native'
       - supports-color
 
-  '@atom.io/spa@0.0.16(@floating-ui/dom@1.8.0)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261202.1)(yaml@2.9.1))(atom.io@0.54.13)':
+  '@atom.io/spa@0.0.16(@floating-ui/dom@1.8.0)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261202.1)(yaml@2.9.1))(atom.io@0.54.21)':
     dependencies:
       '@csstools/css-tokenizer': 4.0.3
       '@jridgewell/remapping': 2.3.5
-      atom.io: 0.54.13
+      atom.io: 0.54.21
       csstype: 3.2.4
       html-entities: 2.6.0
       magic-string: 1.4.5
@@ -7168,8 +7160,6 @@ snapshots:
   assertion-error@2.0.1: {}
 
   astring@1.9.0: {}
-
-  atom.io@0.54.13: {}
 
   atom.io@0.54.21: {}
 
