@@ -48,7 +48,7 @@ form-picker.class {
 		z-index: 5;
 		margin: 0;
 		padding: 0;
-		background: var(--bg-tint-2);
+		background: var(--bg-soft-2);
 		color: var(--fg-soft-1);
 		list-style: none;
 		visibility: hidden;
@@ -66,7 +66,7 @@ form-picker.class {
 			}
 
 			&:hover {
-				background: var(--bg-tint-3);
+				background: var(--bg-soft-3);
 			}
 
 			&[aria-selected="true"] {

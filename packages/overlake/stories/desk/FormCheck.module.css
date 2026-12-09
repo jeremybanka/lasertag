@@ -42,7 +42,7 @@ form-check.class {
 		}
 
 		&:hover > check-mark {
-			background: var(--bg-tint-3);
+			background: var(--bg-soft-3);
 		}
 
 		> input:checked + check-mark::after {

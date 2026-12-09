@@ -3,6 +3,23 @@ import { DAYPARTS, SKY_CONDITIONS, UNKNOWN_SKY } from "./sky.ts"
 import type { SkyScene } from "./sky-shader.ts"
 import { paintSky } from "./sky-shader.ts"
 
+export type SkyBehindOptions = {
+	/** Canvas pixels per CSS pixel. */
+	scale?: number | undefined
+	/**
+	 * Show the sky only through these elements, a CSS selector, and leave
+	 * the rest of the page plain: the sky as a mask for one kind of surface.
+	 * The surfaces should have no background of their own. It is one sky,
+	 * so it runs on unbroken from one surface to the next.
+	 */
+	within?: string | undefined
+	/**
+	 * The token the sky starts from, `--bg-color` unless named, such as
+	 * `--bg-hard-1` for surfaces of that color with the weather in them.
+	 */
+	ground?: string | undefined
+}
+
 /**
  * The sky behind the whole page: one canvas fixed to the window, under
  * everything in the body, following the root's `data-palette`. Anything
@@ -10,9 +27,7 @@ import { paintSky } from "./sky-shader.ts"
  * keep `data-palette` on the root element, not on the body. Returns a
  * function that takes it down. Experimental.
  */
-export function paintSkyBehind(
-	options: { scale?: number | undefined } = {},
-): () => void {
+export function paintSkyBehind(options: SkyBehindOptions = {}): () => void {
 	const canvas = document.createElement(`canvas`)
 	canvas.setAttribute(`aria-hidden`, `true`)
 	// Fixed to the window and under everything in the body.
@@ -29,11 +44,37 @@ export function paintSkyBehind(
 	const painter = paintSky(canvas, {
 		scene: () => skySceneAt(document.documentElement),
 		scale: options.scale,
+		ground: options.ground,
 	})
+	const stopMask = options.within ? maskTo(canvas, options.within) : () => {}
 	return () => {
+		stopMask()
 		painter.stop()
 		canvas.remove()
 	}
+}
+
+/**
+ * Clips `canvas`, fixed to the window, to wherever the elements `selector`
+ * finds are, every frame, so they move and scroll with it.
+ */
+function maskTo(canvas: HTMLCanvasElement, selector: string): () => void {
+	let frame = 0
+	let last = ``
+	const clip = () => {
+		frame = requestAnimationFrame(clip)
+		const parts: string[] = []
+		for (const element of document.querySelectorAll(selector)) {
+			const { left, top, right, bottom } = element.getBoundingClientRect()
+			if (right <= left || bottom <= top) continue
+			const [x0, y0, x1, y1] = [left, top, right, bottom].map(Math.round)
+			parts.push(`M${x0} ${y0}H${x1}V${y1}H${x0}Z`)
+		}
+		const next = parts.length ? `path("${parts.join(``)}")` : `inset(50%)`
+		if (next !== last) canvas.style.clipPath = last = next
+	}
+	clip()
+	return () => cancelAnimationFrame(frame)
 }
 
 /** The sky the nearest `data-palette` names, or the unknown sky. */

@@ -31,7 +31,7 @@ jump-list.class {
 		font-size: var(--font-size-small);
 		line-height: 1.35;
 		scrollbar-width: thin;
-		scrollbar-color: var(--bg-tint-3) transparent;
+		scrollbar-color: var(--bg-soft-3) transparent;
 
 		> section {
 			display: grid;
@@ -93,12 +93,12 @@ jump-list.class {
 					}
 
 					&:hover {
-						background: color-mix(in srgb, var(--bg-tint-1) 55%, transparent);
+						background: color-mix(in srgb, var(--bg-soft-1) 55%, transparent);
 					}
 
 					/* The cursor row. */
 					&:focus {
-						background: var(--bg-tint-1);
+						background: var(--bg-soft-1);
 						box-shadow: inset var(--stroke) 0 0 var(--color-accent);
 
 						> span {
@@ -124,7 +124,7 @@ jump-list.class {
 		z-index: 5;
 		display: block;
 		padding: calc(8 * var(--rpx));
-		background: var(--bg-tint-2);
+		background: var(--bg-soft-2);
 		color: var(--fg-soft-1);
 		visibility: hidden;
 		-webkit-user-select: none;
@@ -155,7 +155,7 @@ jump-list.class {
 
 				/* Nothing under this letter. */
 				&[aria-disabled="true"] {
-					background: var(--bg-tint-3);
+					background: var(--bg-soft-3);
 					box-shadow: none;
 					color: var(--fg-faint);
 					font-weight: var(--font-weight-normal);

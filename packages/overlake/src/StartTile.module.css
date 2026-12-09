@@ -54,7 +54,7 @@ start-tile.class {
 			height: var(--space-3);
 			padding: 0 var(--space-half);
 			border-radius: var(--space-3);
-			background: var(--bg-shade-3);
+			background: var(--bg-hard-3);
 			color: var(--fg-color);
 			font-size: var(--font-size-normal);
 			font-weight: var(--font-weight-semibold);

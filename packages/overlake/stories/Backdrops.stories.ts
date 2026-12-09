@@ -9,6 +9,7 @@ import {
 	GrainPanorama,
 	GrainStart,
 	SkyBoard,
+	SkyMasked,
 	SkyPanorama,
 	SkyStart,
 	SkyTiles,
@@ -29,3 +30,7 @@ export const SkySet = stage(SkyBoard)
 export const SkyInTiles = stage(SkyTiles)
 export const SkyInPanorama = stage(SkyPanorama)
 export const Frosted = stage(FrostedDesk)
+export const SkyAsMask = {
+	...stage(SkyMasked),
+	parameters: { sky: { within: `[data-sky]`, ground: `--bg-hard-1` } },
+}

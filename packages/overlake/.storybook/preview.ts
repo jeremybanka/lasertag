@@ -4,6 +4,7 @@ import "../stories/stage.css"
 import type { Preview } from "@storybook/html-vite"
 
 import { followTheSky } from "../src/follow-the-sky.ts"
+import type { SkyBehindOptions } from "../src/sky-behind.ts"
 import { paintSkyBehind } from "../src/sky-behind.ts"
 import { PALETTE_NAMES } from "../src/palettes.ts"
 import type { Daypart, SkyCondition } from "../src/sky.ts"
@@ -31,8 +32,12 @@ function daypartNow(): Daypart {
 /** The live sky, while the toolbar asks for it. */
 let stopFollowing: (() => void) | null = null
 
-/** The sky behind every story, painted once and kept. */
+/**
+ * The sky behind every story, painted once and kept, until a story asks for
+ * it masked to some surfaces with its `sky` parameter.
+ */
 let skyBehind: (() => void) | null = null
+let skyKey = ``
 
 /**
  * What an application would put in its own stylesheet to change the typeface:
@@ -123,7 +128,13 @@ const preview: Preview = {
 	decorators: [
 		(Story, context) => {
 			const root = document.documentElement
-			skyBehind ??= paintSkyBehind()
+			const sky = (context.parameters[`sky`] ?? {}) as SkyBehindOptions
+			const key = JSON.stringify(sky)
+			if (skyBehind === null || key !== skyKey) {
+				skyBehind?.()
+				skyBehind = paintSkyBehind(sky)
+				skyKey = key
+			}
 			// The sky names its palette from the weather and the hour, from the
 			// toolbar or, live, from where this computer is.
 			const palette = String(context.globals[`palette`] ?? `sky`)

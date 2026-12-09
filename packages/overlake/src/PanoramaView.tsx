@@ -18,6 +18,8 @@ const panEase = exponentialEaseOut(5)
  *
  * The backdrop is `image`, or whatever is given as `backdrop`, such as a
  * `DitherBackdrop`. It is two and a bit windows wide and pans with the rest.
+ * Set `distant` for a backdrop that is very far away, like the sky: it is
+ * barely wider than the window and barely moves.
  */
 export function PanoramaView(
 	props: ForwardableProps<{
@@ -25,6 +27,7 @@ export function PanoramaView(
 		children?: Children
 		image?: string
 		backdrop?: Children
+		distant?: boolean
 	}>,
 ): SpaElement {
 	let root: HTMLElement | null = null
@@ -69,6 +72,7 @@ export function PanoramaView(
 			ref={(element) => {
 				root = element
 			}}
+			data-distant={props.distant ? `` : undefined}
 			style={{
 				"--panorama-image": props.image ? `url("${props.image}")` : undefined,
 			}}

@@ -4,16 +4,21 @@ import { onCleanup, onMount } from "@atom.io/spa"
 import { ditherPath, frostPattern } from "./dither.ts"
 import css from "./FrostedPane.module.css"
 
+/** How far each layer reaches, as a share of `bleed`, outermost first. */
+const LAYERS = [1, 0.62, 0.3]
+
 /**
  * Frosted glass behind dense content, for a page that has a sky or any
  * other backdrop moving under it. Experimental.
  *
- * Behind the content the glass is solid: the page color, a little clear,
- * over a blur of whatever is beneath. Past the content's edges it breaks
- * up into dither cells that thin out into noise, so the frost seems to
- * spread from the middle of the content and never crosses it. The glass
- * is only ever the page color over something between the page and the
- * third wash, so text on it keeps the contrast it has on the page.
+ * The glass is three layers of dither, each the page color a little clear
+ * over a blur of whatever is beneath, laid one over the next. The outermost
+ * reaches furthest and is thinnest; each layer in reaches less far and
+ * blocks more; all three are solid under the content. So the frost seems
+ * to thicken toward the middle of the content and break into noise at its
+ * edges, and never crosses the content itself. Text on it reads on the page
+ * color over something between the page and the third wash, so it keeps
+ * the contrast it has on the page.
  *
  * `cell` is the size of one cell in reference pixels, and `bleed` how many
  * cells past the content the frost reaches. The frost draws outside the
@@ -29,13 +34,14 @@ export function FrostedPane(
 ): SpaElement {
 	const bleed = props.bleed ?? 6
 	let pane: HTMLElement | null = null
-	let glass: HTMLElement | null = null
+	const glasses: HTMLElement[] = []
 	let observer: ResizeObserver | null = null
 	let shape = ``
 
 	const draw = () => {
-		if (!pane || !glass) return
-		const cell = Number.parseFloat(getComputedStyle(glass).paddingLeft)
+		const first = glasses[0]
+		if (!pane || !first) return
+		const cell = Number.parseFloat(getComputedStyle(first).paddingLeft)
 		if (!(cell > 0)) return
 		const width = pane.clientWidth
 		const height = pane.clientHeight
@@ -46,27 +52,30 @@ export function FrostedPane(
 		const next = `${columns} ${rows} ${left.toFixed(2)} ${top.toFixed(2)}`
 		if (next === shape) return
 		shape = next
-		const pattern = frostPattern({
-			columns,
-			rows,
-			bleed,
-			seed: props.seed,
-			content: [
-				left / cell,
-				top / cell,
-				(left + width) / cell,
-				(top + height) / cell,
-			],
+		const content: [number, number, number, number] = [
+			left / cell,
+			top / cell,
+			(left + width) / cell,
+			(top + height) / cell,
+		]
+		glasses.forEach((glass, index) => {
+			const pattern = frostPattern({
+				columns,
+				rows,
+				bleed: bleed * (LAYERS[index] ?? 1),
+				seed: (props.seed ?? 0) * 7 + index,
+				content,
+			})
+			const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${columns} ${rows}" preserveAspectRatio="none"><path d="${ditherPath(pattern, { radius: 0.4 })}"/></svg>`
+			glass.style.setProperty(
+				`--frost-mask`,
+				`url("data:image/svg+xml,${encodeURIComponent(svg)}")`,
+			)
+			glass.style.left = `${-left}px`
+			glass.style.top = `${-top}px`
+			glass.style.width = `${columns * cell}px`
+			glass.style.height = `${rows * cell}px`
 		})
-		const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${columns} ${rows}" preserveAspectRatio="none"><path d="${ditherPath(pattern)}"/></svg>`
-		glass.style.setProperty(
-			`--frost-mask`,
-			`url("data:image/svg+xml,${encodeURIComponent(svg)}")`,
-		)
-		glass.style.left = `${-left}px`
-		glass.style.top = `${-top}px`
-		glass.style.width = `${columns * cell}px`
-		glass.style.height = `${rows * cell}px`
 	}
 
 	onMount(() => {
@@ -83,14 +92,17 @@ export function FrostedPane(
 			ref={(element) => {
 				pane = element
 			}}
-			style={{ "--frost-cell": `calc(${props.cell ?? 8} * var(--rpx))` }}
+			style={{ "--frost-cell": `calc(${props.cell ?? 12} * var(--rpx))` }}
 		>
-			<frost-glass
-				aria-hidden="true"
-				ref={(element) => {
-					glass = element
-				}}
-			/>
+			{LAYERS.map((_, index) => (
+				<frost-glass
+					aria-hidden="true"
+					data-layer={index + 1}
+					ref={(element) => {
+						if (element) glasses[index] = element
+					}}
+				/>
+			))}
 			<frost-content>{props.children}</frost-content>
 		</frosted-pane>
 	)

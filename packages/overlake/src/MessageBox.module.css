@@ -18,7 +18,7 @@ message-box.class {
 		margin: 0;
 		padding: 0;
 		border: 0;
-		background: var(--bg-tint-1);
+		background: var(--bg-soft-1);
 		color: var(--fg-color);
 		transform-origin: center;
 

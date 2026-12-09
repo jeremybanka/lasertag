@@ -83,8 +83,9 @@ float glow(vec2 p, float part, float aspect, float t) {
 	return light;
 }
 
-// Stars: a solid point with a soft halo, so even small ones hold up when
-// the canvas is drawn at half size, and the brightest catch a faint cross.
+// Stars: pinpricks measured in canvas pixels, a pixel or two across with
+// a faint halo, so they stay small at any size; the brightest few catch a
+// short cross.
 float stars(vec2 p, float t, float amount) {
 	if (amount <= 0.0) return 0.0;
 	float sum = 0.0;
@@ -96,15 +97,15 @@ float stars(vec2 p, float t, float amount) {
 		float h = hash(cell + depth * 31.0);
 		if (h > 0.3) continue;
 		vec2 at = vec2(hash(cell + 7.0), hash(cell + 13.0)) * 0.7 + 0.15;
-		vec2 d = (fract(q) - at) * size;
+		vec2 d = (fract(q) - at) / size * u_resolution.y;
 		float r = length(d);
-		float big = 1.0 - depth * 0.3;
+		float big = 1.0 - depth * 0.25;
 		float twinkle = 0.7 + 0.3 * sin(t * (0.5 + h * 3.0) + h * 40.0);
-		float point = smoothstep(0.55 * big, 0.25 * big, r)
-			+ 0.35 * exp(-r * r * 0.9 / big);
-		float cross = layer == 0 && h < 0.08
-			? 0.3 * exp(-abs(d.x) * 3.5 - d.y * d.y * 0.4)
-				+ 0.3 * exp(-abs(d.y) * 3.5 - d.x * d.x * 0.4)
+		float point = smoothstep(0.9 * big, 0.3 * big, r)
+			+ 0.25 * exp(-r * r * 0.6 / big);
+		float cross = layer == 0 && h < 0.05
+			? 0.25 * exp(-abs(d.x) * 2.5 - d.y * d.y * 0.5)
+				+ 0.25 * exp(-abs(d.y) * 2.5 - d.x * d.x * 0.5)
 			: 0.0;
 		sum += (point + cross) * twinkle * (1.0 - depth * 0.2);
 	}
@@ -326,6 +327,20 @@ void main() {
 	float v = field(u_to, p, aspect, u_time);
 	if (u_mix < 1.0) v = mix(field(u_from, p, aspect, u_time), v, u_mix);
 	vec3 color = ramp(v);
+	// By night the sky is grey, whatever the tiles' hue, at the same
+	// luminance, so its contrast is unchanged; and the city's lamps light
+	// it from below with a faint warm pink, the glow of hydrogen. The tint
+	// adds red and takes away as much luminance in green, so text over it
+	// keeps its contrast too.
+	float night = mix(step(2.5, u_from.y), step(2.5, u_to.y), u_mix);
+	if (night > 0.0) {
+		vec3 linear = pow(color, vec3(2.2));
+		float luminance = dot(linear, vec3(0.2126, 0.7152, 0.0722));
+		color = mix(color, vec3(pow(luminance, 1.0 / 2.2)), night);
+		float below = 1.0 - smoothstep(0.0, 0.75, p.y);
+		below *= below * (0.85 + 0.3 * noise(vec2(p.x * 1.5 + u_time * 0.01, 3.0)));
+		color += night * below * vec3(0.05, -0.0145, 0.004);
+	}
 	// The page and the washes are close together, so dither away the bands
 	// eight bits would leave between them.
 	color += (hash(gl_FragCoord.xy + fract(u_time)) - 0.5) / 255.0;
@@ -342,6 +357,11 @@ export type SkyPainterOptions = {
 	scale?: number | undefined
 	/** The most frames a second it draws. */
 	fps?: number | undefined
+	/**
+	 * The token the sky starts from, where there is no weather: the page
+	 * color, `--bg-color`, unless named. The washes are always the far end.
+	 */
+	ground?: string | undefined
 }
 
 export type SkyPainter = { stop: () => void }
@@ -491,7 +511,9 @@ export function paintSky(
 			dirty = true
 		}
 		const style = getComputedStyle(canvas)
-		const colors = COLOR_TOKENS.map((token) => style.getPropertyValue(token))
+		const colors = COLOR_TOKENS.map((token, index) =>
+			style.getPropertyValue(index === 0 ? (options.ground ?? token) : token),
+		)
 		const key = colors.join(`|`)
 		if (key !== colorKey) {
 			colorKey = key
