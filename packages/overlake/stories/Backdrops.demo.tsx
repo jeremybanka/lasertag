@@ -2,7 +2,9 @@ import type { SpaElement } from "@atom.io/spa"
 
 import { ContactAvatar } from "../src/ContactAvatar.tsx"
 import type { DitherOptions } from "../src/dither.ts"
+import { DataTable } from "../src/DataTable.tsx"
 import { DitherBackdrop } from "../src/DitherBackdrop.tsx"
+import { FrostedPane } from "../src/FrostedPane.tsx"
 import type { GrainOptions } from "../src/grain.ts"
 import { grainImage } from "../src/grain.ts"
 import { ListRow } from "../src/ListRow.tsx"
@@ -506,11 +508,10 @@ export function SkyStart(): SpaElement {
 
 const SKY_NOTES = {
 	clear: `A glow where the sun is; stars by night, a few at dusk.`,
-	"partly-cloudy": `Cumulus that frays into wisps at its edges, lit on the side that faces the sun, under high cirrus.`,
-	cloudy: `Billowing cloud over most of the sky, its undersides in shade.`,
-	rain: `Water on the glass: beads gather and dry, and heavy drops run down in starts and stops, wiping a path.`,
+	"partly-cloudy": `Cumulus that frays into wisps at its edges, lit on the side that faces the sun, under high cirrus and, by night, stars.`,
+	cloudy: `Billowing cloud over most of the sky, its undersides in shade, and stars by night where it parts.`,
+	rain: `Rain falling gently beyond the glass, and water on it: beads gather and dry, and heavy drops run down in starts and stops, wiping a path.`,
 	snow: `Overcast, and flakes falling and swaying in three layers.`,
-	smog: `Haze lying in bands, heaviest near the ground.`,
 } as const
 
 /** Each condition at the toolbar's part of the day, side by side. */
@@ -586,7 +587,7 @@ export function SkyTiles(): SpaElement {
 						<MetroIcon name="mail" />
 					</StartTile>
 					<WeatherTile title="Seattle" temperature="9°" condition="rain" />
-					<WeatherTile title="Cairo" temperature="31°" condition="smog" />
+					<WeatherTile title="Cairo" temperature="31°" condition="clear" />
 				</TileGrid>
 			</demo-screen>
 		</demo-phone>
@@ -622,9 +623,95 @@ export function SkyPanorama(): SpaElement {
 				<PanoramaItem header="places">
 					<ListRow primary="Lisbon" secondary="Partly cloudy, 19°" />
 					<ListRow primary="Oslo" secondary="Snow, −3°" />
-					<ListRow primary="Cairo" secondary="Smog, 31°" />
+					<ListRow primary="Cairo" secondary="Clear, 31°" />
 				</PanoramaItem>
 			</PanoramaView>
 		</demo-phone>
+	)
+}
+
+type FrostTrack = {
+	title: string
+	artist: string
+	album: string
+	length: string
+	plays: number
+}
+
+const FROST_TRACKS: FrostTrack[] = (
+	[
+		[`Northern Lights`, `Halden`, `Low Weather`, `4:12`, 18204],
+		[`Glasshouse`, `Mira Okafor`, `Conservatory`, `3:48`, 9133],
+		[`Slow Front`, `Halden`, `Low Weather`, `5:31`, 22710],
+		[`Paper Moon`, `The Wire Choir`, `Telegraph`, `2:57`, 4402],
+		[`Sodium`, `Mira Okafor`, `Conservatory`, `4:05`, 12990],
+		[`Cirrus`, `Tessellate`, `Upper Air`, `6:20`, 31875],
+		[`Dew Point`, `Tessellate`, `Upper Air`, `3:33`, 15008],
+		[`Rain Glass`, `The Wire Choir`, `Telegraph`, `4:44`, 7781],
+	] as const
+).map(([title, artist, album, length, plays]) => ({
+	title,
+	artist,
+	album,
+	length,
+	plays,
+}))
+
+/**
+ * Dense content on a desktop, over the sky: each block sits on frosted
+ * glass that is solid under it and dithers away past its edges.
+ */
+export function FrostedDesk(): SpaElement {
+	return (
+		<demo-desk>
+			<PageHeader application="Music" title="library" />
+			<demo-desk-columns>
+				<FrostedPane>
+					<demo-stack>
+						<TextBlock variant="large">Upper Air</TextBlock>
+						<TextBlock variant="subtle">
+							Tessellate, eleven tracks, recorded over one winter in a weather
+							station on the coast.
+						</TextBlock>
+						<TextBlock>
+							Each piece starts from the station's own readings: pressure as the
+							drone, wind as the pulse, and the dew point deciding when the
+							melody gives way. Played back at the hour it was recorded, the
+							album follows the sky outside your window.
+						</TextBlock>
+					</demo-stack>
+				</FrostedPane>
+				<FrostedPane seed={1}>
+					<DataTable
+						label="Tracks"
+						name="frosted-tracks"
+						rowKey={(track: FrostTrack) => track.title}
+						rows={FROST_TRACKS}
+						columns={[
+							{ key: `title`, header: `title`, text: (track) => track.title },
+							{
+								key: `artist`,
+								header: `artist`,
+								text: (track) => track.artist,
+							},
+							{ key: `album`, header: `album`, text: (track) => track.album },
+							{
+								key: `length`,
+								header: `length`,
+								text: (track) => track.length,
+								align: `end`,
+							},
+							{
+								key: `plays`,
+								header: `plays`,
+								text: (track) => track.plays.toLocaleString(`en-US`),
+								sortBy: (track) => track.plays,
+								align: `end`,
+							},
+						]}
+					/>
+				</FrostedPane>
+			</demo-desk-columns>
+		</demo-desk>
 	)
 }

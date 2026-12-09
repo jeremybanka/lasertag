@@ -1,0 +1,28 @@
+/*
+ * The glass sits under the content and reaches past it on every side. Its
+ * position and size come from the script, which lines the dither cells up
+ * with the content; until then it has no mask and shows nothing.
+ */
+frosted-pane.class {
+	position: relative;
+	display: block;
+	isolation: isolate;
+
+	> frost-glass {
+		position: absolute;
+		z-index: -1;
+		/* Read by the script as the size of one cell. */
+		padding-left: var(--frost-cell);
+		pointer-events: none;
+		background-color: color-mix(in srgb, var(--bg-color) 86%, transparent);
+		-webkit-backdrop-filter: blur(calc(14 * var(--rpx)));
+		backdrop-filter: blur(calc(14 * var(--rpx)));
+		mask-image: var(--frost-mask, linear-gradient(transparent, transparent));
+		mask-size: 100% 100%;
+		mask-repeat: no-repeat;
+	}
+
+	> frost-content {
+		display: block;
+	}
+}

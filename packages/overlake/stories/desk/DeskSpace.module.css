@@ -10,7 +10,6 @@ desk-space.class {
 	min-width: 0;
 	min-height: 0;
 	overflow: hidden;
-	background-color: var(--bg-color);
 
 	/*
 	 * The far view's wash and its dithered field. They are one layer of

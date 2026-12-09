@@ -187,11 +187,19 @@ export type {
 	DitherMatrix,
 	DitherOptions,
 	DitherPattern,
+	FrostOptions,
 } from "./dither.ts"
-export { ditherMask, ditherPath, ditherPattern } from "./dither.ts"
+export {
+	ditherMask,
+	ditherPath,
+	ditherPattern,
+	frostPattern,
+} from "./dither.ts"
 export { DitherBackdrop } from "./DitherBackdrop.tsx"
+export { FrostedPane } from "./FrostedPane.tsx"
 export type { SkyPainter, SkyPainterOptions, SkyScene } from "./sky-shader.ts"
 export { paintSky } from "./sky-shader.ts"
+export { paintSkyBehind } from "./sky-behind.ts"
 export { SkyBackdrop } from "./SkyBackdrop.tsx"
 export type { GrainOptions } from "./grain.ts"
 export { grainImage } from "./grain.ts"

@@ -73,13 +73,11 @@ export type SkyReport = {
 }
 
 const FORECAST = `https://api.open-meteo.com/v1/forecast`
-const AIR_QUALITY = `https://air-quality-api.open-meteo.com/v1/air-quality`
 
 type Forecast = {
 	current: { weather_code: number }
 	daily: { sunrise: number[]; sunset: number[] }
 }
-type AirQuality = { current: { us_aqi: number | null } }
 
 /** What Open-Meteo answered: the HTTP status and the parsed JSON body. */
 export type OpenMeteoAnswer = { status: number; body: unknown }
@@ -117,26 +115,17 @@ async function request<T>(url: string): Promise<T> {
 	return body as T
 }
 
-/** Asks Open-Meteo about the weather, the sun and the air at `location`. */
+/** Asks Open-Meteo about the weather and the sun at `location`. */
 export async function fetchSkyReport(
 	location: Coordinates,
 ): Promise<SkyReport> {
 	const at = `latitude=${location.latitude.toFixed(2)}&longitude=${location.longitude.toFixed(2)}`
-	const [forecast, air] = await Promise.all([
-		request<Forecast>(
-			`${FORECAST}?${at}&current=weather_code&daily=sunrise,sunset&timezone=auto&timeformat=unixtime&past_days=1&forecast_days=2`,
-		),
-		// Smog is a refinement: the sky still knows the weather without it.
-		request<AirQuality>(`${AIR_QUALITY}?${at}&current=us_aqi`).catch(
-			() => null,
-		),
-	])
+	const forecast = await request<Forecast>(
+		`${FORECAST}?${at}&current=weather_code&daily=sunrise,sunset&timezone=auto&timeformat=unixtime&past_days=1&forecast_days=2`,
+	)
 	const { sunrise, sunset } = forecast.daily
 	return {
-		condition: skyConditionOf(
-			forecast.current.weather_code,
-			air?.current.us_aqi ?? null,
-		),
+		condition: skyConditionOf(forecast.current.weather_code),
 		days: sunrise.map((rise, index) => ({
 			sunrise: rise * 1000,
 			sunset: (sunset[index] ?? rise) * 1000,

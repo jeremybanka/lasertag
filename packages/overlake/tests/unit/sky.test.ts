@@ -98,12 +98,6 @@ void describe(`skyConditionOf`, () => {
 		assert.equal(skyConditionOf(73), `snow`)
 		assert.equal(skyConditionOf(86), `snow`)
 	})
-	void test(`reads unhealthy air as smog, unless rain or snow wash it out`, () => {
-		assert.equal(skyConditionOf(0, 101), `smog`)
-		assert.equal(skyConditionOf(3, 150), `smog`)
-		assert.equal(skyConditionOf(0, 100), `clear`)
-		assert.equal(skyConditionOf(61, 180), `rain`)
-	})
 })
 
 void describe(`sky palettes`, () => {
@@ -115,7 +109,7 @@ void describe(`sky palettes`, () => {
 				assert.ok(name in PALETTES, `${name} is a palette`)
 			}
 		}
-		assert.equal(Object.keys(SKIES).length, 24)
+		assert.equal(Object.keys(SKIES).length, 20)
 	})
 	void test(`dawn and day are light; dusk and night are dark`, () => {
 		for (const [name, palette] of Object.entries(SKIES)) {

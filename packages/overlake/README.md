@@ -275,7 +275,7 @@ orange and green are kept for error, warning and success.
 | Feedback     | `ProgressBar`, `MessageBox`, `ToastBanner`, `ContextMenu`                                                                                                                                                                                                                         |
 | Lists        | `ListRow`, `LongList`, `MultiselectList`, `GroupHeader`, `ExpanderView`, `CountBadge`, `ContactAvatar`                                                                                                                                                                            |
 | Data         | `DataTable`, `DataChart`                                                                                                                                                                                                                                                          |
-| Experimental | `NoiseGrain`, `DitherBackdrop`, `SkyBackdrop`                                                                                                                                                                                                                                     |
+| Experimental | `NoiseGrain`, `DitherBackdrop`, `SkyBackdrop`, `FrostedPane`                                                                                                                                                                                                                      |
 
 ## Bundle size
 
@@ -289,14 +289,14 @@ Sizes are exact minified and level-9 gzip JavaScript byte counts. Declarations, 
 
 | Import                 | Minified JS |  Gzip JS |
 | ---------------------- | ----------: | -------: |
-| `overlake`             |   106,419 B | 38,043 B |
+| `overlake`             |   108,952 B | 39,096 B |
 | `overlake/foundations` |    19,913 B |  7,459 B |
 
 ### Usage examples
 
 | Recipe       | Entry                       | Minified JS | Gzip JS |
 | ------------ | --------------------------- | ----------: | ------: |
-| start screen | `examples/start-screen.tsx` |    16,535 B | 5,391 B |
+| start screen | `examples/start-screen.tsx` |    16,250 B | 5,246 B |
 
 Report maintained with [tonnage](https://github.com/jeremybanka/tonnage).
 
@@ -478,20 +478,21 @@ the tokens are generated, not refused, and kept as drawn.
 
 There is also a palette for each weather condition at each part of the day,
 so the screen can take on the light outside: `clear`, `partly-cloudy`,
-`cloudy`, `rain`, `snow` and `smog`, each at `dawn`, `day`, `dusk` and
+`cloudy`, `rain` and `snow`, each at `dawn`, `day`, `dusk` and
 `night`, named `rain-dusk` and so on. Dawn and day are light; dusk and night
 are dark. The page carries the sky only as a cast, and the tiles carry the
 rest.
 
 Night has no blue, so it is lit the way people light a room at night: a clear
 night is the deep red of an observatory, rain is wet olive, snow is warm
-grey, smog is sodium. Its text is a warm white, never `#ffffff`.
+grey. Its text is a warm white, never `#ffffff`.
 
 Each sky is written as intent in `scripts/solve-skies.node.ts`: the page, the
 ink, and the hue and chroma of the tiles, in Oklch. `pnpm skies` solves each
 tile's lightness so its text and its edge both clear their contrast with a
-margin, taking the lightest tile by day and the middle of the window by
-night, and writes the table in `src/sky.ts`.
+margin, taking the tile nearest the page, and keeps only part of the chroma
+asked for, so tiles sit close to the sky rather than standing out from it. It
+writes the table in `src/sky.ts`.
 
 #### Following the sky
 
@@ -512,10 +513,8 @@ It decides in this order:
    dawn and day; dark gets dusk and night. The sun never flips the scheme.
 3. **Where they are gives the weather and the sun.** With `locate: true` it
    asks the browser for the location, once, and the browser asks the person.
-   Open-Meteo, which is free and needs no key, gives the weather, the times
-   of sunrise and sunset, and the air quality; unhealthy air (a US index over
-   100\) reads as smog unless it is raining or snowing. It asks again every
-   half hour.
+   Open-Meteo, which is free and needs no key, gives the weather and the
+   times of sunrise and sunset. It asks again every half hour.
 4. **The hour picks between the scheme's two palettes.** In dark, dusk while
    the sun is up and for an hour after it sets, then night until sunrise. In
    light, dawn from sunset until an hour after sunrise, then day. Without sun
@@ -551,18 +550,18 @@ That is the one place the service touches the network, so it is where a test
 puts a recording, or an application its own proxy.
 
 The rules are also plain functions: `skyDaypart(scheme, now, sunTimes)`,
-`isDarkAt(now, sunTimes)`, `skyConditionOf(weatherCode, airQuality)` and
+`isDarkAt(now, sunTimes)`, `skyConditionOf(weatherCode)` and
 `skyPalette(condition, daypart)`. `SKY_CONDITIONS`, `DAYPARTS` and `SKIES`
 are exported for building a picker.
 
 #### The sky, moving (experimental)
 
 `SkyBackdrop` draws the weather behind the page: a glow where the sun is,
-stars at night, cloud that is solid only where it is thick and frays into
-wisps at its edges, lit from the sun's side, with cirrus streaking high
-above it, water on the glass that
-gathers into beads and runs down in drops, snow falling in three layers, and
-smog lying in bands. It reads the sky from the nearest `data-palette`, so on a
+stars at night, in the clear and wherever cloud parts, cloud that is solid
+only where it is thick and frays into wisps at its edges, lit from the sun's
+side, with cirrus streaking high above it, rain falling gently beyond the
+glass while water on it gathers into beads and runs down in drops, and snow
+falling in three layers. It reads the sky from the nearest `data-palette`, so on a
 page `followTheSky` keeps it follows along, and it fades from one condition to
 the next with the palette. `condition` and `daypart` pin one instead.
 
@@ -580,11 +579,33 @@ at all while the page is hidden or the canvas is out of view. Under
 sky changes. Without WebGL it draws nothing and the page shows through.
 `paintSky(canvas, { scene })` is the same renderer without the component.
 
+`paintSkyBehind()` puts the sky behind the whole page: one canvas fixed to
+the window, under everything in the body, following the root's
+`data-palette`. The page color is the root's and the body stays clear for
+it, so keep `data-palette` on the root element; anything with a background
+of its own covers the sky, which is how a sheet or a band stays solid. It
+returns a function that takes the sky down again. Storybook draws every
+story over it.
+
 It also works as a panorama's `backdrop`, where it pans slower than the
 sections, and inside a tile, as a window onto the sky. A tile like that
 wants `--color-tile: var(--bg-color)` and `--color-on-tile: var(--fg-color)`,
 so its text is the ink, which is checked against the strongest wash; Storybook
 shows both under Experiments/Backdrops.
+
+#### Frosted glass (experimental)
+
+`FrostedPane` sets dense content, a table or a long text, on frosted glass
+over whatever moves behind the page. Under the content the glass is solid:
+the page color, a little clear, over a blur of the sky. Past the content's
+edges it breaks into dither cells that thin out into noise, so the frost
+spreads from the middle of the content and never crosses it. It is only ever
+the page color over something between the page and the third wash, so text
+on it keeps its contrast. `cell` is a cell's size in reference pixels (8),
+and `bleed` how many cells past the content the frost reaches (6); the frost
+draws outside the pane's box, so leave it that much room. `frostPattern`
+gives the cells on their own. Storybook's Experiments/Backdrops/Frosted shows
+it on a desktop page.
 
 ## The desk (experimental)
 
@@ -736,7 +757,7 @@ of the library yet. What it tries:
 
 ## What the evaluation found
 
-**It works.** The package exports 47 components, one CSS Module
+**It works.** The package exports 48 components, one CSS Module
 each, and `lasertag check` reports no dead CSS.
 
 What Lasertag made easier:

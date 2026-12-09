@@ -17,7 +17,7 @@ let scenario = `seattle`
 const asked: string[] = []
 sky.openMeteo.request = (url) => {
 	asked.push(url)
-	// `forecast` or `air-quality`: the last part of the path.
+	// `forecast`: the last part of the path.
 	const endpoint = new URL(url).pathname.split(`/`).at(-1) as string
 	return openMeteo.for(`${scenario}--${endpoint}`).get(url)
 }
@@ -50,7 +50,7 @@ void describe(`the sky service`, () => {
 	void test(`asks Open-Meteo once it knows where, and derives the rest`, async () => {
 		setState(sky.locationAtom, SEATTLE)
 		const days = await settled(sky.sunTimesSelector)
-		assert.equal(asked.length, 2)
+		assert.equal(asked.length, 1)
 		assert.match(asked.join(` `), /latitude=47\.61&longitude=-122\.33/)
 		assert.equal(days?.length, 3)
 		const today = days?.[1] as { sunrise: number; sunset: number }
@@ -73,14 +73,14 @@ void describe(`the sky service`, () => {
 		assert.equal(await settled(sky.skyPaletteSelector), `${condition}-night`)
 
 		// The clock moving on does not ask the weather again.
-		assert.equal(asked.length, 2)
+		assert.equal(asked.length, 1)
 	})
 	void test(`asks again on refresh without painting anything in between`, async () => {
 		const before = await settled(sky.skyPaletteSelector)
 		painted.length = 0
 		setState(sky.weatherRefreshAtom, (count) => count + 1)
 		assert.equal(await settled(sky.skyPaletteSelector), before)
-		assert.equal(asked.length, 4)
+		assert.equal(asked.length, 2)
 		for (const palette of painted) assert.equal(palette, before)
 	})
 	void test(`falls back to knowing nothing when the service refuses`, async () => {
