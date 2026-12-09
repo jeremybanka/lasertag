@@ -402,7 +402,7 @@ Type in the larger controls:
 
 ## 5 Color
 
-The plain dark and light themes. [style-guide.md](style-guide.md) describes how overlake's Colorclock tints them.
+The plain dark and light themes. [style-guide.md](style-guide.md) describes how overlake's skies replace them.
 
 | Role                                       | Dark        | Light       |
 | ------------------------------------------ | ----------- | ----------- |

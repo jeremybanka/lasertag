@@ -145,45 +145,19 @@ Every one is a token: `--chroma-cyan` is the hue at its truest, and
 `--chroma-cyan-muted-80` is one of its 21 variations. The values were sampled
 from the essay's own figures. `pnpm tokens` regenerates them.
 
-A page uses the essay's **bold** mode: a black ground, one loud color in the
-middle of the darkness scale, and quiet support. The support comes from a
-**trine**, the three hues four steps apart, which is the essay's augmented
-chord:
+These swatches are the raw material. The page itself is a sky (below), so
+loud color is used sparingly, and the tiles carry it. Semantic colors are
+fixed swatches, not part of any palette: red for error, orange for warning,
+green for success.
 
-| Role   | Hue              | How it is used                                                |
-| ------ | ---------------- | ------------------------------------------------------------- |
-| accent | the hue you pick | at its truest, for tiles, fills and selection                 |
-| ink    | accent + 4       | muted to K and mixed into black, for the ground and its tints |
-| paper  | accent + 8       | muted to 10, 40 and 60, for the softer text colors            |
-
-So with a cyan accent the black is very slightly yellow and the grey text is
-very slightly magenta. Nobody will name those colors, but the page holds
-together because they are a chord. This is the "inky" black: it is never
-`#000` across the whole page, except behind controls (`--bg-shade-*`), which
-stay pure black as they did on the phone's OLED screens.
-
-Set the accent on any element with `data-accent="magenta"`. Everything inside
-takes that hue's whole chord. `StartTile`, `LiveTile` and `ContactAvatar` take
-a `hue` prop that does this for one tile. Yellow, orange and lime are light
-enough that text on them (`--color-on-accent`) turns black. Inside a fixed
-palette (below) neither does anything.
-
-The essay's rule that neighboring colors sit at least 10K apart is why the
-three soft text colors are 10, 40 and 60 rather than three adjacent steps.
-
-overlake reaches the same place from the other side: loud color is used
-sparingly, and where no color has been chosen, the tones are neutral. The
-Colorclock's own default is a dark ground with a cyan accent, but a page that
-names no palette is a clear sky.
-
-Semantic colors are fixed hues, not part of the chord: red for error, orange
-for warning, green for success.
+The Colorclock once also drew whole pages: a black ground tinted by a trine
+of the accent's hue, with `data-accent` choosing the hour and a `hue` prop on
+each tile. The skies replaced it, and only the swatches remain.
 
 ### Fixed palettes
 
-The default is a clear sky (below), and `data-palette="colorclock"` brings
-the Colorclock back. `data-palette` on any element can also name one of eight
-fixed palettes: two from the phone
+The default is the sky (below). `data-palette` on any element can also name
+one of eight fixed palettes: two from the phone
 (`metro-blue`, `metro-green`: its black page with its blue and green accents), and
 the six themes Andrew Kim drew on the "New palette" slide of his 2012 brand
 concept (`kim-grey`, `kim-charcoal`, `kim-orange`, `kim-lime`, `kim-cyan`,
@@ -193,8 +167,8 @@ Kim's slide does three things the phone did not. Two of his six have no hue
 at all. The ink turns black on the two light ones, page and tiles both. And in
 every one the only full color on the screen is the photographs. So a palette
 here is a whole screen, not an accent: it sets the page, the ink, the tiles
-and the ink on the tiles, and it switches off the per-tile `hue`, because a
-Start screen in one of these is one color.
+and the ink on the tiles, because a Start screen in one of these is one
+color.
 
 His deck gives no values; these were sampled from the slide. What he did not
 draw, this library had to decide:
@@ -231,16 +205,15 @@ refuses to write a palette that breaks one:
    dots of a dithered backdrop, stand 1.15, 1.3 and 1.5 to 1 from the page in
    every palette: there to be seen, never loud enough to compete with text.
 
-The Colorclock and the Metro and Kim palettes predate these, and some of their
-defining colors break the first: white on Metro's blue, or indigo on black.
-The generator reports those rather than refusing them, until each is settled.
+The Metro and Kim palettes predate these, and some of their defining colors
+break the first: white on Metro's blue, or Kim's navy on black. The generator
+reports those rather than refusing them, and they are kept as drawn.
 
 ### Skies
 
-The fixed palettes also include the sky: one for each of six weather
-conditions (clear, partly cloudy, cloudy, rain, snow, smog) at dawn, by day,
-at dusk and by night. Light follows the sun, so dawn and day are light pages
-and dusk and night dark ones. The weather sets the hue and how much of it
+The sky is the default palette: one for each of six weather conditions
+(clear, partly cloudy, cloudy, rain, snow, smog) at dawn, by day, at dusk and
+by night. Dawn and day are light pages, and dusk and night dark ones. The weather sets the hue and how much of it
 there is: a clear sky is apricot, then blue, then ember under violet, then
 the deep red of an observatory; cloud takes color away until overcast is
 nearly grey; rain is wet slate, and olive by night; snow is the brightest by
@@ -252,9 +225,15 @@ little enough that it reads as paper or as dark until it sits beside another,
 and the tiles carry the color, as an accent does. One sky fades into the next
 over 1.6 seconds, because the light outside does not switch.
 
-A page that names no palette is a clear sky: by day, or by night when the
-system is dark. An application that knows the weather and the hour names the
-sky for them.
+Light and dark belong to the person, not the sun. Someone who prefers dark
+gets the dark half of the day: dusk while the sun is up and for an hour after
+it sets, then night. Someone who prefers light gets the light half: dawn
+from sunset until an hour after sunrise, then day. So a light page at
+midnight is dawn, quiet and warm, and a dark page at noon is dusk.
+
+Knowing nothing, the page is dark and overcast: a cloudy night, the sky of
+nowhere in particular. `followTheSky` fills in the rest as it learns the
+preference, the place, the weather and the hour.
 
 An image that sits under text, as a panorama's does, has to suit the page it
 is on. The library cannot repaint a photograph, so that choice stays with the
@@ -363,14 +342,13 @@ millisecond. Nothing is hidden; it just arrives.
 | The phone                                                    | Here                                                                     | Why                                            |
 | ------------------------------------------------------------ | ------------------------------------------------------------------------ | ---------------------------------------------- |
 | its own typeface                                             | Brahmin                                                                  | the brief                                      |
-| `#000` ground, grey chrome `#1F1F1F`                         | black and chrome tinted by the ink hue                                   | Sound & Vision                                 |
-| Ten standard accent colors                                   | twelve Colorclock hues                                                   | Sound & Vision                                 |
+| `#000` ground, grey chrome `#1F1F1F`                         | a page tinted by the sky, chrome laid over it                            | the weather outside                            |
+| Ten standard accent colors                                   | one tile color per sky                                                   | the weather outside                            |
 | Wide tile 356 across                                         | 358, two tiles and a gutter                                              | it lines up with the grid; the phone's did not |
 | Flicking a panorama settles on the 800ms curve               | the browser's own scroll snapping; the arrow keys use the original curve | scroll position belongs to the browser         |
 | Context menu shrinks the page behind it to 94%               | the page only dims                                                       | a web page is not a bitmap the control owns    |
 | Context menu opens on tap-and-hold                           | on hold, on right-click, or on press if asked                            | there are mice                                 |
 | No visible keyboard focus                                    | an accent outline on `:focus-visible`                                    | there are keyboards                            |
-| Tile icons are always white                                  | black on yellow, orange and lime                                         | white on those hues is unreadable              |
 | The application bar can be translucent (opacity 0, 0.5 or 1) | always opaque                                                            | not built yet                                  |
 | Toast shows the application's icon                           | shows a glyph from the icon set, if given one                            | there is no application icon on the web        |
 | A pivot turns only by touch                                  | also by dragging with a mouse and with the arrow keys                    | there are mice and keyboards                   |

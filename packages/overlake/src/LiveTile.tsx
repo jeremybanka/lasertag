@@ -9,7 +9,6 @@ import {
 } from "@atom.io/spa"
 import type { JSX } from "@atom.io/spa/jsx-runtime"
 
-import type { AccentHue } from "./colorclock.ts"
 import css from "./LiveTile.module.css"
 import {
 	enlistLiveTile,
@@ -33,7 +32,6 @@ export function LiveTile(
 		message?: string
 		notification?: string
 		size?: `medium` | `wide`
-		hue?: AccentHue
 		frozen?: boolean
 		onClick?: JSX.IntrinsicElements[`button`][`onClick`]
 	}>,
@@ -58,7 +56,6 @@ export function LiveTile(
 		<live-tile
 			class={css.class}
 			data-size={props.size ?? `medium`}
-			data-accent={props.hue}
 			data-state={getFace().state}
 			data-previous={getFace().previous}
 		>

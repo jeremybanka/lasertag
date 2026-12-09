@@ -294,7 +294,6 @@ export function DeskWorld(props: { start?: `overview` | `rail` }): SpaElement {
 			aria-label="Desk"
 			data-zoom={getView().zoom}
 			data-hints={getHints() ? `on` : `off`}
-			data-accent={DESK_SPACES[getView().space]?.hue}
 			style={{
 				"--desk-across": getView().space % DESK_ACROSS,
 				"--desk-down": Math.floor(getView().space / DESK_ACROSS),

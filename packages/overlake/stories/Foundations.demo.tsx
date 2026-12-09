@@ -117,15 +117,10 @@ export function Colorclock(): SpaElement {
 	)
 }
 
-function PaletteSample(props: { name?: string }): SpaElement {
-	const name = props.name ?? `colorclock`
-	// The Colorclock takes its hour from the accent toolbar.
-	const accent =
-		name === `colorclock`
-			? document.documentElement.dataset[`accent`]
-			: undefined
+function PaletteSample(props: { name: string }): SpaElement {
+	const name = props.name
 	return (
-		<demo-sample data-palette={name} data-accent={accent}>
+		<demo-sample data-palette={name}>
 			<TextBlock variant="group-header">{name}</TextBlock>
 			<TileGrid>
 				<StartTile title="People" count={2}>
@@ -152,12 +147,10 @@ export function Palettes(): SpaElement {
 		<demo-page data-wide>
 			<PageHeader application="Metro for the web" title="palettes" />
 			<TextBlock variant="subtle">
-				The first is the Colorclock, with the accent from the toolbar. Then
 				Metro's dark theme with two accents, and the six Andrew Kim proposed in
 				2012. Pick one for everything from the toolbar.
 			</TextBlock>
 			<demo-board>
-				<PaletteSample />
 				{PALETTE_NAMES.filter((name) => !(name in SKIES)).map((name) => (
 					<PaletteSample key={name} name={name} />
 				))}
@@ -172,8 +165,9 @@ export function Skies(): SpaElement {
 		<demo-page data-wide>
 			<PageHeader application="Metro for the web" title="skies" />
 			<TextBlock variant="subtle">
-				A palette for each weather condition at each part of the day. Pick one
-				from the palette toolbar and the page fades to it.
+				A palette for each weather condition at each part of the day. Choose the
+				weather and the time from the toolbar, or the live sky, and the page
+				fades to it.
 			</TextBlock>
 			{SKY_CONDITIONS.map((condition) => (
 				<demo-board key={condition}>

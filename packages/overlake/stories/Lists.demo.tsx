@@ -1,7 +1,6 @@
 import type { Children, SpaElement } from "@atom.io/spa"
 import { useGetter, useSetter } from "@atom.io/spa"
 
-import type { AccentHue } from "../src/colorclock.ts"
 import { AppBar } from "../src/AppBar.tsx"
 import { ContactAvatar } from "../src/ContactAvatar.tsx"
 import { CountBadge } from "../src/CountBadge.tsx"
@@ -15,12 +14,12 @@ import { multiselectAtoms, setSelecting } from "../src/state/multiselect.ts"
 import { TextBlock } from "../src/TextBlock.tsx"
 import { art } from "./art.ts"
 
-function contact(name: string, detail: string, hue: AccentHue): () => Children {
+function contact(name: string, detail: string): () => Children {
 	return () => (
 		<ListRow
 			primary={name}
 			secondary={detail}
-			leading={<ContactAvatar name={name} hue={hue} />}
+			leading={<ContactAvatar name={name} />}
 		/>
 	)
 }
@@ -35,28 +34,28 @@ export function People(): SpaElement {
 						{
 							label: `a`,
 							rows: [
-								contact(`Ana Ferreira`, `Mobile`, `magenta`),
-								contact(`Arjun Rao`, `Work`, `teal`),
+								contact(`Ana Ferreira`, `Mobile`),
+								contact(`Arjun Rao`, `Work`),
 							],
 						},
 						{
 							label: `k`,
 							rows: [
-								contact(`Kofi Mensah`, `Work`, `orange`),
-								contact(`Kirra Jones`, `Home`, `violet`),
+								contact(`Kofi Mensah`, `Work`),
+								contact(`Kirra Jones`, `Home`),
 							],
 						},
 						{
 							label: `l`,
 							rows: [
-								contact(`Lin Wei`, `Mobile`, `green`),
-								contact(`Lucía Ortiz`, `Mobile`, `red`),
-								contact(`Lars Holm`, `Work`, `blue`),
+								contact(`Lin Wei`, `Mobile`),
+								contact(`Lucía Ortiz`, `Mobile`),
+								contact(`Lars Holm`, `Work`),
 							],
 						},
 						{
 							label: `s`,
-							rows: [contact(`Studio B`, `Front desk`, `cyan`)],
+							rows: [contact(`Studio B`, `Front desk`)],
 						},
 					]}
 				/>
@@ -105,8 +104,8 @@ export function Badges(): SpaElement {
 			</demo-row>
 			<TextBlock variant="subtle">People are squares</TextBlock>
 			<demo-row>
-				<ContactAvatar name="Ana Ferreira" hue="magenta" />
-				<ContactAvatar name="Kofi Mensah" size="medium" hue="orange" />
+				<ContactAvatar name="Ana Ferreira" />
+				<ContactAvatar name="Kofi Mensah" size="medium" />
 				<ContactAvatar
 					name="Lin Wei"
 					size="medium"

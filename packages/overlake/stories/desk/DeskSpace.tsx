@@ -98,7 +98,6 @@ export function DeskSpace(props: { index: number }): SpaElement {
 	return (
 		<desk-space
 			class={css.class}
-			data-accent={plan?.hue}
 			data-space={props.index}
 			style={{ "--space-index": props.index }}
 			data-current={getView().space === props.index ? `` : undefined}

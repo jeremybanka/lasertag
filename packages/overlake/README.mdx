@@ -38,9 +38,10 @@ It runs Storybook's HTML framework, and each story mounts an SPA view with
 SPA's own `stage`, from `@atom.io/spa/storybook` (`stories/SpaStage.ts`); no
 React is involved. The toolbar's
 palette control starts on the sky, which its weather and time controls set
-("now" reads this computer's clock, with the sun up from seven to seven). It
-can swap the sky for the Colorclock, which the accent control moves around,
-or for one of the fixed palettes below.
+("now" reads this computer's clock and system scheme, with the sun up from
+seven to seven). "live sky" runs the real sky service instead, which asks
+where you are. The control can also swap the sky for one of the fixed
+palettes below.
 
 ```bash
 pnpm --filter overlake run check:types
@@ -332,22 +333,17 @@ and a wrap panel, which is CSS's `flex-wrap`.
 
 ## Palettes
 
-With nothing set, the page is a clear sky (see [Skies](#skies)): `clear-day`,
-or `clear-night` when the system is dark. Put `data-palette` on any element
-and everything inside it takes another palette instead:
+The palettes are the sky's (see [Skies](#skies)), and they are the default:
+with nothing set, the page is `cloudy-night`, or `cloudy-day` when the system
+prefers light, until the sky service knows the hour and the weather. Put
+`data-palette` on any element and everything inside it takes another palette
+instead:
 
 ```html
 <html data-palette="kim-orange"></html>
 ```
 
-`data-palette="colorclock"` brings back the Colorclock, with `data-accent`
-choosing its hour:
-
-```html
-<html data-palette="colorclock" data-accent="magenta"></html>
-```
-
-The other fixed palettes:
+Besides the skies there are eight fixed palettes:
 
 | Name           | Page      | Tiles     | Ink on tiles | From                               |
 | -------------- | --------- | --------- | ------------ | ---------------------------------- |
@@ -375,8 +371,7 @@ pairs of tokens carry what "accent" used to do alone:
 - `--bg-wash-1` to `--bg-wash-3`: the page color moved toward the tile
   color, for large quiet surfaces behind content and for the dots of
   `DitherBackdrop` (experimental). Each stands a mild, fixed contrast from
-  the page, 1.15, 1.3 and 1.5 to 1, the same in every palette and under every
-  Colorclock accent. A wash steps toward the tile's lightness where it can
+  the page, 1.15, 1.3 and 1.5 to 1, the same in every palette. A wash steps toward the tile's lightness where it can
   reach that without turning white, and away otherwise. The generator fails
   if second-line text would fall under 4.5 to 1 on the strongest.
 - `--grain-blend`, `--grain-opacity` and their `--grain-ground-*` pair: how
@@ -388,11 +383,9 @@ pairs of tokens carry what "accent" used to do alone:
   that reads on the page at 4.5 to 1, and otherwise the same hue made lighter
   or darker until it does.
 
-A palette is the whole scheme, so inside one the `hue` props and nested
-`data-accent` scopes do nothing, except in the Colorclock. A page that names
-no palette keeps them: a `data-accent` scope on the default sky is a patch of
-the Colorclock. Palettes can nest: a dark panel on a light
-page is `data-palette="kim-charcoal"` on the panel.
+A palette is the whole scheme: every tile is the palette's tile color.
+Palettes can nest: a dark panel on a light page is
+`data-palette="kim-charcoal"` on the panel.
 
 Kim's deck gives no values. The colors were sampled from his slide, and the
 rules above for text and controls are this library's, not his. He drew
@@ -425,11 +418,10 @@ the page's own hue just short of white, not white. Soft text is the ink at
 the phone's opacities, or as much more as it takes to read on the page and
 on the strongest wash.
 
-The Colorclock and the palettes from Metro and Andrew Kim predate the
-principles, and some of their defining colors break them: white on Metro's
-blue is 2.9 to 1, and indigo and violet on black are under 3. Those are
-reported when the tokens are generated, not refused, until each one is
-settled.
+The palettes from Metro and Andrew Kim predate the principles, and some of
+their defining colors break them: white on Metro's blue is 2.9 to 1, and
+Kim's charcoal and navy tiles barely stand off black. Those are reported when
+the tokens are generated, not refused, and kept as drawn.
 
 ### Skies
 
@@ -438,8 +430,7 @@ so the screen can take on the light outside: `clear`, `partly-cloudy`,
 `cloudy`, `rain`, `snow` and `smog`, each at `dawn`, `day`, `dusk` and
 `night`, named `rain-dusk` and so on. Dawn and day are light; dusk and night
 are dark. The page carries the sky only as a cast, and the tiles carry the
-rest. With no palette named, the page is `clear-day`, or `clear-night` when
-the system is dark.
+rest.
 
 Night has no blue, so it is lit the way people light a room at night: a clear
 night is the deep red of an observatory, rain is wet olive, snow is warm
@@ -451,21 +442,58 @@ tile's lightness so its text and its edge both clear their contrast with a
 margin, taking the lightest tile by day and the middle of the window by
 night, and writes the table in `src/sky.ts`.
 
-overlake does not know the weather. The application does, and names the
-palette:
+#### Following the sky
+
+`followTheSky()` keeps the page's palette in step with the person, the hour
+and the weather, and returns a function that stops it:
 
 ```ts
-import { daypartAt, skyPalette } from "overlake"
+import { followTheSky } from "overlake"
 
-const daypart = daypartAt(new Date(), { sunrise, sunset })
-document.documentElement.dataset.palette = skyPalette(`rain`, daypart)
+const stop = followTheSky({ locate: true })
 ```
 
-`daypartAt` calls the 45 minutes on either side of sunrise dawn, and the same
-around sunset dusk; a third argument changes that. When one sky palette
-replaces another, every color fades over `--duration-sky` (1.6 seconds), or
-at once under `prefers-reduced-motion`. `SKY_CONDITIONS`, `DAYPARTS` and
-`SKIES` are exported for building a picker.
+It decides in this order:
+
+1. **Dark by default.** Knowing nothing, the page is `cloudy-night`.
+2. **The person's preference overrules everything.** It follows
+   `prefers-color-scheme` as it changes. Light gets the light palettes,
+   dawn and day; dark gets dusk and night. The sun never flips the scheme.
+3. **Where they are gives the weather and the sun.** With `locate: true` it
+   asks the browser for the location, once, and the browser asks the person.
+   Open-Meteo, which is free and needs no key, gives the weather, the times
+   of sunrise and sunset, and the air quality; unhealthy air (a US index over
+   100) reads as smog unless it is raining or snowing. It asks again every
+   half hour.
+4. **The hour picks between the scheme's two palettes.** In dark, dusk while
+   the sun is up and for an hour after it sets, then night until sunrise. In
+   light, dawn from sunset until an hour after sunrise, then day. Without sun
+   times, dark is night and light is day.
+
+When it changes palette, every color fades over `--duration-sky` (1.6
+seconds), or at once under `prefers-reduced-motion`.
+
+It is atom.io state, in `src/state/sky.ts`, and each piece can be read or set
+on its own: a native shell that knows the location sets `locationAtom`
+instead of asking, and a test fixes the hour with `skyClockAtom`.
+
+| State                  | What it holds                                                         |
+| ---------------------- | --------------------------------------------------------------------- |
+| `schemePreferenceAtom` | `light`, `dark`, or `null` when the system says nothing               |
+| `skySchemeSelector`    | the preference, or dark                                               |
+| `locationAtom`         | latitude and longitude, once known                                    |
+| `skyClockAtom`         | the time the sky is painted for; `followTheSky` ticks it each minute  |
+| `weatherSelector`      | loadable: Open-Meteo's report for the location, or `null` without one |
+| `sunTimesAtom`         | sunrise and sunset from yesterday through tomorrow, from the report   |
+| `skyConditionAtom`     | the weather, from the report; the last one stays while it reloads     |
+| `isDarkSelector`       | whether the sun is down, or `null` without sun times                  |
+| `skyDaypartSelector`   | the part of the day to paint, by the rules above                      |
+| `skyPaletteSelector`   | the palette name, as `followTheSky` puts it on the page               |
+
+The rules are also plain functions: `skyDaypart(scheme, now, sunTimes)`,
+`isDarkAt(now, sunTimes)`, `skyConditionOf(weatherCode, airQuality)` and
+`skyPalette(condition, daypart)`. `SKY_CONDITIONS`, `DAYPARTS` and `SKIES`
+are exported for building a picker.
 
 ## The desk (experimental)
 
@@ -640,8 +668,8 @@ Where it pushed back:
   caller might want has to be a prop. `PushButton` grew `stretch` for exactly
   this reason. Expect a component library on Lasertag to carry more props
   than a utility-class one.
-- **Theming sits outside the analysis.** The Colorclock tokens and the
-  `[data-accent]` and `[data-palette]` scopes are global CSS. Lasertag has
+- **Theming sits outside the analysis.** The palette tokens and the
+  `[data-palette]` scopes are global CSS. Lasertag has
   nothing to say about them, for or against.
 
 What SPA made easier or harder:
