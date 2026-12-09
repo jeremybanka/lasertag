@@ -11,7 +11,7 @@ import { NoiseGrain } from "../src/NoiseGrain.tsx"
 import { PageHeader } from "../src/PageHeader.tsx"
 import { PanoramaItem } from "../src/PanoramaItem.tsx"
 import { PanoramaView } from "../src/PanoramaView.tsx"
-import type { Daypart } from "../src/sky.ts"
+import type { Daypart, SkyCondition } from "../src/sky.ts"
 import { DAYPARTS, SKY_CONDITIONS, skyPalette } from "../src/sky.ts"
 import { SkyBackdrop } from "../src/SkyBackdrop.tsx"
 import { StartTile } from "../src/StartTile.tsx"
@@ -506,7 +506,7 @@ export function SkyStart(): SpaElement {
 
 const SKY_NOTES = {
 	clear: `A glow where the sun is; stars by night, a few at dusk.`,
-	"partly-cloudy": `Cumulus drifting across the clear sky, lit on the side that faces the sun.`,
+	"partly-cloudy": `Cumulus that frays into wisps at its edges, lit on the side that faces the sun, under high cirrus.`,
 	cloudy: `Billowing cloud over most of the sky, its undersides in shade.`,
 	rain: `Water on the glass: beads gather and dry, and heavy drops run down in starts and stops, wiping a path.`,
 	snow: `Overcast, and flakes falling and swaying in three layers.`,
@@ -542,5 +542,89 @@ export function SkyBoard(): SpaElement {
 				))}
 			</demo-board>
 		</demo-page>
+	)
+}
+
+/**
+ * A tile that is a window onto the sky: the tile takes the page color and
+ * its text the ink, and the ink is checked against the strongest wash, so
+ * it reads over anything the sky draws.
+ */
+function WeatherTile(props: {
+	title: string
+	temperature: string
+	size?: `medium` | `wide`
+	condition?: SkyCondition
+}): SpaElement {
+	return (
+		<demo-window>
+			<StartTile title={props.title} size={props.size ?? `medium`}>
+				<SkyBackdrop condition={props.condition} />
+				<demo-temperature>{props.temperature}</demo-temperature>
+			</StartTile>
+		</demo-window>
+	)
+}
+
+/** The sky in tiles: the page's own weather, and two others beside it. */
+export function SkyTiles(): SpaElement {
+	return (
+		<demo-phone>
+			<demo-screen data-start="">
+				<TileGrid>
+					<WeatherTile size="wide" title="Here" temperature="12°" />
+					<WeatherTile
+						title="Lisbon"
+						temperature="19°"
+						condition="partly-cloudy"
+					/>
+					<WeatherTile title="Oslo" temperature="−3°" condition="snow" />
+					<StartTile title="People" count={3}>
+						<MetroIcon name="people" />
+					</StartTile>
+					<StartTile title="Mail">
+						<MetroIcon name="mail" />
+					</StartTile>
+					<WeatherTile title="Seattle" temperature="9°" condition="rain" />
+					<WeatherTile title="Cairo" temperature="31°" condition="smog" />
+				</TileGrid>
+			</demo-screen>
+		</demo-phone>
+	)
+}
+
+/** A panorama over the sky, which pans slower than its sections. */
+export function SkyPanorama(): SpaElement {
+	return (
+		<demo-phone>
+			<PanoramaView title="weather" backdrop={<SkyBackdrop />}>
+				<PanoramaItem header="today">
+					<TextBlock variant="large">12°, rain until four</TextBlock>
+					<TextBlock variant="subtle">
+						Clearing by evening. Wind from the southwest at 14 kilometers an
+						hour.
+					</TextBlock>
+					<TileGrid>
+						<StartTile title="Ana">
+							<ContactAvatar name="Ana Ferreira" size="medium" />
+						</StartTile>
+						<StartTile title="Studio B">
+							<MetroIcon name="people" />
+						</StartTile>
+					</TileGrid>
+				</PanoramaItem>
+				<PanoramaItem header="this week">
+					<ListRow primary="Wednesday" secondary="Rain, 9° to 12°" />
+					<ListRow primary="Thursday" secondary="Cloudy, 8° to 11°" />
+					<ListRow primary="Friday" secondary="Partly cloudy, 7° to 13°" />
+					<ListRow primary="Saturday" secondary="Clear, 5° to 14°" />
+				</PanoramaItem>
+				<PanoramaItem header="places">
+					<ListRow primary="Lisbon" secondary="Partly cloudy, 19°" />
+					<ListRow primary="Oslo" secondary="Snow, −3°" />
+					<ListRow primary="Cairo" secondary="Smog, 31°" />
+				</PanoramaItem>
+			</PanoramaView>
+		</demo-phone>
 	)
 }

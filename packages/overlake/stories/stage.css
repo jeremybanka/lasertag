@@ -154,3 +154,16 @@ demo-plate > demo-caption {
 demo-phone > demo-screen[data-over] {
 	position: relative;
 }
+
+/* A weather tile: a window onto the sky, in the page color with ink text. */
+demo-window {
+	display: contents;
+	--color-tile: var(--bg-color);
+	--color-on-tile: var(--fg-color);
+}
+
+demo-temperature {
+	position: relative;
+	font-size: calc(56 * var(--rpx));
+	font-weight: var(--font-weight-light);
+}
