@@ -101,11 +101,33 @@ float stars(vec2 p, float t, float amount) {
 	return sum * amount * smoothstep(0.1, 0.7, p.y);
 }
 
-float clouds(vec2 p, float t, float cover) {
-	float n = fbm(p * vec2(1.1, 2.2) + vec2(t * 0.012, 0.0));
-	float body = smoothstep(1.0 - cover - 0.12, 1.0 - cover + 0.28, n);
-	float shade = 0.65 + 0.35 * fbm(p * 3.0 + vec2(t * 0.02, 3.0));
-	return body * shade;
+// How much cloud is at a point. The noise is warped by noise, which curls
+// its edges into billows instead of leaving them as smooth blobs.
+float density(vec2 p, float t) {
+	vec2 q = p * vec2(3.0, 3.6) + vec2(t * 0.03, 0.0);
+	vec2 warp = vec2(
+		fbm(q * 0.7 + vec2(0.0, t * 0.01)),
+		fbm(q * 0.7 + vec2(5.2, 1.3))
+	);
+	// Warped noise gathers around 0.46 with a spread of about 0.12; this
+	// spreads it nearly evenly over 0 to 1, so \`cover\` is the share of sky
+	// the cloud covers.
+	return clamp((fbm(q + warp * 0.8) - 0.457) * 2.6 + 0.5, 0.0, 1.0);
+}
+
+// Cumulus: firm, cottony edges, lit on the side that faces the sun and
+// shaded underneath. Returns how much cloud there is and how bright it is.
+vec2 clouds(vec2 p, float t, float cover, vec2 sun) {
+	float d = density(p, t);
+	float edge = 1.0 - cover;
+	float body = smoothstep(edge, edge + 0.16, d);
+	if (body <= 0.0) return vec2(0.0);
+	// Where the cloud thins toward the sun, its surface faces the light.
+	vec2 toward = normalize(sun - p) * 0.018;
+	float lit = clamp((d - density(p + toward, t)) * 6.0 + 0.5, 0.0, 1.0);
+	float core = smoothstep(edge + 0.1, edge + 0.5, d);
+	float bright = 0.5 + 0.5 * lit - 0.22 * core * (1.0 - lit);
+	return vec2(body, bright);
 }
 
 float overcast(vec2 p, float t) {
@@ -114,24 +136,95 @@ float overcast(vec2 p, float t) {
 	return 0.2 + 0.45 * low + 0.25 * high;
 }
 
-float rain(vec2 p, float t) {
-	// Slanted a little, as rain is in any wind.
+// Rain far off, behind the glass: faint slanted streaks.
+float streaks(vec2 p, float t) {
 	vec2 q = vec2(p.x + p.y * 0.12, p.y);
 	float sum = 0.0;
-	for (int layer = 0; layer < 3; layer++) {
+	for (int layer = 0; layer < 2; layer++) {
 		float depth = float(layer);
-		float columns = 34.0 + depth * 26.0;
+		float columns = 40.0 + depth * 30.0;
 		float column = floor(q.x * columns);
 		float h = hash(vec2(column, depth));
-		if (h > 0.5) continue;
+		if (h > 0.4) continue;
 		float across = abs(fract(q.x * columns) - 0.5);
-		float speed = (1.6 - depth * 0.35) * (0.8 + h * 0.4);
+		float speed = (1.5 - depth * 0.4) * (0.8 + h * 0.4);
 		float phase = fract(q.y * 0.9 + t * speed + h * 7.0);
-		float tail = 0.16 - depth * 0.03;
+		float tail = 0.14 - depth * 0.03;
 		float streak = phase < tail ? phase / tail : 0.0;
-		sum += streak * smoothstep(0.18, 0.0, across) * (0.9 - depth * 0.25);
+		sum += streak * smoothstep(0.18, 0.0, across) * (0.8 - depth * 0.3);
 	}
 	return sum;
+}
+
+// A bead of water on the glass, as a small lens: a highlight up and to the
+// left, a crescent of shadow down and to the right. \`local\` and \`r\` are in
+// the same units; the result is about -0.3 to 0.9.
+float bead(vec2 local, float r) {
+	float d = length(local);
+	if (r <= 0.0 || d > r) return 0.0;
+	float body = smoothstep(r, r * 0.75, d);
+	float light = dot(local / r, vec2(-0.53, 0.85));
+	float shine = smoothstep(r * 0.4, 0.0, length(local - r * vec2(-0.28, 0.38)));
+	return body * (0.18 + 0.3 * light) + 0.6 * shine;
+}
+
+// Beads that gather on the glass and dry away, in two sizes.
+float beads(vec2 p, float t) {
+	float sum = 0.0;
+	for (int layer = 0; layer < 2; layer++) {
+		float size = layer == 0 ? 16.0 : 34.0;
+		vec2 q = p * size;
+		vec2 cell = floor(q);
+		float h = hash(cell + float(layer) * 11.0);
+		if (h > 0.6) continue;
+		vec2 at = vec2(hash(cell + 1.3), hash(cell + 7.1)) * 0.5 + 0.25;
+		float life = fract(t * 0.04 + h * 9.0);
+		float grown = smoothstep(0.0, 0.15, life) * smoothstep(1.0, 0.75, life);
+		float r = (0.14 + 0.16 * hash(cell + 3.3)) * grown;
+		sum += bead(fract(q) - at, r) * (layer == 0 ? 1.0 : 0.6);
+	}
+	return sum;
+}
+
+// Drops that grow too heavy and run down the glass in starts and stops,
+// wiping a path and leaving a trail of smaller beads behind them. Returns
+// the water drawn, and how much of the glass the drops have wiped.
+vec2 runs(vec2 p, float t) {
+	float columns = 9.0;
+	float col = floor(p.x * columns);
+	float h = hash(vec2(col, 4.2));
+	if (h > 0.65) return vec2(0.0);
+	// Stop, then slide: the drop waits for enough water to move it.
+	float rate = 0.6 + h;
+	float k = t * rate + h * 5.0;
+	float travelled = (floor(k) + smoothstep(0.35, 1.0, fract(k))) * (0.07 + 0.06 * h) / rate * 1.4;
+	float y = 1.25 - fract(travelled / 1.7 + h) * 1.7;
+	// Its path wanders, and the trail follows the same path.
+	float path = (col + 0.5 + 0.22 * sin(p.y * 6.0 + h * 20.0)) / columns;
+	vec2 local = vec2(p.x - path, p.y - y) * columns;
+	// Fatter at the bottom, drawn out above.
+	vec2 shaped = vec2(local.x, local.y > 0.0 ? local.y * 0.62 : local.y);
+	float drop = bead(shaped, 0.27 + 0.07 * h);
+	float above = p.y - y;
+	float wiped = smoothstep(0.2, 0.1, abs(local.x))
+		* step(0.0, above) * smoothstep(0.6, 0.15, above);
+	// What it leaves behind: a line of small beads, drying as it goes.
+	vec2 tq = vec2(local.x, above * columns * 2.6);
+	float tcell = floor(tq.y);
+	float th = hash(vec2(tcell, col));
+	float fade = smoothstep(0.5, 0.05, above) * step(0.05, above);
+	float trail = th < 0.6
+		? bead(vec2(tq.x + (th - 0.3) * 0.1, fract(tq.y) - 0.5), 0.09 * fade)
+		: 0.0;
+	return vec2(drop + trail, wiped);
+}
+
+float rain(vec2 p, float t) {
+	vec2 running = runs(p, t);
+	return streaks(p, t) * 0.25
+		+ beads(p, t) * (1.0 - running.y)
+		+ running.x
+		- running.y * 0.05;
 }
 
 float snow(vec2 p, float t) {
@@ -167,23 +260,28 @@ float weather(vec2 scene, vec2 p, float aspect, float t) {
 	if (condition < 0.5) {
 		return glow(p, part, aspect, t) * (1.0 - starry * 0.7) + stars(p, t, starry);
 	}
+	vec2 sun = sunAt(part, aspect);
 	if (condition < 1.5) {
-		float clear = glow(p, part, aspect, t) * 0.75 + stars(p, t, starry * 0.6);
-		float cloud = clouds(p, t, 0.38);
-		return mix(clear * 0.7, 0.55 + 0.4 * cloud, smoothstep(0.0, 0.6, cloud));
+		float clear = glow(p, part, aspect, t) * 0.6 + stars(p, t, starry * 0.6);
+		vec2 cloud = clouds(p, t, 0.42, sun);
+		return mix(clear, cloud.y, cloud.x);
 	}
-	if (condition < 2.5) return overcast(p, t);
-	if (condition < 3.5) return overcast(p, t) * 0.55 + rain(p, t) * 0.75;
+	if (condition < 2.5) {
+		float gaps = overcast(p, t) * 0.5;
+		vec2 cloud = clouds(p, t, 0.8, sun);
+		return mix(gaps, 0.15 + 0.75 * cloud.y, cloud.x);
+	}
+	if (condition < 3.5) return overcast(p, t) * 0.45 + rain(p, t) * 0.7;
 	if (condition < 4.5) return overcast(p, t) * 0.45 + 0.1 + snow(p, t) * 0.8;
 	return smog(p, t);
 }
 
 // On a light page the washes are darker than the page, so the sky sits at
-// the washes and whatever is light, the sun, a flake, a streak of rain,
+// the washes and whatever is light, the sun, a flake, a drop's highlight,
 // rises toward the page. On a dark page it is the other way up.
 float field(vec2 scene, vec2 p, float aspect, float t) {
 	float v = weather(scene, p, aspect, t);
-	return scene.y < 1.5 ? 0.62 * (1.0 - clamp(v, 0.0, 1.0)) : v;
+	return scene.y < 1.5 ? 0.8 * (1.0 - clamp(v, 0.0, 1.0)) : v;
 }
 
 vec3 ramp(float v) {
