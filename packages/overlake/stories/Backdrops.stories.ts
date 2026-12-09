@@ -8,7 +8,9 @@ import {
 	GrainPanorama,
 	GrainStart,
 	SkyBoard,
+	SkyPanorama,
 	SkyStart,
+	SkyTiles,
 } from "./Backdrops.demo.tsx"
 import { stage } from "./SpaStage.ts"
 
@@ -23,3 +25,5 @@ export const GrainInPanorama = stage(GrainPanorama)
 export const GrainOnStart = stage(GrainStart)
 export const Sky = stage(SkyStart)
 export const SkySet = stage(SkyBoard)
+export const SkyInTiles = stage(SkyTiles)
+export const SkyInPanorama = stage(SkyPanorama)

@@ -104,30 +104,47 @@ float stars(vec2 p, float t, float amount) {
 // How much cloud is at a point. The noise is warped by noise, which curls
 // its edges into billows instead of leaving them as smooth blobs.
 float density(vec2 p, float t) {
-	vec2 q = p * vec2(3.0, 3.6) + vec2(t * 0.03, 0.0);
+	vec2 q = p * vec2(2.4, 3.0) + vec2(t * 0.03, 0.0);
 	vec2 warp = vec2(
-		fbm(q * 0.7 + vec2(0.0, t * 0.01)),
-		fbm(q * 0.7 + vec2(5.2, 1.3))
+		fbm(q * 0.6 + vec2(0.0, t * 0.01)),
+		fbm(q * 0.6 + vec2(5.2, 1.3))
 	);
 	// Warped noise gathers around 0.46 with a spread of about 0.12; this
 	// spreads it nearly evenly over 0 to 1, so \`cover\` is the share of sky
 	// the cloud covers.
-	return clamp((fbm(q + warp * 0.8) - 0.457) * 2.6 + 0.5, 0.0, 1.0);
+	return clamp((fbm(q + warp * 0.9) - 0.457) * 2.6 + 0.5, 0.0, 1.0);
 }
 
-// Cumulus: firm, cottony edges, lit on the side that faces the sun and
-// shaded underneath. Returns how much cloud there is and how bright it is.
+// Cumulus, as vapor rather than paper: thin cloud is see-through and only
+// the thick of it is solid; fine noise eats into the thin parts so the edges
+// fray into wisps; and it is lit on the side that faces the sun, shaded
+// where it is deep. Returns how much cloud there is and how bright it is.
 vec2 clouds(vec2 p, float t, float cover, vec2 sun) {
-	float d = density(p, t);
-	float edge = 1.0 - cover;
-	float body = smoothstep(edge, edge + 0.16, d);
-	if (body <= 0.0) return vec2(0.0);
+	float thick = density(p, t) - (1.0 - cover);
+	if (thick < -0.2) return vec2(0.0);
+	float detail = fbm(p * vec2(9.0, 12.0) + vec2(t * 0.05, 0.0));
+	float thin = 1.0 - smoothstep(0.0, 0.35, thick);
+	float eroded = thick - (detail - 0.45) * 0.4 * thin;
+	float body = smoothstep(-0.03, 0.32, eroded);
+	if (body <= 0.001) return vec2(0.0);
 	// Where the cloud thins toward the sun, its surface faces the light.
 	vec2 toward = normalize(sun - p) * 0.018;
-	float lit = clamp((d - density(p + toward, t)) * 6.0 + 0.5, 0.0, 1.0);
-	float core = smoothstep(edge + 0.1, edge + 0.5, d);
-	float bright = 0.5 + 0.5 * lit - 0.22 * core * (1.0 - lit);
+	float lit = clamp(
+		(thick - density(p + toward, t) + (1.0 - cover)) * 6.0 + 0.5,
+		0.0,
+		1.0
+	);
+	float core = smoothstep(0.1, 0.5, thick);
+	float bright = 0.45 + 0.5 * lit - 0.25 * core * (1.0 - lit)
+		+ 0.12 * (detail - 0.5);
 	return vec2(body, bright);
+}
+
+// Cirrus: high, thin streaks drawn out by the wind.
+float cirrus(vec2 p, float t) {
+	vec2 q = vec2(p.x * 1.3 + t * 0.02, p.y * 7.0 + sin(p.x * 1.7 + t * 0.01) * 0.9);
+	float n = fbm(q + vec2(fbm(q * 0.5) * 1.6, 0.0));
+	return smoothstep(0.52, 0.8, n) * smoothstep(0.25, 0.85, p.y);
 }
 
 float overcast(vec2 p, float t) {
@@ -262,7 +279,8 @@ float weather(vec2 scene, vec2 p, float aspect, float t) {
 	}
 	vec2 sun = sunAt(part, aspect);
 	if (condition < 1.5) {
-		float clear = glow(p, part, aspect, t) * 0.6 + stars(p, t, starry * 0.6);
+		float clear = glow(p, part, aspect, t) * 0.6 + stars(p, t, starry * 0.6)
+			+ cirrus(p, t) * 0.3;
 		vec2 cloud = clouds(p, t, 0.42, sun);
 		return mix(clear, cloud.y, cloud.x);
 	}

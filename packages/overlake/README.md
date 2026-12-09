@@ -289,14 +289,14 @@ Sizes are exact minified and level-9 gzip JavaScript byte counts. Declarations, 
 
 | Import                 | Minified JS |  Gzip JS |
 | ---------------------- | ----------: | -------: |
-| `overlake`             |   105,711 B | 37,803 B |
+| `overlake`             |   106,419 B | 38,043 B |
 | `overlake/foundations` |    19,913 B |  7,459 B |
 
 ### Usage examples
 
 | Recipe       | Entry                       | Minified JS | Gzip JS |
 | ------------ | --------------------------- | ----------: | ------: |
-| start screen | `examples/start-screen.tsx` |    16,535 B | 5,390 B |
+| start screen | `examples/start-screen.tsx` |    16,535 B | 5,391 B |
 
 Report maintained with [tonnage](https://github.com/jeremybanka/tonnage).
 
@@ -558,7 +558,9 @@ are exported for building a picker.
 #### The sky, moving (experimental)
 
 `SkyBackdrop` draws the weather behind the page: a glow where the sun is,
-stars at night, cumulus lit from the sun's side, water on the glass that
+stars at night, cloud that is solid only where it is thick and frays into
+wisps at its edges, lit from the sun's side, with cirrus streaking high
+above it, water on the glass that
 gathers into beads and runs down in drops, snow falling in three layers, and
 smog lying in bands. It reads the sky from the nearest `data-palette`, so on a
 page `followTheSky` keeps it follows along, and it fades from one condition to
@@ -577,6 +579,12 @@ at all while the page is hidden or the canvas is out of view. Under
 `prefers-reduced-motion` it draws one still frame and redraws only when the
 sky changes. Without WebGL it draws nothing and the page shows through.
 `paintSky(canvas, { scene })` is the same renderer without the component.
+
+It also works as a panorama's `backdrop`, where it pans slower than the
+sections, and inside a tile, as a window onto the sky. A tile like that
+wants `--color-tile: var(--bg-color)` and `--color-on-tile: var(--fg-color)`,
+so its text is the ink, which is checked against the strongest wash; Storybook
+shows both under Experiments/Backdrops.
 
 ## The desk (experimental)
 
