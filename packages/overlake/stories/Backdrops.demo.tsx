@@ -11,6 +11,9 @@ import { NoiseGrain } from "../src/NoiseGrain.tsx"
 import { PageHeader } from "../src/PageHeader.tsx"
 import { PanoramaItem } from "../src/PanoramaItem.tsx"
 import { PanoramaView } from "../src/PanoramaView.tsx"
+import type { Daypart } from "../src/sky.ts"
+import { DAYPARTS, SKY_CONDITIONS, skyPalette } from "../src/sky.ts"
+import { SkyBackdrop } from "../src/SkyBackdrop.tsx"
 import { StartTile } from "../src/StartTile.tsx"
 import { TextBlock } from "../src/TextBlock.tsx"
 import { TileGrid } from "../src/TileGrid.tsx"
@@ -467,5 +470,77 @@ export function GrainStart(): SpaElement {
 				</TileGrid>
 			</demo-screen>
 		</demo-phone>
+	)
+}
+
+/** The Start screen over the moving sky, which follows the toolbar. */
+export function SkyStart(): SpaElement {
+	return (
+		<demo-phone>
+			<SkyBackdrop />
+			<demo-screen data-start="" data-over="">
+				<TileGrid>
+					<StartTile title="People" count={3}>
+						<MetroIcon name="people" />
+					</StartTile>
+					<StartTile title="Mail">
+						<MetroIcon name="mail" />
+					</StartTile>
+					<StartTile size="wide" title="Calendar">
+						31
+					</StartTile>
+					<StartTile title="Camera">
+						<MetroIcon name="camera" />
+					</StartTile>
+					<StartTile title="Music">
+						<MetroIcon name="play" />
+					</StartTile>
+				</TileGrid>
+				<TextBlock variant="subtle">
+					Second-line text, to read against the sky.
+				</TextBlock>
+			</demo-screen>
+		</demo-phone>
+	)
+}
+
+const SKY_NOTES = {
+	clear: `A glow where the sun is; stars by night, a few at dusk.`,
+	"partly-cloudy": `The clear sky, with cloud drifting across it.`,
+	cloudy: `Two layers of overcast moving at their own speeds.`,
+	rain: `Overcast, and rain falling in three layers, slanted by the wind.`,
+	snow: `Overcast, and flakes falling and swaying in three layers.`,
+	smog: `Haze lying in bands, heaviest near the ground.`,
+} as const
+
+/** Each condition at the toolbar's part of the day, side by side. */
+export function SkyBoard(): SpaElement {
+	const named = document.documentElement.dataset[`palette`] ?? ``
+	const daypart: Daypart =
+		DAYPARTS.find((part) => named.endsWith(`-${part}`)) ?? `night`
+	return (
+		<demo-page data-wide>
+			<PageHeader application="Experiments" title="moving skies" />
+			<TextBlock variant="subtle">
+				Each weather at the toolbar's time of day, drawn by one shader in the
+				palette's own page and wash colors, never stronger than the third wash,
+				so text over it keeps its contrast.
+			</TextBlock>
+			<demo-board>
+				{SKY_CONDITIONS.map((condition) => (
+					<demo-plate
+						key={condition}
+						data-palette={skyPalette(condition, daypart)}
+						style={{ background: `var(--bg-color)`, color: `var(--fg-color)` }}
+					>
+						<SkyBackdrop />
+						<demo-caption>
+							<TextBlock variant="large">{condition}</TextBlock>
+							<TextBlock variant="subtle">{SKY_NOTES[condition]}</TextBlock>
+						</demo-caption>
+					</demo-plate>
+				))}
+			</demo-board>
+		</demo-page>
 	)
 }

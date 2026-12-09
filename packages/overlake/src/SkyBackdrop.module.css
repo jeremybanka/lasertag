@@ -1,0 +1,16 @@
+/*
+ * The canvas fills the backdrop, which fills its positioned ancestor. Until
+ * the first frame, and without WebGL, the page shows through.
+ */
+sky-backdrop.class {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	pointer-events: none;
+}
+
+sky-backdrop.class > canvas {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
