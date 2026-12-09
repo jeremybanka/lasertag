@@ -321,8 +321,8 @@ importers:
         specifier: 0.10.3
         version: 0.10.3(zod@4.6.7)
       css-modules-content-mapper:
-        specifier: 0.5.0
-        version: 0.5.0(postcss@8.5.34)
+        specifier: 0.6.0
+        version: 0.6.0(postcss@8.5.34)
       eslint:
         specifier: 10.16.0
         version: 10.16.0(jiti@2.7.0)
@@ -3326,8 +3326,8 @@ packages:
     engines: {node: '>=22.18.0'}
     hasBin: true
 
-  css-modules-content-mapper@0.5.0:
-    resolution: {integrity: sha512-OMlJgGGuawjC/tsxHiimjYI6eRcKwitMVS/MvmbK2rmtx7RRziQf6LnfKAMgTT8+G5Hm0Kn59mOF7PCTSQnODQ==}
+  css-modules-content-mapper@0.6.0:
+    resolution: {integrity: sha512-frGfMmdccF61zBrM7hGL0hLd1bMkn/WZX7UJH8kZ7BZp+org9RMciSbYR8kIKZxGiJfsAazNfXzDTN8GmDm+2g==}
 
   cssesc@3.0.0:
     resolution: {integrity: sha512-/Tb/JcjK111nNScGob5MNtsntNM1aCNUDipB/TkwZFhyDrrE47SOx/18wF2bbjgc3ZzCSKW1T5nt5EbFoAz/Vg==}
@@ -7410,7 +7410,7 @@ snapshots:
       semver: 7.8.6
       tinyglobby: 0.2.17
 
-  css-modules-content-mapper@0.5.0(postcss@8.5.34):
+  css-modules-content-mapper@0.6.0(postcss@8.5.34):
     dependencies:
       estree-util-is-identifier-name: 3.0.0
       lodash.camelcase: 4.3.0
