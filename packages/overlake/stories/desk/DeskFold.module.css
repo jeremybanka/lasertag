@@ -59,7 +59,7 @@ desk-fold.class {
 		}
 
 		&:hover {
-			background: color-mix(in srgb, var(--bg-tint-1) 55%, transparent);
+			background: color-mix(in srgb, var(--bg-soft-1) 55%, transparent);
 		}
 
 		&:hover > span,
@@ -69,7 +69,7 @@ desk-fold.class {
 
 		/* The same band and bar as the cursor row of a list. */
 		&:focus-visible {
-			background: var(--bg-tint-1);
+			background: var(--bg-soft-1);
 			box-shadow: inset var(--stroke) 0 0 var(--color-accent);
 		}
 	}

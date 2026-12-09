@@ -51,7 +51,7 @@ form-switch.class {
 		}
 
 		&:hover > switch-track {
-			background: var(--bg-tint-3);
+			background: var(--bg-soft-3);
 		}
 
 		> input:checked + switch-track {

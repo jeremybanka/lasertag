@@ -79,7 +79,7 @@ desk-row.class {
 
 	/* The cursor: the pointer's row, or the one the keys have moved to. */
 	&[data-cursor] {
-		background: var(--bg-tint-1);
+		background: var(--bg-soft-1);
 		box-shadow: inset var(--stroke) 0 0 var(--color-accent);
 
 		> row-lead,

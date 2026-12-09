@@ -10,7 +10,7 @@ picker-page.class {
 	z-index: 10;
 	display: grid;
 	grid-template-rows: auto minmax(0, 1fr) auto;
-	background: var(--bg-tint-1);
+	background: var(--bg-soft-1);
 	color: var(--fg-color);
 	visibility: hidden;
 

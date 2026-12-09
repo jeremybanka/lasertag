@@ -14,12 +14,29 @@ frosted-pane.class {
 		/* Read by the script as the size of one cell. */
 		padding-left: var(--frost-cell);
 		pointer-events: none;
-		background-color: color-mix(in srgb, var(--bg-color) 86%, transparent);
-		-webkit-backdrop-filter: blur(calc(14 * var(--rpx)));
-		backdrop-filter: blur(calc(14 * var(--rpx)));
+		background-color: color-mix(
+			in srgb,
+			var(--bg-color) var(--frost-opacity),
+			transparent
+		);
+		-webkit-backdrop-filter: blur(calc(10 * var(--rpx)));
+		backdrop-filter: blur(calc(10 * var(--rpx)));
 		mask-image: var(--frost-mask, linear-gradient(transparent, transparent));
 		mask-size: 100% 100%;
 		mask-repeat: no-repeat;
+	}
+
+	/* Each layer in blocks more of what is behind it. */
+	> frost-glass[data-layer="1"] {
+		--frost-opacity: 40%;
+	}
+
+	> frost-glass[data-layer="2"] {
+		--frost-opacity: 55%;
+	}
+
+	> frost-glass[data-layer="3"] {
+		--frost-opacity: 70%;
 	}
 
 	> frost-content {

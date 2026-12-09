@@ -29,7 +29,7 @@ desk-message.class {
 		background: linear-gradient(
 			to bottom,
 			transparent var(--anchor-height),
-			var(--bg-tint-1) var(--anchor-height)
+			var(--bg-soft-1) var(--anchor-height)
 		);
 		box-shadow:
 			inset var(--stroke) 0 0 var(--color-accent),
@@ -43,7 +43,7 @@ desk-message.class {
 			background: linear-gradient(
 				to top,
 				transparent var(--anchor-height),
-				var(--bg-tint-1) var(--anchor-height)
+				var(--bg-soft-1) var(--anchor-height)
 			);
 		}
 

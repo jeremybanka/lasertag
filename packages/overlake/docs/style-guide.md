@@ -215,9 +215,10 @@ The sky is the default palette: one for each of five weather conditions
 (clear, partly cloudy, cloudy, rain, snow) at dawn, by day, at dusk and
 by night. Dawn and day are light pages, and dusk and night dark ones. The weather sets the hue and how much of it
 there is: a clear sky is apricot, then blue, then ember under violet, then
-the deep red of an observatory; cloud takes color away until overcast is
-nearly grey; rain is wet slate, and olive by night; snow is the brightest by
-day and keeps the night a warm grey.
+a grey night with observatory-red tiles; cloud takes color away until
+overcast is nearly grey; rain is cyan and blue-grey slate; snow is the
+brightest by day. Every night is a grey page, its sky lit from below by a
+faint warm glow, with the color left to the tiles.
 
 None of it is a picture of weather. The page holds only a cast of the sky,
 little enough that it reads as paper or as dark until it sits beside another,

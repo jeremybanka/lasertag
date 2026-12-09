@@ -186,9 +186,17 @@ function washes(
  * color is for surfaces, and it also fills the part of a control that is on.
  * The accent is for text and strokes: the tile color wherever that can be
  * read on the page, and otherwise the same hue at the nearest lightness that
- * can. A tile with no hue at all hands both jobs to the ink. The page's
- * tints, the soft text colors and the borders are the ink laid on the page
- * at the opacities of the dark theme.
+ * can. A tile with no hue at all hands both jobs to the ink. The soft text
+ * colors and the borders are the ink laid on the page at the opacities of
+ * the dark theme.
+ *
+ * The page's tints are progressively lighter and its shades progressively
+ * darker, in either scheme. Toward the ink they are the ink laid on the page
+ * at the same opacities; away from it they step evenly to the lightest
+ * surface there is, or to a little under half the page's lightness. Hard
+ * and soft name them by the scheme: hard is away from the ink, the tints of
+ * a light page and the shades of a dark one; soft is toward it, the shades
+ * of a light page and the tints of a dark one.
  */
 function paletteTokens(palette: Palette, name = palette.source): string[] {
 	const { scheme, page, ink, tile, onTile } = palette
@@ -205,13 +213,24 @@ function paletteTokens(palette: Palette, name = palette.source): string[] {
 	// Soft text is the ink at the phone's opacities, or as much more as it
 	// takes to read on the page and on the strongest wash.
 	const strongest = washes(page, tile, {})[2]
-	const soft = (alpha: number) =>
+	const softText = (alpha: number) =>
 		legible(legible(over(alpha), page, TEXT_CONTRAST), strongest, TEXT_CONTRAST)
 	// The lightest surface there is: the page's hue, short of white.
 	const top = relit(page, TOP_L, 0.5)
-	const shade = scheme === `dark` ? page : top
+	const [pageL] = toLab(parseHex(page))
+	const steps = [1, 2, 3].map((step) => step / 3)
+	const soft = [0.12, 0.2, 0.3].map(over)
+	const hard =
+		scheme === `dark`
+			? steps.map((share) => relit(page, pageL * (1 - 0.55 * share)))
+			: steps.map((share, index) =>
+					index === 2 ? top : relit(page, pageL + (TOP_L - pageL) * share),
+				)
+	const [tint, shade] = scheme === `dark` ? [soft, hard] : [hard, soft]
+	const bg = (family: string, colors: string[]) =>
+		colors.map((color, index) => `--bg-${family}-${index + 1}: ${color};`)
 	const wash = washes(page, tile, {
-		[`${name}, second-line text`]: soft(0.6),
+		[`${name}, second-line text`]: softText(0.6),
 	})
 	return [
 		`color-scheme: ${scheme};`,
@@ -231,21 +250,19 @@ function paletteTokens(palette: Palette, name = palette.source): string[] {
 		`--color-on-fill: ${neutral ? page : onTile};`,
 		``,
 		`--bg-color: ${page};`,
-		`--bg-tint-1: ${over(0.12)};`,
-		`--bg-tint-2: ${over(0.2)};`,
-		`--bg-tint-3: ${over(0.3)};`,
-		`--bg-shade-1: ${shade};`,
-		`--bg-shade-2: ${shade};`,
-		`--bg-shade-3: ${shade};`,
+		...bg(`tint`, tint),
+		...bg(`shade`, shade),
+		...bg(`hard`, hard),
+		...bg(`soft`, soft),
 		`--bg-wash-1: ${wash[0]};`,
 		`--bg-wash-2: ${wash[1]};`,
 		`--bg-wash-3: ${wash[2]};`,
 		...grainTokens(page),
 		``,
 		`--fg-color: ${ink};`,
-		`--fg-soft-1: ${soft(0.85)};`,
-		`--fg-soft-2: ${soft(0.6)};`,
-		`--fg-soft-3: ${soft(0.5)};`,
+		`--fg-soft-1: ${softText(0.85)};`,
+		`--fg-soft-2: ${softText(0.6)};`,
+		`--fg-soft-3: ${softText(0.5)};`,
 		`--fg-faint: ${over(0.4)};`,
 		``,
 		`--border-soft-1: ${over(0.15)};`,

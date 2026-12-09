@@ -3,7 +3,8 @@
  * Writes the `SKIES` table in `src/sky.ts` from the intent below.
  *
  * Each sky is given in Oklch as a page, an ink, and the hue and chroma of
- * its tiles. The tiles' lightness is solved for: it has to leave the text on
+ * its tiles. Every night page is grey, only just on the warm side: the
+ * night's color is in its tiles and in the glow the sky draws from below. The tiles' lightness is solved for: it has to leave the text on
  * a tile at 4.5 to 1 and the tile itself at 3 to 1 from the page, each with
  * a margin. Of the lightnesses that do, the one nearest the page is
  * taken, and the tile keeps only part of the chroma asked for, so tiles sit
@@ -35,7 +36,7 @@ const SKIES: Record<string, { note: string } & Record<Daypart, Intent>> = {
 		dawn: { page: [0.89, 0.03, 50], ink: [0.16, 0.02, 50], tile: [0.12, 35] },
 		day: { page: [0.91, 0.02, 235], ink: [0.16, 0.02, 240], tile: [0.14, 245] },
 		dusk: { page: [0.2, 0.04, 310], ink: [0.94, 0.012, 60], tile: [0.15, 40] },
-		night: { page: [0.15, 0.02, 30], ink: [0.93, 0.02, 60], tile: [0.09, 30] },
+		night: { page: [0.15, 0.004, 70], ink: [0.93, 0.02, 60], tile: [0.09, 30] },
 	},
 	"partly-cloudy": {
 		note: `Some cloud: the clear sky's hues with less of their color.`,
@@ -43,7 +44,7 @@ const SKIES: Record<string, { note: string } & Record<Daypart, Intent>> = {
 		day: { page: [0.9, 0.012, 230], ink: [0.16, 0.02, 235], tile: [0.1, 238] },
 		dusk: { page: [0.21, 0.03, 320], ink: [0.94, 0.012, 60], tile: [0.1, 5] },
 		night: {
-			page: [0.16, 0.012, 45],
+			page: [0.16, 0.004, 70],
 			ink: [0.93, 0.018, 65],
 			tile: [0.05, 40],
 		},
@@ -66,22 +67,22 @@ const SKIES: Record<string, { note: string } & Record<Daypart, Intent>> = {
 			tile: [0.03, 300],
 		},
 		night: {
-			page: [0.17, 0.006, 70],
+			page: [0.17, 0.004, 70],
 			ink: [0.93, 0.015, 75],
 			tile: [0.012, 70],
 		},
 	},
 	rain: {
-		note: `Rain: dimmer days, wet slate, and wet olive by night.`,
+		note: `Rain: dimmer days of cyan and blue-grey slate, and a wet grey night.`,
 		dawn: {
-			page: [0.85, 0.014, 215],
-			ink: [0.15, 0.015, 215],
-			tile: [0.045, 220],
+			page: [0.85, 0.014, 228],
+			ink: [0.15, 0.015, 228],
+			tile: [0.05, 232],
 		},
 		day: {
-			page: [0.87, 0.012, 210],
-			ink: [0.15, 0.015, 210],
-			tile: [0.055, 215],
+			page: [0.87, 0.012, 225],
+			ink: [0.15, 0.015, 225],
+			tile: [0.06, 230],
 		},
 		dusk: {
 			page: [0.19, 0.025, 250],
@@ -89,9 +90,9 @@ const SKIES: Record<string, { note: string } & Record<Daypart, Intent>> = {
 			tile: [0.08, 262],
 		},
 		night: {
-			page: [0.15, 0.012, 125],
-			ink: [0.93, 0.018, 95],
-			tile: [0.04, 130],
+			page: [0.15, 0.004, 70],
+			ink: [0.93, 0.018, 85],
+			tile: [0.012, 80],
 		},
 	},
 	snow: {
@@ -108,7 +109,7 @@ const SKIES: Record<string, { note: string } & Record<Daypart, Intent>> = {
 		},
 		dusk: { page: [0.24, 0.04, 272], ink: [0.94, 0.01, 70], tile: [0.09, 276] },
 		night: {
-			page: [0.19, 0.006, 85],
+			page: [0.19, 0.004, 70],
 			ink: [0.95, 0.012, 85],
 			tile: [0.018, 85],
 		},

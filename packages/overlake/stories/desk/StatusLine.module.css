@@ -7,7 +7,7 @@ status-line.class {
 	gap: var(--space-3);
 	height: calc(44 * var(--rpx));
 	padding: 0 var(--space-2) 0 calc(54 * var(--rpx));
-	background: var(--bg-tint-1);
+	background: var(--bg-soft-1);
 	color: var(--fg-soft-2);
 	font-size: var(--font-size-small);
 	line-height: 1;
@@ -66,7 +66,7 @@ status-line.class {
 				min-width: calc(480 * var(--rpx));
 				margin: 0;
 				padding: var(--space-half) 0;
-				background: var(--bg-tint-1);
+				background: var(--bg-soft-1);
 				color: var(--fg-soft-1);
 				list-style: none;
 

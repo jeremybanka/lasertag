@@ -29,12 +29,12 @@ form-row.class {
 	}
 
 	&:hover {
-		background: color-mix(in srgb, var(--bg-tint-1) 55%, transparent);
+		background: color-mix(in srgb, var(--bg-soft-1) 55%, transparent);
 	}
 
 	/* Where the keys are: the same band and bar as the cursor row of a list. */
 	&:focus-within {
-		background: var(--bg-tint-1);
+		background: var(--bg-soft-1);
 		box-shadow: inset var(--stroke) 0 0 var(--color-accent);
 
 		> small {

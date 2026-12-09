@@ -87,8 +87,10 @@ export function Colorclock(): SpaElement {
 			</demo-clock>
 			<TextBlock variant="title-3">the working palette</TextBlock>
 			<TextBlock variant="subtle">
-				Bold mode. One loud accent on black, with its two trine partners muted
-				into the ink and the paper. Change the accent in the toolbar.
+				The page's accent and text, and its grounds: tints are lighter and
+				shades darker in either scheme; hard steps away from the ink and soft
+				toward it, so on a light page hard is the tints and soft the shades, and
+				on a dark page the other way round. Change the palette in the toolbar.
 			</TextBlock>
 			<demo-palette>
 				{[
@@ -97,6 +99,9 @@ export function Colorclock(): SpaElement {
 					`--color-accent-hard`,
 					`--color-accent-drab`,
 					`--color-accent-muted`,
+					`--bg-shade-3`,
+					`--bg-shade-2`,
+					`--bg-shade-1`,
 					`--bg-color`,
 					`--bg-tint-1`,
 					`--bg-tint-2`,

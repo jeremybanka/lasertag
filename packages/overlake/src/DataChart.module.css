@@ -119,7 +119,7 @@ data-chart.class {
 		}
 
 		> rect[data-band] {
-			fill: var(--bg-tint-1);
+			fill: var(--bg-soft-1);
 			visibility: hidden;
 		}
 

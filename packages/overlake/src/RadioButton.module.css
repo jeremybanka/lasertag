@@ -30,7 +30,7 @@ radio-button.class {
 			height: calc(32 * var(--rpx));
 			border: var(--stroke) solid var(--fg-color);
 			border-radius: 50%;
-			background: var(--bg-shade-3);
+			background: var(--bg-hard-3);
 			color: var(--fg-color);
 
 			&::after {
@@ -53,7 +53,7 @@ radio-button.class {
 
 		> input:active + radio-mark {
 			background: var(--fg-color);
-			color: var(--bg-shade-3);
+			color: var(--bg-hard-3);
 		}
 
 		> input:focus-visible + radio-mark {

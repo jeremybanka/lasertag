@@ -41,7 +41,7 @@ demo-phone {
 	height: calc(800 * var(--rpx));
 	max-height: 100vh;
 	overflow: hidden;
-	box-shadow: 0 0 0 1px var(--bg-tint-2);
+	box-shadow: 0 0 0 1px var(--bg-soft-2);
 	/* Makes the phone the containing block for the fixed bars inside it. */
 	contain: layout paint;
 }
@@ -114,7 +114,7 @@ demo-chip {
 
 demo-chip > demo-swatch {
 	height: calc(56 * var(--rpx));
-	box-shadow: 0 0 0 1px var(--bg-tint-2);
+	box-shadow: 0 0 0 1px var(--bg-soft-2);
 }
 
 /* One sample screen per palette, side by side. */
@@ -130,7 +130,7 @@ demo-sample {
 	gap: var(--space-1);
 	width: calc(406 * var(--rpx));
 	padding: var(--space-2);
-	box-shadow: 0 0 0 1px var(--bg-tint-2);
+	box-shadow: 0 0 0 1px var(--bg-soft-2);
 }
 
 /* One backdrop experiment: a labelled window with room for the fade. */
@@ -140,7 +140,7 @@ demo-plate {
 	width: calc(480 * var(--rpx));
 	height: calc(520 * var(--rpx));
 	overflow: hidden;
-	box-shadow: 0 0 0 1px var(--bg-tint-2);
+	box-shadow: 0 0 0 1px var(--bg-soft-2);
 }
 
 demo-plate > demo-caption {
@@ -186,4 +186,29 @@ demo-desk-columns demo-stack {
 	display: flex;
 	flex-direction: column;
 	gap: var(--space-1);
+}
+
+/* Surfaces on a plain page; the sky shows through those marked data-sky. */
+demo-mask-grid {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: var(--space-2);
+}
+
+demo-window-pane,
+demo-plain-pane {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-half);
+	padding: var(--space-2);
+}
+
+demo-window-pane[data-span="wide"] {
+	grid-column: span 2;
+	min-height: calc(220 * var(--rpx));
+	justify-content: end;
+}
+
+demo-plain-pane {
+	box-shadow: inset 0 0 0 1px var(--border-soft-1);
 }

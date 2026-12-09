@@ -41,6 +41,12 @@ panorama-view.class {
 		}
 	}
 
+	/* Far off: a little wider than the window, and moving a little. */
+	&[data-distant] > panorama-backdrop {
+		--panorama-backdrop-width: 108cqw;
+		--backdrop-travel: 8cqw;
+	}
+
 	> h1 {
 		position: relative;
 		width: max-content;
@@ -93,7 +99,9 @@ panorama-view.class {
 
 @keyframes backdrop-pan {
 	to {
-		transform: translateX(calc((100% - 80cqw) * var(--pan-fraction) * -1));
+		transform: translateX(
+			calc(var(--backdrop-travel, 100% - 80cqw) * var(--pan-fraction) * -1)
+		);
 	}
 }
 

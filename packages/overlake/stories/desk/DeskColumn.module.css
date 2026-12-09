@@ -112,7 +112,7 @@ desk-column.class {
 		overflow-y: auto;
 		overscroll-behavior: contain;
 		scrollbar-width: thin;
-		scrollbar-color: var(--bg-tint-3) transparent;
+		scrollbar-color: var(--bg-soft-3) transparent;
 		/* cspell:ignore nums */
 		font-variant-numeric: tabular-nums;
 

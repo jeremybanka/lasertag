@@ -598,7 +598,7 @@ export function SkyTiles(): SpaElement {
 export function SkyPanorama(): SpaElement {
 	return (
 		<demo-phone>
-			<PanoramaView title="weather" backdrop={<SkyBackdrop />}>
+			<PanoramaView title="weather" distant backdrop={<SkyBackdrop />}>
 				<PanoramaItem header="today">
 					<TextBlock variant="large">12°, rain until four</TextBlock>
 					<TextBlock variant="subtle">
@@ -712,6 +712,47 @@ export function FrostedDesk(): SpaElement {
 					/>
 				</FrostedPane>
 			</demo-desk-columns>
+		</demo-desk>
+	)
+}
+
+/**
+ * The sky as a mask: the page is plain, and the weather shows only through
+ * the surfaces of one color, here `--bg-hard-1`, as one sky running on
+ * from one surface to the next. The story asks Storybook's page sky for
+ * this with its `sky` parameter.
+ */
+export function SkyMasked(): SpaElement {
+	return (
+		<demo-desk>
+			<PageHeader application="Weather" title="windows" />
+			<demo-mask-grid>
+				<demo-window-pane data-sky="" data-span="wide">
+					<TextBlock variant="large">12°, rain until four</TextBlock>
+					<TextBlock variant="subtle">
+						Clearing by evening. Wind from the southwest at 14 kilometers an
+						hour.
+					</TextBlock>
+				</demo-window-pane>
+				<demo-window-pane data-sky="">
+					<TextBlock variant="group-header">this week</TextBlock>
+					<ListRow primary="Wednesday" secondary="Rain, 9° to 12°" />
+					<ListRow primary="Thursday" secondary="Cloudy, 8° to 11°" />
+					<ListRow primary="Friday" secondary="Partly cloudy, 7° to 13°" />
+				</demo-window-pane>
+				<demo-plain-pane>
+					<TextBlock variant="group-header">on the page</TextBlock>
+					<TextBlock>
+						This block sits on the page itself, which stays plain: the sky is
+						behind only the surfaces that ask for it.
+					</TextBlock>
+				</demo-plain-pane>
+				<demo-window-pane data-sky="">
+					<TextBlock variant="group-header">places</TextBlock>
+					<ListRow primary="Lisbon" secondary="Partly cloudy, 19°" />
+					<ListRow primary="Oslo" secondary="Snow, −3°" />
+				</demo-window-pane>
+			</demo-mask-grid>
 		</demo-desk>
 	)
 }

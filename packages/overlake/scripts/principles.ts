@@ -37,10 +37,10 @@ export const NIGHT_BLUE_TOLERANCE = 0.002
 /** Text, and what it is read on. The first pair is body text. */
 const TEXT_PAIRS: [text: string, ground: string, ratio: number][] = [
 	[`--fg-color`, `--bg-color`, BODY_CONTRAST],
-	[`--fg-color`, `--bg-tint-1`, TEXT_CONTRAST],
-	[`--fg-color`, `--bg-tint-2`, TEXT_CONTRAST],
-	[`--fg-color`, `--bg-tint-3`, TEXT_CONTRAST],
-	[`--fg-color`, `--bg-shade-3`, TEXT_CONTRAST],
+	[`--fg-color`, `--bg-soft-1`, TEXT_CONTRAST],
+	[`--fg-color`, `--bg-soft-2`, TEXT_CONTRAST],
+	[`--fg-color`, `--bg-soft-3`, TEXT_CONTRAST],
+	[`--fg-color`, `--bg-hard-3`, TEXT_CONTRAST],
 	[`--fg-color`, `--bg-wash-3`, TEXT_CONTRAST],
 	[`--fg-soft-1`, `--bg-color`, TEXT_CONTRAST],
 	[`--fg-soft-2`, `--bg-color`, TEXT_CONTRAST],
@@ -53,7 +53,7 @@ const TEXT_PAIRS: [text: string, ground: string, ratio: number][] = [
 	[`--field-ink`, `--field-color`, TEXT_CONTRAST],
 	[`--field-ink`, `--field-edit-color`, TEXT_CONTRAST],
 	[`--color-accent-hard`, `--field-edit-color`, TEXT_CONTRAST],
-	[`--bg-shade-3`, `--fg-color`, TEXT_CONTRAST],
+	[`--bg-hard-3`, `--fg-color`, TEXT_CONTRAST],
 ]
 
 /** Things that have to be seen against the page. */
@@ -68,6 +68,12 @@ const SURFACES = [
 	`--bg-shade-1`,
 	`--bg-shade-2`,
 	`--bg-shade-3`,
+	`--bg-hard-1`,
+	`--bg-hard-2`,
+	`--bg-hard-3`,
+	`--bg-soft-1`,
+	`--bg-soft-2`,
+	`--bg-soft-3`,
 	`--bg-wash-1`,
 	`--bg-wash-2`,
 	`--bg-wash-3`,

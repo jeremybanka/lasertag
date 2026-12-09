@@ -289,7 +289,7 @@ Sizes are exact minified and level-9 gzip JavaScript byte counts. Declarations, 
 
 | Import                 | Minified JS |  Gzip JS |
 | ---------------------- | ----------: | -------: |
-| `overlake`             |   108,952 B | 39,096 B |
+| `overlake`             |   110,371 B | 39,736 B |
 | `overlake/foundations` |    19,913 B |  7,459 B |
 
 ### Usage examples
@@ -419,6 +419,16 @@ pairs of tokens carry what "accent" used to do alone:
 - `--color-fill` and `--color-on-fill`: the "on" part of a control, such as a
   switch, a slider, a progress bar or an accent button. It is the tile color,
   or the ink when the tiles are grey.
+- `--bg-tint-1` to `3` are progressively lighter than the page, and
+  `--bg-shade-1` to `3` progressively darker, in either scheme. Hard and soft
+  name the same grounds by the scheme: `--bg-hard-*` steps away from the
+  ink, the tints of a light page and the shades of a dark one, for surfaces
+  that stand forward, such as a menu or the inside of a check box;
+  `--bg-soft-*` steps toward it, the shades of a light page and the tints of
+  a dark one, for bars, pressed states and anything that recedes. Toward the
+  ink they are the ink laid on the page; away from it they step evenly to
+  the lightest surface there is, short of white, or to a little under half
+  the page's lightness.
 - `--bg-wash-1` to `--bg-wash-3`: the page color moved toward the tile
   color, for large quiet surfaces behind content and for the dots of
   `DitherBackdrop` (experimental). Each stands a mild, fixed contrast from
@@ -464,7 +474,7 @@ Four rules hold for every color overlake puts on a page:
 They live in `scripts/principles.ts`. `pnpm tokens` checks every palette it
 derives against them and refuses to write one that breaks them, and the unit
 tests check the stylesheet it wrote. Some of the derived tokens changed to
-keep them. A text field being edited, and the shades of a light page, are now
+keep them. A text field being edited, and the lightest tint of a light page, are now
 the page's own hue just short of white, not white. Soft text is the ink at
 the phone's opacities, or as much more as it takes to read on the page and
 on the strongest wash.
@@ -483,9 +493,12 @@ so the screen can take on the light outside: `clear`, `partly-cloudy`,
 are dark. The page carries the sky only as a cast, and the tiles carry the
 rest.
 
-Night has no blue, so it is lit the way people light a room at night: a clear
-night is the deep red of an observatory, rain is wet olive, snow is warm
-grey. Its text is a warm white, never `#ffffff`.
+Night has no blue, and no colored sky either: every night page is grey, only
+just on the warm side, and the moving sky is drawn in grey too, lit from below
+by a faint warm pink, the glow of a city's lamps. The night's color is in its
+tiles: the deep red of an observatory when it is clear, warmer greys under
+cloud. Its text is a warm white, never `#ffffff`. Rain by day is cyan and
+blue-grey slate.
 
 Each sky is written as intent in `scripts/solve-skies.node.ts`: the page, the
 ink, and the hue and chroma of the tiles, in Oklch. `pnpm skies` solves each
@@ -587,8 +600,19 @@ of its own covers the sky, which is how a sheet or a band stays solid. It
 returns a function that takes the sky down again. Storybook draws every
 story over it.
 
-It also works as a panorama's `backdrop`, where it pans slower than the
-sections, and inside a tile, as a window onto the sky. A tile like that
+Given `within`, a CSS selector, it shows only through those elements and
+leaves the rest of the page plain: the sky as a mask for one kind of
+surface. It is still one sky, running on unbroken from one surface to the
+next as they move. `ground` names the token it starts from instead of the
+page color, so `paintSkyBehind({ within: "[data-sky]", ground:
+"--bg-hard-1" })` turns every `data-sky` surface into a `--bg-hard-1`
+surface with the weather in it. Those surfaces should have no background of
+their own. A story asks Storybook for this with its `sky` parameter, as
+Experiments/Backdrops/Sky As Mask does.
+
+It also works as a panorama's `backdrop`. Give the panorama `distant` and the
+backdrop is barely wider than the window and barely moves, as something very
+far away should. It also works inside a tile, as a window onto the sky. A tile like that
 wants `--color-tile: var(--bg-color)` and `--color-on-tile: var(--fg-color)`,
 so its text is the ink, which is checked against the strongest wash; Storybook
 shows both under Experiments/Backdrops.
@@ -596,12 +620,14 @@ shows both under Experiments/Backdrops.
 #### Frosted glass (experimental)
 
 `FrostedPane` sets dense content, a table or a long text, on frosted glass
-over whatever moves behind the page. Under the content the glass is solid:
-the page color, a little clear, over a blur of the sky. Past the content's
-edges it breaks into dither cells that thin out into noise, so the frost
-spreads from the middle of the content and never crosses it. It is only ever
-the page color over something between the page and the third wash, so text
-on it keeps its contrast. `cell` is a cell's size in reference pixels (8),
+over whatever moves behind the page. The glass is three layers of dither,
+each the page color a little clear over a blur of the sky. The outermost
+reaches furthest and is thinnest, and each layer in reaches less far and
+blocks more, so the frost thickens toward the middle of the content and
+breaks into noise at its edges. All three are solid under the content, so
+the dither never crosses it. It is only ever the page color over something
+between the page and the third wash, so text on it keeps its contrast.
+`cell` is a cell's size in reference pixels (12),
 and `bleed` how many cells past the content the frost reaches (6); the frost
 draws outside the pane's box, so leave it that much room. `frostPattern`
 gives the cells on their own. Storybook's Experiments/Backdrops/Frosted shows
