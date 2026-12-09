@@ -1,3 +1,4 @@
+import type { Loadable } from "atom.io"
 import { getState, setState, subscribe } from "atom.io"
 
 import {
@@ -79,7 +80,9 @@ export function followTheSky(options: FollowTheSkyOptions = {}): () => void {
 		)
 	}
 
-	const paint = (palette: string) => {
+	// A pending palette leaves the page as it is until the sky settles.
+	const paint = (palette: Loadable<string>) => {
+		if (palette instanceof Promise) return
 		if (element.dataset[`palette`] !== palette) {
 			element.dataset[`palette`] = palette
 		}
