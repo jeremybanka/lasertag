@@ -81,12 +81,40 @@ type Forecast = {
 }
 type AirQuality = { current: { us_aqi: number | null } }
 
-async function request<T>(url: string): Promise<T> {
+/** What Open-Meteo answered: the HTTP status and the parsed JSON body. */
+export type OpenMeteoAnswer = { status: number; body: unknown }
+
+/** One request to Open-Meteo: a URL in, its answer out, whatever it was. */
+export type OpenMeteoRequest = (url: string) => Promise<OpenMeteoAnswer>
+
+/** Fetches `url` and reads its answer, without judging it. */
+export async function askOpenMeteo(url: string): Promise<OpenMeteoAnswer> {
 	const response = await fetch(url)
-	if (!response.ok) {
-		throw new Error(`${new URL(url).host} answered ${response.status}`)
+	const body: unknown = await response.json().catch(() => null)
+	return { status: response.status, body }
+}
+
+/**
+ * Where the sky service meets the network. Every request to Open-Meteo goes
+ * through `openMeteo.request`, so tests can put a recording in its place and
+ * never reach the real service. Its answers are judged after it, so a
+ * recorded refusal is replayed as faithfully as a forecast.
+ */
+export const openMeteo: { request: OpenMeteoRequest } = {
+	request: askOpenMeteo,
+}
+
+/** The body of a successful answer, or an error with Open-Meteo's reason. */
+async function request<T>(url: string): Promise<T> {
+	const { status, body } = await openMeteo.request(url)
+	if (status >= 400) {
+		const reason =
+			body !== null && typeof body === `object` && `reason` in body
+				? `: ${String(body.reason)}`
+				: ``
+		throw new Error(`${new URL(url).host} answered ${status}${reason}`)
 	}
-	return (await response.json()) as T
+	return body as T
 }
 
 /** Asks Open-Meteo about the weather, the sun and the air at `location`. */

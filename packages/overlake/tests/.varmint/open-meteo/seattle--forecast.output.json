@@ -1,0 +1,44 @@
+{
+	"status": 200,
+	"body": {
+		"latitude": 47.621212,
+		"longitude": -122.33495,
+		"generationtime_ms": 0.3541707992553711,
+		"utc_offset_seconds": -28800,
+		"timezone": "America/Los_Angeles",
+		"timezone_abbreviation": "GMT-8",
+		"elevation": 72,
+		"current_units": {
+			"time": "unixtime",
+			"interval": "seconds",
+			"weather_code": "wmo code"
+		},
+		"current": {
+			"time": 1796812200,
+			"interval": 900,
+			"weather_code": 3
+		},
+		"daily_units": {
+			"time": "unixtime",
+			"sunrise": "unixtime",
+			"sunset": "unixtime"
+		},
+		"daily": {
+			"time": [
+				1796716800,
+				1796803200,
+				1796889600
+			],
+			"sunrise": [
+				1796744684,
+				1796831142,
+				1796917598
+			],
+			"sunset": [
+				1796775464,
+				1796861858,
+				1796948255
+			]
+		}
+	}
+}
