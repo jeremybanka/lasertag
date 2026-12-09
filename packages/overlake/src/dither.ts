@@ -37,6 +37,16 @@ export type DitherPattern = {
 	rows: number
 	/** `cells[y][x]`, with row 0 at the top. */
 	cells: boolean[][]
+	/**
+	 * Nothing past the edges, on every side. Without it the pattern repeats
+	 * sideways and is solid underneath, as a field rising from the bottom is.
+	 */
+	bounded?: boolean
+	/**
+	 * Cells known to be on, `[x0, y0, x1, y1]` with the ends excluded. The
+	 * path draws them as one rectangle instead of cell by cell.
+	 */
+	solid?: [number, number, number, number]
 }
 
 /** Halftone order: each 4 by 4 block grows one dot from its middle. */
@@ -130,6 +140,64 @@ export function ditherPattern(options: DitherOptions = {}): DitherPattern {
 	return { columns, rows, cells }
 }
 
+export type FrostOptions = {
+	/** The pattern's size in cells. */
+	columns: number
+	rows: number
+	/**
+	 * Where the content is, in cells: `[x0, y0, x1, y1]`, which need not be
+	 * whole. Every cell the content touches is on.
+	 */
+	content: [number, number, number, number]
+	/** How many cells past the content the frost reaches. */
+	bleed: number
+	/** 1 thins evenly. Above 1 it thins sooner. */
+	falloff?: number | undefined
+	seed?: number | undefined
+}
+
+/**
+ * Frost: solid wherever the content is, thinning into noise past its edges,
+ * so the dither never crosses what it sits behind. How likely a cell is to
+ * be on falls with its distance from the content; which cells are on is
+ * decided half by noise and half by ordered dithering, which keeps the
+ * edge from clumping.
+ */
+export function frostPattern(options: FrostOptions): DitherPattern {
+	const { columns, rows, bleed } = options
+	const [cx0, cy0, cx1, cy1] = options.content
+	const falloff = options.falloff ?? 1.4
+	const seed = options.seed ?? 0
+	const order = bayer(4)
+	const solid: [number, number, number, number] = [
+		Math.max(0, Math.floor(cx0)),
+		Math.max(0, Math.floor(cy0)),
+		Math.min(columns, Math.ceil(cx1)),
+		Math.min(rows, Math.ceil(cy1)),
+	]
+	const cells: boolean[][] = []
+	for (let y = 0; y < rows; y++) {
+		const row: boolean[] = []
+		for (let x = 0; x < columns; x++) {
+			const dx = Math.max(cx0 - (x + 1), x - cx1, 0)
+			const dy = Math.max(cy0 - (y + 1), y - cy1, 0)
+			const distance = Math.hypot(dx, dy)
+			const touches = x + 1 > cx0 && x < cx1 && y + 1 > cy0 && y < cy1
+			if (touches) {
+				row.push(true)
+				continue
+			}
+			const level = Math.max(0, 1 - (distance + 0.5) / bleed) ** falloff
+			const threshold =
+				0.5 * hash(x, y, seed) +
+				0.5 * (((order[y % 4]?.[x % 4] ?? 0) + 0.5) / 16)
+			row.push(level > threshold)
+		}
+		cells.push(row)
+	}
+	return { columns, rows, cells, bounded: true, solid }
+}
+
 const number = (value: number): string =>
 	String(Math.round(value * 1000) / 1000)
 
@@ -145,19 +213,36 @@ export function ditherPath(
 	pattern: DitherPattern,
 	options: Pick<DitherOptions, `melt` | `radius`> = {},
 ): string {
-	const { columns, rows, cells } = pattern
+	const { columns, rows, cells, bounded, solid } = pattern
 	const r = Math.min(Math.max(options.radius ?? 0.35, 0), 0.5)
 	const melt = options.melt ?? true
 	const overlap = 0.03
-	// Sideways the pattern wraps. Under it is more of the same; over it, nothing.
+	// Sideways the pattern wraps. Under it is more of the same; over it,
+	// nothing. Bounded, there is nothing past any edge.
 	const on = (x: number, y: number): boolean => {
+		if (bounded) return cells[y]?.[x] ?? false
 		if (y < 0) return false
 		if (y >= rows) return true
 		return cells[y]?.[((x % columns) + columns) % columns] ?? false
 	}
+	// Inside the solid block, a cell's every neighbor is on too, so the
+	// block's rectangle already draws it.
+	const covered = (x: number, y: number): boolean =>
+		solid !== undefined &&
+		x > solid[0] &&
+		y > solid[1] &&
+		x < solid[2] - 1 &&
+		y < solid[3] - 1
 	const parts: string[] = []
+	if (solid) {
+		const [x0, y0, x1, y1] = solid
+		parts.push(
+			`M${number(x0)} ${number(y0)}H${number(x1)}V${number(y1)}H${number(x0)}Z`,
+		)
+	}
 	for (let y = 0; y < rows; y++) {
 		for (let x = 0; x < columns; x++) {
+			if (covered(x, y)) continue
 			const [up, right, down, left] = [
 				on(x, y - 1),
 				on(x + 1, y),

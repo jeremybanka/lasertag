@@ -4,6 +4,7 @@ import {
 	DitherBoard,
 	DitherPanorama,
 	DitherStart,
+	FrostedDesk,
 	GrainBoard,
 	GrainPanorama,
 	GrainStart,
@@ -27,3 +28,4 @@ export const Sky = stage(SkyStart)
 export const SkySet = stage(SkyBoard)
 export const SkyInTiles = stage(SkyTiles)
 export const SkyInPanorama = stage(SkyPanorama)
+export const Frosted = stage(FrostedDesk)

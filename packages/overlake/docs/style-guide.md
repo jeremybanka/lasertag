@@ -211,14 +211,13 @@ reports those rather than refusing them, and they are kept as drawn.
 
 ### Skies
 
-The sky is the default palette: one for each of six weather conditions
-(clear, partly cloudy, cloudy, rain, snow, smog) at dawn, by day, at dusk and
+The sky is the default palette: one for each of five weather conditions
+(clear, partly cloudy, cloudy, rain, snow) at dawn, by day, at dusk and
 by night. Dawn and day are light pages, and dusk and night dark ones. The weather sets the hue and how much of it
 there is: a clear sky is apricot, then blue, then ember under violet, then
 the deep red of an observatory; cloud takes color away until overcast is
 nearly grey; rain is wet slate, and olive by night; snow is the brightest by
-day and keeps the night a warm grey; smog turns everything warm and brown,
-and lights its nights with sodium.
+day and keeps the night a warm grey.
 
 None of it is a picture of weather. The page holds only a cast of the sky,
 little enough that it reads as paper or as dark until it sits beside another,

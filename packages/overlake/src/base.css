@@ -19,10 +19,17 @@ body {
 	min-height: 100%;
 }
 
+/*
+ * The page color is the root's, so the body can stay clear and a sky
+ * painted behind it (`paintSkyBehind`) shows through.
+ */
+html {
+	background-color: var(--bg-color);
+}
+
 body {
 	margin: 0;
 	padding: 0;
-	background: var(--bg-color);
 	color: var(--fg-color);
 	font-family: var(--font-family);
 	font-size: var(--font-size-normal);

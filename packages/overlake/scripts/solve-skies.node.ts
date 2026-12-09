@@ -5,9 +5,10 @@
  * Each sky is given in Oklch as a page, an ink, and the hue and chroma of
  * its tiles. The tiles' lightness is solved for: it has to leave the text on
  * a tile at 4.5 to 1 and the tile itself at 3 to 1 from the page, each with
- * a margin. By dawn and day the lightest tile that does is taken, and by
- * dusk and night the middle of the window. Night tiles carry the night's
- * warm ink instead of white.
+ * a margin. Of the lightnesses that do, the one nearest the page is
+ * taken, and the tile keeps only part of the chroma asked for, so tiles sit
+ * close to the sky they are on rather than standing out from it. Night tiles
+ * carry the night's warm ink instead of white.
  *
  * Run with `pnpm skies`, then `pnpm tokens`, which checks the rest of the
  * principles on everything the palettes become.
@@ -24,6 +25,9 @@ type Daypart = `dawn` | `day` | `dusk` | `night`
 
 /** How far past each contrast the solved tile has to stand. */
 const MARGIN = 1.02
+
+/** How much of the chroma asked for a tile keeps. */
+const TILE_CHROMA = 0.55
 
 const SKIES: Record<string, { note: string } & Record<Daypart, Intent>> = {
 	clear: {
@@ -109,13 +113,6 @@ const SKIES: Record<string, { note: string } & Record<Daypart, Intent>> = {
 			tile: [0.018, 85],
 		},
 	},
-	smog: {
-		note: `Smog and haze: the light turned warm and brown, and nights lit by sodium.`,
-		dawn: { page: [0.86, 0.03, 65], ink: [0.16, 0.02, 60], tile: [0.08, 55] },
-		day: { page: [0.88, 0.025, 90], ink: [0.16, 0.02, 85], tile: [0.06, 85] },
-		dusk: { page: [0.21, 0.025, 50], ink: [0.94, 0.015, 60], tile: [0.11, 42] },
-		night: { page: [0.15, 0.018, 55], ink: [0.93, 0.02, 65], tile: [0.09, 50] },
-	},
 }
 
 /** An Oklch color as sRGB hex, giving up chroma until a screen can show it. */
@@ -148,7 +145,11 @@ for (const [condition, { note, ...parts }] of Object.entries(SKIES)) {
 		const onTile = daypart === `night` ? ink : `#ffffff`
 		const window: { lightness: number; tile: string }[] = []
 		for (let lightness = 0.3; lightness <= 0.75; lightness += 0.0025) {
-			const tile = oklch([lightness, ...intent.tile])
+			const tile = oklch([
+				lightness,
+				intent.tile[0] * TILE_CHROMA,
+				intent.tile[1],
+			])
 			if (
 				contrast(onTile, tile) >= TEXT_CONTRAST * MARGIN &&
 				contrast(tile, page) >= SHAPE_CONTRAST * MARGIN
@@ -156,14 +157,14 @@ for (const [condition, { note, ...parts }] of Object.entries(SKIES)) {
 				window.push({ lightness, tile })
 			}
 		}
-		const solved = light ? window.at(-1) : window[Math.floor(window.length / 2)]
+		const solved = light ? window.at(-1) : window[0]
 		if (solved === undefined) {
 			throw new Error(`${name}: no tile lightness keeps both contrasts`)
 		}
 		const args = [light ? `light` : `dark`, page, ink, solved.tile]
 		if (onTile !== `#ffffff`) args.push(onTile)
 		lines.push(
-			`\t"${name}": sky(${args.map((arg) => `\`${arg}\``).join(`, `)}), // page ${format(intent.page)}, ink ${format(intent.ink)}, tile ${format([solved.lightness, ...intent.tile])}`,
+			`\t"${name}": sky(${args.map((arg) => `\`${arg}\``).join(`, `)}), // page ${format(intent.page)}, ink ${format(intent.ink)}, tile ${format([solved.lightness, intent.tile[0] * TILE_CHROMA, intent.tile[1]])}`,
 		)
 	}
 }
