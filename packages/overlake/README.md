@@ -62,6 +62,12 @@ pnpm --filter overlake run docs:write
 ```
 
 The first runs the unit tests in `tests/unit` under Node's own test runner.
+They never reach the network. What the sky service asks Open-Meteo is
+recorded with [varmint](https://www.npmjs.com/package/varmint) in
+`tests/.varmint` and replayed; a request with no recording fails, and
+`fetch` itself throws while the tests run. After changing what the service
+asks, `pnpm --filter overlake run test:record` asks the real service and
+records its answers again, for review alongside the change.
 The second drives the stories in `tests/stories` with Playwright, in Chromium:
 it uses a Storybook already running on port 6006, or builds one and serves it.
 It needs a browser, which `pnpm --filter overlake exec playwright install
@@ -283,14 +289,14 @@ Sizes are exact minified and level-9 gzip JavaScript byte counts. Declarations, 
 
 | Import                 | Minified JS |  Gzip JS |
 | ---------------------- | ----------: | -------: |
-| `overlake`             |    92,262 B | 32,520 B |
+| `overlake`             |    92,507 B | 32,620 B |
 | `overlake/foundations` |    19,913 B |  7,459 B |
 
 ### Usage examples
 
 | Recipe       | Entry                       | Minified JS | Gzip JS |
 | ------------ | --------------------------- | ----------: | ------: |
-| start screen | `examples/start-screen.tsx` |    16,222 B | 5,283 B |
+| start screen | `examples/start-screen.tsx` |    16,431 B | 5,372 B |
 
 Report maintained with [tonnage](https://github.com/jeremybanka/tonnage).
 
@@ -538,6 +544,11 @@ failed request counts as no report.
 | `isDarkSelector`       | loadable: whether the sun is down, or `null` without sun times        |
 | `skyDaypartSelector`   | loadable: the part of the day to paint, by the rules above            |
 | `skyPaletteSelector`   | loadable: the palette name, as `followTheSky` puts it on the page     |
+
+Every request goes through `openMeteo.request`, which takes a URL and returns
+Open-Meteo's raw answer, its status and body, before anything judges it.
+That is the one place the service touches the network, so it is where a test
+puts a recording, or an application its own proxy.
 
 The rules are also plain functions: `skyDaypart(scheme, now, sunTimes)`,
 `isDarkAt(now, sunTimes)`, `skyConditionOf(weatherCode, airQuality)` and

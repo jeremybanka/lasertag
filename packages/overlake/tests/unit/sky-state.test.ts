@@ -4,21 +4,26 @@ import { describe, test } from "node:test"
 import type { ReadableToken } from "atom.io"
 import { getState, setState, subscribe } from "atom.io"
 
-const asked: string[] = []
-let weatherCode = 61
-globalThis.fetch = (async (url: string | URL | Request) => {
-	asked.push(String(url))
-	await new Promise((resolve) => setTimeout(resolve, 5))
-	if (String(url).includes(`air-quality`)) {
-		return Response.json({ current: { us_aqi: 20 } })
-	}
-	return Response.json({
-		current: { weather_code: weatherCode },
-		daily: { sunrise: [1_000, 87_400], sunset: [40_000, 126_400] },
-	})
-}) as typeof fetch
+import * as sky from "../../src/state/sky.ts"
+import { squirrel } from "../support/varmint.ts"
 
-const sky = await import(`../../src/state/sky.ts`)
+/*
+ * Open-Meteo's answers are recorded, not mocked: each request this test
+ * makes was made once for real by `pnpm test:record`, and is replayed from
+ * `tests/.varmint/open-meteo`. The scenario names the recording.
+ */
+const openMeteo = squirrel.add(`open-meteo`, sky.askOpenMeteo)
+let scenario = `seattle`
+const asked: string[] = []
+sky.openMeteo.request = (url) => {
+	asked.push(url)
+	// `forecast` or `air-quality`: the last part of the path.
+	const endpoint = new URL(url).pathname.split(`/`).at(-1) as string
+	return openMeteo.for(`${scenario}--${endpoint}`).get(url)
+}
+
+const SEATTLE = { latitude: 47.61, longitude: -122.33 }
+const HOUR = 60 * 60 * 1000
 
 /** A selector's value once it has settled. */
 const settled = async <T, E>(token: ReadableToken<T, any, E>) =>
@@ -43,41 +48,47 @@ void describe(`the sky service`, () => {
 		assert.equal(await settled(sky.skyPaletteSelector), `cloudy-night`)
 	})
 	void test(`asks Open-Meteo once it knows where, and derives the rest`, async () => {
-		setState(sky.skyClockAtom, 90_000_000)
-		setState(sky.locationAtom, { latitude: 47.61, longitude: -122.33 })
-		assert.deepEqual(await settled(sky.sunTimesSelector), [
-			{ sunrise: 1_000_000, sunset: 40_000_000 },
-			{ sunrise: 87_400_000, sunset: 126_400_000 },
-		])
+		setState(sky.locationAtom, SEATTLE)
+		const days = await settled(sky.sunTimesSelector)
 		assert.equal(asked.length, 2)
 		assert.match(asked.join(` `), /latitude=47\.61&longitude=-122\.33/)
-		assert.equal(await settled(sky.skyConditionSelector), `rain`)
+		assert.equal(days?.length, 3)
+		const today = days?.[1] as { sunrise: number; sunset: number }
+		assert.ok(today.sunrise < today.sunset)
+		const condition = await settled(sky.skyConditionSelector)
+		assert.equal(condition, `cloudy`)
+
+		// Mid-morning: light out.
+		setState(sky.skyClockAtom, today.sunrise + 2 * HOUR)
 		assert.equal(await settled(sky.isDarkSelector), false)
-		// Dark, and the sun is up: dusk.
-		assert.equal(await settled(sky.skyPaletteSelector), `rain-dusk`)
+		assert.equal(await settled(sky.skyPaletteSelector), `${condition}-dusk`)
 		setState(sky.schemePreferenceAtom, `light`)
-		// Light, and within an hour of sunrise: dawn.
-		assert.equal(await settled(sky.skyPaletteSelector), `rain-dawn`)
-		// A minute's tick does not ask the weather again.
-		setState(sky.skyClockAtom, 90_060_000)
-		assert.equal(await settled(sky.skyPaletteSelector), `rain-dawn`)
+		assert.equal(await settled(sky.skyPaletteSelector), `${condition}-day`)
+
+		// Late evening: dark out.
+		setState(sky.skyClockAtom, today.sunset + 2 * HOUR)
+		assert.equal(await settled(sky.isDarkSelector), true)
+		assert.equal(await settled(sky.skyPaletteSelector), `${condition}-dawn`)
+		setState(sky.schemePreferenceAtom, null)
+		assert.equal(await settled(sky.skyPaletteSelector), `${condition}-night`)
+
+		// The clock moving on does not ask the weather again.
 		assert.equal(asked.length, 2)
 	})
-	void test(`asks again on refresh without painting cloudy in between`, async () => {
-		weatherCode = 0
+	void test(`asks again on refresh without painting anything in between`, async () => {
+		const before = await settled(sky.skyPaletteSelector)
 		painted.length = 0
 		setState(sky.weatherRefreshAtom, (count) => count + 1)
-		assert.equal(await settled(sky.skyPaletteSelector), `clear-dawn`)
+		assert.equal(await settled(sky.skyPaletteSelector), before)
 		assert.equal(asked.length, 4)
-		assert.deepEqual(painted, [`clear-dawn`])
+		for (const palette of painted) assert.equal(palette, before)
 	})
-	void test(`falls back to knowing nothing when the service fails`, async () => {
-		const working = globalThis.fetch
-		globalThis.fetch = (async () =>
-			new Response(``, { status: 503 })) as typeof fetch
-		setState(sky.weatherRefreshAtom, (count) => count + 1)
-		assert.ok((await settled(sky.weatherSelector)) instanceof Error)
-		assert.equal(await settled(sky.skyPaletteSelector), `cloudy-day`)
-		globalThis.fetch = working
+	void test(`falls back to knowing nothing when the service refuses`, async () => {
+		scenario = `out-of-range`
+		setState(sky.locationAtom, { latitude: 999, longitude: 0 })
+		const weather = await settled(sky.weatherSelector)
+		assert.ok(weather instanceof Error)
+		assert.match(weather.message, /answered 400: Latitude must be in range/)
+		assert.equal(await settled(sky.skyPaletteSelector), `cloudy-night`)
 	})
 })

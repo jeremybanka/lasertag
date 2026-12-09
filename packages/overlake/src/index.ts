@@ -23,11 +23,18 @@ export {
 	skyPalette,
 	UNKNOWN_SKY,
 } from "./sky.ts"
-export type { Coordinates, SkyReport } from "./state/sky.ts"
+export type {
+	Coordinates,
+	OpenMeteoAnswer,
+	OpenMeteoRequest,
+	SkyReport,
+} from "./state/sky.ts"
 export {
+	askOpenMeteo,
 	fetchSkyReport,
 	isDarkSelector,
 	locationAtom,
+	openMeteo,
 	schemePreferenceAtom,
 	skyClockAtom,
 	skyConditionSelector,
