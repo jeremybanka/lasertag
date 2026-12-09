@@ -1,6 +1,5 @@
 import type { ForwardableProps, SpaElement } from "@atom.io/spa"
 
-import type { AccentHue } from "./colorclock.ts"
 import css from "./ContactAvatar.module.css"
 
 const graphemes = new Intl.Segmenter(undefined, { granularity: `grapheme` })
@@ -28,15 +27,10 @@ export function ContactAvatar(
 		name: string
 		image?: string
 		size?: `small` | `medium` | `large`
-		hue?: AccentHue
 	}>,
 ): SpaElement {
 	return (
-		<contact-avatar
-			class={css.class}
-			data-size={props.size ?? `small`}
-			data-accent={props.hue}
-		>
+		<contact-avatar class={css.class} data-size={props.size ?? `small`}>
 			{props.image ? (
 				<img src={props.image} alt={props.name} />
 			) : (

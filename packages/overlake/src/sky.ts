@@ -103,24 +103,96 @@ export function skyPalette(
 	return `${condition}-${daypart}`
 }
 
-/** How long dawn and dusk last on each side of sunrise and sunset. */
-export const TWILIGHT_MS = 45 * 60 * 1000
+/** Light or dark: what the person asked their system for. */
+export type Scheme = `light` | `dark`
+
+/** One day's sunrise and sunset, in milliseconds since the epoch. */
+export type SunDay = { sunrise: number; sunset: number }
+
+/** The sky of nowhere in particular: what a page shows before it knows. */
+export const UNKNOWN_SKY: SkyCondition = `cloudy`
+
+/** How long the light lingers in the sky's palette past sunset or sunrise. */
+export const AFTERGLOW_MS = 60 * 60 * 1000
+
+const DAY_MS = 24 * 60 * 60 * 1000
 
 /**
- * The part of the day `now` falls in, given that day's sunrise and sunset.
- * Dawn and dusk are the `twilight` on either side of them; the hours between
- * are day, and the rest are night.
+ * The day whose sunrise last came before `now`, carried forward a whole
+ * number of days when the times are out of date. `null` before the first
+ * sunrise known, or with none known at all.
  */
-export function daypartAt(
-	now: Date,
-	sun: { sunrise: Date; sunset: Date },
-	twilight = TWILIGHT_MS,
+function sunDayAt(now: number, days: readonly SunDay[]): SunDay | null {
+	let latest: SunDay | null = null
+	for (const day of days) {
+		if (
+			day.sunrise <= now &&
+			(latest === null || day.sunrise > latest.sunrise)
+		) {
+			latest = day
+		}
+	}
+	if (latest === null) return null
+	const behind = Math.floor((now - latest.sunrise) / DAY_MS) * DAY_MS
+	return { sunrise: latest.sunrise + behind, sunset: latest.sunset + behind }
+}
+
+/**
+ * Whether the sun is down at `now`, or `null` with no sunrise or sunset to
+ * go by.
+ */
+export function isDarkAt(
+	now: number,
+	days: readonly SunDay[] | null,
+): boolean | null {
+	if (days === null || days.length === 0) return null
+	const day = sunDayAt(now, days)
+	return day === null || now >= day.sunset
+}
+
+/**
+ * The part of the day to paint at `now`. The person's scheme always wins, and
+ * the sun only chooses between its two palettes:
+ *
+ * - Dark asks for dusk while the sun is up and for an hour after it sets,
+ *   then night until sunrise.
+ * - Light asks for dawn from sunset until an hour after sunrise, then day.
+ *
+ * With no sun times, dark is night and light is day.
+ */
+export function skyDaypart(
+	scheme: Scheme,
+	now: number,
+	days: readonly SunDay[] | null,
 ): Daypart {
-	const time = now.getTime()
-	const sunrise = sun.sunrise.getTime()
-	const sunset = sun.sunset.getTime()
-	if (Math.abs(time - sunrise) < twilight) return `dawn`
-	if (Math.abs(time - sunset) < twilight) return `dusk`
-	if (time > sunrise && time < sunset) return `day`
-	return `night`
+	const dark = scheme === `dark`
+	if (days === null || days.length === 0) return dark ? `night` : `day`
+	const day = sunDayAt(now, days)
+	if (day === null) return dark ? `night` : `dawn`
+	if (now < day.sunset) {
+		if (dark) return `dusk`
+		return now < day.sunrise + AFTERGLOW_MS ? `dawn` : `day`
+	}
+	if (dark) return now < day.sunset + AFTERGLOW_MS ? `dusk` : `night`
+	return `dawn`
+}
+
+/**
+ * The condition for a WMO weather code, as Open-Meteo reports it, and the US
+ * air quality index. Rain and snow wash out smog; otherwise air that is
+ * unhealthy for sensitive groups (an index over 100) reads as smog.
+ */
+export function skyConditionOf(
+	weatherCode: number,
+	airQuality: number | null = null,
+): SkyCondition {
+	if ((weatherCode >= 51 && weatherCode <= 67) || weatherCode >= 80) {
+		if (weatherCode === 85 || weatherCode === 86) return `snow`
+		return `rain`
+	}
+	if (weatherCode >= 71 && weatherCode <= 77) return `snow`
+	if (airQuality !== null && airQuality > 100) return `smog`
+	if (weatherCode <= 1) return `clear`
+	if (weatherCode === 2) return `partly-cloudy`
+	return `cloudy`
 }

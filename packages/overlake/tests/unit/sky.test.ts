@@ -8,9 +8,11 @@ import { principleViolations, resolveTokens } from "../../scripts/principles.ts"
 import { PALETTES } from "../../src/palettes.ts"
 import {
 	DAYPARTS,
-	daypartAt,
+	isDarkAt,
 	SKIES,
 	SKY_CONDITIONS,
+	skyConditionOf,
+	skyDaypart,
 	skyPalette,
 } from "../../src/sky.ts"
 
@@ -29,33 +31,78 @@ function generatedPalettes(): Map<string, string[]> {
 	return blocks
 }
 
-const at = (time: string) => new Date(`2026-12-07T${time}:00`)
-const sun = { sunrise: at(`07:30`), sunset: at(`16:30`) }
+const at = (time: string, date = `2026-12-07`) =>
+	new Date(`${date}T${time}:00`).getTime()
+const days = [
+	{ sunrise: at(`07:30`), sunset: at(`16:30`) },
+	{ sunrise: at(`07:31`, `2026-12-08`), sunset: at(`16:30`, `2026-12-08`) },
+]
 
-void describe(`daypartAt`, () => {
-	void test(`is night before twilight starts`, () => {
-		assert.equal(daypartAt(at(`06:40`), sun), `night`)
-		assert.equal(daypartAt(at(`00:00`), sun), `night`)
+void describe(`skyDaypart`, () => {
+	void test(`knows nothing: night, or day for someone who prefers light`, () => {
+		assert.equal(skyDaypart(`dark`, at(`12:00`), null), `night`)
+		assert.equal(skyDaypart(`light`, at(`12:00`), null), `day`)
+		assert.equal(skyDaypart(`dark`, at(`12:00`), []), `night`)
 	})
-	void test(`is dawn on either side of sunrise`, () => {
-		assert.equal(daypartAt(at(`06:50`), sun), `dawn`)
-		assert.equal(daypartAt(at(`07:30`), sun), `dawn`)
-		assert.equal(daypartAt(at(`08:10`), sun), `dawn`)
+	void test(`in dark, is dusk while the sun is up and for an hour after`, () => {
+		assert.equal(skyDaypart(`dark`, at(`07:30`), days), `dusk`)
+		assert.equal(skyDaypart(`dark`, at(`12:00`), days), `dusk`)
+		assert.equal(skyDaypart(`dark`, at(`17:29`), days), `dusk`)
 	})
-	void test(`is day between twilights`, () => {
-		assert.equal(daypartAt(at(`08:15`), sun), `day`)
-		assert.equal(daypartAt(at(`12:00`), sun), `day`)
+	void test(`in dark, is night from an hour after sunset until sunrise`, () => {
+		assert.equal(skyDaypart(`dark`, at(`17:30`), days), `night`)
+		assert.equal(skyDaypart(`dark`, at(`23:59`), days), `night`)
+		assert.equal(skyDaypart(`dark`, at(`07:29`, `2026-12-08`), days), `night`)
+		assert.equal(skyDaypart(`dark`, at(`07:31`, `2026-12-08`), days), `dusk`)
 	})
-	void test(`is dusk on either side of sunset`, () => {
-		assert.equal(daypartAt(at(`15:50`), sun), `dusk`)
-		assert.equal(daypartAt(at(`17:10`), sun), `dusk`)
+	void test(`in light, is dawn from sunset until an hour after sunrise`, () => {
+		assert.equal(skyDaypart(`light`, at(`16:30`), days), `dawn`)
+		assert.equal(skyDaypart(`light`, at(`03:00`, `2026-12-08`), days), `dawn`)
+		assert.equal(skyDaypart(`light`, at(`08:30`, `2026-12-08`), days), `dawn`)
 	})
-	void test(`is night after dusk`, () => {
-		assert.equal(daypartAt(at(`17:15`), sun), `night`)
-		assert.equal(daypartAt(at(`23:59`), sun), `night`)
+	void test(`in light, is day from an hour after sunrise until sunset`, () => {
+		assert.equal(skyDaypart(`light`, at(`08:30`), days), `day`)
+		assert.equal(skyDaypart(`light`, at(`16:29`), days), `day`)
 	})
-	void test(`takes another length of twilight`, () => {
-		assert.equal(daypartAt(at(`08:10`), sun, 30 * 60 * 1000), `day`)
+	void test(`before the first sunrise it knows, the sun is down`, () => {
+		assert.equal(skyDaypart(`dark`, at(`05:00`), days), `night`)
+		assert.equal(skyDaypart(`light`, at(`05:00`), days), `dawn`)
+	})
+	void test(`carries old sun times forward a day at a time`, () => {
+		assert.equal(skyDaypart(`light`, at(`12:00`, `2026-12-11`), days), `day`)
+		assert.equal(skyDaypart(`dark`, at(`20:00`, `2026-12-11`), days), `night`)
+	})
+})
+
+void describe(`isDarkAt`, () => {
+	void test(`is unknown without sun times`, () => {
+		assert.equal(isDarkAt(at(`12:00`), null), null)
+	})
+	void test(`is whether the sun is down`, () => {
+		assert.equal(isDarkAt(at(`12:00`), days), false)
+		assert.equal(isDarkAt(at(`16:30`), days), true)
+		assert.equal(isDarkAt(at(`05:00`), days), true)
+	})
+})
+
+void describe(`skyConditionOf`, () => {
+	void test(`reads WMO weather codes`, () => {
+		assert.equal(skyConditionOf(0), `clear`)
+		assert.equal(skyConditionOf(1), `clear`)
+		assert.equal(skyConditionOf(2), `partly-cloudy`)
+		assert.equal(skyConditionOf(3), `cloudy`)
+		assert.equal(skyConditionOf(45), `cloudy`)
+		assert.equal(skyConditionOf(53), `rain`)
+		assert.equal(skyConditionOf(81), `rain`)
+		assert.equal(skyConditionOf(95), `rain`)
+		assert.equal(skyConditionOf(73), `snow`)
+		assert.equal(skyConditionOf(86), `snow`)
+	})
+	void test(`reads unhealthy air as smog, unless rain or snow wash it out`, () => {
+		assert.equal(skyConditionOf(0, 101), `smog`)
+		assert.equal(skyConditionOf(3, 150), `smog`)
+		assert.equal(skyConditionOf(0, 100), `clear`)
+		assert.equal(skyConditionOf(61, 180), `rain`)
 	})
 })
 

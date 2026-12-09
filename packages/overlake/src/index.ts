@@ -3,15 +3,41 @@ export type { AccentHue, HueStructure } from "./colorclock.ts"
 export { chord, COLORCLOCK, HUE_STRUCTURES } from "./colorclock.ts"
 export type { Palette, PaletteName } from "./palettes.ts"
 export { PALETTE_NAMES, PALETTES } from "./palettes.ts"
-export type { Daypart, SkyCondition, SkyPaletteName } from "./sky.ts"
+export type { FollowTheSkyOptions } from "./follow-the-sky.ts"
+export { followTheSky } from "./follow-the-sky.ts"
+export type {
+	Daypart,
+	Scheme,
+	SkyCondition,
+	SkyPaletteName,
+	SunDay,
+} from "./sky.ts"
 export {
+	AFTERGLOW_MS,
 	DAYPARTS,
-	daypartAt,
+	isDarkAt,
 	SKIES,
 	SKY_CONDITIONS,
+	skyConditionOf,
+	skyDaypart,
 	skyPalette,
-	TWILIGHT_MS,
+	UNKNOWN_SKY,
 } from "./sky.ts"
+export type { Coordinates, SkyReport } from "./state/sky.ts"
+export {
+	fetchSkyReport,
+	isDarkSelector,
+	locationAtom,
+	schemePreferenceAtom,
+	skyClockAtom,
+	skyConditionAtom,
+	skyDaypartSelector,
+	skyPaletteSelector,
+	skySchemeSelector,
+	sunTimesAtom,
+	weatherRefreshAtom,
+	weatherSelector,
+} from "./state/sky.ts"
 export type { IconName } from "./icons.ts"
 export { ICON_PATHS } from "./icons.ts"
 export { MetroIcon } from "./MetroIcon.tsx"

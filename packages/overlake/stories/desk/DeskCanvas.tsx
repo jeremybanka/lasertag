@@ -137,7 +137,6 @@ export function DeskCanvas(props: { start?: `hints` }): SpaElement {
 			class={css.class}
 			tabIndex={0}
 			aria-label="Map"
-			data-accent="teal"
 			data-hints={getHints() ? `on` : `off`}
 			ref={(element) => {
 				canvas = element

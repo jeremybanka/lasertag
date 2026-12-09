@@ -42,22 +42,20 @@ function StartPage(): SpaElement {
 					size="wide"
 					title="Pictures"
 					image={art(`magenta`, `orange`, true)}
-					hue="magenta"
 					onClick={launch}
 				/>
-				<StartTile title="Camera" hue="violet" onClick={launch}>
+				<StartTile title="Camera" onClick={launch}>
 					<MetroIcon name="camera" />
 				</StartTile>
 				<LiveTile
 					title="Calendar"
 					notification="10:30"
 					message="Design review. Studio B, bring the type specimens."
-					hue="teal"
 					onClick={launch}
 				>
 					3
 				</LiveTile>
-				<StartTile title="Music" hue="orange" onClick={launch}>
+				<StartTile title="Music" onClick={launch}>
 					<MetroIcon name="play" />
 				</StartTile>
 				<StartTile title="Alarms" count={1} onClick={launch}>
@@ -107,20 +105,19 @@ export function TileSizes(): SpaElement {
 				<StartTile title="Medium">
 					<MetroIcon name="favorite" />
 				</StartTile>
-				<StartTile title="With a count" count={12} hue="green">
+				<StartTile title="With a count" count={12}>
 					<MetroIcon name="download" />
 				</StartTile>
-				<StartTile size="wide" title="Wide" hue="red">
+				<StartTile size="wide" title="Wide">
 					<MetroIcon name="search" />
 				</StartTile>
-				<LiveTile title="Frozen" frozen hue="indigo">
+				<LiveTile title="Frozen" frozen>
 					<MetroIcon name="list" />
 				</LiveTile>
 				<LiveTile
 					title="Live"
 					notification="live"
 					message="This one turns over when its turn comes."
-					hue="pink"
 				>
 					<MetroIcon name="edit" />
 				</LiveTile>

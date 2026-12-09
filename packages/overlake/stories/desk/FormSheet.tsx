@@ -43,7 +43,6 @@ const LEGEND: SheetKey[] = [
  */
 export function FormSheet(props: {
 	title: string
-	hue?: string
 	keys?: SheetKey[]
 	children?: Children
 }): SpaElement {
@@ -55,7 +54,6 @@ export function FormSheet(props: {
 	return (
 		<form-sheet
 			class={css.class}
-			data-accent={props.hue}
 			ref={(element) => {
 				sheet = element
 			}}

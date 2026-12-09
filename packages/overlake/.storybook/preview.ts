@@ -3,30 +3,32 @@ import "../stories/stage.css"
 
 import type { Preview } from "@storybook/html-vite"
 
-import { COLORCLOCK } from "../src/colorclock.ts"
+import { followTheSky } from "../src/follow-the-sky.ts"
 import { PALETTE_NAMES } from "../src/palettes.ts"
 import type { Daypart, SkyCondition } from "../src/sky.ts"
 import {
 	DAYPARTS,
-	daypartAt,
 	SKIES,
 	SKY_CONDITIONS,
+	skyDaypart,
 	skyPalette,
 } from "../src/sky.ts"
 
 /**
- * The part of the day on this computer's clock. Storybook does not know where
- * it is, so the sun rises at seven and sets at seven.
+ * The part of the day on this computer's clock, in the system's scheme.
+ * Without a location the sun rises at seven and sets at seven.
  */
 function daypartNow(): Daypart {
 	const now = new Date()
-	const at = (hour: number) => {
-		const time = new Date(now)
-		time.setHours(hour, 0, 0, 0)
-		return time
-	}
-	return daypartAt(now, { sunrise: at(7), sunset: at(19) })
+	const at = (hour: number) => new Date(now).setHours(hour, 0, 0, 0)
+	const scheme = matchMedia(`(prefers-color-scheme: light)`).matches
+		? `light`
+		: `dark`
+	return skyDaypart(scheme, now.getTime(), [{ sunrise: at(7), sunset: at(19) }])
 }
+
+/** The live sky, while the toolbar asks for it. */
+let stopFollowing: (() => void) | null = null
 
 /**
  * What an application would put in its own stylesheet to change the typeface:
@@ -60,23 +62,14 @@ const preview: Preview = {
 		backgrounds: { disable: true },
 	},
 	globalTypes: {
-		accent: {
-			description: `Accent hue on the Colorclock`,
-			toolbar: {
-				title: `Accent`,
-				icon: `paintbrush`,
-				items: [...COLORCLOCK],
-				dynamicTitle: true,
-			},
-		},
 		palette: {
-			description: `Palette: the sky, the Colorclock, or a fixed scheme`,
+			description: `Palette: the sky from the toolbar, the live sky, or a fixed scheme`,
 			toolbar: {
 				title: `Palette`,
 				icon: `contrast`,
 				items: [
-					`sky`,
-					`colorclock`,
+					{ value: `sky`, title: `sky` },
+					{ value: `live`, title: `live sky (asks where you are)` },
 					...PALETTE_NAMES.filter((name) => !(name in SKIES)),
 				],
 				dynamicTitle: true,
@@ -118,21 +111,25 @@ const preview: Preview = {
 		},
 	},
 	initialGlobals: {
-		accent: `cyan`,
 		palette: `sky`,
-		weather: `clear`,
+		weather: `cloudy`,
 		daypart: `now`,
 		typeface: `brahmin`,
 	},
 	decorators: [
 		(Story, context) => {
 			const root = document.documentElement
-			root.dataset[`accent`] = String(context.globals[`accent`] ?? `cyan`)
-			// The sky names its palette from the weather and the hour; the
-			// Colorclock's hour is the accent.
+			// The sky names its palette from the weather and the hour, from the
+			// toolbar or, live, from where this computer is.
 			const palette = String(context.globals[`palette`] ?? `sky`)
+			if (palette === `live`) {
+				stopFollowing ??= followTheSky({ locate: true })
+				return Story()
+			}
+			stopFollowing?.()
+			stopFollowing = null
 			if (palette === `sky`) {
-				const weather = String(context.globals[`weather`] ?? `clear`)
+				const weather = String(context.globals[`weather`] ?? `cloudy`)
 				const daypart = String(context.globals[`daypart`] ?? `now`)
 				root.dataset[`palette`] = skyPalette(
 					weather as SkyCondition,

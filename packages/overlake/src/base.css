@@ -3,7 +3,6 @@
  * and the form-control reset. `globals.css` is this plus Brahmin.
  */
 @import "./tokens/chromata.css";
-@import "./tokens/accents.css";
 @import "./tokens/palettes.css";
 @import "./tokens/easings.css";
 @import "./tokens/motion.css";

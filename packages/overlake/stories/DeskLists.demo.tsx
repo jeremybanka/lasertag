@@ -203,7 +203,7 @@ function NetworkSheet(props: { open?: `jump` | `question` }): SpaElement {
 		})
 	})
 	return (
-		<FormSheet title="Network" hue="blue" keys={KEYS}>
+		<FormSheet title="Network" keys={KEYS}>
 			<JumpList
 				name="stops"
 				title="stops"

@@ -91,7 +91,7 @@ function TripForm(props: { open?: `date` }): SpaElement {
 		})
 	})
 	return (
-		<FormSheet title="New trip" hue="blue">
+		<FormSheet title="New trip">
 			<FormColumn title="journey">
 				<FormRow label="from">
 					<FormField name="from" label="From" placeholder="a stop" />

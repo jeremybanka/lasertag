@@ -323,14 +323,14 @@ export function PanoramaDemo(): SpaElement {
 			>
 				<PanoramaItem header="recent">
 					<TileGrid>
-						<StartTile title="Ana" hue="magenta">
-							<ContactAvatar name="Ana Ferreira" size="medium" hue="magenta" />
+						<StartTile title="Ana">
+							<ContactAvatar name="Ana Ferreira" size="medium" />
 						</StartTile>
-						<StartTile title="Kofi" hue="orange">
-							<ContactAvatar name="Kofi Mensah" size="medium" hue="orange" />
+						<StartTile title="Kofi">
+							<ContactAvatar name="Kofi Mensah" size="medium" />
 						</StartTile>
-						<StartTile title="Lin" hue="green">
-							<ContactAvatar name="Lin Wei" size="medium" hue="green" />
+						<StartTile title="Lin">
+							<ContactAvatar name="Lin Wei" size="medium" />
 						</StartTile>
 						<StartTile title="Studio B">
 							<MetroIcon name="people" />

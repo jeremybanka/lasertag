@@ -2,11 +2,12 @@
 /**
  * Generates the token stylesheets in `src/tokens/` from their sources:
  *
- * - `chromata.css` and `accents.css` from `chromata.json`, the swatch table
+ * - `chromata.css` from `chromata.json`, the swatch table
  *   sampled from the figures of "Sound & Vision" (see docs/style-guide.md).
  * - `palettes.css` from the four colors of each palette in `palettes.ts`,
- *   with a clear sky as the default, the Colorclock as a palette, and the
- *   sky palettes of `sky.ts` registered to fade into each other.
+ *   with a cloudy night as the default (a cloudy day when the system is
+ *   light), and the sky palettes of `sky.ts` registered to fade into each
+ *   other.
  * - `easings.css` from the exponential, power and sine easing formulas,
  *   sampled into CSS `linear()` easing functions.
  *
@@ -65,37 +66,12 @@ type Hue = (typeof COLORCLOCK)[number]
 const DARKNESS_STEPS = ["10", "20", "30", "40", "60", "80", "k"] as const
 type Darkness = (typeof DARKNESS_STEPS)[number]
 
-/**
- * Inherent darkness of each True color, read from the "loud colormixes" chart
- * (the row its swatch sits on, rounded to the nearest labelled step).
- */
-const TRUE_DARKNESS = {
-	flava: 10,
-	orange: 40,
-	red: 70,
-	pink: 65,
-	magenta: 60,
-	violet: 75,
-	indigo: 95,
-	blue: 75,
-	cyan: 60,
-	teal: 65,
-	green: 70,
-	lime: 40,
-} as const satisfies Record<Hue, number>
-
 type Ladder = Record<Darkness, string>
 const table = chromata as {
 	true: Record<Hue, { hex: string }>
 	loud: Record<Hue, Ladder>
 	drab: Record<Hue, Ladder>
 	muted: Record<Hue, Ladder>
-}
-
-/** Step around the Colorclock. Four steps is a trine; six is an opposition. */
-function step(hue: Hue, steps: number): Hue {
-	const index = (COLORCLOCK.indexOf(hue) + steps + 12) % 12
-	return COLORCLOCK[index] as Hue
 }
 
 function chromataCss(): string {
@@ -114,102 +90,8 @@ function chromataCss(): string {
 	return lines.join(`\n`)
 }
 
-/**
- * One "bold" palette per accent hue. The accent, the ink and the paper form a
- * complete trine (a Season): the accent is the single loud color at medium
- * darkness, the ink tints the black ground, and the paper tints quiet text.
- */
-function accentTokens(accent: Hue): string[] {
-	const ink = step(accent, 4)
-	const paper = step(accent, 8)
-	const dark = TRUE_DARKNESS[accent] >= 60
-	const v = (hue: Hue, rest: string) => `var(--chroma-${hue}-${rest})`
-	const beyondK = (percent: number) =>
-		`color-mix(in oklab, ${v(ink, `muted-k`)} ${percent}%, #000)`
-	// The same mix as --bg-color, worked out here so the washes can start from it.
-	const [inkL, inkA, inkB] = toLab(parseHex(table.muted[ink].k))
-	const page = toHex(fromLab([inkL * 0.16, inkA * 0.16, inkB * 0.16]))
-	const wash = washes(page, table.true[accent].hex, {
-		[`${accent}, second-line text`]: table.muted[paper][`40`],
-	})
-	return [
-		`--color-accent: var(--chroma-${accent});`,
-		`--color-accent-soft: ${v(accent, dark ? `loud-40` : `loud-20`)};`,
-		`--color-accent-hard: ${v(accent, dark ? `loud-k` : `loud-60`)};`,
-		`--color-accent-drab: ${v(accent, `drab-60`)};`,
-		`--color-accent-muted: ${v(accent, `muted-80`)};`,
-		`--color-on-accent: ${dark ? `#fff` : `#000`};`,
-		`--color-link: var(--color-accent);`,
-		`--color-tile: var(--color-accent);`,
-		`--color-on-tile: var(--color-on-accent);`,
-		`--color-fill: var(--color-accent);`,
-		`--color-on-fill: var(--color-on-accent);`,
-		``,
-		`--bg-color: ${beyondK(16)};`,
-		`--bg-tint-1: ${beyondK(40)};`,
-		`--bg-tint-2: ${beyondK(66)};`,
-		`--bg-tint-3: ${v(ink, `muted-k`)};`,
-		`--bg-shade-1: #000;`,
-		`--bg-shade-2: #000;`,
-		`--bg-shade-3: #000;`,
-		`--bg-wash-1: ${wash[0]};`,
-		`--bg-wash-2: ${wash[1]};`,
-		`--bg-wash-3: ${wash[2]};`,
-		...grainTokens(page),
-		``,
-		`--fg-color: #fff;`,
-		`--fg-soft-1: ${v(paper, `muted-10`)};`,
-		`--fg-soft-2: ${v(paper, `muted-40`)};`,
-		`--fg-soft-3: ${v(paper, `muted-60`)};`,
-		`--fg-faint: ${v(ink, `muted-80`)};`,
-		``,
-		`--border-soft-1: ${v(ink, `muted-k`)};`,
-		`--border-soft-2: ${v(ink, `muted-80`)};`,
-		`--border-soft-3: ${v(paper, `muted-60`)};`,
-		`--border-hard-1: ${v(paper, `muted-40`)};`,
-		`--border-hard-2: ${v(paper, `muted-10`)};`,
-		`--border-hard-3: #fff;`,
-	]
-}
-
-const DEFAULT_ACCENT: Hue = "cyan"
-
 /** The lightest surface: under the principles' limit, even once rounded to hex. */
 const TOP_L = BACKGROUND_MAX_L - 0.005
-
-/** The Colorclock's text fields, which every hour shares. */
-const COLORCLOCK_FIELDS = [
-	`--field-color: color-mix(in srgb, #fff 75%, transparent);`,
-	`--field-edit-color: ${toHex(fromLab([TOP_L, 0, 0]))};`,
-	`--field-ink: #000;`,
-]
-
-function accentsCss(): string {
-	const lines: string[] = [HEADER]
-	lines.push(`:root {`)
-	lines.push(`\tcolor-scheme: dark;`, ``)
-	for (const token of accentTokens(DEFAULT_ACCENT)) {
-		lines.push(token ? `\t${token}` : ``)
-	}
-	lines.push(
-		``,
-		...COLORCLOCK_FIELDS.map((token) => `\t${token}`),
-		``,
-		`\t--color-error: var(--chroma-red);`,
-		`\t--color-warning: var(--chroma-orange);`,
-		`\t--color-success: var(--chroma-green);`,
-		`}`,
-		``,
-	)
-	for (const hue of COLORCLOCK) {
-		lines.push(`[data-accent="${hue}"] {`)
-		for (const token of accentTokens(hue)) {
-			lines.push(token ? `\t${token}` : ``)
-		}
-		lines.push(`}`, ``)
-	}
-	return lines.join(`\n`)
-}
 
 /* -------------------------------------------------------------------------- */
 /* Palettes                                                                   */
@@ -383,8 +265,7 @@ function paletteTokens(palette: Palette, name = palette.source): string[] {
  * The sky changes slowly, so a sky palette fades into the next instead of
  * switching. A custom property only animates once it is registered with a
  * type, so every color a palette sets is registered here as a `<color>`. Each
- * starts as the default Colorclock page's color, which `accents.css` sets on
- * the root in any case.
+ * starts transparent, which no page keeps: the root always has a sky.
  */
 function skyFade(): string[] {
 	const colors = paletteTokens(PALETTES[`metro-blue`])
@@ -424,13 +305,16 @@ function skyFade(): string[] {
 	return lines
 }
 
-/** The sky a page has when it names no palette: clear, by day or by night. */
-const DEFAULT_SKY = { light: `clear-day`, dark: `clear-night` } as const
+/**
+ * The sky a page has when it names no palette, which is the sky of nowhere in
+ * particular: cloudy, and dark unless the person asked for light.
+ */
+const DEFAULT_SKY = { dark: `cloudy-night`, light: `cloudy-day` } as const
 
 /**
- * With no palette named, the page is a clear sky: by day, or by night when
- * the system is dark. An application that knows the weather and the hour
- * names the sky palette for them instead.
+ * With no palette named, the page is a cloudy night, or a cloudy day when the
+ * system prefers light. Once the hour and the weather are known, the sky
+ * service in `src/state/sky.ts` names the palette instead.
  */
 function defaultSky(): string[] {
 	const block = (name: keyof typeof SKIES, indent: string) => [
@@ -441,39 +325,27 @@ function defaultSky(): string[] {
 		`${indent}}`,
 	]
 	return [
-		`/* With no palette named, a clear sky. */`,
-		...block(DEFAULT_SKY.light, ``),
+		`/* With no palette named, a cloudy night, or a cloudy day if asked for. */`,
+		...block(DEFAULT_SKY.dark, ``),
 		``,
-		`@media (prefers-color-scheme: dark) {`,
-		...block(DEFAULT_SKY.dark, `\t`),
-		`}`,
-		``,
-	]
-}
-
-/**
- * The Colorclock as a palette, for a page that wants it back:
- * `data-palette="colorclock"`, with `data-accent` choosing the hour. Inside
- * it, nested `data-accent` scopes and the tiles' `hue` keep working.
- */
-function colorclockPalette(): string[] {
-	return [
-		`/* The Colorclock: its default hour, unless data-accent names another. */`,
-		`[data-palette="colorclock"] {`,
-		`\tcolor-scheme: dark;`,
-		`\tbackground-color: var(--bg-color);`,
-		`\tcolor: var(--fg-color);`,
-		`}`,
-		``,
-		`[data-palette="colorclock"]:not([data-accent]) {`,
-		...accentTokens(DEFAULT_ACCENT).map((token) => (token ? `\t${token}` : ``)),
+		`@media (prefers-color-scheme: light) {`,
+		...block(DEFAULT_SKY.light, `\t`),
 		`}`,
 		``,
 	]
 }
 
 function palettesCss(): string {
-	const lines: string[] = [HEADER]
+	const lines: string[] = [
+		HEADER,
+		`/* What every palette shares: the colors of error, warning and success. */`,
+		`:root {`,
+		`\t--color-error: var(--chroma-red);`,
+		`\t--color-warning: var(--chroma-orange);`,
+		`\t--color-success: var(--chroma-green);`,
+		`}`,
+		``,
+	]
 	for (const [name, palette] of Object.entries(PALETTES)) {
 		lines.push(`/* ${palette.source} */`, `[data-palette="${name}"] {`)
 		for (const token of paletteTokens(palette, name)) {
@@ -481,13 +353,7 @@ function palettesCss(): string {
 		}
 		lines.push(`}`, ``)
 	}
-	lines.push(...defaultSky(), ...colorclockPalette(), ...skyFade())
-	// A palette has one tile color, so the hours of the Colorclock stand down.
-	lines.push(`[data-palette]:not([data-palette="colorclock"]) [data-accent] {`)
-	for (const token of accentTokens(DEFAULT_ACCENT)) {
-		if (token) lines.push(`\t${token.slice(0, token.indexOf(`:`))}: inherit;`)
-	}
-	lines.push(`}`, ``)
+	lines.push(...defaultSky(), ...skyFade())
 	return lines.join(`\n`)
 }
 
@@ -643,12 +509,6 @@ function motionCss(): string {
 function checkPrinciples(): void {
 	const problems: string[] = []
 	const inherited: string[] = []
-	for (const hue of COLORCLOCK) {
-		const tokens = resolveTokens([...accentTokens(hue), ...COLORCLOCK_FIELDS])
-		inherited.push(
-			...principleViolations(`colorclock ${hue}`, tokens, { night: false }),
-		)
-	}
 	for (const [name, palette] of Object.entries(PALETTES)) {
 		const tokens = resolveTokens(paletteTokens(palette, name))
 		const found = principleViolations(name, tokens, {
@@ -657,7 +517,7 @@ function checkPrinciples(): void {
 		if (name in SKIES) problems.push(...found)
 		else inherited.push(...found)
 	}
-	// The Colorclock and the palettes taken from Metro and Andrew Kim predate
+	// The palettes taken from Metro and Andrew Kim predate
 	// the principles. What they break is reported until each is settled.
 	if (inherited.length > 0) {
 		console.warn(
@@ -673,6 +533,5 @@ function checkPrinciples(): void {
 
 checkPrinciples()
 writeFileSync(resolve(TOKENS_DIR, `chromata.css`), chromataCss())
-writeFileSync(resolve(TOKENS_DIR, `accents.css`), accentsCss())
 writeFileSync(resolve(TOKENS_DIR, `palettes.css`), palettesCss())
 writeFileSync(resolve(TOKENS_DIR, `easings.css`), motionCss())

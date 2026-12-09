@@ -10,7 +10,7 @@ function StartScreen() {
 			<PageHeader application="My phone" title="start" />
 			<TileGrid>
 				<StartTile title="Mail" count={3} />
-				<StartTile title="Music" hue="orange" />
+				<StartTile title="Music" />
 			</TileGrid>
 		</start-screen>
 	)
