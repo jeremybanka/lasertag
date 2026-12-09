@@ -289,7 +289,7 @@ Sizes are exact minified and level-9 gzip JavaScript byte counts. Declarations, 
 
 | Import                 | Minified JS |  Gzip JS |
 | ---------------------- | ----------: | -------: |
-| `overlake`             |   101,807 B | 36,342 B |
+| `overlake`             |   105,711 B | 37,803 B |
 | `overlake/foundations` |    19,913 B |  7,459 B |
 
 ### Usage examples
@@ -558,7 +558,8 @@ are exported for building a picker.
 #### The sky, moving (experimental)
 
 `SkyBackdrop` draws the weather behind the page: a glow where the sun is,
-stars at night, cloud drifting, rain and snow falling in three layers, and
+stars at night, cumulus lit from the sun's side, water on the glass that
+gathers into beads and runs down in drops, snow falling in three layers, and
 smog lying in bands. It reads the sky from the nearest `data-palette`, so on a
 page `followTheSky` keeps it follows along, and it fades from one condition to
 the next with the palette. `condition` and `daypart` pin one instead.
@@ -567,8 +568,8 @@ It is one WebGL fragment shader. The shader never picks a color: it works out
 how much sky is at each point and lays that on the ramp from the page through
 the three washes, so it can never be stronger than `--bg-wash-3`, the wash
 every text color is already checked on. On a light page it runs the other way
-up, so the sky sits at the washes and light things, the sun, a flake, a
-streak of rain, rise toward the page.
+up, so the sky sits at the washes and light things, the sun, a flake, the
+lit side of a cloud or a drop, rise toward the page.
 
 It is cheap by design: one triangle, four octaves of noise at most, drawn at
 half the element's size in CSS pixels, at most thirty frames a second, and not

@@ -506,9 +506,9 @@ export function SkyStart(): SpaElement {
 
 const SKY_NOTES = {
 	clear: `A glow where the sun is; stars by night, a few at dusk.`,
-	"partly-cloudy": `The clear sky, with cloud drifting across it.`,
-	cloudy: `Two layers of overcast moving at their own speeds.`,
-	rain: `Overcast, and rain falling in three layers, slanted by the wind.`,
+	"partly-cloudy": `Cumulus drifting across the clear sky, lit on the side that faces the sun.`,
+	cloudy: `Billowing cloud over most of the sky, its undersides in shade.`,
+	rain: `Water on the glass: beads gather and dry, and heavy drops run down in starts and stops, wiping a path.`,
 	snow: `Overcast, and flakes falling and swaying in three layers.`,
 	smog: `Haze lying in bands, heaviest near the ground.`,
 } as const
