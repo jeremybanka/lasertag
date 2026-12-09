@@ -30,11 +30,11 @@ export {
 	locationAtom,
 	schemePreferenceAtom,
 	skyClockAtom,
-	skyConditionAtom,
+	skyConditionSelector,
 	skyDaypartSelector,
 	skyPaletteSelector,
 	skySchemeSelector,
-	sunTimesAtom,
+	sunTimesSelector,
 	weatherRefreshAtom,
 	weatherSelector,
 } from "./state/sky.ts"

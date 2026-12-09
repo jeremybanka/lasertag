@@ -283,14 +283,14 @@ Sizes are exact minified and level-9 gzip JavaScript byte counts. Declarations, 
 
 | Import                 | Minified JS |  Gzip JS |
 | ---------------------- | ----------: | -------: |
-| `overlake`             |    92,231 B | 32,539 B |
+| `overlake`             |    92,262 B | 32,520 B |
 | `overlake/foundations` |    19,913 B |  7,459 B |
 
 ### Usage examples
 
 | Recipe       | Entry                       | Minified JS | Gzip JS |
 | ------------ | --------------------------- | ----------: | ------: |
-| start screen | `examples/start-screen.tsx` |    16,220 B | 5,325 B |
+| start screen | `examples/start-screen.tsx` |    16,222 B | 5,283 B |
 
 Report maintained with [tonnage](https://github.com/jeremybanka/tonnage).
 
@@ -518,9 +518,13 @@ It decides in this order:
 When it changes palette, every color fades over `--duration-sky` (1.6
 seconds), or at once under `prefers-reduced-motion`.
 
-It is atom.io state, in `src/state/sky.ts`, and each piece can be read or set
-on its own: a native shell that knows the location sets `locationAtom`
-instead of asking, and a test fixes the hour with `skyClockAtom`.
+It is atom.io state, in `src/state/sky.ts`: four atoms for what can be known,
+and selectors for everything derived from them. A native shell that knows
+the location sets `locationAtom` instead of asking, and a test fixes the hour
+with `skyClockAtom`. Everything below the weather is loadable too, so it is
+pending while the weather is asked for again; `followTheSky` leaves the page
+as it is until it settles, so a refresh never flashes back to cloudy. A
+failed request counts as no report.
 
 | State                  | What it holds                                                         |
 | ---------------------- | --------------------------------------------------------------------- |
@@ -529,11 +533,11 @@ instead of asking, and a test fixes the hour with `skyClockAtom`.
 | `locationAtom`         | latitude and longitude, once known                                    |
 | `skyClockAtom`         | the time the sky is painted for; `followTheSky` ticks it each minute  |
 | `weatherSelector`      | loadable: Open-Meteo's report for the location, or `null` without one |
-| `sunTimesAtom`         | sunrise and sunset from yesterday through tomorrow, from the report   |
-| `skyConditionAtom`     | the weather, from the report; the last one stays while it reloads     |
-| `isDarkSelector`       | whether the sun is down, or `null` without sun times                  |
-| `skyDaypartSelector`   | the part of the day to paint, by the rules above                      |
-| `skyPaletteSelector`   | the palette name, as `followTheSky` puts it on the page               |
+| `sunTimesSelector`     | loadable: sunrise and sunset, yesterday through tomorrow, or `null`   |
+| `skyConditionSelector` | loadable: the weather condition, or `null`                            |
+| `isDarkSelector`       | loadable: whether the sun is down, or `null` without sun times        |
+| `skyDaypartSelector`   | loadable: the part of the day to paint, by the rules above            |
+| `skyPaletteSelector`   | loadable: the palette name, as `followTheSky` puts it on the page     |
 
 The rules are also plain functions: `skyDaypart(scheme, now, sunTimes)`,
 `isDarkAt(now, sunTimes)`, `skyConditionOf(weatherCode, airQuality)` and

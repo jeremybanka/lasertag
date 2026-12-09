@@ -1,5 +1,5 @@
-import type { Loadable, ReadableToken } from "atom.io"
-import { atom, selector, subscribe } from "atom.io"
+import type { Loadable } from "atom.io"
+import { atom, selector } from "atom.io"
 
 import type {
 	Daypart,
@@ -131,60 +131,53 @@ export const weatherSelector = selector<Loadable<SkyReport | null>, Error>({
 })
 
 /*
- * atom.io's `subscribe` takes no token with a `catch` channel, though the
- * values it hands over include the caught errors; this is the same selector,
- * typed so it can be watched.
+ * Below the weather, a report that failed counts as no report: everything
+ * falls back to what it would show knowing nothing.
  */
-const weatherReports = weatherSelector as unknown as ReadableToken<
-	Loadable<SkyReport | null> | Error
->
-
-/**
- * Copies each report the weather service settles on into `setSelf`. A
- * report still loading, or one that failed, leaves the last one in place, so
- * the sky does not flicker back to cloudy every time it is asked again.
- */
-function fromWeather<T>(
-	pick: (report: SkyReport) => T,
-): (tools: { setSelf: (value: T) => void }) => () => void {
-	return ({ setSelf }) =>
-		subscribe(weatherReports, ({ newValue }) => {
-			if (newValue === null) return
-			if (newValue instanceof Promise || newValue instanceof Error) return
-			setSelf(pick(newValue))
-		})
-}
+const known = (report: SkyReport | Error | null) =>
+	report instanceof Error ? null : report
 
 /** When the sun rises and sets, yesterday through tomorrow, once known. */
-export const sunTimesAtom = atom<SunDay[] | null>({
+export const sunTimesSelector = selector<Loadable<SunDay[] | null>>({
 	key: `overlakeSunTimes`,
-	default: null,
-	effects: [fromWeather((report) => report.days)],
+	get: async ({ get }) => known(await get(weatherSelector))?.days ?? null,
 })
 
 /** The weather where the person is, once known. */
-export const skyConditionAtom = atom<SkyCondition | null>({
+export const skyConditionSelector = selector<Loadable<SkyCondition | null>>({
 	key: `overlakeSkyCondition`,
-	default: null,
-	effects: [fromWeather((report) => report.condition)],
+	get: async ({ get }) => known(await get(weatherSelector))?.condition ?? null,
 })
 
-/** Whether the sun is down; `null` until the sun times are known. */
-export const isDarkSelector = selector<boolean | null>({
+/** Whether the sun is down; `null` without sun times. */
+export const isDarkSelector = selector<Loadable<boolean | null>>({
 	key: `overlakeIsDark`,
-	get: ({ get }) => isDarkAt(get(skyClockAtom), get(sunTimesAtom)),
+	get: async ({ get }) => {
+		const now = get(skyClockAtom)
+		return isDarkAt(now, await get(sunTimesSelector))
+	},
 })
 
 /** The part of the day to paint, in the person's scheme. */
-export const skyDaypartSelector = selector<Daypart>({
+export const skyDaypartSelector = selector<Loadable<Daypart>>({
 	key: `overlakeSkyDaypart`,
-	get: ({ get }) =>
-		skyDaypart(get(skySchemeSelector), get(skyClockAtom), get(sunTimesAtom)),
+	get: async ({ get }) => {
+		const scheme = get(skySchemeSelector)
+		const now = get(skyClockAtom)
+		return skyDaypart(scheme, now, await get(sunTimesSelector))
+	},
 })
 
-/** The sky palette for the page: a cloudy night until anything is known. */
-export const skyPaletteSelector = selector<SkyPaletteName>({
+/**
+ * The sky palette for the page: a cloudy night until anything is known.
+ * While the weather is asked for again it is pending, and a page keeps the
+ * palette it has until the answer settles.
+ */
+export const skyPaletteSelector = selector<Loadable<SkyPaletteName>>({
 	key: `overlakeSkyPalette`,
-	get: ({ get }) =>
-		skyPalette(get(skyConditionAtom) ?? UNKNOWN_SKY, get(skyDaypartSelector)),
+	get: async ({ get }) => {
+		const daypart = get(skyDaypartSelector)
+		const condition = get(skyConditionSelector)
+		return skyPalette((await condition) ?? UNKNOWN_SKY, await daypart)
+	},
 })
