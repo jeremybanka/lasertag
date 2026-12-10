@@ -369,8 +369,8 @@ importers:
         specifier: 10.16.0
         version: 10.16.0(jiti@2.7.0)
       galley.md:
-        specifier: 0.3.1
-        version: 0.3.1(zod@4.6.7)
+        specifier: 0.4.0
+        version: 0.4.0(arktype@3.0.4)(zod@4.6.7)
       jiti:
         specifier: 2.7.0
         version: 2.7.0
@@ -382,7 +382,7 @@ importers:
         version: 11.0.3(@types/react@19.3.3)(react@19.3.1)
       tonnage:
         specifier: 0.5.2
-        version: 0.5.2(galley.md@0.3.1(zod@4.6.7))
+        version: 0.5.2(galley.md@0.4.0(arktype@3.0.4)(zod@4.6.7))
       typescript:
         specifier: 7.1.0-dev.20261202.1
         version: 7.1.0-dev.20261202.1
@@ -554,11 +554,6 @@ packages:
   '@babel/parser@7.29.9':
     resolution: {integrity: sha512-CjXrNHTnvqBVqHgdBysY3vk2T8tpJHb5/RMeHJBTyVa9xgugCB0CJTx/3oO8RV2QRQP391RWpB7D6hLjm8V9uA==}
     engines: {node: '>=6.0.0'}
-    hasBin: true
-
-  '@babel/parser@8.0.8':
-    resolution: {integrity: sha512-Gq65JogAr0S2p0BzvfSJboyuiRnxDQApyOqHkKmkrvm+VlLK4gC3pKsiOKEdnhFBemrFbSnOu90mZZWDpiJnmQ==}
-    engines: {node: ^22.18.0 || >=24.11.0}
     hasBin: true
 
   '@babel/parser@8.1.5':
@@ -1043,8 +1038,8 @@ packages:
     os: [linux]
     libc: [musl]
 
-  '@dprint/markdown@0.28.2':
-    resolution: {integrity: sha512-F1kIIh1WtRTWMjKv9M9xOkpqiAjdQWP6ROkQfHIHVyyZF3NLKhb/9SRsd2GzISMMTfwRcq/0Arz0Q7+X26RC7w==}
+  '@dprint/markdown@0.30.3':
+    resolution: {integrity: sha512-iUWl1Lpcm7qVPl1/zXz1Z2PLUHwGBilU4IVBbNO9j7D4aKFbUO29rG4hDWj0KPxsKdNI5I4MCAzF5C0sDoMePw==}
 
   '@dprint/markdown@0.31.0':
     resolution: {integrity: sha512-V1YQxnqqiLKCIE2JgkxaIM7GlEujICz5cxnv9HBl4CspFgJXvUkE1tG51Xaz8DTFNgFaN7bOUNOTKbNHkjYelQ==}
@@ -2580,9 +2575,6 @@ packages:
   '@types/node@26.6.11':
     resolution: {integrity: sha512-uUyQ2XLEz+EXh34lmS3GhKrkqn/8FU7KUiKRpk347At2bmnMVWss45yz8b4FG/tUtmV1tV/+TVkITItPROyeeQ==}
 
-  '@types/react@19.3.0':
-    resolution: {integrity: sha512-N0rFCuH9YoxG9/m61l9MfpJKfmLOVU0em7ipIz6TRgSSkvReLB9vL85GB+yr8Bs5leqpvg96JSwF4ZS1s4viQg==}
-
   '@types/react@19.3.3':
     resolution: {integrity: sha512-K8uWpJc4teiuOPdiP1umjeA9rGMgVPiXuoL66fcS1QlwBT1WMqY8PORmub9FadopIs+RCW6siYEs7Lpq+vDlog==}
 
@@ -2662,22 +2654,10 @@ packages:
     resolution: {integrity: sha512-uuz/zMKujKQzgU4k5ehS/H85l1tWgRq6W4Lk2YsQqPeNwM4YuiP1ri/jlhow3UZvGOdbVuphzKLojMml5YTEJQ==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
 
-  '@typescript/typescript-darwin-arm64@7.1.0-dev.20261027.1':
-    resolution: {integrity: sha512-UJjLBpNLvWKszxNNoEsl+2Y5YOsgwIJHfwq8k/FPBzMcz5UDyH+mOMjTm6MsHhU4EVyfUJYCcESHdbvH0J6sRg==}
-    engines: {node: '>=16.20.0'}
-    cpu: [arm64]
-    os: [darwin]
-
   '@typescript/typescript-darwin-arm64@7.1.0-dev.20261202.1':
     resolution: {integrity: sha512-OC7P6SdrYo82xE+x3XUMBUONFMyM5vjAWIQrCAnt9HpmVbjpXw9Dqqd0dr+o+OdlSUAjSCwAiuNeGenc6Ps5Dg==}
     engines: {node: '>=16.20.0'}
     cpu: [arm64]
-    os: [darwin]
-
-  '@typescript/typescript-darwin-x64@7.1.0-dev.20261027.1':
-    resolution: {integrity: sha512-kccP5mZQTs93noTIelNoT3bSjbeh2j4Ol5+2Vfd6y6GsI40NcwVg3VKyKBf9VDdFveXp5LgkLykHerZPiSuPsQ==}
-    engines: {node: '>=16.20.0'}
-    cpu: [x64]
     os: [darwin]
 
   '@typescript/typescript-darwin-x64@7.1.0-dev.20261202.1':
@@ -2686,22 +2666,10 @@ packages:
     cpu: [x64]
     os: [darwin]
 
-  '@typescript/typescript-linux-arm64@7.1.0-dev.20261027.1':
-    resolution: {integrity: sha512-EZmsRYvs1MH2syqc+5t2k7XOYpB7xw7sqq0Xzs7EHmHxI5jMswfJbpNFRbmpg7g70y2b8v1dbBEsle9KwHKJsQ==}
-    engines: {node: '>=16.20.0'}
-    cpu: [arm64]
-    os: [linux]
-
   '@typescript/typescript-linux-arm64@7.1.0-dev.20261202.1':
     resolution: {integrity: sha512-qh8sdY2t8xo1PgQ86kFQQZiDn5nw5Ltc0ReFBTVOLvaYy0rtRyx6JZKuTT7f6rMJ9V8qZlvNc11cJflVQT9sQw==}
     engines: {node: '>=16.20.0'}
     cpu: [arm64]
-    os: [linux]
-
-  '@typescript/typescript-linux-arm@7.1.0-dev.20261027.1':
-    resolution: {integrity: sha512-cIwCj9x+an2vLDkdNnxgFeLF/Q8+kjVcZisntc1gA8nISoRII/QePVNbG3jDBt2zqU7GxU71egvQbxuV5eQ59A==}
-    engines: {node: '>=16.20.0'}
-    cpu: [arm]
     os: [linux]
 
   '@typescript/typescript-linux-arm@7.1.0-dev.20261202.1':
@@ -2710,34 +2678,16 @@ packages:
     cpu: [arm]
     os: [linux]
 
-  '@typescript/typescript-linux-x64@7.1.0-dev.20261027.1':
-    resolution: {integrity: sha512-LRXiR7cP44Sg0sz0SmfkMKAsImesb4yiGqIzDOsEZE3dbvQEU72VknlXlc4qcs2E8R+Qzuri2KkRRGiyy2oI1Q==}
-    engines: {node: '>=16.20.0'}
-    cpu: [x64]
-    os: [linux]
-
   '@typescript/typescript-linux-x64@7.1.0-dev.20261202.1':
     resolution: {integrity: sha512-Xts08wClqsUhjjzzBV66u5qQPlE6/SwlpeB6hjYMnogIEFFFVgBRZlkQW8MRIit2Ami1D3Iz6ixItuL1XlktkA==}
     engines: {node: '>=16.20.0'}
     cpu: [x64]
     os: [linux]
 
-  '@typescript/typescript-win32-arm64@7.1.0-dev.20261027.1':
-    resolution: {integrity: sha512-p6JMGiKWY7fNCP1nptqnGeDp/OSZG4qyxXN0zkDR99pN4G2mBWN1tvOAw8qjs9MKX7Q5AU57cMDxTBc3L/kLDA==}
-    engines: {node: '>=16.20.0'}
-    cpu: [arm64]
-    os: [win32]
-
   '@typescript/typescript-win32-arm64@7.1.0-dev.20261202.1':
     resolution: {integrity: sha512-RFtMe3vrIZgdWeyz7vCTIqvxbc9mAxj3zhFpReXAvuScFqZXQUIvxI1WPMZaoJld0yrkYO+tC4gtVm9EtQLCzQ==}
     engines: {node: '>=16.20.0'}
     cpu: [arm64]
-    os: [win32]
-
-  '@typescript/typescript-win32-x64@7.1.0-dev.20261027.1':
-    resolution: {integrity: sha512-rCsJOawGaofI6+aV5BCJm2YfoBUJGgIf6ej6r14atoeo9zHhJqy0VSyhgGUo1vvrP7ArtwiHWnGOqz6gGAxO7g==}
-    engines: {node: '>=16.20.0'}
-    cpu: [x64]
     os: [win32]
 
   '@typescript/typescript-win32-x64@7.1.0-dev.20261202.1':
@@ -3615,9 +3565,9 @@ packages:
   function-bind@1.1.2:
     resolution: {integrity: sha512-7XHNxH7qX9xG5mIwxkhumTox/MIRNcOgDrxWsMt2pAr23WHp6MrRlN7FBSFpCpr+oVO0F744iUgR82nJMfG2SA==}
 
-  galley.md@0.3.1:
-    resolution: {integrity: sha512-bfy5OddrNMYQSMMYqOB6PxMvil98q5oo9f9W7tTotfxM4B8fdjKujcdHMz0eJVigJjXrMh8e3Z/9TtrIAn5VjA==}
-    engines: {node: '>=22.18.0', pnpm: 12.16.1}
+  galley.md@0.4.0:
+    resolution: {integrity: sha512-i3Jwu9Pmrk4kuCnoE1ZfLypC9eVnyPjUHLLP77smCSqzzP3Azagbny5nMk/xzPdEdMkkfy5GRYZ7pe8NhZ72hA==}
+    engines: {node: '>=22.18.0', pnpm: 12.26.0}
     hasBin: true
 
   gensequence@8.0.8:
@@ -3688,8 +3638,8 @@ packages:
   hast-util-to-estree@3.1.4:
     resolution: {integrity: sha512-b080gf38/moeormLjEvc4NrFU1al+QR5U52YSKIVT0ETpTGNtt3gYeUNnOILZtoFtXG7DnzKFAaUAd3bQNc4HA==}
 
-  hast-util-to-html@9.0.5:
-    resolution: {integrity: sha512-OguPdidb+fbHQSU4Q4ZiLKnzWo8Wwsf5bZfbvu7//a9oTYoqD/fWpe96NuHkoS9h0ccGOTe0C4NGXdtS0iObOw==}
+  hast-util-to-html@9.0.7:
+    resolution: {integrity: sha512-HYNDA3qdnzUPitY/LcQm1nWs8z0cWFNH1Nz09jdI/tXifAqF7h3+jrLl4S/b9Mi4VSjn0Dsn54ctuTV6zhBthA==}
 
   hast-util-to-jsx-runtime@2.3.7:
     resolution: {integrity: sha512-F7DNV2NMcTxA4GqPVHnXzX+mpoPHAIY9rJAVH3CZ1FdBZOcBUEjUuvMkMpHVs/sicEtznh9tMGj5WUR9S4E2rg==}
@@ -4041,8 +3991,8 @@ packages:
   mdast-util-phrasing@4.1.0:
     resolution: {integrity: sha512-TqICwyvJJpBwvGAMZjj4J2n0X8QWp21b9l0o7eXyVJ25YNWYbJDVIyD1bZXE6WtV6RmKJVYmQAKWa0zWOABz2w==}
 
-  mdast-util-to-hast@13.2.1:
-    resolution: {integrity: sha512-cctsq2wp5vTsLIcaymblUriiTcZd0CwWtCbLvrOzYCDZoWyMNV8sZ7krj09FSnsiJi3WVsHLM4k6Dq/yaPyCXA==}
+  mdast-util-to-hast@13.2.2:
+    resolution: {integrity: sha512-l2pnmOuqs+SGLVpTVXnRLQu5v1AzvDe181404fbXzzqObVxrAnnVxapAP27pUwzLBL/ABIkgUhGlPVU7QSvIFg==}
 
   mdast-util-to-markdown@2.2.6:
     resolution: {integrity: sha512-GDbyC4afP2aT/HEji0xCZw2EC3rx38tYMXPPM9nMPEVd9VF1876GjqxxIgne6IwrmywDRbMv4p1+uBNrmmAROA==}
@@ -4678,11 +4628,6 @@ packages:
     engines: {node: '>=14.17'}
     hasBin: true
 
-  typescript@7.1.0-dev.20261027.1:
-    resolution: {integrity: sha512-pPXjJFnHoJGGZxw9qy6lSrW29TihO6LZcn39TkNP787WNA0g4/W/MYkhXQo/WL+NyGIPMa+1bmedrr3ixhqD2w==}
-    engines: {node: '>=16.20.0'}
-    hasBin: true
-
   typescript@7.1.0-dev.20261202.1:
     resolution: {integrity: sha512-VVhq3MLGegRk3nCAH6DUMFgvt+kls54Sz1jb4mqcsNiF007HbuBtwZMJ0tgfDtMCReLrr0ZHQRfDX56WYId3yw==}
     engines: {node: '>=16.20.0'}
@@ -5147,10 +5092,6 @@ snapshots:
   '@babel/parser@7.29.9':
     dependencies:
       '@babel/types': 7.29.8
-
-  '@babel/parser@8.0.8':
-    dependencies:
-      '@babel/types': 8.1.5
 
   '@babel/parser@8.1.5':
     dependencies:
@@ -5653,7 +5594,7 @@ snapshots:
   '@dprint/linux-x64-musl@0.66.3':
     optional: true
 
-  '@dprint/markdown@0.28.2': {}
+  '@dprint/markdown@0.30.3': {}
 
   '@dprint/markdown@0.31.0': {}
 
@@ -6653,10 +6594,6 @@ snapshots:
     dependencies:
       undici-types: 8.9.0
 
-  '@types/react@19.3.0':
-    dependencies:
-      csstype: 3.2.3
-
   '@types/react@19.3.3':
     dependencies:
       csstype: 3.2.3
@@ -6770,43 +6707,22 @@ snapshots:
       '@typescript-eslint/types': 8.75.0
       eslint-visitor-keys: 5.0.1
 
-  '@typescript/typescript-darwin-arm64@7.1.0-dev.20261027.1':
-    optional: true
-
   '@typescript/typescript-darwin-arm64@7.1.0-dev.20261202.1':
-    optional: true
-
-  '@typescript/typescript-darwin-x64@7.1.0-dev.20261027.1':
     optional: true
 
   '@typescript/typescript-darwin-x64@7.1.0-dev.20261202.1':
     optional: true
 
-  '@typescript/typescript-linux-arm64@7.1.0-dev.20261027.1':
-    optional: true
-
   '@typescript/typescript-linux-arm64@7.1.0-dev.20261202.1':
-    optional: true
-
-  '@typescript/typescript-linux-arm@7.1.0-dev.20261027.1':
     optional: true
 
   '@typescript/typescript-linux-arm@7.1.0-dev.20261202.1':
     optional: true
 
-  '@typescript/typescript-linux-x64@7.1.0-dev.20261027.1':
-    optional: true
-
   '@typescript/typescript-linux-x64@7.1.0-dev.20261202.1':
     optional: true
 
-  '@typescript/typescript-win32-arm64@7.1.0-dev.20261027.1':
-    optional: true
-
   '@typescript/typescript-win32-arm64@7.1.0-dev.20261202.1':
-    optional: true
-
-  '@typescript/typescript-win32-x64@7.1.0-dev.20261027.1':
     optional: true
 
   '@typescript/typescript-win32-x64@7.1.0-dev.20261202.1':
@@ -7745,31 +7661,31 @@ snapshots:
 
   function-bind@1.1.2: {}
 
-  galley.md@0.3.1(zod@4.6.7):
+  galley.md@0.4.0(arktype@3.0.4)(zod@4.6.7):
     dependencies:
-      '@babel/parser': 8.0.8
+      '@babel/parser': 8.1.5
       '@dprint/formatter': 0.6.0
-      '@dprint/markdown': 0.28.2
+      '@dprint/markdown': 0.30.3
       '@mdx-js/mdx': 3.1.1
       '@types/mdast': 4.0.4
-      '@types/react': 19.3.0
-      '@vscode/vsce': 4.0.0
-      comline: 0.9.3(arktype@3.0.4)(zod@4.6.7)
+      '@types/react': 19.3.3
+      '@vscode/vsce': 4.1.1
+      comline: 0.9.4(arktype@3.0.4)(zod@4.6.7)
       diff: 9.0.0
       esbuild: 0.28.2
       hast-util-phrasing: 3.0.1
-      hast-util-to-html: 9.0.5
-      mdast-util-to-hast: 13.2.1
+      hast-util-to-html: 9.0.7
+      mdast-util-to-hast: 13.2.2
       remark-frontmatter: 5.0.0
       remark-gfm: 4.0.1
       remark-mdx: 3.1.1
       remark-parse: 11.0.0
       remark-stringify: 11.0.0
-      typescript: 7.1.0-dev.20261027.1
+      typescript: 7.1.0-dev.20261202.1
       unified: 11.0.5
-      vscode-jsonrpc: 10.0.0
-      vscode-languageclient: 11.0.0
-      vscode-languageserver: 11.0.0
+      vscode-jsonrpc: 10.0.2
+      vscode-languageclient: 12.0.0
+      vscode-languageserver: 11.0.2
       vscode-languageserver-textdocument: 1.0.16
       yaml: 2.9.1
     transitivePeerDependencies:
@@ -7875,7 +7791,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  hast-util-to-html@9.0.5:
+  hast-util-to-html@9.0.7:
     dependencies:
       '@types/hast': 3.0.5
       '@types/unist': 3.0.3
@@ -7883,7 +7799,7 @@ snapshots:
       comma-separated-tokens: 2.0.3
       hast-util-whitespace: 3.0.0
       html-void-elements: 3.0.0
-      mdast-util-to-hast: 13.2.1
+      mdast-util-to-hast: 13.2.2
       property-information: 7.2.0
       space-separated-tokens: 2.0.2
       stringify-entities: 4.0.5
@@ -8309,7 +8225,7 @@ snapshots:
       '@types/mdast': 4.0.4
       unist-util-is: 6.0.1
 
-  mdast-util-to-hast@13.2.1:
+  mdast-util-to-hast@13.2.2:
     dependencies:
       '@types/hast': 3.0.5
       '@types/mdast': 4.0.4
@@ -9004,7 +8920,7 @@ snapshots:
     dependencies:
       '@types/hast': 3.0.5
       '@types/mdast': 4.0.4
-      mdast-util-to-hast: 13.2.1
+      mdast-util-to-hast: 13.2.2
       unified: 11.0.5
       vfile: 6.0.3
 
@@ -9209,10 +9125,10 @@ snapshots:
     dependencies:
       eslint-visitor-keys: 5.0.1
 
-  tonnage@0.5.2(galley.md@0.3.1(zod@4.6.7)):
+  tonnage@0.5.2(galley.md@0.4.0(arktype@3.0.4)(zod@4.6.7)):
     dependencies:
       esbuild: 0.28.2
-      galley.md: 0.3.1(zod@4.6.7)
+      galley.md: 0.4.0(arktype@3.0.4)(zod@4.6.7)
 
   totalist@3.0.1: {}
 
@@ -9254,16 +9170,6 @@ snapshots:
       underscore: 1.13.8
 
   typescript@6.0.3: {}
-
-  typescript@7.1.0-dev.20261027.1:
-    optionalDependencies:
-      '@typescript/typescript-darwin-arm64': 7.1.0-dev.20261027.1
-      '@typescript/typescript-darwin-x64': 7.1.0-dev.20261027.1
-      '@typescript/typescript-linux-arm': 7.1.0-dev.20261027.1
-      '@typescript/typescript-linux-arm64': 7.1.0-dev.20261027.1
-      '@typescript/typescript-linux-x64': 7.1.0-dev.20261027.1
-      '@typescript/typescript-win32-arm64': 7.1.0-dev.20261027.1
-      '@typescript/typescript-win32-x64': 7.1.0-dev.20261027.1
 
   typescript@7.1.0-dev.20261202.1:
     optionalDependencies:
