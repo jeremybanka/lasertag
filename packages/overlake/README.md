@@ -97,7 +97,6 @@ function StartScreen() {
 }
 
 render(StartScreen, document.body)
-
 ```
 
 The components ship compiled by SPA, so the application compiles only its own
