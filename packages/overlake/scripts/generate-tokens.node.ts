@@ -197,6 +197,10 @@ function washes(
  * and soft name them by the scheme: hard is away from the ink, the tints of
  * a light page and the shades of a dark one; soft is toward it, the shades
  * of a light page and the tints of a dark one.
+ *
+ * The sky's ground, `--bg-sky`, is the color of a surface the sky shows
+ * through when it is a mask: one step away from the ink, as `--bg-hard-1`
+ * is for now, but its own token so it can be tuned on its own.
  */
 function paletteTokens(palette: Palette, name = palette.source): string[] {
 	const { scheme, page, ink, tile, onTile } = palette
@@ -226,6 +230,7 @@ function paletteTokens(palette: Palette, name = palette.source): string[] {
 			: steps.map((share, index) =>
 					index === 2 ? top : relit(page, pageL + (TOP_L - pageL) * share),
 				)
+	const sky = hard[0]
 	const [tint, shade] = scheme === `dark` ? [soft, hard] : [hard, soft]
 	const bg = (family: string, colors: string[]) =>
 		colors.map((color, index) => `--bg-${family}-${index + 1}: ${color};`)
@@ -254,6 +259,7 @@ function paletteTokens(palette: Palette, name = palette.source): string[] {
 		...bg(`shade`, shade),
 		...bg(`hard`, hard),
 		...bg(`soft`, soft),
+		`--bg-sky: ${sky};`,
 		`--bg-wash-1: ${wash[0]};`,
 		`--bg-wash-2: ${wash[1]};`,
 		`--bg-wash-3: ${wash[2]};`,
