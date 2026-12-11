@@ -718,7 +718,7 @@ export function FrostedDesk(): SpaElement {
 
 /**
  * The sky as a mask: the page is plain, and the weather shows only through
- * the surfaces of one color, here `--bg-hard-1`, as one sky running on
+ * the surfaces of one color, `--bg-sky`, as one sky running on
  * from one surface to the next. The story asks Storybook's page sky for
  * this with its `sky` parameter.
  */

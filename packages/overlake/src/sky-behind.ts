@@ -14,8 +14,9 @@ export type SkyBehindOptions = {
 	 */
 	within?: string | undefined
 	/**
-	 * The token the sky starts from, `--bg-color` unless named, such as
-	 * `--bg-hard-1` for surfaces of that color with the weather in them.
+	 * The token the sky starts from: the page color, `--bg-color`, behind
+	 * the whole page, and the sky's own ground, `--bg-sky`, within
+	 * surfaces, unless named.
 	 */
 	ground?: string | undefined
 }
@@ -44,7 +45,7 @@ export function paintSkyBehind(options: SkyBehindOptions = {}): () => void {
 	const painter = paintSky(canvas, {
 		scene: () => skySceneAt(document.documentElement),
 		scale: options.scale,
-		ground: options.ground,
+		ground: options.ground ?? (options.within ? `--bg-sky` : undefined),
 	})
 	const stopMask = options.within ? maskTo(canvas, options.within) : () => {}
 	return () => {

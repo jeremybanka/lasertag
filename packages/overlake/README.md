@@ -289,14 +289,14 @@ Sizes are exact minified and level-9 gzip JavaScript byte counts. Declarations, 
 
 | Import                 | Minified JS |  Gzip JS |
 | ---------------------- | ----------: | -------: |
-| `overlake`             |   110,371 B | 39,736 B |
+| `overlake`             |   110,401 B | 39,746 B |
 | `overlake/foundations` |    19,913 B |  7,459 B |
 
 ### Usage examples
 
 | Recipe       | Entry                       | Minified JS | Gzip JS |
 | ------------ | --------------------------- | ----------: | ------: |
-| start screen | `examples/start-screen.tsx` |    16,250 B | 5,246 B |
+| start screen | `examples/start-screen.tsx` |    16,250 B | 5,242 B |
 
 Report maintained with [tonnage](https://github.com/jeremybanka/tonnage).
 
@@ -429,6 +429,9 @@ pairs of tokens carry what "accent" used to do alone:
   ink they are the ink laid on the page; away from it they step evenly to
   the lightest surface there is, short of white, or to a little under half
   the page's lightness.
+- `--bg-sky`: the ground of a surface the sky shows through when
+  `paintSkyBehind` is given `within`. It matches `--bg-hard-1` for now, as
+  its own token so it can be tuned apart from the surfaces.
 - `--bg-wash-1` to `--bg-wash-3`: the page color moved toward the tile
   color, for large quiet surfaces behind content and for the dots of
   `DitherBackdrop` (experimental). Each stands a mild, fixed contrast from
@@ -603,10 +606,11 @@ story over it.
 Given `within`, a CSS selector, it shows only through those elements and
 leaves the rest of the page plain: the sky as a mask for one kind of
 surface. It is still one sky, running on unbroken from one surface to the
-next as they move. `ground` names the token it starts from instead of the
-page color, so `paintSkyBehind({ within: "[data-sky]", ground:
-"--bg-hard-1" })` turns every `data-sky` surface into a `--bg-hard-1`
-surface with the weather in it. Those surfaces should have no background of
+next as they move. Within those surfaces it starts from the sky's own
+ground, `--bg-sky`, instead of the page color, so `paintSkyBehind({ within:
+"[data-sky]" })` turns every `data-sky` surface into a `--bg-sky` surface
+with the weather in it. `ground` names another token to start from instead.
+Those surfaces should have no background of
 their own. A story asks Storybook for this with its `sky` parameter, as
 Experiments/Backdrops/Sky As Mask does.
 
