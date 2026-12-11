@@ -69,9 +69,11 @@ long-list.class {
 				display: flex;
 				align-items: flex-end;
 				aspect-ratio: 1;
+				position: relative;
 				padding: 0 calc(8 * var(--rpx)) calc(4 * var(--rpx));
-				background: var(--color-tile);
-				color: var(--color-on-tile);
+				background: var(--sky-window-ground, var(--color-tile));
+				color: var(--sky-window-ink, var(--color-on-tile));
+				isolation: isolate;
 				font-size: calc(48 * var(--rpx));
 				font-weight: var(--font-weight-semilight);
 				line-height: 1;

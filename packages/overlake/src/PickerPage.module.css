@@ -10,9 +10,10 @@ picker-page.class {
 	z-index: 10;
 	display: grid;
 	grid-template-rows: auto minmax(0, 1fr) auto;
-	background: var(--bg-soft-1);
+	background: var(--sky-window-ground, var(--bg-soft-1));
 	color: var(--fg-color);
 	visibility: hidden;
+	isolation: isolate;
 
 	> header {
 		padding: calc(40 * var(--rpx)) var(--space-2) var(--space-2);

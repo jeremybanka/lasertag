@@ -29,7 +29,8 @@ export const Sky = stage(SkyStart)
 export const SkySet = stage(SkyBoard)
 export const SkyInTiles = stage(SkyTiles)
 export const SkyInPanorama = stage(SkyPanorama)
-export const Frosted = stage(FrostedDesk)
+/** Frost is for content over the sky, so this asks for the whole page's. */
+export const Frosted = { ...stage(FrostedDesk), parameters: { sky: {} } }
 export const SkyAsMask = {
 	...stage(SkyMasked),
 	parameters: { sky: { within: `[data-sky]` } },

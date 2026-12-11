@@ -14,6 +14,7 @@ import type { RovingOptions } from "./foundations/roving.ts"
 import { roving } from "./foundations/roving.ts"
 import type { Binding } from "./foundations/surface.ts"
 import css from "./ListPicker.module.css"
+import { SkyWindow } from "./SkyWindow.tsx"
 import { PickerField } from "./PickerField.tsx"
 import { listPickerAtoms, pickListItem } from "./state/list-picker.ts"
 import { tilt } from "./tilt.ts"
@@ -154,6 +155,7 @@ export function ListPicker(
 					}}
 				>
 					<header>
+						<SkyWindow />
 						{(
 							props.pageHeader ?? `choose ${props.header ?? `an item`}`
 						).toLowerCase()}

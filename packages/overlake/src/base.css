@@ -61,6 +61,24 @@ select {
 	--grain-display: none;
 }
 
+/*
+ * Windows onto the sky are off until an element asks for them. Inside
+ * `data-sky-windows`, every surface that carries a `SkyWindow` shows the sky
+ * through it, on the sky's ground with the ink for text; `data-sky-windows=
+ * "off"` turns them back off further in.
+ */
+[data-sky-windows] {
+	--sky-window-display: block;
+	--sky-window-ground: var(--bg-sky);
+	--sky-window-ink: var(--fg-color);
+}
+
+[data-sky-windows="off"] {
+	--sky-window-display: none;
+	--sky-window-ground: initial;
+	--sky-window-ink: initial;
+}
+
 ::selection {
 	background: var(--color-fill);
 	color: var(--color-on-fill);

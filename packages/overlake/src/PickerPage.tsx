@@ -7,6 +7,7 @@ import { layer } from "./foundations/layers.ts"
 import type { Binding } from "./foundations/surface.ts"
 import { IconButton } from "./IconButton.tsx"
 import css from "./PickerPage.module.css"
+import { SkyWindow } from "./SkyWindow.tsx"
 
 /**
  * The page a picker opens to choose on: the whole screen, a small heading,
@@ -87,7 +88,10 @@ export function PickerPage(
 				event.preventDefault()
 			}}
 		>
-			<header>{props.heading}</header>
+			<header>
+				<SkyWindow />
+				{props.heading}
+			</header>
 			<main data-form={props.form ?? `wheels`}>{props.children}</main>
 			<footer>
 				<IconButton icon="check" label="done" onClick={props.onKeep} />

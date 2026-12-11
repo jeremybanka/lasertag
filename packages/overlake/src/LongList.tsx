@@ -13,6 +13,7 @@ import { layer } from "./foundations/layers.ts"
 import type { Binding } from "./foundations/surface.ts"
 import { GroupHeader } from "./GroupHeader.tsx"
 import css from "./LongList.module.css"
+import { SkyWindow } from "./SkyWindow.tsx"
 import { jumpListOpenAtoms } from "./state/disclosure.ts"
 
 export type LongListGroup = {
@@ -192,6 +193,7 @@ export function LongList(
 								if (groupOf(label) !== -1) go(groupOf(label))
 							}}
 						>
+							{lettered() && groupOf(label) !== -1 ? <SkyWindow /> : null}
 							{label}
 						</button>
 					))}

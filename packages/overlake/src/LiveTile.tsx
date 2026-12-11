@@ -10,6 +10,7 @@ import {
 import type { JSX } from "@atom.io/spa/jsx-runtime"
 
 import css from "./LiveTile.module.css"
+import { SkyWindow } from "./SkyWindow.tsx"
 import {
 	enlistLiveTile,
 	liveTileAtoms,
@@ -62,6 +63,7 @@ export function LiveTile(
 			<button type="button" onClick={props.onClick} {...tilt}>
 				<tile-flipper>
 					<tile-front>
+						<SkyWindow />
 						<tile-panel>
 							<tile-title>
 								<strong>{props.title}</strong>
@@ -74,6 +76,7 @@ export function LiveTile(
 						</tile-panel>
 					</tile-front>
 					<tile-back>
+						<SkyWindow />
 						<b>{props.notification}</b>
 						<p>{props.message}</p>
 						<strong>{props.title}</strong>

@@ -275,7 +275,7 @@ orange and green are kept for error, warning and success.
 | Feedback     | `ProgressBar`, `MessageBox`, `ToastBanner`, `ContextMenu`                                                                                                                                                                                                                         |
 | Lists        | `ListRow`, `LongList`, `MultiselectList`, `GroupHeader`, `ExpanderView`, `CountBadge`, `ContactAvatar`                                                                                                                                                                            |
 | Data         | `DataTable`, `DataChart`                                                                                                                                                                                                                                                          |
-| Experimental | `NoiseGrain`, `DitherBackdrop`, `SkyBackdrop`, `FrostedPane`                                                                                                                                                                                                                      |
+| Experimental | `NoiseGrain`, `DitherBackdrop`, `SkyBackdrop`, `SkyWindow`, `FrostedPane`                                                                                                                                                                                                         |
 
 ## Bundle size
 
@@ -289,14 +289,14 @@ Sizes are exact minified and level-9 gzip JavaScript byte counts. Declarations, 
 
 | Import                 | Minified JS |  Gzip JS |
 | ---------------------- | ----------: | -------: |
-| `overlake`             |   110,401 B | 39,746 B |
+| `overlake`             |   112,086 B | 40,155 B |
 | `overlake/foundations` |    19,913 B |  7,459 B |
 
 ### Usage examples
 
-| Recipe       | Entry                       | Minified JS | Gzip JS |
-| ------------ | --------------------------- | ----------: | ------: |
-| start screen | `examples/start-screen.tsx` |    16,250 B | 5,242 B |
+| Recipe       | Entry                       | Minified JS |  Gzip JS |
+| ------------ | --------------------------- | ----------: | -------: |
+| start screen | `examples/start-screen.tsx` |    32,866 B | 11,826 B |
 
 Report maintained with [tonnage](https://github.com/jeremybanka/tonnage).
 
@@ -621,6 +621,28 @@ wants `--color-tile: var(--bg-color)` and `--color-on-tile: var(--fg-color)`,
 so its text is the ink, which is checked against the strongest wash; Storybook
 shows both under Experiments/Backdrops.
 
+#### Windows onto the sky (experimental)
+
+The surfaces that stand forward carry a `SkyWindow`: the tiles (`StartTile`,
+both faces of `LiveTile`, the letters of a `LongList` jump list), the
+`AppBar`, the pages of `DatePicker`, `TimePicker` and `ListPicker`, and the
+`MessageBox`. Inside an element with `data-sky-windows` the sky shows
+through them and the page between them stays plain; `data-sky-windows="off"`
+turns them back off further in.
+
+Every window looks onto the same sky, the one behind the whole window, so
+the weather runs on unbroken from a tile to the bar under it. The sky is
+drawn once, into a canvas the size of the window that is never shown, and
+each window copies the part of it that lies behind it. That reaches
+surfaces a mask on the page cannot, such as a dialog in the top layer, and
+it is drawn only while some window is in view.
+
+In the scope those surfaces take `--bg-sky` as their ground and the ink as
+their text, so a tile there gives up the tile color: on a light page its
+text is dark. The scope sets `--sky-window-ground` and `--sky-window-ink`,
+which the surfaces read. Storybook's "Sky shows" toolbar picks windows, the
+sky behind the whole page, or neither.
+
 #### Frosted glass (experimental)
 
 `FrostedPane` sets dense content, a table or a long text, on frosted glass
@@ -787,7 +809,7 @@ of the library yet. What it tries:
 
 ## What the evaluation found
 
-**It works.** The package exports 48 components, one CSS Module
+**It works.** The package exports 49 components, one CSS Module
 each, and `lasertag check` reports no dead CSS.
 
 What Lasertag made easier:

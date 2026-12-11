@@ -362,6 +362,13 @@ export type SkyPainterOptions = {
 	 * color, `--bg-color`, unless named. The washes are always the far end.
 	 */
 	ground?: string | undefined
+	/**
+	 * Keep each frame after it is shown, so it can be copied from at any
+	 * time, not only as it is drawn.
+	 */
+	preserve?: boolean | undefined
+	/** Called after each frame is drawn. */
+	onDraw?: (() => void) | undefined
 }
 
 export type SkyPainter = { stop: () => void }
@@ -438,7 +445,7 @@ export function paintSky(
 		antialias: false,
 		depth: false,
 		powerPreference: `low-power`,
-		preserveDrawingBuffer: false,
+		preserveDrawingBuffer: options.preserve ?? false,
 	})
 	if (!gl) return { stop: () => {} }
 
@@ -535,6 +542,7 @@ export function paintSky(
 		gl.uniform2fv(uniforms.to, sceneVector(to))
 		gl.uniform1f(uniforms.mix, still.matches ? 1 : fade)
 		gl.drawArrays(gl.TRIANGLES, 0, 3)
+		options.onDraw?.()
 	}
 	frame = requestAnimationFrame(draw)
 

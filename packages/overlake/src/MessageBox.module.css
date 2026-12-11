@@ -18,9 +18,10 @@ message-box.class {
 		margin: 0;
 		padding: 0;
 		border: 0;
-		background: var(--bg-soft-1);
+		background: var(--sky-window-ground, var(--bg-soft-1));
 		color: var(--fg-color);
 		transform-origin: center;
+		isolation: isolate;
 
 		&::backdrop {
 			background: rgb(0 0 0 / 0.5);
