@@ -9,6 +9,7 @@ import {
 	deskPlaceSelector,
 	deskSelectionAtom,
 } from "./desk-state.ts"
+import { SkyWindow } from "../../src/SkyWindow.tsx"
 import css from "./StatusLine.module.css"
 
 /** The keys worth knowing before any other, and what each is for. */
@@ -69,6 +70,7 @@ export function StatusLine(): SpaElement {
 			class={css.class}
 			data-command={getCommand().open ? `` : undefined}
 		>
+			<SkyWindow />
 			<status-place>
 				<small>{getPlace().space}</small>
 				<span>{getPlace().view}</span>
@@ -91,6 +93,7 @@ export function StatusLine(): SpaElement {
 			</status-keys>
 			<command-line>
 				<ol role="listbox" aria-label="Commands">
+					<SkyWindow />
 					{matching(getCommand().query).map((command, index) => (
 						<li
 							key={command.label}

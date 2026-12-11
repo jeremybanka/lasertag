@@ -8,6 +8,7 @@ import { roving } from "../../src/foundations/roving.ts"
 import type { Binding } from "../../src/foundations/surface.ts"
 import { narrow } from "../../src/foundations/typeahead.ts"
 import { formPickerAtoms, formTextAtoms } from "./form-state.ts"
+import { SkyWindow } from "../../src/SkyWindow.tsx"
 import css from "./FormPicker.module.css"
 
 /** How many matches the list shows at once. */
@@ -141,6 +142,7 @@ export function FormPicker(props: {
 				floating:placement="bottom-start"
 				floating:middleware={MIDDLEWARE}
 			>
+				<SkyWindow />
 				{matches().map((item, index) => (
 					<li
 						key={item}

@@ -10,6 +10,7 @@ import { layer } from "../../src/foundations/layers.ts"
 import type { PresenceOptions } from "../../src/foundations/presence.ts"
 import { presence } from "../../src/foundations/presence.ts"
 import type { Binding } from "../../src/foundations/surface.ts"
+import { SkyWindow } from "../../src/SkyWindow.tsx"
 import css from "./DeskMessage.module.css"
 import { FormButton } from "./FormButton.tsx"
 
@@ -172,6 +173,7 @@ export function DeskMessage(props: {
 				}}
 			>
 				<header>
+					<SkyWindow />
 					<h2 id={captionId}>{props.caption}</h2>
 					{props.message ? <p>{props.message}</p> : null}
 				</header>
