@@ -289,14 +289,14 @@ Sizes are exact minified and level-9 gzip JavaScript byte counts. Declarations, 
 
 | Import                 | Minified JS |  Gzip JS |
 | ---------------------- | ----------: | -------: |
-| `overlake`             |   112,086 B | 40,155 B |
+| `overlake`             |   112,138 B | 40,168 B |
 | `overlake/foundations` |    19,913 B |  7,459 B |
 
 ### Usage examples
 
 | Recipe       | Entry                       | Minified JS |  Gzip JS |
 | ------------ | --------------------------- | ----------: | -------: |
-| start screen | `examples/start-screen.tsx` |    32,866 B | 11,826 B |
+| start screen | `examples/start-screen.tsx` |    32,918 B | 11,849 B |
 
 Report maintained with [tonnage](https://github.com/jeremybanka/tonnage).
 
@@ -628,7 +628,12 @@ both faces of `LiveTile`, the letters of a `LongList` jump list), the
 `AppBar`, the pages of `DatePicker`, `TimePicker` and `ListPicker`, and the
 `MessageBox`. Inside an element with `data-sky-windows` the sky shows
 through them and the page between them stays plain; `data-sky-windows="off"`
-turns them back off further in.
+turns them back off further in. The desktop experiments carry them in the
+same places: the status line and its command list, the calendar and list
+popovers, the jump grid and the question.
+
+A surface that should show the sky only in part sets `--sky-window-inset`,
+as the desktop question does to stay clear over the row it is about.
 
 Every window looks onto the same sky, the one behind the whole window, so
 the weather runs on unbroken from a tile to the bar under it. The sky is

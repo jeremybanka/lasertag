@@ -67,9 +67,10 @@ form-date.class {
 		/* Never narrower than its field, or the rows beneath show at the edge. */
 		min-width: 100%;
 		padding: calc(6 * var(--rpx)) var(--space-1) var(--space-half);
-		background: var(--bg-soft-2);
+		background: var(--sky-window-ground, var(--bg-soft-2));
 		color: var(--fg-soft-1);
 		visibility: hidden;
+		isolation: isolate;
 		-webkit-user-select: none;
 		user-select: none;
 

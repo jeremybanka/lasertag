@@ -16,6 +16,7 @@ import {
 	undoCanvas,
 } from "./canvas-state.ts"
 import type { DeskCommand } from "./desk-state.ts"
+import { SkyWindow } from "../../src/SkyWindow.tsx"
 import css from "./DeskCanvas.module.css"
 import type { HintPlates } from "./hint-placement.ts"
 import { HINT_PLATE, placeHints } from "./hint-placement.ts"
@@ -243,6 +244,7 @@ export function DeskCanvas(props: { start?: `hints` }): SpaElement {
 				/>
 			</canvas-sheet>
 			<footer>
+				<SkyWindow />
 				{LEGEND.map(([keys, use]) => (
 					<span key={keys}>
 						<kbd>{keys}</kbd>

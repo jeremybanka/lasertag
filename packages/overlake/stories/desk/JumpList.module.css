@@ -124,9 +124,10 @@ jump-list.class {
 		z-index: 5;
 		display: block;
 		padding: calc(8 * var(--rpx));
-		background: var(--bg-soft-2);
+		background: var(--sky-window-ground, var(--bg-soft-2));
 		color: var(--fg-soft-1);
 		visibility: hidden;
+		isolation: isolate;
 		-webkit-user-select: none;
 		user-select: none;
 

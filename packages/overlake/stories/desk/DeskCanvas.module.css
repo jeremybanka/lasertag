@@ -95,9 +95,11 @@ desk-canvas.class {
 		display: flex;
 		align-items: center;
 		gap: var(--space-2);
+		position: relative;
 		height: calc(44 * var(--rpx));
 		padding: 0 var(--space-2) 0 calc(54 * var(--rpx));
-		background: var(--bg-soft-1);
+		background: var(--sky-window-ground, var(--bg-soft-1));
+		isolation: isolate;
 		color: var(--fg-soft-2);
 		font-size: var(--font-size-small);
 		line-height: 1;

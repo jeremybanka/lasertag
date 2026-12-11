@@ -61,7 +61,10 @@ function copy(): void {
 	const open: [HTMLCanvasElement, DOMRect][] = []
 	for (const canvas of windows) {
 		const rect = canvas.getBoundingClientRect()
-		const shown = rect.width > 0 && rect.height > 0
+		const shown =
+			rect.width > 0 &&
+			rect.height > 0 &&
+			(canvas.checkVisibility?.({ visibilityProperty: true }) ?? true)
 		const inView =
 			rect.bottom > 0 &&
 			rect.right > 0 &&

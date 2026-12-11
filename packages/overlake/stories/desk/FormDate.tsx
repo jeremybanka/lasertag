@@ -19,6 +19,7 @@ import {
 	weekdayOf,
 } from "../../src/dates.ts"
 import { formDateAtoms, formTextAtoms } from "./form-state.ts"
+import { SkyWindow } from "../../src/SkyWindow.tsx"
 import css from "./FormDate.module.css"
 
 /** How many days each key walks: a day sideways, a week up or down. */
@@ -190,6 +191,7 @@ export function FormDate(props: { name: string; label: string }): SpaElement {
 				}}
 			>
 				<header>
+					<SkyWindow />
 					{[0, 1, 2].map((ahead) => (
 						<button
 							key={ahead}

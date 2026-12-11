@@ -48,9 +48,10 @@ form-picker.class {
 		z-index: 5;
 		margin: 0;
 		padding: 0;
-		background: var(--bg-soft-2);
+		background: var(--sky-window-ground, var(--bg-soft-2));
 		color: var(--fg-soft-1);
 		list-style: none;
+		isolation: isolate;
 		visibility: hidden;
 
 		> li {

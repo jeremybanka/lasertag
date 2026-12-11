@@ -20,8 +20,9 @@ import css from "./SkyWindow.module.css"
  * ground and the ink as their text, read from `--sky-window-ground` and
  * `--sky-window-ink`.
  *
- * It fills its nearest positioned ancestor, under everything else in it.
- * Give that ancestor `isolation: isolate` to keep it there.
+ * It fills its nearest positioned ancestor, under everything else in it,
+ * or as much of it as `--sky-window-inset` leaves. Give that ancestor
+ * `isolation: isolate` to keep it there.
  */
 export function SkyWindow(props: ForwardableProps<object>): SpaElement {
 	let canvas: HTMLCanvasElement | null = null

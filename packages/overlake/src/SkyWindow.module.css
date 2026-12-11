@@ -4,7 +4,7 @@
  */
 sky-window.class {
 	position: absolute;
-	inset: 0;
+	inset: var(--sky-window-inset, 0);
 	z-index: -1;
 	display: var(--sky-window-display, none);
 	overflow: hidden;

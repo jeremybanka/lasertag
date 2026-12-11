@@ -29,8 +29,11 @@ desk-message.class {
 		background: linear-gradient(
 			to bottom,
 			transparent var(--anchor-height),
-			var(--bg-soft-1) var(--anchor-height)
+			var(--sky-window-ground, var(--bg-soft-1)) var(--anchor-height)
 		);
+		/* The sky shows in the box, not over the row it is about. */
+		--sky-window-inset: var(--anchor-height) 0 0;
+		isolation: isolate;
 		box-shadow:
 			inset var(--stroke) 0 0 var(--color-accent),
 			0 0 0 100vmax color-mix(in srgb, var(--bg-color) 55%, transparent);
@@ -43,8 +46,9 @@ desk-message.class {
 			background: linear-gradient(
 				to top,
 				transparent var(--anchor-height),
-				var(--bg-soft-1) var(--anchor-height)
+				var(--sky-window-ground, var(--bg-soft-1)) var(--anchor-height)
 			);
+			--sky-window-inset: 0 0 var(--anchor-height);
 		}
 
 		/* It still keeps the page from the pointer. The wash is the box's. */

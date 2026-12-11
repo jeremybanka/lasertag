@@ -8,6 +8,7 @@ import type { LayerOptions } from "../../src/foundations/layers.ts"
 import { layer } from "../../src/foundations/layers.ts"
 import type { Binding } from "../../src/foundations/surface.ts"
 import { DESK_JUMP_KEY } from "../../src/foundations/typeahead.ts"
+import { SkyWindow } from "../../src/SkyWindow.tsx"
 import css from "./JumpList.module.css"
 import { jumpListAtoms } from "./list-state.ts"
 
@@ -242,6 +243,7 @@ export function JumpList(props: {
 					))}
 				</ol>
 				<footer>
+					<SkyWindow />
 					<span>
 						<kbd>a-z</kbd>jump
 					</span>
