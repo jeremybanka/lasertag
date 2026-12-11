@@ -7,6 +7,7 @@ import type { PresenceOptions } from "./foundations/presence.ts"
 import { presence } from "./foundations/presence.ts"
 import type { Binding } from "./foundations/surface.ts"
 import css from "./MessageBox.module.css"
+import { SkyWindow } from "./SkyWindow.tsx"
 import { PushButton } from "./PushButton.tsx"
 
 export type MessageBoxAction = {
@@ -80,6 +81,7 @@ export function MessageBox(
 				data-state={props.open ? `open` : `closed`}
 			>
 				<header>
+					<SkyWindow />
 					{props.title ? <small>{props.title}</small> : null}
 					<h2>{props.caption}</h2>
 					{props.message ? <p>{props.message}</p> : null}

@@ -3,6 +3,7 @@ import type { JSX } from "@atom.io/spa/jsx-runtime"
 
 import { NoiseGrain } from "./NoiseGrain.tsx"
 import css from "./StartTile.module.css"
+import { SkyWindow } from "./SkyWindow.tsx"
 import { tilt } from "./tilt.ts"
 
 /**
@@ -24,6 +25,7 @@ export function StartTile(
 	return (
 		<start-tile class={css.class} data-size={props.size ?? `medium`}>
 			<button type="button" onClick={props.onClick} {...tilt}>
+				<SkyWindow />
 				<tile-art>{props.children}</tile-art>
 				{props.count ? <data value={props.count}>{props.count}</data> : null}
 				<strong>{props.title}</strong>

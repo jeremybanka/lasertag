@@ -33,8 +33,9 @@ function daypartNow(): Daypart {
 let stopFollowing: (() => void) | null = null
 
 /**
- * The sky behind every story, painted once and kept, until a story asks for
- * it masked to some surfaces with its `sky` parameter.
+ * The sky behind the page, painted once and kept while the toolbar asks for
+ * it, or while a story asks for it masked to some surfaces with its `sky`
+ * parameter.
  */
 let skyBehind: (() => void) | null = null
 let skyKey = ``
@@ -105,6 +106,19 @@ const preview: Preview = {
 				dynamicTitle: true,
 			},
 		},
+		skyShows: {
+			description: `Where the sky shows: through the surfaces that stand forward, behind the whole page, or nowhere`,
+			toolbar: {
+				title: `Sky shows`,
+				icon: `mirror`,
+				items: [
+					{ value: `windows`, title: `through forward surfaces` },
+					{ value: `page`, title: `behind the whole page` },
+					{ value: `off`, title: `nowhere` },
+				],
+				dynamicTitle: true,
+			},
+		},
 		typeface: {
 			description: `Typeface, set through --font-family`,
 			toolbar: {
@@ -123,18 +137,23 @@ const preview: Preview = {
 		palette: `sky`,
 		weather: `cloudy`,
 		daypart: `now`,
+		skyShows: `windows`,
 		typeface: `brahmin`,
 	},
 	decorators: [
 		(Story, context) => {
 			const root = document.documentElement
-			const sky = (context.parameters[`sky`] ?? {}) as SkyBehindOptions
+			const masked = context.parameters[`sky`] as SkyBehindOptions | undefined
+			const shows = masked ? `masked` : String(context.globals[`skyShows`])
+			const sky = shows === `masked` || shows === `page` ? (masked ?? {}) : null
 			const key = JSON.stringify(sky)
-			if (skyBehind === null || key !== skyKey) {
+			if (key !== skyKey) {
 				skyBehind?.()
-				skyBehind = paintSkyBehind(sky)
+				skyBehind = sky ? paintSkyBehind(sky) : null
 				skyKey = key
 			}
+			if (shows === `windows`) root.dataset[`skyWindows`] = ``
+			else delete root.dataset[`skyWindows`]
 			// The sky names its palette from the weather and the hour, from the
 			// toolbar or, live, from where this computer is.
 			const palette = String(context.globals[`palette`] ?? `sky`)

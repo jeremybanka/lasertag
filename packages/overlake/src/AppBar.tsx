@@ -9,6 +9,7 @@ import {
 } from "@atom.io/spa"
 
 import css from "./AppBar.module.css"
+import { SkyWindow } from "./SkyWindow.tsx"
 import type { LayerOptions } from "./foundations/layers.ts"
 import { layer } from "./foundations/layers.ts"
 import type { Binding } from "./foundations/surface.ts"
@@ -86,6 +87,7 @@ export function AppBar(
 			}}
 		>
 			<header>
+				<SkyWindow />
 				<nav>
 					{(props.buttons ?? []).slice(0, 4).map((button, index) => (
 						<IconButton
