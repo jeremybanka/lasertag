@@ -99,7 +99,7 @@
 		"breakage": "0.10.3",
 		"css-modules-content-mapper": "0.6.0",
 		"eslint": "10.16.0",
-		"hono": "5.0.0",
+		"hono": "5.0.1",
 		"jiti": "2.7.0",
 		"preact": "11.3.0",
 		"solid-js": "1.9.20"
