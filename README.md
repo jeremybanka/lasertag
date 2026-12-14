@@ -11,9 +11,9 @@ Workspace for the Lasertag CSS package.
 
 The package itself lives in [packages/lasertag](packages/lasertag).
 
-![100% Certified Free Range Slop](assets/brand/free-range-slop.png)
+![Tung-Tung Certified: 100% Free-Range Slop](assets/brand/free-range-slop.png)
 
-**AI disclosure:** Lasertag was built entirely with AI.
+**AI disclosure:** Lasertag’s code was implemented entirely with AI.
 
 ## License
 
