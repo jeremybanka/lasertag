@@ -8,6 +8,8 @@ import type { FirOptions } from "../src/firs.ts"
 import { firPath } from "./firs.ts"
 import type { Opening, Point, Size } from "./geometry.ts"
 import { glass, intersect, toPath } from "./geometry.ts"
+import type { Family } from "./sigils.ts"
+import { firMask, seedOf, sigilMask } from "./sigils.ts"
 import type { Box, Land, TopoOptions } from "./topo.ts"
 import { drawLand, surveyLand } from "./topo.ts"
 
@@ -72,6 +74,8 @@ export type Card = {
 	 * strong it is.
 	 */
 	grainSize?: number
+	/** The sigils come and go, over and over. */
+	arrives?: boolean
 	/** Content under the sky, and content over it. */
 	under?: string
 	over?: string
@@ -163,6 +167,9 @@ export function mountScene(
 	let frame = 0
 	const aim = { x: 0.5, y: 0.5, rise: 0 }
 	const at = { x: 0.5, y: 0.5, rise: 0 }
+	const signs = [
+		...screen.querySelectorAll<HTMLElement>(`[data-sigil], [data-fir]`),
+	]
 	const windows = [...screen.querySelectorAll<HTMLElement>(`[data-window]`)]
 	const hasSky = card.openings !== undefined || windows.length > 0
 	skylight.hidden = !hasSky
@@ -177,6 +184,12 @@ export function mountScene(
 		screen.dataset[`palette`] = name
 		screen.dataset[`depth`] = settings.depth
 		screen.dataset[`grain`] = settings.grain
+		for (const name of Object.keys(card.knobs ?? {})) {
+			screen.style.setProperty(
+				`--k-${name}`,
+				String(knobValue(card, settings, name)),
+			)
+		}
 		screen.style.setProperty(
 			`--strength`,
 			String(knobValue(card, settings, `grain`) || 1),
@@ -229,6 +242,44 @@ export function mountScene(
 		)
 	}
 
+	/**
+	 * Cuts every sigil and fir on the screen, as the knobs have them. A named
+	 * one is always the same; the rest follow the card's seed.
+	 */
+	const stamp = (arrived = 1) => {
+		const knob = (name: string, own: string | undefined) =>
+			card.knobs?.[name]
+				? knobValue(card, settings, name)
+				: own === undefined
+					? undefined
+					: Number(own)
+		signs.forEach((sign, index) => {
+			const { sigil, fir, family, cells, ink, seed, turned } = sign.dataset
+			const own =
+				(sigil ? seedOf(sigil) : Number(seed ?? index)) + settings.seed * 101
+			sign.style.setProperty(
+				`--sign`,
+				fir === undefined
+					? sigilMask(
+							{
+								seed: own,
+								family: family as Family | undefined,
+								cells: knob(`cells`, cells),
+								ink: knob(`ink`, ink),
+								turned: turned !== undefined,
+								arrived: Math.round(arrived * 24) / 24,
+							},
+							sign.dataset[`look`] === `cut`,
+						)
+					: firMask(
+							own,
+							knob(`cells`, cells) ?? 60,
+							knob(`boughs`, undefined) ?? 1,
+						),
+			)
+		})
+	}
+
 	const survey = () => {
 		const bounds = screen.getBoundingClientRect()
 		const view = viewOf(card, settings, size)
@@ -268,10 +319,52 @@ export function mountScene(
 		return ctx
 	}
 
+	/** The corners of something on a slanted plane, which is also what scrolls. */
+	const onPlane = (
+		element: HTMLElement,
+		plane: HTMLElement,
+		bounds: DOMRect,
+	): Point[] => {
+		const matrix = new DOMMatrix(getComputedStyle(plane).transform)
+		const parent = (plane.offsetParent as HTMLElement).getBoundingClientRect()
+		let x = element === plane ? 0 : -plane.scrollLeft
+		let y = element === plane ? 0 : -plane.scrollTop
+		for (
+			let at: HTMLElement | null = element;
+			at && at !== plane;
+			at = at.offsetParent as HTMLElement | null
+		) {
+			x += at.offsetLeft
+			y += at.offsetTop
+		}
+		const { offsetWidth: w, offsetHeight: h } = element
+		return [
+			[x, y],
+			[x + w, y],
+			[x + w, y + h],
+			[x, y + h],
+		].map(([px, py]): Point => {
+			const p = matrix.transformPoint(new DOMPoint(px, py))
+			return [
+				p.x + parent.left - bounds.left + plane.offsetLeft,
+				p.y + parent.top - bounds.top + plane.offsetTop,
+			]
+		})
+	}
+
 	/** The windows in the page itself, wherever they have scrolled to. */
 	const pageWindows = (): Opening[] => {
 		const bounds = screen.getBoundingClientRect()
 		return windows.flatMap((element) => {
+			const plane = element.closest<HTMLElement>(`[data-plane]`)
+			if (plane) {
+				// Only as much of it as has not scrolled off the plane.
+				const points = intersect(
+					onPlane(element, plane, bounds),
+					onPlane(plane, plane, bounds),
+				)
+				return points.length > 2 ? [{ points }] : []
+			}
 			const box = element.getBoundingClientRect()
 			const l = box.left - bounds.left
 			const t = box.top - bounds.top
@@ -363,8 +456,17 @@ export function mountScene(
 		}
 	}
 
+	const shown = performance.now()
+	let arrived = 1
 	const tick = () => {
 		frame = requestAnimationFrame(tick)
+		if (card.arrives && !still) {
+			// In, a rest, out, and again.
+			const beat = ((performance.now() - shown) / 1000) % 5
+			const next = Math.min(1, beat / 1.1, Math.max(0, (4.6 - beat) / 0.7))
+			if (Math.round(next * 24) !== Math.round(arrived * 24)) stamp(next)
+			arrived = next
+		}
 		const ease = still ? 1 : 0.14
 		const before = at.x + at.y * 7 + at.rise * 31
 		at.x += (aim.x - at.x) * ease
@@ -375,6 +477,11 @@ export function mountScene(
 			...openingsOf(card, settings, size),
 			...(windows.length ? pageWindows() : []),
 		]
+		// The grain is on the glass, so it goes where the windows go.
+		const pane = openings[0]?.points[0]
+		if (windows.length && pane) {
+			skyGrain.style.backgroundPosition = `${pane[0].toFixed(1)}px ${pane[1].toFixed(1)}px`
+		}
 		const path = toPath(openings.map(glass))
 		const next = path ? `path("${path}")` : `inset(50%)`
 		const clipped = next !== clip
@@ -392,6 +499,7 @@ export function mountScene(
 	}
 
 	const measure = () => {
+		stamp()
 		size = { w: screen.clientWidth, h: screen.clientHeight }
 		survey()
 		dirty = true

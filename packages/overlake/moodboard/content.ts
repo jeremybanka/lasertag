@@ -97,21 +97,54 @@ const TILES: Tile[] = [
 	{ t: `tides`, n: `2.1` },
 ]
 
+type TileOptions = {
+	lean?: number
+	well?: string
+	columns?: number
+	/** A picture for a tile, from its name, in place of its news. */
+	art?: (name: string, open: boolean) => string
+}
+
+function wall(
+	pick: (index: number, wide: boolean) => boolean,
+	options: TileOptions,
+): string {
+	return [...TILES, ...TILES]
+		.map((tile, i) => {
+			const open = pick(i, tile.wide ?? false)
+			const lean = options.lean ?? 0
+			const news =
+				options.art?.(tile.t, open) ??
+				`${tile.n ? `<b>${tile.n}</b>` : ``}${tile.body ? `<p>${tile.body}</p>` : ``}`
+			return `<li class="${tile.wide ? `wide` : ``} ${open ? `open on-sky` : `flat`} ${lean ? `leans` : ``}" ${open ? `data-window data-lean="${lean}" ${options.well ? `data-well="${options.well}"` : ``}` : ``} style="--lean:${lean}">${news}<span>${tile.t}</span></li>`
+		})
+		.join(``)
+}
+
 /** A wall of tiles. `pick` says which of them are windows onto the sky. */
 export function tiles(
 	x: number,
 	w: number,
 	pick: (index: number, wide: boolean) => boolean,
-	options: { lean?: number; well?: string; columns?: number } = {},
+	options: TileOptions = {},
 ): string {
-	const body = [...TILES, ...TILES]
-		.map((tile, i) => {
-			const open = pick(i, tile.wide ?? false)
-			const lean = options.lean ?? 0
-			return `<li class="${tile.wide ? `wide` : ``} ${open ? `open on-sky` : `flat`} ${lean ? `leans` : ``}" ${open ? `data-window data-lean="${lean}" ${options.well ? `data-well="${options.well}"` : ``}` : ``} style="--lean:${lean}">${tile.n ? `<b>${tile.n}</b>` : ``}${tile.body ? `<p>${tile.body}</p>` : ``}<span>${tile.t}</span></li>`
-		})
-		.join(``)
-	return `<div class="at scroll" style="left:${x}%;top:0;width:${w}%;height:100%"><ul class="tiles" style="--columns:${options.columns ?? 6}">${body}</ul></div>`
+	return `<div class="at scroll" style="left:${x}%;top:0;width:${w}%;height:100%"><ul class="tiles" style="--columns:${options.columns ?? 6}">${wall(pick, options)}</ul></div>`
+}
+
+/**
+ * A wall of tiles on a slanted plane. The plane itself is what scrolls, so
+ * the tiles travel along its slant.
+ */
+export function planeTiles(options: {
+	place: string
+	transform: string
+	gaps: [across: string, down: string]
+	columns: number
+	/** Stand the words straight again, against this much lean in radians. */
+	upright?: number
+}): string {
+	const { place, transform, gaps, columns, upright } = options
+	return `<div class="plane" data-plane style="${place};transform:${transform}"><ul class="tiles ${upright ? `upright-words` : ``}" style="--columns:${columns};--gap-x:${gaps[0]};--gap-y:${gaps[1]};--unlean:${upright ?? 0}rad">${wall(() => true, {})}</ul></div>`
 }
 
 export function rail(active = 1): string {
