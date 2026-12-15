@@ -23,7 +23,7 @@ live-tile.class {
 		border: 0;
 		border-radius: 0;
 		background: none;
-		color: var(--sky-window-ink, var(--color-on-tile));
+		color: var(--color-on-tile);
 		text-align: left;
 		cursor: pointer;
 		perspective: var(--perspective);
@@ -49,7 +49,7 @@ live-tile.class {
 				position: absolute;
 				inset: 0;
 				overflow: hidden;
-				background: var(--sky-window-ground, var(--color-tile));
+				background: var(--color-tile);
 				backface-visibility: hidden;
 				isolation: isolate;
 			}

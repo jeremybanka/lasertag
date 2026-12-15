@@ -182,6 +182,46 @@ function washes(
 	return result
 }
 /**
+ * The two deeper skies, each four colors from the sky's ground to its far
+ * end, as the sky's own ground and the three washes are for the quiet one.
+ *
+ * `--sky-deep-*` runs from the sky's ground to the tile color, for a window
+ * with nothing to read on it. `--sky-tile-*` stays within the tile color's
+ * own lights and darks, so a tile can be a window and still be a tile. Text
+ * sits on that one, so its lightest part is held to where the tile's text
+ * still reads.
+ */
+function skyDepths(
+	{ scheme, page, ink, tile, onTile }: Palette,
+	sky: string,
+): { deep: string[]; deepest: string[] } {
+	const dark = scheme === `dark`
+	const deep = [
+		sky,
+		blend(page, tile, 0.3),
+		blend(page, tile, 0.65),
+		dark ? blend(tile, ink, 0.08) : tile,
+	]
+	const deepest = dark
+		? [
+				blend(tile, `#000000`, 0.45),
+				blend(tile, `#000000`, 0.28),
+				blend(tile, `#000000`, 0.1),
+				blend(tile, `#ffffff`, 0.06),
+			]
+		: [
+				blend(tile, `#ffffff`, 0.16),
+				blend(tile, `#000000`, 0.08),
+				blend(tile, `#000000`, 0.2),
+				blend(tile, `#000000`, 0.34),
+			]
+	return {
+		deep,
+		deepest: deepest.map((color) => legible(color, onTile, TEXT_CONTRAST)),
+	}
+}
+
+/**
  * A palette is four colors: page, ink, tile and the ink on a tile. The tile
  * color is for surfaces, and it also fills the part of a control that is on.
  * The accent is for text and strokes: the tile color wherever that can be
@@ -230,13 +270,14 @@ function paletteTokens(palette: Palette, name = palette.source): string[] {
 			: steps.map((share, index) =>
 					index === 2 ? top : relit(page, pageL + (TOP_L - pageL) * share),
 				)
-	const sky = hard[0]
+	const sky = hard[0] as string
 	const [tint, shade] = scheme === `dark` ? [soft, hard] : [hard, soft]
 	const bg = (family: string, colors: string[]) =>
 		colors.map((color, index) => `--bg-${family}-${index + 1}: ${color};`)
 	const wash = washes(page, tile, {
 		[`${name}, second-line text`]: softText(0.6),
 	})
+	const { deep, deepest } = skyDepths(palette, sky)
 	return [
 		`color-scheme: ${scheme};`,
 		`background-color: var(--bg-color);`,
@@ -263,6 +304,8 @@ function paletteTokens(palette: Palette, name = palette.source): string[] {
 		`--bg-wash-1: ${wash[0]};`,
 		`--bg-wash-2: ${wash[1]};`,
 		`--bg-wash-3: ${wash[2]};`,
+		...deep.map((color, index) => `--sky-deep-${index + 1}: ${color};`),
+		...deepest.map((color, index) => `--sky-tile-${index + 1}: ${color};`),
 		...grainTokens(page),
 		``,
 		`--fg-color: ${ink};`,

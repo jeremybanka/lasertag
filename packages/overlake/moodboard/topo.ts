@@ -1,81 +1,11 @@
 import { parse } from "./color.ts"
-import { clamp, noise, smooth } from "./random.ts"
+import type { Box, Hill, Land, LandOptions } from "../src/contours.ts"
+import { STEP, surveyLand } from "../src/contours.ts"
+import { clamp } from "../src/random.ts"
 
-/** Contour lines over made-up land: the same seed is always the same land. */
-export type TopoOptions = {
-	seed: number
-	/** Pixels across one hill, about. */
-	scale: number
-	/** How many heights are drawn. */
-	levels: number
-	/** Line width in pixels. */
-	width?: number | undefined
-	/** Every how many lines one is drawn heavier; 0 for none. */
-	index?: number | undefined
-	style?: `bands` | `dashes` | `lines` | undefined
-	/** Where the land is: 1 for full relief, 0 for flat. In shares of the screen. */
-	relief?: ((x: number, y: number) => number) | undefined
-}
-
-export type Box = { left: number; top: number; right: number; bottom: number }
-
-export type Land = {
-	columns: number
-	rows: number
-	heights: Float32Array
-	options: TopoOptions
-}
-
-const STEP = 6
-
-/**
- * Works out the land. It flattens into a shelf wherever type sits (`clear`),
- * at a height between two lines, so the contours bend round the words
- * instead of being cut off by them.
- */
-export function surveyLand(
-	w: number,
-	h: number,
-	options: TopoOptions,
-	clear: Box[],
-): Land {
-	const columns = Math.ceil(w / STEP) + 2
-	const rows = Math.ceil(h / STEP) + 2
-	const heights = new Float32Array(columns * rows)
-	const { seed, scale, levels } = options
-	const shelf = (Math.floor(levels / 2) + 0.5) / levels
-	for (let j = 0; j < rows; j++) {
-		for (let i = 0; i < columns; i++) {
-			const px = i * STEP
-			const py = j * STEP
-			const x = px / scale
-			const y = py / scale
-			const wx = noise(x * 0.7, y * 0.7, seed + 11) - 0.5
-			const wy = noise(x * 0.7, y * 0.7, seed + 23) - 0.5
-			const qx = x + wx * 1.5
-			const qy = y + wy * 1.5
-			let height =
-				noise(qx, qy, seed) * 0.62 +
-				noise(qx * 2.1, qy * 2.1, seed + 5) * 0.27 +
-				noise(qx * 4.3, qy * 4.3, seed + 7) * 0.11
-			height = (height - 0.5) * 1.35 + 0.5
-			let relief = options.relief ? options.relief(px / w, py / h) : 1
-			let away = Number.POSITIVE_INFINITY
-			for (const box of clear) {
-				const dx = Math.max(box.left - px, px - box.right, 0)
-				const dy = Math.max(box.top - py, py - box.bottom, 0)
-				away = Math.min(away, Math.hypot(dx, dy))
-			}
-			// The shore of the shelf wanders, so it never looks like a box.
-			const shore = noise(px / 150, py / 150, seed + 41) * 130
-			relief *= smooth(14, 210, away - shore * smooth(0, 60, away))
-			heights[j * columns + i] = shelf + (height - shelf) * clamp(relief)
-		}
-	}
-	return { columns, rows, heights, options }
-}
-
-export type Hill = { x: number; y: number; rise: number; radius: number }
+export type { Box, Hill, Land }
+export type TopoOptions = LandOptions
+export { surveyLand }
 
 /** Draws the land's contours in `ink`, with `hill` raised under the pointer. */
 export function drawLand(
@@ -133,7 +63,7 @@ export function drawLand(
 					const [p, q] = [ends[k], ends[k + 1]]
 					if (!p || !q) continue
 					// Dashes: ticks where the land faces away from the light.
-					if (style === `dashes`) {
+					if (style === `ticks`) {
 						if ((i + j) % 2) continue
 						const gx = (b - a + c - d) / 2
 						const gy = (d - a + c - b) / 2

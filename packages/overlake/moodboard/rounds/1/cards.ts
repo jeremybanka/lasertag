@@ -18,7 +18,7 @@ import {
 } from "../../content.ts"
 import type { Opening, Point } from "../../geometry.ts"
 import { floor, rect, slant, wall } from "../../geometry.ts"
-import { smooth } from "../../random.ts"
+import { smooth } from "../../../src/random.ts"
 import type { Card, Depth, Firs, Grain, Knob, View } from "../../scene.ts"
 
 const ISO = Math.tan(Math.PI / 6)
@@ -651,7 +651,7 @@ const CONTOURS: Omit<Card, `suit`>[] = [
 			seed: v.seed,
 			scale: 360,
 			levels: 16,
-			style: `dashes`,
+			style: `ticks`,
 			width: 1.3,
 		}),
 		over: hero(8, 14, 50, `the north approach`) + prose(8, 58, 40, 1),

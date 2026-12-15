@@ -55,28 +55,38 @@ select {
  */
 [data-grain] {
 	--grain-display: block;
+	--glass-grain-display: block;
 }
 
 [data-grain="off"] {
 	--grain-display: none;
+	--glass-grain-display: none;
 }
 
 /*
  * Windows onto the sky are off until an element asks for them. Inside
  * `data-sky-windows`, every surface that carries a `SkyWindow` shows the sky
- * through it, on the sky's ground with the ink for text; `data-sky-windows=
- * "off"` turns them back off further in.
+ * through it. A bar or a picker takes the sky's ground with the ink for
+ * text; a tile keeps its own colors, since the sky in it is made of them.
+ * The glass has grain of its own, so a surface's other grain steps aside.
+ * `data-sky-windows="off"` turns them back off further in.
  */
 [data-sky-windows] {
 	--sky-window-display: block;
 	--sky-window-ground: var(--bg-sky);
 	--sky-window-ink: var(--fg-color);
+	--sky-window-tile: var(--color-tile);
+	--sky-window-on-tile: var(--color-on-tile);
+	--sky-window-grain: none;
 }
 
 [data-sky-windows="off"] {
 	--sky-window-display: none;
 	--sky-window-ground: initial;
 	--sky-window-ink: initial;
+	--sky-window-tile: initial;
+	--sky-window-on-tile: initial;
+	--sky-window-grain: initial;
 }
 
 ::selection {
