@@ -5,13 +5,22 @@ import type { Plugin } from "vite"
 import { defineConfig } from "vite"
 
 const root = fileURLToPath(new URL(`.`, import.meta.url))
-const file = `${root}verdicts.json`
 
-/** Keeps the answers in `verdicts.json`, beside the cards they are about. */
+/** The rounds still open to judge. A finished round's answers are read-only. */
+const OPEN = [2]
+
+/** Keeps a round's answers in `verdicts.json`, beside the cards they are about. */
 const verdicts: Plugin = {
 	name: `moodboard-verdicts`,
 	configureServer(server) {
 		server.middlewares.use(`/verdicts`, (request, response) => {
+			const round = Number(request.url?.slice(1))
+			if (!OPEN.includes(round)) {
+				response.statusCode = 404
+				response.end(`{}`)
+				return
+			}
+			const file = `${root}rounds/${round}/verdicts.json`
 			response.setHeader(`content-type`, `application/json`)
 			if (request.method !== `POST`) {
 				void readFile(file, `utf8`).then(

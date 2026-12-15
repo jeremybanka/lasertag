@@ -1,3 +1,4 @@
+import { ROUND } from "./rounds.ts"
 import type { Settings } from "./scene.ts"
 
 export type Answer = {
@@ -14,8 +15,9 @@ export type Saved = {
 	answers: Record<string, Answer>
 }
 
-const KEY = `overlake-moodboard`
-const ENDPOINT = `/verdicts`
+// Each round keeps its own answers, so a new one can never touch an old one.
+const KEY = `overlake-moodboard-${ROUND.id}`
+const ENDPOINT = `/verdicts/${ROUND.id}`
 const served = location.protocol.startsWith(`http`)
 
 const empty = (): Saved => ({
@@ -27,6 +29,7 @@ const empty = (): Saved => ({
 
 /** Whichever copy is newer: this browser's, or the file beside the server. */
 export async function load(): Promise<Saved> {
+	if (ROUND.record) return structuredClone(ROUND.record)
 	let local = empty()
 	try {
 		local = {
@@ -51,6 +54,7 @@ let queue: Promise<unknown> = Promise.resolve()
 
 /** Saves here at once, then to the file. Says whether the file has it. */
 export function save(saved: Saved): Promise<boolean> {
+	if (ROUND.record) return Promise.resolve(true)
 	saved.savedAt = Date.now()
 	const body = JSON.stringify(saved, null, `\t`)
 	localStorage.setItem(KEY, body)
