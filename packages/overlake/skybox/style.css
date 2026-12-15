@@ -18,7 +18,7 @@ footer {
 	align-items: end;
 	justify-content: space-between;
 	padding: 10vh 5vw 5vh;
-	background: linear-gradient(transparent, #041022c9);
+	background: linear-gradient(transparent, #031023dc);
 }
 h1 {
 	text-transform: uppercase;
@@ -92,12 +92,6 @@ button:active svg {
 		width: 22px;
 		height: 22px;
 	}
-}
-[aria-pressed="false"] svg {
-	opacity: 0.6;
-}
-body.bare footer {
-	background: linear-gradient(transparent, #031023dc);
 }
 @media (max-width: 340px) {
 	h1 {

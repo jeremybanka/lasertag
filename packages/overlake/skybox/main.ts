@@ -4,10 +4,8 @@ import { paint, skies } from "./paint.ts"
 const canvas = document.querySelector("canvas")!
 const footer = document.querySelector("footer")!
 const motion = document.querySelector<HTMLButtonElement>("#motion")!
-const landscape = document.querySelector<HTMLButtonElement>("#landscape")!
 const reduced = matchMedia("(prefers-reduced-motion: reduce)")
 let playing = !reduced.matches
-let showLand = true
 let time = 0
 let previous = performance.now()
 let frame = 0
@@ -15,7 +13,7 @@ let renderer = paint(canvas)
 let scene: Sky = skies[0]
 
 function redraw() {
-	renderer?.draw(scene, time, showLand)
+	renderer?.draw(scene, time)
 }
 
 function select() {
@@ -59,12 +57,6 @@ function start() {
 		return
 	}
 	motion.onclick = () => playback(!playing)
-	landscape.onclick = () => {
-		showLand = !showLand
-		document.body.classList.toggle("bare", !showLand)
-		landscape.setAttribute("aria-pressed", String(showLand))
-		redraw()
-	}
 	document.querySelector<HTMLButtonElement>("#hide")!.onclick = () => {
 		footer.hidden = true
 	}
