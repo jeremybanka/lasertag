@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>Overlake skies</title>
+		<link rel="stylesheet" href="./style.css">
+	</head>
+	<body>
+		<canvas aria-hidden="true"></canvas>
+		<footer>
+			<div>
+				<h1>overlake skies</h1>
+				<nav aria-label="Sky">
+					<a href="#rain">rain</a>
+					<a href="#snow">snow</a>
+					<a href="#dawn">dawn</a>
+					<a href="#dusk">dusk</a>
+				</nav>
+			</div>
+			<div class="tools">
+				<button id="landscape" title="Toggle landscape" aria-label="Landscape" aria-pressed="true">
+					<svg viewBox="0 0 32 32"><path d="M3 24 14 7l6 9 3-4 7 12Z"/></svg>
+				</button>
+				<button id="motion" aria-label="Pause">
+					<svg viewBox="0 0 32 32"><path d="M11 8v16m10-16v16"/></svg>
+				</button>
+				<button id="hide" title="Hide controls · tap the sky to restore" aria-label="Hide controls">
+					<svg viewBox="0 0 32 32"><path d="M5 13V5h8m6 0h8v8m0 6v8h-8m-6 0H5v-8"/></svg>
+				</button>
+			</div>
+		</footer>
+		<script type="module" src="./main.ts"></script>
+	</body>
+</html>
