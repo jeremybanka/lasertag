@@ -1,5 +1,4 @@
-import { ice, particles } from "./glass.ts"
-import { randomSource, ridges } from "./landscape.ts"
+import { particles, randomSource } from "./glass.ts"
 import { screen, sky } from "./sky.ts"
 import { flurry, points, rainGlass, windowView } from "./weather.ts"
 
@@ -35,31 +34,30 @@ export function paint(canvas: HTMLCanvasElement) {
 			throw Error(gl.getProgramInfoLog(p)!)
 		programs.push(p)
 		gl.useProgram(p)
-		for (const [i, name] of ["randomMap", "land", "sky", "frost"].entries())
+		for (const [i, name] of ["randomMap", "sky"].entries())
 			gl.uniform1i(gl.getUniformLocation(p, name), i)
 		return {
 			program: p,
 			size: gl.getUniformLocation(p, "size"),
 			time: gl.getUniformLocation(p, "time"),
 			scene: gl.getUniformLocation(p, "scene"),
-			landscape: gl.getUniformLocation(p, "landscape"),
 		}
 	}
-	const horizon = program(screen, sky)
+	const clouds = program(screen, sky)
 	const view = program(screen, windowView)
 	const drops = program(points, rainGlass)
 	const flakes = program(points, flurry)
 	const buffer = gl.createBuffer()
 	gl.bindBuffer(gl.ARRAY_BUFFER, buffer)
 	gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0)
-	const textures = Array.from({ length: 4 }, (_, index) => {
+	const textures = Array.from({ length: 2 }, (_, index) => {
 		const tex = gl.createTexture()
 		gl.activeTexture(gl.TEXTURE0 + index)
 		gl.bindTexture(gl.TEXTURE_2D, tex)
 		gl.texParameteri(
 			gl.TEXTURE_2D,
 			gl.TEXTURE_MIN_FILTER,
-			index === 2 ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR,
+			index === 1 ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR,
 		)
 		for (const axis of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T])
 			gl.texParameteri(
@@ -88,16 +86,14 @@ export function paint(canvas: HTMLCanvasElement) {
 		gl.FRAMEBUFFER,
 		gl.COLOR_ATTACHMENT0,
 		gl.TEXTURE_2D,
-		textures[2]!,
+		textures[1]!,
 		0,
 	)
 	gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA)
 	let field: ReturnType<typeof particles> | undefined
 	let current: Sky | undefined
-	let showLand = true
-	let frozen = false
 	return {
-		draw(scene: Sky, time: number, landscape = true) {
+		draw(scene: Sky, time: number) {
 			const ratio = Math.min(
 				devicePixelRatio,
 				2,
@@ -111,24 +107,13 @@ export function paint(canvas: HTMLCanvasElement) {
 				gl.uniform2f(pass.size, w, h)
 				gl.uniform1f(pass.time, time)
 				gl.uniform1i(pass.scene, skies.indexOf(scene))
-				gl.uniform1i(pass.landscape, Number(landscape))
 			}
 			const resized = canvas.width !== w || canvas.height !== h
 			if (!current || resized) {
-				frozen = false
 				canvas.width = w
 				canvas.height = h
 				gl.viewport(0, 0, w, h)
 				gl.activeTexture(gl.TEXTURE1)
-				gl.texImage2D(
-					gl.TEXTURE_2D,
-					0,
-					gl.RGBA,
-					gl.RGBA,
-					gl.UNSIGNED_BYTE,
-					ridges(w, h),
-				)
-				gl.activeTexture(gl.TEXTURE2)
 				gl.texImage2D(
 					gl.TEXTURE_2D,
 					0,
@@ -143,30 +128,17 @@ export function paint(canvas: HTMLCanvasElement) {
 			}
 			// Bake the expensive cloud deck only when the view changes. Its mip
 			// chain supplies both the defocused window and the sharp droplet lenses.
-			if (resized || current !== scene || showLand !== landscape) {
-				showLand = landscape
+			if (resized || current !== scene) {
 				current = scene
 				field =
 					scene === "rain" || scene === "snow"
 						? particles(w / h, scene === "rain")
 						: undefined
-				if (scene === "snow" && !frozen) {
-					gl.activeTexture(gl.TEXTURE3)
-					gl.texImage2D(
-						gl.TEXTURE_2D,
-						0,
-						gl.RGBA,
-						gl.RGBA,
-						gl.UNSIGNED_BYTE,
-						ice(w, h),
-					)
-					frozen = true
-				}
 				gl.bindFramebuffer(gl.FRAMEBUFFER, target)
-				use(horizon)
+				use(clouds)
 				gl.drawArrays(gl.TRIANGLES, 0, 3)
 				gl.bindFramebuffer(gl.FRAMEBUFFER, null)
-				gl.activeTexture(gl.TEXTURE2)
+				gl.activeTexture(gl.TEXTURE1)
 				gl.generateMipmap(gl.TEXTURE_2D)
 			}
 			use(view)
