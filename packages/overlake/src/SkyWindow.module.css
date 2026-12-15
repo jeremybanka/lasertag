@@ -9,6 +9,7 @@ sky-window.class {
 	display: var(--sky-window-display, none);
 	overflow: hidden;
 	pointer-events: none;
+	--grain-shown: var(--glass-grain-display, block);
 
 	> canvas {
 		display: block;
