@@ -193,7 +193,9 @@ export function LongList(
 								if (groupOf(label) !== -1) go(groupOf(label))
 							}}
 						>
-							{lettered() && groupOf(label) !== -1 ? <SkyWindow /> : null}
+							{lettered() && groupOf(label) !== -1 ? (
+								<SkyWindow depth="tile" />
+							) : null}
 							{label}
 						</button>
 					))}

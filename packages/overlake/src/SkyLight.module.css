@@ -1,0 +1,46 @@
+/*
+ * The skylight is the screen it is cut from, so that its opening can be
+ * measured in shares of that screen. The opening is as wide as its sides
+ * reach, and is then cut to their slant.
+ */
+sky-light.class {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	pointer-events: none;
+	container-type: size;
+
+	> light-opening {
+		--sky-window-display: block;
+		/* How far the top sits to one side of the foot. */
+		--light-shift: calc(
+			(var(--light-bottom) - var(--light-top)) * var(--light-lean) * 100cqh
+		);
+		position: absolute;
+		isolation: isolate;
+		top: calc(var(--light-top) * 100%);
+		bottom: calc((1 - var(--light-bottom)) * 100%);
+		left: calc(var(--light-left) * 100%);
+		right: calc((1 - var(--light-right)) * 100%);
+
+		&[data-lean="right"] {
+			right: calc((1 - var(--light-right)) * 100% - var(--light-shift));
+			clip-path: polygon(
+				var(--light-shift) 0,
+				100% 0,
+				calc(100% - var(--light-shift)) 100%,
+				0 100%
+			);
+		}
+
+		&[data-lean="left"] {
+			left: calc(var(--light-left) * 100% - var(--light-shift));
+			clip-path: polygon(
+				0 0,
+				calc(100% - var(--light-shift)) 0,
+				100% 100%,
+				var(--light-shift) 100%
+			);
+		}
+	}
+}

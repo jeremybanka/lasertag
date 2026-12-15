@@ -397,7 +397,8 @@ pairs of tokens carry what "accent" used to do alone:
   `NoiseGrain` (experimental) lays its noise on. The blend depends on how
   light the page is, because soft light does nothing to black or white.
   Grain belongs to a surface, so each `NoiseGrain` has its own. A `StartTile`
-  carries one that shows only inside an element with `data-grain`.
+  carries one that shows only inside an element with `data-grain`, and steps
+  aside for the glass's own where the tile is a window.
 - `--color-accent`: text and outlines on the page. It is the tile color when
   that reads on the page at 4.5 to 1, and otherwise the same hue made lighter
   or darker until it does.
@@ -584,24 +585,66 @@ both faces of `LiveTile`, the letters of a `LongList` jump list), the
 `MessageBox`. Inside an element with `data-sky-windows` the sky shows
 through them and the page between them stays plain; `data-sky-windows="off"`
 turns them back off further in. The desktop experiments carry them in the
-same places: the status line and its command list, the calendar and list
-popovers, the jump grid and the question.
+same places: the status line and its command list, the head of the calendar, the
+list popover, the letters of the jump grid, the question and the foot of a
+form.
 
 A surface that should show the sky only in part sets `--sky-window-inset`,
 as the desktop question does to stay clear over the row it is about.
 
 Every window looks onto the same sky, the one behind the whole window, so
 the weather runs on unbroken from a tile to the bar under it. The sky is
-drawn once, into a canvas the size of the window that is never shown, and
-each window copies the part of it that lies behind it. That reaches
-surfaces a mask on the page cannot, such as a dialog in the top layer, and
-it is drawn only while some window is in view.
+drawn into a canvas the size of the window that is never shown, and each
+window copies the part of it that lies behind it. That reaches surfaces a
+mask on the page cannot, such as a dialog in the top layer, and it is drawn
+only while some window is in view.
 
-In the scope those surfaces take `--bg-sky` as their ground and the ink as
-their text, so a tile there gives up the tile color: on a light page its
-text is dark. The scope sets `--sky-window-ground` and `--sky-window-ink`,
-which the surfaces read. Storybook's "Sky shows" toolbar picks windows, the
-sky behind the whole page, or neither.
+It comes in three depths, the same weather in different colors, and a
+`SkyWindow` names one with `depth`:
+
+- `quiet`, the default, is the page's washes. The bars, pickers and dialogs
+  use it: they take `--bg-sky` as their ground and the ink as their text,
+  from `--sky-window-ground` and `--sky-window-ink`, which the scope sets.
+- `tile` is the tile color's own lights and darks, `--sky-tile-1` to `4`, so
+  a tile that is a window is still a tile. The generator holds every one of
+  them to 4.5 to 1 under the tile's text.
+- `deep`, `--sky-deep-1` to `4`, runs from the sky's ground to the tile
+  color. It is for a window with nothing to read on it.
+
+The grain belongs to the glass, not to the sky: each window has its own,
+which moves with it while the sky beyond stays put. `data-grain="off"` cleans
+it. Storybook's "Sky shows" toolbar picks windows, the sky behind the whole
+page, or neither.
+
+#### Skylights (experimental)
+
+`SkyLight` cuts one plain opening in the flat ground of a screen. `x` and `y`
+are where it starts and ends, in shares of the screen, so
+`<SkyLight x={[0.62, 0.82]} />` is a strip from the top edge to the bottom
+one, and `lean={0.36}` slants it into a parallelogram.
+
+It should meet one or two edges of the screen, never three, and leave flat
+ground on the rest. Opposite edges sit best; a corner is only acceptable.
+Keep type off it, use one to a screen, and leave it plain: in the moodboard
+that settled this, steps, folds, sashes, louvers and thick walls all lost.
+
+#### Texture for flat ground (experimental)
+
+`ContourBackdrop` draws the contours of land that is nowhere. The same `seed`
+is always the same land. It levels off around anything marked `data-clear`
+(or whatever `clear` selects), so the lines bend round type rather than run
+under it. `relief={reliefToward("corner")}` raises the land only toward the
+far edges, `hill` raises it under the pointer, and `form` draws it as `lines`,
+`bands` of tint like cut paper, or `ticks`.
+
+`FirBackdrop` stands Douglas firs along the foot of a screen, drawn by the
+same diffusion as `DitherBackdrop` on a lattice turned 45 degrees, so a tree
+breaks into boughs where it thins.
+
+Both are the ink, faintly, and both belong on flat ground, not in a window.
+One texture to a screen, with or without a skylight: window, contours and firs
+all at once is too much. Experiments/Skylights in Storybook shows the
+combinations that work.
 
 #### Frosted glass (experimental)
 

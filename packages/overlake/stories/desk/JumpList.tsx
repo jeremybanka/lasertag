@@ -238,12 +238,12 @@ export function JumpList(props: {
 								if (has(letter)) jump(letter)
 							}}
 						>
+							{has(letter) ? <SkyWindow depth="tile" /> : null}
 							{letter}
 						</li>
 					))}
 				</ol>
 				<footer>
-					<SkyWindow />
 					<span>
 						<kbd>a-z</kbd>jump
 					</span>

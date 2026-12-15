@@ -2,6 +2,7 @@ import type { Children, SpaElement } from "@atom.io/spa"
 import { onMount } from "@atom.io/spa"
 
 import { resetForm } from "./form-state.ts"
+import { SkyWindow } from "../../src/SkyWindow.tsx"
 import css from "./FormSheet.module.css"
 
 /** Up and down, under either hand or on the arrows. */
@@ -85,6 +86,7 @@ export function FormSheet(props: {
 			</header>
 			<sheet-columns>{props.children}</sheet-columns>
 			<footer>
+				<SkyWindow />
 				<sheet-keys>
 					{(props.keys ?? LEGEND).map(([keys, use]) => (
 						<span key={keys}>
