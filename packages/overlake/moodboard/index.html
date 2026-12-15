@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Overlake moodboard</title>
+		<link rel="icon" href="data:," />
+		<link rel="stylesheet" href="./style.css" />
+	</head>
+	<body>
+		<main id="stage"></main>
+		<form id="comment" hidden>
+			<label for="note">Note on <b id="comment-title"></b></label>
+			<textarea id="note" rows="3" placeholder="What works, what doesn't"></textarea>
+			<p><kbd>Enter</kbd> save and go back to the sample <kbd>Shift Enter</kbd> new line <kbd>Esc</kbd> also keeps it</p>
+		</form>
+		<footer id="deck">
+			<ol id="ticks"></ol>
+			<section id="about">
+				<p id="where"></p>
+				<h2 id="title"></h2>
+				<p id="look"></p>
+			</section>
+			<section id="verdict"></section>
+			<section id="tweaks"><div id="states"></div><div id="knobs"></div></section>
+		</footer>
+		<section id="overview" hidden></section>
+		<section id="help" hidden></section>
+		<output id="toast" role="status"></output>
+		<script type="module" src="./main.ts"></script>
+	</body>
+</html>
