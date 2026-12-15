@@ -1,5 +1,6 @@
 import { CARDS as FIRST } from "./rounds/1/cards.ts"
 import first from "./rounds/1/verdicts.json" with { type: "json" }
+import { CARDS as SECOND } from "./rounds/2/cards.ts"
 import type { Card } from "./scene.ts"
 import type { Saved } from "./store.ts"
 
@@ -22,6 +23,12 @@ export const ROUNDS: Round[] = [
 		date: `15 December 2026`,
 		cards: FIRST,
 		record: first as unknown as Saved,
+	},
+	{
+		id: 2,
+		title: `Sigils, oblique walls and decals`,
+		date: `December 2026`,
+		cards: SECOND,
 	},
 ]
 

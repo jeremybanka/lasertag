@@ -517,7 +517,18 @@ kbd {
 		justify-content: flex-end;
 	}
 	& #knobs {
-		gap: 16px;
+		gap: 4px 14px;
+	}
+	/* Three or more have to share the one line. */
+	& label:nth-last-child(n+3),
+	& label:nth-last-child(n+3) ~ label {
+		gap: 6px;
+		& input {
+			width: 62px;
+			@media (width < 1400px) {
+				width: 36px;
+			}
+		}
 	}
 	& button {
 		font-size: 13px;
@@ -619,6 +630,23 @@ kbd {
 	& path {
 		fill: #8d8d8d;
 	}
+	& li button {
+		position: relative;
+	}
+	& .emblem {
+		position: absolute;
+		left: 50%;
+		top: 18px;
+		width: 80px;
+		aspect-ratio: 1;
+		translate: -50% 0;
+		background: #f2f2f2;
+		mask: var(--sign) center / 100% 100% no-repeat;
+		&[data-fir] {
+			width: 56px;
+			aspect-ratio: 0.7;
+		}
+	}
 	& em {
 		grid-column: 1 / -1;
 		font-style: normal;
@@ -688,4 +716,95 @@ kbd {
 	padding: 6px 20px;
 	background: var(--no);
 	color: #111;
+}
+
+/* Sigils and decals: one mask, and what is done to whatever is under it. */
+.sign {
+	display: block;
+	width: 100%;
+	aspect-ratio: 1;
+	mask: var(--sign) center / 100% 100% no-repeat;
+	pointer-events: none;
+	&[data-fir] {
+		aspect-ratio: 0.7;
+	}
+}
+.sign[data-look="ink"] {
+	background: currentcolor;
+}
+.sign[data-look="faint"] {
+	background: color-mix(in srgb, var(--fg-color) 18%, var(--bg-color));
+}
+/* Frost: whatever is beyond, blurred, with a little light caught in it. */
+.sign[data-look="frost"] {
+	backdrop-filter: blur(calc(var(--k-blur, 14) * 1px)) saturate(1.15);
+	background: rgb(255 255 255 / var(--k-milk, 0.2));
+}
+/* Polished: the noise is wiped off the glass there, and it darkens a little. */
+.sign[data-look="clear"] {
+	backdrop-filter: blur(2.5px) brightness(var(--k-press, 0.8)) saturate(1.2);
+}
+/* The other way about: clean glass, rough only where the sign is. */
+.sign[data-look="etched"] {
+	background-image: var(--etching);
+	background-size: 1024px;
+	mix-blend-mode: overlay;
+	opacity: var(--k-etch, 0.9);
+}
+/* Flat ground with the sign cut out of it. */
+.sign[data-look="cut"] {
+	background: var(--bg-color);
+}
+.sheet {
+	display: grid;
+	grid-template-columns: repeat(var(--across, 8), 1fr);
+	gap: 5.2cqh 3.2cqw;
+}
+.people {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	& li {
+		display: grid;
+		grid-template-columns: 3.2em 1fr;
+		gap: 1em;
+		align-items: center;
+		padding: 0.42em 0;
+	}
+	& b {
+		display: block;
+		font-weight: 400;
+		font-size: 1.12em;
+	}
+	& span {
+		color: var(--fg-soft-2);
+	}
+}
+.tiles .sign {
+	position: absolute;
+	left: 50%;
+	top: 44%;
+	width: auto;
+	height: 52%;
+	translate: -50% -50%;
+}
+.strip {
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	height: 100%;
+}
+/* A wall on the slant is one plane, so every gap on it is the same gap. */
+.plane {
+	position: absolute;
+	overflow: hidden auto;
+	scrollbar-width: none;
+	transform-origin: 0 0;
+	& .tiles {
+		padding: 0.5em;
+		gap: var(--gap-y, 0.6em) var(--gap-x, 0.6em);
+	}
+	& .upright-words > li > * {
+		transform: skewX(var(--unlean));
+	}
 }

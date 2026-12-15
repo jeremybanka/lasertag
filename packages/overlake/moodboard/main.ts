@@ -4,6 +4,8 @@ import { edgesMet, glass, toPath } from "./geometry.ts"
 import { ROUND, ROUNDS } from "./rounds.ts"
 import type { Card, Scene, Settings } from "./scene.ts"
 import { DEPTHS, GRAINS, knobValue, mountScene, openingsOf } from "./scene.ts"
+import type { Family } from "./sigils.ts"
+import { firMask, seedOf, sigilMask } from "./sigils.ts"
 import type { Answer, Saved } from "./store.ts"
 import { load, save } from "./store.ts"
 
@@ -268,7 +270,9 @@ function render(): void {
 	const hasSky =
 		now.openings !== undefined || (now.over ?? ``).includes(`data-window`)
 	find(`states`).replaceChildren(
-		...(now.topo || now.firs ? [button(`R`, `new seed`, turns.r)] : []),
+		...(now.topo || now.firs || /data-(sigil|fir|seed)/.test(now.over ?? ``)
+			? [button(`R`, `new seed`, turns.r)]
+			: []),
 		button(`G`, `grain: ${GRAIN_NAMES[set.grain]}`, turns.g),
 		button(`W`, set.condition.replace(`-`, ` `), turns.w),
 		button(`T`, set.daypart, turns.t),
@@ -362,6 +366,31 @@ function sketch(of: Card): string {
 	return `<svg viewBox="0 0 1440 800" aria-hidden="true"><path d="${path}"/></svg>`
 }
 
+/** The first sign or decal on a card, to stand for it where it has no window. */
+function emblem(of: Card): string {
+	const holder = document.createElement(`template`)
+	holder.innerHTML = of.over ?? ``
+	const sign = holder.content.querySelector<HTMLElement>(
+		`[data-sigil], [data-fir]`,
+	)
+	if (!sign) return ``
+	const { sigil, seed, family, cells, ink, turned, fir } = sign.dataset
+	const own = (sigil ? seedOf(sigil) : Number(seed ?? 0)) + of.start.seed * 101
+	const set = (name: string, given: string | undefined) =>
+		of.knobs?.[name]?.value ?? (given === undefined ? undefined : Number(given))
+	const mask =
+		fir === undefined
+			? sigilMask({
+					seed: own,
+					family: family as Family | undefined,
+					cells: set(`cells`, cells),
+					ink: set(`ink`, ink),
+					turned: turned !== undefined,
+				})
+			: firMask(own, set(`cells`, cells) ?? 60, set(`boughs`, undefined) ?? 1)
+	return `<i class="emblem" ${fir === undefined ? `` : `data-fir`} style="--sign:${mask.replaceAll(`'`, `%27`).replaceAll(`"`, `'`)}"></i>`
+}
+
 function openOverview(): void {
 	const count = (verdict: string) =>
 		Object.values(saved.answers).filter((each) => each.verdict === verdict)
@@ -384,7 +413,7 @@ function openOverview(): void {
 			const given = saved.answers[each.id]
 			const item = document.createElement(`li`)
 			item.className = given?.verdict ?? ``
-			item.innerHTML = `<button type="button">${sketch(each)}<b>${each.title}</b><span>${given?.verdict === `like` ? `yes` : given?.verdict === `dislike` ? `no` : ``}</span><em></em></button>`
+			item.innerHTML = `<button type="button">${sketch(each)}${each.openings ? `` : emblem(each)}<b>${each.title}</b><span>${given?.verdict === `like` ? `yes` : given?.verdict === `dislike` ? `no` : ``}</span><em></em></button>`
 			const words = item.querySelector(`em`)
 			if (words) words.textContent = given?.note ?? ``
 			item.firstElementChild?.addEventListener(`click`, () => {
@@ -429,7 +458,7 @@ ${
 <dt><kbd>Enter</kbd></dt><dd>Write a note; <kbd>Enter</kbd> or <kbd>Esc</kbd> leaves it, and it is kept either way</dd>`
 }
 <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Move without judging</dd>
-<dt><kbd>R</kbd></dt><dd>New seed, where there is land or trees</dd>
+<dt><kbd>R</kbd></dt><dd>New seed, where there is land, a tree or a sigil</dd>
 <dt><kbd>G</kbd></dt><dd>Grain: both, ground only, sky only, none</dd>
 <dt><kbd>W</kbd> <kbd>T</kbd></dt><dd>Weather, time of day</dd>
 <dt><kbd>S</kbd></dt><dd>How strong the sky is</dd>
