@@ -1,7 +1,7 @@
 import { DAYPARTS, SKY_CONDITIONS } from "../src/sky.ts"
-import { CARDS } from "./cards.ts"
 import type { Edge } from "./geometry.ts"
 import { edgesMet, glass, toPath } from "./geometry.ts"
+import { ROUND, ROUNDS } from "./rounds.ts"
 import type { Card, Scene, Settings } from "./scene.ts"
 import { DEPTHS, GRAINS, knobValue, mountScene, openingsOf } from "./scene.ts"
 import type { Answer, Saved } from "./store.ts"
@@ -17,6 +17,10 @@ const note = find<HTMLTextAreaElement>(`note`)
 const overview = find(`overview`)
 const help = find(`help`)
 const toast = find<HTMLOutputElement>(`toast`)
+
+const CARDS = ROUND.cards
+/** A judged round is looked through, not judged again. */
+const RECORD = ROUND.record !== undefined
 
 const saved: Saved = await load()
 const query = new URLSearchParams(location.search)
@@ -108,6 +112,7 @@ function show(
 }
 
 function judge(verdict: `dislike` | `like`): void {
+	if (RECORD) return
 	const given = answer()
 	given.verdict = verdict
 	const now = settingsOf(card())
@@ -134,6 +139,7 @@ function skip(): void {
 // Comments
 
 function openComment(): void {
+	if (RECORD) return skip()
 	note.value = saved.answers[card().id]?.note ?? ``
 	find(`comment-title`).textContent = card().title
 	comment.hidden = false
@@ -235,16 +241,29 @@ function render(): void {
 		() => judge(`like`),
 		`yes ${given?.verdict === `like` ? `given` : ``}`,
 	)
-	find(`verdict`).replaceChildren(
-		button(`X`, `Back`, back),
-		...(saved.swapped ? [like, dislike] : [dislike, like]),
-		button(
-			`Enter`,
-			given?.note ? `Edit note` : `Note`,
-			openComment,
-			given?.note ? `noted` : ``,
-		),
-	)
+	if (RECORD) {
+		const said = document.createElement(`p`)
+		said.className = `said ${given?.verdict ?? ``}`
+		said.innerHTML = `<b>${given?.verdict === `like` ? `Yes` : given?.verdict === `dislike` ? `No` : `Not judged`}</b><q></q>`
+		const words = said.lastElementChild as HTMLElement
+		words.textContent = given?.note ?? ``
+		words.hidden = !given?.note
+		find(`verdict`).replaceChildren(
+			button(`←`, `Back`, back),
+			said,
+			button(`→`, `Next`, skip),
+		)
+	} else
+		find(`verdict`).replaceChildren(
+			button(`X`, `Back`, back),
+			...(saved.swapped ? [like, dislike] : [dislike, like]),
+			button(
+				`Enter`,
+				given?.note ? `Edit note` : `Note`,
+				openComment,
+				given?.note ? `noted` : ``,
+			),
+		)
 
 	const hasSky =
 		now.openings !== undefined || (now.over ?? ``).includes(`data-window`)
@@ -308,7 +327,7 @@ function render(): void {
 
 /** The verdicts as text to paste into a chat. */
 function report(): string {
-	const lines = [`# Overlake moodboard`]
+	const lines = [`# Overlake moodboard, round ${ROUND.id}`]
 	for (const verdict of [`like`, `dislike`, null] as const) {
 		const found = CARDS.filter(
 			({ id }) => (saved.answers[id]?.verdict ?? null) === verdict,
@@ -347,13 +366,16 @@ function openOverview(): void {
 	const count = (verdict: string) =>
 		Object.values(saved.answers).filter((each) => each.verdict === verdict)
 			.length
-	overview.innerHTML = `<header><h2>${count(`like`)} yes, ${count(`dislike`)} no, ${CARDS.length - count(`like`) - count(`dislike`)} to go</h2><p class="acts"></p></header>`
-	overview
-		.querySelector(`.acts`)
-		?.append(
-			button(`O`, `back to the deck`, closePanels),
-			button(`Y`, `copy results`, copy),
-		)
+	overview.innerHTML = `<header><p>Round ${ROUND.id} · ${ROUND.date} · ${CARDS.length} samples</p><h2>${ROUND.title}</h2><p>${count(`like`)} yes, ${count(`dislike`)} no${RECORD ? `` : `, ${CARDS.length - count(`like`) - count(`dislike`)} to go`}</p><p class="acts"></p></header>`
+	overview.querySelector(`.acts`)?.append(
+		button(`O`, `back to the deck`, closePanels),
+		button(`Y`, `copy results`, copy),
+		...ROUNDS.filter(({ id }) => id !== ROUND.id).map(({ id }) =>
+			button(String(id), `open round ${id}`, () => {
+				location.search = `?round=${id}`
+			}),
+		),
+	)
 	for (const suit of new Set(CARDS.map((each) => each.suit))) {
 		const group = document.createElement(`section`)
 		group.innerHTML = `<h3>${suit}</h3>`
@@ -398,10 +420,15 @@ function copy(): void {
 function openHelp(): void {
 	const [no, yes] = saved.swapped ? [`V`, `C`] : [`C`, `V`]
 	help.innerHTML = `<div><h2>${CARDS.length} samples, one key each</h2><dl>
-<dt><kbd>${no}</kbd></dt><dd>No</dd><dt><kbd>${yes}</kbd></dt><dd>Yes</dd>
+${
+	RECORD
+		? ``
+		: `<dt><kbd>${no}</kbd></dt><dd>No</dd><dt><kbd>${yes}</kbd></dt><dd>Yes</dd>
 <dt><kbd>X</kbd></dt><dd>Back to the one before, to change your mind</dd>
 <dt><kbd>B</kbd></dt><dd>Skip without judging</dd>
-<dt><kbd>Enter</kbd></dt><dd>Write a note; <kbd>Enter</kbd> or <kbd>Esc</kbd> leaves it, and it is kept either way</dd>
+<dt><kbd>Enter</kbd></dt><dd>Write a note; <kbd>Enter</kbd> or <kbd>Esc</kbd> leaves it, and it is kept either way</dd>`
+}
+<dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Move without judging</dd>
 <dt><kbd>R</kbd></dt><dd>New seed, where there is land or trees</dd>
 <dt><kbd>G</kbd></dt><dd>Grain: both, ground only, sky only, none</dd>
 <dt><kbd>W</kbd> <kbd>T</kbd></dt><dd>Weather, time of day</dd>
@@ -409,15 +436,19 @@ function openHelp(): void {
 <dt><kbd>Z</kbd></dt><dd>Reset the sample</dd>
 <dt><kbd>H</kbd></dt><dd>Hide this bar, for the whole screen</dd>
 <dt><kbd>O</kbd></dt><dd>Overview, and copy the results</dd></dl>
-<p class="acts"></p><p>Whatever you have changed on a sample is saved with your answer.</p></div>`
+<p class="acts"></p>${RECORD ? `` : `<p>Whatever you have changed on a sample is saved with your answer.</p>`}</div>`
 	help.querySelector(`.acts`)?.append(
 		button(`Enter`, `start`, closePanels, `yes`),
-		button(`⇄`, `swap C and V`, () => {
-			saved.swapped = !saved.swapped
-			store()
-			render()
-			openHelp()
-		}),
+		...(RECORD
+			? []
+			: [
+					button(`⇄`, `swap C and V`, () => {
+						saved.swapped = !saved.swapped
+						store()
+						render()
+						openHelp()
+					}),
+				]),
 	)
 	overview.hidden = true
 	help.hidden = false
@@ -454,6 +485,8 @@ addEventListener(`keydown`, (event) => {
 	if (!overview.hidden) {
 		if (key === `o` || key === `escape` || key === `x`) closePanels()
 		if (key === `y`) copy()
+		const other = ROUNDS.find(({ id }) => String(id) === key)
+		if (other && other !== ROUND) location.search = `?round=${other.id}`
 		return
 	}
 	const [no, yes] = saved.swapped ? [`v`, `c`] : [`c`, `v`]
@@ -462,6 +495,8 @@ addEventListener(`keydown`, (event) => {
 		[yes as string]: () => judge(`like`),
 		x: back,
 		b: skip,
+		arrowleft: back,
+		arrowright: skip,
 		enter: openComment,
 		o: openOverview,
 		"?": openHelp,
@@ -475,7 +510,8 @@ addEventListener(`keydown`, (event) => {
 })
 
 show(index, `none`)
-if (
+if (RECORD) openOverview()
+else if (
 	saved.savedAt === 0 ||
 	(Object.keys(saved.answers).length === 0 && !query.has(`card`))
 )

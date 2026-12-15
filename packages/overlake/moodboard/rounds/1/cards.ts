@@ -1,4 +1,4 @@
-import type { Daypart, SkyCondition } from "../src/sky.ts"
+import type { Daypart, SkyCondition } from "../../../src/sky.ts"
 import {
 	AGENDA,
 	CALENDAR,
@@ -15,11 +15,11 @@ import {
 	prose,
 	rail,
 	tiles,
-} from "./content.ts"
-import type { Opening, Point } from "./geometry.ts"
-import { floor, rect, slant, wall } from "./geometry.ts"
-import { smooth } from "./random.ts"
-import type { Card, Depth, Firs, Grain, Knob, View } from "./scene.ts"
+} from "../../content.ts"
+import type { Opening, Point } from "../../geometry.ts"
+import { floor, rect, slant, wall } from "../../geometry.ts"
+import { smooth } from "../../random.ts"
+import type { Card, Depth, Firs, Grain, Knob, View } from "../../scene.ts"
 
 const ISO = Math.tan(Math.PI / 6)
 
