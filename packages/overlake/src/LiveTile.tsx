@@ -63,7 +63,7 @@ export function LiveTile(
 			<button type="button" onClick={props.onClick} {...tilt}>
 				<tile-flipper>
 					<tile-front>
-						<SkyWindow />
+						<SkyWindow depth="tile" />
 						<tile-panel>
 							<tile-title>
 								<strong>{props.title}</strong>
@@ -76,7 +76,7 @@ export function LiveTile(
 						</tile-panel>
 					</tile-front>
 					<tile-back>
-						<SkyWindow />
+						<SkyWindow depth="tile" />
 						<b>{props.notification}</b>
 						<p>{props.message}</p>
 						<strong>{props.title}</strong>

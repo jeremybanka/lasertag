@@ -42,6 +42,14 @@
 	--bg-wash-1: #001726;
 	--bg-wash-2: #002437;
 	--bg-wash-3: #042f46;
+	--sky-deep-1: #000000;
+	--sky-deep-2: #083044;
+	--sky-deep-3: #126993;
+	--sky-deep-4: #2da9e4;
+	--sky-tile-1: #0f597c;
+	--sky-tile-2: #1374a3;
+	--sky-tile-3: #027eb4;
+	--sky-tile-4: #007eb1;
 	--grain-blend: soft-light;
 	--grain-opacity: 0.35;
 	--grain-ground-blend: screen;
@@ -100,6 +108,14 @@
 	--bg-wash-1: #011b02;
 	--bg-wash-2: #0b270b;
 	--bg-wash-3: #163215;
+	--sky-deep-1: #000000;
+	--sky-deep-2: #0f2e0f;
+	--sky-deep-3: #216321;
+	--sky-deep-4: #43a143;
+	--sky-tile-1: #1c541c;
+	--sky-tile-2: #256e25;
+	--sky-tile-3: #2c882c;
+	--sky-tile-4: #238826;
 	--grain-blend: soft-light;
 	--grain-opacity: 0.35;
 	--grain-ground-blend: screen;
@@ -158,6 +174,14 @@
 	--bg-wash-1: #cacaca;
 	--bg-wash-2: #d6d6d6;
 	--bg-wash-3: #e5e5e5;
+	--sky-deep-1: #cacaca;
+	--sky-deep-2: #c6c6c6;
+	--sky-deep-3: #d1d1d1;
+	--sky-deep-4: #dcdcdc;
+	--sky-tile-1: #e2e2e2;
+	--sky-tile-2: #cacaca;
+	--sky-tile-3: #b0b0b0;
+	--sky-tile-4: #919191;
 	--grain-blend: soft-light;
 	--grain-opacity: 0.35;
 	--grain-ground-blend: soft-light;
@@ -216,6 +240,14 @@
 	--bg-wash-1: #161616;
 	--bg-wash-2: #212121;
 	--bg-wash-3: #2c2c2c;
+	--sky-deep-1: #000000;
+	--sky-deep-2: #0b0b0b;
+	--sky-deep-3: #191919;
+	--sky-deep-4: #373737;
+	--sky-tile-1: #151515;
+	--sky-tile-2: #1b1b1b;
+	--sky-tile-3: #222222;
+	--sky-tile-4: #333333;
 	--grain-blend: soft-light;
 	--grain-opacity: 0.35;
 	--grain-ground-blend: screen;
@@ -274,6 +306,14 @@
 	--bg-wash-1: #2d0a04;
 	--bg-wash-2: #3a160d;
 	--bg-wash-3: #472219;
+	--sky-deep-1: #000000;
+	--sky-deep-2: #4d1403;
+	--sky-deep-3: #a62b07;
+	--sky-deep-4: #ff511e;
+	--sky-tile-1: #8c2406;
+	--sky-tile-2: #b83007;
+	--sky-tile-3: #dd3602;
+	--sky-tile-4: #db3a02;
 	--grain-blend: soft-light;
 	--grain-opacity: 0.35;
 	--grain-ground-blend: screen;
@@ -332,6 +372,14 @@
 	--bg-wash-1: #c1d0a5;
 	--bg-wash-2: #cddcb1;
 	--bg-wash-3: #dbebbf;
+	--sky-deep-1: #cacaca;
+	--sky-deep-2: #c1d084;
+	--sky-deep-3: #c6e842;
+	--sky-deep-4: #cbff00;
+	--sky-tile-1: #d3ff29;
+	--sky-tile-2: #bbeb00;
+	--sky-tile-3: #a2cc00;
+	--sky-tile-4: #86a800;
 	--grain-blend: soft-light;
 	--grain-opacity: 0.35;
 	--grain-ground-blend: soft-light;
@@ -390,6 +438,14 @@
 	--bg-wash-1: #00191c;
 	--bg-wash-2: #00262a;
 	--bg-wash-3: #003238;
+	--sky-deep-1: #000000;
+	--sky-deep-2: #254246;
+	--sky-deep-3: #509098;
+	--sky-deep-4: #86e0ec;
+	--sky-tile-1: #447a81;
+	--sky-tile-2: #387f88;
+	--sky-tile-3: #22828e;
+	--sky-tile-4: #19828d;
 	--grain-blend: soft-light;
 	--grain-opacity: 0.35;
 	--grain-ground-blend: screen;
@@ -448,6 +504,14 @@
 	--bg-wash-1: #081431;
 	--bg-wash-2: #13203e;
 	--bg-wash-3: #1e2c4b;
+	--sky-deep-1: #000000;
+	--sky-deep-2: #060c1b;
+	--sky-deep-3: #0d1a3b;
+	--sky-deep-4: #273968;
+	--sky-tile-1: #0b1632;
+	--sky-tile-2: #0e1d42;
+	--sky-tile-3: #122452;
+	--sky-tile-4: #223565;
 	--grain-blend: soft-light;
 	--grain-opacity: 0.35;
 	--grain-ground-blend: screen;
@@ -506,6 +570,14 @@
 	--bg-wash-1: #f2c1b4;
 	--bg-wash-2: #e6b5a9;
 	--bg-wash-3: #d8a89c;
+	--sky-deep-1: #f0dace;
+	--sky-deep-2: #d3b5a9;
+	--sky-deep-3: #b78f83;
+	--sky-deep-4: #9a695d;
+	--sky-tile-1: #946c63;
+	--sky-tile-2: #8e6156;
+	--sky-tile-3: #7b544a;
+	--sky-tile-4: #66453d;
 	--grain-blend: soft-light;
 	--grain-opacity: 0.35;
 	--grain-ground-blend: soft-light;
@@ -564,6 +636,14 @@
 	--bg-wash-1: #b2d7f8;
 	--bg-wash-2: #a7cbec;
 	--bg-wash-3: #99bddd;
+	--sky-deep-1: #d7e6ef;
+	--sky-deep-2: #acc4d6;
+	--sky-deep-3: #7c9eba;
+	--sky-deep-4: #4c799f;
+	--sky-tile-1: #557998;
+	--sky-tile-2: #466f92;
+	--sky-tile-3: #3d617f;
+	--sky-tile-4: #325069;
 	--grain-blend: multiply;
 	--grain-opacity: 0.12;
 	--grain-ground-blend: multiply;
@@ -622,6 +702,14 @@
 	--bg-wash-1: #3b180b;
 	--bg-wash-2: #462215;
 	--bg-wash-3: #512c1f;
+	--sky-deep-1: #14081a;
+	--sky-deep-2: #3e252c;
+	--sky-deep-3: #663d37;
+	--sky-deep-4: #96614e;
+	--sky-tile-1: #4e2f24;
+	--sky-tile-2: #663d2f;
+	--sky-tile-3: #804d3b;
+	--sky-tile-4: #955f4c;
 	--grain-blend: soft-light;
 	--grain-opacity: 0.35;
 	--grain-ground-blend: soft-light;
@@ -680,6 +768,14 @@
 	--bg-wash-1: #31130f;
 	--bg-wash-2: #3c1e19;
 	--bg-wash-3: #482823;
+	--sky-deep-1: #070605;
+	--sky-deep-2: #2d221e;
+	--sky-deep-3: #543c37;
+	--sky-deep-4: #84615b;
+	--sky-tile-1: #432f2c;
+	--sky-tile-2: #583e3a;
+	--sky-tile-3: #6e4d48;
+	--sky-tile-4: #82605b;
 	--grain-blend: soft-light;
 	--grain-opacity: 0.35;
 	--grain-ground-blend: screen;
@@ -738,6 +834,14 @@
 	--bg-wash-1: #e6bfc1;
 	--bg-wash-2: #dab3b5;
 	--bg-wash-3: #cca6a8;
+	--sky-deep-1: #e9d8d5;
+	--sky-deep-2: #cbb4b3;
+	--sky-deep-3: #ad9090;
+	--sky-deep-4: #8f6c6e;
+	--sky-tile-1: #8b6f70;
+	--sky-tile-2: #846365;
+	--sky-tile-3: #725658;
+	--sky-tile-4: #5e4749;
 	--grain-blend: soft-light;
 	--grain-opacity: 0.35;
 	--grain-ground-blend: soft-light;
@@ -796,6 +900,14 @@
 	--bg-wash-1: #afd5f0;
 	--bg-wash-2: #a3c9e3;
 	--bg-wash-3: #95bbd5;
+	--sky-deep-1: #d9e3e7;
+	--sky-deep-2: #afc1cb;
+	--sky-deep-3: #829dae;
+	--sky-deep-4: #557991;
+	--sky-tile-1: #5c798e;
+	--sky-tile-2: #4e6f85;
+	--sky-tile-3: #446174;
+	--sky-tile-4: #385060;
 	--grain-blend: multiply;
 	--grain-opacity: 0.12;
 	--grain-ground-blend: multiply;
@@ -854,6 +966,14 @@
 	--bg-wash-1: #3c1922;
 	--bg-wash-2: #46232c;
 	--bg-wash-3: #512d35;
+	--sky-deep-1: #150c18;
+	--sky-deep-2: #3c2935;
+	--sky-deep-3: #60424c;
+	--sky-deep-4: #8c656d;
+	--sky-tile-1: #483236;
+	--sky-tile-2: #5e4147;
+	--sky-tile-3: #765159;
+	--sky-tile-4: #8a646c;
 	--grain-blend: soft-light;
 	--grain-opacity: 0.35;
 	--grain-ground-blend: soft-light;
@@ -912,6 +1032,14 @@
 	--bg-wash-1: #2a1914;
 	--bg-wash-2: #35241e;
 	--bg-wash-3: #3f2e27;
+	--sky-deep-1: #080706;
+	--sky-deep-2: #2b2521;
+	--sky-deep-3: #4e403b;
+	--sky-deep-4: #7a6760;
+	--sky-tile-1: #3e332f;
+	--sky-tile-2: #51423d;
+	--sky-tile-3: #65534d;
+	--sky-tile-4: #76635c;
 	--grain-blend: soft-light;
 	--grain-opacity: 0.35;
 	--grain-ground-blend: soft-light;
@@ -970,6 +1098,14 @@
 	--bg-wash-1: #ccbfc9;
 	--bg-wash-2: #bfb3bd;
 	--bg-wash-3: #b3a7b1;
+	--sky-deep-1: #ded5da;
+	--sky-deep-2: #bbb2b8;
+	--sky-deep-3: #9b9199;
+	--sky-deep-4: #7b7079;
+	--sky-tile-1: #7d747b;
+	--sky-tile-2: #71676f;
+	--sky-tile-3: #625a61;
+	--sky-tile-4: #514a50;
 	--grain-blend: soft-light;
 	--grain-opacity: 0.35;
 	--grain-ground-blend: soft-light;
@@ -1028,6 +1164,14 @@
 	--bg-wash-1: #c3cad1;
 	--bg-wash-2: #b7bec5;
 	--bg-wash-3: #aab1b8;
+	--sky-deep-1: #d9dde0;
+	--sky-deep-2: #b6bbbf;
+	--sky-deep-3: #92989d;
+	--sky-deep-4: #6f767c;
+	--sky-tile-1: #71777c;
+	--sky-tile-2: #666d72;
+	--sky-tile-3: #595e63;
+	--sky-tile-4: #494e52;
 	--grain-blend: soft-light;
 	--grain-opacity: 0.35;
 	--grain-ground-blend: soft-light;
@@ -1086,6 +1230,14 @@
 	--bg-wash-1: #28252d;
 	--bg-wash-2: #312e37;
 	--bg-wash-3: #3a3841;
+	--sky-deep-1: #131018;
+	--sky-deep-2: #333039;
+	--sky-deep-3: #4e4b54;
+	--sky-deep-4: #747179;
+	--sky-tile-1: #3a383e;
+	--sky-tile-2: #4c4951;
+	--sky-tile-3: #5f5c65;
+	--sky-tile-4: #726f79;
 	--grain-blend: soft-light;
 	--grain-opacity: 0.35;
 	--grain-ground-blend: soft-light;
@@ -1144,6 +1296,14 @@
 	--bg-wash-1: #211e1b;
 	--bg-wash-2: #2b2825;
 	--bg-wash-3: #35322f;
+	--sky-deep-1: #0a0808;
+	--sky-deep-2: #2a2726;
+	--sky-deep-3: #474441;
+	--sky-deep-4: #6f6b67;
+	--sky-tile-1: #373533;
+	--sky-tile-2: #484543;
+	--sky-tile-3: #5a5654;
+	--sky-tile-4: #6a6764;
 	--grain-blend: soft-light;
 	--grain-opacity: 0.35;
 	--grain-ground-blend: soft-light;
@@ -1202,6 +1362,14 @@
 	--bg-wash-1: #afc3ce;
 	--bg-wash-2: #a4b8c3;
 	--bg-wash-3: #97abb6;
+	--sky-deep-1: #cdd8dd;
+	--sky-deep-2: #a7b4bb;
+	--sky-deep-3: #84949c;
+	--sky-deep-4: #61747e;
+	--sky-tile-1: #697881;
+	--sky-tile-2: #596b74;
+	--sky-tile-3: #4e5d65;
+	--sky-tile-4: #404d53;
 	--grain-blend: soft-light;
 	--grain-opacity: 0.35;
 	--grain-ground-blend: soft-light;
@@ -1260,6 +1428,14 @@
 	--bg-wash-1: #b1cad8;
 	--bg-wash-2: #a6becc;
 	--bg-wash-3: #99b1be;
+	--sky-deep-1: #d2dce0;
+	--sky-deep-2: #acbac0;
+	--sky-deep-3: #8699a2;
+	--sky-deep-4: #617884;
+	--sky-tile-1: #667983;
+	--sky-tile-2: #596e79;
+	--sky-tile-3: #4e606a;
+	--sky-tile-4: #404f57;
 	--grain-blend: soft-light;
 	--grain-opacity: 0.35;
 	--grain-ground-blend: soft-light;
@@ -1318,6 +1494,14 @@
 	--bg-wash-1: #162237;
 	--bg-wash-2: #202c42;
 	--bg-wash-3: #29364c;
+	--sky-deep-1: #050d17;
+	--sky-deep-2: #222d3b;
+	--sky-deep-3: #3c485c;
+	--sky-deep-4: #626f85;
+	--sky-tile-1: #2f3745;
+	--sky-tile-2: #3e485a;
+	--sky-tile-3: #4d5a71;
+	--sky-tile-4: #606d85;
 	--grain-blend: soft-light;
 	--grain-opacity: 0.35;
 	--grain-ground-blend: soft-light;
@@ -1376,6 +1560,14 @@
 	--bg-wash-1: #1d1c18;
 	--bg-wash-2: #282622;
 	--bg-wash-3: #32312d;
+	--sky-deep-1: #070605;
+	--sky-deep-2: #262422;
+	--sky-deep-3: #43423e;
+	--sky-deep-4: #6c6a65;
+	--sky-tile-1: #353432;
+	--sky-tile-2: #464442;
+	--sky-tile-3: #575652;
+	--sky-tile-4: #696864;
 	--grain-blend: soft-light;
 	--grain-opacity: 0.35;
 	--grain-ground-blend: screen;
@@ -1434,6 +1626,14 @@
 	--bg-wash-1: #d2cfec;
 	--bg-wash-2: #c6c3df;
 	--bg-wash-3: #b8b5d2;
+	--sky-deep-1: #e4e1eb;
+	--sky-deep-2: #c1becd;
+	--sky-deep-3: #9b98ad;
+	--sky-deep-4: #75728c;
+	--sky-tile-1: #767489;
+	--sky-tile-2: #6c6981;
+	--sky-tile-3: #5e5b70;
+	--sky-tile-4: #4d4b5c;
 	--grain-blend: multiply;
 	--grain-opacity: 0.12;
 	--grain-ground-blend: multiply;
@@ -1492,6 +1692,14 @@
 	--bg-wash-1: #bedceb;
 	--bg-wash-2: #b1d0de;
 	--bg-wash-3: #a4c2d1;
+	--sky-deep-1: #e2e7e9;
+	--sky-deep-2: #bac6cb;
+	--sky-deep-3: #8ca0a9;
+	--sky-deep-4: #5d7986;
+	--sky-tile-1: #637984;
+	--sky-tile-2: #566f7b;
+	--sky-tile-3: #4a616b;
+	--sky-tile-4: #3d5058;
 	--grain-blend: multiply;
 	--grain-opacity: 0.12;
 	--grain-ground-blend: multiply;
@@ -1550,6 +1758,14 @@
 	--bg-wash-1: #242943;
 	--bg-wash-2: #2d314d;
 	--bg-wash-3: #363b57;
+	--sky-deep-1: #0f1427;
+	--sky-deep-2: #2f354c;
+	--sky-deep-3: #494f6a;
+	--sky-deep-4: #6e738f;
+	--sky-tile-1: #363a4b;
+	--sky-tile-2: #474c62;
+	--sky-tile-3: #595f7a;
+	--sky-tile-4: #6c728f;
 	--grain-blend: soft-light;
 	--grain-opacity: 0.35;
 	--grain-ground-blend: soft-light;
@@ -1608,6 +1824,14 @@
 	--bg-wash-1: #23211b;
 	--bg-wash-2: #2d2b25;
 	--bg-wash-3: #37352f;
+	--sky-deep-1: #0d0c0b;
+	--sky-deep-2: #2d2b29;
+	--sky-deep-3: #4a4743;
+	--sky-deep-4: #716e68;
+	--sky-tile-1: #383633;
+	--sky-tile-2: #494743;
+	--sky-tile-3: #5c5954;
+	--sky-tile-4: #6f6c67;
 	--grain-blend: soft-light;
 	--grain-opacity: 0.35;
 	--grain-ground-blend: soft-light;
@@ -1666,6 +1890,14 @@
 	--bg-wash-1: #211e1b;
 	--bg-wash-2: #2b2825;
 	--bg-wash-3: #35322f;
+	--sky-deep-1: #0a0808;
+	--sky-deep-2: #2a2726;
+	--sky-deep-3: #474441;
+	--sky-deep-4: #6f6b67;
+	--sky-tile-1: #373533;
+	--sky-tile-2: #484543;
+	--sky-tile-3: #5a5654;
+	--sky-tile-4: #6a6764;
 	--grain-blend: soft-light;
 	--grain-opacity: 0.35;
 	--grain-ground-blend: soft-light;
@@ -1724,6 +1956,14 @@
 		--bg-wash-1: #c3cad1;
 		--bg-wash-2: #b7bec5;
 		--bg-wash-3: #aab1b8;
+		--sky-deep-1: #d9dde0;
+		--sky-deep-2: #b6bbbf;
+		--sky-deep-3: #92989d;
+		--sky-deep-4: #6f767c;
+		--sky-tile-1: #71777c;
+		--sky-tile-2: #666d72;
+		--sky-tile-3: #595e63;
+		--sky-tile-4: #494e52;
 		--grain-blend: soft-light;
 		--grain-opacity: 0.35;
 		--grain-ground-blend: soft-light;
@@ -1916,6 +2156,54 @@
 	initial-value: transparent;
 }
 
+@property --sky-deep-1 {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: transparent;
+}
+
+@property --sky-deep-2 {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: transparent;
+}
+
+@property --sky-deep-3 {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: transparent;
+}
+
+@property --sky-deep-4 {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: transparent;
+}
+
+@property --sky-tile-1 {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: transparent;
+}
+
+@property --sky-tile-2 {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: transparent;
+}
+
+@property --sky-tile-3 {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: transparent;
+}
+
+@property --sky-tile-4 {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: transparent;
+}
+
 @property --fg-color {
 	syntax: "<color>";
 	inherits: true;
@@ -2030,6 +2318,14 @@
 		--bg-wash-1,
 		--bg-wash-2,
 		--bg-wash-3,
+		--sky-deep-1,
+		--sky-deep-2,
+		--sky-deep-3,
+		--sky-deep-4,
+		--sky-tile-1,
+		--sky-tile-2,
+		--sky-tile-3,
+		--sky-tile-4,
 		--fg-color,
 		--fg-soft-1,
 		--fg-soft-2,

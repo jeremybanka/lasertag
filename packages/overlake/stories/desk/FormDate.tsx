@@ -191,7 +191,7 @@ export function FormDate(props: { name: string; label: string }): SpaElement {
 				}}
 			>
 				<header>
-					<SkyWindow />
+					<SkyWindow depth="tile" />
 					{[0, 1, 2].map((ahead) => (
 						<button
 							key={ahead}

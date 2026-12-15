@@ -25,7 +25,7 @@ export function StartTile(
 	return (
 		<start-tile class={css.class} data-size={props.size ?? `medium`}>
 			<button type="button" onClick={props.onClick} {...tilt}>
-				<SkyWindow />
+				<SkyWindow depth="tile" />
 				<tile-art>{props.children}</tile-art>
 				{props.count ? <data value={props.count}>{props.count}</data> : null}
 				<strong>{props.title}</strong>

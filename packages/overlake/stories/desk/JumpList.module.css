@@ -124,7 +124,7 @@ jump-list.class {
 		z-index: 5;
 		display: block;
 		padding: calc(8 * var(--rpx));
-		background: var(--sky-window-ground, var(--bg-soft-2));
+		background: var(--bg-soft-2);
 		color: var(--fg-soft-1);
 		visibility: hidden;
 		isolation: isolate;
@@ -143,8 +143,10 @@ jump-list.class {
 			> li {
 				display: grid;
 				place-items: center;
-				background: var(--color-fill);
-				color: var(--color-on-fill);
+				position: relative;
+				isolation: isolate;
+				background: var(--sky-window-tile, var(--color-fill));
+				color: var(--sky-window-on-tile, var(--color-on-fill));
 				font-size: var(--font-size-small);
 				font-weight: var(--font-weight-semibold);
 				line-height: 1;
@@ -166,6 +168,7 @@ jump-list.class {
 				/* Where Enter goes. */
 				&[aria-current="true"] {
 					/* Hollow, so it stands apart even where the fill is the ink. */
+					--sky-window-display: none;
 					background: var(--bg-color);
 					box-shadow: inset 0 0 0 var(--stroke) var(--fg-color);
 					color: var(--fg-color);

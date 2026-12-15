@@ -50,6 +50,11 @@ const TEXT_PAIRS: [text: string, ground: string, ratio: number][] = [
 	[`--color-accent`, `--bg-color`, TEXT_CONTRAST],
 	[`--color-link`, `--bg-color`, TEXT_CONTRAST],
 	[`--color-on-tile`, `--color-tile`, TEXT_CONTRAST],
+	...[1, 2, 3, 4].map((step): [string, string, number] => [
+		`--color-on-tile`,
+		`--sky-tile-${step}`,
+		TEXT_CONTRAST,
+	]),
 	[`--color-on-fill`, `--color-fill`, TEXT_CONTRAST],
 	[`--field-ink`, `--field-color`, TEXT_CONTRAST],
 	[`--field-ink`, `--field-edit-color`, TEXT_CONTRAST],
@@ -79,6 +84,10 @@ const SURFACES = [
 	`--bg-wash-1`,
 	`--bg-wash-2`,
 	`--bg-wash-3`,
+	...[1, 2, 3, 4].flatMap((step) => [
+		`--sky-deep-${step}`,
+		`--sky-tile-${step}`,
+	]),
 	`--field-color`,
 	`--field-edit-color`,
 	`--color-tile`,
