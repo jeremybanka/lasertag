@@ -7,7 +7,7 @@ import { defineConfig } from "vite"
 const root = fileURLToPath(new URL(`.`, import.meta.url))
 
 /** The rounds still open to judge. A finished round's answers are read-only. */
-const OPEN: number[] = [4]
+const OPEN: number[] = []
 
 /** Keeps a round's answers in `verdicts.json`, beside the cards they are about. */
 const verdicts: Plugin = {

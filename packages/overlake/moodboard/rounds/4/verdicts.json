@@ -1,0 +1,234 @@
+{
+	"savedAt": 1797414772053,
+	"current": "hours",
+	"swapped": false,
+	"answers": {
+		"twins": {
+			"verdict": "dislike",
+			"note": "Look, I appreciate the effort. But seriously, 15x15 or whatever would be fine. This is kind of insane.",
+			"settings": {
+				"condition": "rain",
+				"daypart": "day",
+				"grain": "both",
+				"depth": "deep",
+				"seed": 3,
+				"knobs": {}
+			}
+		},
+		"scale-decal": {
+			"verdict": "dislike",
+			"note": "I dunno, it's not that compelling here; I feel like we need a way to make it feel like a more connected part of the glass material. The fact that it",
+			"settings": {
+				"condition": "rain",
+				"daypart": "day",
+				"grain": "both",
+				"depth": "deep",
+				"seed": 3,
+				"knobs": {}
+			}
+		},
+		"scale-polished": {
+			"verdict": "dislike",
+			"note": "This does achieve that. I like how it looks engraved. The middle one is best. However, I don't love that it leans toward the ink color. I think we should explore treatments where it does something like a burn or a dodge toward the background color",
+			"settings": {
+				"condition": "partly-cloudy",
+				"daypart": "night",
+				"grain": "both",
+				"depth": "deep",
+				"seed": 3,
+				"knobs": {}
+			}
+		},
+		"key": {
+			"verdict": "dislike",
+			"note": "",
+			"settings": {
+				"condition": "partly-cloudy",
+				"daypart": "dawn",
+				"grain": "both",
+				"depth": "deep",
+				"seed": 3,
+				"knobs": {},
+				"text": "019b20ce-71ce-7a38-8c37-1c7c4d6b1201"
+			}
+		},
+		"scale-satin": {
+			"verdict": "dislike",
+			"note": "Keep exploring this but it needs to respond to time of day like the polished treatment, and it should also target the background color.",
+			"settings": {
+				"condition": "partly-cloudy",
+				"daypart": "day",
+				"grain": "both",
+				"depth": "deep",
+				"seed": 3,
+				"knobs": {
+					"grain": 0.9
+				}
+			}
+		},
+		"date-decal": {
+			"verdict": "dislike",
+			"note": "This _looks_ good but the large and small are too obvious in their color difference.",
+			"settings": {
+				"condition": "rain",
+				"daypart": "dusk",
+				"grain": "both",
+				"depth": "deep",
+				"seed": 3,
+				"knobs": {}
+			}
+		},
+		"date-polished": {
+			"verdict": "dislike",
+			"note": "Same—too obviously different",
+			"settings": {
+				"condition": "rain",
+				"daypart": "dusk",
+				"grain": "both",
+				"depth": "deep",
+				"seed": 3,
+				"knobs": {
+					"radius": 0.25,
+					"large": 0.33
+				}
+			}
+		},
+		"field-ink": {
+			"verdict": "like",
+			"note": "Sure. I was thinking more in the corners of things, especially to form subsections, but this does look okay.",
+			"settings": {
+				"condition": "partly-cloudy",
+				"daypart": "dawn",
+				"grain": "both",
+				"depth": "deep",
+				"seed": 3,
+				"knobs": {}
+			}
+		},
+		"field-satin": {
+			"verdict": "like",
+			"note": "Stroke of like 2, spacing of like 64 is where di think this starts to look good",
+			"settings": {
+				"condition": "partly-cloudy",
+				"daypart": "dawn",
+				"grain": "both",
+				"depth": "deep",
+				"seed": 3,
+				"knobs": {
+					"pitch": 64,
+					"weight": 2.25
+				}
+			}
+		},
+		"field-decal": {
+			"verdict": "dislike",
+			"note": "Doesn't work well at this density at this weight—again, would be better as corner elements",
+			"settings": {
+				"condition": "partly-cloudy",
+				"daypart": "dawn",
+				"grain": "both",
+				"depth": "deep",
+				"seed": 3,
+				"knobs": {
+					"weight": 1.5
+				}
+			}
+		},
+		"rule-ink": {
+			"verdict": "dislike",
+			"note": "would look potentially okay with just the left and right",
+			"settings": {
+				"condition": "rain",
+				"daypart": "day",
+				"grain": "both",
+				"depth": "deep",
+				"seed": 3,
+				"knobs": {}
+			}
+		},
+		"rule-satin": {
+			"verdict": "dislike",
+			"note": "",
+			"settings": {
+				"condition": "rain",
+				"daypart": "day",
+				"grain": "both",
+				"depth": "deep",
+				"seed": 3,
+				"knobs": {}
+			}
+		},
+		"rule-decal": {
+			"verdict": "dislike",
+			"note": "",
+			"settings": {
+				"condition": "rain",
+				"daypart": "day",
+				"grain": "both",
+				"depth": "deep",
+				"seed": 3,
+				"knobs": {}
+			}
+		},
+		"sinko": {
+			"verdict": "like",
+			"note": "There's potential in this concept... Sinko is not my best work however.",
+			"settings": {
+				"condition": "partly-cloudy",
+				"daypart": "dawn",
+				"grain": "both",
+				"depth": "deep",
+				"seed": 3,
+				"knobs": {}
+			}
+		},
+		"weights": {
+			"verdict": "like",
+			"note": "Looks cool. Shame that we're not seeing the cap 'S' melting its different parts together. I like the light weight a lot.",
+			"settings": {
+				"condition": "cloudy",
+				"daypart": "dusk",
+				"grain": "both",
+				"depth": "deep",
+				"seed": 3,
+				"knobs": {}
+			}
+		},
+		"counter": {
+			"verdict": "like",
+			"note": "pretty cool",
+			"settings": {
+				"condition": "clear",
+				"daypart": "dusk",
+				"grain": "both",
+				"depth": "deep",
+				"seed": 3,
+				"knobs": {}
+			}
+		},
+		"alphabet": {
+			"verdict": "like",
+			"note": "I'd want to try it again as a monospaced design and probably cheat a bit with the pixel grid",
+			"settings": {
+				"condition": "snow",
+				"daypart": "day",
+				"grain": "both",
+				"depth": "deep",
+				"seed": 3,
+				"knobs": {}
+			}
+		},
+		"hours": {
+			"verdict": "dislike",
+			"note": "too dark,  and used for too functional of stuff. would be better for pairing with a sigil or something more aesthetic",
+			"settings": {
+				"condition": "partly-cloudy",
+				"daypart": "dawn",
+				"grain": "both",
+				"depth": "deep",
+				"seed": 3,
+				"knobs": {}
+			}
+		}
+	}
+}
