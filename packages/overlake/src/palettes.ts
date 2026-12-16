@@ -1,10 +1,9 @@
 import { SKIES } from "./sky.ts"
 
 /**
- * Fixed palettes: whole-screen color schemes that are not chords of the
- * Colorclock. Set one on any element with `data-palette="kim-orange"` and
- * everything inside it follows. With no palette, the Colorclock is in charge
- * and `data-accent` picks its hue.
+ * Palettes: whole-screen color schemes. Set one on any element with
+ * `data-palette="kim-orange"` and everything inside it follows. With no
+ * palette, the page is a cloudy sky, by day or by night as the system prefers.
  *
  * Each palette is four colors. `scripts/generate-tokens.node.ts` works the
  * rest of the tokens out from them, into `tokens/palettes.css`.

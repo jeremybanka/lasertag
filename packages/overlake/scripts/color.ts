@@ -6,9 +6,9 @@
 export type Rgb = [r: number, g: number, b: number]
 export type Lab = [l: number, a: number, b: number]
 
-export const decode = (v: number): number =>
+const decode = (v: number): number =>
 	v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
-export const encode = (v: number): number =>
+const encode = (v: number): number =>
 	v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055
 
 /** A six-digit hex color to linear-light sRGB. */
@@ -53,7 +53,7 @@ export function fromLab([L, a, b]: Lab): Rgb {
 	]
 }
 
-export function luminance(hex: string): number {
+function luminance(hex: string): number {
 	const [r, g, b] = parseHex(hex)
 	return 0.2126 * r + 0.7152 * g + 0.0722 * b
 }

@@ -78,7 +78,7 @@ export function surveyLand(
 export type Hill = { x: number; y: number; rise: number; radius: number }
 
 /** The land with a hill raised on it. */
-export function raised(land: Land, hill: Hill): Float32Array {
+function raised(land: Land, hill: Hill): Float32Array {
 	const heights = new Float32Array(land.heights)
 	const spread = 2 * hill.radius * hill.radius
 	for (let j = 0; j < land.rows; j++) {
