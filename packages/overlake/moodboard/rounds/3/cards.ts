@@ -1,6 +1,7 @@
 import { variants } from "./match.ts"
 import { rect } from "../../geometry.ts"
 import type { Card, Knob } from "../../scene.ts"
+import { sketch } from "./sketch.ts"
 import { mountStudy } from "./study.ts"
 
 type Layout =
@@ -63,6 +64,7 @@ function study(suit: string, options: Choice): Study {
 		start: { condition, daypart, seed: 3, grain: "both", depth: "deep" },
 		openings: (view) => [rect(view, strip[0], 0, strip[0] + strip[1], 1)],
 		mount: (settings, parent) => mountStudy(card, settings, parent),
+		sketch: (settings) => sketch(card, settings),
 	}
 	return card
 }
