@@ -12,10 +12,18 @@ float ice(vec2 p) {
 `
 
 const focus = `
+uniform sampler2D sky;
+uniform sampler2D nextSky;
+uniform float blendTime;
+
+vec4 atmosphere(vec2 st, float lod) {
+	return mix(textureLod(sky,st,lod), textureLod(nextSky,st,lod),blendTime);
+}
+
 // Keep the rain in focus while retaining the large cloud shadows
 // behind it. The blur scales with the window, including narrow slices.
 float rainBlur() {
-	return day ? clamp(log2(size.y*.009),1.,4.) : 5.1;
+	return day ? clamp(log2(float(textureSize(sky,0).y)*.009),1.,4.) : 5.1;
 }
 `
 
@@ -25,7 +33,7 @@ export const windowView =
 	frost +
 	`
 in vec2 uv;
-uniform sampler2D sky;
+
 
 // Star positions stay fixed while the cloud transmittance moves above them.
 float stars(vec2 pixel) {
@@ -61,26 +69,26 @@ float streaks(vec2 p) {
 	return value;
 }
 void main() {
-	vec2 p=gl_FragCoord.xy/size.y;
-	vec2 st=wind(uv);
-	vec4 view=textureLod(sky,st,rain ? rainBlur() : snow ? 1.5 : 0.);
+	vec2 p=pane(gl_FragCoord.xy);
+	vec2 st=p*vec2(paneHeight()/size.x,1.);
+	vec4 view=atmosphere(st,rain ? rainBlur() : snow ? 1.5 : 0.);
 	vec3 c=view.rgb;
 	if (night && (clearSky || broken)) {
-		c+=vec3(1.,.906,.817)*stars(gl_FragCoord.xy)*view.a;
+		c+=vec3(1.,.906,.817)*stars(p*paneHeight())*view.a;
 	}
 	if(rain) {
 		c+=(day ? .034 : .011)*streaks(p)+grain()*.013;
 	} else if(snow) {
 		float film=ice(p);
 		// Short striations in three directions catch the light like rime.
-		vec2 q=p*size.y+vec2(noise(p*97.),noise(p*86.))*4.;
+		vec2 q=p*paneHeight()+vec2(noise(p*97.),noise(p*86.))*4.;
 		float frost=0.;
 		for(int i=0;i<3;i++){
 			q=mat2(.5,.866,-.866,.5)*q;
 			frost+=pow(noise(q*vec2(.12,.83)),4.);
 		}
 		vec2 scatter=vec2(noise(p*431.),noise(p*537.))-.5;
-		c=mix(c,textureLod(sky,st+scatter*.035,4.5).rgb,film*.78);
+		c=mix(c,atmosphere(st+scatter*.035*vec2(paneHeight()/size.x,1.),4.5).rgb,film*.78);
 		c=mix(c,skylight(),film*(night ? .09 : .14));
 		c+=skylight()*film*(.065*frost+grain()*.058);
 	}
@@ -90,18 +98,26 @@ void main() {
 // A single magnification for both axes preserves the lens curvature.
 export const points = `#version 300 es
 layout(location=0) in vec4 particle;
+layout(location=1) in vec4 motion;
+out vec4 flow;
+out float diameter;
 uniform vec2 size;
 uniform float zoom;
 out float seed;
 out float radius;
 void main(){
-	radius = particle.z*size.y*zoom;
+	float height=max(size.y,size.x*.5);
+	radius = particle.z*height*zoom;
 	seed=particle.w;
-	gl_PointSize=ceil(2.65*radius);
+	flow=motion;
+	// Attribute 1 is disabled for flakes, whose shader uses the original footprint.
+	diameter=ceil(radius*(motion.x<0. ? 2.4+motion.z :
+		2.65+3.8*motion.x+2.6*min(1.,length(motion.yz))));
+	gl_PointSize=diameter;
 	// Bias a short crop toward the larger beads in the upper half.
 	float anchor=.5+.22*smoothstep(1.25,3.,zoom);
-	float y=(particle.y-anchor)*zoom+anchor;
-	gl_Position=vec4(vec2(particle.x*zoom*size.y/size.x,y)*2.-1.,0.,1.);
+	float y=((particle.y-anchor)*zoom+anchor-.5)*height/size.y+.5;
+	gl_Position=vec4(vec2(particle.x*zoom*height/size.x,y)*2.-1.,0.,1.);
 }
 `
 
@@ -111,13 +127,45 @@ export const rainGlass =
 	`
 in float seed;
 in float radius;
-uniform sampler2D sky;
+in vec4 flow;
+in float diameter;
+
 void main() {
 	// Face the flat contact patch through the glass. Light enters the
 	// curved water surface on the far side and leaves through the pane.
-	vec2 p=(gl_PointCoord-.5)*ceil(2.65*radius)/radius;
+	vec2 p=(gl_PointCoord-.5)*diameter/radius;
 	p.y=-p.y;
+	vec2 uv=pane(gl_FragCoord.xy)*vec2(paneHeight()/size.x,1.);
+	if(flow.x<0.) {
+		// A shallow, short-lived rivulet bends light across the track.
+		float x=p.x+p.y*flow.y;
+		float fade=1.-smoothstep(0.,1.,abs(x));
+		float weight=1.-smoothstep(-.5,.5,(abs(p.y)-flow.z*.5)/max(.2,flow.z));
+		vec3 wet=atmosphere(uv-vec2(x*.068*paneHeight()/size.x,0.),rainBlur()*.58).rgb;
+		color=vec4(wet+.086-.26*x,fade*weight*flow.w*.68);
+		return;
+	}
 	float k=seed*73.;
+	// The pinned rear contact stretches into a fine neck as the nose runs.
+	float run=flow.x*(.84+.16*sin(k+time*7.));
+	p.x+=run*.11*p.y*sin(k+1.4*p.y);
+	float rear=max(p.y,0.)/(.8+max(p.y,0.));
+	p.x*=1.+run*(.13+1.28*rear);
+	p.y/=1.+run*(.22+1.59*rear);
+	// Two spherical caps share a meniscus at contact. As the secondary
+	// lobe drains, the combined volume settles around the center of mass.
+	if(flow.w>.035) {
+		float share=flow.w*flow.w*flow.w;
+		vec2 a=p+flow.yz*share;
+		vec2 b=a-flow.yz;
+		float ra=pow(max(.01,1.-share),1./3.);
+		float da=length(a)-ra, db=length(b)-flow.w;
+		float neck=.47*flow.w;
+		float h=clamp(.5+.5*(db-da)/neck,0.,1.);
+		float surface=mix(db,da,h)-neck*h*(1.-h);
+		vec2 normal=mix(b/max(.001,length(b)),a/max(.001,length(a)),h);
+		p=normal/max(.001,length(normal))*max(0.,1.+surface/mix(flow.w,ra,h));
+	}
 	p.x*=1.+.125*sin(k)+.055*p.y;
 	p.x+=.08*sin(4.*p.y+k)*p.y;
 	p.y*=.98+.11*cos(k*7.);
@@ -126,12 +174,11 @@ void main() {
 	r+=r*r*(.044*sin(3.*a+k)+.022*sin(5.*a-k)+.014*sin(8.*a+k));
 	float aa=.57/radius;
 	if(r>1.+aa) discard;
-	vec2 uv=gl_FragCoord.xy/size;
 	vec2 n=p/max(length(p),.001);
 	float z=sqrt(max(.0,1.-r*r));
-	vec2 bend=p*(.092+.21*(1.-z))*vec2(size.y/size.x,1.);
-	vec3 through=textureLod(sky,wind(clamp(uv-bend,0.,1.)),rainBlur()*.625).rgb;
-	vec3 behind=textureLod(sky,wind(uv),rainBlur()).rgb;
+	vec2 bend=p*(.092+.21*(1.-z))*vec2(paneHeight()/size.x,1.);
+	vec3 through=atmosphere(uv-bend,rainBlur()*.625).rgb;
+	vec3 behind=atmosphere(uv,rainBlur()).rgb;
 	vec3 lens=mix(behind,through,.46);
 	float up=dot(n,normalize(vec2(-.13+.15*sin(k),1.)));
 	// The dark sky reflection widens along the upper meniscus. The
@@ -172,7 +219,7 @@ void main(){
 	float r=length(p);
 	r+=.115*sin(atan(p.y,p.x+.00001)*5.+roll)*(1.-blur);
 	float a=1.-smoothstep(.42-.41*blur,1.17,r);
-	a*=1.-.38*ice(gl_FragCoord.xy/size.y);
+	a*=1.-.38*ice(pane(gl_FragCoord.xy));
 	color=vec4(skylight(),a*(.54+seed*.46)*(1.-.6*blur));
 }
 `
