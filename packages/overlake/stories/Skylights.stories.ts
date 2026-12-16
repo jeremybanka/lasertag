@@ -1,15 +1,21 @@
 import type { Meta } from "@storybook/html-vite"
 
 import {
+	Arriving,
 	Blade,
 	Boughs,
 	Column,
 	CutPaper,
+	DocumentsAsSigils,
 	Horizon,
 	LandFromTheEdge,
+	LockScreen,
 	MailAtWork,
+	PeopleAsSigils,
+	QuestionAboutASheet,
 	RaiseAHill,
 	Reading,
+	SigilsInTheCorner,
 	StartOnTheLand,
 } from "./Skylights.demo.tsx"
 import { stage } from "./SpaStage.ts"
@@ -27,3 +33,9 @@ export const FirBoughs = stage(Boughs)
 export const Mail = stage(MailAtWork)
 export const Start = stage(StartOnTheLand)
 export const Reader = stage(Reading)
+export const SigilsForPeople = stage(PeopleAsSigils)
+export const SigilsForDocuments = stage(DocumentsAsSigils)
+export const SigilsInACorner = stage(SigilsInTheCorner)
+export const SigilOnALockScreen = stage(LockScreen)
+export const SigilArriving = stage(Arriving)
+export const SigilOnAQuestion = stage(QuestionAboutASheet)

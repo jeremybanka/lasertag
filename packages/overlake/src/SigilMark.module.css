@@ -1,0 +1,49 @@
+/*
+ * The sign is cut from the element with a clip path, not a mask image: an
+ * image has to load, and until it does the whole square shows. Each look is
+ * only what fills the shape.
+ *
+ * `--sigil-size` runs from 0 for an icon to 1 for a sign that fills a window.
+ * The bigger it is, the less it needs to be seen.
+ */
+sigil-mark.class {
+	--sigil-force: calc((1 - 0.5 * var(--sigil-size, 0)) * var(--sigil-strength));
+	display: block;
+	width: calc(62 * var(--rpx));
+	aspect-ratio: 1;
+	pointer-events: none;
+
+	&[data-look="ink"] {
+		background: currentcolor;
+	}
+
+	/* The grain is wiped off the glass, and the glass darkens a little. */
+	&[data-look="polished"] {
+		backdrop-filter: blur(2.5px) saturate(1.2)
+			brightness(calc(1 - 0.3 * var(--sigil-force)));
+	}
+
+	/* The weather behind blurs, and the glass catches a little light. */
+	&[data-look="frosted"] {
+		backdrop-filter: blur(calc(10px * var(--sigil-force))) saturate(1.15);
+		background: rgb(255 255 255 / calc(0.24 * var(--sigil-force)));
+	}
+
+	/* The glass goes toward the surface beside it. */
+	&[data-look="ground"] {
+		backdrop-filter: blur(2.5px);
+		background: color-mix(
+			in srgb,
+			var(--sigil-ground, var(--bg-color)) calc(
+				80% * min(1, var(--sigil-strength))
+			),
+			transparent
+		);
+	}
+
+	@media (forced-colors: active) {
+		forced-color-adjust: none;
+		backdrop-filter: none;
+		background: CanvasText;
+	}
+}
