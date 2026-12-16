@@ -3,6 +3,7 @@ import first from "./rounds/1/verdicts.json" with { type: "json" }
 import { CARDS as SECOND } from "./rounds/2/cards.ts"
 import second from "./rounds/2/verdicts.json" with { type: "json" }
 import { CARDS as THIRD } from "./rounds/3/cards.ts"
+import third from "./rounds/3/verdicts.json" with { type: "json" }
 import type { Card } from "./scene.ts"
 import type { Saved } from "./store.ts"
 
@@ -50,6 +51,16 @@ export const ROUNDS: Round[] = [
 		title: "Recognition, polished glass and Douglas firs",
 		date: "15 December 2026",
 		cards: THIRD,
+		record: third as unknown as Saved,
+		picks: [
+			"compact",
+			"senders",
+			"confirm",
+			"pinned",
+			"polished",
+			"satin",
+			"fine",
+		],
 	},
 ]
 

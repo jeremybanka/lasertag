@@ -1,0 +1,221 @@
+{
+	"savedAt": 1797400239765,
+	"current": "fir-margin",
+	"swapped": false,
+	"answers": {
+		"sheets": {
+			"verdict": "like",
+			"note": "",
+			"settings": {
+				"condition": "rain",
+				"daypart": "day",
+				"seed": 3,
+				"grain": "both",
+				"depth": "deep",
+				"knobs": {
+					"item": 2,
+					"grain": 1.64
+				}
+			}
+		},
+		"compact": {
+			"verdict": "like",
+			"note": "It's not really about 'telling them apart' afaik—it's more to do with the idea that the number of possible sigils is smaller than the number of possible UUIDs",
+			"settings": {
+				"condition": "rain",
+				"daypart": "day",
+				"seed": 3,
+				"grain": "both",
+				"depth": "deep",
+				"knobs": {}
+			}
+		},
+		"senders": {
+			"verdict": "like",
+			"note": "",
+			"settings": {
+				"condition": "cloudy",
+				"daypart": "dawn",
+				"seed": 3,
+				"grain": "both",
+				"depth": "deep",
+				"knobs": {}
+			}
+		},
+		"confirm": {
+			"verdict": "like",
+			"note": "",
+			"settings": {
+				"condition": "partly-cloudy",
+				"daypart": "dusk",
+				"seed": 3,
+				"grain": "both",
+				"depth": "deep",
+				"knobs": {
+					"item": 2
+				}
+			}
+		},
+		"pinned": {
+			"verdict": "like",
+			"note": "",
+			"settings": {
+				"condition": "rain",
+				"daypart": "day",
+				"seed": 3,
+				"grain": "both",
+				"depth": "deep",
+				"knobs": {}
+			}
+		},
+		"match-1": {
+			"verdict": "like",
+			"note": "",
+			"settings": {
+				"condition": "rain",
+				"daypart": "day",
+				"seed": 3,
+				"grain": "both",
+				"depth": "deep",
+				"knobs": {
+					"correct": 4,
+					"round": 5
+				}
+			}
+		},
+		"wiped": {
+			"verdict": "dislike",
+			"note": "",
+			"settings": {
+				"condition": "rain",
+				"daypart": "dusk",
+				"seed": 3,
+				"grain": "both",
+				"depth": "deep",
+				"knobs": {
+					"grain": 2
+				}
+			}
+		},
+		"polished": {
+			"verdict": "like",
+			"note": "I'd say contrast 0.2 is where things become legible",
+			"settings": {
+				"condition": "rain",
+				"daypart": "dusk",
+				"seed": 3,
+				"grain": "both",
+				"depth": "deep",
+				"knobs": {
+					"contrast": 0.2
+				}
+			}
+		},
+		"satin": {
+			"verdict": "like",
+			"note": "At about 0.1 it becomes visible. This treatment leaves something to be desired though.\n- I'd give it slight surface grain\n- I'd keep but lessen the satin blur\n- I'd probably give a touch of edge lighting",
+			"settings": {
+				"condition": "rain",
+				"daypart": "dusk",
+				"seed": 3,
+				"grain": "both",
+				"depth": "deep",
+				"knobs": {
+					"contrast": 0.1
+				}
+			}
+		},
+		"fine": {
+			"verdict": "like",
+			"note": "Looks pretty good at this size with contrast 0.15, grain 1.6",
+			"settings": {
+				"condition": "rain",
+				"daypart": "dusk",
+				"seed": 3,
+				"grain": "both",
+				"depth": "deep",
+				"knobs": {
+					"grain": 1.62,
+					"contrast": 0.15,
+					"day": 4
+				}
+			}
+		},
+		"match-2": {
+			"verdict": "like",
+			"note": "Not really the point, but these are all great",
+			"settings": {
+				"condition": "rain",
+				"daypart": "day",
+				"seed": 3,
+				"grain": "both",
+				"depth": "deep",
+				"knobs": {}
+			}
+		},
+		"match-3": {
+			"verdict": "like",
+			"note": "",
+			"settings": {
+				"condition": "rain",
+				"daypart": "day",
+				"seed": 3,
+				"grain": "both",
+				"depth": "deep",
+				"knobs": {}
+			}
+		},
+		"fir-single": {
+			"verdict": "dislike",
+			"note": "Meh, this just isn't my favorite look. I'm not sure it goes well with the rest of our aesthetic here",
+			"settings": {
+				"condition": "partly-cloudy",
+				"daypart": "dawn",
+				"seed": 3,
+				"grain": "both",
+				"depth": "deep",
+				"knobs": {
+					"boughs": 0.44,
+					"contrast": 0.15,
+					"grain": 1.68
+				}
+			}
+		},
+		"fir-stand": {
+			"verdict": "dislike",
+			"note": "",
+			"settings": {
+				"condition": "partly-cloudy",
+				"daypart": "dawn",
+				"seed": 3,
+				"grain": "both",
+				"depth": "deep",
+				"knobs": {}
+			}
+		},
+		"fir-bough": {
+			"verdict": "dislike",
+			"note": "it just looks kinda too messy",
+			"settings": {
+				"condition": "partly-cloudy",
+				"daypart": "dawn",
+				"seed": 3,
+				"grain": "both",
+				"depth": "deep",
+				"knobs": {}
+			}
+		},
+		"fir-margin": {
+			"verdict": "dislike",
+			"note": "",
+			"settings": {
+				"condition": "partly-cloudy",
+				"daypart": "dawn",
+				"seed": 3,
+				"grain": "both",
+				"depth": "deep",
+				"knobs": {}
+			}
+		}
+	}
+}
