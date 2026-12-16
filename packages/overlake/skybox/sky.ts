@@ -67,6 +67,51 @@ float vapor(vec2 p) {
 	vec2 flow = vec2(turbulence(p*.53),turbulence(p*.7+91.));
 	return turbulence(p + flow*1.35) + .21*turbulence(p*3.7+flow*3.);
 }
+
+// Look through low scud into a continuous, higher sheet of stratus.
+// Project the underside of the lower deck onto a shallow plane so its
+// distant folds flatten into streaks across the bottom of the window.
+vec3 storm(vec2 st, float span, float warmth) {
+	vec2 ray = vec2((st.x-.5)*span,1.);
+	vec2 p = ray*vec2(2.8,7.9)/(.66+.59*st.y);
+	p = (p-vec2(0.,8.28))/scale;
+	p += dawn ? vec2(12.02,24.32) : dusk ? vec2(5.1,1.82) : vec2(15.34,4.5);
+	vec2 curl = vec2(turbulence(p*.67),turbulence(p*.79+17.3));
+	vec2 q = p+curl*1.13;
+	float high = vapor(p*vec2(.72,1.17)+41.);
+	float base = turbulence(q);
+	float ragged = turbulence(q*3.8+curl+8.);
+	float density = base+.33*ragged+.19*high+.036;
+
+	// Light skims the base from below the frame. Broad forms cast shadows
+	// across the folds. A shorter sample picks out their bright edges.
+	vec2 toward = dawn ? vec2(-.75,1.) : vec2(.78,1.);
+	float nearCloud = turbulence(q+toward*.065);
+	float farCloud = turbulence(q+toward*.27);
+	float shadow = .65*nearCloud+.35*farCloud;
+	float lip = clamp((base-nearCloud)*3.1+.32*ragged,-.35,.5);
+	float transmit = 1.-smoothstep(-.19,.09,density);
+	float light = exp(-max(0.,shadow+.11)*5.);
+
+	if (day) {
+		vec3 upper = mix(vec3(.42,.54,.62),vec3(.91,.94,.94),smoothstep(-.23,.29,high));
+		vec3 lower = mix(vec3(.09,.16,.24),vec3(.47,.55,.62),light);
+		lower += .074*lip+.075*ragged;
+		return mix(mix(lower,upper,transmit),vec3(.69,.754,.795),.11+.23*(1.-st.y));
+	}
+	vec3 deep = dawn ? vec3(.227,.296,.415) : vec3(.087,.094,.173);
+	vec3 grey = dawn ? vec3(.59,.643,.731) : vec3(.34,.305,.411);
+	vec3 ember = dawn ? vec3(1.,.76,.55) : vec3(1.,.48,.20);
+	vec3 rose = dawn ? vec3(.983,.656,.636) : vec3(.96,.344,.329);
+	vec3 upper = mix(grey,rose,.44+.67*high);
+	upper = mix(upper,ember,clamp(warmth*(1.1+high*1.4),0.,1.));
+	upper += .15*high;
+	vec3 lower = mix(deep,grey,.14+.61*light+.32*high);
+	float bounce = warmth*(.12+.64*light+.57*lip);
+	lower = mix(lower,rose,clamp(bounce,0.,1.))+.103*lip+.085*ragged;
+	return mix(lower,upper,.055+.93*transmit);
+}
+
 // Each daypart supplies both open sky and the light on the cloud deck.
 // Store the unobstructed fraction in alpha so stars stay behind the clouds.
 vec4 outside(vec2 st) {
@@ -75,8 +120,13 @@ vec4 outside(vec2 st) {
 	// of view so clouds don't shrink into horizontal streaks in a banner.
 	float span = min(aspect, 2.35);
 	float h = .48+.52*st.y;
-	vec2 d = vec2((st.x-(dawn ? .316 : .703))*span*.62,h-.235);
-	float r = length(d);
+	// A broad wash from an offscreen sun. Both the vertical and lateral
+	// gradients continue past the edge of the skylight.
+	float across = dawn ? st.x : 1.-st.x;
+	float warmth = exp(-1.66*st.y-.63*across);
+	if ((day && rain) || (overcast && (dawn || dusk))) {
+		return vec4(storm(st,span,warmth)+grain()*.006,0.);
+	}
 	vec2 p = vec2((st.x-.5)*span*.76,1.) / (h+.08);
 	p *= vec2(2.1,2.7);
 	p=vec2(p.x,p.y-3.4)/scale+vec2(0.,3.4);
@@ -108,12 +158,7 @@ vec4 outside(vec2 st) {
 		if (rain) deck+=vec3(.033,.026,.026);
 		sky=mix(stars,deck,cover);
 	} else if (day) {
-		if (rain) {
-			vec3 blue=vec3(.305,.554,.68);
-			vec3 silver=vec3(.749,.779,.803);
-			sky=mix(silver,blue,smoothstep(.42,1.15,st.y));
-			sky+=cloudiness*.216+.048*light-.236*(1.-smoothstep(-.1,.43,st.y));
-		} else if (snow) {
+		if (snow) {
 			float fog=.38+cloudiness+light*.38-.23*(st.y-.5);
 			sky=mix(vec3(.165,.25,.395),vec3(.86,.945,1.),fog);
 		} else if (overcast) {
@@ -133,13 +178,13 @@ vec4 outside(vec2 st) {
 		vec3 mid = dawn ? vec3(.72,.665,.79) : vec3(.54,.29,.53);
 		vec3 rose = dawn ? vec3(1.,.61,.625) : vec3(.995,.327,.39);
 		vec3 fire = dawn ? vec3(1.,.745,.415) : vec3(1.,.53,.195);
-		float above = .246+.785*st.y + .07*abs(d.x) + .028*high;
+		float above = .31+.714*st.y + .045*across + .028*high;
 		sky = mix(fire,rose,smoothstep(.2,.43,above));
 		sky = mix(sky,mid,smoothstep(.35,.63,above));
 		sky = mix(sky,zenith,smoothstep(.47,1.04,above));
-		float flare = exp(-r*3.9);
+		float flare = .33*warmth;
 		sky += vec3(.35,.34,.19)*flare;
-		sky += vec3(.16,.046,.018)*exp(-abs(d.y)*9.);
+
 		vec3 silk = mix(rose*1.28,vec3(1.,.6,.68), smoothstep(.55,.9,h));
 		sky = mix(sky,silk,(clearSky ? .18 : .52)*smoothstep(.025,.35,high+.4*veil));
 		if (broken) {
@@ -158,7 +203,6 @@ vec4 outside(vec2 st) {
 			sky=mix(sky,deck,(rain ? .78 : .45)+.21*thickness);
 			if (snow) sky=mix(sky,vec3(.84,.848,.953),dawn ? .34 : .16);
 		}
-		sky += vec3(1.,.5,.12)*pow(flare,2.)*.78;
 	}
 	return vec4(sky+grain()*.006,1.-cover);
 }
