@@ -20,12 +20,15 @@ const overview = find(`overview`)
 const help = find(`help`)
 const toast = find<HTMLOutputElement>(`toast`)
 
-const CARDS = ROUND.cards
+const query = new URLSearchParams(location.search)
+const picks = query.has("picks") && ROUND.picks
+const CARDS = picks
+	? ROUND.cards.filter((item) => picks.includes(item.id))
+	: ROUND.cards
 /** A judged round is looked through, not judged again. */
 const RECORD = ROUND.record !== undefined
 
 const saved: Saved = await load()
-const query = new URLSearchParams(location.search)
 let index = Math.max(
 	0,
 	CARDS.findIndex(({ id }) => id === (query.get(`card`) ?? saved.current)),
@@ -50,11 +53,12 @@ function settingsOf(of: Card): Settings {
 function say(text: string): void {
 	toast.textContent = text
 	toast.classList.remove(`shown`)
-	void toast.offsetWidth
+	 toast.offsetWidth
 	toast.classList.add(`shown`)
 }
 
 function store(): void {
+	if (RECORD) return
 	saved.current = card().id
 	void save(saved).then((kept) => {
 		document.body.classList.toggle(`unsaved`, !kept)
@@ -81,6 +85,12 @@ function show(
 ): void {
 	const leaving = scene
 	index = next
+	if (leaving && !RECORD && location.protocol.startsWith("http")) {
+		const url = new URL(location.href)
+		url.searchParams.set("card", card().id)
+		url.searchParams.delete("overview")
+		history.replaceState(null, "", url)
+	}
 	scene = mountScene(card(), settingsOf(card()), stage)
 	if (leaving) {
 		if (way === `none` || REDUCED.matches) {
@@ -110,7 +120,7 @@ function show(
 		}
 	}
 	render()
-	store()
+	if (leaving) store()
 }
 
 function judge(verdict: `dislike` | `like`): void {
@@ -270,7 +280,10 @@ function render(): void {
 	const hasSky =
 		now.openings !== undefined || (now.over ?? ``).includes(`data-window`)
 	find(`states`).replaceChildren(
-		...(now.topo || now.firs || /data-(sigil|fir|seed)/.test(now.over ?? ``)
+		...(now.topo ||
+		now.firs ||
+		now.id.startsWith("fir-") ||
+		/data-(sigil|fir|seed)/.test(now.over ?? ``)
 			? [button(`R`, `new seed`, turns.r)]
 			: []),
 		button(`G`, `grain: ${GRAIN_NAMES[set.grain]}`, turns.g),
@@ -393,9 +406,8 @@ function emblem(of: Card): string {
 
 function openOverview(): void {
 	const count = (verdict: string) =>
-		Object.values(saved.answers).filter((each) => each.verdict === verdict)
-			.length
-	overview.innerHTML = `<header><p>Round ${ROUND.id} · ${ROUND.date} · ${CARDS.length} samples</p><h2>${ROUND.title}</h2><p>${count(`like`)} yes, ${count(`dislike`)} no${RECORD ? `` : `, ${CARDS.length - count(`like`) - count(`dislike`)} to go`}</p><p class="acts"></p></header>`
+		CARDS.filter((each) => saved.answers[each.id]?.verdict === verdict).length
+	overview.innerHTML = `<header><p>Round ${ROUND.id} · ${ROUND.date} · ${CARDS.length} samples</p><h2>${ROUND.title}${picks ? " · shortlist" : ""}</h2><p>${count(`like`)} yes, ${count(`dislike`)} no${RECORD ? `` : `, ${CARDS.length - count(`like`) - count(`dislike`)} to go`}</p><p class="acts"></p></header>`
 	overview.querySelector(`.acts`)?.append(
 		button(`O`, `back to the deck`, closePanels),
 		button(`Y`, `copy results`, copy),
@@ -405,6 +417,28 @@ function openOverview(): void {
 			}),
 		),
 	)
+	const presentations = document.createElement("p")
+	presentations.className = "acts"
+	for (const round of ROUNDS.filter((r) => r.picks)) {
+		const pick = document.createElement("a")
+		pick.href = `?round=${round.id}&picks`
+		pick.textContent = `Round ${round.id} shortlist`
+		presentations.append(pick)
+		if (location.protocol.startsWith("http")) {
+			const archive = document.createElement("a")
+			archive.href = `./rounds/${round.id}/index.html`
+			archive.textContent = `Original presentation ${round.id} ↗`
+			archive.target = "_blank"
+			presentations.append(archive)
+		}
+	}
+	if (picks) {
+		const all = document.createElement("a")
+		all.href = "?round=" + ROUND.id
+		all.textContent = "All samples"
+		presentations.append(all)
+	}
+	overview.querySelector("header")?.append(presentations)
 	for (const suit of new Set(CARDS.map((each) => each.suit))) {
 		const group = document.createElement(`section`)
 		group.innerHTML = `<h3>${suit}</h3>`
@@ -502,6 +536,9 @@ note.addEventListener(`keydown`, (event) => {
 addEventListener(`keydown`, (event) => {
 	// Leave the browser's own shortcuts alone: Ctrl+C is copy, not No.
 	if (event.metaKey || event.ctrlKey || event.altKey || event.repeat) return
+	if (event.key === "Enter" && event.target instanceof HTMLButtonElement) return
+	if (event.target instanceof HTMLInputElement && event.key.startsWith("Arrow"))
+		return
 	if (!comment.hidden) return
 	const key = event.key.toLowerCase()
 	if (!help.hidden) {
@@ -540,12 +577,9 @@ addEventListener(`keydown`, (event) => {
 
 show(index, `none`)
 if (RECORD) openOverview()
-else if (
-	saved.savedAt === 0 ||
-	(Object.keys(saved.answers).length === 0 && !query.has(`card`))
-)
-	openHelp()
+else if (!card().mount && !Object.keys(saved.answers).length) openHelp()
 if (query.has(`card`)) closePanels()
+if (query.has("overview")) openOverview()
 
 // For checking the deck: which screen edges each card's sky meets, as dealt
 // and with every knob at both ends.

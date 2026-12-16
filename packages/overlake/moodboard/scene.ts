@@ -51,6 +51,7 @@ export type Firs = FirOptions & {
 }
 
 export type Card = {
+	mount?: (initial: Settings, parent: HTMLElement) => Scene
 	id: string
 	suit: string
 	title: string
@@ -137,6 +138,7 @@ export function mountScene(
 	initial: Settings,
 	parent: HTMLElement,
 ): Scene {
+	if (card.mount) return card.mount(initial, parent)
 	const screen = layer(`div`, `screen`, parent)
 	screen.dataset[`card`] = card.id
 	const groundCanvas = layer(`canvas`, `fill`, screen)
