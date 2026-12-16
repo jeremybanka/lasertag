@@ -227,7 +227,7 @@ export function rainfall(aspect: number) {
 	function extend(d: Bead, distance: number) {
 		const crossSection = d.r ** 2 * (0.012 + 0.055 * d.speed)
 		const water = crossSection * distance
-		// Neighbouring patches feed the same pool until the front has
+		// Neighboring patches feed the same pool until the front has
 		// travelled clear of the water it just left behind.
 		d.poolSpacing -= distance
 		const pinning = random()
