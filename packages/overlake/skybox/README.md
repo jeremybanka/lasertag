@@ -69,3 +69,11 @@ drain toward the moving front, narrowing as they empty. The renderer combines
 the drops and channels into one surface before calculating refraction and
 highlights. This is a reduced model for the study, with visually tuned flow
 rates and contact angles.
+
+For a timing reference, watch the upper-right drop at 2.8–3.2 seconds in
+[Raindrops on a window](https://commons.wikimedia.org/wiki/File:Radevormwald_-_Raindrops_on_a_window_10_%281%29_ies.webm).
+It creeps, slips in a few frames, then catches again. The model varies the
+distance between catches and lets the rear follow the leading edge with a
+delay, inspired by [Varagnolo et al., figure 2](https://oro.open.ac.uk/70453/1/1_PhysRevLett.pdf#page=2).
+Their experiment uses deliberately patterned glass. The study uses irregular
+spacing and tunes the delay to the video’s playback timing.

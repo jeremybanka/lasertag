@@ -42,7 +42,11 @@ function bead(x: number, y: number, r: number, seed: number) {
 		r,
 		seed,
 		speed: 0,
+		stretch: 0,
 		drift: 0,
+		freePath: 0.01 + 0.035 * seed,
+		resistance: 0,
+		deflection: 0,
 		inlets: [] as Channel[],
 		age: 0,
 		// Offset and radius of the second lobe during capillary relaxation.
@@ -114,6 +118,7 @@ function join(a: Bead, b: Bead, channels: Channel[]) {
 	a.x += dx * share
 	a.y += dy * share
 	a.speed += (b.speed - a.speed) * share
+	a.resistance *= (1 - share) ** 4
 	a.drift += dx * share * 4
 	a.age = Math.max(a.age, b.age)
 	a.r = Math.cbrt(volume)
@@ -175,6 +180,7 @@ function contacts(aspect: number, channels: Channel[]) {
 const hz = 60
 export function rainfall(aspect: number) {
 	let random = randomSource(743)
+	let surface = randomSource(3841)
 	const drops: Bead[] = []
 	const channels: Channel[] = []
 	const collide = contacts(aspect, channels)
@@ -200,6 +206,7 @@ export function rainfall(aspect: number) {
 	}
 	function reset() {
 		random = randomSource(743)
+		surface = randomSource(3841)
 		drops.length = 0
 		channels.length = 0
 		incoming = 0
@@ -286,6 +293,41 @@ export function rainfall(aspect: number) {
 		}
 		channels.length = live
 	}
+	// Local defects catch the advancing edge after irregular distances.
+	// Weight loads the pinned edge until it breaks free. Heavier runners
+	// spend less time caught and pass over smaller defects almost unchanged.
+	function slide(d: Bead, excess: number) {
+		const cruise = Math.max(0, Math.min(0.83, excess * (28 + 9 * d.seed)))
+		if (d.freePath <= 0 && d.resistance === 0 && excess > 0) {
+			d.resistance = 0.00028 + 0.0021 * surface() ** 1.6
+			d.deflection = (surface() - 0.5) * 0.56
+		}
+		if (d.resistance > 0 && excess > 0) {
+			d.resistance = Math.max(0, d.resistance - excess / hz)
+			if (d.resistance > 0) {
+				const creep = 0.055 + 0.42 * cruise ** 2
+				d.speed += (cruise * creep - d.speed) * 0.8
+			} else {
+				d.freePath = (0.015 + 0.081 * surface() ** 1.5) * (0.72 + cruise)
+				d.speed = Math.min(0.98, 0.16 + cruise * 1.48)
+			}
+		} else {
+			d.speed += (cruise - d.speed) * 0.29
+		}
+		const distance = d.speed / hz
+		d.freePath -= distance
+		const slope =
+			0.17 * Math.sin(35 * d.y + 91 * d.seed) +
+			0.095 * Math.sin(76 * d.y + 41 * d.seed)
+		d.drift += ((slope + d.deflection) * d.speed - d.drift) * 0.54
+		if (!d.resistance) d.deflection *= 0.68
+		// The rear follows the leading edge with a short delay.
+		d.stretch += (d.speed - d.stretch) * 0.2
+		if (distance > 0.0015) extend(d, Math.hypot(distance, d.drift / hz))
+		d.x += d.drift / hz
+		d.y -= distance
+	}
+
 	function advance() {
 		drain()
 		incoming += (aspect * 92) / hz
@@ -305,23 +347,16 @@ export function rainfall(aspect: number) {
 			// sliding. Local changes in wetting can pin a runner again.
 			const grip =
 				0.014 + 0.012 * d.seed + 0.0025 * Math.sin(d.y * 48 + d.seed * 759)
-			const excess = d.r - grip * (d.speed > 0.012 ? 0.67 : 1)
+			const excess =
+				d.r - grip * (d.speed > 0.012 || d.resistance > 0 ? 0.67 : 1)
 			if (excess <= 0 && d.speed <= 0.012) {
 				d.speed = 0
+				d.stretch *= 0.75
+				d.resistance = 0
 				d.r -= 0.00019 / hz
 				continue
 			}
-			const target = Math.max(0, Math.min(0.83, excess * (28 + 9 * d.seed)))
-			d.speed += (target - d.speed) * 0.14
-			const distance = d.speed / hz
-
-			const slope =
-				0.17 * Math.sin(35 * d.y + 91 * d.seed) +
-				0.095 * Math.sin(76 * d.y + 41 * d.seed)
-			d.drift += (slope * d.speed - d.drift) * 0.17
-			if (distance > 0.0015) extend(d, Math.hypot(distance, d.drift / hz))
-			d.x += d.drift / hz
-			d.y -= distance
+			slide(d, excess)
 		}
 		let live = 0
 		for (const d of drops) {
@@ -356,12 +391,15 @@ export function rainfall(aspect: number) {
 			// the neck aligned when a drop turns or joins a neighbouring run.
 			const length = Math.hypot(c.x - out.x, c.y - out.y)
 			const shoulder = c.side ? 0 : "width" in out ? out.shoulder : out.r * 0.82
-			c.reach = "width" in out ? out.reach : out.r * (0.68 + out.speed * 1.16)
+			c.reach = "width" in out ? out.reach : out.r * (0.68 + out.stretch * 1.16)
 			c.shoulder = shoulder * Math.exp(-length / Math.max(0.0001, c.reach))
-			const width = Math.max(c.shoulder, c.width)
+			// The shallow channel wets a wider footprint than a round bead.
+			// Only the footprint changes, preserving the volume and drainage rate.
+			const spread = 1.22
+			const width = Math.max(c.shoulder, spread * c.width)
 			const endWidth = c.side
 				? width * 0.52
-				: Math.max(shoulder, "width" in out ? out.width : c.width)
+				: Math.max(shoulder, spread * ("width" in out ? out.width : c.width))
 			const r = Math.max(0.0001, width, endWidth)
 			data[offset++] = (c.x + out.x) * 0.5
 			data[offset++] = (c.y + out.y) * 0.5
@@ -378,7 +416,7 @@ export function rainfall(aspect: number) {
 			data[offset++] = d.y
 			data[offset++] = d.r * Math.min(1, 0.24 + 12 * d.age)
 			data[offset++] = d.seed
-			data[offset++] = d.speed
+			data[offset++] = d.stretch
 			data[offset++] = d.dx / d.r
 			data[offset++] = d.dy / d.r
 			data[offset++] = d.lobe / d.r
