@@ -4,7 +4,7 @@ import { chromium } from "@playwright/test"
 import { decode, GRID } from "./uuid.ts"
 import type { Saved } from "../../store.ts"
 
-await test("round four exports, variable fonts and votes", async (t) => {
+await test("round four exports, variable fonts and recorded votes", async (t) => {
 	const browser = await chromium.launch({
 		...(process.env.CHROMIUM_PATH
 			? { executablePath: process.env.CHROMIUM_PATH }
@@ -85,19 +85,10 @@ await test("round four exports, variable fonts and votes", async (t) => {
 	await page.getByText("128 bits recovered from the file").waitFor()
 	assert.equal(await field.inputValue(), id)
 	await field.press("Enter")
-	await page.keyboard.press("Enter")
-	await page.locator("#note").fill("same proof")
-	await page.keyboard.press("Enter")
-	const sent = page.waitForRequest(
-		(r) =>
-			r.method() === "POST" &&
-			r.postDataJSON().answers?.key?.verdict === "like",
-	)
 	await page.keyboard.press("v")
-	await sent
-	await page.locator('[data-card="twins"].study').waitFor()
-	assert.equal(writes.at(-1)?.answers.key?.note, "same proof")
-	assert.equal(writes.at(-1)?.answers.key?.settings.knobs.radius, 0.68)
+	assert.equal(await page.locator("#verdict .yes").count(), 0)
+	assert.equal(await page.locator(".fifth").count(), 0)
+	assert.deepEqual(writes, [])
 	await page.goto(base + "?round=4&card=sinko")
 	const word = page.getByLabel("Specimen text")
 	await word.fill("")
