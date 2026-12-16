@@ -7,7 +7,7 @@ export const variants = [
 	{ cells: 17, ink: 0.55, title: "Four more cells" },
 ] as const
 
-// Keep the same targets and distractors across treatments. Pick five near
+// Keep the same targets and alternatives across treatments. Pick five near
 // neighbors by average fraction of changed cells, excluding exact ties.
 const targets = [6, 21, 38, 64, 83]
 let trials: number[][] | undefined

@@ -160,9 +160,8 @@ export const CALENDAR = `<div class="at pop" style="left:35%;top:16%;width:30%">
 		`<li class="${i === 15 ? `on` : ``} ${i < 1 || i > 31 ? `dim` : ``}">${i < 1 ? 30 : i > 31 ? i - 31 : i}</li>`,
 ).join(``)}</ol></div>`
 
-export const JUMP = `<div class="at jump" style="left:29%;top:14%;width:42%">${[
-	...`abcdefghijklmnopqrstuvwxyz#?`,
-]
+export const JUMP = `<div class="at jump" style="left:29%;top:14%;width:42%">${`abcdefghijklmnopqrstuvwxyz#?`
+	.split("")
 	.map((letter, i) =>
 		[3, 8, 16, 20, 23, 24, 27].includes(i)
 			? `<span class="none">${letter}</span>`

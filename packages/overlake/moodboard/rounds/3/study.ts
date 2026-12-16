@@ -224,7 +224,7 @@ export function mountStudy(
 			finish === "paper" ? undefined : rim,
 			paths,
 			finish,
-			layout === "files" ? 0.36 : k("contrast"),
+			layout === "match" || layout === "files" ? 0.36 : k("contrast"),
 		)
 	}
 
@@ -292,6 +292,9 @@ export function mountStudy(
 	return {
 		element: screen,
 		update,
+		cover(hidden) {
+			if (sky) sky.lowPower = hidden
+		},
 		dispose() {
 			sizes.disconnect()
 			sky?.stop()

@@ -53,7 +53,7 @@ function settingsOf(of: Card): Settings {
 function say(text: string): void {
 	toast.textContent = text
 	toast.classList.remove(`shown`)
-	 toast.offsetWidth
+	toast.getBoundingClientRect()
 	toast.classList.add(`shown`)
 }
 
@@ -305,6 +305,7 @@ function render(): void {
 			...Object.entries(now.knobs ?? {}).map(([name, knob]) => {
 				const label = document.createElement(`label`)
 				label.textContent = knob.label
+				const output = document.createElement("output")
 				const input = document.createElement(`input`)
 				Object.assign(input, {
 					type: `range`,
@@ -313,6 +314,10 @@ function render(): void {
 					step: knob.step,
 				})
 				input.value = String(knobValue(now, set, name))
+				output.value = input.value
+				input.addEventListener("input", () => {
+					output.value = input.value
+				})
 				input.addEventListener(`input`, () =>
 					change((next) => {
 						next.knobs[name] = input.valueAsNumber
@@ -320,6 +325,7 @@ function render(): void {
 				)
 				input.addEventListener(`change`, () => input.blur())
 				label.append(input)
+				if (now.mount) label.append(output)
 				return label
 			}),
 		)
@@ -405,6 +411,7 @@ function emblem(of: Card): string {
 }
 
 function openOverview(): void {
+	scene?.cover?.(true)
 	const count = (verdict: string) =>
 		CARDS.filter((each) => saved.answers[each.id]?.verdict === verdict).length
 	overview.innerHTML = `<header><p>Round ${ROUND.id} · ${ROUND.date} · ${CARDS.length} samples</p><h2>${ROUND.title}${picks ? " · shortlist" : ""}</h2><p>${count(`like`)} yes, ${count(`dislike`)} no${RECORD ? `` : `, ${CARDS.length - count(`like`) - count(`dislike`)} to go`}</p><p class="acts"></p></header>`
@@ -448,6 +455,8 @@ function openOverview(): void {
 			const item = document.createElement(`li`)
 			item.className = given?.verdict ?? ``
 			item.innerHTML = `<button type="button">${sketch(each)}${each.openings ? `` : emblem(each)}<b>${each.title}</b><span>${given?.verdict === `like` ? `yes` : given?.verdict === `dislike` ? `no` : ``}</span><em></em></button>`
+			if (each.sketch)
+				item.querySelector("svg")?.replaceWith(each.sketch(settingsOf(each)))
 			const words = item.querySelector(`em`)
 			if (words) words.textContent = given?.note ?? ``
 			item.firstElementChild?.addEventListener(`click`, () => {
@@ -481,6 +490,7 @@ function copy(): void {
 }
 
 function openHelp(): void {
+	scene?.cover?.(true)
 	const [no, yes] = saved.swapped ? [`V`, `C`] : [`C`, `V`]
 	help.innerHTML = `<div><h2>${CARDS.length} samples, one key each</h2><dl>
 ${
@@ -518,6 +528,7 @@ ${
 }
 
 function closePanels(): void {
+	scene?.cover?.(false)
 	overview.hidden = true
 	help.hidden = true
 }

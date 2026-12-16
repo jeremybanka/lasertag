@@ -51,6 +51,7 @@ export type Firs = FirOptions & {
 }
 
 export type Card = {
+	sketch?: (settings: Settings) => HTMLElement
 	mount?: (initial: Settings, parent: HTMLElement) => Scene
 	id: string
 	suit: string
@@ -109,6 +110,7 @@ function viewOf(card: Card, settings: Settings, size: Size): View {
 export type Scene = {
 	element: HTMLElement
 	update: (settings: Settings) => void
+	cover?: (hidden: boolean) => void
 	dispose: () => void
 }
 
