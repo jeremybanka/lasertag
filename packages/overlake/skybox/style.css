@@ -10,6 +10,7 @@ main {
 	inset: 0;
 	display: grid;
 	place-items: center;
+	grid-template: minmax(0, 1fr) / minmax(0, 1fr);
 }
 canvas {
 	display: block;
@@ -21,8 +22,6 @@ canvas {
 }
 main:not([data-frame="full"]) {
 	bottom: min(32vh, 235px);
-	grid-template-rows: minmax(0, 1fr);
-	grid-template-columns: minmax(0, 1fr);
 }
 [data-frame="tile"] canvas {
 	width: auto;
@@ -44,9 +43,12 @@ footer {
 	display: flex;
 	align-items: end;
 	justify-content: space-between;
-	padding: 12vh 5vw 5vh;
-	background: linear-gradient(transparent, #07111de6 88%);
+	padding: 0 5vw 5vh;
 	pointer-events: none;
+}
+main[data-frame="full"]:has(:is([data-palette$="-day"], [data-palette$="-dawn"], [data-palette="clear-dusk"], [data-palette="snow-dusk"]))
+	+ footer {
+	color: #101925;
 }
 footer > * {
 	pointer-events: auto;
@@ -64,7 +66,8 @@ nav, .tools, #frames {
 	gap: 1.75vw;
 }
 a, #frames button {
-	color: #ffffffb5;
+	color: inherit;
+	opacity: 0.8;
 	text-decoration: none;
 	font-size: clamp(23px, 3.17vw, 60px);
 	font-weight: 200;
@@ -80,7 +83,7 @@ a, #frames button {
 	font-weight: 300;
 }
 a[aria-current], #time a[aria-current], #frames button[aria-pressed="true"] {
-	color: white;
+	opacity: 1;
 	font-weight: 500;
 }
 .tools {
@@ -111,6 +114,7 @@ button:active svg, [aria-expanded="true"] svg {
 	stroke: black;
 }
 #settings {
+	color: white;
 	position: absolute;
 	right: 5vw;
 	bottom: calc(5vh + 70px);
@@ -142,7 +146,7 @@ input {
 }
 @media (max-width: 850px) {
 	footer {
-		padding: 13vh 4vw 4vh;
+		padding: 0 4vw 4vh;
 	}
 	.tools {
 		position: absolute;

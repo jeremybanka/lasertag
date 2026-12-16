@@ -48,3 +48,19 @@ contrast separately when using them behind content.
 
 With the preview server running and Playwright Chromium installed, run
 `node --test packages/overlake/skybox/preview.test.ts` to check every palette.
+
+## Weather in motion
+
+The sky shader moves each cloud layer at its own speed and evolves the
+turbulence that shapes its edges. The painter interpolates between two
+successive cloud renders, updating eight times per second. The glass, falling
+precipitation and stars update at the display loop's cadence. A window wider
+than 2:1 shows a vertical crop of a 2:1 pane, including its precipitation.
+
+Pass a monotonically increasing time for continuous rain. The glass simulation
+steps at 60 Hz and limits catch-up to one second per draw. A backward seek
+resets the glass. A single draw at a later time gives a representative frame,
+while replaying the same steps reproduces the same runs. Drops combine on
+contact, slide once their weight overcomes pinning, and lose water along
+their path. The distinct starting and stopping thresholds follow
+[Kaneda, Kagawa and Yamashita's glass model](https://home.hiroshima-u.ac.jp/kin/publications/CA93/wdroplet.html).

@@ -33,10 +33,11 @@ float noise(vec2 p) {
 float grain() {
 	return fract(52.982 * fract(dot(gl_FragCoord.xy, vec2(.06711056,.00583715)))) - .5;
 }
-vec2 wind(vec2 st) {
-	float drift=(.26+.74*st.y)*sin(st.x*3.14159);
-	st.x+=.028*sin(.071*time+st.y*1.8)*drift;
-	return st;
+// A strip cuts through the middle of a wider pane. Keep a single world
+// unit for both axes, including the optics, ice and precipitation.
+float paneHeight() { return max(size.y,size.x*.5); }
+vec2 pane(vec2 pixel) {
+	return vec2(pixel.x, pixel.y+(paneHeight()-size.y)*.5)/paneHeight();
 }
 // Scattered light on the wet or frozen pane.
 vec3 skylight() {
@@ -63,9 +64,11 @@ float turbulence(vec2 p) {
 
 // Look up through a deck of clouds. Projecting onto a horizontal plane
 // compresses the distant billows into streaks toward the bottom of the frame.
-float vapor(vec2 p) {
-	vec2 flow = vec2(turbulence(p*.53),turbulence(p*.7+91.));
-	return turbulence(p + flow*1.35) + .21*turbulence(p*3.7+flow*3.);
+float vapor(vec2 p, float age) {
+	// Larger billows turn over more slowly than the wisps on their edges.
+	vec2 flow = vec2(turbulence(p*.53+age*vec2(.008,.013)),
+		turbulence(p*.7+91.+age*vec2(-.012,.014)));
+	return turbulence(p + flow*1.35) + .21*turbulence(p*3.7+flow*3.+vec2(.047,-.039)*age);
 }
 
 // Look through low scud into a continuous, higher sheet of stratus.
@@ -76,11 +79,14 @@ vec3 storm(vec2 st, float span, float warmth) {
 	vec2 p = ray*vec2(2.8,7.9)/(.66+.59*st.y);
 	p = (p-vec2(0.,8.28))/scale;
 	p += dawn ? vec2(12.02,24.32) : dusk ? vec2(5.1,1.82) : vec2(15.34,4.5);
-	vec2 curl = vec2(turbulence(p*.67),turbulence(p*.79+17.3));
+	float age = time*(rain ? 1.32 : 1.);
+	float high = vapor((p-age*vec2(.038,.009))*vec2(.72,1.17)+41.,age*.57);
+	p -= age*vec2(.105,-.018);
+	vec2 curl = vec2(turbulence(p*.67+vec2(.013,.009)*age),
+		turbulence(p*.79+17.3+vec2(-.008,.016)*age));
 	vec2 q = p+curl*1.13;
-	float high = vapor(p*vec2(.72,1.17)+41.);
 	float base = turbulence(q);
-	float ragged = turbulence(q*3.8+curl+8.);
+	float ragged = turbulence(q*3.8+curl+8.+vec2(-.05,.066)*age);
 	float density = base+.33*ragged+.19*high+.036;
 
 	// Light skims the base from below the frame. Broad forms cast shadows
@@ -115,10 +121,7 @@ vec3 storm(vec2 st, float span, float warmth) {
 // Each daypart supplies both open sky and the light on the cloud deck.
 // Store the unobstructed fraction in alpha so stars stay behind the clouds.
 vec4 outside(vec2 st) {
-	float aspect = size.x/size.y;
-	// Even a shallow strip sees only the upper atmosphere. Cap the field
-	// of view so clouds don't shrink into horizontal streaks in a banner.
-	float span = min(aspect, 2.35);
+	float span = size.x/paneHeight();
 	float h = .48+.52*st.y;
 	// A broad wash from an offscreen sun. Both the vertical and lateral
 	// gradients continue past the edge of the skylight.
@@ -131,9 +134,12 @@ vec4 outside(vec2 st) {
 	p *= vec2(2.1,2.7);
 	p=vec2(p.x,p.y-3.4)/scale+vec2(0.,3.4);
 	p += dawn ? vec2(31.7,19.2) : day && broken ? vec2(26.,6.) : vec2(5.,2.7);
-	float veil = vapor(p*.73);
-	float cloud = vapor(p*1.68+23.);
-	float high = turbulence(p*vec2(.81,2.65)+veil);
+	// Shear between levels exposes and obscures the high sheet. Recompute
+	// coverage and lighting from the evolving density at each sample.
+	float age = time*(clearSky ? (night ? 0. : .55) : rain ? 1.25 : 1.);
+	float veil = vapor((p-vec2(.042,.007)*age)*.73,age*.55);
+	float cloud = vapor((p-vec2(.081,-.013)*age)*1.68+23.,age);
+	float high = turbulence((p-vec2(.027,.002)*age)*vec2(.81,2.65)+veil);
 	float density = veil*.78 + cloud*.54 + high*.2;
 	float body = density - (dawn ? .037 : .015);
 	float cover = clearSky ? 0. : broken ? smoothstep(-.072,.153,body) : 1.;

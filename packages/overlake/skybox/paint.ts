@@ -2,7 +2,7 @@ import { DAYPARTS, SKY_CONDITIONS, skyPalette } from "../src/sky.ts"
 import type { SkyPaletteName } from "../src/sky.ts"
 import type { Sky } from "./scene.ts"
 import { sceneFor } from "./scene.ts"
-import { particles, randomSource } from "./glass.ts"
+import { rainfall, randomSource, snowflakes } from "./glass.ts"
 import { screen, sky } from "./sky.ts"
 import { flurry, points, rainGlass, windowView } from "./weather.ts"
 
@@ -39,7 +39,7 @@ export function paint(canvas: HTMLCanvasElement) {
 			throw Error(gl.getProgramInfoLog(p)!)
 		programs.push(p)
 		gl.useProgram(p)
-		for (const [i, name] of ["randomMap", "sky"].entries())
+		for (const [i, name] of ["randomMap", "sky", "nextSky"].entries())
 			gl.uniform1i(gl.getUniformLocation(p, name), i)
 		return {
 			program: p,
@@ -48,6 +48,7 @@ export function paint(canvas: HTMLCanvasElement) {
 			scene: gl.getUniformLocation(p, "scene"),
 			scale: gl.getUniformLocation(p, "scale"),
 			zoom: gl.getUniformLocation(p, "zoom"),
+			blendTime: gl.getUniformLocation(p, "blendTime"),
 		}
 	}
 	const clouds = program(screen, sky)
@@ -56,15 +57,15 @@ export function paint(canvas: HTMLCanvasElement) {
 	const flakes = program(points, flurry)
 	const buffer = gl.createBuffer()
 	gl.bindBuffer(gl.ARRAY_BUFFER, buffer)
-	gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0)
-	const textures = Array.from({ length: 2 }, (_, index) => {
+	gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 32, 16)
+	const textures = Array.from({ length: 3 }, (_, index) => {
 		const tex = gl.createTexture()
 		gl.activeTexture(gl.TEXTURE0 + index)
 		gl.bindTexture(gl.TEXTURE_2D, tex)
 		gl.texParameteri(
 			gl.TEXTURE_2D,
 			gl.TEXTURE_MIN_FILTER,
-			index === 1 ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR,
+			index ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR,
 		)
 		for (const axis of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T])
 			gl.texParameteri(
@@ -88,19 +89,13 @@ export function paint(canvas: HTMLCanvasElement) {
 		Uint8Array.from({ length: 256 * 256 }, () => random() * 256),
 	)
 	const target = gl.createFramebuffer()
-	gl.bindFramebuffer(gl.FRAMEBUFFER, target)
-	gl.framebufferTexture2D(
-		gl.FRAMEBUFFER,
-		gl.COLOR_ATTACHMENT0,
-		gl.TEXTURE_2D,
-		textures[1]!,
-		0,
-	)
+	const samples = [-1, -1]
 	gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA)
-	let field: ReturnType<typeof particles> | undefined
+	let field: ReturnType<typeof rainfall> | undefined
 	let current: SkyPaletteName | undefined
 	let lastScale = 0
-	let lastZoom = 0
+	let fieldAspect = 0
+	let fieldCondition: string | undefined
 	return {
 		draw(value: Sky, time: number, scale = DEFAULT_SCALE) {
 			if (!Number.isFinite(scale) || scale <= 0)
@@ -112,13 +107,11 @@ export function paint(canvas: HTMLCanvasElement) {
 			if (!width || !height) return
 			// Short windows crop a larger sheet of weather. A droplet remains
 			// legible in an app bar, and a flake stays round in portrait.
+			const paneHeight = Math.max(height, width / 2)
 			const zoom = Math.max(
 				1,
 				scale *
-					Math.max(
-						260 / height,
-						Math.sqrt(Math.max(1, 480 / height, width / height / 2)),
-					),
+					Math.max(260 / paneHeight, Math.sqrt(Math.max(1, 480 / paneHeight))),
 			)
 			const wet = condition === "rain"
 			const ratio = Math.min(
@@ -129,10 +122,21 @@ export function paint(canvas: HTMLCanvasElement) {
 			)
 			const w = Math.max(1, Math.round(width * ratio))
 			const h = Math.max(1, Math.round(height * ratio))
-			const use = (pass: ReturnType<typeof program>) => {
+			// Reuse adjacent density samples across display frames. Bound the cost
+			// of evaluating both decks independently of display pixel density.
+			const paneH = Math.max(h, w / 2)
+			const resolution = Math.min(1, Math.sqrt(550_000 / (w * paneH)))
+			const skyW = Math.max(1, Math.round(w * resolution))
+			const skyH = Math.max(1, Math.round(paneH * resolution))
+			const hz = 8
+			const sample =
+				condition === "clear" && daypart === "night" ? 0 : time * hz
+			const tick = Math.floor(sample)
+			const use = (pass: ReturnType<typeof program>, seconds = time) => {
 				gl.useProgram(pass.program)
 				gl.uniform2f(pass.size, w, h)
-				gl.uniform1f(pass.time, time)
+				gl.uniform1f(pass.time, seconds)
+				gl.uniform1f(pass.blendTime, sample - tick)
 				gl.uniform2i(
 					pass.scene,
 					SKY_CONDITIONS.indexOf(condition),
@@ -145,51 +149,83 @@ export function paint(canvas: HTMLCanvasElement) {
 			if (!current || resized) {
 				canvas.width = w
 				canvas.height = h
-				gl.viewport(0, 0, w, h)
-				gl.activeTexture(gl.TEXTURE1)
-				gl.texImage2D(
-					gl.TEXTURE_2D,
-					0,
-					gl.RGBA,
-					w,
-					h,
-					0,
-					gl.RGBA,
-					gl.UNSIGNED_BYTE,
-					null,
-				)
+				for (const texture of textures.slice(1)) {
+					gl.activeTexture(gl.TEXTURE1)
+					gl.bindTexture(gl.TEXTURE_2D, texture)
+					gl.texImage2D(
+						gl.TEXTURE_2D,
+						0,
+						gl.RGBA,
+						skyW,
+						skyH,
+						0,
+						gl.RGBA,
+						gl.UNSIGNED_BYTE,
+						null,
+					)
+				}
 			}
-			// Bake the expensive cloud deck only when the view changes. Its mip
-			// chain supplies both the defocused window and the sharp droplet lenses.
-			if (
-				resized ||
-				current !== scene ||
-				lastScale !== scale ||
-				lastZoom !== zoom
-			) {
+			if (resized || current !== scene || lastScale !== scale) {
 				lastScale = scale
-				lastZoom = zoom
 				current = scene
-				field =
-					wet || condition === "snow" ? particles(w / h / zoom, wet) : undefined
-				gl.bindFramebuffer(gl.FRAMEBUFFER, target)
-				use(clouds)
-				gl.drawArrays(gl.TRIANGLES, 0, 3)
-				gl.bindFramebuffer(gl.FRAMEBUFFER, null)
-				gl.activeTexture(gl.TEXTURE1)
-				gl.generateMipmap(gl.TEXTURE_2D)
+				samples.fill(-1)
 			}
+			// A change of light or a shorter crop leaves water on the same pane.
+			const aspect = w / paneH / zoom
+			if (fieldCondition !== condition || fieldAspect !== aspect) {
+				fieldCondition = condition
+				fieldAspect = aspect
+				field = wet
+					? rainfall(aspect)
+					: condition === "snow"
+						? snowflakes(aspect)
+						: undefined
+			}
+			function deck(index: number) {
+				const slot = index & 1
+				const texture = textures[slot + 1]!
+				if (samples[slot] !== index) {
+					gl.bindFramebuffer(gl.FRAMEBUFFER, target)
+					gl.framebufferTexture2D(
+						gl.FRAMEBUFFER,
+						gl.COLOR_ATTACHMENT0,
+						gl.TEXTURE_2D,
+						texture,
+						0,
+					)
+					gl.viewport(0, 0, skyW, skyH)
+					use(clouds, index / hz)
+					gl.drawArrays(gl.TRIANGLES, 0, 3)
+					gl.bindFramebuffer(gl.FRAMEBUFFER, null)
+					gl.activeTexture(gl.TEXTURE1)
+					gl.bindTexture(gl.TEXTURE_2D, texture)
+					gl.generateMipmap(gl.TEXTURE_2D)
+					samples[slot] = index
+				}
+				return texture
+			}
+			const first = deck(tick)
+			const second = sample === tick ? first : deck(tick + 1)
+			gl.activeTexture(gl.TEXTURE1)
+			gl.bindTexture(gl.TEXTURE_2D, first)
+			gl.activeTexture(gl.TEXTURE2)
+			gl.bindTexture(gl.TEXTURE_2D, second)
+			gl.viewport(0, 0, w, h)
 			use(view)
 			gl.drawArrays(gl.TRIANGLES, 0, 3)
 			if (field) {
 				use(wet ? drops : flakes)
 				const data = field(time)
+				const stride = wet ? 8 : 4
+				gl.vertexAttribPointer(0, 4, gl.FLOAT, false, stride * 4, 0)
 				gl.enableVertexAttribArray(0)
+				if (wet) gl.enableVertexAttribArray(1)
 				gl.bufferData(gl.ARRAY_BUFFER, data, gl.STREAM_DRAW)
 				gl.enable(gl.BLEND)
-				gl.drawArrays(gl.POINTS, 0, data.length / 4)
+				gl.drawArrays(gl.POINTS, 0, data.length / stride)
 				gl.disable(gl.BLEND)
 				gl.disableVertexAttribArray(0)
+				if (wet) gl.disableVertexAttribArray(1)
 			}
 		},
 		stop() {
