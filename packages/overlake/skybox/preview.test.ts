@@ -131,24 +131,42 @@ test("each Overlake palette paints a distinct sky with reduced motion", async (t
 	assert.deepEqual(errors, [])
 })
 
-test("rain gathers, runs and leaves a film at a consistent simulation rate", () => {
+test("rain forms connected tributaries independently of the display cadence", () => {
 	const draw = rainfall(1)
 	const first = draw(0).slice()
 	let joined = false,
 		sliding = false,
-		film = false
+		confluence = false
 	for (let frame = 1; frame <= 30; frame++) {
 		const data = draw(frame / 30)
+		const outlets = new Set<string>()
+		const inlets = new Set<string>()
+		const forks = new Set<string>()
 		for (let i = 0; i < data.length; i += 8) {
 			const speed = data[i + 4]!
-			if (speed < 0) film = true
-			else {
+			if (speed < 0) {
+				// Decode the ends of a channel from its midpoint and normalized
+				// axis. Two inlets must feed a single continuing downstream section.
+				const endpoint = (sign: number) => {
+					const half = sign * data[i + 2]! * 0.5
+					const x = data[i]! + half * data[i + 5]!
+					const y = data[i + 1]! + half * data[i + 6]!
+					return x.toFixed(5) + "," + y.toFixed(5)
+				}
+				const end = endpoint(1)
+				inlets.add(endpoint(-1))
+				if (outlets.has(end)) forks.add(end)
+				outlets.add(end)
+			} else {
 				if (data[i + 7]! > 0.3) joined = true
 				if (speed > 0.15) sliding = true
 			}
 		}
+		for (const fork of forks) if (inlets.has(fork)) confluence = true
 	}
-	assert.ok(joined && sliding && film)
+	assert.ok(joined, "beads merged")
+	assert.ok(sliding, "drops slid")
+	assert.ok(confluence, "branches joined a common channel")
 	assert.deepEqual(draw(1), rainfall(1)(1))
 	assert.deepEqual(draw(0), first)
 })
