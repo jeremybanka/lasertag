@@ -103,6 +103,14 @@
 		"timeformat",
 		"travelled",
 		"unixtime",
+		"highp",
+		"Kagawa",
+		"Kaneda",
+		"skybox",
+		"SwiftShader",
+		"Varagnolo",
+		"webglcontextlost",
+		"webglcontextrestored",
 		"WCAG"
 	]
 }
