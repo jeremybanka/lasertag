@@ -107,6 +107,7 @@ await test("round three interactions and read-only presentations", async (t) => 
 		[1, 5, 58],
 		[2, 8, 33],
 		[3, 7, 16],
+		[4, 6, 18],
 	] as const) {
 		await page.goto(base + "?round=" + round + "&picks")
 		await page.locator("#overview li").first().waitFor()

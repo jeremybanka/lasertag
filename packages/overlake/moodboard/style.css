@@ -1,6 +1,7 @@
 @import "../src/globals.css";
 @import "./rounds/3/study.css";
 @import "./rounds/4/study.css";
+@import "./rounds/5/study.css";
 
 :root {
 	color-scheme: dark;

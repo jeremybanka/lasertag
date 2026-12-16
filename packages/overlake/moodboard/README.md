@@ -4,11 +4,11 @@ Run `pnpm moodboard` from `packages/overlake` to open the current survey on
 port 6010. Press **V** for yes, **C** for no, **Enter** for a note, or the
 arrow keys to browse. **H** shows the whole screen. **O** opens the overview
 with the shortlists, original presentations and a way to copy the results.
-**?** shows all the keys. Only round four accepts answers.
+**?** shows all the keys. Only round five accepts answers.
 
 ## Presentations and picks
 
-All three previous rounds are preserved as single HTML files with their original
+All four previous rounds are preserved as single HTML files with their original
 verdicts and notes. Open any file directly, even offline. The shortlists
 use today's source and the original settings. They are editorial selections
 from the yes votes. All the original votes remain intact.
@@ -28,6 +28,30 @@ from the yes votes. All the original votes remain intact.
   [Seven picks](http://localhost:6010/?round=3&picks) keep coarse proof marks,
   senders, confirmation, pins and three glass treatments. The four fir
   experiments are in the full presentation.
+
+- [Round four](./rounds/4/index.html) has 18 samples, 6 yes and 12 no.
+  [Six picks](http://localhost:6010/?round=4&picks) preserve the ink and
+  satin fields plus four Sinko experiments.
+
+## Round five
+
+[Open the 12 compositions](http://localhost:6010/?round=5&overview).
+The first two groups repeat the same scene to compare the glass under the
+same conditions. Use **W** for weather, **T** for time and **H** to hide
+the controls. The data, recordings and forecasts are fictional. Brahmin carries all text.
+
+- **Record sleeves** pair a title with its seal. Tap the title to change
+  records. Polish takes its tint from the paper. Dodge lifts the sky on
+  light themes, burn deepens it on dark themes. Satin diffuses the sky
+  and retains some surface grain.
+- **Collections** let you select an item by name or its small engraving.
+  All sizes use one tint and opacity. The small edge slider adjusts the
+  light and shadow along the cut. The UUID stays with the item. Its
+  15 by 15 mark is a recognition cue and can repeat.
+- **Intervals** compare shared corners, a pair of endpoints and a field
+  of satin crosses with a 2 px stroke on a 64 px grid.
+- **Editions** pair dates, letters and names with their seals. Tap the
+  date to change days. Edit the label below the last seal.
 
 ## Round four
 
@@ -121,9 +145,9 @@ the underlying ID for every action.
 ### Verification
 
 With the survey running and Playwright Chromium installed, run
-`node --test moodboard/rounds/3/survey.test.ts`. Set `MOODBOARD_URL` to use
-a different server. The tests intercept survey writes.
-For round four run `node --test moodboard/rounds/4/*.test.ts`. The tests
+`node --test moodboard/rounds/{3,4,5}/*.test.ts`. Set `MOODBOARD_URL` to use
+a different server. The tests intercept survey writes, check navigation,
+exercise the glass treatments and verify saved settings. The round four tests
 exercise all 128 individual bits and read rasterized SVG exports back in
 Chromium, including the two marks with matching silhouettes.
 

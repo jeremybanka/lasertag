@@ -1,0 +1,392 @@
+.fifth {
+	--note: clamp(15px, min(1.78cqw, 3.1cqh), 34px);
+	--length: 5;
+	& .composition {
+		font-size: var(--note);
+		font-weight: 300;
+		line-height: 1.2;
+	}
+	& .composition svg {
+		display: block;
+		aspect-ratio: 1;
+		width: 1em;
+		flex: none;
+	}
+	& .relief {
+		mask-size: 100% 100%;
+		pointer-events: none;
+	}
+	& .tint {
+		background: var(--bg-color);
+		opacity: var(--tone);
+	}
+	&[data-surface="burn"] .relief {
+		mix-blend-mode: color-dodge;
+		opacity: calc(var(--tone) * 1.32);
+		background: color-mix(in srgb, var(--bg-color) 62%, black);
+		& .tint {
+			display: none;
+		}
+	}
+	&[data-surface="burn"]:is([data-palette$="-night"], [data-palette$="-dusk"])
+		.relief {
+		mix-blend-mode: color-burn;
+		background: color-mix(in srgb, var(--bg-color) 49%, white);
+	}
+	&[data-surface="satin"] .relief {
+		backdrop-filter: blur(var(--blur)) saturate(0.85);
+	}
+	& .joint {
+		display: block;
+		position: absolute;
+		transform: translate(-50%, -50%);
+		width: min(2.2cqw, 3.8cqh);
+		aspect-ratio: 1;
+		color: inherit;
+		opacity: 0.7;
+	}
+	& .joint:before, & .joint:after {
+		content: "";
+		background: currentColor;
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		transform: translate(-50%, -50%);
+	}
+	& .joint:before {
+		width: 100%;
+		height: var(--stroke);
+	}
+	& .joint:after {
+		height: 100%;
+		width: var(--stroke);
+	}
+	& .sleeve {
+		position: absolute;
+		inset: 13% 57% 13% 6%;
+		display: flex;
+		align-items: center;
+		flex-direction: column;
+		justify-content: space-between;
+		text-align: center;
+	}
+	& .sleeve > span {
+		font-size: 0.94em;
+		letter-spacing: 0.02em;
+	}
+	& .sleeve button {
+		text-align: center;
+		margin-top: 1cqh;
+	}
+	& .sleeve button strong {
+		display: block;
+		font-size: min(11.25cqw, 21cqh);
+		font-weight: 200;
+		letter-spacing: -0.04em;
+		margin-bottom: 1.8cqh;
+	}
+	& .sleeve button span {
+		font-size: 1.32em;
+		font-weight: 200;
+	}
+	& .track {
+		display: flex;
+		justify-content: space-between;
+		width: 72%;
+		font-size: 0.9em;
+	}
+	& .library, & .session, & .almanac {
+		position: absolute;
+		top: 50%;
+		transform: translateY(-50%);
+	}
+	& .library {
+		left: 7%;
+		width: 35%;
+	}
+	& .library-title, & .where {
+		font-size: min(7.15cqw, 12cqh);
+		font-weight: 200;
+		letter-spacing: -0.05em;
+	}
+	& .library-title {
+		margin-bottom: 4cqh;
+	}
+	& .library button {
+		display: flex;
+		width: 100%;
+		align-items: center;
+		gap: 2cqw;
+		padding: 2.4cqh 0;
+		font-size: min(3cqw, 5cqh);
+		opacity: 0.59;
+	}
+	& .library button:is(:hover, [aria-pressed="true"]) {
+		opacity: 1;
+	}
+	& .library button[aria-pressed="true"]:after {
+		content: "+";
+		font-size: 0.66em;
+		margin-left: auto;
+	}
+	& .library button svg {
+		width: min(5.2cqw, 9cqh);
+	}
+	& .library button span span {
+		display: block;
+		font-size: var(--note);
+		margin-top: 0.35em;
+	}
+	& .plan {
+		position: absolute;
+		inset: 11% 37% 12% 7%;
+	}
+	& .folio {
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;
+		font-weight: 200;
+		font-size: min(6.2cqw, 11cqh);
+		letter-spacing: -0.04em;
+	}
+	& .folio span {
+		font-size: var(--note);
+		font-weight: 300;
+		letter-spacing: 0;
+	}
+	& .blocks {
+		position: absolute;
+		inset: 25% 0 0;
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+	}
+	& .blocks > div {
+		padding-left: 3.6cqw;
+		align-self: center;
+	}
+	& time {
+		display: block;
+		font-size: min(5.6cqw, 10cqh);
+		letter-spacing: -0.04em;
+		font-weight: 200;
+	}
+	& .bookends {
+		position: absolute;
+		inset: 0 8.5%;
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+	}
+	& .bookends > div {
+		height: 42.5%;
+		display: flex;
+		align-items: center;
+		gap: 7cqw;
+	}
+	& .bookends time {
+		width: 26cqw;
+		font-size: min(10cqw, 19cqh);
+	}
+	& .bookends span {
+		font-size: min(5.8cqw, 10cqh);
+		font-weight: 200;
+		letter-spacing: -0.035em;
+	}
+	& .session {
+		left: 6%;
+	}
+	& .lockup {
+		display: flex;
+		gap: 0.52em;
+		align-items: center;
+		font-size: min(4.4cqw, 8cqh);
+	}
+	& .lockup svg {
+		width: 1.15em;
+	}
+	& .where {
+		margin: 6cqh 0 1cqh;
+	}
+	& .almanac {
+		left: 64%;
+		width: 34%;
+	}
+	& .almanac button {
+		font-size: min(2.05cqw, 4cqh);
+		font-weight: 300;
+	}
+	& .now {
+		font-size: min(13cqw, 23cqh);
+		font-weight: 200;
+		letter-spacing: -0.065em;
+		margin: 1.4cqh 0 2cqh;
+	}
+	& .conditions {
+		font-size: min(2.3cqw, 4.3cqh);
+	}
+	& .message {
+		position: absolute;
+		top: 43%;
+		left: 9%;
+	}
+	& .message p {
+		font-size: min(3.6cqw, 6.7cqh);
+		font-weight: 200;
+		letter-spacing: -0.02em;
+		line-height: 1.28;
+		margin: 3cqh 0 5cqh;
+	}
+	& .message .lockup {
+		font-size: min(3.3cqw, 6cqh);
+	}
+	& .set-word {
+		display: block;
+		border: 0;
+		color: inherit;
+		background: none;
+		padding: 0;
+		font: inherit;
+		outline-offset: 4px;
+		min-width: 0;
+	}
+	& .under-seal {
+		position: absolute;
+		inset: 76% 10% auto;
+	}
+	& .under-seal input {
+		width: 100%;
+		text-align: center;
+		font-size: min(7.7cqw, 13cqh, calc(80cqw / var(--length)));
+	}
+}
+@container (max-aspect-ratio: 1/1) {
+	.fifth {
+		& .sleeve {
+			inset: 6% 9% 63%;
+		}
+		& .sleeve button strong {
+			font-size: min(18cqw, 12cqh);
+			margin-bottom: 0.6cqh;
+		}
+		& .sleeve button span {
+			font-size: 1.1em;
+		}
+		& .joint {
+			width: 4cqw;
+		}
+		& .library {
+			left: 9%;
+			width: 82%;
+			top: 74%;
+		}
+		& .library-title {
+			font-size: min(10cqw, 6cqh);
+			margin-bottom: 1.5cqh;
+		}
+		& .library button {
+			font-size: min(5cqw, 3.5cqh);
+			padding: 1.35cqh 0;
+			gap: 5cqw;
+		}
+		& .library button svg {
+			width: min(10cqw, 7cqh);
+		}
+		& .library button span span {
+			font-size: min(3.6cqw, 2.2cqh);
+			margin-top: 0.15em;
+		}
+		& .plan {
+			inset: 34% 8% 10%;
+		}
+		& .folio {
+			font-size: 8cqw;
+		}
+		& .folio span {
+			font-size: 3.8cqw;
+		}
+		& .blocks time {
+			font-size: 10cqw;
+		}
+		& .bookends > div {
+			justify-content: center;
+			align-items: start;
+			flex-direction: column;
+			gap: 1cqh;
+		}
+		& .bookends time {
+			font-size: 17cqw;
+			width: 100%;
+		}
+		& .bookends span {
+			font-size: 8cqw;
+		}
+		& .session {
+			left: 9%;
+			top: 29%;
+		}
+		& .lockup {
+			font-size: 9cqw;
+		}
+		& .where {
+			font-size: 12cqw;
+		}
+		& .almanac {
+			left: 8%;
+			top: 77%;
+			width: 85%;
+		}
+		& .almanac button, & .conditions {
+			font-size: 5cqw;
+		}
+		& .now {
+			font-size: min(26cqw, 16cqh);
+		}
+		& .message {
+			top: 40%;
+			width: 80%;
+		}
+		& .message p {
+			font-size: 6.7cqw;
+		}
+		& .message .lockup {
+			font-size: 8cqw;
+		}
+		& .under-seal {
+			top: 69%;
+		}
+		& .under-seal input {
+			font-size: min(13cqw, calc(80cqw / var(--length)));
+		}
+	}
+}
+.fifth-preview span {
+	position: absolute;
+	left: 7%;
+	top: 50%;
+	transform: translateY(-50%);
+	font: 300 22px/1.1 monospace;
+	white-space: pre;
+}
+#overview .fifth-preview span svg {
+	position: static;
+	width: 46px;
+	display: block;
+}
+
+.fifth {
+	& .glass-choice {
+		position: absolute;
+		transform: translate(-50%, -50%);
+	}
+	& .bookends .joint {
+		left: 0;
+		top: 50%;
+		width: min(5cqw, 3.5cqh);
+	}
+	& .bookends .joint:last-child {
+		left: 100%;
+	}
+	& .sleeve button:focus-visible, & .almanac button:focus-visible {
+		outline-offset: 8px;
+	}
+}
