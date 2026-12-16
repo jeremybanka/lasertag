@@ -11,8 +11,17 @@ float ice(vec2 p) {
 }
 `
 
+const focus = `
+// Keep the rain in focus while retaining the large cloud shadows
+// behind it. The blur scales with the window, including narrow slices.
+float rainBlur() {
+	return day ? clamp(log2(size.y*.009),1.,4.) : 5.1;
+}
+`
+
 export const windowView =
 	common +
+	focus +
 	frost +
 	`
 in vec2 uv;
@@ -54,13 +63,13 @@ float streaks(vec2 p) {
 void main() {
 	vec2 p=gl_FragCoord.xy/size.y;
 	vec2 st=wind(uv);
-	vec4 view=textureLod(sky,st,rain ? 5.1 : snow ? 1.5 : 0.);
+	vec4 view=textureLod(sky,st,rain ? rainBlur() : snow ? 1.5 : 0.);
 	vec3 c=view.rgb;
 	if (night && (clearSky || broken)) {
 		c+=vec3(1.,.906,.817)*stars(gl_FragCoord.xy)*view.a;
 	}
 	if(rain) {
-		c+=.011*streaks(p)+grain()*.013;
+		c+=(day ? .034 : .011)*streaks(p)+grain()*.013;
 	} else if(snow) {
 		float film=ice(p);
 		// Short striations in three directions catch the light like rime.
@@ -98,6 +107,7 @@ void main(){
 
 export const rainGlass =
 	common +
+	focus +
 	`
 in float seed;
 in float radius;
@@ -120,8 +130,8 @@ void main() {
 	vec2 n=p/max(length(p),.001);
 	float z=sqrt(max(.0,1.-r*r));
 	vec2 bend=p*(.092+.21*(1.-z))*vec2(size.y/size.x,1.);
-	vec3 through=textureLod(sky,wind(clamp(uv-bend,0.,1.)),3.2).rgb;
-	vec3 behind=textureLod(sky,wind(uv),5.1).rgb;
+	vec3 through=textureLod(sky,wind(clamp(uv-bend,0.,1.)),rainBlur()*.625).rgb;
+	vec3 behind=textureLod(sky,wind(uv),rainBlur()).rgb;
 	vec3 lens=mix(behind,through,.46);
 	float up=dot(n,normalize(vec2(-.13+.15*sin(k),1.)));
 	// The dark sky reflection widens along the upper meniscus. The
