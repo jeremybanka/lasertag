@@ -202,7 +202,7 @@ const number = (value: number): string =>
 	String(Math.round(value * 1000) / 1000)
 
 /**
- * The pattern as an SVG path, one unit to a cell.
+ * The pattern as an SVG path, one unit to a cell, or `scale` units.
  *
  * Each cell is drawn on its own and reaches a hair into any neighbor that is
  * also on, so no seam shows between them. A corner is rounded only where
@@ -211,9 +211,11 @@ const number = (value: number): string =>
  */
 export function ditherPath(
 	pattern: DitherPattern,
-	options: Pick<DitherOptions, `melt` | `radius`> = {},
+	options: Pick<DitherOptions, `melt` | `radius`> & { scale?: number } = {},
 ): string {
 	const { columns, rows, cells, bounded, solid } = pattern
+	const scale = options.scale ?? 1
+	const n = (value: number): string => number(value * scale)
 	const r = Math.min(Math.max(options.radius ?? 0.35, 0), 0.5)
 	const melt = options.melt ?? true
 	const overlap = 0.03
@@ -236,9 +238,7 @@ export function ditherPath(
 	const parts: string[] = []
 	if (solid) {
 		const [x0, y0, x1, y1] = solid
-		parts.push(
-			`M${number(x0)} ${number(y0)}H${number(x1)}V${number(y1)}H${number(x0)}Z`,
-		)
+		parts.push(`M${n(x0)} ${n(y0)}H${n(x1)}V${n(y1)}H${n(x0)}Z`)
 	}
 	for (let y = 0; y < rows; y++) {
 		for (let x = 0; x < columns; x++) {
@@ -260,17 +260,17 @@ export function ditherPath(
 				const bl = down || left ? 0 : r
 				const arc = (radius: number, toX: number, toY: number): string =>
 					radius > 0
-						? `A${number(radius)} ${number(radius)} 0 0 1 ${number(toX)} ${number(toY)}`
+						? `A${n(radius)} ${n(radius)} 0 0 1 ${n(toX)} ${n(toY)}`
 						: ``
 				parts.push(
-					`M${number(x0 + tl)} ${number(y0)}`,
-					`H${number(x1 - tr)}`,
+					`M${n(x0 + tl)} ${n(y0)}`,
+					`H${n(x1 - tr)}`,
 					arc(tr, x1, y0 + tr),
-					`V${number(y1 - br)}`,
+					`V${n(y1 - br)}`,
 					arc(br, x1 - br, y1),
-					`H${number(x0 + bl)}`,
+					`H${n(x0 + bl)}`,
 					arc(bl, x0, y1 - bl),
-					`V${number(y0 + tl)}`,
+					`V${n(y0 + tl)}`,
 					arc(tl, x0 + tl, y0),
 					`Z`,
 				)
@@ -291,26 +291,26 @@ export function ditherPath(
 				const cy = y + (sy > 0 ? 1 : 0)
 				const ix = -sx
 				const iy = -sy
-				const start = `M${number(cx - ix * overlap)} ${number(cy - iy * overlap)}`
-				const curve = `A${number(r)} ${number(r)} 0 0 0`
+				const start = `M${n(cx - ix * overlap)} ${n(cy - iy * overlap)}`
+				const curve = `A${n(r)} ${n(r)} 0 0 0`
 				// Every shape is wound clockwise. One wound the other way would
 				// cancel out wherever it overlaps its neighbors.
 				if (ix * iy > 0) {
 					parts.push(
 						start,
-						`H${number(cx + ix * r)}`,
-						`V${number(cy)}`,
-						`${curve} ${number(cx)} ${number(cy + iy * r)}`,
-						`H${number(cx - ix * overlap)}`,
+						`H${n(cx + ix * r)}`,
+						`V${n(cy)}`,
+						`${curve} ${n(cx)} ${n(cy + iy * r)}`,
+						`H${n(cx - ix * overlap)}`,
 						`Z`,
 					)
 				} else {
 					parts.push(
 						start,
-						`V${number(cy + iy * r)}`,
-						`H${number(cx)}`,
-						`${curve} ${number(cx + ix * r)} ${number(cy)}`,
-						`V${number(cy - iy * overlap)}`,
+						`V${n(cy + iy * r)}`,
+						`H${n(cx)}`,
+						`${curve} ${n(cx + ix * r)} ${n(cy)}`,
+						`V${n(cy - iy * overlap)}`,
 						`Z`,
 					)
 				}
