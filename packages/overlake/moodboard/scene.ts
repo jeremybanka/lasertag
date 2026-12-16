@@ -22,6 +22,7 @@ export type Depth = (typeof DEPTHS)[number]
 
 /** Everything that can be turned on a card while looking at it. */
 export type Settings = {
+	text?: string
 	seed: number
 	grain: Grain
 	condition: SkyCondition

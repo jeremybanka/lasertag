@@ -3,7 +3,6 @@ import { test } from "node:test"
 import { chromium } from "@playwright/test"
 import { sigilPattern, sigilSeed } from "../../../src/sigils.ts"
 import { count, trial, variants } from "./match.ts"
-import type { Saved } from "../../store.ts"
 
 await test("matching uses identical IDs and six distinct shapes in every treatment", () => {
 	for (let i = 0; i < count; i++) {
@@ -24,7 +23,7 @@ await test("matching uses identical IDs and six distinct shapes in every treatme
 	}
 })
 
-await test("survey interactions, votes and read-only presentations", async (t) => {
+await test("round three interactions and read-only presentations", async (t) => {
 	const browser = await chromium.launch({
 		...(process.env.CHROMIUM_PATH
 			? { executablePath: process.env.CHROMIUM_PATH }
@@ -40,16 +39,12 @@ await test("survey interactions, votes and read-only presentations", async (t) =
 	const errors: Error[] = []
 	page.on("pageerror", (error) => errors.push(error))
 	page.setDefaultTimeout(7000)
-	// Never write test answers into the presenter's survey.
-	const writes: Saved[] = []
+	const writes: string[] = []
 	await page.route("**/verdicts/*", (route) => {
-		const request = route.request()
-		assert.ok(request.url().endsWith("/verdicts/3"))
-		if (request.method() === "POST")
-			writes.push(request.postDataJSON() as Saved)
+		writes.push(route.request().url())
 		return route.fulfill({ json: {} })
 	})
-	await page.goto(base + "?card=sheets")
+	await page.goto(base + "?round=3&card=sheets")
 	const hit = (selector: string) => page.locator(selector).click()
 	const press = (key: string) => page.keyboard.press(key)
 	const card = (id: string) =>
@@ -62,16 +57,11 @@ await test("survey interactions, votes and read-only presentations", async (t) =
 	assert.equal(await identity(), "sheet-14-a")
 	await press("w")
 	assert.equal(await identity(), "sheet-14-a")
-	await press("Enter")
-	await page.locator("#note").fill("same proof")
-	await press("Enter")
-	await press("v")
+	await press("ArrowRight")
 	await card("compact")
 	await press("x")
 	await card("sheets")
 	assert.equal(await identity(), "sheet-14-a")
-	assert.equal(writes.at(-1)?.answers["sheets"]?.note, "same proof")
-	assert.equal(writes.at(-1)?.answers["sheets"]?.verdict, "like")
 	await hit("#ticks li:nth-child(4)")
 	await hit('[data-action="archive"]')
 	assert.equal(await page.locator(".entries button").count(), 4)
@@ -86,17 +76,18 @@ await test("survey interactions, votes and read-only presentations", async (t) =
 	)
 	await press("ArrowRight")
 	await card("match-1")
+	await press("z")
 	for (let i = 0; i < count; i++) {
 		const id = await identity()
 		await hit(`.choices button:has([data-identity="${id}"])`)
 		await hit('[data-action="next"]')
 	}
 	assert.equal(await page.locator(".quiz p").innerText(), "5 of 5 matched")
-	await press("v")
+	await press("ArrowRight")
 	await card("match-2")
 	await hit("#ticks li:nth-child(10)")
 	await card("polished")
-	assert.equal(writes.at(-1)?.answers["match-1"]?.settings.knobs.correct, 5)
+	assert.match(await page.locator("#verdict").innerText(), /0.2/)
 	const day = await identity()
 	await hit(".clock button")
 	assert.notEqual(await identity(), day)
@@ -111,10 +102,11 @@ await test("survey interactions, votes and read-only presentations", async (t) =
 	assert.ok(await page.locator(".paper-fir").isVisible())
 	await press("o")
 	assert.ok(await page.locator("#overview").isVisible())
-	const sent = writes.length
+
 	for (const [round, picks, total] of [
 		[1, 5, 58],
 		[2, 8, 33],
+		[3, 7, 16],
 	] as const) {
 		await page.goto(base + "?round=" + round + "&picks")
 		await page.locator("#overview li").first().waitFor()
@@ -126,6 +118,6 @@ await test("survey interactions, votes and read-only presentations", async (t) =
 		await press("v")
 		assert.equal(await page.locator("#verdict .yes").count(), 0)
 	}
-	assert.equal(writes.length, sent)
+	assert.deepEqual(writes, [])
 	assert.deepEqual(errors, [])
 })
