@@ -12,6 +12,21 @@ strip, square tile, tall panel or full window. Scale starts at 1.25× and goes
 from 1× to 2×. Short canvases automatically magnify the precipitation. Click
 the sky to hide the controls. Click again or press Escape to restore them.
 
+## Skylights
+
+Choose **designs** or open [the studies](./designs.html) to see the actual
+Overlake Skylights stories. Try `#today/rain-day`, `#lock/rain-dusk`,
+`#reading/partly-cloudy-dawn`, `#horizon/partly-cloudy-dusk` and
+`#start/snow-day`. Each link sets a starting sky. The two menus change it
+and the page palette together. Hide the controls for a clean view and tap
+the study or press Escape to bring them back.
+
+The preview’s Vite config substitutes a painter for the stories’ sky windows.
+It draws one pane the size of the opening, or one pane clipped across all
+five Start tiles. The preview adapts layout and type at narrow widths and
+shades the glass under the white tile labels. The library and Storybook
+keep their original renderer.
+
 ## Following the page
 
 Give the canvas a CSS width and height. Import the painter from this study
@@ -29,6 +44,17 @@ if (sky) sky.scale = 1.5
 Call `sky?.stop()` on teardown. The animation starts paused for reduced motion,
 suspends out of view and redraws on resize or palette changes even when paused.
 Set `sky.playing` to pause or resume it.
+
+The target is 30 fps for five seconds after interaction. Idle rain targets
+15 fps with exactly the same glass resolution and fixed simulation steps.
+Other idle skies target 12 fps and cap density at 1.5× and 2.5 megapixels
+instead of 2× and 5 megapixels. The elapsed time drives motion at both
+rates. Input restores full quality.
+
+Set `sky.lowPower = true` from the host’s power-saving signal to hold a
+single sharp frame. Set it to false to restore the previous play preference.
+The previews expose this switch under framing or in the **adaptive / still**
+menu. They do not read the system battery state.
 
 ## Drawing a single frame
 

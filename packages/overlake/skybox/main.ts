@@ -11,6 +11,8 @@ const sizes = document.querySelector<HTMLButtonElement>("#sizes")!
 const settings = document.querySelector<HTMLElement>("#settings")!
 const scale = document.querySelector<HTMLInputElement>("#scale")!
 const output = document.querySelector("output")!
+const designs = document.querySelector<HTMLAnchorElement>("#designs")!
+const save = document.querySelector<HTMLInputElement>("#save")!
 const reduced = matchMedia("(prefers-reduced-motion: reduce)")
 let scene = sceneFor(location.hash.slice(1))
 canvas.dataset.palette = skyPalette(scene.condition, scene.daypart)
@@ -42,6 +44,7 @@ function select() {
 		else a.removeAttribute("aria-current")
 	}
 	canvas.dataset.palette = skyPalette(condition, daypart)
+	designs.href = "./designs.html#today/" + canvas.dataset.palette
 }
 
 function panel(open: boolean) {
@@ -77,6 +80,11 @@ function start() {
 		footer.textContent =
 			"These skies need WebGL 2. Enable hardware acceleration to see them."
 		return
+	}
+	save.onchange = () => {
+		animation.lowPower = save.checked
+		motion.disabled = save.checked
+		motionLabel(animation.playing && !save.checked)
 	}
 	motion.onclick = () => {
 		animation.playing = !animation.playing
@@ -119,7 +127,9 @@ function start() {
 		if (reduced.matches || !document.startViewTransition) select()
 		else document.startViewTransition(select)
 	}
-	reduced.addEventListener("change", () => motionLabel(!reduced.matches))
+	reduced.addEventListener("change", () =>
+		motionLabel(!reduced.matches && !save.checked),
+	)
 	select()
 	motionLabel()
 }

@@ -106,7 +106,7 @@ export function paint(canvas: HTMLCanvasElement) {
 	let fieldAspect = 0
 	let fieldCondition: string | undefined
 	return {
-		draw(value: Sky, elapsed: number, scale = DEFAULT_SCALE) {
+		draw(value: Sky, elapsed: number, scale = DEFAULT_SCALE, idle = false) {
 			// Slow the entire weather clock without reducing display cadence.
 			const time = elapsed * 0.5
 			if (!Number.isFinite(scale) || scale <= 0)
@@ -125,11 +125,14 @@ export function paint(canvas: HTMLCanvasElement) {
 					Math.max(260 / paneHeight, Math.sqrt(Math.max(1, 480 / paneHeight))),
 			)
 			const wet = condition === "rain"
+			// The glass relief and lens normals need the same texel grid even
+			// at rest. Only soften the other skies on high-density displays.
+			const soften = idle && !wet
 			const ratio = Math.min(
 				devicePixelRatio,
-				2,
+				soften ? 1.5 : 2,
 				4096 / Math.max(width, height),
-				Math.sqrt(5_000_000 / (width * height)),
+				Math.sqrt((soften ? 2_500_000 : 5_000_000) / (width * height)),
 			)
 			const w = Math.max(1, Math.round(width * ratio))
 			const h = Math.max(1, Math.round(height * ratio))
@@ -182,7 +185,7 @@ export function paint(canvas: HTMLCanvasElement) {
 				samples.fill(-1)
 			}
 			// A change of light or a shorter crop leaves water on the same pane.
-			const aspect = w / paneH / zoom
+			const aspect = width / paneHeight / zoom
 			if (fieldCondition !== condition || fieldAspect !== aspect) {
 				fieldCondition = condition
 				fieldAspect = aspect
