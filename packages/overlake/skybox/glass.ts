@@ -43,7 +43,7 @@ function bead(x: number, y: number, r: number, seed: number) {
 		seed,
 		speed: 0,
 		drift: 0,
-		travel: 0,
+		inlets: [] as Channel[],
 		age: 0,
 		// Offset and radius of the second lobe during capillary relaxation.
 		dx: 0,
@@ -54,13 +54,59 @@ function bead(x: number, y: number, r: number, seed: number) {
 }
 type Bead = ReturnType<typeof bead>
 
-function join(a: Bead, b: Bead) {
+// A channel spans two contact points on the pane. Its downstream end
+// can be another channel, a moving front, or a drop that has stuck again.
+type Channel = {
+	x: number
+	y: number
+	water: number
+	width: number
+	shoulder: number
+	reach: number
+	side: boolean
+	outlet: Channel | Bead
+	age: number
+	pinning: number
+}
+
+function join(a: Bead, b: Bead, channels: Channel[]) {
+	// Both branches now feed a single front, even if the larger drop was pinned.
+	for (const branch of b.inlets) {
+		branch.outlet = a
+		a.inlets.push(branch)
+	}
+	b.inlets.length = 0
 	// Spherical caps of similar contact angle have volume proportional to r³.
-	const volume = a.r ** 3 + b.r ** 3
+	let volume = a.r ** 3 + b.r ** 3
 	const share = b.r ** 3 / volume
 	const dx = b.x - a.x,
 		dy = b.y - a.y
-	if (b.r > a.r * 0.26 && b.r > a.lobe) {
+	// A pinned contact to one side feeds a short tributary as the front
+	// pulls away. Reserve its volume until the neck has drained.
+	if (
+		a.speed > 0.09 &&
+		b.speed === 0 &&
+		Math.abs(dx) > 0.82 * a.r &&
+		dy > -0.45 * a.r &&
+		b.r > Math.max(0.0045, 0.39 * a.r)
+	) {
+		const water = 0.57 * b.r ** 3
+		volume -= water
+		const branch: Channel = {
+			x: b.x,
+			y: b.y,
+			water,
+			width: Math.sqrt(water / Math.hypot(dx, dy)),
+			shoulder: 0,
+			reach: 0,
+			side: true,
+			outlet: a,
+			age: 0,
+			pinning: b.seed,
+		}
+		channels.push(branch)
+		a.inlets.push(branch)
+	} else if (b.r > a.r * 0.26 && b.r > a.lobe) {
 		a.dx = dx
 		a.dy = dy
 		a.lobe = b.r
@@ -75,7 +121,7 @@ function join(a: Bead, b: Bead) {
 }
 
 // A uniform grid keeps the contact search local even on a densely misted pane.
-function contacts(aspect: number) {
+function contacts(aspect: number, channels: Channel[]) {
 	const cells = 24
 	const stride = Math.ceil(aspect * cells) + 2
 	const grid = new Int32Array(stride * (cells + 4))
@@ -100,13 +146,19 @@ function contacts(aspect: number) {
 					let j = grid[row * stride + col]!
 					while (j >= 0 && a.r) {
 						const b = drops[j]!
-						if (
-							b.r &&
-							(a.x - b.x) ** 2 + (a.y - b.y) ** 2 <= (a.r + b.r) ** 2
-						) {
-							if (a.r >= b.r) join(a, b)
-							else join(b, a)
+						const distance2 = (a.x - b.x) ** 2 + (a.y - b.y) ** 2
+						const contact2 = (a.r + b.r) ** 2
+						if (b.r && distance2 <= contact2) {
+							if (a.r >= b.r) join(a, b, channels)
+							else join(b, a, channels)
 							largest = Math.max(largest, a.r, b.r)
+						} else if (b.r && distance2 < contact2 * 3.2) {
+							// A nearby wet patch pulls the advancing contact line sideways.
+							const head = a.y > b.y ? a : b
+							const below = head === a ? b : a
+							if (head.speed > 0.04)
+								head.drift +=
+									(below.x - head.x) * Math.min(1, below.r / head.r) * 0.42
 						}
 						j = b.next
 					}
@@ -124,16 +176,8 @@ const hz = 60
 export function rainfall(aspect: number) {
 	let random = randomSource(743)
 	const drops: Bead[] = []
-	// Record the path, including turns, until the film drains into the glass beads.
-	const film: {
-		x: number
-		y: number
-		r: number
-		slant: number
-		length: number
-		tick: number
-	}[] = []
-	const collide = contacts(aspect)
+	const channels: Channel[] = []
+	const collide = contacts(aspect, channels)
 	let step = 0,
 		incoming = 0
 	let data = new Float32Array(0)
@@ -157,14 +201,93 @@ export function rainfall(aspect: number) {
 	function reset() {
 		random = randomSource(743)
 		drops.length = 0
-		film.length = 0
+		channels.length = 0
 		incoming = 0
 		for (let i = 0; i < 1240 * aspect; i++) land(true)
 		collide(drops)
 		step = -8
 		while (step < 0) advance()
 	}
+	// Transfer some of the front's volume into a wet thread as the rear
+	// contact line stretches. The new section collects every incoming branch.
+	function extend(d: Bead, distance: number) {
+		const crossSection = d.r ** 2 * (0.012 + 0.055 * d.speed)
+		const water = crossSection * distance
+		const section: Channel = {
+			x: d.x,
+			y: d.y,
+			water,
+			width: Math.sqrt(crossSection),
+			shoulder: 0,
+			reach: 0,
+			side: false,
+			outlet: d,
+			age: 0,
+			pinning: random(),
+		}
+		// The foot of a side branch initially rides with the advancing cap.
+		// Let it turn downhill before it adheres to the pane.
+		let held = 0
+		for (const inlet of d.inlets) {
+			if (inlet.side && inlet.age < 0.115) d.inlets[held++] = inlet
+			else inlet.outlet = section
+		}
+		d.inlets.length = held
+		d.inlets.push(section)
+		channels.push(section)
+		d.r = Math.cbrt(d.r ** 3 - water)
+	}
+
+	function drain() {
+		let live = 0
+		// Sweep upstream so a parcel can cross at most one section per step.
+		for (let i = channels.length - 1; i >= 0; i--) {
+			const c = channels[i]!
+			const out = c.outlet
+			c.age += 1 / hz
+			if (c.side) {
+				const pull = Math.min(0.24, 0.058 + c.age * 0.68)
+				c.x += (out.x - c.x) * pull
+				c.y += (out.y - c.y) * pull
+			}
+			const length = Math.max(0.001, Math.hypot(c.x - out.x, c.y - out.y))
+			// A deep thread transports water faster. Variations in pinning
+			// collect small bulges between narrowing sections of the stream.
+			const fraction = Math.min(
+				0.75,
+				(0.044 + c.width * 22 + 0.34 * c.age) / (hz * length),
+			)
+			const flux = c.water * fraction
+			// Some water spreads over the pane as an optically thin film.
+			c.water -= flux
+			c.water *= 1 - (1.4 + 5 * c.age) / hz
+			if ("water" in out) {
+				if (out.water > 0) out.water += flux
+			} else if (out.r) out.r = Math.cbrt(out.r ** 3 + flux)
+			if (c.water < 4e-10 || (c.age > 0.28 && c.pinning > 0.925)) {
+				if ("inlets" in out)
+					out.inlets = out.inlets.filter((item) => item !== c)
+				const r = Math.cbrt(c.water)
+				if (r > 0.0012 && c.pinning > 0.925)
+					drops.push(bead(c.x, c.y, r, random()))
+				c.water = 0
+				c.width = 0
+				c.shoulder = 0
+			}
+		}
+		for (const c of channels) {
+			if (!c.water) continue
+			const length = Math.max(
+				0.001,
+				Math.hypot(c.x - c.outlet.x, c.y - c.outlet.y),
+			)
+			c.width = Math.sqrt(c.water / length)
+			channels[live++] = c
+		}
+		channels.length = live
+	}
 	function advance() {
+		drain()
 		incoming += (aspect * 92) / hz
 		while (incoming >= 1) {
 			land(false)
@@ -188,41 +311,17 @@ export function rainfall(aspect: number) {
 				d.r -= 0.00019 / hz
 				continue
 			}
-			const target = Math.max(0, Math.min(0.83, excess * 36))
+			const target = Math.max(0, Math.min(0.83, excess * (28 + 9 * d.seed)))
 			d.speed += (target - d.speed) * 0.14
 			const distance = d.speed / hz
-			d.travel += distance
+
 			const slope =
-				0.09 * Math.sin(35 * d.y + 91 * d.seed) +
-				0.045 * Math.sin(76 * d.y + 41 * d.seed)
+				0.17 * Math.sin(35 * d.y + 91 * d.seed) +
+				0.095 * Math.sin(76 * d.y + 41 * d.seed)
 			d.drift += (slope * d.speed - d.drift) * 0.17
-			if (distance > 0.0015) {
-				film.push({
-					x: d.x + d.drift / (2 * hz),
-					y: d.y - distance * 0.5,
-					r: d.r * (0.28 + 0.22 * d.speed),
-					slant: d.drift / d.speed,
-					length: distance,
-					tick: step,
-				})
-			}
+			if (distance > 0.0015) extend(d, Math.hypot(distance, d.drift / hz))
 			d.x += d.drift / hz
 			d.y -= distance
-			// Lose water to the thin film and pinch off small beads behind the tail.
-			d.r -= distance * (0.011 + 0.009 * d.seed)
-			if (d.travel > 0.011 + 0.016 * d.seed && d.y < 0.95) {
-				const r = d.r * (0.065 + 0.155 * random())
-				drops.push(
-					bead(
-						d.x - d.drift * 0.05,
-						d.y + d.r * (1.55 + 1.6 * d.speed),
-						r,
-						random(),
-					),
-				)
-				d.r = Math.cbrt(d.r ** 3 - r ** 3)
-				d.travel = -random() * 0.012
-			}
 		}
 		let live = 0
 		for (const d of drops) {
@@ -246,23 +345,32 @@ export function rainfall(aspect: number) {
 		// A seek or switching into rain should never replay hours of simulation.
 		step = Math.max(step, target - hz)
 		while (step < target) advance()
-		const expired = film.findIndex(
-			(segment) => step - segment.tick <= hz * 0.55,
-		)
-		if (expired < 0) film.length = 0
-		else if (expired > 0) film.splice(0, expired)
-		const count = drops.length + film.length
+		const count = drops.length + channels.length
 		if (data.length < count * 8) data = new Float32Array(count * 12)
 		let offset = 0
-		for (const segment of film) {
-			data[offset++] = segment.x
-			data[offset++] = segment.y
-			data[offset++] = segment.r
-			data[offset++] = 0
+		// Each pair of endpoints describes a tapered capsule in the water field.
+		for (let i = channels.length - 1; i >= 0; i--) {
+			const c = channels[i]!
+			const out = c.outlet
+			// Spread the meniscus upstream along the actual path. This keeps
+			// the neck aligned when a drop turns or joins a neighbouring run.
+			const length = Math.hypot(c.x - out.x, c.y - out.y)
+			const shoulder = c.side ? 0 : "width" in out ? out.shoulder : out.r * 0.82
+			c.reach = "width" in out ? out.reach : out.r * (0.68 + out.speed * 1.16)
+			c.shoulder = shoulder * Math.exp(-length / Math.max(0.0001, c.reach))
+			const width = Math.max(c.shoulder, c.width)
+			const endWidth = c.side
+				? width * 0.52
+				: Math.max(shoulder, "width" in out ? out.width : c.width)
+			const r = Math.max(0.0001, width, endWidth)
+			data[offset++] = (c.x + out.x) * 0.5
+			data[offset++] = (c.y + out.y) * 0.5
+			data[offset++] = r
+			data[offset++] = width / r
 			data[offset++] = -1
-			data[offset++] = segment.slant
-			data[offset++] = segment.length / segment.r
-			data[offset++] = 1 - (step - segment.tick) / (hz * 0.55)
+			data[offset++] = (out.x - c.x) / r
+			data[offset++] = (out.y - c.y) / r
+			data[offset++] = endWidth / r
 		}
 		for (const d of drops) {
 			if (!d.r) continue

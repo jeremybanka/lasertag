@@ -51,16 +51,21 @@ With the preview server running and Playwright Chromium installed, run
 
 ## Weather in motion
 
-The sky shader moves each cloud layer at its own speed and evolves the
-turbulence that shapes its edges. The painter interpolates between two
-successive cloud renders, updating eight times per second. The glass, falling
-precipitation and stars update at the display loop's cadence. A window wider
-than 2:1 shows a vertical crop of a 2:1 pane, including its precipitation.
+Pass elapsed seconds to the painter. The weather clock runs at half speed for
+all skies. Each cloud layer drifts and changes shape independently. The painter
+interpolates between cloud renders sampled four times per wall-clock second.
+A window wider than 2:1 shows a vertical crop of a 2:1 pane, including its
+precipitation.
 
-Pass a monotonically increasing time for continuous rain. The glass simulation
-steps at 60 Hz and limits catch-up to one second per draw. A backward seek
-resets the glass. A single draw at a later time gives a representative frame,
-while replaying the same steps reproduces the same runs. Drops combine on
-contact, slide once their weight overcomes pinning, and lose water along
-their path. The distinct starting and stopping thresholds follow
-[Kaneda, Kagawa and Yamashita's glass model](https://home.hiroshima-u.ac.jp/kin/publications/CA93/wdroplet.html).
+The rain model advances in fixed steps of 1/60 of a weather second. Use
+monotonically increasing time for continuous rain. A backward seek resets
+the glass and catch-up is capped at one weather second per draw.
+
+A drop slides when its weight overcomes pinning and can stick again as it
+loses water. The two thresholds follow
+[Kaneda, Kagawa and Yamashita’s glass model](https://home.hiroshima-u.ac.jp/kin/publications/CA93/wdroplet.html).
+Each run deposits water into a chain of connected channels. Side branches
+drain toward the moving front, narrowing as they empty. The renderer combines
+the drops and channels into one surface before calculating refraction and
+highlights. This is a reduced model for the study, with visually tuned flow
+rates and contact angles.

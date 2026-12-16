@@ -4,7 +4,13 @@ import type { Sky } from "./scene.ts"
 import { sceneFor } from "./scene.ts"
 import { rainfall, randomSource, snowflakes } from "./glass.ts"
 import { screen, sky } from "./sky.ts"
-import { flurry, points, rainGlass, windowView } from "./weather.ts"
+import {
+	flurry,
+	points,
+	rainGlass,
+	waterSurface,
+	windowView,
+} from "./weather.ts"
 
 export type { Sky } from "./scene.ts"
 
@@ -39,7 +45,7 @@ export function paint(canvas: HTMLCanvasElement) {
 			throw Error(gl.getProgramInfoLog(p)!)
 		programs.push(p)
 		gl.useProgram(p)
-		for (const [i, name] of ["randomMap", "sky", "nextSky"].entries())
+		for (const [i, name] of ["randomMap", "sky", "nextSky", "water"].entries())
 			gl.uniform1i(gl.getUniformLocation(p, name), i)
 		return {
 			program: p,
@@ -53,19 +59,20 @@ export function paint(canvas: HTMLCanvasElement) {
 	}
 	const clouds = program(screen, sky)
 	const view = program(screen, windowView)
-	const drops = program(points, rainGlass)
+	const surface = program(points, waterSurface)
+	const drops = program(screen, rainGlass)
 	const flakes = program(points, flurry)
 	const buffer = gl.createBuffer()
 	gl.bindBuffer(gl.ARRAY_BUFFER, buffer)
 	gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 32, 16)
-	const textures = Array.from({ length: 3 }, (_, index) => {
+	const textures = Array.from({ length: 4 }, (_, index) => {
 		const tex = gl.createTexture()
 		gl.activeTexture(gl.TEXTURE0 + index)
 		gl.bindTexture(gl.TEXTURE_2D, tex)
 		gl.texParameteri(
 			gl.TEXTURE_2D,
 			gl.TEXTURE_MIN_FILTER,
-			index ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR,
+			index === 1 || index === 2 ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR,
 		)
 		for (const axis of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T])
 			gl.texParameteri(
@@ -93,11 +100,15 @@ export function paint(canvas: HTMLCanvasElement) {
 	gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA)
 	let field: ReturnType<typeof rainfall> | undefined
 	let current: SkyPaletteName | undefined
+	let waterWidth = 0,
+		waterHeight = 0
 	let lastScale = 0
 	let fieldAspect = 0
 	let fieldCondition: string | undefined
 	return {
-		draw(value: Sky, time: number, scale = DEFAULT_SCALE) {
+		draw(value: Sky, elapsed: number, scale = DEFAULT_SCALE) {
+			// Slow the entire weather clock without reducing display cadence.
+			const time = elapsed * 0.5
 			if (!Number.isFinite(scale) || scale <= 0)
 				throw new RangeError("Sky scale must be positive")
 			const { condition, daypart } = sceneFor(value)
@@ -149,7 +160,7 @@ export function paint(canvas: HTMLCanvasElement) {
 			if (!current || resized) {
 				canvas.width = w
 				canvas.height = h
-				for (const texture of textures.slice(1)) {
+				for (const texture of textures.slice(1, 3)) {
 					gl.activeTexture(gl.TEXTURE1)
 					gl.bindTexture(gl.TEXTURE_2D, texture)
 					gl.texImage2D(
@@ -214,7 +225,37 @@ export function paint(canvas: HTMLCanvasElement) {
 			use(view)
 			gl.drawArrays(gl.TRIANGLES, 0, 3)
 			if (field) {
-				use(wet ? drops : flakes)
+				if (wet) {
+					const water = textures[3]!
+					gl.activeTexture(gl.TEXTURE3)
+					gl.bindTexture(gl.TEXTURE_2D, water)
+					if (waterWidth !== w || waterHeight !== h) {
+						gl.texImage2D(
+							gl.TEXTURE_2D,
+							0,
+							gl.RGBA,
+							w,
+							h,
+							0,
+							gl.RGBA,
+							gl.UNSIGNED_BYTE,
+							null,
+						)
+						waterWidth = w
+						waterHeight = h
+					}
+					gl.bindFramebuffer(gl.FRAMEBUFFER, target)
+					gl.framebufferTexture2D(
+						gl.FRAMEBUFFER,
+						gl.COLOR_ATTACHMENT0,
+						gl.TEXTURE_2D,
+						water,
+						0,
+					)
+					gl.clear(gl.COLOR_BUFFER_BIT)
+					gl.blendEquation(gl.MAX)
+				}
+				use(wet ? surface : flakes)
 				const data = field(time)
 				const stride = wet ? 8 : 4
 				gl.vertexAttribPointer(0, 4, gl.FLOAT, false, stride * 4, 0)
@@ -223,9 +264,15 @@ export function paint(canvas: HTMLCanvasElement) {
 				gl.bufferData(gl.ARRAY_BUFFER, data, gl.STREAM_DRAW)
 				gl.enable(gl.BLEND)
 				gl.drawArrays(gl.POINTS, 0, data.length / stride)
-				gl.disable(gl.BLEND)
 				gl.disableVertexAttribArray(0)
-				if (wet) gl.disableVertexAttribArray(1)
+				if (wet) {
+					gl.disableVertexAttribArray(1)
+					gl.blendEquation(gl.FUNC_ADD)
+					gl.bindFramebuffer(gl.FRAMEBUFFER, null)
+					use(drops)
+					gl.drawArrays(gl.TRIANGLES, 0, 3)
+				}
+				gl.disable(gl.BLEND)
 			}
 		},
 		stop() {
