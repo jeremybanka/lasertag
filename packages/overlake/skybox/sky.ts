@@ -1,3 +1,5 @@
+import { DAYPARTS, SKY_CONDITIONS } from "../src/sky.ts"
+
 export const screen = `#version 300 es
 out vec2 uv;
 void main() {
@@ -10,14 +12,21 @@ export const common = `#version 300 es
 precision highp float;
 out vec4 color;
 uniform vec2 size;
-uniform int scene;
+uniform ivec2 scene;
 uniform float time;
+uniform float scale;
 uniform sampler2D randomMap;
 
-#define rain (scene == 0)
-#define snow (scene == 1)
-#define dawn (scene == 2)
-#define dusk (scene == 3)
+#define clearSky (scene.x == ${SKY_CONDITIONS.indexOf("clear")})
+#define broken (scene.x == ${SKY_CONDITIONS.indexOf("partly-cloudy")})
+#define overcast (scene.x == ${SKY_CONDITIONS.indexOf("cloudy")})
+#define rain (scene.x == ${SKY_CONDITIONS.indexOf("rain")})
+#define snow (scene.x == ${SKY_CONDITIONS.indexOf("snow")})
+#define dawn (scene.y == ${DAYPARTS.indexOf("dawn")})
+#define day (scene.y == ${DAYPARTS.indexOf("day")})
+#define dusk (scene.y == ${DAYPARTS.indexOf("dusk")})
+#define night (scene.y == ${DAYPARTS.indexOf("night")})
+
 float noise(vec2 p) {
 	return textureLod(randomMap, (p + .5) / 256., 0.).r;
 }
@@ -29,9 +38,14 @@ vec2 wind(vec2 st) {
 	st.x+=.028*sin(.071*time+st.y*1.8)*drift;
 	return st;
 }
-
+// Scattered light on the wet or frozen pane.
+vec3 skylight() {
+	if (night) return vec3(.82,.752,.692);
+	if (dusk) return vec3(1.,.68,.575);
+	if (dawn) return vec3(1.,.89,.83);
+	return vec3(.93,.975,1.);
+}
 `
-
 export const sky =
 	common +
 	`
@@ -53,31 +67,66 @@ float vapor(vec2 p) {
 	vec2 flow = vec2(turbulence(p*.53),turbulence(p*.7+91.));
 	return turbulence(p + flow*1.35) + .21*turbulence(p*3.7+flow*3.);
 }
-vec3 outside(vec2 st) {
+// Each daypart supplies both open sky and the light on the cloud deck.
+// Store the unobstructed fraction in alpha so stars stay behind the clouds.
+vec4 outside(vec2 st) {
 	float aspect = size.x/size.y;
-	// Frame the upper half of the atmosphere. The sun lights the clouds
-	// from well below the bottom of the skylight.
+	// Even a shallow strip sees only the upper atmosphere. Cap the field
+	// of view so clouds don't shrink into horizontal streaks in a banner.
+	float span = min(aspect, 2.35);
 	float h = .48+.52*st.y;
-	vec2 d = vec2((st.x-(dawn ? .316 : .703))*aspect*.62,h-.235);
+	vec2 d = vec2((st.x-(dawn ? .316 : .703))*span*.62,h-.235);
 	float r = length(d);
-	vec2 p = vec2((st.x-.5)*aspect*.76,1.) / (h+.08);
+	vec2 p = vec2((st.x-.5)*span*.76,1.) / (h+.08);
 	p *= vec2(2.1,2.7);
-	p += dawn ? vec2(31.7,19.2) : vec2(5.,2.7);
+	p=vec2(p.x,p.y-3.4)/scale+vec2(0.,3.4);
+	p += dawn ? vec2(31.7,19.2) : day && broken ? vec2(26.,6.) : vec2(5.,2.7);
 	float veil = vapor(p*.73);
 	float cloud = vapor(p*1.68+23.);
 	float high = turbulence(p*vec2(.81,2.65)+veil);
+	float density = veil*.78 + cloud*.54 + high*.2;
+	float body = density - (dawn ? .037 : .015);
+	float cover = clearSky ? 0. : broken ? smoothstep(-.072,.153,body) : 1.;
+	float shadow = smoothstep(.01,.28,body+.09*high);
+	float cloudiness = veil*.72+cloud*.35+.105*high;
+	float light = exp(-length((st-vec2(.64,.51))*vec2(1.9,2.5)));
 	vec3 sky;
-	if (rain || snow) {
-		float light = exp(-length((st-vec2(.64,.51))*vec2(1.9,2.5)));
-		float cloudiness=veil*.72+cloud*.35+.105*high;
+	if (night) {
+		// Coal and amber after dark. Light from below diffuses through the
+		// cloud base and scatters most strongly in snow.
+		float glow = pow(1.-st.y,2.)*(.46+.32*light+.23*veil);
+		float band = st.x*.72+st.y*.68-.74 + .13*high+.052*veil;
+		float dust = exp(-band*band*46.)*max(0.,.38+high*1.9+cloud*1.36);
+		vec3 stars = vec3(.039,.036,.036)+vec3(.208,.168,.151)*dust
+			+vec3(.24,.117,.104)*glow;
+		// Breaks in the cloud base take a little of the city's reflected light.
+		float mist = smoothstep(-.32,.31,cloudiness);
+		vec3 deck = vec3(.077,.073,.073)
+			+vec3(.219,.21,.206)*mist*(.46+light)
+			+vec3(.342,.174,.154)*(glow+.24*light);
+		if (snow) deck+=vec3(.065,.061,.061);
+		if (rain) deck+=vec3(.033,.026,.026);
+		sky=mix(stars,deck,cover);
+	} else if (day) {
 		if (rain) {
 			vec3 blue=vec3(.305,.554,.68);
 			vec3 silver=vec3(.749,.779,.803);
 			sky=mix(silver,blue,smoothstep(.42,1.15,st.y));
 			sky+=cloudiness*.216+.048*light-.236*(1.-smoothstep(-.1,.43,st.y));
-		} else {
+		} else if (snow) {
 			float fog=.38+cloudiness+light*.38-.23*(st.y-.5);
 			sky=mix(vec3(.165,.25,.395),vec3(.86,.945,1.),fog);
+		} else if (overcast) {
+			float fog=.39+.61*light-.25*(st.y-.5)+cloudiness*1.1;
+			sky=mix(vec3(.177,.259,.364),vec3(.93,.951,.974),fog);
+		} else {
+			float air=pow(1.-st.y,.84);
+			sky=mix(vec3(.053,.349,.71),vec3(.606,.855,.977),air);
+			sky+=vec3(.27,.196,.118)*exp(-length(st-vec2(.85,1.19))*2.);
+			sky+=.09*smoothstep(.05,.33,high+.3*veil);
+			vec3 cumulus=mix(vec3(1.,1.,.98),vec3(.54,.667,.805),shadow*.85);
+			cumulus+=.22*high+.13*cloud;
+			sky=mix(sky,cumulus,cover);
 		}
 	} else {
 		vec3 zenith = dawn ? vec3(.175,.395,.625) : vec3(.085,.092,.265);
@@ -91,25 +140,30 @@ vec3 outside(vec2 st) {
 		float flare = exp(-r*3.9);
 		sky += vec3(.35,.34,.19)*flare;
 		sky += vec3(.16,.046,.018)*exp(-abs(d.y)*9.);
-		// Lit cirrus above the more opaque deck.
 		vec3 silk = mix(rose*1.28,vec3(1.,.6,.68), smoothstep(.55,.9,h));
-		sky = mix(sky,silk,.52*smoothstep(.025,.35,high+.4*veil));
-		float body = veil*.78 + cloud*.54 + high*.2 - (dawn ? .037 : .015);
-		float a = smoothstep(-.072,.153,body);
-		float edge = smoothstep(-.10,.065,body)-smoothstep(.04,.27,body);
-		float shadow = smoothstep(.01,.28,body+.09*high);
-		vec3 core = mix(mid*.64,zenith*.66,smoothstep(.3,.96,h));
-		vec3 lit = mix(vec3(1.,.32,.305), vec3(1.,.77,.41), flare);
-		lit += vec3(.27,.13,.19)*float(dawn);
-		vec3 cloudColor = mix(lit,core,shadow*.82+.13);
-		cloudColor += (high*.19+cloud*.11)+.32*lit*edge;
-		sky = mix(sky,cloudColor,a*(dawn ? .75 : .93));
+		sky = mix(sky,silk,(clearSky ? .18 : .52)*smoothstep(.025,.35,high+.4*veil));
+		if (broken) {
+			float edge = smoothstep(-.10,.065,body)-smoothstep(.04,.27,body);
+			vec3 core = mix(mid*.64,zenith*.66,smoothstep(.3,.96,h));
+			vec3 lit = mix(vec3(1.,.32,.305), vec3(1.,.77,.41), flare);
+			lit += vec3(.27,.13,.19)*float(dawn);
+			vec3 cloudColor = mix(lit,core,shadow*.82+.13);
+			cloudColor += (high*.19+cloud*.11)+.32*lit*edge;
+			sky = mix(sky,cloudColor,cover*(dawn ? .75 : .93));
+		} else if (!clearSky) {
+			vec3 base = dawn ? vec3(.41,.49,.63) : vec3(.135,.13,.28);
+			float thickness = smoothstep(-.24,.3,density);
+			vec3 deck = base + vec3(.34,.285,.27)*(1.-thickness)
+				+vec3(.47,.205,.128)*flare+.10*high;
+			sky=mix(sky,deck,(rain ? .78 : .45)+.21*thickness);
+			if (snow) sky=mix(sky,vec3(.84,.848,.953),dawn ? .34 : .16);
+		}
 		sky += vec3(1.,.5,.12)*pow(flare,2.)*.78;
 	}
-	return sky;
+	return vec4(sky+grain()*.006,1.-cover);
 }
 
 void main() {
-	color=vec4(outside(uv)+grain()*.006,1.);
+	color=outside(uv);
 }
 `

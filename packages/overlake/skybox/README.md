@@ -1,28 +1,50 @@
 # Overlake skies
 
 Run `pnpm exec vp dev packages/overlake/skybox --port 5197` from the workspace
-root. Open the local URL in a browser with WebGL 2. Each sky has a fragment
-link, such as `#snow`.
+root, then open the local URL in a browser with WebGL 2.
 
-Use the arrow keys to move between skies. Click the sky to hide the controls,
-then click again or press Escape to restore them. The study starts paused
-when reduced motion is enabled.
+Select a condition and a time independently. Left and right change the weather.
+Up and down change the time. The URL records both, for example
+`#partly-cloudy-dawn` or `#snow-night`. The four original links still work.
 
-## Using the renderer
+The sliders button opens the frame and scale controls. Try the same sky in a
+strip, square tile, tall panel or full window. Scale starts at 1.25× and goes
+from 1× to 2×. Short canvases automatically magnify the precipitation. Click
+the sky to hide the controls. Click again or press Escape to restore them.
 
-Give the canvas a CSS width and height. Keep one painter per canvas and pass
-elapsed seconds on each frame. Draw again after a resize, even when paused.
+## Following the page
+
+Give the canvas a CSS width and height. Import the painter from this study
+and let it follow the nearest Overlake `data-palette`. Pages already running
+`followTheSky` supply the weather and time. The study makes no location or
+weather requests.
+
+```ts
+import { animateSky } from "./animate.ts"
+
+const sky = animateSky(canvas)
+if (sky) sky.scale = 1.5
+```
+
+Call `sky?.stop()` on teardown. The animation starts paused for reduced motion,
+suspends out of view and redraws on resize or palette changes even when paused.
+Set `sky.playing` to pause or resume it.
+
+## Drawing a single frame
+
+For an existing render loop, keep one painter per canvas and pass the palette,
+elapsed seconds and optional scale. A `{ condition, daypart }` object also works.
 
 ```ts
 import { paint } from "./paint.ts"
 
 const painter = paint(canvas)
-painter?.draw("rain", 0)
+painter?.draw("rain-dusk", 12, 1.25)
 ```
 
-Call `painter?.stop()` on teardown. If WebGL 2 is unavailable, `paint` returns
-null.
+Call `painter?.stop()` on teardown. Both entry points return null without WebGL 2.
+These full-color studies exceed Overlake’s background wash limits. Check text
+contrast separately when using them behind content.
 
-These full-color studies are independent of the published sky painter.
-The colors exceed Overlake’s background wash limits. Check text contrast
-separately when using them behind content.
+With the preview server running and Playwright Chromium installed, run
+`node --test packages/overlake/skybox/preview.test.ts` to check every palette.
