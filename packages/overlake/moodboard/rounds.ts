@@ -2,6 +2,7 @@ import { CARDS as FIRST } from "./rounds/1/cards.ts"
 import first from "./rounds/1/verdicts.json" with { type: "json" }
 import { CARDS as SECOND } from "./rounds/2/cards.ts"
 import second from "./rounds/2/verdicts.json" with { type: "json" }
+import { CARDS as THIRD } from "./rounds/3/cards.ts"
 import type { Card } from "./scene.ts"
 import type { Saved } from "./store.ts"
 
@@ -15,6 +16,7 @@ export type Round = {
 	date: string
 	cards: Card[]
 	record?: Saved
+	picks?: string[]
 }
 
 export const ROUNDS: Round[] = [
@@ -23,6 +25,7 @@ export const ROUNDS: Round[] = [
 		title: `Skylights, grain, contours and firs`,
 		date: `15 December 2026`,
 		cards: FIRST,
+		picks: ["column", "horizon", "grain-both", "grain-coarse", "firs-boughs"],
 		record: first as unknown as Saved,
 	},
 	{
@@ -30,7 +33,23 @@ export const ROUNDS: Round[] = [
 		title: `Sigils, oblique walls and decals`,
 		date: `15 December 2026`,
 		cards: SECOND,
+		picks: [
+			"sigil-coarse",
+			"sigil-fine",
+			"glass-clear",
+			"glass-frost",
+			"job-people",
+			"job-lock",
+			"job-question",
+			"decal-fir",
+		],
 		record: second as unknown as Saved,
+	},
+	{
+		id: 3,
+		title: "Recognition, polished glass and Douglas firs",
+		date: "15 December 2026",
+		cards: THIRD,
 	},
 ]
 
