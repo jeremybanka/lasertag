@@ -1,3 +1,4 @@
+import fourth from "./rounds/4/verdicts.json" with { type: "json" }
 import { CARDS as FOURTH } from "./rounds/4/cards.ts"
 import { CARDS as FIRST } from "./rounds/1/cards.ts"
 import first from "./rounds/1/verdicts.json" with { type: "json" }
@@ -68,6 +69,15 @@ export const ROUNDS: Round[] = [
 		title: "Identity, plus signs and Sinko",
 		date: "16 December 2026",
 		cards: FOURTH,
+		record: fourth as unknown as Saved,
+		picks: [
+			"field-ink",
+			"field-satin",
+			"sinko",
+			"weights",
+			"counter",
+			"alphabet",
+		],
 	},
 ]
 
