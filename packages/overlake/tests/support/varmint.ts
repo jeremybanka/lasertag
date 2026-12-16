@@ -8,7 +8,7 @@ import { Squirrel } from "varmint"
  * was recorded, and a missing recording fails; `pnpm test:record` calls the
  * real services and writes their answers to `tests/.varmint` for review.
  */
-export const VARMINT_MODE: CacheMode =
+const VARMINT_MODE: CacheMode =
 	process.env[`RECORD_FIXTURES`] === `1` ? `write` : `read`
 
 export const squirrel = new Squirrel(

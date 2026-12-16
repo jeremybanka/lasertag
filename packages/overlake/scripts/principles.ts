@@ -20,7 +20,7 @@ import chromata from "../src/tokens/chromata.json" with { type: "json" }
 import { blend, contrast, fromLab, parseHex, toHex, toLab } from "./color.ts"
 
 /** Body text on the page. */
-export const BODY_CONTRAST = 7
+const BODY_CONTRAST = 7
 /** Any other text on what it sits on. */
 export const TEXT_CONTRAST = 4.5
 /** A tile or a control against the page. */
@@ -30,9 +30,9 @@ export const BACKGROUND_MAX_L = 0.93
 /** How far each wash stands from the page, from the faintest. */
 export const WASH_CONTRAST = [1.15, 1.3, 1.5] as const
 /** How far a wash may miss its contrast. */
-export const WASH_TOLERANCE = 0.05
+const WASH_TOLERANCE = 0.05
 /** How far toward blue a night color may lean on Oklab's b axis: rounding. */
-export const NIGHT_BLUE_TOLERANCE = 0.002
+const NIGHT_BLUE_TOLERANCE = 0.002
 
 /** Text, and what it is read on. The first pair is body text. */
 const TEXT_PAIRS: [text: string, ground: string, ratio: number][] = [
