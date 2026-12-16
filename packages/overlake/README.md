@@ -274,7 +274,7 @@ orange and green are kept for error, warning and success.
 | Feedback     | `ProgressBar`, `MessageBox`, `ToastBanner`, `ContextMenu`                                                                                                                                                                                                                         |
 | Lists        | `ListRow`, `LongList`, `MultiselectList`, `GroupHeader`, `ExpanderView`, `CountBadge`, `ContactAvatar`                                                                                                                                                                            |
 | Data         | `DataTable`, `DataChart`                                                                                                                                                                                                                                                          |
-| Experimental | `NoiseGrain`, `DitherBackdrop`, `SkyBackdrop`, `SkyWindow`, `SkyLight`, `ContourBackdrop`, `FirBackdrop`, `FrostedPane`                                                                                                                                                           |
+| Experimental | `NoiseGrain`, `DitherBackdrop`, `SkyBackdrop`, `SkyWindow`, `SkyLight`, `ContourBackdrop`, `FirBackdrop`, `SigilMark`, `FrostedPane`                                                                                                                                              |
 
 ## Bundle size
 
@@ -288,14 +288,14 @@ Sizes are exact minified and level-9 gzip JavaScript byte counts. Declarations, 
 
 | Import                 | Minified JS |  Gzip JS |
 | ---------------------- | ----------: | -------: |
-| `overlake`             |   121,182 B | 44,013 B |
+| `overlake`             |   126,320 B | 46,260 B |
 | `overlake/foundations` |    19,913 B |  7,459 B |
 
 ### Usage examples
 
 | Recipe       | Entry                       | Minified JS |  Gzip JS |
 | ------------ | --------------------------- | ----------: | -------: |
-| start screen | `examples/start-screen.tsx` |    33,653 B | 12,049 B |
+| start screen | `examples/start-screen.tsx` |    33,757 B | 12,066 B |
 
 Report maintained with [tonnage](https://github.com/jeremybanka/tonnage).
 
@@ -690,6 +690,29 @@ One texture to a screen, with or without a skylight: window, contours and firs
 all at once is too much. Experiments/Skylights in Storybook shows the
 combinations that work.
 
+#### Sigils (experimental)
+
+`SigilMark` draws a square sign from a name: `<SigilMark name="sheet 14" />`
+is always the same one. It is a picture of an id, for telling documents,
+devices, days and people without photos apart at a glance. It means nothing,
+so it is never an application's icon or a button's. Names can share a sign,
+though rarely, so it proves nothing either.
+
+Every sign is folded into one eighth of its square before it is drawn, so it
+is the same in every mirror and no pinwheel can come up. Signs with empty
+corners are passed over, as four flared arms by themselves are somebody
+else's medal, and so are signs closed all the way round.
+
+`look` is `ink` on the page. Over a window it is `polished` (the grain wiped
+off, the glass a little darker), `frosted`, or `ground`, which takes the glass
+toward the surface beside it, as on a dialog. They soften by themselves as
+they get bigger. Keep one small in a corner of the window, or a few close
+together; centered and large is for a screen with nothing else on it, such as
+a lock screen. `arriving` is for waiting: the sign fills in from the middle,
+rests and goes.
+
+`<ContactAvatar fallback="sigil">` uses one for a person without a picture.
+
 #### Frosted glass (experimental)
 
 `FrostedPane` sets dense content, a table or a long text, on frosted glass
@@ -856,7 +879,7 @@ of the library yet. What it tries:
 
 ## What the evaluation found
 
-**It works.** The package exports 52 components, one CSS Module
+**It works.** The package exports 53 components, one CSS Module
 each, and `lasertag check` reports no dead CSS.
 
 What Lasertag made easier:
