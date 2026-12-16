@@ -143,8 +143,8 @@ test("rain forms connected tributaries independently of the display cadence", ()
 		const inlets = new Set<string>()
 		const forks = new Set<string>()
 		for (let i = 0; i < data.length; i += 8) {
-			const speed = data[i + 4]!
-			if (speed < 0) {
+			const stretch = data[i + 4]!
+			if (stretch < 0) {
 				// Decode the ends of a channel from its midpoint and normalized
 				// axis. Two inlets must feed a single continuing downstream section.
 				const endpoint = (sign: number) => {
@@ -159,7 +159,7 @@ test("rain forms connected tributaries independently of the display cadence", ()
 				outlets.add(end)
 			} else {
 				if (data[i + 7]! > 0.3) joined = true
-				if (speed > 0.15) sliding = true
+				if (stretch > 0.15) sliding = true
 			}
 		}
 		for (const fork of forks) if (inlets.has(fork)) confluence = true
@@ -169,4 +169,32 @@ test("rain forms connected tributaries independently of the display cadence", ()
 	assert.ok(confluence, "branches joined a common channel")
 	assert.deepEqual(draw(1), rainfall(1)(1))
 	assert.deepEqual(draw(0), first)
+})
+
+test("individual runners catch and then slip without a collision", () => {
+	const draw = rainfall(1)
+	const tracks = new Map<number, number[]>()
+	for (let tick = 0; tick <= 60; tick++) {
+		const data = draw(tick / 60)
+		for (let i = 0; i < data.length; i += 8) {
+			const seed = data[i + 3]!
+			if (data[i + 4]! < 0) continue
+			// Follow one bead by seed. Ignore resting beads and transient
+			// second lobes, which can shift the center during a merger.
+			if (data[i + 4]! < 0.02 || data[i + 7]! > 0.035) {
+				tracks.delete(seed)
+				continue
+			}
+			const path = tracks.get(seed) ?? []
+			path.push(data[i + 1]!)
+			tracks.set(seed, path)
+			if (path.length < 5) continue
+			const radius = data[i + 2]!
+			const creep = path[0]! - path[3]!
+			const slip = path[3]! - path[4]!
+			if (creep >= 0 && creep < 0.15 * radius && slip > 0.3 * radius) return
+			path.shift()
+		}
+	}
+	assert.fail("expected a moving bead to catch for three steps and release")
 })
