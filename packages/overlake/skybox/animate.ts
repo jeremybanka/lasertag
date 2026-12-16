@@ -11,33 +11,80 @@ export function animateSky(canvas: HTMLCanvasElement) {
 	const reduced = matchMedia("(prefers-reduced-motion: reduce)")
 	let playing = !reduced.matches
 	let visible = true
+	let lowPower = false
+	let idle = false
 	let scale = DEFAULT_SCALE
 	let scene = skySceneAt(canvas)
 	let time = 0
 	let previous = performance.now()
+	let next = previous
+	let activeUntil = previous + 5000
 	let frame = 0
+	let timer = 0
 
 	function redraw() {
-		if (visible && !document.hidden) renderer?.draw(scene, time, scale)
+		if (visible && !document.hidden) renderer?.draw(scene, time, scale, idle)
+	}
+	function queue() {
+		// Sleep between frames, then hand presentation back to the browser.
+		timer = window.setTimeout(
+			() => {
+				frame = requestAnimationFrame(run)
+			},
+			Math.max(0, next - performance.now() - 8),
+		)
 	}
 	function run(now: number) {
-		if (now - previous >= 1000 / 30 - 1) {
-			time += Math.min(0.1, (now - previous) * 0.001)
+		if (now >= next - 1) {
+			idle = now >= activeUntil
+			const fps = idle ? (scene.condition === "rain" ? 15 : 12) : 30
+			const interval = 1000 / fps
+			time += Math.min(0.25, (now - previous) / 1000)
 			previous = now
+			// Carry fractional frame times forward without accumulating a backlog.
+			next = Math.max(next + interval, now + interval / 2)
 			redraw()
 		}
-		frame = requestAnimationFrame(run)
+		queue()
+	}
+	function cancel() {
+		clearTimeout(timer)
+		cancelAnimationFrame(frame)
 	}
 	function schedule() {
-		cancelAnimationFrame(frame)
-		previous = performance.now()
+		cancel()
+		idle = false
 		if (!visible || document.hidden || !renderer) return
+		previous = performance.now()
+		activeUntil = previous + 5000
+		next = previous + 1000 / 30
 		redraw()
-		if (playing) frame = requestAnimationFrame(run)
+		if (playing && !lowPower) queue()
 	}
+	function wake() {
+		activeUntil = performance.now() + 5000
+		if (!idle) return
+		// Preserve the simulation clock and display the next frame immediately.
+		idle = false
+		cancel()
+		next = performance.now()
+		frame = requestAnimationFrame(run)
+	}
+	for (const event of [
+		"pointerdown",
+		"pointermove",
+		"keydown",
+		"scroll",
+		"wheel",
+	])
+		document.addEventListener(event, wake, {
+			signal,
+			passive: true,
+			capture: true,
+		})
 	function refresh() {
 		scene = skySceneAt(canvas)
-		redraw()
+		schedule()
 	}
 	const palette = new MutationObserver(refresh)
 	for (
@@ -95,6 +142,15 @@ export function animateSky(canvas: HTMLCanvasElement) {
 			playing = value
 			schedule()
 		},
+		// Hosts can freeze the weather without losing the user's play preference.
+		get lowPower() {
+			return lowPower
+		},
+		set lowPower(value: boolean) {
+			if (lowPower === value) return
+			lowPower = value
+			schedule()
+		},
 		get scale() {
 			return scale
 		},
@@ -106,7 +162,7 @@ export function animateSky(canvas: HTMLCanvasElement) {
 		},
 		stop() {
 			events.abort()
-			cancelAnimationFrame(frame)
+			cancel()
 			palette.disconnect()
 			sizes.disconnect()
 			sight.disconnect()

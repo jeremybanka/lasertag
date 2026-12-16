@@ -216,3 +216,23 @@ input {
 body:has(footer[hidden]) main {
 	bottom: 0;
 }
+#designs {
+	margin-left: 1em;
+	font: inherit;
+	letter-spacing: inherit;
+}
+#save {
+	width: 1.2em;
+	height: 1.2em;
+	margin: 0;
+}
+#motion:disabled {
+	opacity: 0.45;
+	cursor: default;
+}
+@media (max-height: 520px) {
+	#settings {
+		max-height: 55vh;
+		overflow: auto;
+	}
+}

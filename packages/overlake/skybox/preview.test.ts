@@ -2,7 +2,7 @@
 
 import assert from "node:assert/strict"
 import { createHash } from "node:crypto"
-import { test } from "node:test"
+import { test, type TestContext } from "node:test"
 
 import { chromium } from "@playwright/test"
 
@@ -10,7 +10,7 @@ import { skyPalette } from "../src/sky.ts"
 import { rainfall } from "./glass.ts"
 import { scenes } from "./scene.ts"
 
-test("each Overlake palette paints a distinct sky with reduced motion", async (t) => {
+async function launch(t: TestContext) {
 	const browser = await chromium.launch({
 		...(process.env.CHROMIUM_PATH
 			? { executablePath: process.env.CHROMIUM_PATH }
@@ -18,6 +18,11 @@ test("each Overlake palette paints a distinct sky with reduced motion", async (t
 		args: ["--enable-unsafe-swiftshader"],
 	})
 	t.after(() => browser.close())
+	return browser
+}
+
+test("each Overlake palette paints a distinct sky with reduced motion", async (t) => {
+	const browser = await launch(t)
 	const page = await browser.newPage({
 		viewport: { width: 480, height: 300 },
 		reducedMotion: "reduce",
@@ -79,9 +84,10 @@ test("each Overlake palette paints a distinct sky with reduced motion", async (t
 				scene: "rain-day" | "cloudy-dusk" | "snow-day" | "partly-cloudy-day",
 				height: number,
 				time: number,
+				idle = false,
 			) {
 				c.style.height = height + "px"
-				painter.draw(scene, time)
+				painter.draw(scene, time, undefined, idle)
 				const pixels = new Uint8Array(600 * 100 * 4)
 				gl.readPixels(
 					0,
@@ -108,7 +114,7 @@ test("each Overlake palette paints a distinct sky with reduced motion", async (t
 			] as const) {
 				const full = render(scene, 300, 0.42)
 				const strip = render(scene, 100, 0.42)
-				const paused = render(scene, 100, 0.42)
+				const paused = render(scene, 100, 0.42, scene === "rain-day")
 				const later = render(scene, 100, 2.15)
 				results.push({
 					scene,
@@ -239,4 +245,118 @@ test("fresh streaks recede into beads that grow in place", () => {
 	assert.fail(
 		"expected a stationary bead to grow and outlast the surrounding film",
 	)
+})
+
+test("adaptive rendering preserves the rain pane and sleeps when still", async (t) => {
+	const browser = await launch(t)
+	const page = await browser.newPage({
+		viewport: { width: 160, height: 90 },
+		deviceScaleFactor: 2,
+		reducedMotion: "reduce",
+	})
+	await page.clock.install({ time: new Date("2026-01-01T00:00:00Z") })
+	await page.clock.pauseAt(new Date("2026-01-01T00:00:05Z"))
+	await page.goto("http://localhost:5197/#rain-day")
+	const canvas = page.locator("canvas")
+	await page.evaluate(() => {
+		const c = document.querySelector("canvas")!
+		const gl = c.getContext("webgl2")!
+		const draw = gl.drawArrays.bind(gl)
+		gl.drawArrays = (mode, first, count) => {
+			if (mode === gl.POINTS)
+				c.dataset.frames = String(Number(c.dataset.frames ?? 0) + 1)
+			draw(mode, first, count)
+		}
+		document.querySelector<HTMLButtonElement>("#motion")!.click()
+	})
+	async function count() {
+		await canvas.evaluate((c) => c.setAttribute("data-frames", "0"))
+		await page.clock.runFor(1000)
+		return Number(await canvas.getAttribute("data-frames"))
+	}
+	const active = await count()
+	await page.clock.fastForward(5100)
+	await page.clock.runFor(100)
+	const idle = await count()
+	assert.equal(
+		await canvas.evaluate((c) => (c as HTMLCanvasElement).width),
+		320,
+	)
+	await page.evaluate(() => document.dispatchEvent(new Event("pointerdown")))
+	const awake = await count()
+	await page.evaluate(() =>
+		document.querySelector<HTMLInputElement>("#save")!.click(),
+	)
+	const still = await count()
+	t.diagnostic(JSON.stringify({ active, idle, awake, still }))
+	assert.ok(active >= 29 && active <= 31)
+	assert.ok(idle >= 14 && idle <= 16)
+	assert.ok(awake >= 29 && awake <= 31)
+	assert.equal(still, 0)
+	await page.evaluate(() => {
+		document.querySelector<HTMLInputElement>("#save")!.click()
+		document.querySelector("canvas")!.dataset.palette = "snow-day"
+	})
+	await page.clock.fastForward(5100)
+	await page.clock.runFor(100)
+	const snow = await count()
+	t.diagnostic(JSON.stringify({ snow }))
+	assert.ok(snow >= 11 && snow <= 13)
+	assert.equal(
+		await canvas.evaluate((c) => (c as HTMLCanvasElement).width),
+		240,
+	)
+	await page.evaluate(() => document.dispatchEvent(new Event("keydown")))
+	await page.clock.runFor(100)
+	assert.equal(
+		await canvas.evaluate((c) => (c as HTMLCanvasElement).width),
+		320,
+	)
+})
+
+test("the five Skylights designs mount one visible pane each", async (t) => {
+	const browser = await launch(t)
+	const page = await browser.newPage({
+		viewport: { width: 390, height: 844 },
+		reducedMotion: "reduce",
+	})
+	const errors: Error[] = []
+	page.on("pageerror", (error) => errors.push(error))
+	await page.goto("http://localhost:5197/designs.html")
+	for (const name of ["today", "lock", "reading", "horizon", "start"]) {
+		await page.getByRole("link", { name, exact: true }).click()
+		const canvas = page.locator(
+			'main[data-design="' + name + '"] canvas:visible',
+		)
+		await canvas.first().waitFor()
+		assert.equal(await canvas.count(), 1, name)
+		assert.equal(
+			await canvas.evaluate((el) => {
+				const pane = el as HTMLCanvasElement
+				return (
+					pane.width === pane.clientWidth &&
+					pane.height === pane.clientHeight &&
+					pane.getContext("webgl2")?.getError() === 0
+				)
+			}),
+			true,
+			name,
+		)
+		assert.equal(await page.evaluate(() => document.body.scrollWidth), 390)
+	}
+	const grid = page.locator("tile-grid > canvas")
+	assert.equal(
+		await grid.evaluate(
+			(c) => getComputedStyle(c).clipPath.split("M").length - 1,
+		),
+		5,
+	)
+	await page.locator("#weather").selectOption("rain")
+	await page.locator("#time").selectOption("dusk")
+	await page.locator('html[data-palette="rain-dusk"]').waitFor()
+	await page.locator("#hide").click()
+	await page.keyboard.press("Escape")
+	await page.locator("#sky").click()
+	await page.locator('canvas[data-palette="rain-dusk"]').waitFor()
+	assert.deepEqual(errors, [])
 })
