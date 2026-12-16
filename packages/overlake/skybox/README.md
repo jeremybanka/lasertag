@@ -64,10 +64,11 @@ the glass and catch-up is capped at one weather second per draw.
 A drop slides when its weight overcomes pinning and can stick again as it
 loses water. The two thresholds follow
 [Kaneda, Kagawa and Yamashita’s glass model](https://home.hiroshima-u.ac.jp/kin/publications/CA93/wdroplet.html).
-Each run deposits water into a chain of connected channels. Side branches
-drain toward the moving front, narrowing as they empty. The renderer combines
-the drops and channels into one surface before calculating refraction and
-highlights. This is a reduced model for the study, with visually tuned flow
+Each run spreads a shallow streak across most of the width of the passing
+drop. As it drains, some water gathers into new beads at irregular points
+on the glass. The shader tracks film and bead height separately so that the
+streak can fade while the beads keep their rounded reflections.
+This is a reduced model for the study, with visually tuned flow
 rates and contact angles.
 
 For a timing reference, watch the upper-right drop at 2.8–3.2 seconds in
