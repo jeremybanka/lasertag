@@ -1,15 +1,42 @@
 @import "../src/brahmin.css";
 body {
 	margin: 0;
-	background: #0c1727;
+	background: #111112;
 	color: white;
 	font-family: Brahmin, sans-serif;
 }
-canvas {
+main {
 	position: fixed;
 	inset: 0;
+	display: grid;
+	place-items: center;
+}
+canvas {
+	display: block;
 	width: 100%;
 	height: 100%;
+	min-width: 0;
+	min-height: 0;
+	view-transition-name: sky;
+}
+main:not([data-frame="full"]) {
+	bottom: min(32vh, 235px);
+	grid-template-rows: minmax(0, 1fr);
+	grid-template-columns: minmax(0, 1fr);
+}
+[data-frame="tile"] canvas {
+	width: auto;
+	height: min(53vh, 80vw);
+	aspect-ratio: 1;
+}
+[data-frame="tall"] canvas {
+	width: auto;
+	height: min(59vh, 120vw);
+	aspect-ratio: 9/16;
+}
+[data-frame="strip"] canvas {
+	width: 90vw;
+	height: min(15vw, 32vh);
 }
 footer {
 	position: fixed;
@@ -17,39 +44,53 @@ footer {
 	display: flex;
 	align-items: end;
 	justify-content: space-between;
-	padding: 10vh 5vw 5vh;
-	background: linear-gradient(transparent, #031023dc);
+	padding: 12vh 5vw 5vh;
+	background: linear-gradient(transparent, #07111de6 88%);
+	pointer-events: none;
+}
+footer > * {
+	pointer-events: auto;
 }
 h1 {
 	text-transform: uppercase;
 	letter-spacing: 0.16em;
 	font-size: 13px;
 	font-weight: 500;
-	margin: 0 0 0.5em 0.24em;
+	margin: 0 0 0.65em 0.18em;
 }
-nav, .tools {
+nav, .tools, #frames {
 	display: flex;
-	gap: 2vw;
+	align-items: center;
+	gap: 1.75vw;
 }
-a {
-	color: #fffa;
+a, #frames button {
+	color: #ffffffb5;
 	text-decoration: none;
-	font-size: clamp(28px, 5vw, 74px);
+	font-size: clamp(23px, 3.17vw, 60px);
 	font-weight: 200;
-	line-height: 1.1;
+	line-height: 1.18;
 	letter-spacing: -0.035em;
+	white-space: nowrap;
 }
-a[aria-current] {
+#time {
+	margin-top: 0.52em;
+}
+#time a {
+	font-size: clamp(20px, 2.1vw, 36px);
+	font-weight: 300;
+}
+a[aria-current], #time a[aria-current], #frames button[aria-pressed="true"] {
 	color: white;
-	font-weight: 400;
+	font-weight: 500;
 }
 .tools {
-	gap: 12px;
+	gap: 8px;
 }
 button {
 	display: grid;
 	place-items: center;
 	color: inherit;
+	font: inherit;
 	background: none;
 	border: none;
 	padding: 6px;
@@ -65,36 +106,109 @@ svg {
 	border-radius: 50%;
 	padding: 5px;
 }
-button:active svg {
+button:active svg, [aria-expanded="true"] svg {
 	background: white;
 	stroke: black;
+}
+#settings {
+	position: absolute;
+	right: 5vw;
+	bottom: calc(5vh + 70px);
+	width: min(300px, 78vw);
+	background: #101217ed;
+	padding: 20px 24px;
+}
+#frames, label {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+}
+#frames button {
+	padding: 0;
+	font-size: 25px;
+}
+label {
+	margin-top: 1.05em;
+	font-size: 18px;
+}
+input {
+	width: 100%;
+	margin: 10px 0 0;
+	accent-color: white;
 }
 [hidden] {
 	display: none;
 }
-@media (max-width: 700px) {
+@media (max-width: 850px) {
 	footer {
-		padding: 15vh 5vw 4vh;
+		padding: 13vh 4vw 4vh;
 	}
 	.tools {
 		position: absolute;
 		right: 3vw;
-		bottom: calc(4vh + 11vw);
+		bottom: calc(4vh + 12vw + 24px);
 		gap: 0;
 	}
-	a {
-		font-size: 9.2vw;
+	#settings {
+		right: 4vw;
+		bottom: calc(4vh + 12vw + 80px);
 	}
 	nav {
-		gap: 3.4vw;
+		gap: 2.5vw;
+	}
+	a {
+		font-size: 4.15vw;
+	}
+	#time {
+		gap: 4vw;
+	}
+	#time a {
+		font-size: 4.65vw;
 	}
 	svg {
 		width: 22px;
 		height: 22px;
 	}
 }
-@media (max-width: 340px) {
-	h1 {
-		font-size: 10px;
+@media (max-width: 500px) {
+	#frames button {
+		font-size: min(25px, 6vw);
 	}
+	nav {
+		justify-content: space-between;
+		width: 92vw;
+		gap: 0;
+	}
+	a {
+		font-size: 4.85vw;
+		font-weight: 300;
+	}
+	#time {
+		justify-content: start;
+	}
+	#time a {
+		font-size: 5.8vw;
+	}
+	h1 {
+		font-size: 11px;
+		margin-bottom: 1.45em;
+	}
+}
+@media (max-height: 500px) and (min-width: 520px) {
+	footer {
+		padding-bottom: 2vh;
+	}
+	.tools {
+		position: static;
+	}
+	a, #time a {
+		font-size: clamp(14px, 2.9vw, 22px);
+	}
+	#settings {
+		bottom: calc(2vh + 100px);
+	}
+}
+body:has(footer[hidden]) main {
+	bottom: 0;
 }

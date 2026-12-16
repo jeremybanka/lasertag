@@ -18,6 +18,26 @@ export const windowView =
 in vec2 uv;
 uniform sampler2D sky;
 
+// Star positions stay fixed while the cloud transmittance moves above them.
+float stars(vec2 pixel) {
+	float sum=0.;
+	for(int i=0;i<3;i++){
+		float layer=float(i);
+		float spacing=(18.+layer*23.)*scale;
+		vec2 pos=pixel/spacing+layer*37.;
+		vec2 cell=floor(pos);
+		float key=noise(cell);
+		vec2 center=vec2(noise(cell+13.),noise(cell+91.))*.78+.11;
+		vec2 delta=(fract(pos)-center)*spacing;
+		float d=length(delta);
+		float sparkle=.82+.18*sin(time*(.68+key)+center.x*53.);
+		float radius=(.48+.21*layer)*scale;
+		float strength=smoothstep(.49,.97,key);
+		sum+=strength*sparkle*(exp(-d*d/(radius*radius))+.16*exp(-d/(radius*2.)));
+	}
+	return sum;
+}
+
 float streaks(vec2 p) {
 	float value=0.;
 	for(int i=0;i<3;i++){
@@ -34,7 +54,11 @@ float streaks(vec2 p) {
 void main() {
 	vec2 p=gl_FragCoord.xy/size.y;
 	vec2 st=wind(uv);
-	vec3 c=textureLod(sky,st,rain ? 5.1 : snow ? 1.5 : 0.).rgb;
+	vec4 view=textureLod(sky,st,rain ? 5.1 : snow ? 1.5 : 0.);
+	vec3 c=view.rgb;
+	if (night && (clearSky || broken)) {
+		c+=vec3(1.,.906,.817)*stars(gl_FragCoord.xy)*view.a;
+	}
 	if(rain) {
 		c+=.011*streaks(p)+grain()*.013;
 	} else if(snow) {
@@ -48,23 +72,27 @@ void main() {
 		}
 		vec2 scatter=vec2(noise(p*431.),noise(p*537.))-.5;
 		c=mix(c,textureLod(sky,st+scatter*.035,4.5).rgb,film*.78);
-		c=mix(c,vec3(.88,.935,.99),film*.14);
-		c+=film*(.065*frost+grain()*.058);
+		c=mix(c,skylight(),film*(night ? .09 : .14));
+		c+=skylight()*film*(.065*frost+grain()*.058);
 	}
 	color=vec4(c+grain()*.014,1.);
 }
 `
-// Sprites use CSS-independent radii, expressed as fractions of the height.
+// A single magnification for both axes preserves the lens curvature.
 export const points = `#version 300 es
 layout(location=0) in vec4 particle;
 uniform vec2 size;
+uniform float zoom;
 out float seed;
 out float radius;
 void main(){
-	radius = particle.z*size.y;
+	radius = particle.z*size.y*zoom;
 	seed=particle.w;
 	gl_PointSize=ceil(2.65*radius);
-	gl_Position=vec4(particle.xy*vec2(size.y/size.x,1.)*2.-1.,0.,1.);
+	// Bias a short crop toward the larger beads in the upper half.
+	float anchor=.5+.22*smoothstep(1.25,3.,zoom);
+	float y=(particle.y-anchor)*zoom+anchor;
+	gl_Position=vec4(vec2(particle.x*zoom*size.y/size.x,y)*2.-1.,0.,1.);
 }
 `
 
@@ -102,19 +130,19 @@ void main() {
 	float edge=smoothstep(1.-width-aa,1.-width*.65+aa,r);
 	lens*=1.-.071*max(0.,p.y);
 	lens+=.037*smoothstep(.1,.93,-p.y);
-	lens=mix(lens,vec3(.018,.073,.091),edge*(.73+.165*up));
+	lens=mix(lens,night ? vec3(.012,.009,.007) : behind*.085,edge*(.73+.165*up));
 	// Backlight converges to a point on the lower lip of the drop.
 	float angle=a+1.37+.26*sin(k);
 	vec2 light=vec2(2.*sin(.5*angle),r-.925);
 	float spot=exp(-dot(light,light)*133.);
 	float glint=exp(-dot(light,light)*34.);
 	float base=smoothstep(.24,.93,-p.y);
-	lens+=vec3(.87,.96,1.)*(base*.056+.26*glint+1.29*spot);
+	lens+=skylight()*(base*.056+.26*glint+1.29*spot);
 	// A broken reflection of the bright sky follows the far rim.
 	vec2 fleck=vec2(a-.84-.32*cos(k),r-.919);
-	lens+=.84*exp(-dot(fleck,fleck)*208.);
+	lens+=skylight()*.84*exp(-dot(fleck,fleck)*208.);
 	fleck.x+=.21;
-	lens+=.48*exp(-dot(fleck,fleck)*430.);
+	lens+=skylight()*.48*exp(-dot(fleck,fleck)*430.);
 	float cover=1.-smoothstep(1.-aa,1.+aa,r);
 	color=vec4(lens+grain()*.014,cover*(.61+.39*smoothstep(1.,5.,radius)));
 }
@@ -135,6 +163,6 @@ void main(){
 	r+=.115*sin(atan(p.y,p.x+.00001)*5.+roll)*(1.-blur);
 	float a=1.-smoothstep(.42-.41*blur,1.17,r);
 	a*=1.-.38*ice(gl_FragCoord.xy/size.y);
-	color=vec4(.93,.975,1.,a*(.54+seed*.46)*(1.-.6*blur));
+	color=vec4(skylight(),a*(.54+seed*.46)*(1.-.6*blur));
 }
 `

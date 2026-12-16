@@ -1,91 +1,126 @@
-import type { Sky } from "./paint.ts"
-import { paint, skies } from "./paint.ts"
+import { DAYPARTS, SKY_CONDITIONS, skyPalette } from "../src/sky.ts"
+import { animateSky } from "./animate.ts"
+import { DEFAULT_SCALE } from "./paint.ts"
+import { sceneFor } from "./scene.ts"
 
+const stage = document.querySelector("main")!
 const canvas = document.querySelector("canvas")!
 const footer = document.querySelector("footer")!
 const motion = document.querySelector<HTMLButtonElement>("#motion")!
+const sizes = document.querySelector<HTMLButtonElement>("#sizes")!
+const settings = document.querySelector<HTMLElement>("#settings")!
+const scale = document.querySelector<HTMLInputElement>("#scale")!
+const output = document.querySelector("output")!
 const reduced = matchMedia("(prefers-reduced-motion: reduce)")
-let playing = !reduced.matches
-let time = 0
-let previous = performance.now()
-let frame = 0
-let renderer = paint(canvas)
-let scene: Sky = skies[0]
+let scene = sceneFor(location.hash.slice(1))
+canvas.dataset.palette = skyPalette(scene.condition, scene.daypart)
+const animation = animateSky(canvas)
 
-function redraw() {
-	renderer?.draw(scene, time)
+function links(id: string, options: readonly string[]) {
+	const container = document.getElementById(id)!
+	return options.map((value) => {
+		const a = document.createElement("a")
+		a.textContent = value.replace("-", " ")
+		container.append(a)
+		return a
+	})
 }
+
+const conditions = links("weather", SKY_CONDITIONS)
+const times = links("time", DAYPARTS)
 
 function select() {
-	scene = skies.find((s) => "#" + s === location.hash) ?? skies[0]
+	scene = sceneFor(location.hash.slice(1))
+	const { condition, daypart } = scene
+	for (const [i, a] of conditions.entries())
+		a.href = "#" + skyPalette(SKY_CONDITIONS[i]!, daypart)
+	for (const [i, a] of times.entries())
+		a.href = "#" + skyPalette(condition, DAYPARTS[i]!)
 	for (const a of document.links) {
-		if (a.hash === "#" + scene) a.setAttribute("aria-current", "page")
+		if (a.hash === "#" + skyPalette(condition, daypart))
+			a.setAttribute("aria-current", "true")
 		else a.removeAttribute("aria-current")
 	}
-	redraw()
+	canvas.dataset.palette = skyPalette(condition, daypart)
 }
 
-function run(now: number) {
-	if (now - previous >= 1000 / 30 - 1) {
-		time += Math.min(0.1, (now - previous) * 0.001)
-		previous = now
-		redraw()
-	}
-	frame = requestAnimationFrame(run)
+function panel(open: boolean) {
+	settings.hidden = !open
+	sizes.setAttribute("aria-expanded", String(open))
 }
 
-function schedule() {
-	cancelAnimationFrame(frame)
-	previous = performance.now()
-	if (playing && renderer && !document.hidden)
-		frame = requestAnimationFrame(run)
+function toggleControls() {
+	panel(false)
+	footer.hidden = !footer.hidden
 }
 
-function playback(play: boolean) {
-	playing = play
+function adjust() {
+	output.value = scale.valueAsNumber.toFixed(2) + "×"
+	if (animation) animation.scale = scale.valueAsNumber
+}
+
+function step<T>(values: readonly T[], value: T, direction: number) {
+	return values[
+		(values.indexOf(value) + direction + values.length) % values.length
+	]!
+}
+
+function motionLabel(play = animation?.playing) {
 	motion.setAttribute("aria-label", play ? "Pause" : "Play")
 	motion
 		.querySelector("path")!
 		.setAttribute("d", play ? "M11 8v16m10-16v16" : "M11 7l13 9-13 9Z")
-	schedule()
 }
 
 function start() {
-	if (!renderer) {
+	if (!animation) {
 		footer.textContent =
 			"These skies need WebGL 2. Enable hardware acceleration to see them."
 		return
 	}
-	motion.onclick = () => playback(!playing)
-	document.querySelector<HTMLButtonElement>("#hide")!.onclick = () => {
-		footer.hidden = true
+	motion.onclick = () => {
+		animation.playing = !animation.playing
+		motionLabel()
 	}
-	canvas.onclick = () => {
-		footer.hidden = !footer.hidden
-	}
+	sizes.onclick = () => panel(Boolean(settings.hidden))
+	const frames = document.querySelectorAll<HTMLButtonElement>("#frames button")
+	for (const button of frames)
+		button.onclick = () => {
+			stage.dataset.frame = button.textContent
+			for (const item of frames)
+				item.setAttribute("aria-pressed", String(item === button))
+		}
+	scale.value = String(DEFAULT_SCALE)
+	scale.oninput = adjust
+	output.value = DEFAULT_SCALE.toFixed(2) + "×"
+	document.querySelector<HTMLButtonElement>("#hide")!.onclick = toggleControls
+	stage.onclick = toggleControls
 	window.onkeydown = (e) => {
-		if (e.key === "Escape") footer.hidden = false
+		if (e.key === "Escape") {
+			panel(false)
+			footer.hidden = false
+		}
+		if (e.target === scale || e.altKey || e.metaKey || e.ctrlKey) return
+		const { condition, daypart } = scene
 		if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
-			const step = e.key === "ArrowLeft" ? -1 : 1
-			location.hash =
-				skies[(skies.indexOf(scene) + skies.length + step) % skies.length]!
+			location.hash = skyPalette(
+				step(SKY_CONDITIONS, condition, e.key === "ArrowRight" ? 1 : -1),
+				daypart,
+			)
+		}
+		if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+			location.hash = skyPalette(
+				condition,
+				step(DAYPARTS, daypart, e.key === "ArrowDown" ? 1 : -1),
+			)
 		}
 	}
-	window.onhashchange = select
-	reduced.onchange = () => playback(!reduced.matches)
-	document.onvisibilitychange = schedule
-	canvas.addEventListener("webglcontextlost", (event) => {
-		event.preventDefault()
-		renderer = null
-		schedule()
-	})
-	canvas.addEventListener("webglcontextrestored", () => {
-		renderer = paint(canvas)
-		redraw()
-		schedule()
-	})
-	new ResizeObserver(redraw).observe(canvas)
+	window.onhashchange = () => {
+		if (reduced.matches || !document.startViewTransition) select()
+		else document.startViewTransition(select)
+	}
+	reduced.addEventListener("change", () => motionLabel(!reduced.matches))
 	select()
-	playback(playing)
+	motionLabel()
 }
 start()

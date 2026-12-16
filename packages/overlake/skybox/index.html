@@ -7,18 +7,17 @@
 		<link rel="stylesheet" href="./style.css">
 	</head>
 	<body>
-		<canvas aria-hidden="true"></canvas>
+		<main data-frame="full"><canvas aria-hidden="true"></canvas></main>
 		<footer>
-			<div>
+			<div class="choices">
 				<h1>overlake skies</h1>
-				<nav aria-label="Sky">
-					<a href="#rain">rain</a>
-					<a href="#snow">snow</a>
-					<a href="#dawn">dawn</a>
-					<a href="#dusk">dusk</a>
-				</nav>
+				<nav id="weather" aria-label="Weather"></nav>
+				<nav id="time" aria-label="Time of day"></nav>
 			</div>
 			<div class="tools">
+				<button id="sizes" title="Size and framing" aria-label="Size and framing" aria-expanded="false" aria-controls="settings">
+					<svg viewBox="0 0 32 32"><path d="M4 10h7m5 0h12M4 22h14m5 0h5M11 6h5v8h-5zM18 18h5v8h-5z"/></svg>
+				</button>
 				<button id="motion" aria-label="Pause">
 					<svg viewBox="0 0 32 32"><path d="M11 8v16m10-16v16"/></svg>
 				</button>
@@ -26,6 +25,16 @@
 					<svg viewBox="0 0 32 32"><path d="M5 13V5h8m6 0h8v8m0 6v8h-8m-6 0H5v-8"/></svg>
 				</button>
 			</div>
+			<section id="settings" aria-label="Size and framing" hidden>
+				<div id="frames" role="group" aria-label="Preview shape">
+					<button aria-pressed="true">full</button>
+					<button aria-pressed="false">strip</button>
+					<button aria-pressed="false">tile</button>
+					<button aria-pressed="false">tall</button>
+				</div>
+				<label for="scale">scale <output for="scale"></output></label>
+				<input id="scale" type="range" min="1" max="2" step=".05" value="1.25">
+			</section>
 		</footer>
 		<script type="module" src="./main.ts"></script>
 	</body>
