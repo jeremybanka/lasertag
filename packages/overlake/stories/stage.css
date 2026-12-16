@@ -257,3 +257,40 @@ demo-prose {
 	max-width: 62ch;
 	line-height: 1.5;
 }
+
+/* Signs standing close together in a corner of the glass. */
+demo-corner {
+	display: flex;
+	gap: 8px;
+	position: absolute;
+}
+
+demo-middle {
+	position: absolute;
+	translate: -50% -50%;
+}
+
+demo-question {
+	--sigil-ground: var(--bg-soft-2);
+	display: block;
+	position: absolute;
+	inset: 36% 0 auto;
+	background: var(--bg-soft-2);
+}
+
+demo-question > sigil-mark {
+	position: absolute;
+	left: calc(22% - 88px);
+	bottom: 16px;
+}
+
+demo-answer {
+	display: block;
+	padding: var(--space-2) var(--space-2) var(--space-2) calc(22% + 32px);
+}
+
+demo-answer h2 {
+	margin: 0 0 var(--space-1);
+	font-size: var(--font-size-extra-large);
+	font-weight: var(--font-weight-light);
+}

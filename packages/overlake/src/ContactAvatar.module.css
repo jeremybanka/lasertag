@@ -18,6 +18,11 @@ contact-avatar.class {
 		--avatar-size: var(--tile-size);
 	}
 
+	&[data-sigil] {
+		background: none;
+		color: var(--fg-color);
+	}
+
 	> img {
 		width: 100%;
 		height: 100%;

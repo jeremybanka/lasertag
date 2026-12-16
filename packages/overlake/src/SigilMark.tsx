@@ -1,0 +1,152 @@
+import type { ForwardableProps, SpaElement } from "@atom.io/spa"
+import { onCleanup, onMount } from "@atom.io/spa"
+
+import css from "./SigilMark.module.css"
+import type { SigilOptions } from "./sigils.ts"
+import { sigilPath, sigilSeed } from "./sigils.ts"
+
+/** One coming and going: in, a rest, out, and a breath with nothing there. */
+const BEAT = { in: 1.1, out: 3.9, gone: 4.6, all: 5 }
+const STEPS = 24
+
+const progress = (seconds: number): number => {
+	const at = seconds % BEAT.all
+	const left = (BEAT.gone - at) / (BEAT.gone - BEAT.out)
+	return Math.max(0, Math.min(1, at / BEAT.in, left))
+}
+
+/**
+ * A sigil: a square sign made from a name, for telling things apart at a
+ * glance. Experimental.
+ *
+ * It is a picture of an id. The same `name` is always the same sign, so it
+ * suits people without photos, documents, devices and days. It means
+ * nothing, so do not use it where an icon would say what something does.
+ * `seed` deals one without a name.
+ *
+ * `look` is how it is made. `ink` is flat, for the page. The others go over
+ * a window onto the sky: `polished` wipes the grain off the glass and darkens
+ * it a little, `frosted` blurs the weather and catches some light, and
+ * `ground` takes the glass toward the surface beside it, which is
+ * `--sigil-ground` or the page. They soften by themselves as they get
+ * bigger; `strength` is more or less than that.
+ *
+ * On a window, keep it small and in a corner, or a few close together.
+ * Centered and large is for a screen with nothing else on it, such as a lock
+ * screen. Keep it upright on an upright window; on a slanted one it looks
+ * pasted on.
+ *
+ * `arriving` fills it in from the middle and lets it go again, over and over,
+ * for waiting. Under `prefers-reduced-motion` it holds still.
+ *
+ * It is as wide as a tile icon until `width` says otherwise. With a `label` it
+ * is an image of that; without one it is decoration.
+ */
+export function SigilMark(
+	props: ForwardableProps<
+		Partial<Omit<SigilOptions, `arrived`>> & {
+			name?: string
+			look?: `ink` | `polished` | `frosted` | `ground`
+			strength?: number
+			arriving?: boolean
+			width?: string
+			label?: string
+		}
+	>,
+): SpaElement {
+	let mark: HTMLElement | null = null
+	let sizes: ResizeObserver | null = null
+	let size = 0
+	let frame = 0
+	let options: SigilOptions = { seed: 1 }
+	let arriving = false
+	let cuts = new Map<number, string>()
+
+	/** The sign at the size it is now, with this many steps of it arrived. */
+	const cut = (step = STEPS): string => {
+		const known = cuts.get(step)
+		if (known !== undefined) return known
+		const path =
+			size < 1 || step === 0
+				? ``
+				: sigilPath({ ...options, arrived: step / STEPS }, size)
+		// With nothing in it yet, the shape is still a shape, and shows nothing.
+		const shape = `path("${path || `M0 0Z`}")`
+		cuts.set(step, shape)
+		return shape
+	}
+
+	const run = () => {
+		cancelAnimationFrame(frame)
+		frame = 0
+		if (!mark) return
+		mark.style.clipPath = cut()
+		if (!arriving || matchMedia(`(prefers-reduced-motion: reduce)`).matches) {
+			return
+		}
+		const start = performance.now()
+		let shown = -1
+		const tick = (now: number) => {
+			frame = requestAnimationFrame(tick)
+			const step = Math.round(progress((now - start) / 1000) * STEPS)
+			if (step === shown || !mark) return
+			shown = step
+			mark.style.clipPath = cut(step)
+		}
+		tick(start)
+	}
+
+	/** Reads every prop that shapes the sign, so a change to one redraws it. */
+	const shape = (): string => {
+		options = {
+			seed:
+				props.name === undefined ? (props.seed ?? 1) : sigilSeed(props.name),
+			family: props.family,
+			cells: props.cells ?? 15,
+			ink: props.ink ?? (props.family ? undefined : 0.3),
+		}
+		arriving = props.arriving ?? false
+		cuts = new Map()
+		if (mark && size) run()
+		return String(options.seed)
+	}
+
+	onMount(() => {
+		if (!mark) return
+		sizes = new ResizeObserver(([entry]) => {
+			const width = entry?.contentRect.width ?? 0
+			if (width === size || !mark) return
+			size = width
+			cuts = new Map()
+			mark.style.setProperty(
+				`--sigil-size`,
+				Math.min(1, Math.max(0, (size - 72) / 208)).toFixed(3),
+			)
+			run()
+		})
+		sizes.observe(mark)
+	})
+	onCleanup(() => {
+		sizes?.disconnect()
+		cancelAnimationFrame(frame)
+	})
+
+	return (
+		<sigil-mark
+			class={css.class}
+			data-seed={shape()}
+			data-look={props.look ?? `ink`}
+			role={props.label ? `img` : undefined}
+			aria-label={props.label}
+			aria-hidden={props.label ? undefined : `true`}
+			style={{
+				"clip-path": `path("M0 0Z")`,
+				"--sigil-strength": props.strength ?? 1,
+				width: props.width,
+			}}
+			ref={(element) => {
+				mark = element
+			}}
+		/>
+	)
+}

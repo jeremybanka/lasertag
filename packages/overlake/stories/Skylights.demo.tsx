@@ -1,11 +1,14 @@
 import type { Children, SpaElement } from "@atom.io/spa"
 
+import { ContactAvatar } from "../src/ContactAvatar.tsx"
 import { ContourBackdrop } from "../src/ContourBackdrop.tsx"
 import { reliefToward } from "../src/contours.ts"
 import { FirBackdrop } from "../src/FirBackdrop.tsx"
 import { ListRow } from "../src/ListRow.tsx"
 import { MetroIcon } from "../src/MetroIcon.tsx"
 import { NoiseGrain } from "../src/NoiseGrain.tsx"
+import { PushButton } from "../src/PushButton.tsx"
+import { SigilMark } from "../src/SigilMark.tsx"
 import { SkyLight } from "../src/SkyLight.tsx"
 import { StartTile } from "../src/StartTile.tsx"
 import { TileGrid } from "../src/TileGrid.tsx"
@@ -278,6 +281,155 @@ export function Reading(): SpaElement {
 			</Place>
 			<Place x={8} y={52} width={44}>
 				<Prose />
+			</Place>
+		</Screen>
+	)
+}
+
+/** People without photos: each name is its own sign, always the same one. */
+export function PeopleAsSigils(): SpaElement {
+	return (
+		<Screen>
+			<SkyLight x={[0.5, 0.53]} />
+			<Place x={6} y={8} width={42}>
+				<Title title="people" />
+			</Place>
+			<Place x={6} y={30} width={38}>
+				{MAIL.map(([name, said]) => (
+					<ListRow
+						key={name}
+						primary={name}
+						secondary={said}
+						leading={<ContactAvatar fallback="sigil" name={name} />}
+					/>
+				))}
+			</Place>
+			<Place x={60} y={14} width={34}>
+				<SigilMark name={MAIL[0][0]} width="min(24vw, 38vh)" />
+			</Place>
+			<Place x={60} y={62} width={34}>
+				<Rows head={MAIL[0][0]} rows={[[MAIL[0][1], `9:12`]]} />
+			</Place>
+		</Screen>
+	)
+}
+
+const SHEETS = [
+	[`sheet 14`, `today · 4.2 MB`],
+	[`lookout panorama`, `yesterday · 18 MB`],
+	[`signage, draft C`, `Friday · 860 KB`],
+	[`winter closures`, `2 Dec · 44 KB`],
+	[`north approach`, `28 Nov · 1.1 MB`],
+	[`gate log`, `21 Nov · 12 KB`],
+] as const
+
+/** Documents told apart by their signs, and the open one's in the corner. */
+export function DocumentsAsSigils(): SpaElement {
+	return (
+		<Screen>
+			<SkyLight depth="tile" x={[0.76, 0.94]} />
+			<demo-corner style={{ right: `calc(6% + 20px)`, bottom: `20px` }}>
+				<SigilMark look="polished" name={SHEETS[0][0]} width="64px" />
+			</demo-corner>
+			<Place x={6} y={8} width={60}>
+				<Title title={SHEETS[0][0]} note="Contours, third proof" />
+			</Place>
+			<Place x={6} y={38} width={34}>
+				{SHEETS.map(([name, about]) => (
+					<ListRow
+						key={name}
+						primary={name}
+						secondary={about}
+						leading={<SigilMark name={name} />}
+					/>
+				))}
+			</Place>
+		</Screen>
+	)
+}
+
+/** A few signs close together in a corner of the glass. */
+export function SigilsInTheCorner(): SpaElement {
+	return (
+		<Screen>
+			<SkyLight depth="tile" x={[0.62, 0.86]} />
+			<demo-corner style={{ right: `calc(14% + 20px)`, bottom: `20px` }}>
+				{SHEETS.slice(0, 3).map(([name]) => (
+					<SigilMark key={name} look="frosted" name={name} width="56px" />
+				))}
+			</demo-corner>
+			<Place x={6} y={8} width={50}>
+				<Title title="today" note="Tuesday 15 December" />
+			</Place>
+			<Place x={6} y={40} width={34}>
+				<Rows head="next up" rows={AGENDA} />
+			</Place>
+		</Screen>
+	)
+}
+
+/** The day's sign, large and centered, on a screen with nothing else on it. */
+export function LockScreen(): SpaElement {
+	return (
+		<Screen>
+			<SkyLight depth="tile" x={[0.52, 0.88]} />
+			<Place x={6} y={58} width={42}>
+				<Title title="4:31" note="Tuesday 15 December" />
+			</Place>
+			<demo-middle style={{ left: `70%`, top: `50%` }}>
+				<SigilMark
+					cells={27}
+					look="polished"
+					name="2026-12-15"
+					strength={1.8}
+					width="min(31vw, 62vh)"
+				/>
+			</demo-middle>
+		</Screen>
+	)
+}
+
+/** Waiting: the sign fills in from the middle, rests, and goes. */
+export function Arriving(): SpaElement {
+	return (
+		<Screen>
+			<SkyLight depth="tile" x={[0.4, 0.6]} />
+			<demo-middle style={{ left: `50%`, top: `46%` }}>
+				<SigilMark
+					arriving
+					cells={21}
+					label="Opening"
+					look="frosted"
+					name="north approach"
+					strength={1.6}
+					width="min(16vw, 32vh)"
+				/>
+			</demo-middle>
+			<Place x={6} y={72} width={32}>
+				<Title title="opening" note="The north approach" />
+			</Place>
+		</Screen>
+	)
+}
+
+/** The sheet's sign on its question, in the color of the question itself. */
+export function QuestionAboutASheet(): SpaElement {
+	return (
+		<Screen>
+			<demo-question>
+				<SkyLight depth="tile" x={[0, 0.22]} />
+				<SigilMark look="ground" name={SHEETS[0][0]} width="72px" />
+				<demo-answer>
+					<h2>Delete sheet 14?</h2>
+					<p>It goes from every device, and the contours with it.</p>
+					<demo-row>
+						<PushButton>delete</PushButton>
+						<PushButton>keep</PushButton>
+					</demo-row>
+				</demo-answer>
+			</demo-question>
+			<Place x={6} y={8} width={50}>
+				<Title title="inbox" />
 			</Place>
 		</Screen>
 	)
