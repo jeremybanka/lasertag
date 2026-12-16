@@ -1,0 +1,410 @@
+{
+	"savedAt": 1797379216509,
+	"current": "splash-roof",
+	"swapped": false,
+	"answers": {
+		"sigil-wheel": {
+			"verdict": "like",
+			"note": "",
+			"settings": {
+				"condition": "cloudy",
+				"daypart": "dawn",
+				"depth": "deep",
+				"grain": "none",
+				"seed": 1,
+				"knobs": {}
+			}
+		},
+		"sigil-stave": {
+			"verdict": "like",
+			"note": "",
+			"settings": {
+				"condition": "clear",
+				"daypart": "dawn",
+				"depth": "deep",
+				"grain": "none",
+				"seed": 1,
+				"knobs": {}
+			}
+		},
+		"sigil-knot": {
+			"verdict": "like",
+			"note": "",
+			"settings": {
+				"condition": "rain",
+				"daypart": "dusk",
+				"depth": "deep",
+				"grain": "none",
+				"seed": 1,
+				"knobs": {}
+			}
+		},
+		"sigil-bough": {
+			"verdict": "like",
+			"note": "",
+			"settings": {
+				"condition": "snow",
+				"daypart": "day",
+				"depth": "deep",
+				"grain": "none",
+				"seed": 1,
+				"knobs": {}
+			}
+		},
+		"sigil-blot": {
+			"verdict": "like",
+			"note": "",
+			"settings": {
+				"condition": "cloudy",
+				"daypart": "dawn",
+				"depth": "deep",
+				"grain": "none",
+				"seed": 1,
+				"knobs": {}
+			}
+		},
+		"sigil-between": {
+			"verdict": "like",
+			"note": "",
+			"settings": {
+				"condition": "clear",
+				"daypart": "dusk",
+				"depth": "deep",
+				"grain": "none",
+				"seed": 1,
+				"knobs": {}
+			}
+		},
+		"sigil-turned": {
+			"verdict": "like",
+			"note": "",
+			"settings": {
+				"condition": "partly-cloudy",
+				"daypart": "night",
+				"depth": "deep",
+				"grain": "none",
+				"seed": 3,
+				"knobs": {}
+			}
+		},
+		"sigil-coarse": {
+			"verdict": "like",
+			"note": "These are probably my favorite",
+			"settings": {
+				"condition": "clear",
+				"daypart": "day",
+				"depth": "deep",
+				"grain": "none",
+				"seed": 4,
+				"knobs": {}
+			}
+		},
+		"sigil-fine": {
+			"verdict": "like",
+			"note": "This is also awesome though",
+			"settings": {
+				"condition": "rain",
+				"daypart": "night",
+				"depth": "deep",
+				"grain": "none",
+				"seed": 7,
+				"knobs": {}
+			}
+		},
+		"glass-clear": {
+			"verdict": "like",
+			"note": "Correct in principle, but should tend to be smaller, clustered into a corner, or, if placed at such a large size, slightly less contrasted",
+			"settings": {
+				"condition": "rain",
+				"daypart": "dawn",
+				"depth": "tile",
+				"grain": "both",
+				"seed": 2,
+				"knobs": {}
+			}
+		},
+		"glass-frost": {
+			"verdict": "like",
+			"note": "Good, but again it doesn't need to catch this much light or be this frosted at this size.",
+			"settings": {
+				"condition": "partly-cloudy",
+				"daypart": "day",
+				"depth": "tile",
+				"grain": "both",
+				"seed": 2,
+				"knobs": {}
+			}
+		},
+		"glass-etched": {
+			"verdict": "dislike",
+			"note": "Overkill, but there's maybe some potential here.",
+			"settings": {
+				"condition": "clear",
+				"daypart": "dusk",
+				"depth": "tile",
+				"grain": "ground",
+				"seed": 2,
+				"knobs": {}
+			}
+		},
+		"glass-cut": {
+			"verdict": "like",
+			"note": "Good stuff for a splash page for the design system",
+			"settings": {
+				"condition": "partly-cloudy",
+				"daypart": "dusk",
+				"depth": "tile",
+				"grain": "sky",
+				"seed": 6,
+				"knobs": {}
+			}
+		},
+		"glass-giant": {
+			"verdict": "dislike",
+			"note": "",
+			"settings": {
+				"condition": "cloudy",
+				"daypart": "day",
+				"depth": "tile",
+				"grain": "both",
+				"seed": 5,
+				"knobs": {}
+			}
+		},
+		"glass-row": {
+			"verdict": "dislike",
+			"note": "has potential but the look is too centered and they aren't clustered densely, and there are probably too many of them. Also I don't think I like the ones that have a full square at the edge",
+			"settings": {
+				"condition": "rain",
+				"daypart": "night",
+				"depth": "tile",
+				"grain": "both",
+				"seed": 3,
+				"knobs": {}
+			}
+		},
+		"glass-blade": {
+			"verdict": "dislike",
+			"note": "The lack of oblique transformation undermines the idea of it being a decal.",
+			"settings": {
+				"condition": "snow",
+				"daypart": "dusk",
+				"depth": "tile",
+				"grain": "both",
+				"seed": 8,
+				"knobs": {}
+			}
+		},
+		"glass-astride": {
+			"verdict": "dislike",
+			"note": "",
+			"settings": {
+				"condition": "clear",
+				"daypart": "day",
+				"depth": "tile",
+				"grain": "sky",
+				"seed": 12,
+				"knobs": {}
+			}
+		},
+		"job-tiles-frost": {
+			"verdict": "dislike",
+			"note": "This kind of thing might be fine in the corner, smaller, but doesn't work well like this",
+			"settings": {
+				"condition": "cloudy",
+				"daypart": "day",
+				"depth": "tile",
+				"grain": "both",
+				"seed": 1,
+				"knobs": {}
+			}
+		},
+		"job-tiles-clear": {
+			"verdict": "dislike",
+			"note": "It does look kind of cool, but these abstract icons aren't good for applications with clear roles, considered design, etc. These should operate more like a visual UUID—good for differentiating documents or something",
+			"settings": {
+				"condition": "rain",
+				"daypart": "dusk",
+				"depth": "tile",
+				"grain": "both",
+				"seed": 1,
+				"knobs": {}
+			}
+		},
+		"job-people": {
+			"verdict": "like",
+			"note": "exactly",
+			"settings": {
+				"condition": "cloudy",
+				"daypart": "dawn",
+				"depth": "deep",
+				"grain": "both",
+				"seed": 1,
+				"knobs": {}
+			}
+		},
+		"job-lock": {
+			"verdict": "like",
+			"note": "Damn this looks good. Okay... Maybe centered like this is alright sometimes... For like, a lock sceen",
+			"settings": {
+				"condition": "rain",
+				"daypart": "dusk",
+				"depth": "tile",
+				"grain": "both",
+				"seed": 15,
+				"knobs": {}
+			}
+		},
+		"job-arrive": {
+			"verdict": "like",
+			"note": "This looks badass, but it flickers to a blank square for a second which kind of kills it. Otherwise insanely cool though",
+			"settings": {
+				"condition": "rain",
+				"daypart": "day",
+				"depth": "tile",
+				"grain": "both",
+				"seed": 9,
+				"knobs": {}
+			}
+		},
+		"job-question": {
+			"verdict": "like",
+			"note": "Good where appropriate. But here, I'd say its a bit big and the treatment isn't drawing it closer to the look of the modal background, which would be better.",
+			"settings": {
+				"condition": "cloudy",
+				"daypart": "dawn",
+				"depth": "tile",
+				"grain": "both",
+				"seed": 4,
+				"knobs": {}
+			}
+		},
+		"job-land": {
+			"verdict": "like",
+			"note": "",
+			"settings": {
+				"condition": "snow",
+				"daypart": "dawn",
+				"depth": "deep",
+				"grain": "ground",
+				"seed": 21,
+				"knobs": {}
+			}
+		},
+		"wall-lean": {
+			"verdict": "like",
+			"note": "Probably impractical but kind of cool. Might just be too extreme of a slant. But it's probably just impractical",
+			"settings": {
+				"condition": "snow",
+				"daypart": "dusk",
+				"depth": "tile",
+				"grain": "both",
+				"seed": 1,
+				"knobs": {}
+			}
+		},
+		"wall-upright": {
+			"verdict": "dislike",
+			"note": "",
+			"settings": {
+				"condition": "clear",
+				"daypart": "day",
+				"depth": "tile",
+				"grain": "both",
+				"seed": 1,
+				"knobs": {}
+			}
+		},
+		"wall-side": {
+			"verdict": "dislike",
+			"note": "Interesting. This one has some structural flaws though",
+			"settings": {
+				"condition": "clear",
+				"daypart": "dusk",
+				"depth": "tile",
+				"grain": "both",
+				"seed": 1,
+				"knobs": {}
+			}
+		},
+		"wall-floor": {
+			"verdict": "like",
+			"note": "Looks cool but impractical. Would be good for a future website advertising the system.",
+			"settings": {
+				"condition": "partly-cloudy",
+				"daypart": "dawn",
+				"depth": "tile",
+				"grain": "both",
+				"seed": 1,
+				"knobs": {}
+			}
+		},
+		"decal-fir": {
+			"verdict": "like",
+			"note": "Kind of cool. There might be something here.",
+			"settings": {
+				"condition": "rain",
+				"daypart": "dusk",
+				"depth": "tile",
+				"grain": "both",
+				"seed": 3,
+				"knobs": {
+					"press": 0.92
+				}
+			}
+		},
+		"decal-frost": {
+			"verdict": "dislike",
+			"note": "",
+			"settings": {
+				"condition": "snow",
+				"daypart": "day",
+				"depth": "tile",
+				"grain": "both",
+				"seed": 3,
+				"knobs": {
+					"milk": 0.09
+				}
+			}
+		},
+		"decal-row": {
+			"verdict": "dislike",
+			"note": "The bottom of these ends really inelegantly",
+			"settings": {
+				"condition": "clear",
+				"daypart": "dusk",
+				"depth": "tile",
+				"grain": "both",
+				"seed": 5,
+				"knobs": {
+					"cells": 38,
+					"boughs": 0.77
+				}
+			}
+		},
+		"splash-lean": {
+			"verdict": "dislike",
+			"note": "",
+			"settings": {
+				"condition": "clear",
+				"daypart": "dusk",
+				"depth": "tile",
+				"grain": "both",
+				"seed": 11,
+				"knobs": {}
+			}
+		},
+		"splash-roof": {
+			"verdict": "like",
+			"note": "",
+			"settings": {
+				"condition": "partly-cloudy",
+				"daypart": "day",
+				"depth": "tile",
+				"grain": "both",
+				"seed": 14,
+				"knobs": {}
+			}
+		}
+	}
+}

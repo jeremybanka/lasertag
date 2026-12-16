@@ -1,0 +1,703 @@
+{
+	"savedAt": 1797371671550,
+	"current": "firs-fine",
+	"swapped": false,
+	"answers": {
+		"column": {
+			"verdict": "like",
+			"note": "this kind of strip treatment is exactly right. Opposing edges are the best for two-edge-touching treatments",
+			"settings": {
+				"condition": "rain",
+				"daypart": "dusk",
+				"depth": "tile",
+				"grain": "both",
+				"seed": 1,
+				"knobs": {}
+			}
+		},
+		"transom": {
+			"verdict": "like",
+			"note": "",
+			"settings": {
+				"condition": "clear",
+				"daypart": "night",
+				"depth": "tile",
+				"grain": "none",
+				"seed": 1,
+				"knobs": {}
+			}
+		},
+		"horizon": {
+			"verdict": "like",
+			"note": "",
+			"settings": {
+				"condition": "cloudy",
+				"daypart": "dawn",
+				"depth": "deep",
+				"grain": "none",
+				"seed": 1,
+				"knobs": {}
+			}
+		},
+		"corner": {
+			"verdict": "like",
+			"note": "Not preferred, but acceptable",
+			"settings": {
+				"condition": "rain",
+				"daypart": "day",
+				"depth": "deep",
+				"grain": "none",
+				"seed": 1,
+				"knobs": {}
+			}
+		},
+		"notch": {
+			"verdict": "like",
+			"note": "",
+			"settings": {
+				"condition": "clear",
+				"daypart": "day",
+				"depth": "deep",
+				"grain": "none",
+				"seed": 1,
+				"knobs": {}
+			}
+		},
+		"sill": {
+			"verdict": "like",
+			"note": "",
+			"settings": {
+				"condition": "snow",
+				"daypart": "dusk",
+				"depth": "deep",
+				"grain": "none",
+				"seed": 1,
+				"knobs": {}
+			}
+		},
+		"slit": {
+			"verdict": "like",
+			"note": "",
+			"settings": {
+				"condition": "rain",
+				"daypart": "night",
+				"depth": "deep",
+				"grain": "none",
+				"seed": 1,
+				"knobs": {}
+			}
+		},
+		"steps": {
+			"verdict": "dislike",
+			"note": "looks tacky to have this much misalignment just for flavor",
+			"settings": {
+				"condition": "partly-cloudy",
+				"daypart": "dusk",
+				"depth": "deep",
+				"grain": "none",
+				"seed": 1,
+				"knobs": {}
+			}
+		},
+		"tab": {
+			"verdict": "dislike",
+			"note": "looks tacky and awkward to deliberately place heading text like this",
+			"settings": {
+				"condition": "cloudy",
+				"daypart": "dusk",
+				"depth": "tile",
+				"grain": "none",
+				"seed": 1,
+				"knobs": {}
+			}
+		},
+		"lean": {
+			"verdict": "like",
+			"note": "it's interesting. probably best for splash pages and such. Not sure it's functional enough. Would be interesting to see a start-menu-style tile scroll in this kind of oblique perspective",
+			"settings": {
+				"condition": "partly-cloudy",
+				"daypart": "day",
+				"depth": "deep",
+				"grain": "none",
+				"seed": 1,
+				"knobs": {}
+			}
+		},
+		"blade": {
+			"verdict": "like",
+			"note": "",
+			"settings": {
+				"condition": "rain",
+				"daypart": "dusk",
+				"depth": "deep",
+				"grain": "none",
+				"seed": 1,
+				"knobs": {}
+			}
+		},
+		"rooflight": {
+			"verdict": "dislike",
+			"note": "it's interesting but happens to look tacky here... there's something kind of compelling here though. might be cool for a splash page...",
+			"settings": {
+				"condition": "partly-cloudy",
+				"daypart": "day",
+				"depth": "quiet",
+				"grain": "sky",
+				"seed": 1,
+				"knobs": {}
+			}
+		},
+		"sash": {
+			"verdict": "dislike",
+			"note": "it's doing too much",
+			"settings": {
+				"condition": "clear",
+				"daypart": "dusk",
+				"depth": "deep",
+				"grain": "none",
+				"seed": 1,
+				"knobs": {}
+			}
+		},
+		"clerestory": {
+			"verdict": "like",
+			"note": "",
+			"settings": {
+				"condition": "cloudy",
+				"daypart": "day",
+				"depth": "deep",
+				"grain": "none",
+				"seed": 1,
+				"knobs": {}
+			}
+		},
+		"louvers": {
+			"verdict": "dislike",
+			"note": "",
+			"settings": {
+				"condition": "clear",
+				"daypart": "dawn",
+				"depth": "deep",
+				"grain": "none",
+				"seed": 1,
+				"knobs": {}
+			}
+		},
+		"reveal": {
+			"verdict": "dislike",
+			"note": "",
+			"settings": {
+				"condition": "snow",
+				"daypart": "day",
+				"depth": "deep",
+				"grain": "none",
+				"seed": 1,
+				"knobs": {}
+			}
+		},
+		"cast": {
+			"verdict": "dislike",
+			"note": "too physical",
+			"settings": {
+				"condition": "clear",
+				"daypart": "day",
+				"depth": "deep",
+				"grain": "none",
+				"seed": 1,
+				"knobs": {}
+			}
+		},
+		"bay": {
+			"verdict": "dislike",
+			"note": "",
+			"settings": {
+				"condition": "partly-cloudy",
+				"daypart": "dusk",
+				"depth": "deep",
+				"grain": "none",
+				"seed": 1,
+				"knobs": {}
+			}
+		},
+		"fold": {
+			"verdict": "dislike",
+			"note": "",
+			"settings": {
+				"condition": "clear",
+				"daypart": "dusk",
+				"depth": "tile",
+				"grain": "none",
+				"seed": 1,
+				"knobs": {}
+			}
+		},
+		"stack": {
+			"verdict": "dislike",
+			"note": "",
+			"settings": {
+				"condition": "rain",
+				"daypart": "day",
+				"depth": "deep",
+				"grain": "none",
+				"seed": 1,
+				"knobs": {}
+			}
+		},
+		"tiles-all": {
+			"verdict": "like",
+			"note": "",
+			"settings": {
+				"condition": "partly-cloudy",
+				"daypart": "day",
+				"depth": "tile",
+				"grain": "none",
+				"seed": 1,
+				"knobs": {}
+			}
+		},
+		"tiles-some": {
+			"verdict": "like",
+			"note": "",
+			"settings": {
+				"condition": "rain",
+				"daypart": "night",
+				"depth": "tile",
+				"grain": "none",
+				"seed": 1,
+				"knobs": {}
+			}
+		},
+		"tiles-wide": {
+			"verdict": "like",
+			"note": "",
+			"settings": {
+				"condition": "clear",
+				"daypart": "dusk",
+				"depth": "tile",
+				"grain": "none",
+				"seed": 1,
+				"knobs": {}
+			}
+		},
+		"tiles-lean": {
+			"verdict": "like",
+			"note": "too jagged; irregular spacing between horizontal and vertical. but could be executed well—see my other note about this idea",
+			"settings": {
+				"condition": "snow",
+				"daypart": "dusk",
+				"depth": "tile",
+				"grain": "none",
+				"seed": 1,
+				"knobs": {}
+			}
+		},
+		"tiles-deep": {
+			"verdict": "dislike",
+			"note": "",
+			"settings": {
+				"condition": "clear",
+				"daypart": "day",
+				"depth": "tile",
+				"grain": "none",
+				"seed": 1,
+				"knobs": {}
+			}
+		},
+		"pop-calendar": {
+			"verdict": "like",
+			"note": "gorgeous",
+			"settings": {
+				"condition": "clear",
+				"daypart": "day",
+				"depth": "tile",
+				"grain": "both",
+				"seed": 1,
+				"knobs": {}
+			}
+		},
+		"pop-jump": {
+			"verdict": "like",
+			"note": "gorgeous",
+			"settings": {
+				"condition": "partly-cloudy",
+				"daypart": "night",
+				"depth": "tile",
+				"grain": "none",
+				"seed": 1,
+				"knobs": {}
+			}
+		},
+		"pop-dialog": {
+			"verdict": "like",
+			"note": "interesting",
+			"settings": {
+				"condition": "rain",
+				"daypart": "dusk",
+				"depth": "deep",
+				"grain": "none",
+				"seed": 1,
+				"knobs": {}
+			}
+		},
+		"pop-command": {
+			"verdict": "like",
+			"note": "",
+			"settings": {
+				"condition": "cloudy",
+				"daypart": "day",
+				"depth": "tile",
+				"grain": "none",
+				"seed": 1,
+				"knobs": {}
+			}
+		},
+		"grain-none": {
+			"verdict": "like",
+			"note": "",
+			"settings": {
+				"condition": "partly-cloudy",
+				"daypart": "dusk",
+				"depth": "deep",
+				"grain": "none",
+				"seed": 1,
+				"knobs": {}
+			}
+		},
+		"grain-ground": {
+			"verdict": "like",
+			"note": "",
+			"settings": {
+				"condition": "partly-cloudy",
+				"daypart": "dusk",
+				"depth": "deep",
+				"grain": "ground",
+				"seed": 1,
+				"knobs": {}
+			}
+		},
+		"grain-sky": {
+			"verdict": "like",
+			"note": "oh wow, this might be my favorite",
+			"settings": {
+				"condition": "partly-cloudy",
+				"daypart": "dusk",
+				"depth": "deep",
+				"grain": "sky",
+				"seed": 1,
+				"knobs": {}
+			}
+		},
+		"grain-both": {
+			"verdict": "like",
+			"note": "this is extremely good",
+			"settings": {
+				"condition": "partly-cloudy",
+				"daypart": "dusk",
+				"depth": "deep",
+				"grain": "both",
+				"seed": 1,
+				"knobs": {}
+			}
+		},
+		"grain-coarse": {
+			"verdict": "like",
+			"note": "love this",
+			"settings": {
+				"condition": "clear",
+				"daypart": "day",
+				"depth": "deep",
+				"grain": "ground",
+				"seed": 1,
+				"knobs": {}
+			}
+		},
+		"grain-tiles": {
+			"verdict": "like",
+			"note": "great, but not executed well. The grain should belong to the \"glass\" window, not the far background or skybox",
+			"settings": {
+				"condition": "rain",
+				"daypart": "day",
+				"depth": "tile",
+				"grain": "sky",
+				"seed": 1,
+				"knobs": {}
+			}
+		},
+		"topo-quiet": {
+			"verdict": "like",
+			"note": "hell yeah",
+			"settings": {
+				"condition": "cloudy",
+				"daypart": "day",
+				"depth": "deep",
+				"grain": "none",
+				"seed": 755,
+				"knobs": {}
+			}
+		},
+		"topo-edge": {
+			"verdict": "like",
+			"note": "AMAZING",
+			"settings": {
+				"condition": "clear",
+				"daypart": "night",
+				"depth": "deep",
+				"grain": "none",
+				"seed": 7,
+				"knobs": {}
+			}
+		},
+		"topo-hill": {
+			"verdict": "like",
+			"note": "🤩",
+			"settings": {
+				"condition": "partly-cloudy",
+				"daypart": "dawn",
+				"depth": "deep",
+				"grain": "none",
+				"seed": 12,
+				"knobs": {}
+			}
+		},
+		"topo-bands": {
+			"verdict": "like",
+			"note": "interesting",
+			"settings": {
+				"condition": "snow",
+				"daypart": "day",
+				"depth": "deep",
+				"grain": "none",
+				"seed": 9,
+				"knobs": {}
+			}
+		},
+		"topo-ticks": {
+			"verdict": "like",
+			"note": "hmm, not kind of cool, but not my favorite",
+			"settings": {
+				"condition": "clear",
+				"daypart": "day",
+				"depth": "deep",
+				"grain": "both",
+				"seed": 3,
+				"knobs": {}
+			}
+		},
+		"topo-window": {
+			"verdict": "dislike",
+			"note": "awkward",
+			"settings": {
+				"condition": "partly-cloudy",
+				"daypart": "day",
+				"depth": "deep",
+				"grain": "none",
+				"seed": 15,
+				"knobs": {}
+			}
+		},
+		"topo-through": {
+			"verdict": "like",
+			"note": "fun",
+			"settings": {
+				"condition": "rain",
+				"daypart": "day",
+				"depth": "tile",
+				"grain": "both",
+				"seed": 21,
+				"knobs": {}
+			}
+		},
+		"topo-sky": {
+			"verdict": "dislike",
+			"note": "confusing",
+			"settings": {
+				"condition": "rain",
+				"daypart": "day",
+				"depth": "tile",
+				"grain": "none",
+				"seed": 30,
+				"knobs": {}
+			}
+		},
+		"firs-fine": {
+			"verdict": "like",
+			"note": "not bad",
+			"settings": {
+				"condition": "cloudy",
+				"daypart": "day",
+				"depth": "deep",
+				"grain": "none",
+				"seed": 2,
+				"knobs": {}
+			}
+		},
+		"firs-bold": {
+			"verdict": "like",
+			"note": "pretty",
+			"settings": {
+				"condition": "snow",
+				"daypart": "dawn",
+				"depth": "deep",
+				"grain": "none",
+				"seed": 5,
+				"knobs": {}
+			}
+		},
+		"firs-ranges": {
+			"verdict": "like",
+			"note": "",
+			"settings": {
+				"condition": "rain",
+				"daypart": "dawn",
+				"depth": "deep",
+				"grain": "none",
+				"seed": 8,
+				"knobs": {}
+			}
+		},
+		"firs-boughs": {
+			"verdict": "like",
+			"note": "this might be the best one?",
+			"settings": {
+				"condition": "clear",
+				"daypart": "night",
+				"depth": "deep",
+				"grain": "none",
+				"seed": 11,
+				"knobs": {}
+			}
+		},
+		"firs-giant": {
+			"verdict": "like",
+			"note": "",
+			"settings": {
+				"condition": "partly-cloudy",
+				"daypart": "day",
+				"depth": "deep",
+				"grain": "none",
+				"seed": 3,
+				"knobs": {}
+			}
+		},
+		"firs-sill": {
+			"verdict": "dislike",
+			"note": "there's something here but we'll want to be particular on the mix of the real and the abstract. Designed deliberately to evoke a \"decal\", this has potential",
+			"settings": {
+				"condition": "partly-cloudy",
+				"daypart": "dusk",
+				"depth": "deep",
+				"grain": "both",
+				"seed": 6,
+				"knobs": {}
+			}
+		},
+		"firs-slant": {
+			"verdict": "dislike",
+			"note": "",
+			"settings": {
+				"condition": "snow",
+				"daypart": "night",
+				"depth": "deep",
+				"grain": "none",
+				"seed": 14,
+				"knobs": {}
+			}
+		},
+		"firs-water": {
+			"verdict": "dislike",
+			"note": "kinda cool; probably not the right fit for this project though",
+			"settings": {
+				"condition": "clear",
+				"daypart": "dawn",
+				"depth": "deep",
+				"grain": "none",
+				"seed": 17,
+				"knobs": {}
+			}
+		},
+		"all-lock": {
+			"verdict": "dislike",
+			"note": "",
+			"settings": {
+				"condition": "partly-cloudy",
+				"daypart": "dusk",
+				"depth": "deep",
+				"grain": "ground",
+				"seed": 6,
+				"knobs": {}
+			}
+		},
+		"all-mail": {
+			"verdict": "like",
+			"note": "",
+			"settings": {
+				"condition": "rain",
+				"daypart": "day",
+				"depth": "deep",
+				"grain": "ground",
+				"seed": 13,
+				"knobs": {}
+			}
+		},
+		"all-start": {
+			"verdict": "like",
+			"note": "",
+			"settings": {
+				"condition": "clear",
+				"daypart": "dusk",
+				"depth": "tile",
+				"grain": "sky",
+				"seed": 5,
+				"knobs": {}
+			}
+		},
+		"all-player": {
+			"verdict": "dislike",
+			"note": "",
+			"settings": {
+				"condition": "clear",
+				"daypart": "night",
+				"depth": "deep",
+				"grain": "both",
+				"seed": 10,
+				"knobs": {}
+			}
+		},
+		"all-weather": {
+			"verdict": "dislike",
+			"note": "",
+			"settings": {
+				"condition": "rain",
+				"daypart": "dusk",
+				"depth": "deep",
+				"grain": "none",
+				"seed": 19,
+				"knobs": {}
+			}
+		},
+		"all-reader": {
+			"verdict": "like",
+			"note": "",
+			"settings": {
+				"condition": "snow",
+				"daypart": "day",
+				"depth": "deep",
+				"grain": "ground",
+				"seed": 23,
+				"knobs": {}
+			}
+		},
+		"all-map": {
+			"verdict": "dislike",
+			"note": "doing way too much",
+			"settings": {
+				"condition": "partly-cloudy",
+				"daypart": "day",
+				"depth": "tile",
+				"grain": "none",
+				"seed": 26,
+				"knobs": {}
+			}
+		}
+	}
+}

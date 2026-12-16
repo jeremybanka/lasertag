@@ -33,6 +33,8 @@
 		"test": "node --test \"tests/unit/*.test.ts\"",
 		"test:record": "node scripts/record-fixtures.node.ts",
 		"test:stories": "playwright test",
+		"moodboard": "vp dev --config moodboard/vite.config.ts",
+		"moodboard:build": "vp build --config moodboard/vite.config.ts",
 		"skies": "node scripts/solve-skies.node.ts",
 		"tokens": "node scripts/generate-tokens.node.ts"
 	},

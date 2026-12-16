@@ -25,6 +25,7 @@
 		"stories/**/*.ts",
 		"stories/**/*.tsx",
 		"scripts/**/*.ts",
+		"moodboard/**/*.ts",
 		"tests/**/*.ts",
 		"examples/**/*.tsx",
 		"playwright.config.ts",
