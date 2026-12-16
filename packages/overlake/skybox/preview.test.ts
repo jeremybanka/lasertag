@@ -198,3 +198,45 @@ test("individual runners catch and then slip without a collision", () => {
 	}
 	assert.fail("expected a moving bead to catch for three steps and release")
 })
+
+test("fresh streaks recede into beads that grow in place", () => {
+	const draw = rainfall(1)
+	const beads = new Map<number, { x: number; y: number; r: number }>()
+	for (let tick = 0; tick <= 90; tick++) {
+		const data = draw(tick / 60)
+		const film: { x: number; y: number; r: number }[] = []
+		for (let i = 0; i < data.length; i += 8) {
+			const x = data[i]!,
+				y = data[i + 1]!,
+				r = data[i + 2]!,
+				seed = data[i + 3]!,
+				motion = data[i + 4]!
+			if (motion < 0) {
+				// The first endpoint stays on the glass as the front moves away.
+				film.push({
+					x: x - data[i + 5]! * r * 0.5,
+					y: y - data[i + 6]! * r * 0.5,
+					r: r * seed,
+				})
+				continue
+			}
+			if (motion > 0) continue
+			const initial = beads.get(seed)
+			if (!initial) {
+				if (film.some((p) => Math.hypot(p.x - x, p.y - y) < p.r * 0.5))
+					beads.set(seed, { x, y, r })
+			} else if (
+				x === initial.x &&
+				y === initial.y &&
+				// A new impact grows at most 4.2× during its initial spread.
+				r > initial.r * 5 &&
+				r > 0.004 &&
+				!film.some((p) => Math.hypot(p.x - x, p.y - y) < p.r)
+			)
+				return
+		}
+	}
+	assert.fail(
+		"expected a stationary bead to grow and outlast the surrounding film",
+	)
+})

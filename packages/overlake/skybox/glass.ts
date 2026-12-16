@@ -47,6 +47,7 @@ function bead(x: number, y: number, r: number, seed: number) {
 		freePath: 0.01 + 0.035 * seed,
 		resistance: 0,
 		deflection: 0,
+		poolSpacing: 0,
 		inlets: [] as Channel[],
 		age: 0,
 		// Offset and radius of the second lobe during capillary relaxation.
@@ -65,12 +66,19 @@ type Channel = {
 	y: number
 	water: number
 	width: number
-	shoulder: number
-	reach: number
+	contactRadius: number
+	pool?: Bead
 	side: boolean
 	outlet: Channel | Bead
 	age: number
 	pinning: number
+}
+
+// The wet footprint follows the cap that passed over this section. The
+// edges stay pinned as the water gets shallower, then recede as it drains.
+function wetRadius(c: Channel) {
+	const coverage = 1 - Math.exp((-12 * c.width) / c.contactRadius)
+	return c.contactRadius * coverage * Math.exp(-1.8 * c.age * c.age)
 }
 
 function join(a: Bead, b: Bead, channels: Channel[]) {
@@ -101,12 +109,11 @@ function join(a: Bead, b: Bead, channels: Channel[]) {
 			y: b.y,
 			water,
 			width: Math.sqrt(water / Math.hypot(dx, dy)),
-			shoulder: 0,
-			reach: 0,
+			contactRadius: b.r * 0.72,
 			side: true,
 			outlet: a,
 			age: 0,
-			pinning: b.seed,
+			pinning: b.seed > 0.86 ? (b.seed - 0.86) / 0.14 : 0,
 		}
 		channels.push(branch)
 		a.inlets.push(branch)
@@ -220,17 +227,22 @@ export function rainfall(aspect: number) {
 	function extend(d: Bead, distance: number) {
 		const crossSection = d.r ** 2 * (0.012 + 0.055 * d.speed)
 		const water = crossSection * distance
+		// Neighbouring patches feed the same pool until the front has
+		// travelled clear of the water it just left behind.
+		d.poolSpacing -= distance
+		const pinning = random()
+		const collect = d.poolSpacing <= 0 && pinning > 0.78
+		if (collect) d.poolSpacing = d.r * (0.9 + pinning)
 		const section: Channel = {
 			x: d.x,
 			y: d.y,
 			water,
 			width: Math.sqrt(crossSection),
-			shoulder: 0,
-			reach: 0,
+			contactRadius: d.r * (0.74 + 0.1 * d.speed),
 			side: false,
 			outlet: d,
 			age: 0,
-			pinning: random(),
+			pinning: collect ? (pinning - 0.78) / 0.22 : 0,
 		}
 		// The foot of a side branch initially rides with the advancing cap.
 		// Let it turn downhill before it adheres to the pane.
@@ -264,6 +276,23 @@ export function rainfall(aspect: number) {
 				0.75,
 				(0.044 + c.width * 22 + 0.34 * c.age) / (hz * length),
 			)
+			// At a pinned spot the receding film collects into a rounded bead.
+			// Intercept water from this section and its tributaries before
+			// passing the remaining flux downstream. Subsequent runs can
+			// sweep up the new bead just like any other drop on the pane.
+			if (c.pinning > 0 && c.age > 0.075) {
+				const gathered =
+					c.water * c.pinning * Math.min(0.72, (c.age - 0.075) * 5.5)
+				if (!c.pool && gathered > 1e-9) {
+					const offset = c.contactRadius * 0.29 * Math.sin(c.pinning * 83)
+					c.pool = bead(c.x + offset, c.y, Math.cbrt(gathered), c.pinning)
+					drops.push(c.pool)
+					c.water -= gathered
+				} else if (c.pool?.r && Math.abs(c.pool.y - c.y) < c.contactRadius) {
+					c.pool.r = Math.cbrt(c.pool.r ** 3 + gathered)
+					c.water -= gathered
+				}
+			}
 			const flux = c.water * fraction
 			// Some water spreads over the pane as an optically thin film.
 			c.water -= flux
@@ -271,15 +300,11 @@ export function rainfall(aspect: number) {
 			if ("water" in out) {
 				if (out.water > 0) out.water += flux
 			} else if (out.r) out.r = Math.cbrt(out.r ** 3 + flux)
-			if (c.water < 4e-10 || (c.age > 0.28 && c.pinning > 0.925)) {
+			if (c.water < 4e-10) {
 				if ("inlets" in out)
 					out.inlets = out.inlets.filter((item) => item !== c)
-				const r = Math.cbrt(c.water)
-				if (r > 0.0012 && c.pinning > 0.925)
-					drops.push(bead(c.x, c.y, r, random()))
 				c.water = 0
 				c.width = 0
-				c.shoulder = 0
 			}
 		}
 		for (const c of channels) {
@@ -387,25 +412,19 @@ export function rainfall(aspect: number) {
 		for (let i = channels.length - 1; i >= 0; i--) {
 			const c = channels[i]!
 			const out = c.outlet
-			// Spread the meniscus upstream along the actual path. This keeps
-			// the neck aligned when a drop turns or joins a neighbouring run.
-			const length = Math.hypot(c.x - out.x, c.y - out.y)
-			const shoulder = c.side ? 0 : "width" in out ? out.shoulder : out.r * 0.82
-			c.reach = "width" in out ? out.reach : out.r * (0.68 + out.stretch * 1.16)
-			c.shoulder = shoulder * Math.exp(-length / Math.max(0.0001, c.reach))
-			// The shallow channel wets a wider footprint than a round bead.
-			// Only the footprint changes, preserving the volume and drainage rate.
-			const spread = 1.22
-			const width = Math.max(c.shoulder, spread * c.width)
+			const width = wetRadius(c)
 			const endWidth = c.side
 				? width * 0.52
-				: Math.max(shoulder, spread * ("width" in out ? out.width : c.width))
+				: "width" in out
+					? wetRadius(out)
+					: out.r * 0.82
 			const r = Math.max(0.0001, width, endWidth)
 			data[offset++] = (c.x + out.x) * 0.5
 			data[offset++] = (c.y + out.y) * 0.5
 			data[offset++] = r
 			data[offset++] = width / r
-			data[offset++] = -1
+			// Negative values distinguish film segments and carry their age.
+			data[offset++] = -1 - c.age * hz
 			data[offset++] = (out.x - c.x) / r
 			data[offset++] = (out.y - c.y) / r
 			data[offset++] = endWidth / r
