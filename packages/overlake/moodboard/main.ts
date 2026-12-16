@@ -366,6 +366,7 @@ function report(): string {
 						...([`condition`, `daypart`, `depth`, `grain`, `seed`] as const)
 							.filter((key) => set[key] !== each.start[key])
 							.map((key) => `${key} ${set[key]}`),
+						...(set.text === undefined ? [] : [set.text]),
 						...Object.entries(set.knobs).map(
 							([key, value]) => `${each.knobs?.[key]?.label ?? key} ${value}`,
 						),
@@ -546,6 +547,8 @@ note.addEventListener(`keydown`, (event) => {
 
 addEventListener(`keydown`, (event) => {
 	// Leave the browser's own shortcuts alone: Ctrl+C is copy, not No.
+	if (event.target instanceof HTMLInputElement && event.target.type !== "range")
+		return
 	if (event.metaKey || event.ctrlKey || event.altKey || event.repeat) return
 	if (event.key === "Enter" && event.target instanceof HTMLButtonElement) return
 	if (event.target instanceof HTMLInputElement && event.key.startsWith("Arrow"))

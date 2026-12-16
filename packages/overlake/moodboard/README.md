@@ -4,12 +4,12 @@ Run `pnpm moodboard` from `packages/overlake` to open the current survey on
 port 6010. Press **V** for yes, **C** for no, **Enter** for a note, or the
 arrow keys to browse. **H** shows the whole screen. **O** opens the overview
 with the shortlists, original presentations and a way to copy the results.
-**?** shows all the keys. Only round three accepts answers.
+**?** shows all the keys. Only round four accepts answers.
 
 ## Presentations and picks
 
-Both previous rounds are preserved as single HTML files with their original
-verdicts and notes. Open either file directly, even offline. The shortlists
+All three previous rounds are preserved as single HTML files with their original
+verdicts and notes. Open any file directly, even offline. The shortlists
 use today's source and the original settings. They are editorial selections
 from the yes votes. All the original votes remain intact.
 
@@ -23,6 +23,62 @@ from the yes votes. All the original votes remain intact.
   and a single fir. Large centered marks are reserved for the date. The
   diagonal walls and the arrival animation stay in the archive. “Arriving”
   flickers in the recorded version.
+
+- [Round three](./rounds/3/index.html) has 16 samples, 11 yes and 5 no.
+  [Seven picks](http://localhost:6010/?round=3&picks) keep coarse proof marks,
+  senders, confirmation, pins and three glass treatments. The four fir
+  experiments are in the full presentation.
+
+## Round four
+
+[Open the 18 studies](http://localhost:6010/?round=4&overview). Votes include
+the UUID, day or specimen you selected. Use sample identifiers. Anyone with
+the original artwork can recover the identifier.
+
+- **Identity.** Paste a UUID or draw one. Save the SVG and use **read SVG**
+  to recover its value on the first card. The second card shows distinct
+  UUIDs that happen to share all 169 coarse cells.
+- **Contrast.** Each row shows the same mark at three opacities. The small and
+  large sliders set the middle column, with the geometric mean in the middle
+  row. Compare 0.44 for a small mark with 0.20 for a large one. The calendar
+  starts at 0.15 over dusk rain. Satin keeps some grain over a 2 px blur and
+  a lit edge. Both paper and glass start at 1.6 grain.
+- **Plus signs.** Compare a field and an appointment separator in ink, satin
+  and decal. Stroke, spacing and contrast can change independently.
+- **Sinko.** Enter text on the first three type cards. Press Enter to return
+  to deck shortcuts. Try the whole character set and a departure time at
+  weights from 200 to 800. The field flags letters outside the font.
+
+### What the sigil carries
+
+The seed selects an eight-way symmetric 13 by 13 silhouette. Each filled
+cell has an interior grid of possible cuts. A deterministic ordering picks
+128 sites in one octant. An invertible permutation spreads the UUID across
+these sites. Each set bit opens a hole along with its mirror images.
+The reader reconstructs the coarse grid from the edges of the cells,
+reads the cuts, checks their reflections and verifies the recovered UUID
+against the silhouette. No ID is embedded as text. The 936 px square export
+has a known scale and orientation. Small previews lose detail and two can
+look alike. Use the stored identifier for actions.
+
+### Building the Sinko studies
+
+The two study fonts are derived from Jeremy Banka’s Sinko. Copyright © 2015
+by Jeremy Banka. All rights reserved. Keep the fonts and the HTML that
+embeds them local. The source file stays outside the checkout.
+
+With a built create-font checkout, run the following from packages/overlake.
+
+```sh
+node moodboard/rounds/4/build-sinko.ts /path/to/Sinko.glyphs /path/to/create-font moodboard/rounds/4
+```
+
+The importer reads the original unit squares. The builder follows their
+outside edges and traces the counters. Grid keeps the square corners.
+Melt rounds the outside corners and inside joins with the same approach
+as the sigils. Both have compatible outlines at 200, 400 and 800. Moving
+the edge and corner radius together keeps a diagonal from turning into a
+heavy knot as the strokes thicken.
 
 ## Round three
 
@@ -67,6 +123,9 @@ the underlying ID for every action.
 With the survey running and Playwright Chromium installed, run
 `node --test moodboard/rounds/3/survey.test.ts`. Set `MOODBOARD_URL` to use
 a different server. The tests intercept survey writes.
+For round four run `node --test moodboard/rounds/4/*.test.ts`. The tests
+exercise all 128 individual bits and read rasterized SVG exports back in
+Chromium, including the two marks with matching silhouettes.
 
 ### Keeping a record
 
