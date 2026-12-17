@@ -3,6 +3,20 @@ import type { SkyScene } from "../sky-shader.ts"
 import type { SkyTone } from "./paint.ts"
 import { DEFAULT_SCALE, paint } from "./paint.ts"
 
+/** Longer than this for a display frame, and the page under the sky can feel it. */
+const SLOW = 60
+
+/**
+ * How long to leave the page alone after a frame of sky, given what the last
+ * three cost it. Nothing on a machine that keeps up, and nothing for a single
+ * hitch. Where every frame is slow, as without a graphics card, the sky takes
+ * a fifth of the time and leaves the rest to the page.
+ */
+export function restAfter(costs: readonly number[]): number {
+	const cost = costs.length < 3 ? 0 : Math.min(...costs.slice(-3))
+	return cost > SLOW ? Math.min(1000, cost * 4) : 0
+}
+
 /** Follow Overlake's nearest data-palette, including changes from followTheSky. */
 export function animateSky(
 	canvas: HTMLCanvasElement,
@@ -34,6 +48,8 @@ export function animateSky(
 	let activeUntil = previous + 5000
 	let frame = 0
 	let timer = 0
+	let probe = 0
+	let costs: number[] = []
 
 	function redraw() {
 		if (
@@ -48,6 +64,19 @@ export function animateSky(
 			options.onDraw?.(renderer)
 		}
 	}
+	/**
+	 * Times the two display frames after a draw, where its cost shows up. The
+	 * next draw waits for it, which at 30 a second it would anyway.
+	 */
+	function weigh(drawn: number) {
+		probe = requestAnimationFrame(() => {
+			probe = requestAnimationFrame((now) => {
+				probe = 0
+				costs = [...costs.slice(-2), (now - drawn) / 2]
+				next = Math.max(next, now + restAfter(costs))
+			})
+		})
+	}
 	function queue() {
 		// Sleep between frames, then hand presentation back to the browser.
 		timer = window.setTimeout(
@@ -58,7 +87,7 @@ export function animateSky(
 		)
 	}
 	function run(now: number) {
-		if (now >= next - 1) {
+		if (now >= next - 1 && !probe) {
 			idle = now >= activeUntil
 			const fps = Math.min(
 				limit,
@@ -70,12 +99,15 @@ export function animateSky(
 			// Carry fractional frame times forward without accumulating a backlog.
 			next = Math.max(next + interval, now + interval / 2)
 			redraw()
+			weigh(now)
 		}
 		queue()
 	}
 	function cancel() {
 		clearTimeout(timer)
 		cancelAnimationFrame(frame)
+		cancelAnimationFrame(probe)
+		probe = 0
 	}
 	function schedule() {
 		cancel()

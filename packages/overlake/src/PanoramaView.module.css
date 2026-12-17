@@ -39,6 +39,11 @@ panorama-view.class {
 				entrance 800ms var(--ease-out-exponential-5) both;
 			animation-timeline: --panorama-pan, auto;
 		}
+
+		/* It pans as a layer of its own, where grain has no page to blend with. */
+		&:has(> noise-grain) {
+			background-color: var(--bg-color);
+		}
 	}
 
 	/* Far off: a little wider than the window, and moving a little. */
