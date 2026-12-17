@@ -216,7 +216,12 @@ test(`the remote steers, skips and turns subtitles off`, async ({ page }) => {
 		live.getByRole(`button`, { name, exact: true }).click()
 	const place = live.locator(`live-said > span`)
 	await expect(place).toHaveText(`main menu`)
-	await press(`Down`)
+	// A quarter is pressed out by its arrow: the middle of the wheel is ok.
+	const down = live.getByRole(`button`, { name: `Down`, exact: true })
+	const wheel = await down.boundingBox()
+	await down.click({
+		position: { x: (wheel?.width ?? 0) / 2, y: (wheel?.height ?? 0) * 0.88 },
+	})
 	await press(`ok`)
 	await expect(place).toHaveText(`scenes menu`)
 	await press(`Chapter after`)
