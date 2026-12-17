@@ -50,7 +50,7 @@ footer a, select, footer button {
 	background: none;
 	border: 0;
 	cursor: pointer;
-	font-weight: 400;
+	font-weight: 350;
 	font-size: 16px;
 	text-decoration: none;
 }
@@ -64,7 +64,7 @@ nav a {
 }
 nav a[aria-current], nav a:hover {
 	opacity: 1;
-	font-weight: 500;
+	font-weight: 400;
 }
 select {
 	field-sizing: content;

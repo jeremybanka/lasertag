@@ -8,7 +8,8 @@ panorama-item.class {
 	scrollbar-width: none;
 
 	> header > h2 {
-		margin: calc(-2 * var(--rpx)) 0 calc(26 * var(--rpx)) calc(10 * var(--rpx));
+		margin: calc(-10 * var(--rpx)) 0 calc(34 * var(--rpx))
+			calc(10 * var(--rpx));
 		color: var(--fg-color);
 		font-size: var(--font-size-extra-extra-large);
 		font-weight: var(--font-weight-light);

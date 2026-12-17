@@ -9,7 +9,7 @@ form-button.class {
 		height: calc(28 * var(--rpx));
 		min-width: calc(90 * var(--rpx));
 		margin: 0;
-		padding: calc(2 * var(--rpx)) calc(12 * var(--rpx)) 0;
+		padding: 0 calc(12 * var(--rpx));
 		border: var(--stroke) solid var(--fg-color);
 		border-radius: 0;
 		background: transparent;

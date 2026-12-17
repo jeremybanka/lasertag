@@ -1,0 +1,9 @@
+/*
+ * The Segnavia typeface, on its own so an application can leave it out:
+ * import `base.css` instead of `globals.css` and set `--font-family`.
+ *
+ * It is the successor to Brahmin, whose weights it has on another scale: what
+ * was 400 is 350 here, and what was 600 is 500. One variable file holds them
+ * all, upright and italic, from `@librefonts/segnavia`.
+ */
+@import "@librefonts/segnavia/font.css";

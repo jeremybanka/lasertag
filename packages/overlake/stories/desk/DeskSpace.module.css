@@ -25,7 +25,7 @@ desk-space.class {
 			color: var(--fg-color);
 			font-size: var(--font-size-normal);
 			font-weight: var(--font-weight-semibold);
-			/* No letter-spacing: it would switch off Brahmin's Adaptive Caps. */
+			/* No letter-spacing: it would switch off Segnavia's Adaptive Caps. */
 			text-transform: uppercase;
 		}
 

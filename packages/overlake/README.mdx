@@ -134,7 +134,7 @@ const layered = layer(sheet, {
 
 ### Typeface
 
-`globals.css` brings Brahmin with it. To set everything in another typeface,
+`globals.css` brings Segnavia with it, from `@librefonts/segnavia`. To set everything in another typeface,
 say so once, after the import:
 
 ```css
@@ -152,9 +152,9 @@ say so once, after the import:
 
 Every component takes its family and weights from these five tokens. Give
 `--font-weight-light` a true light if the typeface has one: the large type is
-most of the look. If you never want Brahmin's files in your bundle, import
+most of the look. If you never want Segnavia's files in your bundle, import
 `overlake/base.css` instead, which is `globals.css` without them;
-`overlake/brahmin.css` is the typeface by itself. The Storybook toolbar
+`overlake/segnavia.css` is the typeface by itself. The Storybook toolbar
 has a Typeface switch that does exactly this.
 
 ### Form controls
@@ -923,7 +923,6 @@ What was not evaluated:
 - **Publishing.** `pnpm --filter overlake build` writes `dist` with
   `vp pack`: the components compiled by SPA's own plugin, their types, one
   `components.css` with classes named `overlake-…`, and the global
-  stylesheets, tokens and Brahmin's files as they are. Brahmin ships under
-  the package's license, MPL-2.0. A Vite application that installed the
-  packed tarball rendered a start screen in Brahmin and flipped a switch;
-  nothing else has consumed it yet.
+  stylesheets and tokens as they are. Segnavia is a dependency, which the
+  stylesheet imports by its name, so an application needs a bundler that
+  follows such an import, as Vite does.

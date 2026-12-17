@@ -17,6 +17,7 @@ minimumReleaseAgeExclude:
   - "@atom.io/spa"
   - atom.io
   - "@breakage/changesets"
+  - "@librefonts/segnavia"
   - breakage
   - comline
   - correctly

@@ -13,7 +13,7 @@ form-date.class {
 		display: flex;
 		align-items: center;
 		height: calc(28 * var(--rpx));
-		padding: calc(2 * var(--rpx)) calc(8 * var(--rpx)) 0;
+		padding: 0 calc(8 * var(--rpx));
 		border: var(--stroke) solid transparent;
 		background: var(--field-color);
 		color: var(--field-ink);
