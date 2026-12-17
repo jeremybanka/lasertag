@@ -17,17 +17,13 @@ export type DiscLine = {
 }
 
 /**
- * Lines of a timetable to press: a figure, words, and a figure. The heading,
- * the rows' height and the mark on the current one are the desk's, so a list
- * here and a form beside it line up.
+ * Lines of a timetable to press: a figure, words, and a figure. The rows'
+ * height and the mark on the current one are the desk's, so a list here and a
+ * form beside it line up.
  */
-export function DiscList(props: {
-	title: string
-	lines: DiscLine[]
-}): SpaElement {
+export function DiscList(props: { lines: DiscLine[] }): SpaElement {
 	return (
 		<disc-list class={css.class}>
-			<header>{props.title}</header>
 			<ul>
 				{props.lines.map((line) => (
 					<li key={line.id}>
