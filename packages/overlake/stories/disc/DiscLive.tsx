@@ -5,6 +5,7 @@ import { setState } from "atom.io"
 import { IconButton } from "../../src/IconButton.tsx"
 import { MetroIcon } from "../../src/MetroIcon.tsx"
 import { SigilMark } from "../../src/SigilMark.tsx"
+import { SkyWindow } from "../../src/SkyWindow.tsx"
 import { chapterAt, clock } from "./disc-data.ts"
 import {
 	enter,
@@ -37,7 +38,8 @@ const STEPS = [
 /**
  * The disc in a player, and the remote for it. It plays the last disc that
  * was pressed, not the one being edited, and the seal in the corner of the
- * glass says which that is. The remote is a wheel with a key at each corner.
+ * glass says which that is. The remote is a wheel with a key at each corner,
+ * and whichever of them is under the pointer opens onto the sky.
  * The keyboard's keys are a player's too: arrows and Enter, `m`
  * for the menu, `s` for subtitles.
  */
@@ -114,6 +116,9 @@ export function DiscLive(): SpaElement {
 								steer(x, y)
 							}}
 						>
+							<way-sky>
+								<SkyWindow depth="type" />
+							</way-sky>
 							<way-mark>
 								<MetroIcon name="next" />
 							</way-mark>
@@ -121,14 +126,23 @@ export function DiscLive(): SpaElement {
 					))}
 					<wheel-hub>
 						<button type="button" onClick={enter}>
+							<hub-sky>
+								<SkyWindow depth="type" />
+							</hub-sky>
 							ok
 						</button>
 					</wheel-hub>
 				</remote-wheel>
 				<remote-key data-at="menu">
+					<key-sky>
+						<SkyWindow depth="type" />
+					</key-sky>
 					<IconButton icon="list" label="Menu" onClick={toMenu} />
 				</remote-key>
 				<remote-key data-at="subtitles">
+					<key-sky>
+						<SkyWindow depth="type" />
+					</key-sky>
 					<IconButton
 						icon="subtitles"
 						label="Subtitles"
@@ -137,6 +151,9 @@ export function DiscLive(): SpaElement {
 					/>
 				</remote-key>
 				<remote-key data-at="before">
+					<key-sky>
+						<SkyWindow depth="type" />
+					</key-sky>
 					<IconButton
 						icon="skip-back"
 						label="Chapter before"
@@ -146,6 +163,9 @@ export function DiscLive(): SpaElement {
 					/>
 				</remote-key>
 				<remote-key data-at="after">
+					<key-sky>
+						<SkyWindow depth="type" />
+					</key-sky>
 					<IconButton
 						icon="skip-forward"
 						label="Chapter after"
