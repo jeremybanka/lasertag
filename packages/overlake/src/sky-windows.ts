@@ -1,162 +1,162 @@
-import { skySceneAt } from "./sky-behind.ts"
-import type { SkyPainter } from "./sky-shader.ts"
-import { paintSky } from "./sky-shader.ts"
+import { skyRamp } from "./sky-shader.ts"
+import { animateSky } from "./weather/animate.ts"
+import { skySceneAt } from "./weather/location.ts"
 
-/**
- * One sky for the whole window, seen only through the surfaces that open a
- * window onto it. The sky is drawn once, into a canvas the size of the
- * window that is never shown, and each window copies the part of it that
- * lies behind it. Windows anywhere, a tile, a bar, a dialog in the top
- * layer, see the same sky in the same place, so it runs on unbroken from
- * one to the next.
- *
- * The sky comes in three depths, and each is drawn, once, only while some
- * window that looks onto it is in view. The weather is the same in all
- * three: only the colors differ.
- */
+/** Deep openings carry full-color weather. Quiet and tile windows protect text. */
+export type SkyDepth = "deep" | "quiet" | "tile"
 
-/** How far a window's sky stands from the page. */
-export type SkyDepth = `deep` | `quiet` | `tile`
-
-/**
- * The painter reads the sky's ground and the three washes. A deeper sky is
- * the same four names given deeper colors, on its own canvas alone.
- */
-const PAINTED = [`--bg-sky`, `--bg-wash-1`, `--bg-wash-2`, `--bg-wash-3`]
-
-/** Canvas pixels per CSS pixel; the sky is soft, so half is plenty. */
-const SCALE = 0.5
-
-type Source = {
-	canvas: HTMLCanvasElement
-	painter: SkyPainter
-	/** Frames drawn, and the last of them the windows have copied. */
-	drawn: number
-	copied: number
+export function glassStrength(depth: SkyDepth = "quiet") {
+	return depth === "quiet" ? 0.45 : 1
 }
 
-const windows = new Map<HTMLCanvasElement, SkyDepth>()
-const sources = new Map<SkyDepth, Source>()
+type Window = { canvas: HTMLCanvasElement; depth: SkyDepth; place?: string }
+type Source = {
+	canvas: HTMLCanvasElement
+	sky: ReturnType<typeof animateSky>
+	generation: number
+}
+const windows = new Set<Window>()
+// Sibling tiles, bars and top-layer dialogs share the same simulation, even
+// across depths. A separately themed subtree can own a different sky.
+const sources = new Map<Element, Source>()
 let frame = 0
-const placed = new WeakMap<HTMLCanvasElement, string>()
+let still = false
 
-function start(depth: SkyDepth): Source {
-	const canvas = document.createElement(`canvas`)
-	canvas.setAttribute(`aria-hidden`, `true`)
+export function savePower(value: boolean) {
+	still = value
+	for (const source of sources.values())
+		if (source.sky) source.sky.lowPower = value
+}
+
+function start(scope: Element) {
+	const canvas = document.createElement("canvas")
+	canvas.setAttribute("aria-hidden", "true")
+	canvas.dataset.skySource = ""
+	canvas.dataset.palette = scope.getAttribute("data-palette") ?? ""
 	Object.assign(canvas.style, {
-		position: `fixed`,
-		inset: `0`,
-		width: `100vw`,
-		height: `100vh`,
-		visibility: `hidden`,
-		pointerEvents: `none`,
+		position: "fixed",
+		inset: "0",
+		width: "100vw",
+		height: "100vh",
+		visibility: "hidden",
+		pointerEvents: "none",
 	})
-	if (depth !== `quiet`) {
-		PAINTED.forEach((token, index) => {
-			canvas.style.setProperty(token, `var(--sky-${depth}-${index + 1})`)
-		})
-	}
 	document.body.append(canvas)
-	const source: Source = {
-		canvas,
-		painter: paintSky(canvas, {
-			scene: () => skySceneAt(document.documentElement),
-			scale: SCALE,
-			ground: `--bg-sky`,
-			preserve: true,
-			onDraw: () => {
-				source.drawn++
-			},
-		}),
-		drawn: 0,
-		copied: -1,
-	}
-	sources.set(depth, source)
+	const source: Source = { canvas, sky: null, generation: 0 }
+	source.sky = animateSky(canvas, {
+		preserve: true,
+		scene: () => skySceneAt(scope),
+		onDraw() {
+			source.generation++
+		},
+	})
+	if (source.sky) source.sky.lowPower = still
+	sources.set(scope, source)
 	return source
 }
 
-function stop(depth: SkyDepth): void {
-	const source = sources.get(depth)
-	source?.painter.stop()
+function stop(scope: Element) {
+	const source = sources.get(scope)
+	source?.sky?.stop()
+	if (source?.sky)
+		source.canvas
+			.getContext("webgl2")
+			?.getExtension("WEBGL_lose_context")
+			?.loseContext()
 	source?.canvas.remove()
-	sources.delete(depth)
+	sources.delete(scope)
 }
 
-/** Copies the sky into every window in view, each frame. */
-function copy(): void {
-	frame = windows.size ? requestAnimationFrame(copy) : 0
-	const open = new Map<SkyDepth, [HTMLCanvasElement, DOMRect][]>()
-	for (const [canvas, depth] of windows) {
-		const rect = canvas.getBoundingClientRect()
-		const shown =
-			rect.width > 0 &&
-			rect.height > 0 &&
-			(canvas.checkVisibility?.({ visibilityProperty: true }) ?? true)
-		const inView =
-			rect.bottom > 0 &&
-			rect.right > 0 &&
-			rect.top < innerHeight &&
-			rect.left < innerWidth
-		if (!shown || !inView) continue
-		const group = open.get(depth) ?? []
-		group.push([canvas, rect])
-		open.set(depth, group)
-	}
-	for (const depth of sources.keys()) if (!open.has(depth)) stop(depth)
-	for (const [depth, group] of open) {
-		copyInto(group, sources.get(depth) ?? start(depth))
-	}
-}
-
-function copyInto(group: [HTMLCanvasElement, DOMRect][], source: Source): void {
-	if (source.canvas.width < 2) return
-	const fresh = source.drawn !== source.copied
-	source.copied = source.drawn
-	const x = source.canvas.width / innerWidth
-	const y = source.canvas.height / innerHeight
-	for (const [canvas, { left, top, width, height }] of group) {
-		const place = `${left}|${top}|${width}|${height}`
-		if (!fresh && placed.get(canvas) === place) continue
-		placed.set(canvas, place)
-		const w = Math.max(1, Math.round(width * SCALE))
-		const h = Math.max(1, Math.round(height * SCALE))
-		if (canvas.width !== w || canvas.height !== h) {
-			canvas.width = w
-			canvas.height = h
+function copy() {
+	frame = requestAnimationFrame(copy)
+	const visible = new Map<Element, Map<SkyDepth, [Window, DOMRect][]>>()
+	for (const pane of windows) {
+		const c = pane.canvas
+		const r = c.getBoundingClientRect()
+		if (
+			!r.width ||
+			!r.height ||
+			r.bottom <= 0 ||
+			r.right <= 0 ||
+			r.top >= innerHeight ||
+			r.left >= innerWidth ||
+			c.checkVisibility?.({ visibilityProperty: true }) === false
+		)
+			continue
+		const scope = c.closest("[data-palette]") ?? document.documentElement
+		let depths = visible.get(scope)
+		if (!depths) {
+			depths = new Map()
+			visible.set(scope, depths)
 		}
-		canvas
-			.getContext(`2d`)
-			?.drawImage(
-				source.canvas,
-				left * x,
-				top * y,
-				width * x,
-				height * y,
-				0,
-				0,
-				w,
-				h,
-			)
+		const group = depths.get(pane.depth) ?? []
+		group.push([pane, r])
+		depths.set(pane.depth, group)
+	}
+	for (const scope of sources.keys()) if (!visible.has(scope)) stop(scope)
+	for (const [scope, depths] of visible) {
+		const s = sources.get(scope) ?? start(scope)
+		if (!s.sky) continue
+		const palette = scope.getAttribute("data-palette") ?? ""
+		if (s.canvas.dataset.palette !== palette) s.canvas.dataset.palette = palette
+		if (!s.generation) continue
+		const x = s.canvas.width / innerWidth,
+			y = s.canvas.height / innerHeight
+		for (const [depth, group] of depths) {
+			const colors =
+				depth === "deep"
+					? null
+					: skyRamp(group[0]![0].canvas, "--bg-sky", depth === "tile")
+			const stamp = [s.generation, palette, colors, x, y].join()
+			let prepared = false
+			for (const [pane, r] of group) {
+				const place = [stamp, r.left, r.top, r.width, r.height].join()
+				if (pane.place === place) continue
+				if (!prepared) {
+					s.sky.map(colors)
+					prepared = true
+				}
+				pane.place = place
+				const c = pane.canvas
+				const w = Math.max(1, Math.round(r.width * x)),
+					h = Math.max(1, Math.round(r.height * y))
+				if (c.width !== w || c.height !== h) {
+					c.width = w
+					c.height = h
+				}
+				const ctx = c.getContext("2d")
+				if (ctx) {
+					ctx.globalCompositeOperation = "copy"
+					ctx.drawImage(
+						s.canvas,
+						r.left * x,
+						r.top * y,
+						r.width * x,
+						r.height * y,
+						0,
+						0,
+						w,
+						h,
+					)
+				}
+			}
+		}
 	}
 }
 
-/**
- * Opens `canvas` as a window onto the one sky, at the depth named, until the
- * returned function closes it. The canvas should fill the surface it is a
- * window in.
- */
 export function openSkyWindow(
 	canvas: HTMLCanvasElement,
-	depth: SkyDepth = `quiet`,
+	depth: SkyDepth = "quiet",
 ): () => void {
-	windows.set(canvas, depth)
+	const pane = { canvas, depth }
+	windows.add(pane)
 	frame ||= requestAnimationFrame(copy)
 	return () => {
-		windows.delete(canvas)
-		if (windows.size === 0) {
+		windows.delete(pane)
+		if (!windows.size) {
 			cancelAnimationFrame(frame)
 			frame = 0
-			for (const open of sources.keys()) stop(open)
+			for (const scope of sources.keys()) stop(scope)
 		}
 	}
 }

@@ -58,36 +58,36 @@ function sky(
 
 export const SKIES = {
 	// A clear sky: apricot at dawn, open blue by day, ember under violet at dusk, observatory red at night.
-	"clear-dawn": sky(`light`, `#ecd6ca`, `#140b06`, `#9a695d`), // page 0.89 0.03 50, ink 0.16 0.02 50, tile 0.57 0.066 35
-	"clear-day": sky(`light`, `#d5e4ed`, `#060e15`, `#4c799f`), // page 0.91 0.02 235, ink 0.16 0.02 240, tile 0.56 0.077 245
-	"clear-dusk": sky(`dark`, `#1c1023`, `#f1e9e3`, `#8e5541`), // page 0.2 0.04 310, ink 0.94 0.012 60, tile 0.51 0.083 40
-	"clear-night": sky(`dark`, `#0c0b09`, `#f2e5db`, `#7a5650`, `#f2e5db`), // page 0.15 0.004 70, ink 0.93 0.02 60, tile 0.49 0.05 30
+	"clear-dawn": sky(`light`, `#fbdac5`, `#140b06`, `#a6635e`), // page 0.91 0.046 55, ink 0.16 0.02 50, tile 0.572 0.088 25
+	"clear-day": sky(`light`, `#d2e8f8`, `#060e15`, `#4478b1`), // page 0.92 0.032 238, ink 0.16 0.02 240, tile 0.562 0.105 252
+	"clear-dusk": sky(`dark`, `#1c1128`, `#f1e9e3`, `#9a4f46`), // page 0.205 0.046 304, ink 0.94 0.012 60, tile 0.517 0.102 28
+	"clear-night": sky(`dark`, `#0c0b09`, `#f2e5db`, `#825349`, `#f2e5db`), // page 0.15 0.004 70, ink 0.93 0.02 60, tile 0.493 0.066 32
 	// Some cloud: the clear sky's hues with less of their color.
-	"partly-cloudy-dawn": sky(`light`, `#e4d3d0`, `#150a08`, `#8f6c6e`), // page 0.88 0.02 30, ink 0.16 0.02 30, tile 0.567 0.044 15
-	"partly-cloudy-day": sky(`light`, `#d6e0e4`, `#050f15`, `#557991`), // page 0.9 0.012 230, ink 0.16 0.02 235, tile 0.557 0.055 238
-	"partly-cloudy-dusk": sky(`dark`, `#1e1421`, `#f1e9e3`, `#835a63`), // page 0.21 0.03 320, ink 0.94 0.012 60, tile 0.515 0.055 5
+	"partly-cloudy-dawn": sky(`light`, `#f5d6d3`, `#150a08`, `#9c6671`), // page 0.9 0.035 23, ink 0.16 0.02 30, tile 0.57 0.072 6
+	"partly-cloudy-day": sky(`light`, `#d8e5ee`, `#050f15`, `#497a9e`), // page 0.915 0.019 237, ink 0.16 0.02 235, tile 0.56 0.077 242
+	"partly-cloudy-dusk": sky(`dark`, `#211423`, `#f1e9e3`, `#94545d`), // page 0.215 0.035 323, ink 0.94 0.012 60, tile 0.522 0.085 12
 	"partly-cloudy-night": sky(
 		`dark`,
 		`#0e0d0b`,
 		`#f1e6dc`,
-		`#705c55`,
+		`#775951`,
 		`#f1e6dc`,
-	), // page 0.16 0.004 70, ink 0.93 0.018 65, tile 0.493 0.028 40
+	), // page 0.16 0.004 70, ink 0.93 0.018 65, tile 0.493 0.042 36
 	// Overcast: nearly grey, with only a trace of the hour's hue.
-	"cloudy-dawn": sky(`light`, `#d7ced3`, `#110b0f`, `#7b7079`), // page 0.86 0.012 340, ink 0.16 0.012 340, tile 0.557 0.019 330
-	"cloudy-day": sky(`light`, `#d4d8db`, `#090e11`, `#6f767c`), // page 0.88 0.006 240, ink 0.16 0.01 240, tile 0.562 0.012 240
-	"cloudy-dusk": sky(`dark`, `#1c1921`, `#f0eae5`, `#696670`), // page 0.22 0.016 300, ink 0.94 0.01 60, tile 0.515 0.017 300
-	"cloudy-night": sky(`dark`, `#110f0e`, `#eee7dd`, `#64605d`, `#eee7dd`), // page 0.17 0.004 70, ink 0.93 0.015 75, tile 0.493 0.007 70
-	// Rain: dimmer days of cyan and blue-grey slate, and a wet grey night.
-	"rain-dawn": sky(`light`, `#c5d0d5`, `#050c10`, `#61747e`), // page 0.85 0.014 228, ink 0.15 0.015 228, tile 0.547 0.028 232
-	"rain-day": sky(`light`, `#ccd6da`, `#050d10`, `#617884`), // page 0.87 0.012 225, ink 0.15 0.015 225, tile 0.56 0.033 230
-	"rain-dusk": sky(`dark`, `#0b151f`, `#f0eae4`, `#56647d`), // page 0.19 0.025 250, ink 0.94 0.01 70, tile 0.5 0.044 262
-	"rain-night": sky(`dark`, `#0c0b09`, `#ede7db`, `#615f5b`, `#ede7db`), // page 0.15 0.004 70, ink 0.93 0.018 85, tile 0.485 0.007 80
+	"cloudy-dawn": sky(`light`, `#e1d5dd`, `#110b0f`, `#876e7d`), // page 0.884 0.018 335, ink 0.16 0.012 340, tile 0.567 0.039 342
+	"cloudy-day": sky(`light`, `#d6dee3`, `#090e11`, `#677781`), // page 0.896 0.011 233, ink 0.16 0.01 240, tile 0.56 0.025 236
+	"cloudy-dusk": sky(`dark`, `#1c1925`, `#f0eae5`, `#696670`), // page 0.222 0.024 297, ink 0.94 0.01 60, tile 0.515 0.017 300
+	"cloudy-night": sky(`dark`, `#110f0e`, `#eee7dd`, `#676059`, `#eee7dd`), // page 0.17 0.004 70, ink 0.93 0.015 75, tile 0.493 0.014 66
+	// Rain: violet dawn, a blue-grey day and deep slate at dusk, and a wet grey night.
+	"rain-dawn": sky(`light`, `#ced2e3`, `#050c10`, `#6a7395`), // page 0.865 0.024 276, ink 0.15 0.015 228, tile 0.562 0.054 273
+	"rain-day": sky(`light`, `#cbdfe6`, `#050d10`, `#537a8e`), // page 0.89 0.023 221, ink 0.15 0.015 225, tile 0.557 0.053 231
+	"rain-dusk": sky(`dark`, `#0b1523`, `#f0eae4`, `#51648a`), // page 0.195 0.032 256, ink 0.94 0.01 70, tile 0.503 0.066 264
+	"rain-night": sky(`dark`, `#0c0b09`, `#ede7db`, `#6a5d51`, `#ede7db`), // page 0.15 0.004 70, ink 0.93 0.018 85, tile 0.488 0.025 65
 	// Snow: the brightest days, lilac at dawn, and warm grey nights the snow keeps from going black.
-	"snow-dawn": sky(`light`, `#e2dfe9`, `#0e0c13`, `#75728c`), // page 0.91 0.014 300, ink 0.16 0.015 300, tile 0.565 0.039 290
-	"snow-day": sky(`light`, `#e2e7e9`, `#070f12`, `#5d7986`), // page 0.925 0.006 230, ink 0.16 0.015 230, tile 0.56 0.039 228
-	"snow-dusk": sky(`dark`, `#191e32`, `#f0eae4`, `#636988`), // page 0.24 0.04 272, ink 0.94 0.01 70, tile 0.527 0.05 276
-	"snow-night": sky(`dark`, `#151312`, `#f2eee6`, `#66635d`, `#f2eee6`), // page 0.19 0.004 70, ink 0.95 0.012 85, tile 0.5 0.01 85
+	"snow-dawn": sky(`light`, `#e8e1f2`, `#0e0c13`, `#7c6f94`), // page 0.92 0.024 305, ink 0.16 0.015 300, tile 0.567 0.058 300
+	"snow-day": sky(`light`, `#e0e7ec`, `#070f12`, `#55798f`), // page 0.924 0.01 235, ink 0.16 0.015 230, tile 0.557 0.053 236
+	"snow-dusk": sky(`dark`, `#191a31`, `#f0eae4`, `#636592`), // page 0.23 0.043 279, ink 0.94 0.01 70, tile 0.522 0.072 282
+	"snow-night": sky(`dark`, `#151312`, `#f2eee6`, `#6a6257`, `#f2eee6`), // page 0.19 0.004 70, ink 0.95 0.012 85, tile 0.5 0.019 75
 } as const satisfies Record<SkyPaletteName, Palette>
 
 /** The palette for a condition at a part of the day. */

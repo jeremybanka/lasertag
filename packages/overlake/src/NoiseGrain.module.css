@@ -20,6 +20,15 @@ noise-grain.class {
 	opacity: calc(var(--grain-opacity) * var(--grain-strength, 1));
 	mix-blend-mode: var(--grain-blend);
 
+	&[data-blend="tile"] {
+		opacity: calc(var(--grain-tile-opacity) * var(--grain-strength, 1));
+		mix-blend-mode: var(--grain-tile-blend);
+	}
+	&[data-blend="glass"] {
+		opacity: calc(var(--grain-glass-opacity) * var(--grain-strength, 1));
+		mix-blend-mode: var(--grain-glass-blend);
+	}
+
 	&[data-blend="ground"] {
 		opacity: calc(var(--grain-ground-opacity) * var(--grain-strength, 1));
 		mix-blend-mode: var(--grain-ground-blend);

@@ -7,8 +7,10 @@ import { test, type TestContext } from "node:test"
 import { chromium } from "@playwright/test"
 
 import { skyPalette } from "../src/sky.ts"
-import { rainfall } from "./glass.ts"
+import { rainfall } from "../src/weather/glass.ts"
 import { scenes } from "./scene.ts"
+
+const base = process.env.SKYBOX_URL ?? "http://localhost:5197/"
 
 async function launch(t: TestContext) {
 	const browser = await chromium.launch({
@@ -21,7 +23,7 @@ async function launch(t: TestContext) {
 	return browser
 }
 
-test("each Overlake palette paints a distinct sky with reduced motion", async (t) => {
+await test("each Overlake palette paints a distinct sky with reduced motion", async (t) => {
 	const browser = await launch(t)
 	const page = await browser.newPage({
 		viewport: { width: 480, height: 300 },
@@ -29,7 +31,7 @@ test("each Overlake palette paints a distinct sky with reduced motion", async (t
 	})
 	const errors: Error[] = []
 	page.on("pageerror", (error) => errors.push(error))
-	await page.goto("http://localhost:5197/")
+	await page.goto(base)
 	await page.getByRole("button", { name: "Play", exact: true }).waitFor()
 	assert.equal(
 		await page
@@ -137,7 +139,7 @@ test("each Overlake palette paints a distinct sky with reduced motion", async (t
 	assert.deepEqual(errors, [])
 })
 
-test("rain forms connected tributaries independently of the display cadence", () => {
+await test("rain forms connected tributaries independently of the display cadence", () => {
 	const draw = rainfall(1)
 	const first = draw(0).slice()
 	let joined = false,
@@ -177,7 +179,7 @@ test("rain forms connected tributaries independently of the display cadence", ()
 	assert.deepEqual(draw(0), first)
 })
 
-test("individual runners catch and then slip without a collision", () => {
+await test("individual runners catch and then slip without a collision", () => {
 	const draw = rainfall(1)
 	const tracks = new Map<number, number[]>()
 	for (let tick = 0; tick <= 60; tick++) {
@@ -205,7 +207,7 @@ test("individual runners catch and then slip without a collision", () => {
 	assert.fail("expected a moving bead to catch for three steps and release")
 })
 
-test("fresh streaks recede into beads that grow in place", () => {
+await test("fresh streaks recede into beads that grow in place", () => {
 	const draw = rainfall(1)
 	const beads = new Map<number, { x: number; y: number; r: number }>()
 	for (let tick = 0; tick <= 90; tick++) {
@@ -247,7 +249,7 @@ test("fresh streaks recede into beads that grow in place", () => {
 	)
 })
 
-test("adaptive rendering preserves the rain pane and sleeps when still", async (t) => {
+await test("adaptive rendering preserves the rain pane and sleeps when still", async (t) => {
 	const browser = await launch(t)
 	const page = await browser.newPage({
 		viewport: { width: 160, height: 90 },
@@ -256,7 +258,7 @@ test("adaptive rendering preserves the rain pane and sleeps when still", async (
 	})
 	await page.clock.install({ time: new Date("2026-01-01T00:00:00Z") })
 	await page.clock.pauseAt(new Date("2026-01-01T00:00:05Z"))
-	await page.goto("http://localhost:5197/#rain-day")
+	await page.goto(base + "#rain-day")
 	const canvas = page.locator("canvas")
 	await page.evaluate(() => {
 		const c = document.querySelector("canvas")!
@@ -314,7 +316,7 @@ test("adaptive rendering preserves the rain pane and sleeps when still", async (
 	)
 })
 
-test("the five Skylights designs mount one visible pane each", async (t) => {
+await test("the five Skylights designs share one weather source across visible panes", async (t) => {
 	const browser = await launch(t)
 	const page = await browser.newPage({
 		viewport: { width: 390, height: 844 },
@@ -322,35 +324,36 @@ test("the five Skylights designs mount one visible pane each", async (t) => {
 	})
 	const errors: Error[] = []
 	page.on("pageerror", (error) => errors.push(error))
-	await page.goto("http://localhost:5197/designs.html")
+	await page.goto(base + "designs.html")
 	for (const name of ["today", "lock", "reading", "horizon", "start"]) {
 		await page.getByRole("link", { name, exact: true }).click()
 		const canvas = page.locator(
 			'main[data-design="' + name + '"] canvas:visible',
 		)
 		await canvas.first().waitFor()
-		assert.equal(await canvas.count(), 1, name)
+		assert.equal(await canvas.count(), name === "start" ? 5 : 1, name)
+		await page.waitForFunction(() =>
+			Array.from(
+				document.querySelectorAll<HTMLCanvasElement>("main sky-window canvas"),
+			).every(
+				(c) =>
+					!c.clientWidth ||
+					(Math.abs(c.width - c.clientWidth) < 1.01 &&
+						Math.abs(c.height - c.clientHeight) < 1.01 &&
+						c.getContext("2d")!.getImageData(c.width / 2, c.height / 2, 1, 1)
+							.data[3] === 255),
+			),
+		)
+		const source = page.locator("canvas[data-sky-source]")
+		assert.equal(await source.count(), 1)
 		assert.equal(
-			await canvas.evaluate((el) => {
-				const pane = el as HTMLCanvasElement
-				return (
-					pane.width === pane.clientWidth &&
-					pane.height === pane.clientHeight &&
-					pane.getContext("webgl2")?.getError() === 0
-				)
-			}),
-			true,
-			name,
+			await source.evaluate((el) =>
+				(el as HTMLCanvasElement).getContext("webgl2")?.getError(),
+			),
+			0,
 		)
 		assert.equal(await page.evaluate(() => document.body.scrollWidth), 390)
 	}
-	const grid = page.locator("tile-grid > canvas")
-	assert.equal(
-		await grid.evaluate(
-			(c) => getComputedStyle(c).clipPath.split("M").length - 1,
-		),
-		5,
-	)
 	await page.locator("#weather").selectOption("rain")
 	await page.locator("#time").selectOption("dusk")
 	await page.locator('html[data-palette="rain-dusk"]').waitFor()

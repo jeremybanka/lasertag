@@ -8,7 +8,7 @@ import {
 	StartOnTheLand,
 } from "../stories/Skylights.demo.tsx"
 import { sceneFor } from "./scene.ts"
-import { savePower } from "./windows.ts"
+import { savePower } from "../src/sky-windows.ts"
 
 const studies = [
 	["today", SigilsInTheCorner, "rain-day"],

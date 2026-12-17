@@ -12,8 +12,8 @@ import css from "./SkyBackdrop.module.css"
  * stars at night, drifting cloud, rain or snow. Experimental.
  *
  * It reads the sky from the nearest `data-palette` (`rain-dusk` and so on),
- * so on a page that `followTheSky` keeps it follows on its own, and fades
- * from one condition to the next with the palette. With no sky palette it
+ * so on a page that `followTheSky` keeps it follows on its own, as the
+ * palette changes. With no sky palette it
  * shows the sky of nowhere in particular, overcast. `condition` and
  * `daypart` pin one instead.
  *
@@ -29,7 +29,7 @@ export function SkyBackdrop(
 	props: ForwardableProps<{
 		condition?: SkyCondition
 		daypart?: Daypart
-		/** Canvas pixels per CSS pixel; the sky is soft, so half is plenty. */
+		/** Canvas pixels per CSS pixel; defaults to the adaptive density. */
 		scale?: number
 	}>,
 ): SpaElement {

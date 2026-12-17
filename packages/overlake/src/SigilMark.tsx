@@ -1,6 +1,7 @@
 import type { ForwardableProps, SpaElement } from "@atom.io/spa"
 import { onCleanup, onMount } from "@atom.io/spa"
 
+import { sigilTokenPath, uuidBits, sigilSize } from "./sigil-token.ts"
 import css from "./SigilMark.module.css"
 import type { SigilOptions } from "./sigils.ts"
 import { sigilPath, sigilSeed } from "./sigils.ts"
@@ -22,7 +23,10 @@ const progress = (seconds: number): number => {
  * It is a picture of an id. The same `name` is always the same sign, so it
  * suits people without photos, documents, devices and days. It means
  * nothing, so do not use it where an icon would say what something does.
- * `seed` deals one without a name.
+ * `seed` deals one without a name. Use the explicit `uuid` prop for a complete
+ * public UUID. For other exact identifiers provide binary
+ * `bits` instead. The payload chooses the grid, and width scales that grid.
+ * These drawings reveal the identifier. Use public identifiers only.
  *
  * `look` is how it is made. `ink` is flat, for the page. The others go over
  * a window onto the sky: `polished` wipes the grain off the glass and darkens
@@ -46,6 +50,8 @@ export function SigilMark(
 	props: ForwardableProps<
 		Partial<Omit<SigilOptions, `arrived`>> & {
 			name?: string
+			bits?: string
+			uuid?: string
 			look?: `ink` | `polished` | `frosted` | `ground`
 			strength?: number
 			arriving?: boolean
@@ -59,6 +65,7 @@ export function SigilMark(
 	let size = 0
 	let frame = 0
 	let options: SigilOptions = { seed: 1 }
+	let bits: string | undefined
 	let arriving = false
 	let cuts = new Map<number, string>()
 
@@ -69,7 +76,9 @@ export function SigilMark(
 		const path =
 			size < 1 || step === 0
 				? ``
-				: sigilPath({ ...options, arrived: step / STEPS }, size)
+				: bits !== undefined
+					? sigilTokenPath(bits, size, step / STEPS)
+					: sigilPath({ ...options, arrived: step / STEPS }, size)
 		// With nothing in it yet, the shape is still a shape, and shows nothing.
 		const shape = `path("${path || `M0 0Z`}")`
 		cuts.set(step, shape)
@@ -97,7 +106,10 @@ export function SigilMark(
 	}
 
 	/** Reads every prop that shapes the sign, so a change to one redraws it. */
-	const shape = (): string => {
+	const shape = (): string | undefined => {
+		bits = props.uuid === undefined ? props.bits : uuidBits(props.uuid)
+		if (props.uuid !== undefined && props.bits !== undefined)
+			throw new TypeError("Choose a UUID or a binary payload")
 		options = {
 			seed:
 				props.name === undefined ? (props.seed ?? 1) : sigilSeed(props.name),
@@ -108,7 +120,7 @@ export function SigilMark(
 		arriving = props.arriving ?? false
 		cuts = new Map()
 		if (mark && size) run()
-		return String(options.seed)
+		return bits === undefined ? String(options.seed) : undefined
 	}
 
 	onMount(() => {
@@ -142,7 +154,15 @@ export function SigilMark(
 			style={{
 				"clip-path": `path("M0 0Z")`,
 				"--sigil-strength": props.strength ?? 1,
-				width: props.width,
+				width:
+					props.width ??
+					(props.uuid !== undefined || props.bits !== undefined
+						? Math.max(
+								24,
+								sigilSize(props.uuid !== undefined ? 128 : props.bits!.length) *
+									2,
+							) + "px"
+						: undefined),
 			}}
 			ref={(element) => {
 				mark = element

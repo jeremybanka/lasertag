@@ -23,10 +23,9 @@ function scatter(seed: number): [x: number, y: number] {
  * what is under it there. Give that ancestor `isolation: isolate` to keep the
  * blend inside it. Inside a `DitherBackdrop` it is cut to the field's shape.
  *
- * `blend="surface"` is the atom.io recipe, soft light. Soft light does
- * nothing to pure black, so `blend="ground"` is for the page itself: the
- * palette screens it on lightly where the page is black, and uses soft light
- * where the page is grey.
+ * Use ground on paper, surface on controls and glass on moving weather.
+ * Light paper multiplies the texture, dark paper uses soft light, and
+ * nearly black pages use a little screen to keep the grain visible.
  *
  * `strength` scales the palette's opacity, and `size` is the width of one
  * tile of grain in reference pixels. Left unset, both of those and the image
@@ -39,7 +38,7 @@ function scatter(seed: number): [x: number, y: number] {
 export function NoiseGrain(
 	props: ForwardableProps<
 		GrainOptions & {
-			blend?: `ground` | `surface`
+			blend?: `ground` | `surface` | `glass` | `tile`
 			strength?: number
 			size?: number
 			seed?: number

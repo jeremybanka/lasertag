@@ -21,11 +21,10 @@ Overlake Skylights stories. Try `#today/rain-day`, `#lock/rain-dusk`,
 and the page palette together. Hide the controls for a clean view and tap
 the study or press Escape to bring them back.
 
-The preview’s Vite config substitutes a painter for the stories’ sky windows.
-It draws one pane the size of the opening, or one pane clipped across all
-five Start tiles. The preview adapts layout and type at narrow widths and
-shades the glass under the white tile labels. The library and Storybook
-keep their original renderer.
+The library, the preview and Storybook share the renderer in
+`src/weather`. One WebGL 2 canvas supplies all visible windows in a palette
+scope. Each opening copies its own rectangle. Open skylights retain the full
+sky while the quiet and tile passes map every pixel onto the UI ramps.
 
 ## Following the page
 

@@ -1,4 +1,4 @@
-import { DAYPARTS, SKY_CONDITIONS } from "../src/sky.ts"
+import { DAYPARTS, SKY_CONDITIONS } from "../sky.ts"
 
 export const screen = `#version 300 es
 out vec2 uv;

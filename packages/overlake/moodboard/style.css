@@ -75,8 +75,8 @@ body {
 	mix-blend-mode: var(--grain-ground-blend);
 }
 .grain-sky {
-	opacity: calc(var(--grain-opacity) * var(--strength));
-	mix-blend-mode: var(--grain-blend);
+	opacity: calc(var(--grain-glass-opacity) * var(--strength));
+	mix-blend-mode: var(--grain-glass-blend);
 }
 [data-grain="both"] .grain,
 [data-grain="ground"] .grain-ground,

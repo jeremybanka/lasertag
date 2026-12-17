@@ -211,6 +211,14 @@ export { reliefToward } from "./contours.ts"
 export { ContourBackdrop } from "./ContourBackdrop.tsx"
 export type { FirOptions } from "./firs.ts"
 export { FirBackdrop } from "./FirBackdrop.tsx"
+export {
+	sigilCapacity,
+	sigilSize,
+	sigilToken,
+	sigilTokenPath,
+	readSigilToken,
+	uuidBits,
+} from "./sigil-token.ts"
 export type { SigilFamily, SigilOptions } from "./sigils.ts"
 export { SIGIL_FAMILIES, sigilPath, sigilSeed } from "./sigils.ts"
 export { SigilMark } from "./SigilMark.tsx"

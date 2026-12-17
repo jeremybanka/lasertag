@@ -106,6 +106,7 @@ function StartScreen() {
 }
 
 render(StartScreen, document.body)
+
 ```
 
 The components ship compiled by SPA, so the application compiles only its own
@@ -288,14 +289,14 @@ Sizes are exact minified and level-9 gzip JavaScript byte counts. Declarations, 
 
 | Import                 | Minified JS |  Gzip JS |
 | ---------------------- | ----------: | -------: |
-| `overlake`             |   126,320 B | 46,260 B |
+| `overlake`             |   147,462 B | 55,542 B |
 | `overlake/foundations` |    19,913 B |  7,459 B |
 
 ### Usage examples
 
 | Recipe       | Entry                       | Minified JS |  Gzip JS |
 | ------------ | --------------------------- | ----------: | -------: |
-| start screen | `examples/start-screen.tsx` |    33,757 B | 12,066 B |
+| start screen | `examples/start-screen.tsx` |    51,572 B | 19,930 B |
 
 Report maintained with [tonnage](https://github.com/jeremybanka/tonnage).
 
@@ -439,7 +440,10 @@ pairs of tokens carry what "accent" used to do alone:
   if second-line text would fall under 4.5 to 1 on the strongest.
 - `--grain-blend`, `--grain-opacity` and their `--grain-ground-*` pair: how
   `NoiseGrain` (experimental) lays its noise on. The blend depends on how
-  light the page is, because soft light does nothing to black or white.
+  the surface catches light. Light paper uses multiply, dark paper soft
+  light, and nearly black paper screen. The `--grain-glass-*` pair keeps
+  full-color glass in soft light. The `--grain-tile-*` pair keeps grain
+  from brightening the background under light tile labels.
   Grain belongs to a surface, so each `NoiseGrain` has its own. A `StartTile`
   carries one that shows only inside an element with `data-grain`, and steps
   aside for the glass's own where the tile is a window.
@@ -578,21 +582,16 @@ only where it is thick and frays into wisps at its edges, lit from the sun's
 side, with cirrus streaking high above it, rain falling gently beyond the
 glass while water on it gathers into beads and runs down in drops, and snow
 falling in three layers. It reads the sky from the nearest `data-palette`, so on a
-page `followTheSky` keeps it follows along, and it fades from one condition to
-the next with the palette. `condition` and `daypart` pin one instead.
+page `followTheSky` keeps it follows along, and it takes the new weather when the palette changes. `condition` and `daypart` pin one instead.
 
-It is one WebGL fragment shader. The shader never picks a color: it works out
-how much sky is at each point and lays that on the ramp from the page through
-the three washes, so it can never be stronger than `--bg-wash-3`, the wash
-every text color is already checked on. On a light page it runs the other way
-up, so the sky sits at the washes and light things, the sun, a flake, the
-lit side of a cloud or a drop, rise toward the page.
-
-It is cheap by design: one triangle, four octaves of noise at most, drawn at
-half the element's size in CSS pixels, at most thirty frames a second, and not
-at all while the page is hidden or the canvas is out of view. Under
-`prefers-reduced-motion` it draws one still frame and redraws only when the
-sky changes. Without WebGL it draws nothing and the page shows through.
+The preview, backdrop and windows use one WebGL 2 weather renderer. It
+interpolates cloud layers, simulates water moving on glass and draws snow
+and frost. A final pass maps the completed image into the page's three
+washes when text needs a quiet surface. It draws up to 30 frames a second
+after interaction and drops to 15 for rain or 12 otherwise after five
+seconds. Rain keeps its resolution. Hidden pages and offscreen canvases
+suspend drawing. Reduced motion holds a still frame. Without WebGL 2
+the underlying palette remains visible.
 `paintSky(canvas, { scene })` is the same renderer without the component.
 
 `paintSkyBehind()` puts the sky behind the whole page: one canvas fixed to
@@ -636,7 +635,7 @@ form.
 A surface that should show the sky only in part sets `--sky-window-inset`,
 as the desktop question does to stay clear over the row it is about.
 
-Every window looks onto the same sky, the one behind the whole window, so
+Every window in a palette scope looks onto the same sky, so
 the weather runs on unbroken from a tile to the bar under it. The sky is
 drawn into a canvas the size of the window that is never shown, and each
 window copies the part of it that lies behind it. That reaches surfaces a
@@ -652,8 +651,7 @@ It comes in three depths, the same weather in different colors, and a
 - `tile` is the tile color's own lights and darks, `--sky-tile-1` to `4`, so
   a tile that is a window is still a tile. The generator holds every one of
   them to 4.5 to 1 under the tile's text.
-- `deep`, `--sky-deep-1` to `4`, runs from the sky's ground to the tile
-  color. It is for a window with nothing to read on it.
+- `deep` shows the full-color weather. Keep text off that opening.
 
 The grain belongs to the glass, not to the sky: each window has its own,
 which moves with it while the sky beyond stays put. `data-grain="off"` cleans
@@ -698,7 +696,22 @@ devices, days and people without photos apart at a glance. It means nothing,
 so it is never an application's icon or a button's. Names can share a sign,
 though rarely, so it proves nothing either.
 
-Every sign is folded into one eighth of its square before it is drawn, so it
+For a reversible mark, supply `uuid` or binary `bits` to `SigilMark` instead
+of a name. These encode public identifiers. Anyone with the intact grid
+can recover them. Keep the actual identifier and a label for actions.
+The component chooses a grid from the payload and defaults to two CSS
+pixels per cell with a 24 px minimum. Explicit width scales the same art.
+
+For odd side n, let m = (n + 1) / 2. There are m(m + 1) / 2 independent
+cells. Three bits select among eight drawings for visual balance and one
+marks the start of the payload, preserving leading zeroes. `sigilCapacity`
+reports the usable bits and `sigilSize` finds the smallest fitting side.
+For example 32 bits fit 15 × 15, while a complete UUID fits 31 × 31.
+`sigilToken(uuidBits(id))` builds a grid and `readSigilToken(grid)` recovers
+the binary string. The decoder expects intact cells and offers no error
+correction or authentication. A scaled preview may lose details.
+
+Each name-based sign is folded into one eighth of its square, so it
 is the same in every mirror and no pinwheel can come up. Signs with empty
 corners are passed over, as four flared arms by themselves are somebody
 else's medal, and so are signs closed all the way round.

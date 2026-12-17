@@ -55,7 +55,7 @@ const verdicts: Plugin = {
 }
 
 /** Builds to one HTML file that opens on its own, with nothing beside it. */
-const oneFile: Plugin = {
+export const oneFile: Plugin = {
 	name: `moodboard-one-file`,
 	enforce: `post`,
 	generateBundle(_, bundle) {
