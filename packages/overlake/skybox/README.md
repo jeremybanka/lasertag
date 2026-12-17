@@ -86,13 +86,17 @@ The rain model advances in fixed steps of 1/60 of a weather second. Use
 monotonically increasing time for continuous rain. A backward seek resets
 the glass and catch-up is capped at one weather second per draw.
 
-A drop slides when its weight overcomes pinning and can stick again as it
-loses water. The two thresholds follow
+Every drop lets go of the glass at the same critical size, and sticks again
+once it has lost most of that weight. The two thresholds follow
 [Kaneda, Kagawa and Yamashita’s glass model](https://home.hiroshima-u.ac.jp/kin/publications/CA93/wdroplet.html).
-Each run spreads a shallow streak across most of the width of the passing
-drop. As it drains, some water gathers into new beads at irregular points
-on the glass. The shader tracks film and bead height separately so that the
-streak can fade while the beads keep their rounded reflections.
+Each run spreads a shallow streak almost as wide as the passing drop. A small
+drop that lands on a wet streak goes into it, and a large one runs down it.
+Once the streak has dried, some of its water stands as new beads at irregular
+points on the glass. When a drop takes in another it moves into it: the middle
+of the new drop divides the line between them by the glass each one covered.
+
+The water is drawn as a layer of its own, and the last pass puts it out of
+focus: by 1.5 pixels on an open sky and 5 behind text (`HAZE` in `paint.ts`).
 This is a reduced model for the study, with visually tuned flow
 rates and contact angles.
 

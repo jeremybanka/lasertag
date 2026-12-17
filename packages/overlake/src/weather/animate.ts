@@ -161,8 +161,8 @@ export function animateSky(
 	)
 	schedule()
 	return {
-		map(tone: SkyTone) {
-			renderer?.map(tone)
+		map(tone: SkyTone, blur?: number) {
+			renderer?.map(tone, blur)
 		},
 		redraw,
 		get playing() {

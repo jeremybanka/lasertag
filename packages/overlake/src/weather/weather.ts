@@ -23,7 +23,7 @@ vec4 atmosphere(vec2 st, float lod) {
 // Keep the rain in focus while retaining the large cloud shadows
 // behind it. The blur scales with the window, including narrow slices.
 float rainBlur() {
-	return day ? clamp(log2(float(textureSize(sky,0).y)*.009),1.,4.) : 5.1;
+	return clamp(log2(float(textureSize(sky,0).y)*.009),1.,4.);
 }
 `
 
@@ -150,8 +150,8 @@ void main() {
 		float r=length(p-(t-.5)*axis)/w;
 		// The far end of each segment was wetted one step later.
 		float age=max(0.,-1.-flow.x-t);
-		float sheet=(1.-smoothstep(.56,1.09,r))*(1.-.49*r*r);
-		color=vec4(0.,0.,max(0.,sheet)*exp(-.0025*age*age),0.);
+		float sheet=(1.-smoothstep(.7,1.08,r))*(1.-.4*r*r);
+		color=vec4(0.,0.,max(0.,sheet)*exp(-.045*age-.001*age*age),0.);
 		return;
 	}
 	float k=seed*73.;
@@ -163,12 +163,13 @@ void main() {
 	p.x*=1.+run*(.13+.25*rear);
 	p.y/=1.+run*.1;
 	// Two spherical caps share a meniscus at contact. As the secondary
-	// lobe drains, the combined volume settles around the center of mass.
+	// lobe drains, both caps run into the middle of the new drop.
 	if(flow.w>.035) {
-		float share=flow.w*flow.w*flow.w;
+		float ra=pow(max(.01,1.-flow.w*flow.w*flow.w),1./3.);
+		// Their shares of the middle are those of the glass they cover.
+		float share=flow.w*flow.w/(ra*ra+flow.w*flow.w);
 		vec2 a=p+flow.yz*share;
 		vec2 b=a-flow.yz;
-		float ra=pow(max(.01,1.-share),1./3.);
 		float da=length(a)-ra, db=length(b)-flow.w;
 		float neck=.47*flow.w;
 		float h=clamp(.5+.5*(db-da)/neck,0.,1.);
@@ -194,6 +195,9 @@ export const rainGlass =
 	`
 uniform sampler2D water;
 in vec2 uv;
+// How much of its dark rim and bright points a drop keeps. All of them cut a
+// hard line in front of a soft sky.
+const float RIM=.45, SHINE=.5;
 void main() {
 	vec4 sampleWater=texture(water,uv);
 	if(max(sampleWater.r,sampleWater.b)<.012) discard;
@@ -213,11 +217,11 @@ void main() {
 		vec2 tilt=vec2(across,.35*along)*paneHeight()*.0036;
 		tilt/=1.+length(tilt);
 		film=atmosphere(st-tilt*.18*aspect,rainBlur()*.65).rgb;
-		film+=.015-.215*tilt.x-.15*dot(tilt,tilt);
+		film+=.015-.115*tilt.x-.06*dot(tilt,tilt);
 		opacity=smoothstep(0.,.31,wet)*(.4+.43*wet);
 	}
 	if(sampleWater.r<.012) {
-		color=vec4(film,opacity);
+		color=vec4(film*opacity,opacity);
 		return;
 	}
 	float left=texture(water,uv-vec2(stepSize.x,0.)).r;
@@ -246,23 +250,24 @@ void main() {
 	float edge=smoothstep(1.-width-aa,1.-width*.65+aa,r);
 	lens*=1.-.071*max(0.,p.y);
 	lens+=.037*smoothstep(.1,.93,-p.y);
-	lens=mix(lens,night ? vec3(.012,.009,.007) : behind*.085,edge*(.73+.165*up)*(1.-stream));
+	lens=mix(lens,night ? vec3(.012,.009,.007) : behind*.085,RIM*edge*(.73+.165*up)*(1.-stream));
 	// Backlight converges to a point on the lower lip of the drop.
 	float angle=a+1.37+.26*sin(k);
 	vec2 light=vec2(2.*sin(.5*angle),r-.925);
 	float spot=exp(-dot(light,light)*133.);
 	float glint=exp(-dot(light,light)*34.);
 	float base=smoothstep(.24,.93,-p.y);
-	lens+=skylight()*(base*.056+.26*glint+1.29*spot);
+	lens+=skylight()*(base*.056+SHINE*(.26*glint+1.29*spot));
 	// A broken reflection of the bright sky follows the far rim.
 	vec2 fleck=vec2(a-.84-.32*cos(k),r-.919);
-	lens+=skylight()*(1.-.8*stream)*.84*exp(-dot(fleck,fleck)*208.);
+	lens+=SHINE*skylight()*(1.-.8*stream)*.84*exp(-dot(fleck,fleck)*208.);
 	fleck.x+=.21;
-	lens+=skylight()*(1.-.8*stream)*.48*exp(-dot(fleck,fleck)*430.);
+	lens+=SHINE*skylight()*(1.-.8*stream)*.48*exp(-dot(fleck,fleck)*430.);
 	float cover=(1.-smoothstep(1.-aa,1.+aa,r))*(.61+.39*smoothstep(1.,5.,radius));
 	cover*=1.-stream*.94;
 	float alpha=cover+opacity*(1.-cover);
-	color=vec4(mix(film,lens+grain()*.014,cover/max(alpha,.001)),alpha);
+	// The drops make a layer of their own, which the last pass puts out of focus.
+	color=vec4(mix(film,lens+grain()*.014,cover/max(alpha,.001))*alpha,alpha);
 }
 `
 export const flurry =

@@ -48,6 +48,8 @@ function bead(x: number, y: number, r: number, seed: number) {
 		resistance: 0,
 		deflection: 0,
 		poolSpacing: 0,
+		// Seconds left of riding on the wet trail it landed on.
+		slick: 0,
 		inlets: [] as Channel[],
 		age: 0,
 		// Offset and radius of the second lobe during capillary relaxation.
@@ -67,21 +69,44 @@ type Channel = {
 	water: number
 	width: number
 	contactRadius: number
-	pool?: Bead
-	side: boolean
+	/** Water gathering at a pinned spot, to bead once the film has gone. */
+	held: number
 	outlet: Channel | Bead
 	age: number
 	pinning: number
 }
 
+/**
+ * The radius at which a drop is heavy enough to let go of the glass and run.
+ * Every drop has the same one, give or take the few percent of the surface.
+ */
+export const CRITICAL = 0.0175
+/** A trail is this much of the drop it follows. */
+const TRAIL = 0.96
+/** How long the film of a trail can be seen, and takes in what lands on it. */
+const WET = 0.5
+
 // The wet footprint follows the cap that passed over this section. The
 // edges stay pinned as the water gets shallower, then recede as it drains.
 function wetRadius(c: Channel) {
-	const coverage = 1 - Math.exp((-12 * c.width) / c.contactRadius)
-	return c.contactRadius * coverage * Math.exp(-1.8 * c.age * c.age)
+	const coverage = 1 - Math.exp((-30 * c.width) / c.contactRadius)
+	return c.contactRadius * coverage * Math.exp(-0.9 * c.age * c.age)
 }
 
-function join(a: Bead, b: Bead, channels: Channel[]) {
+/** The trail a drop of radius `r` would touch here, if its film is still wet. */
+function trailAt(channels: Channel[], x: number, y: number, r: number) {
+	return channels.find((c) => {
+		if (c.age > WET || !c.width) return false
+		const dx = c.outlet.x - c.x,
+			dy = c.outlet.y - c.y
+		const along = ((x - c.x) * dx + (y - c.y) * dy) / (dx * dx + dy * dy || 1)
+		const t = Math.max(0, Math.min(1, along))
+		return Math.hypot(x - c.x - t * dx, y - c.y - t * dy) < wetRadius(c) + r
+	})
+}
+
+/** The smaller drop, b, goes into a. Its trail, if it has one, follows. */
+export function join(a: Bead, b: Bead) {
 	// Both branches now feed a single front, even if the larger drop was pinned.
 	for (const branch of b.inlets) {
 		branch.outlet = a
@@ -89,51 +114,30 @@ function join(a: Bead, b: Bead, channels: Channel[]) {
 	}
 	b.inlets.length = 0
 	// Spherical caps of similar contact angle have volume proportional to r³.
-	let volume = a.r ** 3 + b.r ** 3
-	const share = b.r ** 3 / volume
+	const volume = a.r ** 3 + b.r ** 3
+	const mass = b.r ** 3 / volume
+	// The middle of the new drop divides the line between the two by how much
+	// glass each one covered, as the eye weighs them. The shader draws both
+	// caps where they were and lets them run together into it.
+	const share = b.r ** 2 / (a.r ** 2 + b.r ** 2)
 	const dx = b.x - a.x,
 		dy = b.y - a.y
-	// A pinned contact to one side feeds a short tributary as the front
-	// pulls away. Reserve its volume until the neck has drained.
-	if (
-		a.speed > 0.09 &&
-		b.speed === 0 &&
-		Math.abs(dx) > 0.82 * a.r &&
-		dy > -0.45 * a.r &&
-		b.r > Math.max(0.0045, 0.39 * a.r)
-	) {
-		const water = 0.57 * b.r ** 3
-		volume -= water
-		const branch: Channel = {
-			x: b.x,
-			y: b.y,
-			water,
-			width: Math.sqrt(water / Math.hypot(dx, dy)),
-			contactRadius: b.r * 0.72,
-			side: true,
-			outlet: a,
-			age: 0,
-			pinning: b.seed > 0.86 ? (b.seed - 0.86) / 0.14 : 0,
-		}
-		channels.push(branch)
-		a.inlets.push(branch)
-	} else if (b.r > a.r * 0.26 && b.r > a.lobe) {
+	if (b.r > a.r * 0.18 && b.r > a.lobe) {
 		a.dx = dx
 		a.dy = dy
 		a.lobe = b.r
 	}
 	a.x += dx * share
 	a.y += dy * share
-	a.speed += (b.speed - a.speed) * share
-	a.resistance *= (1 - share) ** 4
-	a.drift += dx * share * 4
+	a.speed += (b.speed - a.speed) * mass
+	a.resistance *= (1 - mass) ** 4
 	a.age = Math.max(a.age, b.age)
 	a.r = Math.cbrt(volume)
 	b.r = 0
 }
 
 // A uniform grid keeps the contact search local even on a densely misted pane.
-function contacts(aspect: number, channels: Channel[]) {
+function contacts(aspect: number) {
 	const cells = 24
 	const stride = Math.ceil(aspect * cells) + 2
 	const grid = new Int32Array(stride * (cells + 4))
@@ -161,8 +165,8 @@ function contacts(aspect: number, channels: Channel[]) {
 						const distance2 = (a.x - b.x) ** 2 + (a.y - b.y) ** 2
 						const contact2 = (a.r + b.r) ** 2
 						if (b.r && distance2 <= contact2) {
-							if (a.r >= b.r) join(a, b, channels)
-							else join(b, a, channels)
+							if (a.r >= b.r) join(a, b)
+							else join(b, a)
 							largest = Math.max(largest, a.r, b.r)
 						} else if (b.r && distance2 < contact2 * 3.2) {
 							// A nearby wet patch pulls the advancing contact line sideways.
@@ -190,7 +194,7 @@ export function rainfall(aspect: number) {
 	let surface = randomSource(3841)
 	const drops: Bead[] = []
 	const channels: Channel[] = []
-	const collide = contacts(aspect, channels)
+	const collide = contacts(aspect)
 	let step = 0,
 		incoming = 0
 	let data = new Float32Array(0)
@@ -207,7 +211,16 @@ export function rainfall(aspect: number) {
 		if (initial) {
 			drop.age = 0.3
 			// Start with a distribution of pinned drops and a few already in motion.
-			if (seed < 0.85) drop.r = Math.min(r, 0.012 + 0.011 * seed)
+			if (seed < 0.85) drop.r = Math.min(r, CRITICAL * (0.6 + 0.4 * seed))
+		} else {
+			// Water joins water. A small drop goes into the trail it lands on. A
+			// large one has nothing dry to hold it there, so it runs down the trail.
+			const trail = trailAt(channels, x, y, r)
+			if (trail && r < trail.contactRadius * 0.5) {
+				trail.water += r ** 3
+				return
+			}
+			if (trail) drop.slick = WET
 		}
 		drops.push(drop)
 	}
@@ -238,37 +251,26 @@ export function rainfall(aspect: number) {
 			y: d.y,
 			water,
 			width: Math.sqrt(crossSection),
-			contactRadius: d.r * (0.74 + 0.1 * d.speed),
-			side: false,
+			contactRadius: d.r * TRAIL,
+			held: 0,
 			outlet: d,
 			age: 0,
 			pinning: collect ? (pinning - 0.78) / 0.22 : 0,
 		}
-		// The foot of a side branch initially rides with the advancing cap.
-		// Let it turn downhill before it adheres to the pane.
-		let held = 0
-		for (const inlet of d.inlets) {
-			if (inlet.side && inlet.age < 0.115) d.inlets[held++] = inlet
-			else inlet.outlet = section
-		}
-		d.inlets.length = held
-		d.inlets.push(section)
+		for (const inlet of d.inlets) inlet.outlet = section
+		d.inlets = [section]
 		channels.push(section)
 		d.r = Math.cbrt(d.r ** 3 - water)
 	}
 
 	function drain() {
 		let live = 0
+		const left: Channel[] = []
 		// Sweep upstream so a parcel can cross at most one section per step.
 		for (let i = channels.length - 1; i >= 0; i--) {
 			const c = channels[i]!
 			const out = c.outlet
 			c.age += 1 / hz
-			if (c.side) {
-				const pull = Math.min(0.24, 0.058 + c.age * 0.68)
-				c.x += (out.x - c.x) * pull
-				c.y += (out.y - c.y) * pull
-			}
 			const length = Math.max(0.001, Math.hypot(c.x - out.x, c.y - out.y))
 			// A deep thread transports water faster. Variations in pinning
 			// collect small bulges between narrowing sections of the stream.
@@ -276,22 +278,14 @@ export function rainfall(aspect: number) {
 				0.75,
 				(0.044 + c.width * 22 + 0.34 * c.age) / (hz * length),
 			)
-			// At a pinned spot the receding film collects into a rounded bead.
-			// Intercept water from this section and its tributaries before
-			// passing the remaining flux downstream. Subsequent runs can
-			// sweep up the new bead just like any other drop on the pane.
+			// At a pinned spot the receding film leaves some water behind. It
+			// beads only once the film there has gone, so a drop never stands in
+			// a wet trail. A later run can sweep the bead up like any other drop.
 			if (c.pinning > 0 && c.age > 0.075) {
 				const gathered =
 					c.water * c.pinning * Math.min(0.72, (c.age - 0.075) * 5.5)
-				if (!c.pool && gathered > 1e-9) {
-					const offset = c.contactRadius * 0.29 * Math.sin(c.pinning * 83)
-					c.pool = bead(c.x + offset, c.y, Math.cbrt(gathered), c.pinning)
-					drops.push(c.pool)
-					c.water -= gathered
-				} else if (c.pool?.r && Math.abs(c.pool.y - c.y) < c.contactRadius) {
-					c.pool.r = Math.cbrt(c.pool.r ** 3 + gathered)
-					c.water -= gathered
-				}
+				c.held += gathered
+				c.water -= gathered
 			}
 			const flux = c.water * fraction
 			// Some water spreads over the pane as an optically thin film.
@@ -300,11 +294,12 @@ export function rainfall(aspect: number) {
 			if ("water" in out) {
 				if (out.water > 0) out.water += flux
 			} else if (out.r) out.r = Math.cbrt(out.r ** 3 + flux)
-			if (c.water < 4e-10) {
+			if (c.water < 1e-11 || c.age > WET * 1.6) {
 				if ("inlets" in out)
 					out.inlets = out.inlets.filter((item) => item !== c)
 				c.water = 0
 				c.width = 0
+				if (c.held > 3e-9) left.push(c)
 			}
 		}
 		for (const c of channels) {
@@ -317,6 +312,16 @@ export function rainfall(aspect: number) {
 			channels[live++] = c
 		}
 		channels.length = live
+		for (const c of left) {
+			const r = Math.cbrt(c.held)
+			// Another trail may have crossed here since. It takes the water.
+			const over = trailAt(channels, c.x, c.y, r)
+			if (over) over.water += c.held
+			else {
+				const offset = c.contactRadius * 0.29 * Math.sin(c.pinning * 83)
+				drops.push(bead(c.x + offset, c.y, r, c.pinning))
+			}
+		}
 	}
 	// Local defects catch the advancing edge after irregular distances.
 	// Weight loads the pinned edge until it breaks free. Heavier runners
@@ -365,15 +370,15 @@ export function rainfall(aspect: number) {
 			const d = drops[i]!
 			if (!d.r) continue
 			d.age += 1 / hz
-			d.lobe *= 0.81
-			d.dx *= 0.81
-			d.dy *= 0.81
-			// The contact line resists departure more strongly than continued
-			// sliding. Local changes in wetting can pin a runner again.
-			const grip =
-				0.014 + 0.012 * d.seed + 0.0025 * Math.sin(d.y * 48 + d.seed * 759)
-			const excess =
-				d.r - grip * (d.speed > 0.012 || d.resistance > 0 ? 0.67 : 1)
+			d.lobe *= 0.86
+			d.dx *= 0.86
+			d.dy *= 0.86
+			// One weight sets any drop off. Once it runs it keeps on until it has
+			// left most of that behind. Wet glass hardly holds it at all.
+			const moving = d.speed > 0.012 || d.resistance > 0
+			const grip = CRITICAL * (1 + 0.05 * Math.sin(d.y * 48 + d.seed * 759))
+			const excess = d.r - grip * (d.slick > 0 ? 0.35 : moving ? 0.67 : 1)
+			d.slick -= 1 / hz
 			if (excess <= 0 && d.speed <= 0.012) {
 				d.speed = 0
 				d.stretch *= 0.75
@@ -413,11 +418,7 @@ export function rainfall(aspect: number) {
 			const c = channels[i]!
 			const out = c.outlet
 			const width = wetRadius(c)
-			const endWidth = c.side
-				? width * 0.52
-				: "width" in out
-					? wetRadius(out)
-					: out.r * 0.82
+			const endWidth = "width" in out ? wetRadius(out) : out.r * TRAIL
 			const r = Math.max(0.0001, width, endWidth)
 			data[offset++] = (c.x + out.x) * 0.5
 			data[offset++] = (c.y + out.y) * 0.5

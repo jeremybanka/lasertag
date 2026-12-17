@@ -19,6 +19,12 @@ export type { Sky } from "./scene.ts"
 export const DEFAULT_SCALE = 1.25
 const CLOUD_SPEED = 0.25
 
+/**
+ * How far out of focus the water on the pane is, in CSS pixels: a little on an
+ * open sky, and more behind text, where a drop's edge would compete with it.
+ */
+export const HAZE = { open: 1.5, text: 5 }
+
 /** A four-stop ramp, the light held for ink, or the sky as it is. */
 export type SkyTone = number[] | Hold | null
 
@@ -59,7 +65,13 @@ export function paint(
 			throw Error(gl.getProgramInfoLog(p)!)
 		programs.push(p)
 		gl.useProgram(p)
-		for (const [i, name] of ["randomMap", "sky", "nextSky", "water"].entries())
+		for (const [i, name] of [
+			"randomMap",
+			"sky",
+			"nextSky",
+			"water",
+			"drops",
+		].entries())
 			gl.uniform1i(gl.getUniformLocation(p, name), i)
 		return {
 			program: p,
@@ -73,8 +85,9 @@ export function paint(
 	}
 	const mapped = program(screen, tone)
 	const stops = gl.getUniformLocation(mapped.program, "colors[0]")
-	const [mode, light, limit, floor, amount, shade] = [
+	const [mode, haze, light, limit, floor, amount, shade] = [
 		"mode",
+		"haze",
 		"light",
 		"limit",
 		"floorLight",
@@ -93,14 +106,14 @@ export function paint(
 	const buffer = gl.createBuffer()
 	gl.bindBuffer(gl.ARRAY_BUFFER, buffer)
 	gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 32, 16)
-	const textures = Array.from({ length: 4 }, (_, index) => {
+	const textures = Array.from({ length: 5 }, (_, index) => {
 		const tex = gl.createTexture()
 		gl.activeTexture(gl.TEXTURE0 + index)
 		gl.bindTexture(gl.TEXTURE_2D, tex)
 		gl.texParameteri(
 			gl.TEXTURE_2D,
 			gl.TEXTURE_MIN_FILTER,
-			index === 1 || index === 2 ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR,
+			index === 0 || index === 3 ? gl.LINEAR : gl.LINEAR_MIPMAP_LINEAR,
 		)
 		for (const axis of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T])
 			gl.texParameteri(
@@ -131,8 +144,62 @@ export function paint(
 	let waterWidth = 0,
 		waterHeight = 0
 	let lastScale = 0
+	let wet = false,
+		density = 1
 	let fieldAspect = 0
 	let fieldCondition: string | undefined
+	// Keep the unmodified sky, to finish it in other ways.
+	function save() {
+		gl.activeTexture(gl.TEXTURE1)
+		if (!original) {
+			original = gl.createTexture()
+			gl.bindTexture(gl.TEXTURE_2D, original)
+			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
+			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
+		}
+		gl.bindTexture(gl.TEXTURE_2D, original)
+		if (previousWidth !== canvas.width || previousHeight !== canvas.height) {
+			previousWidth = canvas.width
+			previousHeight = canvas.height
+			gl.copyTexImage2D(
+				gl.TEXTURE_2D,
+				0,
+				gl.RGB,
+				0,
+				0,
+				canvas.width,
+				canvas.height,
+				0,
+			)
+		} else
+			gl.copyTexSubImage2D(
+				gl.TEXTURE_2D,
+				0,
+				0,
+				0,
+				0,
+				0,
+				canvas.width,
+				canvas.height,
+			)
+		saved = true
+	}
+	function finish(tone: SkyTone, blur: number) {
+		gl.activeTexture(gl.TEXTURE1)
+		gl.bindTexture(gl.TEXTURE_2D, original)
+		gl.useProgram(mapped.program)
+		gl.uniform1f(haze!, wet ? Math.max(0.01, blur * density) : 0)
+		gl.uniform1i(mode!, tone === null ? 0 : Array.isArray(tone) ? 1 : 2)
+		if (Array.isArray(tone)) gl.uniform3fv(stops, tone)
+		else if (tone) {
+			gl.uniform1i(light!, Number(tone.light))
+			gl.uniform1f(limit!, tone.limit)
+			gl.uniform1f(floor!, tone.floor)
+			gl.uniform1f(amount!, tone.amount)
+			gl.uniform3fv(shade!, tone.shade)
+		}
+		gl.drawArrays(gl.TRIANGLES, 0, 3)
+	}
 	return {
 		draw(value: Sky, elapsed: number, scale = DEFAULT_SCALE, idle = false) {
 			// Slow the entire weather clock without reducing display cadence.
@@ -155,7 +222,7 @@ export function paint(
 				scale *
 					Math.max(260 / paneHeight, Math.sqrt(Math.max(1, 480 / paneHeight))),
 			)
-			const wet = condition === "rain"
+			wet = condition === "rain"
 			// The glass relief and lens normals need the same texel grid even
 			// at rest. Only soften the other skies on high-density displays.
 			const soften = idle && !wet
@@ -165,6 +232,7 @@ export function paint(
 				4096 / Math.max(width, height),
 				Math.sqrt((soften ? 2_500_000 : 5_000_000) / (width * height)),
 			)
+			density = ratio
 			const w = Math.max(1, Math.round(width * ratio))
 			const h = Math.max(1, Math.round(height * ratio))
 			// Reuse adjacent density samples across display frames. Bound the cost
@@ -260,21 +328,23 @@ export function paint(
 			gl.drawArrays(gl.TRIANGLES, 0, 3)
 			if (field) {
 				if (wet) {
-					const water = textures[3]!
-					gl.activeTexture(gl.TEXTURE3)
-					gl.bindTexture(gl.TEXTURE_2D, water)
+					// The sky alone, for the last pass to put the water over.
+					save()
 					if (waterWidth !== w || waterHeight !== h) {
-						gl.texImage2D(
-							gl.TEXTURE_2D,
-							0,
-							gl.RGBA,
-							w,
-							h,
-							0,
-							gl.RGBA,
-							gl.UNSIGNED_BYTE,
-							null,
-						)
+						for (const index of [3, 4]) {
+							gl.activeTexture(gl.TEXTURE0 + index)
+							gl.texImage2D(
+								gl.TEXTURE_2D,
+								0,
+								gl.RGBA,
+								w,
+								h,
+								0,
+								gl.RGBA,
+								gl.UNSIGNED_BYTE,
+								null,
+							)
+						}
 						waterWidth = w
 						waterHeight = h
 					}
@@ -283,7 +353,7 @@ export function paint(
 						gl.FRAMEBUFFER,
 						gl.COLOR_ATTACHMENT0,
 						gl.TEXTURE_2D,
-						water,
+						textures[3]!,
 						0,
 					)
 					gl.clear(gl.COLOR_BUFFER_BIT)
@@ -299,69 +369,36 @@ export function paint(
 				gl.enable(gl.BLEND)
 				gl.drawArrays(gl.POINTS, 0, data.length / stride)
 				gl.disableVertexAttribArray(0)
+				gl.disable(gl.BLEND)
 				if (wet) {
 					gl.disableVertexAttribArray(1)
 					gl.blendEquation(gl.FUNC_ADD)
-					gl.bindFramebuffer(gl.FRAMEBUFFER, null)
+					gl.framebufferTexture2D(
+						gl.FRAMEBUFFER,
+						gl.COLOR_ATTACHMENT0,
+						gl.TEXTURE_2D,
+						textures[4]!,
+						0,
+					)
+					gl.clear(gl.COLOR_BUFFER_BIT)
 					use(drops)
 					gl.drawArrays(gl.TRIANGLES, 0, 3)
+					gl.bindFramebuffer(gl.FRAMEBUFFER, null)
+					gl.activeTexture(gl.TEXTURE4)
+					gl.generateMipmap(gl.TEXTURE_2D)
+					finish(null, HAZE.open)
 				}
-				gl.disable(gl.BLEND)
 			}
 		},
-		// Store the unmodified sky only when a surface needs other colors.
-		// Reuse the same texture for any other depths and for windows that scroll.
-		map(tone: SkyTone) {
+		/**
+		 * Draws the same frame again for a surface that needs other colors, or
+		 * the water on it further out of focus. The sky is stored only then, and
+		 * serves every depth and any window that scrolls.
+		 */
+		map(tone: SkyTone, blur = HAZE.open) {
 			if (!current || (!saved && !tone)) return
-			gl.activeTexture(gl.TEXTURE1)
-			if (!original) {
-				original = gl.createTexture()
-				gl.bindTexture(gl.TEXTURE_2D, original)
-				gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
-				gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
-			}
-			gl.bindTexture(gl.TEXTURE_2D, original)
-			if (!saved) {
-				if (
-					previousWidth !== canvas.width ||
-					previousHeight !== canvas.height
-				) {
-					previousWidth = canvas.width
-					previousHeight = canvas.height
-					gl.copyTexImage2D(
-						gl.TEXTURE_2D,
-						0,
-						gl.RGB,
-						0,
-						0,
-						canvas.width,
-						canvas.height,
-						0,
-					)
-				} else
-					gl.copyTexSubImage2D(
-						gl.TEXTURE_2D,
-						0,
-						0,
-						0,
-						0,
-						0,
-						canvas.width,
-						canvas.height,
-					)
-				saved = true
-			}
-			gl.useProgram(mapped.program)
-			gl.uniform1i(mode!, tone === null ? 0 : Array.isArray(tone) ? 1 : 2)
-			if (Array.isArray(tone)) gl.uniform3fv(stops, tone)
-			else if (tone) {
-				gl.uniform1i(light!, Number(tone.light))
-				gl.uniform1f(limit!, tone.limit)
-				gl.uniform1f(floor!, tone.floor)
-				gl.uniform1f(amount!, tone.amount)
-				gl.uniform3fv(shade!, tone.shade)
-			}
-			gl.drawArrays(gl.TRIANGLES, 0, 3)
+			if (!saved) save()
+			finish(tone, blur)
 		},
 		stop() {
 			gl.deleteTexture(original)
