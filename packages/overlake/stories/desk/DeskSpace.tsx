@@ -2,11 +2,9 @@ import type { SpaElement } from "@atom.io/spa"
 import { onCleanup, useGetter, useSetter } from "@atom.io/spa"
 import { getState } from "atom.io"
 
-import { DitherBackdrop } from "../../src/DitherBackdrop.tsx"
 import type { DragOptions } from "../../src/foundations/press.ts"
 import { drag } from "../../src/foundations/press.ts"
 import type { Binding } from "../../src/foundations/surface.ts"
-import { NoiseGrain } from "../../src/NoiseGrain.tsx"
 import { DESK_SPACES } from "./desk-data.ts"
 import { deskSpaceAtoms, deskViewAtom } from "./desk-state.ts"
 import { DeskColumn } from "./DeskColumn.tsx"
@@ -86,9 +84,9 @@ function DeskGutter(props: { space: number; right: number }): SpaElement {
  * drag to make one wider at its neighbor's cost.
  *
  * A place has two levels of detail and is the same place in both. Zoomed in
- * it is its columns. Zoomed out it is its name, set very large, over a
- * dithered field in its own color, with the columns still there underneath,
- * reduced to bars.
+ * it is its columns. Zoomed out it is its name, set very large, on one pane
+ * of the window that `DeskWorld` opens onto the sky, with the columns still
+ * there underneath, reduced to bars.
  */
 export function DeskSpace(props: { index: number }): SpaElement {
 	const plan = DESK_SPACES[props.index] ?? DESK_SPACES[0]
@@ -102,18 +100,6 @@ export function DeskSpace(props: { index: number }): SpaElement {
 			style={{ "--space-index": props.index }}
 			data-current={getView().space === props.index ? `` : undefined}
 		>
-			<space-ground aria-hidden="true">
-				<DitherBackdrop
-					level={2}
-					cell={90}
-					rows={4}
-					swell={2}
-					swellPeriod={16}
-					seed={props.index}
-				>
-					<NoiseGrain />
-				</DitherBackdrop>
-			</space-ground>
 			<header>
 				<small>{plan?.name}</small>
 				<kbd>{props.index + 1}</kbd>

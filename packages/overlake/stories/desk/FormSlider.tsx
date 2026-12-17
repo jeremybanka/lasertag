@@ -21,16 +21,24 @@ export function FormSlider(props: {
 	max?: number
 	step?: number
 	unit?: string
+	/** Where it stands, where the form does not keep it. */
+	value?: number
+	onChange?: (value: number) => void
 }): SpaElement {
-	const getValue = useGetter(formNumberAtoms, props.name)
-	const setValue = useSetter(formNumberAtoms, props.name)
+	const getKept = useGetter(formNumberAtoms, props.name)
+	const keep = useSetter(formNumberAtoms, props.name)
+	const getValue = (): number => props.value ?? getKept()
+	const setValue = (value: number): void => {
+		if (props.onChange) props.onChange(value)
+		else keep(value)
+	}
 	const min = props.min ?? 0
 	const max = props.max ?? 100
 	const step = props.step ?? 1
 	let slider: HTMLElement | null = null
 
 	const nudge = (steps: number): void => {
-		setValue((now) => Math.min(Math.max(now + steps * step, min), max))
+		setValue(Math.min(Math.max(getValue() + steps * step, min), max))
 	}
 	const onWheel = (event: WheelEvent): void => {
 		event.preventDefault()

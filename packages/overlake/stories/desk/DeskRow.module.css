@@ -60,6 +60,17 @@ desk-row.class {
 
 	> strong {
 		--ink: var(--fg-soft-1);
+
+		/*
+		 * Nine cells of two pixels. Beside a name a seal does not have to be
+		 * the only one of its kind, only told from its neighbors at a glance,
+		 * and at this size a finer one is a grey square.
+		 */
+		> row-seal {
+			display: inline-block;
+			margin-right: 8px;
+			vertical-align: -4px;
+		}
 	}
 
 	> span {

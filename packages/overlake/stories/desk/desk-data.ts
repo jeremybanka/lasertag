@@ -9,6 +9,8 @@ export type DeskRowData = {
 	tail: string
 	flagged: boolean
 	unread: boolean
+	/** Whether `primary` is someone, who then has a seal beside the name. */
+	someone: boolean
 }
 
 /** One view a column can turn to: a list, or the part of one that is marked. */
@@ -276,6 +278,8 @@ function clock(minutes: number): string {
 	return `${hours}:${String(wrapped % 60).padStart(2, `0`)}`
 }
 
+const SOMEONE = new Set<string>([...PEOPLE, ...GROUPS])
+
 type Line = [lead: string, primary: string, secondary: string, tail: string]
 
 function list(
@@ -293,6 +297,7 @@ function list(
 			tail,
 			flagged: index % 7 === 2,
 			unread: index < 3 || index % 6 === 4,
+			someone: SOMEONE.has(primary),
 		}
 	})
 }
