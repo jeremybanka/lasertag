@@ -237,6 +237,27 @@ test(`the remote steers, skips and turns subtitles off`, async ({ page }) => {
 	await expect(subtitles).toHaveAttribute(`aria-pressed`, `false`)
 })
 
+test(`the part of the remote under the pointer opens onto the sky`, async ({
+	page,
+}) => {
+	await open(page)
+	await page.getByRole(`button`, { name: `Play the disc` }).click()
+	const right = page.locator(`remote-wheel > button[data-way="right"]`)
+	const sky = right.locator(`way-sky`)
+	await expect(sky).toBeHidden()
+	const wheel = await right.boundingBox()
+	await right.hover({
+		position: { x: (wheel?.width ?? 0) * 0.88, y: (wheel?.height ?? 0) / 2 },
+	})
+	await expect(sky).toBeVisible()
+	await expect(page.locator(`wheel-hub hub-sky`)).toBeHidden()
+
+	const menu = page.locator(`remote-key[data-at="menu"]`)
+	await menu.hover()
+	await expect(menu.locator(`key-sky`)).toBeVisible()
+	await expect(sky).toBeHidden()
+})
+
 test(`each quarter of the wheel goes its own way, out to the rim`, async ({
 	page,
 }) => {
