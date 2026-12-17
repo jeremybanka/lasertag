@@ -12,7 +12,7 @@ import { MultiselectList } from "../src/MultiselectList.tsx"
 import { PageHeader } from "../src/PageHeader.tsx"
 import { multiselectAtoms, setSelecting } from "../src/state/multiselect.ts"
 import { TextBlock } from "../src/TextBlock.tsx"
-import { art } from "./art.ts"
+import { DUSK } from "./pictures.ts"
 
 function contact(name: string, detail: string): () => Children {
 	return () => (
@@ -106,11 +106,7 @@ export function Badges(): SpaElement {
 			<demo-row>
 				<ContactAvatar name="Ana Ferreira" />
 				<ContactAvatar name="Kofi Mensah" size="medium" />
-				<ContactAvatar
-					name="Lin Wei"
-					size="medium"
-					image={art(`green`, `flava`)}
-				/>
+				<ContactAvatar name="Lin Wei" size="medium" image={DUSK} />
 				<ContactAvatar name="Studio B" size="large" />
 			</demo-row>
 		</demo-page>

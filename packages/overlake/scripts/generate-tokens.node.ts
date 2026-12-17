@@ -352,7 +352,7 @@ function paletteTokens(palette: Palette, name = palette.source): string[] {
  * starts transparent, which no page keeps: the root always has a sky.
  */
 function skyFade(): string[] {
-	const colors = paletteTokens(PALETTES[`metro-blue`])
+	const colors = paletteTokens(PALETTES[DEFAULT_SKY.dark])
 		.map((token) => /^(--[\w-]+): (.+);$/.exec(token))
 		.filter((match): match is RegExpExecArray => match !== null)
 		.map((match) => match[1] as string)
@@ -592,21 +592,12 @@ function motionCss(): string {
  */
 function checkPrinciples(): void {
 	const problems: string[] = []
-	const inherited: string[] = []
 	for (const [name, palette] of Object.entries(PALETTES)) {
 		const tokens = resolveTokens(paletteTokens(palette, name))
 		const found = principleViolations(name, tokens, {
 			night: name.endsWith(`-night`),
 		})
-		if (name in SKIES) problems.push(...found)
-		else inherited.push(...found)
-	}
-	// The palettes taken from Metro and Andrew Kim predate
-	// the principles. What they break is reported until each is settled.
-	if (inherited.length > 0) {
-		console.warn(
-			`${inherited.length} breaks in palettes that predate the principles:\n${inherited.join(`\n`)}`,
-		)
+		problems.push(...found)
 	}
 	if (problems.length > 0) {
 		throw new Error(

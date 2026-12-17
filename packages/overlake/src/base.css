@@ -65,10 +65,8 @@ select {
 }
 
 /*
- * Every surface that carries a `SkyWindow` shows the sky through it, in a sky
- * palette. The fixed palettes have no sky, so they stay flat unless an
- * element asks with `data-sky-windows`. A bar or a picker takes the sky's ground with the ink for
- * text. So does a tile on a light page; on a dark one it keeps its own two
+ * Every surface that carries a `SkyWindow` shows the sky through it. A bar or
+ * a picker takes the sky's ground with the ink for text. So does a tile on a light page; on a dark one it keeps its own two
  * colors. The sky in each is held to where its text reads.
  * The glass has grain of its own, so a surface's other grain steps aside.
  * `data-sky-windows="off"` turns them off in an element.
@@ -87,8 +85,6 @@ select {
 	--sky-window-grain: none;
 }
 
-[data-palette^="metro-"]:not([data-sky-windows]),
-[data-palette^="kim-"]:not([data-sky-windows]),
 [data-sky-windows="off"],
 [data-sky-windows="off"] [data-palette] {
 	--sky-window-display: none;

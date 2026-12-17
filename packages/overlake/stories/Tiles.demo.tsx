@@ -15,7 +15,7 @@ import {
 import { TextBlock } from "../src/TextBlock.tsx"
 import { TileGrid } from "../src/TileGrid.tsx"
 import { TurnstileView } from "../src/TurnstileView.tsx"
-import { art } from "./art.ts"
+import { DAWN, DUSK, NIGHT } from "./pictures.ts"
 
 const START = `demo-start`
 
@@ -41,7 +41,7 @@ function StartPage(): SpaElement {
 				<LiveTile
 					size="wide"
 					title="Pictures"
-					image={art(`magenta`, `orange`, true)}
+					image={[DUSK, NIGHT, DAWN]}
 					onClick={launch}
 				/>
 				<StartTile title="Camera" onClick={launch}>

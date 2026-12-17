@@ -6,15 +6,8 @@ import type { Preview } from "@storybook/html-vite"
 import { followTheSky } from "../src/follow-the-sky.ts"
 import type { SkyBehindOptions } from "../src/sky-behind.ts"
 import { paintSkyBehind } from "../src/sky-behind.ts"
-import { PALETTE_NAMES } from "../src/palettes.ts"
 import type { Daypart, SkyCondition } from "../src/sky.ts"
-import {
-	DAYPARTS,
-	SKIES,
-	SKY_CONDITIONS,
-	skyDaypart,
-	skyPalette,
-} from "../src/sky.ts"
+import { DAYPARTS, SKY_CONDITIONS, skyDaypart, skyPalette } from "../src/sky.ts"
 
 /**
  * The part of the day on this computer's clock, in the system's scheme.
@@ -56,6 +49,7 @@ const TYPEFACES: Record<string, Record<string, string>> = {
 		"--font-weight-light": `400`,
 		"--font-weight-semilight": `400`,
 		"--font-weight-semibold": `700`,
+		"--font-weight-heavy": `700`,
 	},
 }
 const TYPEFACE_TOKENS = [
@@ -64,6 +58,7 @@ const TYPEFACE_TOKENS = [
 	`--font-weight-semilight`,
 	`--font-weight-normal`,
 	`--font-weight-semibold`,
+	`--font-weight-heavy`,
 ]
 
 const preview: Preview = {
@@ -73,14 +68,13 @@ const preview: Preview = {
 	},
 	globalTypes: {
 		palette: {
-			description: `Palette: the sky from the toolbar, the live sky, or a fixed scheme`,
+			description: `Palette: the sky from the toolbar, or the live sky`,
 			toolbar: {
 				title: `Palette`,
 				icon: `contrast`,
 				items: [
 					{ value: `sky`, title: `sky` },
 					{ value: `live`, title: `live sky (asks where you are)` },
-					...PALETTE_NAMES.filter((name) => !(name in SKIES)),
 				],
 				dynamicTitle: true,
 			},
@@ -164,14 +158,12 @@ const preview: Preview = {
 			}
 			stopFollowing?.()
 			stopFollowing = null
-			if (palette === `sky`) {
-				const weather = String(context.globals[`weather`] ?? `cloudy`)
-				const daypart = String(context.globals[`daypart`] ?? `now`)
-				root.dataset[`palette`] = skyPalette(
-					weather as SkyCondition,
-					daypart === `now` ? daypartNow() : (daypart as Daypart),
-				)
-			} else root.dataset[`palette`] = palette
+			const weather = String(context.globals[`weather`] ?? `cloudy`)
+			const daypart = String(context.globals[`daypart`] ?? `now`)
+			root.dataset[`palette`] = skyPalette(
+				weather as SkyCondition,
+				daypart === `now` ? daypartNow() : (daypart as Daypart),
+			)
 			const typeface = TYPEFACES[String(context.globals[`typeface`])] ?? {}
 			for (const token of TYPEFACE_TOKENS) {
 				const value = typeface[token]

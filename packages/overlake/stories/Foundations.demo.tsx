@@ -7,9 +7,8 @@ import { IconButton } from "../src/IconButton.tsx"
 import { LinkButton } from "../src/LinkButton.tsx"
 import { MetroIcon } from "../src/MetroIcon.tsx"
 import { PageHeader } from "../src/PageHeader.tsx"
-import { PALETTE_NAMES } from "../src/palettes.ts"
 import { PushButton } from "../src/PushButton.tsx"
-import { DAYPARTS, SKIES, SKY_CONDITIONS, skyPalette } from "../src/sky.ts"
+import { DAYPARTS, SKY_CONDITIONS, skyPalette } from "../src/sky.ts"
 import { StartTile } from "../src/StartTile.tsx"
 import { TextBlock } from "../src/TextBlock.tsx"
 import { TileGrid } from "../src/TileGrid.tsx"
@@ -146,25 +145,7 @@ function PaletteSample(props: { name: string }): SpaElement {
 	)
 }
 
-/** Every palette at once, each in its own `data-palette` scope. */
-export function Palettes(): SpaElement {
-	return (
-		<demo-page data-wide>
-			<PageHeader application="Metro for the web" title="palettes" />
-			<TextBlock variant="subtle">
-				Metro's dark theme with two accents, and the six Andrew Kim proposed in
-				2012. Pick one for everything from the toolbar.
-			</TextBlock>
-			<demo-board>
-				{PALETTE_NAMES.filter((name) => !(name in SKIES)).map((name) => (
-					<PaletteSample key={name} name={name} />
-				))}
-			</demo-board>
-		</demo-page>
-	)
-}
-
-/** The sky palettes: every condition at dawn, by day, at dusk and by night. */
+/** The palettes: every condition at dawn, by day, at dusk and by night. */
 export function Skies(): SpaElement {
 	return (
 		<demo-page data-wide>

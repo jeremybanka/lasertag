@@ -3,6 +3,7 @@ import { useGetter, useSetter } from "@atom.io/spa"
 
 import { AppBar } from "../src/AppBar.tsx"
 import { ContactAvatar } from "../src/ContactAvatar.tsx"
+import { ContourBackdrop } from "../src/ContourBackdrop.tsx"
 import { FeatherGroup } from "../src/FeatherGroup.tsx"
 import { ListRow } from "../src/ListRow.tsx"
 import { MetroIcon } from "../src/MetroIcon.tsx"
@@ -23,7 +24,6 @@ import { TileGrid } from "../src/TileGrid.tsx"
 import { ToggleSwitch } from "../src/ToggleSwitch.tsx"
 import type { PageTransition } from "../src/TurnstileView.tsx"
 import { TurnstileView } from "../src/TurnstileView.tsx"
-import { art, onLightPage } from "./art.ts"
 import {
 	lastActionAtom,
 	pivotLockedAtom,
@@ -317,10 +317,7 @@ export function LockedPivotDemo(): SpaElement {
 export function PanoramaDemo(): SpaElement {
 	return (
 		<demo-phone>
-			<PanoramaView
-				title="people"
-				image={art(`indigo`, `teal`, true, onLightPage())}
-			>
+			<PanoramaView title="people" backdrop={<ContourBackdrop seed={7} />}>
 				<PanoramaItem header="recent">
 					<TileGrid>
 						<StartTile title="Ana">

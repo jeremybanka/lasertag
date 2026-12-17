@@ -2,9 +2,9 @@ import type { Palette } from "./palettes.ts"
 
 /**
  * Sky palettes: one for each weather condition at each part of the day, so
- * the screen takes on the light outside. Each is a fixed palette like the
- * others, set with `data-palette="rain-dusk"`, and `skyPalette` names the
- * right one.
+ * the screen takes on the light outside. They are all the palettes there
+ * are. Each is set with `data-palette="rain-dusk"`, and `skyPalette` names
+ * the right one.
  *
  * They keep overlake's color principles, which `scripts/principles.ts`
  * checks before any token is written:

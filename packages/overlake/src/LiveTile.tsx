@@ -22,13 +22,16 @@ import { tilt } from "./tilt.ts"
  * A tile that surfaces new information by itself. Its title block slides over
  * its artwork, and, when it has a `message`, it turns over to show it.
  *
+ * `image` is a photograph, or several: given a list, the tile goes through
+ * them, each drifting slowly, before its title comes over.
+ *
  * Every live tile on a page shares one schedule, so they never all move at
  * once. Set `frozen` to keep a tile still.
  */
 export function LiveTile(
 	props: ForwardableProps<{
 		title: string
-		image?: string
+		image?: string | readonly string[]
 		children?: Children
 		message?: string
 		notification?: string
@@ -41,12 +44,16 @@ export function LiveTile(
 	const getFace = useGetter(liveTileAtoms, id)
 	const setFace = useSetter(liveTileAtoms, id)
 	const dispose = useDisposal()
+	const getImages = (): readonly string[] =>
+		props.image === undefined ? [] : [props.image].flat()
 	let leave = (): void => {}
 	onMount(() => {
 		leave = enlistLiveTile(() => {
 			if (props.frozen) return
 			const canFlip = props.message !== undefined
-			setFace((face) => nextLiveTileFace(face, canFlip))
+			setFace((face) =>
+				nextLiveTileFace(face, canFlip, getImages().length || 1),
+			)
 		})
 	})
 	onCleanup(() => {
@@ -68,8 +75,21 @@ export function LiveTile(
 							<tile-title>
 								<strong>{props.title}</strong>
 							</tile-title>
-							{props.image ? (
-								<img src={props.image} alt="" />
+							{getImages().length > 0 ? (
+								<tile-pictures>
+									{getImages().map((image, index, all) => (
+										<img
+											key={image}
+											src={image}
+											alt=""
+											data-showing={
+												getFace().picture % all.length === index
+													? ``
+													: undefined
+											}
+										/>
+									))}
+								</tile-pictures>
 							) : (
 								<tile-art>{props.children}</tile-art>
 							)}

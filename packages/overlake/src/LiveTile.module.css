@@ -81,15 +81,39 @@ live-tile.class {
 					place-items: center;
 					min-height: 0;
 					font-size: calc(72 * var(--rpx));
-					font-weight: var(--font-weight-light);
+					/* A number here stands among icons, so it is as heavy as they are. */
+					font-weight: var(--font-weight-heavy);
 					line-height: 1;
 				}
 
-				> img {
-					width: 100%;
-					height: 100%;
+				> tile-pictures {
+					position: relative;
+					display: block;
 					min-height: 0;
-					object-fit: cover;
+					overflow: hidden;
+
+					/*
+					 * Each picture drifts, slowly and always, and they fade from one to
+					 * the next. The sharpest edge in the tile is the tile's own.
+					 */
+					> img {
+						position: absolute;
+						inset: 0;
+						width: 100%;
+						height: 100%;
+						object-fit: cover;
+						opacity: 0;
+						transition: opacity 1600ms ease-in-out;
+						animation: drift 24s ease-in-out infinite alternate;
+
+						&:nth-child(even) {
+							animation-direction: alternate-reverse;
+						}
+
+						&[data-showing] {
+							opacity: 1;
+						}
+					}
 				}
 			}
 
@@ -141,6 +165,15 @@ live-tile.class {
 	}
 }
 
+@keyframes drift {
+	from {
+		transform: scale(1.16) translate(-3.5%, 2%);
+	}
+	to {
+		transform: scale(1.04) translate(1.5%, -1%);
+	}
+}
+
 @keyframes flip-over {
 	from {
 		transform: none;
@@ -165,6 +198,11 @@ live-tile.class {
 
 		> tile-front > tile-panel {
 			transition-duration: 1ms;
+
+			> tile-pictures > img {
+				transition-duration: 1ms;
+				animation: none;
+			}
 		}
 	}
 }
