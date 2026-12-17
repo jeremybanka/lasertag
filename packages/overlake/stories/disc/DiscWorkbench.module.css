@@ -389,13 +389,16 @@ disc-workbench.class {
 				margin-right: 0;
 			}
 
-			> bench-sky,
-			> bench-stage,
-			> bench-time,
-			> bench-words,
-			> header > nav,
-			> header > span {
-				visibility: visible;
+			/* There is room for both, so nothing makes way for what is playing. */
+			&[data-playing] {
+				> bench-sky,
+				> bench-stage,
+				> bench-time,
+				> bench-words,
+				> header > nav,
+				> header > span {
+					visibility: visible;
+				}
 			}
 
 			> bench-live {
