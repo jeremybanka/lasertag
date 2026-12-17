@@ -93,8 +93,8 @@ reference pixels, rounded to a whole device pixel and never thinner than two.
 ## Type
 
 The default typeface is Brahmin, in eight weights. It is a default, not a
-requirement: `--font-family` and the five weight tokens below change the
-typeface everywhere, and the README shows how. overlake uses five weights,
+requirement: `--font-family` and the four weight tokens below change the
+typeface everywhere, and the README shows how. overlake uses four weights,
 and maps them onto Brahmin like this:
 
 | Weight    | Token                     | Brahmin weight |
@@ -103,10 +103,9 @@ and maps them onto Brahmin like this:
 | SemiLight | `--font-weight-semilight` | 300            |
 | Normal    | `--font-weight-normal`    | 400            |
 | SemiBold  | `--font-weight-semibold`  | 600            |
-| Heavy     | `--font-weight-heavy`     | 800            |
 
-Heavy has one use: a number standing where an icon would, like the day on a
-calendar tile. It sits among glyphs drawn in thick strokes, so it is as thick.
+A number standing where an icon would, like the day on a calendar tile, is
+semibold. Its stems are then as thick as the strokes of the glyphs around it.
 
 The sizes are tokens, as `--font-size-*`:
 

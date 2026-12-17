@@ -32,9 +32,9 @@
 
 	/*
 	 * Typography. Set `--font-family` to change the typeface everywhere. The
-	 * five weights are light, semilight, normal, semibold and heavy; point them
-	 * at the weights your typeface has. Metro wants a true light: 200 or 300,
-	 * not 400. Heavy is only for a number standing where an icon would.
+	 * four weights are light, semilight, normal and semibold; point them at
+	 * the weights your typeface has. Metro wants a true light: 200 or 300,
+	 * not 400.
 	 */
 	--font-family:
 		"Brahmin",
@@ -47,7 +47,6 @@
 	--font-weight-semilight: 300;
 	--font-weight-normal: 400;
 	--font-weight-semibold: 600;
-	--font-weight-heavy: 800;
 
 	--font-size-small: calc(18.667 * var(--rpx));
 	--font-size-normal: calc(20 * var(--rpx));

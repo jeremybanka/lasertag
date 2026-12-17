@@ -49,7 +49,6 @@ const TYPEFACES: Record<string, Record<string, string>> = {
 		"--font-weight-light": `400`,
 		"--font-weight-semilight": `400`,
 		"--font-weight-semibold": `700`,
-		"--font-weight-heavy": `700`,
 	},
 }
 const TYPEFACE_TOKENS = [
@@ -58,7 +57,6 @@ const TYPEFACE_TOKENS = [
 	`--font-weight-semilight`,
 	`--font-weight-normal`,
 	`--font-weight-semibold`,
-	`--font-weight-heavy`,
 ]
 
 const preview: Preview = {
