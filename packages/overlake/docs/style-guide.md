@@ -93,8 +93,8 @@ reference pixels, rounded to a whole device pixel and never thinner than two.
 ## Type
 
 The default typeface is Brahmin, in eight weights. It is a default, not a
-requirement: `--font-family` and the four weight tokens below change the
-typeface everywhere, and the README shows how. overlake uses four weights,
+requirement: `--font-family` and the five weight tokens below change the
+typeface everywhere, and the README shows how. overlake uses five weights,
 and maps them onto Brahmin like this:
 
 | Weight    | Token                     | Brahmin weight |
@@ -103,6 +103,10 @@ and maps them onto Brahmin like this:
 | SemiLight | `--font-weight-semilight` | 300            |
 | Normal    | `--font-weight-normal`    | 400            |
 | SemiBold  | `--font-weight-semibold`  | 600            |
+| Heavy     | `--font-weight-heavy`     | 800            |
+
+Heavy has one use: a number standing where an icon would, like the day on a
+calendar tile. It sits among glyphs drawn in thick strokes, so it is as thick.
 
 The sizes are tokens, as `--font-size-*`:
 
@@ -153,39 +157,20 @@ The Colorclock once also drew whole pages: a black ground tinted by a trine
 of the accent's hue, with `data-accent` choosing the hour and a `hue` prop on
 each tile. The skies replaced it, and only the swatches remain.
 
-### Fixed palettes
-
-The default is the sky (below). `data-palette` on any element can also name
-one of eight fixed palettes: two from the phone
-(`metro-blue`, `metro-green`: its black page with its blue and green accents), and
-the six themes Andrew Kim drew on the "New palette" slide of his 2012 brand
-concept (`kim-grey`, `kim-charcoal`, `kim-orange`, `kim-lime`, `kim-cyan`,
-`kim-navy`).
-
-Kim's slide does three things the phone did not. Two of his six have no hue
-at all. The ink turns black on the two light ones, page and tiles both. And in
-every one the only full color on the screen is the photographs. So a palette
-here is a whole screen, not an accent: it sets the page, the ink, the tiles
-and the ink on the tiles, because a Start screen in one of these is one
-color.
-
-His deck gives no values; these were sampled from the slide. What he did not
-draw, this library had to decide:
+A palette is a whole screen, not an accent: it sets the page, the ink, the
+tiles and the ink on the tiles. Everything else is worked out from those four:
 
 - **Text in the tile color.** Links, focus outlines and accent text use the
-  tile color only if it reads on the page at 4.5 to 1. Lime on grey and navy
-  on black do not, so the same hue is darkened to `#405300` or lightened to
-  `#5a74ae`. Where the tiles are grey, accent text is simply the ink.
+  tile color only if it reads on the page at 4.5 to 1. Where it does not, the
+  same hue is made lighter or darker until it does.
 - **Controls.** The "on" part of a switch, slider or progress bar is the tile
-  color, as on the phone, or the ink where the tiles are grey.
+  color.
 - **Chrome and soft text.** The ink laid over the page at the phone's own
   opacities: 12, 20 and 30 percent for chrome, 60 percent for subtle text, 40
   for disabled.
 - **Text boxes.** The phone's: 75 percent white on a dark page, 15 percent
   black on a light one, black text either way. While one is edited it turns
   the page's own hue just short of white, where the phone turned it white.
-- **White on pale cyan.** He drew `kim-cyan` with white ink on its tiles,
-  about 1.6 to 1. It is kept as he drew it.
 
 ### Principles
 
@@ -204,13 +189,9 @@ refuses to write a palette that breaks one:
    dots of a dithered backdrop, stand 1.15, 1.3 and 1.5 to 1 from the page in
    every palette: there to be seen, never loud enough to compete with text.
 
-The Metro and Kim palettes predate these, and some of their defining colors
-break the first: white on Metro's blue, or Kim's navy on black. The generator
-reports those rather than refusing them, and they are kept as drawn.
-
 ### Skies
 
-The sky is the default palette: one for each of five weather conditions
+The sky is where every palette comes from: one for each of five weather conditions
 (clear, partly cloudy, cloudy, rain, snow) at dawn, by day, at dusk and
 by night. Dawn and day are light pages, and dusk and night dark ones. The weather sets the hue and how much of it
 there is: a clear sky is apricot, then blue, then ember under violet, then

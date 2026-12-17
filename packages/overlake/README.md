@@ -156,11 +156,12 @@ say so once, after the import:
 
 :root {
 	--font-family: "Inter", system-ui, sans-serif;
-	/* Metro's four weights, as your typeface has them. */
+	/* Metro's weights, as your typeface has them. */
 	--font-weight-light: 300;
 	--font-weight-semilight: 300;
 	--font-weight-normal: 400;
 	--font-weight-semibold: 600;
+	--font-weight-heavy: 700;
 }
 ```
 
@@ -288,14 +289,14 @@ Sizes are exact minified and level-9 gzip JavaScript byte counts. Declarations, 
 
 | Import                 | Minified JS |  Gzip JS |
 | ---------------------- | ----------: | -------: |
-| `overlake`             |   153,048 B | 57,853 B |
+| `overlake`             |   152,327 B | 57,813 B |
 | `overlake/foundations` |    20,065 B |  7,508 B |
 
 ### Usage examples
 
 | Recipe       | Entry                       | Minified JS |  Gzip JS |
 | ------------ | --------------------------- | ----------: | -------: |
-| start screen | `examples/start-screen.tsx` |    58,255 B | 22,753 B |
+| start screen | `examples/start-screen.tsx` |    57,106 B | 22,514 B |
 
 Report maintained with [tonnage](https://github.com/jeremybanka/tonnage).
 
@@ -390,28 +391,15 @@ prefers light, until the sky service knows the hour and the weather. Put
 instead:
 
 ```html
-<html data-palette="kim-orange"></html>
+<html data-palette="rain-dusk"></html>
 ```
-
-Besides the skies there are eight fixed palettes:
-
-| Name           | Page      | Tiles     | Ink on tiles | From                               |
-| -------------- | --------- | --------- | ------------ | ---------------------------------- |
-| `metro-blue`   | black     | `#1ba1e2` | white        | Metro's dark theme, blue accent    |
-| `metro-green`  | black     | `#339933` | white        | Metro's dark theme, green accent   |
-| `kim-grey`     | `#bcbcbc` | `#dcdcdc` | black        | Andrew Kim, a brand concept (2012) |
-| `kim-charcoal` | black     | `#262626` | white        | the same                           |
-| `kim-orange`   | black     | `#ff420a` | white        | the same                           |
-| `kim-lime`     | `#bcbcbc` | `#cbff00` | black        | the same                           |
-| `kim-cyan`     | black     | `#7bddea` | white        | the same                           |
-| `kim-navy`     | black     | `#14285b` | white        | the same                           |
 
 A palette is four colors in `src/palettes.ts`: page, ink, tile and ink on
 tile. `pnpm --filter overlake run tokens` works every other token out from
 those four, into `src/tokens/palettes.css`. `PALETTES` and `PALETTE_NAMES` are
 exported for building a picker.
 
-Two palettes are light, so components no longer assume a dark page. These
+Half of the skies are light, so components do not assume a dark page. These
 pairs of tokens carry what "accent" used to do alone:
 
 - `--color-tile` and `--color-on-tile`: tiles, avatars, group headers, toasts.
@@ -455,12 +443,7 @@ pairs of tokens carry what "accent" used to do alone:
 
 A palette is the whole scheme: every tile is the palette's tile color.
 Palettes can nest: a dark panel on a light page is
-`data-palette="kim-charcoal"` on the panel.
-
-Kim's deck gives no values. The colors were sampled from his slide, and the
-rules above for text and controls are this library's, not his. He drew
-`kim-cyan` with white ink on pale cyan, which is about 1.6 to 1; it is kept as
-drawn.
+`data-palette="cloudy-night"` on the panel.
 
 ### Color principles
 
@@ -488,14 +471,9 @@ the page's own hue just short of white, not white. Soft text is the ink at
 the phone's opacities, or as much more as it takes to read on the page and
 on the strongest wash.
 
-The palettes from Metro and Andrew Kim predate the principles, and some of
-their defining colors break them: white on Metro's blue is 2.9 to 1, and
-Kim's charcoal and navy tiles barely stand off black. Those are reported when
-the tokens are generated, not refused, and kept as drawn.
-
 ### Skies
 
-There is also a palette for each weather condition at each part of the day,
+There is a palette for each weather condition at each part of the day,
 so the screen can take on the light outside: `clear`, `partly-cloudy`,
 `cloudy`, `rain` and `snow`, each at `dawn`, `day`, `dusk` and
 `night`, named `rain-dusk` and so on. Dawn and day are light; dusk and night
@@ -627,10 +605,9 @@ shows both under Experiments/Backdrops.
 The surfaces that stand forward carry a `SkyWindow`: the tiles (`StartTile`,
 both faces of `LiveTile`, the letters of a `LongList` jump list), the
 `AppBar`, the pages of `DatePicker`, `TimePicker` and `ListPicker`, and the
-`MessageBox`. In any sky palette the weather shows through them and the page
+`MessageBox`. The weather shows through them and the page
 between them stays plain. `data-sky-windows="off"` on an element, the root
-included, closes the ones inside it. The fixed palettes have no sky, so they
-stay flat unless an element asks with `data-sky-windows`. The desktop experiments carry them in the
+included, closes the ones inside it. The desktop experiments carry them in the
 same places: the status line and its command list, the head of the calendar, the
 list popover, the letters of the jump grid, the question and the foot of a
 form.

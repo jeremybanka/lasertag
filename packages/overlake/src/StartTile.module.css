@@ -40,7 +40,8 @@ start-tile.class {
 			place-items: center;
 			padding-bottom: var(--space-1);
 			font-size: calc(72 * var(--rpx));
-			font-weight: var(--font-weight-light);
+			/* A number here stands among icons, so it is as heavy as they are. */
+			font-weight: var(--font-weight-heavy);
 			line-height: 1;
 		}
 
