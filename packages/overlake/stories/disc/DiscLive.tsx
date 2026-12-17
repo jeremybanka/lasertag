@@ -3,6 +3,7 @@ import { onCleanup, onMount, useGetter } from "@atom.io/spa"
 import { setState } from "atom.io"
 
 import { IconButton } from "../../src/IconButton.tsx"
+import { MetroIcon } from "../../src/MetroIcon.tsx"
 import { SigilMark } from "../../src/SigilMark.tsx"
 import { chapterAt, clock } from "./disc-data.ts"
 import {
@@ -25,10 +26,19 @@ const ARROWS: Record<string, [x: number, y: number]> = {
 	ArrowDown: [0, 1],
 }
 
+/** The quarters of the wheel. */
+const STEPS = [
+	{ way: `up`, label: `Up`, x: 0, y: -1 },
+	{ way: `left`, label: `Left`, x: -1, y: 0 },
+	{ way: `right`, label: `Right`, x: 1, y: 0 },
+	{ way: `down`, label: `Down`, x: 0, y: 1 },
+] as const
+
 /**
  * The disc in a player, and the remote for it. It plays the last disc that
  * was pressed, not the one being edited, and the seal in the corner of the
- * glass says which that is. The keys are a player's: arrows and Enter, `m`
+ * glass says which that is. The remote is a wheel with a key at each corner.
+ * The keyboard's keys are a player's too: arrows and Enter, `m`
  * for the menu, `s` for subtitles.
  */
 export function DiscLive(): SpaElement {
@@ -92,75 +102,58 @@ export function DiscLive(): SpaElement {
 				<small>disc {getPress().done[0]?.id}</small>
 			</live-said>
 			<live-remote>
-				<remote-pad>
-					<pad-up>
-						<IconButton
-							icon="back"
-							label="Up"
+				<remote-wheel>
+					{STEPS.map(({ way, label, x, y }) => (
+						<button
+							key={way}
+							type="button"
+							data-way={way}
+							aria-label={label}
+							title={label}
 							onClick={() => {
-								steer(0, -1)
+								steer(x, y)
 							}}
-						/>
-					</pad-up>
-					<pad-left>
-						<IconButton
-							icon="back"
-							label="Left"
-							onClick={() => {
-								steer(-1, 0)
-							}}
-						/>
-					</pad-left>
-					<button type="button" onClick={enter}>
-						ok
-					</button>
-					<pad-right>
-						<IconButton
-							icon="next"
-							label="Right"
-							onClick={() => {
-								steer(1, 0)
-							}}
-						/>
-					</pad-right>
-					<pad-down>
-						<IconButton
-							icon="next"
-							label="Down"
-							onClick={() => {
-								steer(0, 1)
-							}}
-						/>
-					</pad-down>
-				</remote-pad>
-				<remote-words>
-					<button type="button" onClick={toMenu}>
-						menu
-					</button>
-					<button
-						type="button"
+						>
+							<way-mark>
+								<MetroIcon name="next" />
+							</way-mark>
+						</button>
+					))}
+					<wheel-hub>
+						<button type="button" onClick={enter}>
+							ok
+						</button>
+					</wheel-hub>
+				</remote-wheel>
+				<remote-key data-at="menu">
+					<IconButton icon="list" label="Menu" onClick={toMenu} />
+				</remote-key>
+				<remote-key data-at="subtitles">
+					<IconButton
+						icon="subtitles"
+						label="Subtitles"
+						pressed={getPlayer().subtitles}
+						onClick={toggle}
+					/>
+				</remote-key>
+				<remote-key data-at="before">
+					<IconButton
+						icon="skip-back"
+						label="Chapter before"
 						onClick={() => {
 							skip(-1)
 						}}
-					>
-						chapter before
-					</button>
-					<button
-						type="button"
+					/>
+				</remote-key>
+				<remote-key data-at="after">
+					<IconButton
+						icon="skip-forward"
+						label="Chapter after"
 						onClick={() => {
 							skip(1)
 						}}
-					>
-						chapter after
-					</button>
-					<button
-						type="button"
-						aria-pressed={getPlayer().subtitles}
-						onClick={toggle}
-					>
-						subtitles {getPlayer().subtitles ? `on` : `off`}
-					</button>
-				</remote-words>
+					/>
+				</remote-key>
 			</live-remote>
 		</disc-live>
 	)

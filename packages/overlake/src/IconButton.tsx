@@ -9,12 +9,15 @@ import { MetroIcon } from "./MetroIcon.tsx"
  * The application bar's button: a glyph in a ring. The ring inverts while
  * pressed. `label` always names the button for assistive technology;
  * `showLabel` also prints it underneath, as an expanded application bar does.
+ * Give it `pressed` when it turns something on and off: the ring stays
+ * inverted while that is on, so its label should not change.
  */
 export function IconButton(
 	props: ForwardableProps<{
 		icon: IconName
 		label: string
 		showLabel?: boolean
+		pressed?: boolean
 		disabled?: boolean
 		onClick?: JSX.IntrinsicElements[`button`][`onClick`]
 	}>,
@@ -25,6 +28,7 @@ export function IconButton(
 				type="button"
 				aria-label={props.label}
 				title={props.label}
+				aria-pressed={props.pressed}
 				disabled={props.disabled}
 				onClick={props.onClick}
 			>
