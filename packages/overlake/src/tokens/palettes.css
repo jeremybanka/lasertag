@@ -22,6 +22,8 @@
 	--color-link: var(--color-accent);
 	--color-tile: #1ba1e2;
 	--color-on-tile: #ffffff;
+	--color-sky-tile: #1ba1e2;
+	--color-on-sky-tile: #ffffff;
 	--color-fill: #1ba1e2;
 	--color-on-fill: #ffffff;
 
@@ -88,6 +90,8 @@
 	--color-link: var(--color-accent);
 	--color-tile: #339933;
 	--color-on-tile: #ffffff;
+	--color-sky-tile: #339933;
+	--color-on-sky-tile: #ffffff;
 	--color-fill: #339933;
 	--color-on-fill: #ffffff;
 
@@ -154,6 +158,8 @@
 	--color-link: var(--color-accent);
 	--color-tile: #dcdcdc;
 	--color-on-tile: #000000;
+	--color-sky-tile: #cacaca;
+	--color-on-sky-tile: #000000;
 	--color-fill: #000000;
 	--color-on-fill: #bcbcbc;
 
@@ -220,6 +226,8 @@
 	--color-link: var(--color-accent);
 	--color-tile: #262626;
 	--color-on-tile: #ffffff;
+	--color-sky-tile: #262626;
+	--color-on-sky-tile: #ffffff;
 	--color-fill: #ffffff;
 	--color-on-fill: #000000;
 
@@ -286,6 +294,8 @@
 	--color-link: var(--color-accent);
 	--color-tile: #ff420a;
 	--color-on-tile: #ffffff;
+	--color-sky-tile: #ff420a;
+	--color-on-sky-tile: #ffffff;
 	--color-fill: #ff420a;
 	--color-on-fill: #ffffff;
 
@@ -352,6 +362,8 @@
 	--color-link: var(--color-accent);
 	--color-tile: #cbff00;
 	--color-on-tile: #000000;
+	--color-sky-tile: #cacaca;
+	--color-on-sky-tile: #000000;
 	--color-fill: #cbff00;
 	--color-on-fill: #000000;
 
@@ -418,6 +430,8 @@
 	--color-link: var(--color-accent);
 	--color-tile: #7bddea;
 	--color-on-tile: #ffffff;
+	--color-sky-tile: #7bddea;
+	--color-on-sky-tile: #ffffff;
 	--color-fill: #7bddea;
 	--color-on-fill: #ffffff;
 
@@ -484,6 +498,8 @@
 	--color-link: var(--color-accent);
 	--color-tile: #14285b;
 	--color-on-tile: #ffffff;
+	--color-sky-tile: #14285b;
+	--color-on-sky-tile: #ffffff;
 	--color-fill: #14285b;
 	--color-on-fill: #ffffff;
 
@@ -550,6 +566,8 @@
 	--color-link: var(--color-accent);
 	--color-tile: #a6635e;
 	--color-on-tile: #ffffff;
+	--color-sky-tile: #fddcc7;
+	--color-on-sky-tile: #140b06;
 	--color-fill: #a6635e;
 	--color-on-fill: #ffffff;
 
@@ -616,6 +634,8 @@
 	--color-link: var(--color-accent);
 	--color-tile: #4478b1;
 	--color-on-tile: #ffffff;
+	--color-sky-tile: #d3e9f9;
+	--color-on-sky-tile: #060e15;
 	--color-fill: #4478b1;
 	--color-on-fill: #ffffff;
 
@@ -682,6 +702,8 @@
 	--color-link: var(--color-accent);
 	--color-tile: #9a4f46;
 	--color-on-tile: #ffffff;
+	--color-sky-tile: #9a4f46;
+	--color-on-sky-tile: #ffffff;
 	--color-fill: #9a4f46;
 	--color-on-fill: #ffffff;
 
@@ -748,6 +770,8 @@
 	--color-link: var(--color-accent);
 	--color-tile: #825349;
 	--color-on-tile: #f2e5db;
+	--color-sky-tile: #825349;
+	--color-on-sky-tile: #f2e5db;
 	--color-fill: #825349;
 	--color-on-fill: #f2e5db;
 
@@ -814,6 +838,8 @@
 	--color-link: var(--color-accent);
 	--color-tile: #9c6671;
 	--color-on-tile: #ffffff;
+	--color-sky-tile: #f8d9d6;
+	--color-on-sky-tile: #150a08;
 	--color-fill: #9c6671;
 	--color-on-fill: #ffffff;
 
@@ -880,6 +906,8 @@
 	--color-link: var(--color-accent);
 	--color-tile: #497a9e;
 	--color-on-tile: #ffffff;
+	--color-sky-tile: #d9e6ef;
+	--color-on-sky-tile: #050f15;
 	--color-fill: #497a9e;
 	--color-on-fill: #ffffff;
 
@@ -946,6 +974,8 @@
 	--color-link: var(--color-accent);
 	--color-tile: #94545d;
 	--color-on-tile: #ffffff;
+	--color-sky-tile: #94545d;
+	--color-on-sky-tile: #ffffff;
 	--color-fill: #94545d;
 	--color-on-fill: #ffffff;
 
@@ -1012,6 +1042,8 @@
 	--color-link: var(--color-accent);
 	--color-tile: #775951;
 	--color-on-tile: #f1e6dc;
+	--color-sky-tile: #775951;
+	--color-on-sky-tile: #f1e6dc;
 	--color-fill: #775951;
 	--color-on-fill: #f1e6dc;
 
@@ -1078,6 +1110,8 @@
 	--color-link: var(--color-accent);
 	--color-tile: #876e7d;
 	--color-on-tile: #ffffff;
+	--color-sky-tile: #e5d9e1;
+	--color-on-sky-tile: #110b0f;
 	--color-fill: #876e7d;
 	--color-on-fill: #ffffff;
 
@@ -1144,6 +1178,8 @@
 	--color-link: var(--color-accent);
 	--color-tile: #677781;
 	--color-on-tile: #ffffff;
+	--color-sky-tile: #d9e1e6;
+	--color-on-sky-tile: #090e11;
 	--color-fill: #677781;
 	--color-on-fill: #ffffff;
 
@@ -1210,6 +1246,8 @@
 	--color-link: var(--color-accent);
 	--color-tile: #696670;
 	--color-on-tile: #ffffff;
+	--color-sky-tile: #696670;
+	--color-on-sky-tile: #ffffff;
 	--color-fill: #f0eae5;
 	--color-on-fill: #1c1925;
 
@@ -1276,6 +1314,8 @@
 	--color-link: var(--color-accent);
 	--color-tile: #676059;
 	--color-on-tile: #eee7dd;
+	--color-sky-tile: #676059;
+	--color-on-sky-tile: #eee7dd;
 	--color-fill: #eee7dd;
 	--color-on-fill: #110f0e;
 
@@ -1342,6 +1382,8 @@
 	--color-link: var(--color-accent);
 	--color-tile: #6a7395;
 	--color-on-tile: #ffffff;
+	--color-sky-tile: #d4d8ea;
+	--color-on-sky-tile: #050c10;
 	--color-fill: #6a7395;
 	--color-on-fill: #ffffff;
 
@@ -1408,6 +1450,8 @@
 	--color-link: var(--color-accent);
 	--color-tile: #537a8e;
 	--color-on-tile: #ffffff;
+	--color-sky-tile: #cfe3ea;
+	--color-on-sky-tile: #050d10;
 	--color-fill: #537a8e;
 	--color-on-fill: #ffffff;
 
@@ -1474,6 +1518,8 @@
 	--color-link: var(--color-accent);
 	--color-tile: #51648a;
 	--color-on-tile: #ffffff;
+	--color-sky-tile: #51648a;
+	--color-on-sky-tile: #ffffff;
 	--color-fill: #51648a;
 	--color-on-fill: #ffffff;
 
@@ -1540,6 +1586,8 @@
 	--color-link: var(--color-accent);
 	--color-tile: #6a5d51;
 	--color-on-tile: #ede7db;
+	--color-sky-tile: #6a5d51;
+	--color-on-sky-tile: #ede7db;
 	--color-fill: #6a5d51;
 	--color-on-fill: #ede7db;
 
@@ -1606,6 +1654,8 @@
 	--color-link: var(--color-accent);
 	--color-tile: #7c6f94;
 	--color-on-tile: #ffffff;
+	--color-sky-tile: #e9e2f3;
+	--color-on-sky-tile: #0e0c13;
 	--color-fill: #7c6f94;
 	--color-on-fill: #ffffff;
 
@@ -1672,6 +1722,8 @@
 	--color-link: var(--color-accent);
 	--color-tile: #55798f;
 	--color-on-tile: #ffffff;
+	--color-sky-tile: #e0e7ec;
+	--color-on-sky-tile: #070f12;
 	--color-fill: #55798f;
 	--color-on-fill: #ffffff;
 
@@ -1738,6 +1790,8 @@
 	--color-link: var(--color-accent);
 	--color-tile: #636592;
 	--color-on-tile: #ffffff;
+	--color-sky-tile: #636592;
+	--color-on-sky-tile: #ffffff;
 	--color-fill: #636592;
 	--color-on-fill: #ffffff;
 
@@ -1804,6 +1858,8 @@
 	--color-link: var(--color-accent);
 	--color-tile: #6a6257;
 	--color-on-tile: #f2eee6;
+	--color-sky-tile: #6a6257;
+	--color-on-sky-tile: #f2eee6;
 	--color-fill: #f2eee6;
 	--color-on-fill: #151312;
 
@@ -1870,6 +1926,8 @@
 	--color-link: var(--color-accent);
 	--color-tile: #676059;
 	--color-on-tile: #eee7dd;
+	--color-sky-tile: #676059;
+	--color-on-sky-tile: #eee7dd;
 	--color-fill: #eee7dd;
 	--color-on-fill: #110f0e;
 
@@ -1936,6 +1994,8 @@
 		--color-link: var(--color-accent);
 		--color-tile: #677781;
 		--color-on-tile: #ffffff;
+		--color-sky-tile: #d9e1e6;
+		--color-on-sky-tile: #090e11;
 		--color-fill: #677781;
 		--color-on-fill: #ffffff;
 
@@ -2037,6 +2097,18 @@
 }
 
 @property --color-on-tile {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: transparent;
+}
+
+@property --color-sky-tile {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: transparent;
+}
+
+@property --color-on-sky-tile {
 	syntax: "<color>";
 	inherits: true;
 	initial-value: transparent;
@@ -2299,6 +2371,8 @@
 		--color-link,
 		--color-tile,
 		--color-on-tile,
+		--color-sky-tile,
+		--color-on-sky-tile,
 		--color-fill,
 		--color-on-fill,
 		--bg-color,

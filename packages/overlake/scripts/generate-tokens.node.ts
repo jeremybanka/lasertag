@@ -249,6 +249,11 @@ function skyDepths(
  * a light page and the shades of a dark one; soft is toward it, the shades
  * of a light page and the tints of a dark one.
  *
+ * A tile with the sky in it is another matter (`--color-sky-tile`). Text in
+ * the page's ink lets a light sky stay as bright as it is, where white text
+ * would need it so dark that its clouds are lost. On a dark page the sky is
+ * dark already, and the tile keeps its own two colors.
+ *
  * The sky's ground, `--bg-sky`, is the color of a surface the sky shows
  * through when it is a mask: one step away from the ink, as `--bg-hard-1`
  * is for now, but its own token so it can be tuned on its own.
@@ -303,6 +308,8 @@ function paletteTokens(palette: Palette, name = palette.source): string[] {
 		`--color-link: var(--color-accent);`,
 		`--color-tile: ${tile};`,
 		`--color-on-tile: ${onTile};`,
+		`--color-sky-tile: ${scheme === `dark` ? tile : sky};`,
+		`--color-on-sky-tile: ${scheme === `dark` ? onTile : ink};`,
 		`--color-fill: ${neutral ? ink : tile};`,
 		`--color-on-fill: ${neutral ? page : onTile};`,
 		``,

@@ -288,14 +288,14 @@ Sizes are exact minified and level-9 gzip JavaScript byte counts. Declarations, 
 
 | Import                 | Minified JS |  Gzip JS |
 | ---------------------- | ----------: | -------: |
-| `overlake`             |   154,322 B | 58,495 B |
+| `overlake`             |   154,326 B | 58,498 B |
 | `overlake/foundations` |    19,913 B |  7,459 B |
 
 ### Usage examples
 
 | Recipe       | Entry                       | Minified JS |  Gzip JS |
 | ------------ | --------------------------- | ----------: | -------: |
-| start screen | `examples/start-screen.tsx` |    58,203 B | 22,739 B |
+| start screen | `examples/start-screen.tsx` |    58,207 B | 22,743 B |
 
 Report maintained with [tonnage](https://github.com/jeremybanka/tonnage).
 
@@ -411,10 +411,13 @@ tile. `pnpm --filter overlake run tokens` works every other token out from
 those four, into `src/tokens/palettes.css`. `PALETTES` and `PALETTE_NAMES` are
 exported for building a picker.
 
-Two palettes are light, so components no longer assume a dark page. Three
+Two palettes are light, so components no longer assume a dark page. These
 pairs of tokens carry what "accent" used to do alone:
 
 - `--color-tile` and `--color-on-tile`: tiles, avatars, group headers, toasts.
+- `--color-sky-tile` and `--color-on-sky-tile`: a tile with the sky in it. On
+  a light page they are the sky's ground and the ink, and on a dark one the
+  same as the pair above.
 - `--color-fill` and `--color-on-fill`: the "on" part of a control, such as a
   switch, a slider, a progress bar or an accent button. It is the tile color,
   or the ink when the tiles are grey.
@@ -654,7 +657,11 @@ sunset. A `SkyWindow` names one with `depth`:
   `--bg-sky`, from `--sky-window-ground`, which the scope sets.
 - `type` is for a few large words, such as the time on a lock screen. The ink
   stands 4.5 to 1.
-- `tile` keeps a tile's own text at 4.5 to 1. On a dark page it also keeps
+- `tile` keeps a tile's own text at 4.5 to 1. On a light page that text is
+  the ink, so the sky stays as bright as it is outside; under white text it
+  would have to be so dark that its clouds were lost. A tile's color comes
+  from `--sky-window-tile` and `--sky-window-on-tile`, which the scope sets.
+  On a dark page the text is the tile's own, and the window also keeps
   the darkest sky a mild 1.5 to 1 from the page, so a tile is still a tile
   on a clear night.
 - `deep` is the weather as it is. Keep text off that opening.

@@ -50,6 +50,7 @@ const TEXT_PAIRS: [text: string, ground: string, ratio: number][] = [
 	[`--color-accent`, `--bg-color`, TEXT_CONTRAST],
 	[`--color-link`, `--bg-color`, TEXT_CONTRAST],
 	[`--color-on-tile`, `--color-tile`, TEXT_CONTRAST],
+	[`--color-on-sky-tile`, `--color-sky-tile`, TEXT_CONTRAST],
 	...[1, 2, 3, 4].map((step): [string, string, number] => [
 		`--color-on-tile`,
 		`--sky-tile-${step}`,
