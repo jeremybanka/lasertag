@@ -31,7 +31,7 @@ const MAIL = [
 function Screen(props: { children?: Children }): SpaElement {
 	return (
 		<demo-light>
-			<NoiseGrain blend="ground" />
+			<NoiseGrain />
 			{props.children}
 		</demo-light>
 	)
@@ -314,6 +314,12 @@ export function PeopleAsSigils(): SpaElement {
 	)
 }
 
+const SAILINGS = [
+	[`7:30`, `westbound`],
+	[`8:20`, `westbound`],
+	[`9:05`, `eastbound`],
+] as const
+
 const SHEETS = [
 	[`sheet 14`, `today · 4.2 MB`],
 	[`lookout panorama`, `yesterday · 18 MB`],
@@ -329,7 +335,7 @@ export function DocumentsAsSigils(): SpaElement {
 		<Screen>
 			<SkyLight depth="tile" x={[0.76, 0.94]} />
 			<demo-corner style={{ right: `calc(6% + 20px)`, bottom: `20px` }}>
-				<SigilMark look="polished" name={SHEETS[0][0]} width="64px" />
+				<SigilMark look="ground" name={SHEETS[0][0]} width="64px" />
 			</demo-corner>
 			<Place x={6} y={8} width={60}>
 				<Title title={SHEETS[0][0]} note="Contours, third proof" />
@@ -355,7 +361,7 @@ export function SigilsInTheCorner(): SpaElement {
 			<SkyLight depth="tile" x={[0.62, 0.86]} />
 			<demo-corner style={{ right: `calc(14% + 20px)`, bottom: `20px` }}>
 				{SHEETS.slice(0, 3).map(([name]) => (
-					<SigilMark key={name} look="frosted" name={name} width="56px" />
+					<SigilMark key={name} look="ground" name={name} width="56px" />
 				))}
 			</demo-corner>
 			<Place x={6} y={8} width={50}>
@@ -379,12 +385,29 @@ export function LockScreen(): SpaElement {
 			<demo-middle style={{ left: `70%`, top: `50%` }}>
 				<SigilMark
 					cells={27}
-					look="polished"
+					look="ground"
 					name="2026-12-15"
-					strength={1.8}
 					width="min(31vw, 62vh)"
 				/>
 			</demo-middle>
+		</Screen>
+	)
+}
+
+/** Type on the glass itself: the whole window is held to where it reads. */
+export function TypeOnTheSky(): SpaElement {
+	return (
+		<Screen>
+			<SkyLight depth="type" x={[0.06, 0.66]} />
+			<Place x={10} y={52} width={42}>
+				<Title title="6:40" note="Westbound, pier 52" />
+			</Place>
+			<demo-corner style={{ right: `calc(34% + 24px)`, bottom: `24px` }}>
+				<SigilMark look="ground" name="pier 52" width="64px" />
+			</demo-corner>
+			<Place x={71} y={40} width={25}>
+				<Rows head="later today" rows={SAILINGS} />
+			</Place>
 		</Screen>
 	)
 }

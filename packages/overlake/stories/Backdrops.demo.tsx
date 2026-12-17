@@ -6,7 +6,7 @@ import { DataTable } from "../src/DataTable.tsx"
 import { DitherBackdrop } from "../src/DitherBackdrop.tsx"
 import { FrostedPane } from "../src/FrostedPane.tsx"
 import type { GrainOptions } from "../src/grain.ts"
-import { grainImage } from "../src/grain.ts"
+import { grainHalves } from "../src/grain.ts"
 import { ListRow } from "../src/ListRow.tsx"
 import { MetroIcon } from "../src/MetroIcon.tsx"
 import { NoiseGrain } from "../src/NoiseGrain.tsx"
@@ -245,9 +245,6 @@ type GrainTrial = {
 	sheet?: Grain
 }
 
-/** The site lays its grain on at full opacity; the devtools at 0.35. */
-const SITE_STRENGTH = 1 / 0.35
-
 const GRAIN_TRIALS: GrainTrial[] = [
 	{
 		name: `no grain`,
@@ -256,11 +253,11 @@ const GRAIN_TRIALS: GrainTrial[] = [
 	{
 		name: `field`,
 		note: `The dithered field has grain, cut to its shape. The page and tiles are flat.`,
-		field: { strength: SITE_STRENGTH },
+		field: {},
 	},
 	{
 		name: `ground`,
-		note: `The page has grain. On black it is screened on, since soft light cannot lift black.`,
+		note: `The page has grain, and keeps its own color on average.`,
 		ground: {},
 	},
 	{
@@ -272,20 +269,20 @@ const GRAIN_TRIALS: GrainTrial[] = [
 		name: `ground and field`,
 		note: `Two surfaces, two grains.`,
 		ground: {},
-		field: { strength: SITE_STRENGTH },
+		field: {},
 	},
 	{
 		name: `everything, each its own`,
 		note: `Ground, field and both tiles: four surfaces, four grains.`,
 		ground: {},
-		field: { strength: SITE_STRENGTH },
+		field: {},
 		tiles: true,
 	},
 	{
 		name: `two fields`,
 		note: `A second field over the first. Each keeps its own grain where they cross.`,
 		ground: {},
-		field: { strength: SITE_STRENGTH },
+		field: {},
 		fields: 2,
 		tiles: true,
 	},
@@ -293,7 +290,7 @@ const GRAIN_TRIALS: GrainTrial[] = [
 		name: `coarse, to show it`,
 		note: `Mottle instead of grain (frequency 0.08), so each surface's own pattern can be seen.`,
 		ground: {},
-		field: { strength: SITE_STRENGTH },
+		field: {},
 		fields: 2,
 		tiles: true,
 		image: { frequency: 0.08, octaves: 2 },
@@ -302,7 +299,7 @@ const GRAIN_TRIALS: GrainTrial[] = [
 		name: `grey grain`,
 		note: `Everything again, with the color taken out of the speckle.`,
 		ground: {},
-		field: { strength: SITE_STRENGTH },
+		field: {},
 		tiles: true,
 		image: { mono: true },
 	},
@@ -324,7 +321,7 @@ const GRAIN_TRIALS: GrainTrial[] = [
 	{
 		name: `one sheet, for contrast`,
 		note: `Not this: a single grain over the whole plate, as the devtools lay it over a window.`,
-		sheet: { strength: SITE_STRENGTH },
+		sheet: {},
 	},
 ]
 
@@ -344,15 +341,11 @@ export function GrainBoard(): SpaElement {
 						key={trial.name}
 						data-grain={trial.tiles ? `` : undefined}
 						style={{
-							"--grain-image": trial.image
-								? grainImage(trial.image)
-								: undefined,
+							...(trial.image ? grainHalves(trial.image) : undefined),
 							"--grain-strength": trial.strength || undefined,
 						}}
 					>
-						{trial.ground ? (
-							<NoiseGrain blend="ground" {...trial.ground} />
-						) : null}
+						{trial.ground ? <NoiseGrain {...trial.ground} /> : null}
 						{trial.plain ? null : (
 							<DitherBackdrop level={trial.fields ? 1 : 3} rows={14}>
 								{trial.field ? <NoiseGrain {...trial.field} /> : null}
@@ -394,7 +387,7 @@ export function GrainPanorama(): SpaElement {
 			<PanoramaView
 				title="people"
 				backdrop={[
-					<NoiseGrain key="ground" blend="ground" />,
+					<NoiseGrain key="ground" />,
 					<DitherBackdrop
 						key="far"
 						level={1}
@@ -402,7 +395,7 @@ export function GrainPanorama(): SpaElement {
 						swellPeriod={32}
 						rows={12}
 					>
-						<NoiseGrain strength={SITE_STRENGTH} />
+						<NoiseGrain />
 					</DitherBackdrop>,
 					<DitherBackdrop
 						key="near"
@@ -412,7 +405,7 @@ export function GrainPanorama(): SpaElement {
 						rows={6}
 						seed={1}
 					>
-						<NoiseGrain strength={SITE_STRENGTH} />
+						<NoiseGrain />
 					</DitherBackdrop>,
 				]}
 			>
@@ -451,7 +444,7 @@ export function GrainPanorama(): SpaElement {
 export function GrainStart(): SpaElement {
 	return (
 		<demo-phone data-grain="">
-			<NoiseGrain blend="ground" />
+			<NoiseGrain />
 			<demo-screen data-start="" data-over="">
 				<TileGrid>
 					<StartTile title="People" count={3}>

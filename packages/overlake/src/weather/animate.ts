@@ -1,5 +1,6 @@
 import { skySceneAt } from "./location.ts"
 import type { SkyScene } from "../sky-shader.ts"
+import type { SkyTone } from "./paint.ts"
 import { DEFAULT_SCALE, paint } from "./paint.ts"
 
 /** Follow Overlake's nearest data-palette, including changes from followTheSky. */
@@ -160,8 +161,8 @@ export function animateSky(
 	)
 	schedule()
 	return {
-		map(colors: number[] | null) {
-			renderer?.map(colors)
+		map(tone: SkyTone) {
+			renderer?.map(tone)
 		},
 		redraw,
 		get playing() {

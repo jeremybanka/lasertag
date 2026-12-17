@@ -271,7 +271,6 @@ demo-middle {
 }
 
 demo-question {
-	--sigil-ground: var(--bg-soft-2);
 	display: block;
 	position: absolute;
 	inset: 36% 0 auto;

@@ -22,10 +22,10 @@ import css from "./SkyWindow.module.css"
  * ground and the ink as its text, read from `--sky-window-ground` and
  * `--sky-window-ink`.
  *
- * `depth` is how far the sky stands from the page: `quiet`, the washes, for
- * a surface with small text on it; `deep`, in full color, for a
- * window with nothing to read on it; and `tile`, the tile color's own lights
- * and darks, for a tile and its text.
+ * `depth` is what is on the glass. The sky keeps its colors at every depth,
+ * and its light is held to where that can be read: `quiet`, for small text;
+ * `type`, for a few large words; `tile`, for a tile and its text. `deep` is
+ * the weather as it is, for a window with nothing to read on it.
  *
  * The grain belongs to the glass, not to the sky: each window has its own,
  * which moves with it while the sky beyond stays put. `data-grain="off"`

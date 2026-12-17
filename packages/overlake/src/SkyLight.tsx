@@ -19,7 +19,8 @@ export type Span = readonly [from: number, to: number]
  *
  * It should meet one or two edges of the screen and leave flat ground on the
  * rest. A strip between opposite edges sits best. Keep it one plain shape,
- * keep type off it, and use one to a screen.
+ * and use one to a screen. Keep type off it, unless `depth` is `type`, which
+ * holds the sky to where a few large words can be read.
  *
  * It sits wherever it falls in the painting order, so give the content over
  * it `position: relative`. It shows with or without `data-sky-windows`,

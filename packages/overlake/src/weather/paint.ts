@@ -1,3 +1,4 @@
+import type { Hold } from "./hold.ts"
 import { tone } from "./tone.ts"
 import { DAYPARTS, SKY_CONDITIONS, skyPalette } from "../sky.ts"
 import type { SkyPaletteName } from "../sky.ts"
@@ -16,6 +17,10 @@ import {
 export type { Sky } from "./scene.ts"
 
 export const DEFAULT_SCALE = 1.25
+const CLOUD_SPEED = 0.25
+
+/** A four-stop ramp, the light held for ink, or the sky as it is. */
+export type SkyTone = number[] | Hold | null
 
 /** Create once per canvas. Draw with elapsed seconds, then stop to release GPU resources. */
 export function paint(
@@ -68,7 +73,14 @@ export function paint(
 	}
 	const mapped = program(screen, tone)
 	const stops = gl.getUniformLocation(mapped.program, "colors[0]")
-	const natural = gl.getUniformLocation(mapped.program, "natural")
+	const [mode, light, limit, floor, amount, shade] = [
+		"mode",
+		"light",
+		"limit",
+		"floorLight",
+		"amount",
+		"shade",
+	].map((name) => gl.getUniformLocation(mapped.program, name))
 	let original: WebGLTexture | null = null
 	let saved = false,
 		previousWidth = 0,
@@ -125,6 +137,8 @@ export function paint(
 		draw(value: Sky, elapsed: number, scale = DEFAULT_SCALE, idle = false) {
 			// Slow the entire weather clock without reducing display cadence.
 			const time = elapsed * 0.5
+			// Cloud drifts at a quarter of that. Rain and snow still fall.
+			const drift = time * CLOUD_SPEED
 			if (!Number.isFinite(scale) || scale <= 0)
 				throw new RangeError("Sky scale must be positive")
 			const { condition, daypart } = sceneFor(value)
@@ -161,7 +175,7 @@ export function paint(
 			const skyH = Math.max(1, Math.round(paneH * resolution))
 			const hz = 8
 			const sample =
-				condition === "clear" && daypart === "night" ? 0 : time * hz
+				condition === "clear" && daypart === "night" ? 0 : drift * hz
 			const tick = Math.floor(sample)
 			const use = (pass: ReturnType<typeof program>, seconds = time) => {
 				gl.useProgram(pass.program)
@@ -295,10 +309,10 @@ export function paint(
 				gl.disable(gl.BLEND)
 			}
 		},
-		// Store the unmodified sky only when a surface needs a color ramp.
+		// Store the unmodified sky only when a surface needs other colors.
 		// Reuse the same texture for any other depths and for windows that scroll.
-		map(colors: number[] | null) {
-			if (!current || (!saved && !colors)) return
+		map(tone: SkyTone) {
+			if (!current || (!saved && !tone)) return
 			gl.activeTexture(gl.TEXTURE1)
 			if (!original) {
 				original = gl.createTexture()
@@ -338,8 +352,15 @@ export function paint(
 				saved = true
 			}
 			gl.useProgram(mapped.program)
-			gl.uniform1i(natural, colors ? 0 : 1)
-			if (colors) gl.uniform3fv(stops, colors)
+			gl.uniform1i(mode!, tone === null ? 0 : Array.isArray(tone) ? 1 : 2)
+			if (Array.isArray(tone)) gl.uniform3fv(stops, tone)
+			else if (tone) {
+				gl.uniform1i(light!, Number(tone.light))
+				gl.uniform1f(limit!, tone.limit)
+				gl.uniform1f(floor!, tone.floor)
+				gl.uniform1f(amount!, tone.amount)
+				gl.uniform3fv(shade!, tone.shade)
+			}
 			gl.drawArrays(gl.TRIANGLES, 0, 3)
 		},
 		stop() {

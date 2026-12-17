@@ -1,12 +1,29 @@
-import { skyRamp } from "./sky-shader.ts"
+import { skyHold } from "./sky-shader.ts"
 import { animateSky } from "./weather/animate.ts"
 import { skySceneAt } from "./weather/location.ts"
 
-/** Deep openings carry full-color weather. Quiet and tile windows protect text. */
-export type SkyDepth = "deep" | "quiet" | "tile"
+/**
+ * What is on the glass. `deep` has nothing to read on it and shows the
+ * weather as it is. The others hold its light so their text can be read.
+ */
+export type SkyDepth = "deep" | "quiet" | "tile" | "type"
 
+const INKS: Record<
+	Exclude<SkyDepth, "deep">,
+	[token: string, ratio: number][]
+> = {
+	// Body text, and the softer second line under it.
+	quiet: [
+		["--fg-color", 7],
+		["--fg-soft-2", 4.5],
+	],
+	tile: [["--color-on-tile", 4.5]],
+	type: [["--fg-color", 4.5]],
+}
+
+/** Glass with small text on it carries a little less grain. */
 export function glassStrength(depth: SkyDepth = "quiet") {
-	return depth === "quiet" ? 0.45 : 1
+	return depth === "quiet" || depth === "tile" ? 0.85 : 1
 }
 
 type Window = { canvas: HTMLCanvasElement; depth: SkyDepth; place?: string }
@@ -103,17 +120,17 @@ function copy() {
 		const x = s.canvas.width / innerWidth,
 			y = s.canvas.height / innerHeight
 		for (const [depth, group] of depths) {
-			const colors =
+			const hold =
 				depth === "deep"
 					? null
-					: skyRamp(group[0]![0].canvas, "--bg-sky", depth === "tile")
-			const stamp = [s.generation, palette, colors, x, y].join()
+					: skyHold(group[0]![0].canvas, INKS[depth], depth === "tile")
+			const stamp = [s.generation, palette, JSON.stringify(hold), x, y].join()
 			let prepared = false
 			for (const [pane, r] of group) {
 				const place = [stamp, r.left, r.top, r.width, r.height].join()
 				if (pane.place === place) continue
 				if (!prepared) {
-					s.sky.map(colors)
+					s.sky.map(hold)
 					prepared = true
 				}
 				pane.place = place

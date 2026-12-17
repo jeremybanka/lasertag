@@ -9,6 +9,8 @@ import { sigilPath, sigilSeed } from "./sigils.ts"
 /** One coming and going: in, a rest, out, and a breath with nothing there. */
 const BEAT = { in: 1.1, out: 3.9, gone: 4.6, all: 5 }
 const STEPS = 24
+/** The shape is a property, so a layer can be cut to it and moved. */
+const CUT = `--sigil-cut`
 
 const progress = (seconds: number): number => {
 	const at = seconds % BEAT.all
@@ -30,10 +32,11 @@ const progress = (seconds: number): number => {
  *
  * `look` is how it is made. `ink` is flat, for the page. The others go over
  * a window onto the sky: `polished` wipes the grain off the glass and darkens
- * it a little, `frosted` blurs the weather and catches some light, and
- * `ground` takes the glass toward the surface beside it, which is
- * `--sigil-ground` or the page. They soften by themselves as they get
- * bigger; `strength` is more or less than that.
+ * it a little, and `frosted` blurs the weather and catches some light.
+ * `ground` is the one to start with: it wipes the grain off and moves the
+ * glass one even step toward the lightness of the page, whatever the sky is
+ * doing, with a fine edge. They soften by themselves as they get bigger, so
+ * a large one and a small one match; `strength` is more or less than that.
  *
  * On a window, keep it small and in a corner, or a few close together.
  * Centered and large is for a screen with nothing else on it, such as a lock
@@ -89,7 +92,7 @@ export function SigilMark(
 		cancelAnimationFrame(frame)
 		frame = 0
 		if (!mark) return
-		mark.style.clipPath = cut()
+		mark.style.setProperty(CUT, cut())
 		if (!arriving || matchMedia(`(prefers-reduced-motion: reduce)`).matches) {
 			return
 		}
@@ -100,7 +103,7 @@ export function SigilMark(
 			const step = Math.round(progress((now - start) / 1000) * STEPS)
 			if (step === shown || !mark) return
 			shown = step
-			mark.style.clipPath = cut(step)
+			mark.style.setProperty(CUT, cut(step))
 		}
 		tick(start)
 	}
@@ -152,7 +155,7 @@ export function SigilMark(
 			aria-label={props.label}
 			aria-hidden={props.label ? undefined : `true`}
 			style={{
-				"clip-path": `path("M0 0Z")`,
+				[CUT]: `path("M0 0Z")`,
 				"--sigil-strength": props.strength ?? 1,
 				width:
 					props.width ??

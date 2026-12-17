@@ -19,8 +19,9 @@ One shader in `rounds/6/press.ts` draws the paper, glass, grain and seals.
 
 - **Grain** is a step in Oklab lightness, up as often as down. A strength of
   1.8 is a standard deviation of 1.8 percent of the way from black to white.
-  The library's blends reach 0.7 to 1.4 on the twenty papers and move the
-  average lightness of the page by 1.9 to 5.7 as they do.
+  The library's blends at the time reached 0.7 to 1.4 on the twenty papers
+  and moved the average lightness of the page by 1.9 to 5.7 as they did.
+  `grain-then.css` keeps them for the studies.
 - **Contrast** is held by moving the sky's luminance under a soft ceiling, or
   over a floor for dark ink, and keeping its hue. The reading is the worst
   2 percent of the ground behind the words, averaged over about the width of

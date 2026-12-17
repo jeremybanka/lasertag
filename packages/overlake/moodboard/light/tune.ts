@@ -7,8 +7,7 @@ import {
 	type Daypart,
 	type SkyCondition,
 } from "../../src/sky.ts"
-import { skyRamp } from "../../src/sky-shader.ts"
-import { glassStrength } from "../../src/sky-windows.ts"
+import { skyRamp } from "./ramp.ts"
 import type { paint } from "../../src/weather/paint.ts"
 import {
 	picks,
@@ -90,9 +89,7 @@ function library(cell: Pane, surface: Surface): Treatment {
 		blend: grain("blend"),
 		grain:
 			Math.round(
-				1000 *
-					Number(grain("opacity")) *
-					(surface === "quiet" ? glassStrength("quiet") : 1),
+				1000 * Number(grain("opacity")) * (surface === "quiet" ? 0.45 : 1),
 			) / 10,
 		scale: 100,
 		mono: false,

@@ -1,14 +1,19 @@
 import type { ForwardableProps, SpaElement } from "@atom.io/spa"
 
 import type { GrainOptions } from "./grain.ts"
-import { grainImage } from "./grain.ts"
+import { grainHalves } from "./grain.ts"
 import css from "./NoiseGrain.module.css"
 
 let grains = 0
 
-/** Two numbers in [0, 1) that are far apart for neighboring seeds. */
+/**
+ * Two offsets that are far apart for neighboring seeds, in whole pixels:
+ * between pixels the browser would smooth half of the grain away.
+ */
 function scatter(seed: number): [x: number, y: number] {
-	return [(seed * 0.7548776662466927) % 1, (seed * 0.5698402909980532) % 1]
+	return [0.7548776662466927, 0.5698402909980532].map((step) =>
+		Math.round(((seed * step) % 1) * 1024),
+	) as [number, number]
 }
 
 /**
@@ -23,22 +28,23 @@ function scatter(seed: number): [x: number, y: number] {
  * what is under it there. Give that ancestor `isolation: isolate` to keep the
  * blend inside it. Inside a `DitherBackdrop` it is cut to the field's shape.
  *
- * Use ground on paper, surface on controls and glass on moving weather.
- * Light paper multiplies the texture, dark paper uses soft light, and
- * nearly black pages use a little screen to keep the grain visible.
+ * It is a step in lightness, up as often as down, so it adds texture and
+ * leaves the surface its own color on average. The palette solves how big a
+ * step: the same to the eye on every page. `blend` says what it is on: the
+ * page or a plain control, `glass` over moving weather, or a `tile`.
  *
- * `strength` scales the palette's opacity, and `size` is the width of one
- * tile of grain in reference pixels. Left unset, both of those and the image
+ * `strength` scales the palette's step, and `size` is the width of one
+ * tile of grain in reference pixels. Left unset, both of those and the noise
  * can be set for everything inside an element with `--grain-strength`,
- * `--grain-size` and `--grain-image`.
+ * `--grain-size` and the two images of `grainHalves`.
  *
  * `scoped` is for grain a component builds into itself: it shows only inside
  * an element with `data-grain`, so grain is one switch for a whole screen.
  */
 export function NoiseGrain(
 	props: ForwardableProps<
-		GrainOptions & {
-			blend?: `ground` | `surface` | `glass` | `tile`
+		Omit<GrainOptions, `half`> & {
+			blend?: `surface` | `glass` | `tile`
 			strength?: number
 			size?: number
 			seed?: number
@@ -56,9 +62,9 @@ export function NoiseGrain(
 			data-blend={blend ?? `surface`}
 			data-scoped={scoped ? `` : undefined}
 			style={{
-				"--grain-x": `${(x * 100).toFixed(1)}%`,
-				"--grain-y": `${(y * 100).toFixed(1)}%`,
-				"--grain-image": custom ? grainImage(options) : undefined,
+				"--grain-x": `${x}px`,
+				"--grain-y": `${y}px`,
+				...(custom ? grainHalves(options) : undefined),
 				"--grain-strength": strength,
 				"--grain-size":
 					size === undefined ? undefined : `calc(${size} * var(--rpx))`,
