@@ -67,20 +67,25 @@ select {
  * Windows onto the sky are off until an element asks for them. Inside
  * `data-sky-windows`, every surface that carries a `SkyWindow` shows the sky
  * through it. A bar or a picker takes the sky's ground with the ink for
- * text; a tile keeps its own, and the sky in it is held to where they read.
+ * text. So does a tile on a light page; on a dark one it keeps its own two
+ * colors. The sky in each is held to where its text reads.
  * The glass has grain of its own, so a surface's other grain steps aside.
  * `data-sky-windows="off"` turns them back off further in.
+ *
+ * A palette further in has colors of its own, so they are read again there.
  */
-[data-sky-windows] {
+[data-sky-windows],
+[data-sky-windows] [data-palette] {
 	--sky-window-display: block;
 	--sky-window-ground: var(--bg-sky);
 	--sky-window-ink: var(--fg-color);
-	--sky-window-tile: var(--color-tile);
-	--sky-window-on-tile: var(--color-on-tile);
+	--sky-window-tile: var(--color-sky-tile);
+	--sky-window-on-tile: var(--color-on-sky-tile);
 	--sky-window-grain: none;
 }
 
-[data-sky-windows="off"] {
+[data-sky-windows="off"],
+[data-sky-windows="off"] [data-palette] {
 	--sky-window-display: none;
 	--sky-window-ground: initial;
 	--sky-window-ink: initial;

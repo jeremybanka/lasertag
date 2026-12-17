@@ -17,7 +17,7 @@ const INKS: Record<
 		["--fg-color", 7],
 		["--fg-soft-2", 4.5],
 	],
-	tile: [["--color-on-tile", 4.5]],
+	tile: [["--color-on-sky-tile", 4.5]],
 	type: [["--fg-color", 4.5]],
 }
 

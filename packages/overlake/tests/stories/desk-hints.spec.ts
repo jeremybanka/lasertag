@@ -122,6 +122,8 @@ test(`resting the pointer on a row hangs its hints under the row, not at the poi
 test(`a right-click asks at once, and the rail is always against its row`, async ({
 	page,
 }) => {
+	// Every row across the desk is asked, at some seventy points.
+	test.slow()
 	const faults: string[] = []
 	const ways = new Set<string>()
 	let rails = 0

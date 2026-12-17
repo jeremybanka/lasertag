@@ -20,7 +20,8 @@ import css from "./SkyWindow.module.css"
  * whole screen; `data-sky-windows="off"` turns them back off further in.
  * Inside that scope a surface with a quiet window takes `--bg-sky` as its
  * ground and the ink as its text, read from `--sky-window-ground` and
- * `--sky-window-ink`.
+ * `--sky-window-ink`, and a tile reads `--sky-window-tile` and
+ * `--sky-window-on-tile`.
  *
  * `depth` is what is on the glass. The sky keeps its colors at every depth,
  * and its light is held to where that can be read: `quiet`, for small text;

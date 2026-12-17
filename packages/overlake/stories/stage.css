@@ -161,6 +161,8 @@ demo-window {
 	display: contents;
 	--color-tile: var(--bg-color);
 	--color-on-tile: var(--fg-color);
+	--color-sky-tile: var(--bg-color);
+	--color-on-sky-tile: var(--fg-color);
 }
 
 demo-temperature {

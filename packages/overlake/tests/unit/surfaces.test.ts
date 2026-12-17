@@ -43,7 +43,7 @@ void describe(`held light`, () => {
 					[`--fg-color`, 7],
 					[`--fg-soft-2`, 4.5],
 				],
-				[[`--color-on-tile`, 4.5]],
+				[[`--color-on-sky-tile`, 4.5]],
 			]
 			for (const inks of uses) {
 				const hold = holdFor(
@@ -59,6 +59,16 @@ void describe(`held light`, () => {
 			}
 		})
 
+		void test(`${name}: a tile's ink goes with the light of its sky`, () => {
+			const light = sky.scheme === `light`
+			const ink = token(`--color-on-sky-tile`)
+			assert.equal(ink, token(light ? `--fg-color` : `--color-on-tile`))
+			// Dark ink lets a light sky be: only its darkest parts are lifted.
+			assert.equal(holdFor([[rgb(ink), 4.5]], rgb(sky.tile)).light, !light)
+		})
+
+		// On a light page the sky in a tile is as light as it is outside.
+		if (sky.scheme === `light`) continue
 		void test(`${name}: a tile stays distinct from the page`, () => {
 			const page = rgb(sky.page)
 			const hold = holdFor([[rgb(sky.onTile), 4.5]], rgb(sky.tile), page)
