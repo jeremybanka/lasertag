@@ -339,7 +339,7 @@ export function GrainBoard(): SpaElement {
 				{GRAIN_TRIALS.map((trial) => (
 					<demo-plate
 						key={trial.name}
-						data-grain={trial.tiles ? `` : undefined}
+						data-grain={trial.tiles ? undefined : `off`}
 						style={{
 							...(trial.image ? grainHalves(trial.image) : undefined),
 							"--grain-strength": trial.strength || undefined,
@@ -383,7 +383,7 @@ export function GrainBoard(): SpaElement {
  */
 export function GrainPanorama(): SpaElement {
 	return (
-		<demo-phone data-grain="">
+		<demo-phone>
 			<PanoramaView
 				title="people"
 				backdrop={[
@@ -443,7 +443,7 @@ export function GrainPanorama(): SpaElement {
 /** Start with grain and no dithered field: the page and each tile, its own. */
 export function GrainStart(): SpaElement {
 	return (
-		<demo-phone data-grain="">
+		<demo-phone>
 			<NoiseGrain />
 			<demo-screen data-start="" data-over="">
 				<TileGrid>

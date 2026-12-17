@@ -17,13 +17,13 @@ export type Span = readonly [from: number, to: number]
  * sides: how far they go sideways for each pixel they climb, with `x` where
  * they meet its foot.
  *
- * It should meet one or two edges of the screen and leave flat ground on the
- * rest. A strip between opposite edges sits best. Keep it one plain shape,
+ * It should leave flat ground on at least two sides. A strip between opposite
+ * edges sits best, and one that touches no edge is fine. Keep it one plain shape,
  * and use one to a screen. Keep type off it, unless `depth` is `type`, which
  * holds the sky to where a few large words can be read.
  *
  * It sits wherever it falls in the painting order, so give the content over
- * it `position: relative`. It shows with or without `data-sky-windows`,
+ * it `position: relative`. It shows even where `data-sky-windows` is off,
  * since it is there for nothing else.
  */
 export function SkyLight(

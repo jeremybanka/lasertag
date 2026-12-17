@@ -4,7 +4,8 @@ Run `pnpm moodboard` from `packages/overlake` to open the current survey on
 port 6010. Press **V** for yes, **C** for no, **Enter** for a note, or the
 arrow keys to browse. **H** shows the whole screen. **O** opens the overview
 with the shortlists, original presentations and a way to copy the results.
-**?** shows all the keys. Round five accepts answers.
+**?** shows all the keys. Every round has been judged, so none accepts
+answers.
 
 ## Round six
 
@@ -60,7 +61,7 @@ and instant. Open sky is for decoration. Reading surfaces use a bounded ramp.
 
 ## Presentations and picks
 
-The five judged rounds are preserved as single HTML files with their original
+The six judged rounds are preserved as single HTML files with their original
 verdicts and notes. Open any file directly, even offline. The shortlists
 use today's source and the original settings. They are editorial selections
 from the yes votes. All the original votes remain intact.
@@ -84,6 +85,12 @@ from the yes votes. All the original votes remain intact.
 - [Round four](./rounds/4/index.html) has 18 samples, 6 yes and 12 no.
   [Six picks](http://localhost:6010/?round=4&picks) preserve the ink and
   satin fields plus four Sinko experiments.
+
+- [Round five](./rounds/5/index.html) has 12 samples, 10 yes and 2 no.
+  [Nine picks](http://localhost:6010/?round=5&picks) went into the library:
+  glass cut and tinted with the paper, small frosted marks lit from above,
+  and crosses at the corners, at the ends and across the glass. Satin lost
+  on the two large pieces. An opening may touch no edge at all.
 
 - [Round six](./rounds/6/index.html) has 23 samples, 14 yes and 9 no.
   [Ten picks](http://localhost:6010/?round=6&picks) went into the library:
@@ -149,8 +156,8 @@ by Jeremy Banka. All rights reserved. Keep the fonts and the HTML that
 embeds them local. The source file stays outside the checkout.
 
 The fonts and the full pages for rounds four and six are on a local branch,
-`overlake-sinko`. Here, those two pages leave the fonts out, and the Sinko
-cards appear in Brahmin. Git ignores the two font files if you build them.
+`overlake-sinko`. Here, those two pages and round five's leave the fonts
+out, and the Sinko cards appear in Brahmin. Git ignores the two font files if you build them.
 
 With a built create-font checkout, run the following from packages/overlake.
 

@@ -1,6 +1,6 @@
 import type { DitherPattern } from "../src/dither.ts"
 import { ditherPath } from "../src/dither.ts"
-import { firShape } from "../src/firs.ts"
+import { firShape } from "./fir-shape.ts"
 import { clamp, hash, noise, smooth } from "../src/random.ts"
 
 /**

@@ -274,6 +274,25 @@ demo-middle {
 	translate: -50% -50%;
 }
 
+/* The three seal finishes, each in a row of one large and two small. */
+demo-finishes {
+	display: flex;
+	align-items: end;
+	gap: 20px;
+}
+
+/* A part of the screen for crosses to mark out, with rows two by two in it. */
+demo-parts {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	align-items: center;
+	position: absolute;
+}
+
+demo-parts > list-row {
+	padding-left: calc(36 * var(--rpx));
+}
+
 demo-question {
 	display: block;
 	position: absolute;

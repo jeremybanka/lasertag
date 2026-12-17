@@ -9,7 +9,6 @@ import {
 	STEP,
 	surveyLand,
 } from "../../src/contours.ts"
-import { firShape } from "../../src/firs.ts"
 
 const LAND = { seed: 4, scale: 330, levels: 18 }
 
@@ -73,26 +72,5 @@ void describe(`contours`, () => {
 		)
 		assert.ok(xs.length > 0)
 		assert.ok(Math.min(...xs) >= 600)
-	})
-})
-
-void describe(`firs`, () => {
-	const stand = {
-		seed: 11,
-		cell: 9,
-		left: 0,
-		right: 800,
-		base: 500,
-		foot: 520,
-		height: 300,
-		spacing: 200,
-	}
-	void test(`the same seed is the same stand, and another is not`, () => {
-		assert.deepEqual(firShape(stand), firShape(stand))
-		assert.notEqual(firShape(stand).path, firShape({ ...stand, seed: 12 }).path)
-	})
-	void test(`has ground only where there is room for it`, () => {
-		assert.ok(firShape(stand).ground)
-		assert.equal(firShape({ ...stand, foot: 0 }).ground, null)
 	})
 })

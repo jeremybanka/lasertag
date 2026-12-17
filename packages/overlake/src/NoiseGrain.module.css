@@ -55,8 +55,8 @@ noise-grain.class {
 	}
 
 	/*
-	 * Built into a component: there only where a `data-grain` scope asks, and
-	 * not over a window, whose glass has grain already.
+	 * Built into a component: there unless a `data-grain="off"` scope cleans
+	 * it, and not over a window, whose glass has grain already.
 	 */
 	&[data-scoped] {
 		display: var(--sky-window-grain, var(--grain-display, none));

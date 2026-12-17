@@ -61,8 +61,8 @@ const GROUPS: Readonly<Record<string, readonly string[]>> = {
 		`SkyWindow`,
 		`SkyLight`,
 		`ContourBackdrop`,
-		`FirBackdrop`,
 		`SigilMark`,
+		`CrossMarks`,
 		`FrostedPane`,
 	],
 }
