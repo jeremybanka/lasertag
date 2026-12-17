@@ -1,0 +1,305 @@
+{
+	"savedAt": 1797501156081,
+	"current": "whole-snow",
+	"swapped": false,
+	"answers": {
+		"paper-day": {
+			"verdict": "like",
+			"note": "Yes. A+. Oh, we need to slow the clouds down to like ¼ of their current speed though.",
+			"settings": {
+				"condition": "partly-cloudy",
+				"daypart": "day",
+				"seed": 3,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {},
+				"text": "paper grain 1.8, now 1.0 and the page shifts 3.2, 2548x1207 at 1x"
+			}
+		},
+		"paper-dusk": {
+			"verdict": "like",
+			"note": "A+.",
+			"settings": {
+				"condition": "partly-cloudy",
+				"daypart": "dusk",
+				"seed": 3,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {},
+				"text": "paper grain 1.8, now 0.9 and the page shifts 2.7, 2548x1207 at 1x"
+			}
+		},
+		"paper-bold": {
+			"verdict": "like",
+			"note": "This is slightly too much. Not horrible, but feels too far for me. The glass might be alright like this though...",
+			"settings": {
+				"condition": "cloudy",
+				"daypart": "day",
+				"seed": 3,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {},
+				"text": "paper grain 3.6, now 1.0 and the page shifts 3.1, 2548x1207 at 1x"
+			}
+		},
+		"paper-coarse": {
+			"verdict": "dislike",
+			"note": "Not bad, but not quite as good",
+			"settings": {
+				"condition": "rain",
+				"daypart": "day",
+				"seed": 3,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {},
+				"text": "paper grain 1.8, now 1.0 and the page shifts 3.1, 2548x1207 at 1x"
+			}
+		},
+		"paper-grey": {
+			"verdict": "dislike",
+			"note": "Tough one. I think I prefer the other way though.",
+			"settings": {
+				"condition": "clear",
+				"daypart": "dawn",
+				"seed": 3,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {},
+				"text": "paper grain 1.8, now 1.0 and the page shifts 3.2, 2548x1207 at 1x"
+			}
+		},
+		"paper-twenty": {
+			"verdict": "like",
+			"note": "Nailed it, honestly",
+			"settings": {
+				"condition": "cloudy",
+				"daypart": "day",
+				"seed": 3,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {},
+				"text": "paper grain 1.8 and 2.8, now 0.7 to 1.4 and the page shifts 5.7, 2548x1207 at 1x"
+			}
+		},
+		"glass-even": {
+			"verdict": "dislike",
+			"note": "I think it's fine for the glass to have a bit more.",
+			"settings": {
+				"condition": "partly-cloudy",
+				"daypart": "dusk",
+				"seed": 3,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {
+					"glass": 3.4
+				},
+				"text": "paper grain 1.8, now 0.9 and the page shifts 2.7, 2548x1207 at 1x"
+			}
+		},
+		"glass-loud": {
+			"verdict": "dislike",
+			"note": "directionally correct but the glass has maybe a bit too much and paper doesn't have quite enough",
+			"settings": {
+				"condition": "clear",
+				"daypart": "dusk",
+				"seed": 3,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {},
+				"text": "paper grain 1.0, now 0.8 and the page shifts 2.5, 2548x1207 at 1x"
+			}
+		},
+		"glass-twenty": {
+			"verdict": "like",
+			"note": "This looks so good...",
+			"settings": {
+				"condition": "cloudy",
+				"daypart": "day",
+				"seed": 3,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {},
+				"text": "paper grain 1.8 and 2.8, now 0.7 to 1.4 and the page shifts 5.7, 2548x1207 at 1x"
+			}
+		},
+		"type-window": {
+			"verdict": "like",
+			"note": "That's what I'm talking about",
+			"settings": {
+				"condition": "rain",
+				"daypart": "day",
+				"seed": 3,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {},
+				"text": "behind the words 6.9 to 1, now 3.8, 2548x1207 at 1x"
+			}
+		},
+		"type-words": {
+			"verdict": "dislike",
+			"note": "Interesting... I almost like it...",
+			"settings": {
+				"condition": "partly-cloudy",
+				"daypart": "night",
+				"seed": 3,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {},
+				"text": "behind the words 8.7 to 1, now 7.7, 2548x1207 at 1x"
+			}
+		},
+		"type-calm": {
+			"verdict": "dislike",
+			"note": "",
+			"settings": {
+				"condition": "rain",
+				"daypart": "dusk",
+				"seed": 3,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {},
+				"text": "behind the words 4.9 to 1, now 4.1, 2548x1207 at 1x"
+			}
+		},
+		"type-shadow": {
+			"verdict": "dislike",
+			"note": "",
+			"settings": {
+				"condition": "partly-cloudy",
+				"daypart": "dusk",
+				"seed": 3,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {},
+				"text": "behind the words 2.3 to 1, now 2.2, 2548x1207 at 1x"
+			}
+		},
+		"type-rain": {
+			"verdict": "dislike",
+			"note": "It's a no, but probably we do want to blur the foreground droplets in general—they sort of stand out as too different and disruptive compared to other weather",
+			"settings": {
+				"condition": "rain",
+				"daypart": "day",
+				"seed": 3,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {},
+				"text": "behind the words 7.0 to 1, now 4.0, 2548x1207 at 1x"
+			}
+		},
+		"type-white": {
+			"verdict": "dislike",
+			"note": "Sort of cool looking but doesn't feel like daytime anymore.\n\nBut it does look kind of sick. Sunglasses mode? Lol",
+			"settings": {
+				"condition": "partly-cloudy",
+				"daypart": "day",
+				"seed": 3,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {},
+				"text": "behind the words 5.4 to 1, now 1.2, 2548x1207 at 1x"
+			}
+		},
+		"type-twenty": {
+			"verdict": "like",
+			"note": "It's a good try and most of these look great, we'll look at it again once we have foreground rain blur",
+			"settings": {
+				"condition": "cloudy",
+				"daypart": "day",
+				"seed": 3,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {},
+				"text": "behind the words 4.9 to 11.7 to 1, now 2.7 to 10.6, 2548x1207 at 1x"
+			}
+		},
+		"tiles-color": {
+			"verdict": "like",
+			"note": "Beautiful",
+			"settings": {
+				"condition": "partly-cloudy",
+				"daypart": "dusk",
+				"seed": 3,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {},
+				"text": "behind the words 4.8 to 1, now 7.6, 2548x1207 at 1x"
+			}
+		},
+		"list-glass": {
+			"verdict": "like",
+			"note": "Totally",
+			"settings": {
+				"condition": "clear",
+				"daypart": "dawn",
+				"seed": 3,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {},
+				"text": "behind the words 8.7 to 1, now 12.2, 2548x1207 at 1x"
+			}
+		},
+		"seals-even": {
+			"verdict": "like",
+			"note": "_Very_ close. Small could be a **modicum darker** and large a **modicum lighter**",
+			"settings": {
+				"condition": "rain",
+				"daypart": "dusk",
+				"seed": 3,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"seals-lift": {
+			"verdict": "like",
+			"note": "Perfect",
+			"settings": {
+				"condition": "partly-cloudy",
+				"daypart": "dawn",
+				"seed": 3,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"seals-twenty": {
+			"verdict": "like",
+			"note": "Damn we've got something wild here",
+			"settings": {
+				"condition": "cloudy",
+				"daypart": "day",
+				"seed": 3,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"whole-dusk": {
+			"verdict": "like",
+			"note": "I think it's perfect.",
+			"settings": {
+				"condition": "cloudy",
+				"daypart": "dusk",
+				"seed": 3,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {},
+				"text": "behind the words 4.9 to 1, now 3.3, 2548x1207 at 1x"
+			}
+		},
+		"whole-snow": {
+			"verdict": "like",
+			"note": "Lovely",
+			"settings": {
+				"condition": "snow",
+				"daypart": "day",
+				"seed": 3,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {},
+				"text": "behind the words 7.9 to 1, now 6.9, 2548x1207 at 1x"
+			}
+		}
+	}
+}
