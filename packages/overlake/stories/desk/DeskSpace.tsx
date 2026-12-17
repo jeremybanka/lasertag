@@ -1,6 +1,5 @@
 import type { SpaElement } from "@atom.io/spa"
 import { onCleanup, useGetter, useSetter } from "@atom.io/spa"
-import { getState } from "atom.io"
 
 import type { DragOptions } from "../../src/foundations/press.ts"
 import { drag } from "../../src/foundations/press.ts"
@@ -10,9 +9,6 @@ import { deskSpaceAtoms, deskViewAtom } from "./desk-state.ts"
 import { DeskColumn } from "./DeskColumn.tsx"
 import css from "./DeskSpace.module.css"
 
-/** No column may be dragged narrower than this share of its place. */
-const NARROWEST = 0.14
-
 /**
  * The bar before column `right` of place `space`. Dragged sideways, it
  * makes the column on one side wider at the cost of the other.
@@ -21,40 +17,40 @@ function DeskGutter(props: { space: number; right: number }): SpaElement {
 	const setSpace = useSetter(deskSpaceAtoms, props.space)
 	let gutter: HTMLElement | null = null
 	let dragged: Binding<DragOptions> | undefined
-	/**
-	 * The width the columns share by their weights, without the gutters and
-	 * the margins, and their weights, when the drag began.
-	 */
-	let width = 0
+	/** How wide each column was when the drag began, and the least one may be. */
 	let start: number[] = []
+	let least = 0
 
 	const dragging = (): DragOptions => ({
 		surface: `desk`,
 		axis: `x`,
 		onStart: () => {
-			width = 0
-			for (const column of gutter?.parentElement?.querySelectorAll(
-				`:scope > desk-column`,
-			) ?? []) {
-				width += column.getBoundingClientRect().width
-			}
-			start = getState(deskSpaceAtoms, props.space).weights
+			const columns = [
+				...(gutter?.parentElement?.querySelectorAll(`:scope > desk-column`) ??
+					[]),
+			]
+			start = columns.map((column) => column.getBoundingClientRect().width)
+			const [first] = columns
+			least = first ? Number.parseFloat(getComputedStyle(first).minWidth) : 0
 		},
 		onMove: ({ dx }) => {
-			if (width === 0) return
-			const total = start.reduce((sum, weight) => sum + weight, 0)
-			const shift = (dx / width) * total
-			const before = (start[props.right - 1] ?? 0) + shift
-			const after = (start[props.right] ?? 0) - shift
-			if (before < total * NARROWEST || after < total * NARROWEST) return
+			const left = start[props.right - 1]
+			const right = start[props.right]
+			if (left === undefined || right === undefined) return
+			// It stops where either column would be too narrow to read.
+			const shift = Math.max(
+				Math.min(0, least - left),
+				Math.min(dx, Math.max(0, right - least)),
+			)
+			// Widths are weights too, since a weight is only a share.
 			setSpace((now) => ({
 				...now,
-				weights: start.map((weight, index) =>
+				weights: start.map((width, index) =>
 					index === props.right - 1
-						? before
+						? left + shift
 						: index === props.right
-							? after
-							: weight,
+							? right - shift
+							: width,
 				),
 			}))
 		},
