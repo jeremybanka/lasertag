@@ -206,8 +206,7 @@ export function DeskWorld(props: { start?: `overview` | `rail` }): SpaElement {
 	 * its headers, and fingers on a trackpad carry a column's page. Which of
 	 * the two is heard is the `WheelReader`'s to say.
 	 */
-	const hear = (event: WheelEvent): boolean =>
-		wheel.hear(event, performance.now())
+	const hear = (event: WheelEvent): boolean => wheel.hear(event)
 	const step = (delta: number, act: (way: -1 | 1) => void): void => {
 		wheel.step(delta, act)
 	}
