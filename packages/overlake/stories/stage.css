@@ -42,6 +42,8 @@ demo-phone {
 	max-height: 100vh;
 	overflow: hidden;
 	box-shadow: 0 0 0 1px var(--bg-soft-2);
+	/* Containing its paint isolates it, so grain needs a ground in here. */
+	background: var(--bg-color);
 	/* Makes the phone the containing block for the fixed bars inside it. */
 	contain: layout paint;
 }
