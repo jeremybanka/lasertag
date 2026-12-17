@@ -20,6 +20,8 @@ form-row.class {
 	> row-control {
 		display: block;
 		min-width: 0;
+		/* Nothing for one line; air above and below when it takes two. */
+		padding-block: calc(3 * var(--rpx));
 	}
 
 	> span {

@@ -18,6 +18,7 @@ import {
 import { DESK_ACROSS, DESK_SPACES } from "./desk-data.ts"
 import { ActionRail } from "./ActionRail.tsx"
 import { NoiseGrain } from "../../src/NoiseGrain.tsx"
+import { SkyLight } from "../../src/SkyLight.tsx"
 import { SkyWindow } from "../../src/SkyWindow.tsx"
 import type { DeskHint } from "./desk-state.ts"
 import {
@@ -298,6 +299,7 @@ export function DeskWorld(props: { start?: `overview` | `rail` }): SpaElement {
 			style={{
 				"--desk-across": getView().space % DESK_ACROSS,
 				"--desk-down": Math.floor(getView().space / DESK_ACROSS),
+				"--desk-asked": getHint().open ? 1 : 0,
 			}}
 			ref={(element) => {
 				if (element === world) return
@@ -444,6 +446,11 @@ export function DeskWorld(props: { start?: `overview` | `rail` }): SpaElement {
 						<DeskSpace key={index} index={index} />
 					))}
 				</desk-plane>
+				{getView().zoom === `in` ? (
+					<desk-sky>
+						<SkyLight x={[0, 1]} />
+					</desk-sky>
+				) : null}
 				<ActionRail />
 				<RowNote />
 			</desk-glass>

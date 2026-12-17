@@ -42,8 +42,7 @@ export function DiscList(props: {
 									<SigilMark
 										name={line.seal}
 										look="ink"
-										cells={9}
-										width="18px"
+										width="22px"
 										strength={0.65}
 										arriving={line.arriving ?? false}
 									/>

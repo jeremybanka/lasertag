@@ -288,7 +288,7 @@ Sizes are exact minified and level-9 gzip JavaScript byte counts. Declarations, 
 
 | Import                 | Minified JS |  Gzip JS |
 | ---------------------- | ----------: | -------: |
-| `overlake`             |   152,327 B | 57,813 B |
+| `overlake`             |   152,395 B | 57,837 B |
 | `overlake/foundations` |    20,065 B |  7,508 B |
 
 ### Usage examples
@@ -678,8 +678,10 @@ combinations that work.
 `SigilMark` draws a square sign from a name: `<SigilMark name="sheet 14" />`
 is always the same one. It is a picture of an id, for telling documents,
 devices, days and people without photos apart at a glance. It means nothing,
-so it is never an application's icon or a button's. Names can share a sign,
-though rarely, so it proves nothing either.
+so it is never an application's icon or a button's. A name is drawn one way,
+on eleven cells, at every size and in every component, so that a sign learned
+in a list is known on a page. Two people can still share one, though rarely,
+so it proves nothing either. In a list give it 22 pixels, which is two to a cell.
 
 For a reversible mark, supply `uuid` or binary `bits` to `SigilMark` instead
 of a name. These encode public identifiers. Anyone with the intact grid
@@ -753,7 +755,18 @@ of the library yet. What it tries:
   ground is drawn after the plane has arrived, so the move keeps its frames.
 
 - **A timetable.** Rows are 27 pixels tall and set on shared columns. The
-  only structure is type and alignment.
+  only structure is type and alignment. Somebody's name has their sigil
+  before it, the same one in every list.
+
+- **Any window.** A column is never narrower than it can be read at, 320
+  pixels. When they do not all fit, the window's edge cuts the next one
+  short, which says that there is more; the keys, a press or a sideways drag
+  bring it in. Under 1264 pixels a row folds in two, with what it is about
+  under who it is from, so nothing is dropped to save room. Forms run down
+  and then across in the same way, and keys there is no room for along the
+  bottom are left out, the last first. How tall a row is follows the pointer
+  and not the width: a finger gets taller ones. Past 1888 pixels the columns
+  stop growing, and the room left over opens onto the sky.
 
 - **Pivots that peek.** A column's views are a pivot at a third of the phone
   surface's size, cut off by the column's edge. The wheel turns them when the pointer is

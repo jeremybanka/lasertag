@@ -98,6 +98,22 @@ desk-world.class {
 		}
 	}
 
+	/*
+	 * Past this width longer lines would only be harder to follow across, so
+	 * the columns stop growing and the rest is open sky (`DeskSpace` leaves
+	 * it clear). The places slide by under it.
+	 */
+	> desk-glass > desk-sky {
+		position: absolute;
+		inset: 0 var(--space-2) 0 110rem;
+		display: none;
+		pointer-events: none;
+
+		@container (min-width: 118rem) {
+			display: block;
+		}
+	}
+
 	&[data-zoom="out"] > desk-glass > desk-plane {
 		transform: translate(
 			calc(var(--gap-x) * var(--desk-scale)),

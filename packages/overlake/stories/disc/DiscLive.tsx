@@ -83,8 +83,7 @@ export function DiscLive(): SpaElement {
 					<SigilMark
 						name={getPress().done[0]?.id ?? ``}
 						look="ink"
-						cells={9}
-						width="27px"
+						width="33px"
 					/>
 				</glass-seal>
 			</live-glass>

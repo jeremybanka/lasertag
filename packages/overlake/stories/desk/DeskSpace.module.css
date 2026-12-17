@@ -42,7 +42,21 @@ desk-space.class {
 		display: flex;
 		min-height: 0;
 		padding: 0 var(--space-2);
+		/*
+		 * A column is never narrower than it can be read at. When they do not
+		 * all fit, the last is cut by the window's edge, and goes on past it.
+		 * A finger drags them; the keys and a click bring one in.
+		 */
+		overflow-x: auto;
+		overflow-y: hidden;
+		scroll-padding-inline: var(--space-2);
+		scrollbar-width: none;
 		opacity: calc(1 - var(--desk-greek, 0) * 0.35);
+		/* The rest of a very wide window is the sky's, which `DeskWorld` opens. */
+		@container (min-width: 118rem) {
+			padding-right: calc(100cqw - 110rem + var(--space-2));
+		}
+
 		/* Far away, the columns show only under the name. */
 		mask-image: linear-gradient(
 			to bottom,
@@ -117,7 +131,8 @@ desk-space.class {
 		> span {
 			display: block;
 			color: var(--fg-soft-1);
-			font-size: 5cqw;
+			/* Small windows make small panes: never under 13 pixels as it is seen. */
+			font-size: max(5cqw, calc(13px / var(--desk-scale, 1)));
 			font-weight: var(--font-weight-semibold);
 			line-height: 1.2;
 		}
@@ -128,13 +143,14 @@ desk-space.class {
 		 * once, and only while the desk is zoomed out to look at them.
 		 */
 		> desk-news {
+			--news-size: max(4.4cqw, calc(13px / var(--desk-scale, 1)));
 			position: relative;
 			display: block;
-			height: 6cqw;
+			height: calc(1.36 * var(--news-size));
 			margin-top: 1.2cqw;
 			color: var(--fg-soft-1);
-			font-size: 4.4cqw;
-			line-height: 6cqw;
+			font-size: var(--news-size);
+			line-height: 1.36;
 			white-space: nowrap;
 			perspective: 120cqw;
 

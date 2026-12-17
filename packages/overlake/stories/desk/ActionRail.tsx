@@ -1,6 +1,7 @@
 import type { SpaElement } from "@atom.io/spa"
 import { useGetter } from "@atom.io/spa"
 import type {} from "@atom.io/spa/floating"
+import type { Middleware } from "@floating-ui/dom"
 import { flip, offset, shift, size } from "@floating-ui/dom"
 
 import css from "./ActionRail.module.css"
@@ -37,7 +38,19 @@ const MIDDLEWARE = [
 	}),
 	flip({ fallbackPlacements: [`top-start`] }),
 	shift({ padding: 6 }),
-]
+	{
+		// Which way it went, for the folded row it lies over to step back.
+		name: `side`,
+		fn: ({ placement, elements }) => {
+			if (elements.reference instanceof HTMLElement) {
+				elements.reference.dataset[`rail`] = placement.startsWith(`top`)
+					? `over`
+					: `under`
+			}
+			return {}
+		},
+	},
+] satisfies Middleware[]
 
 /**
  * What can be done to the row under the cursor, hung under the row itself:

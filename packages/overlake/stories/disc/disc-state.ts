@@ -34,6 +34,11 @@ export const showingAtom = atom<Showing>({
 	key: `discShowing`,
 	default: { menu: `main` },
 })
+/** The last moment looked at, so that going to a menu does not lose it. */
+export const momentAtom = atom<number>({
+	key: `discMoment`,
+	default: SIGNAL_ARCHIVE.cues[0]?.from ?? SIGNAL_ARCHIVE.from,
+})
 export const layerAtom = atom<string>({ key: `discLayer`, default: `feature` })
 
 /** The disc in the player: a menu with one button lit, or the feature. */
@@ -223,7 +228,10 @@ export function editLook(deed: string, change: Partial<CueLook>): void {
 export function show(showing: Showing): void {
 	letGo()
 	setState(showingAtom, showing)
-	if (!(`menu` in showing)) return
+	if (`time` in showing) {
+		setState(momentAtom, showing.time)
+		return
+	}
 	const layers = menuNamed(getState(discSelector), showing.menu)?.layers ?? []
 	if (layers.some(({ id }) => id === getState(layerAtom))) return
 	setState(

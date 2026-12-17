@@ -1,12 +1,16 @@
 form-check.class {
 	display: block;
+	/* Its label folds to the room there is, and asks for none. */
+	contain: inline-size;
 
 	> label {
 		position: relative;
 		display: flex;
 		align-items: center;
 		gap: calc(9 * var(--rpx));
-		height: calc(28 * var(--rpx));
+		min-height: calc(28 * var(--rpx));
+		line-height: 1.2;
+		white-space: normal;
 		cursor: pointer;
 		-webkit-user-select: none;
 		user-select: none;
