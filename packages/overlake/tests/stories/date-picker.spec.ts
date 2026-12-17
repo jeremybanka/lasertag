@@ -1,7 +1,9 @@
 import type { Locator, Page } from "@playwright/test"
 import { expect, test } from "@playwright/test"
 
-const STORY = `/iframe.html?id=controls--date-entry&viewMode=story`
+// Timed input, so the sky is off: drawing it without a graphics card takes
+// frames from the gestures. The foundations' tests keep it on.
+const STORY = `/iframe.html?id=controls--date-entry&viewMode=story&globals=skyShows:off`
 
 test.use({ viewport: { width: 480, height: 900 } })
 
@@ -108,7 +110,10 @@ test(`a drag carries the wheel with it`, async ({ page }) => {
 	await page.mouse.move(x, y)
 	await page.mouse.down()
 	await page.mouse.move(x, y - pitch * 2, { steps: 8 })
+	// Held still before letting go, so it is a drag and not a flick.
+	await page.waitForTimeout(250)
 	await page.mouse.up()
+	await expect(wheel(page, `Month`)).not.toHaveAttribute(`data-dragging`)
 	await expect(figure(page, `Month`)).toHaveText(`02`)
 	await expect(caption(page, `Month`)).toHaveText(`February`)
 })
