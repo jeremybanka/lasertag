@@ -5,6 +5,8 @@
 form-sheet.class {
 	display: grid;
 	grid-template-rows: auto minmax(0, 1fr) auto;
+	grid-template-columns: minmax(0, 1fr);
+	container-type: inline-size;
 	height: 100vh;
 	min-height: calc(560 * var(--rpx));
 	overflow: hidden;
@@ -30,6 +32,38 @@ form-sheet.class {
 		min-height: 0;
 		padding: 0 var(--space-2);
 		overflow: auto;
+		scrollbar-width: none;
+	}
+
+	/* In a small window the columns run down and then across, as a paper's do. */
+	@container (max-width: 64rem) {
+		> sheet-columns {
+			/*
+			 * The padding leaves room for one column, so every column is that
+			 * wide and none stretches, and the rest lie over the padding. The
+			 * window's edge cuts whichever one it comes to.
+			 */
+			--column: calc(440 * var(--rpx));
+			display: block;
+			padding-right: max(
+				calc(70 * var(--rpx)),
+				calc(100cqw - var(--space-2) - var(--column))
+			);
+			column-count: 1;
+			column-gap: calc(8 * var(--rpx));
+			column-fill: auto;
+			scroll-padding-inline: var(--space-2);
+			/* It comes to rest with a column at the margin. */
+			scroll-snap-type: x mandatory;
+			overflow-y: hidden;
+		}
+	}
+
+	/* A pocket-sized one gives the remarks and fields all it can. */
+	@container (max-width: 30rem) {
+		> sheet-columns {
+			padding-right: calc(56 * var(--rpx));
+		}
 	}
 
 	> footer {
@@ -47,9 +81,14 @@ form-sheet.class {
 		line-height: 1;
 		white-space: nowrap;
 
+		/* The keys there is no room for wrap out of sight. */
 		> sheet-keys {
 			display: flex;
-			gap: var(--space-2);
+			flex-wrap: wrap;
+			gap: 1em var(--space-2);
+			height: 1.2em;
+			line-height: 1.2;
+			overflow: hidden;
 
 			> span > kbd {
 				margin-right: var(--space-half);

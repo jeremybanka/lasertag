@@ -3,7 +3,7 @@ import { useGetter } from "@atom.io/spa"
 
 import type { Disc } from "./disc-data.ts"
 import { chapterAt, chapterEnd, clock, STILLS } from "./disc-data.ts"
-import { discSelector, show, showingAtom } from "./disc-state.ts"
+import { discSelector, momentAtom, show, showingAtom } from "./disc-state.ts"
 import { DiscScreen } from "./DiscScreen.tsx"
 import css from "./DiscStrip.module.css"
 
@@ -11,15 +11,17 @@ const share = (disc: Disc, time: number): string =>
 	`${((time - disc.from) / (disc.to - disc.from)) * 100}%`
 
 /**
- * The whole disc in one line: its menus, then the feature from end to end,
- * with a still for each chapter and a mark under each cue. Press a menu to
- * have it in the picture, or anywhere along the feature for that moment. It
- * stands in for a switch between a menu editor and a subtitle editor: there
+ * The whole disc in one line: its menus, its subtitles, then the feature from
+ * end to end, with a still for each chapter and a mark under each subtitle.
+ * Press a menu or the subtitles to have them in the picture, with everything
+ * about them in the words, or anywhere along the feature for that moment.
+ * What can be worked on has a stamp with its name under it. It stands in for a switch between a menu editor and a subtitle editor: there
  * is one picture, and the strip says what is in it.
  */
 export function DiscStrip(): SpaElement {
 	const getDisc = useGetter(discSelector)
 	const getShowing = useGetter(showingAtom)
+	const getMoment = useGetter(momentAtom)
 	const menu = (): string | undefined => {
 		const showing = getShowing()
 		return `menu` in showing ? showing.menu : undefined
@@ -49,6 +51,16 @@ export function DiscStrip(): SpaElement {
 					<small>{id}</small>
 				</button>
 			))}
+			<button
+				type="button"
+				aria-pressed={time() !== undefined}
+				onClick={() => {
+					show({ time: getMoment() })
+				}}
+			>
+				<DiscScreen disc={getDisc()} time={getMoment()} />
+				<small>subtitles</small>
+			</button>
 			<feature-run data-showing={time() === undefined ? undefined : ``}>
 				<run-stills>
 					{getDisc().chapters.map((chapter, index) => (

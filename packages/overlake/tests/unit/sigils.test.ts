@@ -3,10 +3,25 @@ import { describe, test } from "node:test"
 
 import {
 	SIGIL_FAMILIES,
+	namedSigil,
 	sigilPath,
 	sigilPattern,
 	sigilSeed,
 } from "../../src/sigils.ts"
+
+const PINNED = [
+	`#....#....#`,
+	`..#.....#..`,
+	`.#.#####.#.`,
+	`..#######..`,
+	`..#######..`,
+	`#.#######.#`,
+	`..#######..`,
+	`..#######..`,
+	`.#.#####.#.`,
+	`..#.....#..`,
+	`#....#....#`,
+]
 
 void describe(`sigils`, () => {
 	const every = SIGIL_FAMILIES.flatMap((family) =>
@@ -48,10 +63,17 @@ void describe(`sigils`, () => {
 	})
 	void test(`a name is always the same sign, and names seldom share one`, () => {
 		const names = Array.from({ length: 1500 }, (_, i) => `document ${i}`)
-		const sign = (name: string) =>
-			sigilPath({ seed: sigilSeed(name), cells: 15, ink: 0.3 }, 15)
+		const sign = (name: string) => sigilPath(namedSigil(name), 11)
 		assert.equal(sign(`Wren Okafor`), sign(`Wren Okafor`))
 		const shared = names.length - new Set(names.map(sign)).size
-		assert.ok(shared <= 15, `${shared} of ${names.length} are shared`)
+		assert.ok(shared <= 60, `${shared} of ${names.length} are shared`)
+	})
+	void test(`a name keeps the sign it was first given`, () => {
+		// People know these by sight. If this fails, everyone's sign has changed.
+		const drawn = (name: string) =>
+			sigilPattern(namedSigil(name)).cells.map((row) =>
+				row.map((cell) => (cell ? `#` : `.`)).join(``),
+			)
+		assert.deepEqual(drawn(`Wren Okafor`), PINNED)
 	})
 })

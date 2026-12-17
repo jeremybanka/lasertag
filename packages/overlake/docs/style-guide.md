@@ -305,7 +305,10 @@ millisecond. Nothing is hidden; it just arrives.
 - **Pivot** is for several views of the same thing. **Panorama** is for a
   place you wander around in. **Turnstile** is for going deeper.
 - **The application bar** holds at most four icons. Anything else goes in its
-  menu, or does not belong on this page.
+  menu, or does not belong on this page. It stands in from both sides, in line
+  with the page's margins, and runs off the bottom alone.
+- **Sigils** are reference points. A name has one sign, the same at every size
+  and in every place, so nothing may choose how finely it is drawn.
 - **A message box** is a band across the top of the screen, never a card in
   the middle of it.
 - **A list picker** opens in place and pushes the page down. Nothing floats

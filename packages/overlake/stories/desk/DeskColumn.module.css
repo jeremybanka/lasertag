@@ -3,7 +3,8 @@ desk-column.class {
 	grid-template-rows: auto minmax(0, 1fr);
 	grid-template-columns: minmax(0, 1fr);
 	flex: 1 1 0;
-	min-width: 0;
+	/* Room for a name and what it says, with the next column in sight. */
+	min-width: min(calc(400 * var(--rpx)), 100cqw - 5 * var(--space-2));
 	min-height: 0;
 	/* A page carried sideways goes under the column's edge, not over the next. */
 	overflow: hidden;
@@ -21,6 +22,13 @@ desk-column.class {
 			line-height: 1.2;
 			text-transform: lowercase;
 			white-space: nowrap;
+			overflow: hidden;
+			/* What there is no room for fades out, where it would be cut. */
+			mask-image: linear-gradient(
+				to left,
+				transparent,
+				#000 calc(60 * var(--rpx))
+			);
 
 			> button {
 				--ink: var(--fg-soft-3);
@@ -105,6 +113,12 @@ desk-column.class {
 			minmax(0, 1fr)
 			max-content;
 		grid-auto-rows: calc(34 * var(--rpx));
+
+		/* A finger needs taller rows than a mouse does, at any width. */
+		@media (pointer: coarse) {
+			grid-auto-rows: calc(58 * var(--rpx));
+		}
+
 		align-content: start;
 		column-gap: calc(15 * var(--rpx));
 		min-height: 0;
@@ -122,6 +136,27 @@ desk-column.class {
 			padding: var(--space-half) calc(30 * var(--rpx));
 			color: var(--fg-soft-3);
 			font-size: var(--font-size-small);
+		}
+	}
+
+	/*
+	 * In a small window every line folds in two before it loses a word: what
+	 * it is about goes under who it is from. All of them fold at once, by the
+	 * window and not by the column, so a list is never half one and half the
+	 * other. `DeskRow` says where each part goes.
+	 */
+	@container (max-width: 79rem) {
+		> desk-list {
+			grid-template-columns:
+				calc(15 * var(--rpx))
+				max-content
+				minmax(0, 1fr)
+				max-content;
+			grid-auto-rows: calc(60 * var(--rpx));
+
+			@media (pointer: coarse) {
+				grid-auto-rows: calc(72 * var(--rpx));
+			}
 		}
 	}
 

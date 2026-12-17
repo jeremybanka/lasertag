@@ -2,6 +2,25 @@ form-column.class {
 	display: block;
 	flex: 1 1 0;
 	min-width: 0;
+	break-inside: avoid;
+
+	@container (max-width: 64rem) {
+		position: relative;
+		scroll-snap-align: start;
+		padding-bottom: var(--space-2);
+	}
+
+	/* Room past the last one, so that it too can come to the margin. */
+	@container (max-width: 43rem) {
+		&:last-of-type::after {
+			content: "";
+			position: absolute;
+			top: 0;
+			left: 100%;
+			width: calc(56 * var(--rpx));
+			height: 1px;
+		}
+	}
 
 	> header {
 		padding: 0 0 calc(10 * var(--rpx)) calc(30 * var(--rpx));
@@ -29,5 +48,9 @@ form-column.class {
 		);
 		column-gap: calc(15 * var(--rpx));
 		align-content: start;
+
+		@container (max-width: 30rem) {
+			column-gap: calc(10 * var(--rpx));
+		}
 	}
 }

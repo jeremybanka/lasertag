@@ -172,7 +172,7 @@ function MenuWords(props: { menu: string }): SpaElement {
 	)
 }
 
-/** The cues, the one on screen, how all of them look, and the footage. */
+/** The subtitles, the one on screen, how they all look, and the footage. */
 function FeatureWords(props: { time: number }): SpaElement {
 	const getDisc = useGetter(discSelector)
 	const cue = () => cueAt(getDisc(), props.time)
@@ -182,7 +182,7 @@ function FeatureWords(props: { time: number }): SpaElement {
 		<>
 			<words-part>
 				<DiscList
-					title="cues"
+					title="subtitles"
 					lines={getDisc().cues.map(({ id, from, words }) => ({
 						id,
 						lead: clock(from),
@@ -195,16 +195,16 @@ function FeatureWords(props: { time: number }): SpaElement {
 				/>
 			</words-part>
 			<words-part>
-				<FormColumn title={cue() ? `this cue` : `no cue here`}>
+				<FormColumn title={cue() ? `this subtitle` : `none here`}>
 					{cue() ? (
 						<>
 							<FormRow label="says">
 								<FormField
 									name="cue-words"
-									label="What the cue says"
+									label="What the subtitle says"
 									value={cue()?.words ?? ``}
 									onChange={(words) => {
-										editCue(cue()?.id ?? ``, `rewrote a cue`, { words })
+										editCue(cue()?.id ?? ``, `rewrote a subtitle`, { words })
 									}}
 								/>
 							</FormRow>
@@ -218,7 +218,7 @@ function FeatureWords(props: { time: number }): SpaElement {
 									step={0.1}
 									value={cue()?.from ?? 0}
 									onChange={(from) => {
-										editCue(cue()?.id ?? ``, `moved a cue`, {
+										editCue(cue()?.id ?? ``, `moved a subtitle`, {
 											from: seconds(from),
 										})
 									}}
@@ -234,7 +234,7 @@ function FeatureWords(props: { time: number }): SpaElement {
 									step={0.1}
 									value={cue()?.to ?? 0}
 									onChange={(to) => {
-										editCue(cue()?.id ?? ``, `moved a cue`, {
+										editCue(cue()?.id ?? ``, `moved a subtitle`, {
 											to: seconds(to),
 										})
 									}}
@@ -245,7 +245,7 @@ function FeatureWords(props: { time: number }): SpaElement {
 				</FormColumn>
 			</words-part>
 			<words-part>
-				<FormColumn title="all cues">
+				<FormColumn title="all subtitles">
 					<FormRow label="set">
 						<FormChoice
 							name="cue-align"
@@ -253,7 +253,7 @@ function FeatureWords(props: { time: number }): SpaElement {
 							options={[`left`, `center`, `right`]}
 							value={getDisc().look.align}
 							onChange={(align) => {
-								editLook(`set the cues`, {
+								editLook(`set the subtitles`, {
 									align: align as `center` | `left` | `right`,
 								})
 								letGo()
@@ -277,7 +277,7 @@ function FeatureWords(props: { time: number }): SpaElement {
 								max={max}
 								value={getDisc().look[name]}
 								onChange={(value) => {
-									editLook(`restyled the cues`, { [name]: value })
+									editLook(`restyled the subtitles`, { [name]: value })
 								}}
 							/>
 						</FormRow>

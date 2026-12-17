@@ -371,12 +371,7 @@ export function LockScreen(): SpaElement {
 				<Title title="4:31" note="Tuesday 15 December" />
 			</Place>
 			<demo-middle style={{ left: `70%`, top: `50%` }}>
-				<SigilMark
-					cells={27}
-					look="ground"
-					name="2026-12-15"
-					width="min(31vw, 62vh)"
-				/>
+				<SigilMark look="ground" name="2026-12-15" width="min(31vw, 62vh)" />
 			</demo-middle>
 		</Screen>
 	)
@@ -408,7 +403,6 @@ export function Arriving(): SpaElement {
 			<demo-middle style={{ left: `50%`, top: `46%` }}>
 				<SigilMark
 					arriving
-					cells={21}
 					label="Opening"
 					look="ground"
 					name="north approach"
@@ -462,12 +456,7 @@ export function SealFinishes(): SpaElement {
 			).map(([look, top]) => (
 				<demo-middle key={look} style={{ left: `71%`, top: `${top}%` }}>
 					<demo-finishes>
-						<SigilMark
-							cells={21}
-							look={look}
-							name="cedar river"
-							width="min(15vw, 25vh)"
-						/>
+						<SigilMark look={look} name="cedar river" width="min(15vw, 25vh)" />
 						{SHEETS.slice(0, 2).map(([name]) => (
 							<SigilMark key={name} look={look} name={name} width="64px" />
 						))}

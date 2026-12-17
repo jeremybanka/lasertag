@@ -51,20 +51,17 @@ export function DeskRow(props: {
 		>
 			<row-mark />
 			<row-lead>{props.row.lead}</row-lead>
-			<strong>
-				{props.row.someone ? (
-					<row-seal>
-						<SigilMark
-							name={props.row.primary}
-							look="ink"
-							cells={9}
-							width="18px"
-							strength={0.65}
-						/>
-					</row-seal>
-				) : null}
-				{props.row.primary}
-			</strong>
+			{props.row.someone ? (
+				<row-seal>
+					<SigilMark
+						name={props.row.primary}
+						look="ink"
+						width="100%"
+						strength={0.65}
+					/>
+				</row-seal>
+			) : null}
+			<strong>{props.row.primary}</strong>
 			<span>{props.row.secondary}</span>
 			<small>{props.row.tail}</small>
 		</desk-row>

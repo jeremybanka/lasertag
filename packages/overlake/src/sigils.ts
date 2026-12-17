@@ -295,3 +295,15 @@ export function sigilSeed(name: string): number {
 	}
 	return seed >>> 0
 }
+
+/**
+ * How a name is always drawn. A sign is known by its shape, so a name has one
+ * shape at every size and in every place, and nothing may ask for another.
+ * Eleven cells is the fewest that tells people apart: among a hundred, two
+ * share a sign about once in five such hundreds, where nine cells would have
+ * six pairs do so. And it is the most that a row of a list has room for, at
+ * two pixels to a cell. Changing this gives everyone a new sign.
+ */
+export function namedSigil(name: string): SigilOptions {
+	return { seed: sigilSeed(name), cells: 11, ink: 0.5 }
+}

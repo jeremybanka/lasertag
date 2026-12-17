@@ -6,7 +6,7 @@ import { GlassCut } from "./GlassCut.tsx"
 import { sigilTokenPath, uuidBits, sigilSize } from "./sigil-token.ts"
 import css from "./SigilMark.module.css"
 import type { SigilOptions } from "./sigils.ts"
-import { sigilPath, sigilSeed } from "./sigils.ts"
+import { namedSigil, sigilPath } from "./sigils.ts"
 
 /** One coming and going: in, a rest, out, and a breath with nothing there. */
 const BEAT = { in: 1.1, out: 3.9, gone: 4.6, all: 5 }
@@ -27,7 +27,8 @@ const progress = (seconds: number): number => {
  * It is a picture of an id. The same `name` is always the same sign, so it
  * suits people without photos, documents, devices and days. It means
  * nothing, so do not use it where an icon would say what something does.
- * `seed` deals one without a name. Use the explicit `uuid` prop for a complete
+ * One name is one shape everywhere: `family`, `cells` and `ink` are for signs
+ * without a name, which `seed` deals, and do nothing to one with it. Use the explicit `uuid` prop for a complete
  * public UUID. For other exact identifiers provide binary
  * `bits` instead. The payload chooses the grid, and width scales that grid.
  * These drawings reveal the identifier. Use public identifiers only.
@@ -115,13 +116,15 @@ export function SigilMark(
 		bits = props.uuid === undefined ? props.bits : uuidBits(props.uuid)
 		if (props.uuid !== undefined && props.bits !== undefined)
 			throw new TypeError("Choose a UUID or a binary payload")
-		options = {
-			seed:
-				props.name === undefined ? (props.seed ?? 1) : sigilSeed(props.name),
-			family: props.family,
-			cells: props.cells ?? 15,
-			ink: props.ink ?? (props.family ? undefined : 0.3),
-		}
+		options =
+			props.name === undefined
+				? {
+						seed: props.seed ?? 1,
+						family: props.family,
+						cells: props.cells ?? 15,
+						ink: props.ink ?? (props.family ? undefined : 0.3),
+					}
+				: namedSigil(props.name)
 		arriving = props.arriving ?? false
 		cuts = new Map()
 		if (mark && size) run()

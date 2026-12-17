@@ -99,6 +99,21 @@ test(`Escape lowers the application bar and the focus goes back to the ellipsis`
 	await expect(bar).not.toHaveAttribute(`data-open`, ``)
 })
 
+test(`the application bar runs off the bottom and stands in from the sides`, async ({
+	page,
+}) => {
+	await open(page, `navigation--application-bar`)
+	// The story frames a phone, and the bar is fixed to that.
+	const phone = await page.locator(`demo-phone`).boundingBox()
+	const bar = await page.locator(`app-bar`).boundingBox()
+	if (phone === null || bar === null) throw new Error(`Nothing to measure`)
+	const left = bar.x - phone.x
+	const right = phone.x + phone.width - (bar.x + bar.width)
+	expect(left).toBeGreaterThan(8)
+	expect(right).toBeCloseTo(left, 0)
+	expect(bar.y + bar.height).toBeCloseTo(phone.y + phone.height, 0)
+})
+
 test(`the context menu is a menu: the arrows walk it and come round`, async ({
 	page,
 }) => {

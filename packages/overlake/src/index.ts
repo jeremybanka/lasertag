@@ -218,7 +218,7 @@ export {
 	uuidBits,
 } from "./sigil-token.ts"
 export type { SigilFamily, SigilOptions } from "./sigils.ts"
-export { SIGIL_FAMILIES, sigilPath, sigilSeed } from "./sigils.ts"
+export { namedSigil, SIGIL_FAMILIES, sigilPath, sigilSeed } from "./sigils.ts"
 export { SigilMark } from "./SigilMark.tsx"
 export { CrossMarks } from "./CrossMarks.tsx"
 export type { GrainOptions } from "./grain.ts"

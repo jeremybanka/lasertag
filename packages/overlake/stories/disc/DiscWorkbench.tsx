@@ -96,8 +96,7 @@ export function DiscWorkbench(props: { touch?: boolean }): SpaElement {
 						<SigilMark
 							name={id()}
 							look="ink"
-							cells={9}
-							width="27px"
+							width="33px"
 							arriving={getPress().pressing !== undefined}
 						/>
 						<span>
