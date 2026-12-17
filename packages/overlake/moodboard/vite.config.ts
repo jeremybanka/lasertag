@@ -14,13 +14,17 @@ const verdicts: Plugin = {
 	name: `moodboard-verdicts`,
 	configureServer(server) {
 		server.middlewares.use(`/verdicts`, (request, response) => {
-			const round = Number(request.url?.slice(1))
-			if (!OPEN.includes(round)) {
+			const round =
+				request.url === "/light" ? "light" : Number(request.url?.slice(1))
+			if (round !== "light" && !OPEN.includes(round)) {
 				response.statusCode = 404
 				response.end(`{}`)
 				return
 			}
-			const file = `${root}rounds/${round}/verdicts.json`
+			const file =
+				round === "light"
+					? `${root}light/verdicts.json`
+					: `${root}rounds/${round}/verdicts.json`
 			response.setHeader(`content-type`, `application/json`)
 			if (request.method !== `POST`) {
 				void readFile(file, `utf8`).then(

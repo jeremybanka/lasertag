@@ -1,3 +1,5 @@
+import { check } from "./proof.ts"
+import { tuner } from "./tune.ts"
 import { glassStrength } from "../../src/sky-windows.ts"
 import { grainImage } from "../../src/grain.ts"
 import {
@@ -35,7 +37,7 @@ const format = get<HTMLSelectElement>("#format")
 const payload = get<HTMLInputElement>("#payload")
 const source = get<HTMLCanvasElement>("#source")
 const motion = get("#motion")
-const views = ["palette", "grain", "contrast", "sigils"]
+const views = ["palette", "grain", "contrast", "sigils", "tune"]
 const view = () =>
 	views.includes(location.hash.slice(1)) ? location.hash.slice(1) : "palette"
 let daypart: Daypart = "dusk"
@@ -75,6 +77,10 @@ for (const part of DAYPARTS) {
 	get("#day").append(b)
 }
 weather.onchange = () => update()
+const tune = tuner(source, grain, svg(nameBits("June")), (condition, part) => {
+	weather.value = condition
+	daypart = part
+})
 function swatches() {
 	const { page, ink, tile, onTile } = SKIES[scene]
 	get("#swatches").innerHTML = [
@@ -137,6 +143,18 @@ function textures() {
 		)
 		.join("")
 	strength()
+	for (const [i, el] of all("#textures article").entries()) {
+		const link = document.createElement("a")
+		link.href = "#tune"
+		link.textContent = "tune →"
+		link.onclick = () =>
+			tune.start(
+				i < 3 ? "paper" : "open",
+				options[i]![1],
+				Number(el.querySelector<HTMLElement>(".noise")!.style.opacity),
+			)
+		el.append(link)
+	}
 }
 function strength() {
 	get("output").textContent = intensity.valueAsNumber.toFixed(2)
@@ -163,32 +181,6 @@ function copy(c: HTMLCanvasElement) {
 	const ctx = c.getContext("2d", { willReadFrequently: view() === "contrast" })!
 	ctx.drawImage(source, 0, 0)
 	return ctx
-}
-const linear = Array.from({ length: 256 }, (_, v) =>
-	v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4,
-)
-const luminance = (r: number, g: number, b: number) =>
-	0.2126 * linear[r]! + 0.7152 * linear[g]! + 0.0722 * linear[b]!
-function check(ctx: CanvasRenderingContext2D, ink: string) {
-	const [r, g, b] = ink
-		.match(/[0-9a-f]{2}/gi)!
-		.map((h) => Number.parseInt(h, 16))
-	const text = luminance(r!, g!, b!) + 0.05
-	const pixels = ctx.getImageData(
-		0,
-		0,
-		ctx.canvas.width,
-		ctx.canvas.height,
-	).data
-	let minimum = 21,
-		below = 0
-	for (let i = 0; i < pixels.length; i += 4) {
-		const value = luminance(pixels[i]!, pixels[i + 1]!, pixels[i + 2]!) + 0.05
-		const contrast = Math.max(value / text, text / value)
-		minimum = Math.min(minimum, contrast)
-		if (contrast < 4.5) below++
-	}
-	return { minimum, below, percent: (400 * below) / pixels.length }
 }
 function sample() {
 	if (!frame || !source.clientWidth) return
@@ -237,6 +229,19 @@ get("#proof").innerHTML = ["open sky", "quiet glass", "tile glass"]
 			'</small></div><div class="sample"><canvas></canvas><span>pier 52<small>westbound　 /　 6:40</small></span></div><div class="stat"></div><output></output></article>',
 	)
 	.join("")
+for (const [i, el] of all("#proof article").entries()) {
+	const link = document.createElement("a")
+	link.href = "#tune"
+	link.textContent = "tune →"
+	link.onclick = () =>
+		tune.start(
+			(["open", "quiet", "window"] as const)[i]!,
+			undefined,
+			noise.checked ? undefined : 0,
+			instant,
+		)
+	el.append(link)
+}
 get("#next").onclick = () => {
 	instant += 4
 	sample()
@@ -245,6 +250,7 @@ noise.onchange = sample
 const size = new ResizeObserver(() => resize())
 function resize() {
 	const tab = view()
+	if (tab === "tune") return tune.resize()
 	if (tab !== "contrast" && tab !== "grain") return
 	const target = get(tab === "grain" ? "#textures canvas" : "#proof canvas")
 	source.style.width = target.clientWidth + "px"
@@ -271,6 +277,8 @@ function update() {
 	size.disconnect()
 	scene = skyPalette(weather.value as SkyCondition, daypart)
 	root.dataset.palette = scene
+	get("#tools").hidden = tab === "tune"
+	root.classList.toggle("tuning", tab === "tune")
 	for (const section of all("section"))
 		section.hidden = section.dataset.view !== tab
 	for (const a of all("nav a")) {
@@ -288,6 +296,12 @@ function update() {
 		get("#opening").prepend(source)
 	} else document.body.append(source)
 	if (tab === "sigils") return
+	if (tab === "tune") {
+		frame = paint(source)
+		tune.show(weather.value as SkyCondition, daypart, frame)
+		size.observe(get("#matrix canvas"))
+		return
+	}
 	if (tab === "grain") textures()
 	if (tab !== "palette") {
 		size.observe(get(tab === "grain" ? "#textures canvas" : "#proof canvas"))
@@ -312,6 +326,7 @@ function update() {
 }
 grain.onload = () => {
 	if (view() === "contrast") sample()
+	if (view() === "tune") tune.redraw()
 }
 const example = "8e323c05-b79c-4759-8552-6654d0477fed"
 const presets = [8, 16, 32, 64, 128]

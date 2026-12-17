@@ -421,3 +421,403 @@ p, #offline {
 		font-size: 16px;
 	}
 }
+
+#textures article a, #proof article a {
+	float: right;
+	font-size: 0.9em;
+	margin-top: 0.35em;
+	text-decoration: underline;
+	text-underline-offset: 4px;
+}
+#proof article a {
+	margin-top: 0;
+}
+.tuning {
+	--desk: #19191b;
+	--fg: #f2eee8;
+	--signal: #f6ba7e;
+	--hair: #48484a;
+	background: var(--desk);
+	color-scheme: dark;
+}
+.tuning body {
+	color: var(--fg);
+	width: min(95%, 1820px);
+	font-size: clamp(16px, 1.12vw, 20px);
+}
+.tuning header {
+	padding: 1.55vh 0;
+	font-size: clamp(24px, 2vw, 36px);
+}
+.tuning nav {
+	font-size: clamp(18px, 1.55vw, 30px);
+}
+.tuning option {
+	background: var(--desk);
+	color: var(--fg);
+}
+.tuning input {
+	accent-color: var(--signal);
+}
+.tuning button:disabled {
+	opacity: 0.38;
+	cursor: default;
+	text-decoration: none;
+}
+.tuning button:focus-visible, .tuning input:focus-visible {
+	outline-color: var(--signal);
+}
+.line, #surfaces, #compare {
+	display: flex;
+	align-items: center;
+	gap: 1em;
+}
+.line {
+	justify-content: space-between;
+}
+.bench {
+	padding: 2.2vh 0 1.6vh;
+	flex-wrap: wrap;
+}
+#surfaces {
+	font-size: clamp(17px, 1.42vw, 26px);
+	gap: 1.25em;
+}
+#compare button, #surfaces button {
+	color: #bbb9b9;
+}
+.tuning [aria-pressed="true"], .tuning [aria-current] {
+	color: var(--signal);
+	text-decoration: none;
+}
+#compare [aria-pressed="true"], #surfaces [aria-pressed="true"] {
+	color: var(--signal);
+}
+.studio {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) clamp(314px, 24vw, 410px);
+	gap: clamp(20px, 2vw, 42px);
+}
+#matrix {
+	display: grid;
+	grid-template-columns: 4.25em repeat(4, minmax(0, 1fr));
+	grid-template-rows: auto repeat(5, minmax(78px, calc((100dvh - 250px) / 5)));
+	gap: 9px;
+	align-items: stretch;
+}
+#matrix > span {
+	align-self: center;
+	color: #cfcdcb;
+}
+#matrix > span:nth-child(-n+5) {
+	text-align: center;
+}
+#matrix button {
+	min-width: 0;
+	position: relative;
+	container-type: inline-size;
+	transition: none;
+	text-align: left;
+	line-height: 1;
+	overflow: hidden;
+}
+#matrix canvas {
+	position: absolute;
+	inset: 0;
+}
+#matrix button:hover {
+	outline: 1px solid var(--fg);
+	outline-offset: 2px;
+}
+#matrix button[aria-pressed="true"] {
+	outline: 2px solid var(--signal);
+	outline-offset: 2px;
+}
+.imprint {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: flex-start;
+	padding-left: 8%;
+	gap: 4px;
+	font-weight: 300;
+}
+.imprint span {
+	font-size: min(18cqw, 5vh);
+	font-weight: 200;
+}
+.imprint small {
+	font-size: clamp(13px, 7.3cqw, 22px);
+}
+.imprint svg {
+	position: absolute;
+	right: 8%;
+	top: 16%;
+	width: min(17cqw, 4.8vh);
+}
+#matrix output {
+	position: absolute;
+	bottom: 15%;
+	right: 8%;
+	font-size: clamp(12px, 6.6cqw, 19px);
+	font-weight: 400;
+}
+#matrix i {
+	display: none;
+	position: absolute;
+	top: 0;
+	left: 0;
+	font: 12px/16px sans-serif;
+	text-align: center;
+	width: 16px;
+	color: #19191b;
+	background: var(--signal);
+}
+#matrix [data-picked] i {
+	display: block;
+}
+#matrix.bare :is(.imprint, output, i), #matrix.no-ratios output {
+	visibility: hidden;
+}
+.playback {
+	padding: 1.15em 0 0;
+	justify-content: flex-start;
+}
+.playback button {
+	margin-left: auto;
+}
+#adjust {
+	border-top: 1px solid var(--hair);
+	padding-top: 12px;
+	min-width: 0;
+}
+#adjust strong {
+	font-weight: 300;
+	font-size: 1.3em;
+}
+#adjust #selected {
+	font-size: clamp(20px, 1.75vw, 32px);
+	color: var(--signal);
+}
+#adjust .line {
+	gap: 0.5em;
+}
+#reading, #receipt, .records {
+	color: #ccc9c5;
+	font-size: 0.95em;
+	margin-top: 0.5em;
+}
+#adjust .group {
+	padding-top: 1em;
+	margin: 1.15em 0 0.45em;
+	border-top: 1px solid var(--hair);
+}
+#adjust select {
+	font-weight: 400;
+	max-width: 7em;
+}
+#adjust label {
+	gap: 5px;
+}
+.fine {
+	display: grid;
+	grid-template-columns: 3.6em minmax(0, 1fr) 4.35em 1em;
+	gap: 5px;
+	align-items: center;
+	min-height: clamp(37px, 5.2vh, 64px);
+}
+.fine input {
+	width: 100%;
+	min-width: 0;
+}
+.fine input[type="range"] {
+	height: 26px;
+	margin: 0;
+	cursor: ew-resize;
+}
+.fine input[type="number"] {
+	text-align: right;
+	background: #2a2a2e;
+	padding: 5px 3px;
+	font-weight: 400;
+}
+.recall {
+	border-top: 1px solid var(--hair);
+	padding-top: 1em;
+	margin: 1em 0 0.55em;
+}
+#note {
+	border-bottom: 1px solid var(--hair);
+	width: 100%;
+	padding: 0.58em 0;
+}
+#note::placeholder {
+	color: #b8b6b4;
+}
+#choose {
+	width: 100%;
+	margin-top: 0.95em;
+	background: var(--signal);
+	color: var(--desk);
+	padding: 0.64em;
+	font-weight: 500;
+	font-size: 1.08em;
+}
+#receipt {
+	min-height: 1.35em;
+}
+.records {
+	padding: 1em 0 0;
+	border-top: 1px solid var(--hair);
+	margin-top: 1.25em;
+	justify-content: flex-start;
+}
+#export {
+	color: var(--signal);
+}
+.tuning p {
+	color: #c0bebc;
+	margin-top: 0.75em;
+}
+@media (max-width: 1080px) {
+	#matrix {
+		grid-template-columns: 1.45em repeat(4, minmax(0, 1fr));
+	}
+	#matrix > span:nth-child(n+6) {
+		writing-mode: vertical-rl;
+		transform: rotate(180deg);
+		font-size: 14px;
+		max-height: 100%;
+	}
+	.studio {
+		gap: 16px;
+	}
+	.imprint svg {
+		width: 15cqw;
+	}
+	#matrix output {
+		bottom: 10%;
+		right: 6%;
+	}
+	.imprint {
+		justify-content: flex-start;
+		padding-top: 1.1em;
+	}
+	#surfaces {
+		gap: 0.8em;
+	}
+}
+@media (max-width: 850px) {
+	.studio {
+		display: block;
+	}
+	.tuning header {
+		padding: 10px 0;
+	}
+	.wall {
+		position: sticky;
+		top: 0;
+		background: var(--desk);
+		z-index: 1;
+		padding: 5px 0 10px;
+	}
+	#matrix {
+		grid-template-rows: auto repeat(5, clamp(45px, 7.5dvh, 85px));
+		gap: 7px;
+	}
+	#matrix > span:nth-child(n+6) {
+		font-size: 12px;
+	}
+	#matrix button[aria-pressed="true"] {
+		outline-offset: 1px;
+	}
+	#matrix output {
+		font-size: 11px;
+	}
+	.imprint {
+		padding-top: 0;
+		justify-content: center;
+		gap: 2px;
+	}
+	.imprint span {
+		font-size: clamp(19px, 17cqw, 36px);
+	}
+	.imprint small {
+		font-size: clamp(11px, 8cqw, 16px);
+	}
+	.imprint svg {
+		top: 12%;
+	}
+	.playback {
+		padding-top: 10px;
+		font-size: 14px;
+		gap: 0.7em;
+	}
+	.bench {
+		padding: 12px 0 6px;
+		gap: 12px;
+	}
+	#surfaces, #compare {
+		width: 100%;
+		font-size: 16px;
+		justify-content: space-between;
+		gap: 6px;
+	}
+	#surfaces {
+		flex-wrap: wrap;
+	}
+	#adjust {
+		padding-top: 8px;
+	}
+	#adjust .group {
+		padding-top: 0.65em;
+		margin: 0.55em 0 0.25em;
+	}
+	.fine {
+		min-height: 36px;
+	}
+	.tuning input, .tuning select, .tuning button {
+		scroll-margin-top: 56dvh;
+	}
+	#matrix button {
+		scroll-margin: 0;
+	}
+}
+@media (max-width: 560px) {
+	#surfaces {
+		font-size: 14px;
+	}
+	#matrix {
+		grid-template-columns: 1em repeat(4, minmax(0, 1fr));
+		font-size: 14px;
+	}
+	#matrix > span:nth-child(n+6) {
+		font-size: 11px;
+	}
+	.imprint {
+		justify-content: flex-start;
+		padding-top: 8px;
+	}
+	.imprint small {
+		font-size: 10px;
+	}
+	#matrix output {
+		bottom: 4px;
+		font-size: 10px;
+	}
+	#matrix i {
+		font-size: 9px;
+		line-height: 11px;
+		width: 10px;
+	}
+	.records {
+		flex-wrap: wrap;
+	}
+}
+@media (max-height: 620px) and (max-width: 850px) {
+	.wall {
+		position: static;
+	}
+}
