@@ -449,8 +449,6 @@ pairs of tokens carry what "accent" used to do alone:
   on tiles. Grain belongs to a surface, so each `NoiseGrain` has its own. A
   `StartTile` carries one that shows only inside an element with `data-grain`,
   and steps aside for the glass's own where the tile is a window.
-- `--seal-toward`: 1 or -1, which way a `SigilMark` moves the glass to go
-  toward the lightness of the page.
 - `--color-accent`: text and outlines on the page. It is the tile color when
   that reads on the page at 4.5 to 1, and otherwise the same hue made lighter
   or darker until it does.
@@ -732,8 +730,8 @@ corners are passed over, as four flared arms by themselves are somebody
 else's medal, and so are signs closed all the way round.
 
 `look` is `ink` on the page. Over a window start with `ground`: it wipes the
-grain off and moves the glass one even step toward the lightness of the page,
-the same on every sky, with a fine edge. `polished` (the glass a little
+grain off and takes the glass one even step darker, the same on every sky,
+with a fine edge. `polished` (the glass a little
 darker) and `frosted` follow the sky more. They soften by themselves as they
 get bigger, so a large one and a small one match. Keep one small in a corner
 of the window, or a few close together; centered and large is for a screen

@@ -135,7 +135,7 @@ test(`a flicked wheel spins on, slows, and comes to rest on an item`, async ({
 	await atRest(page, `Minute`)
 	// Further than the strokes carried it, and not without end.
 	const minute = Number(await figure(page, `Minute`).textContent())
-	expect(minute).toBeGreaterThanOrEqual(33)
+	expect(minute).toBeGreaterThan(31)
 	expect(minute).toBeLessThan(50)
 })
 

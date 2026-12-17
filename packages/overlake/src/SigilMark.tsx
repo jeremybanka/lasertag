@@ -33,9 +33,8 @@ const progress = (seconds: number): number => {
  * `look` is how it is made. `ink` is flat, for the page. The others go over
  * a window onto the sky: `polished` wipes the grain off the glass and darkens
  * it a little, and `frosted` blurs the weather and catches some light.
- * `ground` is the one to start with: it wipes the grain off and moves the
- * glass one even step toward the lightness of the page, whatever the sky is
- * doing, with a fine edge. They soften by themselves as they get bigger, so
+ * `ground` is the one to start with: it wipes the grain off and takes the
+ * glass one even step darker, whatever the sky is doing, with a fine edge. They soften by themselves as they get bigger, so
  * a large one and a small one match; `strength` is more or less than that.
  *
  * On a window, keep it small and in a corner, or a few close together.

@@ -31,9 +31,11 @@ sigil-mark.class {
 	}
 
 	/*
-	 * One step toward the page's lightness, the same on any sky. Contrast and
-	 * brightness undo each other's scale and leave only a shift: a contrast of
-	 * k and a brightness of 1/k move every color by (1/k - 1) / 2.
+	 * One step darker, the same on any sky. Lighter would be lost over white
+	 * cloud. Brightness and contrast undo each other's scale and leave only a
+	 * shift: a brightness of 1/k, then a contrast of k, take (k - 1) / 2 off
+	 * every color. In the other order the contrast would clip bright channels
+	 * first, and a seal on a blue sky would come out green.
 	 *
 	 * A lit copy of the shape, a little lower, comes back over it. That leaves
 	 * the upper edges a shade darker and the lower ones lighter.
@@ -45,9 +47,7 @@ sigil-mark.class {
 			(0.105 - 0.035 * var(--sigil-size, 0)) * var(--sigil-strength)
 		);
 		--seal-edge: calc(0.5 * var(--seal-step));
-		--seal-shift: calc(
-			var(--seal-toward) * var(--seal-step) - var(--seal-edge)
-		);
+		--seal-press: calc(1 + 2 * (var(--seal-step) + var(--seal-edge)));
 		position: relative;
 		clip-path: none;
 
@@ -60,9 +60,8 @@ sigil-mark.class {
 		}
 
 		&::before {
-			backdrop-filter: blur(2.5px)
-				contrast(calc(1 / (1 + 2 * var(--seal-shift))))
-				brightness(calc(1 + 2 * var(--seal-shift)));
+			backdrop-filter: blur(2.5px) brightness(calc(1 / var(--seal-press)))
+				contrast(var(--seal-press));
 		}
 
 		&::after {
