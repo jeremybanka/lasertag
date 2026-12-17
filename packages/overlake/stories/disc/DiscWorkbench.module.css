@@ -1,0 +1,244 @@
+/*
+ * The layout asks three things of the window, in this order: is it wider
+ * than it is tall, is it very short, and is there room for a second picture.
+ * Everything between those is arithmetic. A container query cannot read a
+ * custom property, so its lengths are in rem: one is twenty reference pixels.
+ */
+disc-workbench.class {
+	position: relative;
+	display: block;
+	height: 100%;
+	overflow: hidden;
+	isolation: isolate;
+	container-type: size;
+	background: var(--bg-color);
+	color: var(--fg-color);
+
+	--edge: var(--space-2);
+	--bar: var(--touch-target);
+	--form-row-height: calc(34 * var(--rpx));
+	--form-control-height: calc(28 * var(--rpx));
+	--strip-height: calc(60 * var(--rpx));
+
+	/* Close together for a mouse, far enough apart for a finger. */
+	&[data-touch] {
+		--form-row-height: calc(58 * var(--rpx));
+		--form-control-height: calc(48 * var(--rpx));
+	}
+
+	@media (pointer: coarse) {
+		--form-row-height: calc(58 * var(--rpx));
+		--form-control-height: calc(48 * var(--rpx));
+	}
+
+	/* Tall: the picture as wide as it goes, with the words under it. */
+	> bench-frame {
+		--picture: min(100cqw - 2 * var(--edge), 50cqh * 1.5);
+		--words-inset: var(--edge);
+		position: relative;
+		display: grid;
+		height: 100cqh;
+		grid-template:
+			"head" auto
+			"stage" auto
+			"words" minmax(0, 1fr)
+			"bar" var(--bar)
+			/ minmax(0, 1fr);
+
+		> header {
+			grid-area: head;
+			display: flex;
+			align-items: baseline;
+			gap: var(--space-1);
+			padding: calc(14 * var(--rpx)) var(--edge) calc(10 * var(--rpx));
+			white-space: nowrap;
+
+			> small {
+				font-size: var(--font-size-normal);
+				font-weight: var(--font-weight-semibold);
+				/* No letter-spacing: it would switch off Brahmin's Adaptive Caps. */
+				text-transform: uppercase;
+			}
+
+			> span {
+				overflow: hidden;
+				color: var(--fg-soft-2);
+				font-size: var(--font-size-small);
+				text-overflow: ellipsis;
+				/* cspell:ignore nums */
+				font-variant-numeric: tabular-nums;
+			}
+		}
+
+		> bench-stage {
+			grid-area: stage;
+			display: grid;
+			align-content: start;
+			gap: var(--space-1);
+			width: var(--picture);
+			margin-left: var(--edge);
+		}
+
+		> bench-words {
+			grid-area: words;
+			display: block;
+			min-width: 0;
+			min-height: 0;
+			padding-top: var(--space-2);
+		}
+
+		> bench-sky {
+			display: none;
+			grid-area: sky;
+			position: relative;
+		}
+
+		> bench-live {
+			--live-width: min(100%, 50cqh * 1.5);
+			/* Down by the thumb. */
+			--remote-top: auto;
+			display: none;
+			grid-row: stage-start / words-end;
+			grid-column: 1 / -1;
+			min-height: 0;
+			padding: 0 var(--edge) var(--space-1);
+		}
+
+		/* With one picture, the disc in the player takes the place of the edit. */
+		&[data-playing] {
+			> bench-live {
+				display: block;
+			}
+
+			> bench-stage,
+			> bench-words {
+				visibility: hidden;
+			}
+		}
+
+		/* It stands in from the sides, and runs off the bottom alone. */
+		> footer {
+			grid-area: bar;
+			position: relative;
+			isolation: isolate;
+			display: flex;
+			align-items: center;
+			margin: 0 var(--edge);
+			background: var(--sky-window-ground, var(--bg-soft-1));
+
+			> bar-said {
+				display: flex;
+				flex: 1;
+				align-items: center;
+				justify-content: center;
+				gap: var(--space-1);
+				min-width: 0;
+				font-size: var(--font-size-small);
+				line-height: 1.2;
+				white-space: nowrap;
+
+				> span {
+					color: var(--fg-soft-2);
+					/* cspell:ignore nums */
+					font-variant-numeric: tabular-nums;
+
+					> b {
+						display: block;
+						color: var(--fg-color);
+						font-weight: var(--font-weight-semibold);
+					}
+				}
+			}
+		}
+	}
+
+	/* Wide: the picture at the start of the long side, the words after it. */
+	@container (min-aspect-ratio: 21/20) and (min-width: 36rem) {
+		> bench-frame {
+			--picture: min(
+				50cqw,
+				(100cqh - var(--bar) - var(--strip-height) - 110 * var(--rpx)) * 1.5
+			);
+			--words-inset: 0px;
+			grid-template:
+				"head head" auto
+				"stage words" minmax(0, 1fr)
+				"bar bar" var(--bar)
+				/ calc(var(--picture) + var(--edge)) minmax(0, 1fr);
+
+			> bench-words {
+				padding: 0 0 0 var(--edge);
+			}
+
+			> bench-live {
+				--live-width: min(
+					58cqw,
+					(100cqh - var(--bar) - 100 * var(--rpx)) * 1.5
+				);
+				--live-flow: column wrap;
+				--remote-top: 0;
+			}
+
+			> footer > bar-said {
+				justify-content: flex-start;
+				padding-left: var(--space-1);
+			}
+		}
+	}
+
+	/* Short: the name goes, and the picture has its line. */
+	@container (max-height: 25rem) and (min-aspect-ratio: 21/20) {
+		> bench-frame {
+			--picture: min(
+				50cqw,
+				(100cqh - var(--bar) - var(--strip-height) - 64 * var(--rpx)) * 1.5
+			);
+
+			> header {
+				visibility: hidden;
+				height: var(--space-1);
+				padding: 0;
+			}
+		}
+	}
+
+	/*
+	 * Expansive: the disc in the player stands beside the one being made. The
+	 * words have two columns before the sky has more than a strip.
+	 */
+	@container (min-aspect-ratio: 5/4) and (min-width: 76rem) {
+		> bench-frame {
+			--picture: min(
+				36cqw,
+				(100cqh - var(--bar) - var(--strip-height) - 110 * var(--rpx)) * 1.5
+			);
+			--live: min(27cqw, 760 * var(--rpx));
+			--words-fill: balance;
+			grid-template:
+				"head head sky live" auto
+				"stage words sky live" minmax(0, 1fr)
+				"bar bar bar bar" var(--bar)
+				/ calc(var(--picture) + var(--edge)) minmax(0, 1fr)
+				clamp(3rem, 100cqw - var(--picture) - var(--live) - 49rem, 24cqw)
+				calc(var(--live) + 2 * var(--edge));
+
+			> bench-stage,
+			> bench-words {
+				visibility: visible;
+			}
+
+			> bench-sky {
+				display: block;
+				grid-row: 1 / -1;
+			}
+
+			> bench-live {
+				--live-width: 100%;
+				--live-flow: column nowrap;
+				display: block;
+				grid-area: live;
+				padding: calc(48 * var(--rpx)) var(--edge) 0;
+			}
+		}
+	}
+}

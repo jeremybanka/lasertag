@@ -1,0 +1,89 @@
+/*
+ * A disc has its own colors, which the sky outside does not change. One of
+ * its pixels is `--px`, whatever size the picture is drawn at.
+ */
+disc-screen.class {
+	--px: calc(100cqw / 720);
+	position: relative;
+	display: block;
+	width: 100%;
+	aspect-ratio: 3 / 2;
+	overflow: hidden;
+	container-type: inline-size;
+	background: #0b0b0d;
+	color: #f4f1ea;
+	pointer-events: none;
+	-webkit-user-select: none;
+	user-select: none;
+
+	> menu-layer {
+		position: absolute;
+		display: flex;
+		align-items: center;
+		overflow: hidden;
+		font-size: calc(var(--layer-size) * 1px);
+		font-size: calc(var(--layer-size) * var(--px));
+		line-height: 1;
+		white-space: nowrap;
+
+		&[data-kind="label"] {
+			font-weight: var(--font-weight-light);
+		}
+
+		&[data-kind="button"] {
+			padding-left: calc(12 * var(--px));
+			border-left: calc(3 * var(--px)) solid transparent;
+			font-weight: var(--font-weight-normal);
+		}
+
+		&[data-kind="rect"] {
+			background: rgb(10 10 14 / 0.52);
+		}
+
+		&[data-lit] {
+			border-left-color: currentcolor;
+			background: rgb(244 241 234 / 0.2);
+		}
+
+		> img {
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+		}
+	}
+
+	> feature-frame {
+		position: absolute;
+		inset: 0;
+		display: block;
+
+		> img {
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+			scale: 1.14;
+			translate: calc((var(--pan) - 0.5) * 9%) 0;
+		}
+
+		> p {
+			position: absolute;
+			top: calc(var(--cue-y) * var(--px));
+			left: calc(44 * var(--px));
+			right: calc(44 * var(--px));
+			margin: 0;
+			font-size: calc(var(--cue-size) * var(--px));
+			font-weight: var(--font-weight-semibold);
+			line-height: 1.2;
+			text-shadow: calc(var(--cue-shadow) * var(--px))
+				calc(var(--cue-shadow) * var(--px)) 0 #000;
+			-webkit-text-stroke: calc(var(--cue-outline) * 2 * var(--px)) #000;
+			paint-order: stroke fill;
+
+			> span {
+				padding: calc(4 * var(--px)) calc(10 * var(--px));
+				background: rgb(0 0 0 / calc(var(--cue-ground) / 100));
+				box-decoration-break: clone;
+			}
+		}
+	}
+}
