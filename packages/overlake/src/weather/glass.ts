@@ -81,6 +81,11 @@ type Channel = {
  * Every drop has the same one, give or take the few percent of the surface.
  */
 export const CRITICAL = 0.0175
+/**
+ * Water bridges a gap this narrow, as a part of the smaller drop's radius, and
+ * the two pull together.
+ */
+const BRIDGE = 0.35
 /** A trail is this much of the drop it follows. */
 const TRAIL = 0.96
 /** How long the film of a trail can be seen, and takes in what lands on it. */
@@ -148,7 +153,7 @@ function contacts(aspect: number) {
 			if (!a.r) continue
 			const x = Math.floor(a.x * cells) + 1,
 				y = Math.floor(a.y * cells) + 2
-			const reach = Math.ceil((a.r + largest) * cells)
+			const reach = Math.ceil((a.r + largest) * (1 + BRIDGE) * cells)
 			for (
 				let row = Math.max(0, y - reach);
 				row <= Math.min(y + reach, cells + 3) && a.r;
@@ -164,7 +169,8 @@ function contacts(aspect: number) {
 						const b = drops[j]!
 						const distance2 = (a.x - b.x) ** 2 + (a.y - b.y) ** 2
 						const contact2 = (a.r + b.r) ** 2
-						if (b.r && distance2 <= contact2) {
+						const bridge2 = (a.r + b.r + BRIDGE * Math.min(a.r, b.r)) ** 2
+						if (b.r && distance2 <= bridge2) {
 							if (a.r >= b.r) join(a, b)
 							else join(b, a)
 							largest = Math.max(largest, a.r, b.r)

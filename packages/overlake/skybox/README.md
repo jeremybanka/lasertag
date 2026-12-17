@@ -91,12 +91,12 @@ once it has lost most of that weight. The two thresholds follow
 [Kaneda, Kagawa and Yamashita’s glass model](https://home.hiroshima-u.ac.jp/kin/publications/CA93/wdroplet.html).
 Each run spreads a shallow streak almost as wide as the passing drop. A small
 drop that lands on a wet streak goes into it, and a large one runs down it.
-Once the streak has dried, some of its water stands as new beads at irregular
+Two drops join just before they touch, at their common middle. Once the streak has dried, some of its water stands as new beads at irregular
 points on the glass. When a drop takes in another it moves into it: the middle
 of the new drop divides the line between them by the glass each one covered.
 
 The water is drawn as a layer of its own, and the last pass puts it out of
-focus by 5 pixels (`HAZE` in `paint.ts`).
+focus by 3 pixels (`HAZE` in `paint.ts`).
 This is a reduced model for the study, with visually tuned flow
 rates and contact angles.
 
