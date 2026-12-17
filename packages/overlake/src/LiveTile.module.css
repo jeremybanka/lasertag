@@ -81,8 +81,8 @@ live-tile.class {
 					place-items: center;
 					min-height: 0;
 					font-size: calc(72 * var(--rpx));
-					/* A number here stands among icons, so it is as heavy as they are. */
-					font-weight: var(--font-weight-heavy);
+					/* A number stands among icons here, and these stems match their strokes. */
+					font-weight: var(--font-weight-semibold);
 					line-height: 1;
 				}
 

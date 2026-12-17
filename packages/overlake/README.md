@@ -161,7 +161,6 @@ say so once, after the import:
 	--font-weight-semilight: 300;
 	--font-weight-normal: 400;
 	--font-weight-semibold: 600;
-	--font-weight-heavy: 700;
 }
 ```
 
@@ -296,7 +295,7 @@ Sizes are exact minified and level-9 gzip JavaScript byte counts. Declarations, 
 
 | Recipe       | Entry                       | Minified JS |  Gzip JS |
 | ------------ | --------------------------- | ----------: | -------: |
-| start screen | `examples/start-screen.tsx` |    57,106 B | 22,514 B |
+| start screen | `examples/start-screen.tsx` |    57,106 B | 22,517 B |
 
 Report maintained with [tonnage](https://github.com/jeremybanka/tonnage).
 
