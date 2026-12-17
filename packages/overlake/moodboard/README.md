@@ -15,6 +15,19 @@ normal canvas resolution. Step through the weather in four-second intervals
 and toggle grain. Sigils shows how the same construction grows with the input.
 Enter public values only. The binary grid is reversible.
 
+[Tune the surfaces](http://localhost:6010/light/#tune) against all 20 skies
+at once. Each weather, time and surface has its own trial and winner. Select
+a pane or use the arrow keys in the grid. Use the numeric fields for fine
+steps. Detail scales the variation around the mean color of the weather,
+then tint and grain go on top. The ink opacity applies to both text and sigil.
+Switch the entire grid between library, winners and trials. Unpicked cells
+in the winners view show library settings. Surface only clears the overlays.
+
+Trials stay in this browser tab. Picking saves the recipe, note, sample size,
+time and measured contrast in the browser and in `light/verdicts.json` when
+running the moodboard server. Download winners for a portable JSON copy.
+Picks leave library tokens and survey votes untouched.
+
 From `packages/overlake`, build a portable HTML file with
 `vp build --config moodboard/light/vite.config.ts`. With Playwright Chromium
 available, run `node --test moodboard/light/light.test.ts` to measure all

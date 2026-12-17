@@ -11,7 +11,7 @@
 <body>
 <header>
 <div id="logo"></div><span>overlake</span>
-<nav aria-label="Studies"><a href="#palette">palette</a><a href="#grain">grain</a><a href="#contrast">contrast</a><a href="#sigils">sigils</a></nav>
+<nav aria-label="Studies"><a href="#palette">palette</a><a href="#grain">grain</a><a href="#contrast">contrast</a><a href="#sigils">sigils</a><a href="#tune">tune</a></nav>
 </header>
 <div id="tools"><select id="weather" aria-label="Weather"></select><div id="day" role="group" aria-label="Time of day"></div><button id="motion">pause</button></div>
 <main>
@@ -38,6 +38,42 @@
 <div class="sub"><span id="sample">frame</span><label><input id="noise" type="checkbox" checked> include grain</label><button id="next">next frame →</button></div>
 <div id="proof"></div>
 <p>Each column samples the same instant. The ratio compares the label ink with the least favorable background pixel anywhere in the pane. The percentage counts pixels below 4.5 : 1. Large type needs 3 : 1. A sample describes this frame only.</p>
+</section>
+<section data-view="tune" hidden>
+<div class="bench line">
+<div id="surfaces" role="group" aria-label="Surface"></div>
+<div id="compare" role="group" aria-label="Compare treatments">
+<button>library</button><button>winners</button><button>trials</button>
+</div>
+</div>
+<div class="studio">
+<div class="wall">
+<div id="matrix"></div>
+<div class="line playback">
+<label><input type="checkbox" id="bare"> surface only</label>
+<label><input type="checkbox" id="ratios" checked> ratios</label>
+<button id="advance">next frame →</button>
+</div>
+</div>
+<aside id="adjust" aria-label="Selected treatment">
+<div class="line"><strong id="selected"></strong><span id="count"></span></div>
+<div id="reading"></div>
+<div class="line group"><strong>grain</strong><select id="blend" aria-label="Grain blend"></select><label><input type="checkbox" id="mono"> mono</label></div>
+<div id="texture-controls"></div>
+<div class="line group"><strong>contrast</strong><label>tint <select id="tint"></select></label><label>ink <select id="ink"></select></label></div>
+<div id="contrast-controls"></div>
+<div class="line recall">
+<button id="reset-trial">reset trial</button>
+<button id="restore">load winner</button>
+<button id="undo">undo pick</button>
+</div>
+<input id="note" type="text" aria-label="Note for this pick" placeholder="add a note to your pick" maxlength="500">
+<button id="choose">pick trial</button>
+<div id="receipt" role="status"></div>
+</aside>
+</div>
+<div class="line records"><button id="export">download winners ↓</button><span id="sync" role="status"></span></div>
+<p>Select any pane to edit it. Switch between library, winners and trials to compare the whole sheet. Unpicked panes show the library in winners. Adjusting a control returns to trials. Detail changes the contrast of the weather around its average color. Ratios use the weakest pixel in this frame, including grain. Aim for 4.5 ∶ 1 for small text and 3 ∶ 1 for large type.</p>
 </section>
 <section data-view="sigils" hidden>
 <div id="tokens"></div>
