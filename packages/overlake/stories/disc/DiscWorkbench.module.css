@@ -162,9 +162,14 @@ disc-workbench.class {
 		}
 
 		> bench-live {
-			--live-width: min(100%, 50cqh * 1.5);
-			/* Down by the thumb. */
-			--remote-top: auto;
+			--remote: calc(272 * var(--rpx));
+			--live-width: min(
+				100%,
+				(
+					100cqh - var(--head) - var(--bar) - var(--remote) - 64 * var(--rpx)
+				) *
+					1.5
+			);
 			display: none;
 			grid-row: stage-start / words-end;
 			grid-column: 1 / -1;
@@ -270,11 +275,12 @@ disc-workbench.class {
 
 			> bench-live {
 				--live-width: min(
-					58cqw,
-					(100cqh - var(--bar) - 100 * var(--rpx)) * 1.5
+					100cqw - 2 * var(--edge) - var(--space-3) - var(--remote),
+					(100cqh - var(--bar) - 126 * var(--rpx)) * 1.5
 				);
 				--live-flow: column wrap;
-				--remote-top: 0;
+				/* Its keys level with the top of the glass. */
+				--remote-margin: calc(-12 * var(--rpx)) 0 0;
 				grid-row: stage-start / time-end;
 			}
 
@@ -404,6 +410,7 @@ disc-workbench.class {
 			> bench-live {
 				--live-width: 100%;
 				--live-flow: column nowrap;
+				--remote-margin: var(--space-2) auto 0;
 				display: block;
 				grid-area: live;
 				padding: var(--head) var(--edge) 0 0;

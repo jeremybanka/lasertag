@@ -37,7 +37,8 @@ icon-button.class {
 			white-space: nowrap;
 		}
 
-		&:active > icon-ring {
+		&:active > icon-ring,
+		&[aria-pressed="true"] > icon-ring {
 			border-color: var(--fg-color);
 			background: var(--fg-color);
 			color: var(--bg-color);

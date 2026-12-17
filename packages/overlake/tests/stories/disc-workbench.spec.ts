@@ -207,3 +207,54 @@ test(`a playing disc takes the place of the work, unless both fit`, async ({
 	await expect(page.locator(`disc-live`)).toBeVisible()
 	await expect(work).toBeVisible()
 })
+
+test(`the remote steers, skips and turns subtitles off`, async ({ page }) => {
+	await open(page)
+	await page.getByRole(`button`, { name: `Play the disc` }).click()
+	const live = page.locator(`disc-live`)
+	const press = (name: string): Promise<void> =>
+		live.getByRole(`button`, { name, exact: true }).click()
+	const place = live.locator(`live-said > span`)
+	await expect(place).toHaveText(`main menu`)
+	await press(`Down`)
+	await press(`ok`)
+	await expect(place).toHaveText(`scenes menu`)
+	await press(`Chapter after`)
+	await expect(place).toContainText(`afterglow`)
+	await press(`Chapter before`)
+	await expect(place).toContainText(`low orbit`)
+	await press(`Menu`)
+	await expect(place).toHaveText(`main menu`)
+
+	const subtitles = live.getByRole(`button`, { name: `Subtitles` })
+	await expect(subtitles).toHaveAttribute(`aria-pressed`, `true`)
+	await subtitles.click()
+	await expect(subtitles).toHaveAttribute(`aria-pressed`, `false`)
+})
+
+test(`each quarter of the wheel goes its own way, out to the rim`, async ({
+	page,
+}) => {
+	await open(page)
+	await page.getByRole(`button`, { name: `Play the disc` }).click()
+	const ways = await page.locator(`remote-wheel`).evaluate((wheel) => {
+		const { x, y, width } = wheel.getBoundingClientRect()
+		const under = (dx: number, dy: number) => {
+			const button = document
+				.elementFromPoint(
+					x + ((1 + dx) * width) / 2,
+					y + ((1 + dy) * width) / 2,
+				)
+				?.closest(`button`)
+			return button?.getAttribute(`aria-label`) ?? button?.textContent
+		}
+		return [
+			under(0.3, -0.85),
+			under(0.85, 0.3),
+			under(-0.3, 0.85),
+			under(-0.85, -0.3),
+			under(0, 0),
+		]
+	})
+	expect(ways).toEqual([`Up`, `Right`, `Down`, `Left`, `ok`])
+})

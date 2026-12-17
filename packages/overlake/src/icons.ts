@@ -25,6 +25,9 @@ export const ICON_PATHS = {
 	play: `M8 5l13 8-13 8z`,
 	redo: `M21 10H10a6 6 0 0 0 0 12h7M16 4.5l5.5 5.5-5.5 5.5`,
 	search: `M18 11a7 7 0 1 1-14 0 7 7 0 0 1 14 0zM16 16l6.5 6.5`,
+	"skip-back": `M20 5L8 13l12 8zM4 6v14`,
+	"skip-forward": `M6 5l12 8-12 8zM22 6v14`,
+	subtitles: `M3 4.5h20v17H3zM8 11.5h2.5M15 11.5h3M8 16.5h5.5M18 16.5h.01`,
 	undo: `M5 10h11a6 6 0 0 1 0 12H9M10 4.5L4.5 10l5.5 5.5`,
 } as const
 
