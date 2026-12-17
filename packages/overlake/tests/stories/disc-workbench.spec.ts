@@ -194,3 +194,16 @@ test(`with little room the words are one pivot, and what is taken in hand comes 
 	await expect(numbers).toHaveValue(`54`)
 	await expect(figure(page, `Size of the type`)).toHaveValue(`52`)
 })
+
+test(`a playing disc takes the place of the work, unless both fit`, async ({
+	page,
+}) => {
+	await open(page)
+	const work = page.locator(`bench-stage disc-picture`)
+	await page.getByRole(`button`, { name: `Play the disc` }).click()
+	await expect(page.locator(`disc-live`)).toBeVisible()
+	await expect(work).toBeHidden()
+	await page.setViewportSize({ width: 2000, height: 960 })
+	await expect(page.locator(`disc-live`)).toBeVisible()
+	await expect(work).toBeVisible()
+})
