@@ -78,7 +78,8 @@ vec3 storm(vec2 st, float span, float warmth) {
 	vec2 ray = vec2((st.x-.5)*span,1.);
 	vec2 p = ray*vec2(2.8,7.9)/(.66+.59*st.y);
 	p = (p-vec2(0.,8.28))/scale;
-	p += dawn ? vec2(12.02,24.32) : dusk ? vec2(5.1,1.82) : vec2(15.34,4.5);
+	p += dawn ? vec2(12.02,24.32) : dusk ? vec2(5.1,1.82) :
+		night && overcast ? vec2(27.6,11.3) : vec2(15.34,4.5);
 	float age = time*(rain ? 1.32 : 1.);
 	float high = vapor((p-age*vec2(.038,.009))*vec2(.72,1.17)+41.,age*.57);
 	p -= age*vec2(.105,-.018);
@@ -104,6 +105,18 @@ vec3 storm(vec2 st, float span, float warmth) {
 		vec3 lower = mix(vec3(.09,.16,.24),vec3(.47,.55,.62),light);
 		lower += .074*lip+.075*ragged;
 		return mix(mix(lower,upper,transmit),vec3(.69,.754,.795),.11+.23*(1.-st.y));
+	}
+	if (night && overcast) {
+		// Dry cloud, low and close, with the city's light soaking up into it. Its
+		// folds stay nearer each other than in rain, so it is calmer.
+		vec3 upper = mix(vec3(.245,.222,.216),vec3(.4,.355,.34),smoothstep(-.25,.3,high));
+		vec3 lower = mix(vec3(.112,.1,.098),vec3(.285,.252,.243),light);
+		vec3 city = vec3(.5,.29,.245);
+		float glow = .6*pow(1.-st.y,1.5);
+		upper = mix(upper,city,clamp(glow*(.9+high),0.,1.));
+		lower = mix(lower,city,clamp(glow*(.2+.5*light+.5*lip),0.,1.));
+		lower += .045*lip+.04*ragged;
+		return mix(lower,upper,.08+.84*transmit);
 	}
 	if (rain) {
 		// The same deck in each hour's own colors. Rain lets less of the sun
@@ -143,7 +156,7 @@ vec4 outside(vec2 st) {
 	// gradients continue past the edge of the skylight.
 	float across = dawn ? st.x : 1.-st.x;
 	float warmth = exp(-1.66*st.y-.63*across);
-	if (rain || (overcast && (dawn || dusk))) {
+	if (rain || (overcast && !day)) {
 		return vec4(storm(st,span,warmth)+grain()*.006,0.);
 	}
 	vec2 p = vec2((st.x-.5)*span*.76,1.) / (h+.08);
