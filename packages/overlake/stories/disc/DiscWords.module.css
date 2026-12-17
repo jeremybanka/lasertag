@@ -1,0 +1,33 @@
+/*
+ * A newspaper's columns: parts fill the first from top to bottom, then start
+ * the next. A column is at least as wide as reading wants, and they share out
+ * what is left over. What does not fit carries on to the right, past an edge
+ * that always leaves a little of the next column showing.
+ */
+disc-words.class {
+	--peek: calc(60 * var(--rpx));
+	display: block;
+	height: 100%;
+	padding-left: var(--words-inset, 0px);
+	padding-right: var(--peek);
+	column-width: calc(350 * var(--rpx));
+	column-gap: var(--space-2);
+	/* With room for all of it, the columns come out even. */
+	column-fill: var(--words-fill, auto);
+	overflow-x: auto;
+	overflow-y: hidden;
+	overscroll-behavior-x: contain;
+	scroll-snap-type: x mandatory;
+	scroll-padding-left: var(--words-inset, 0px);
+	scrollbar-width: none;
+
+	> words-part {
+		display: block;
+		max-height: 100%;
+		padding-bottom: var(--space-2);
+		overflow-y: auto;
+		break-inside: avoid;
+		scroll-snap-align: start;
+		scrollbar-width: none;
+	}
+}

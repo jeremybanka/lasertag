@@ -1,0 +1,44 @@
+disc-picture.class {
+	position: relative;
+	display: block;
+	width: 100%;
+
+	> button {
+		appearance: none;
+		position: absolute;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		background: none;
+		color: #fff;
+		cursor: pointer;
+		outline: none;
+		/* Dark under the crosses, so they show on a pale sky. */
+		filter: drop-shadow(0 0 1px #000);
+
+		&:hover:not([aria-pressed="true"]) {
+			outline: 1px solid rgb(255 255 255 / 0.5);
+			outline-offset: -1px;
+		}
+
+		&[aria-pressed="true"] {
+			cursor: move;
+			touch-action: none;
+		}
+
+		/* Clear of what is in hand, so they are not read as part of it. */
+		> grip-marks {
+			position: absolute;
+			inset: -6px;
+		}
+
+		> grip-corner {
+			position: absolute;
+			right: calc(-16 * var(--rpx));
+			bottom: calc(-16 * var(--rpx));
+			width: calc(32 * var(--rpx));
+			height: calc(32 * var(--rpx));
+			cursor: nwse-resize;
+		}
+	}
+}

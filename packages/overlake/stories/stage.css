@@ -316,3 +316,56 @@ demo-answer h2 {
 	font-size: var(--font-size-extra-large);
 	font-weight: var(--font-weight-light);
 }
+
+/* The disc workbench: a whole window, and windows of other sizes. */
+demo-window {
+	display: block;
+	height: 100vh;
+}
+
+demo-frame {
+	display: block;
+	box-shadow: 0 0 0 1px var(--bg-soft-2);
+}
+
+demo-continuum {
+	display: grid;
+	justify-items: start;
+	gap: var(--space-2);
+	padding: var(--space-2);
+
+	> demo-row > button {
+		appearance: none;
+		padding: var(--space-half) 0;
+		border: 0;
+		background: none;
+		color: var(--fg-soft-3);
+		font: inherit;
+		font-size: var(--font-size-medium);
+		cursor: pointer;
+
+		&[aria-pressed="true"] {
+			color: var(--fg-color);
+		}
+	}
+
+	> demo-frame {
+		overflow: hidden;
+		resize: both;
+		transition:
+			width 900ms var(--ease-in-out-exponential-4),
+			height 900ms var(--ease-in-out-exponential-4);
+
+		&:active {
+			transition: none;
+		}
+	}
+}
+
+demo-family {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	gap: var(--space-3);
+	padding: var(--space-3);
+}
