@@ -5,15 +5,11 @@
  * - `--desk-move`: how long a move of the plane takes. Keys get the least.
  * - `--desk-scale`: how small the plane is drawn when zoomed out.
  * - `--desk-hints`: 1 while hints are on, 0 while `?` has them off.
- * - `--desk-far-fade` and `--desk-far-wait`: how long the far view's
- *   ground takes to fade in, and how long it waits first. It waits for the
- *   plane to arrive and it leaves at once, so it is never drawn while the
- *   plane is changing size. Drawing nine grounds at full size on the way
- *   was most of what a zoom cost.
  */
 desk-world.class {
 	--desk-greek: 0;
 	--desk-move: 420ms;
+	--desk-scale: calc(100 / 316);
 	position: relative;
 	display: grid;
 	grid-template-rows: minmax(0, 1fr) auto;
@@ -21,6 +17,8 @@ desk-world.class {
 	min-height: calc(560 * var(--rpx));
 	overflow: hidden;
 	background: var(--bg-color);
+	/* Keeps the page's grain to the page. */
+	isolation: isolate;
 	outline: 0;
 	-webkit-user-select: none;
 	user-select: none;
@@ -36,8 +34,36 @@ desk-world.class {
 	&[data-zoom="out"] {
 		--desk-greek: 1;
 		--desk-news-state: running;
-		--desk-far-fade: 200ms;
-		--desk-far-wait: var(--desk-move);
+	}
+
+	/*
+	 * The far view's ground: one window onto the sky, cut into nine panes
+	 * that lie where the plane's places come to rest. It is there only while
+	 * the desk is zoomed out, and it waits for the plane to arrive, so
+	 * nothing is drawn while the plane is changing size.
+	 */
+	> desk-glass > desk-panes {
+		--gap-x: calc(round(4cqw, 1px) * var(--desk-scale));
+		--gap-y: calc(round(4cqh, 1px) * var(--desk-scale));
+		--pane-x: calc(100cqw * var(--desk-scale));
+		--pane-y: calc(100cqh * var(--desk-scale));
+		position: absolute;
+		inset: 0;
+		isolation: isolate;
+		background: var(--sky-window-ground, var(--bg-wash-1));
+		mask-image:
+			repeating-linear-gradient(
+				to right,
+				transparent 0 var(--gap-x),
+				#000 var(--gap-x) calc(var(--gap-x) + var(--pane-x))
+			),
+			repeating-linear-gradient(
+			to bottom,
+			transparent 0 var(--gap-y),
+			#000 var(--gap-y) calc(var(--gap-y) + var(--pane-y))
+		);
+		mask-composite: intersect;
+		animation: open-panes 200ms linear var(--desk-move) both;
 	}
 
 	/* The window. Its size is what `cqw` and `cqh` mean inside it. */
@@ -56,7 +82,6 @@ desk-world.class {
 		> desk-plane {
 			--gap-x: round(4cqw, 1px);
 			--gap-y: round(4cqh, 1px);
-			--desk-scale: calc(100 / 316);
 			position: absolute;
 			top: 0;
 			left: 0;
@@ -78,6 +103,12 @@ desk-world.class {
 			calc(var(--gap-x) * var(--desk-scale)),
 			calc(var(--gap-y) * var(--desk-scale))
 		) scale(var(--desk-scale));
+	}
+}
+
+@keyframes open-panes {
+	from {
+		opacity: 0;
 	}
 }
 

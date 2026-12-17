@@ -2,6 +2,7 @@ import type { Children, SpaElement } from "@atom.io/spa"
 import { onMount } from "@atom.io/spa"
 
 import { resetForm } from "./form-state.ts"
+import { NoiseGrain } from "../../src/NoiseGrain.tsx"
 import { SkyWindow } from "../../src/SkyWindow.tsx"
 import css from "./FormSheet.module.css"
 
@@ -81,6 +82,7 @@ export function FormSheet(props: {
 				next.focus()
 			}}
 		>
+			<NoiseGrain />
 			<header>
 				<small>{props.title}</small>
 			</header>

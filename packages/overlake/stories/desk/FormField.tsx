@@ -13,9 +13,17 @@ export function FormField(props: {
 	name: string
 	label: string
 	placeholder?: string
+	/** What it says, where the form does not keep it. `onChange` hears the rest. */
+	value?: string
+	onChange?: (text: string) => void
 }): SpaElement {
-	const getText = useGetter(formTextAtoms, props.name)
-	const setText = useSetter(formTextAtoms, props.name)
+	const getKept = useGetter(formTextAtoms, props.name)
+	const keep = useSetter(formTextAtoms, props.name)
+	const getText = (): string => props.value ?? getKept()
+	const setText = (text: string): void => {
+		if (props.onChange) props.onChange(text)
+		else keep(text)
+	}
 	return (
 		<form-field class={css.class}>
 			<input

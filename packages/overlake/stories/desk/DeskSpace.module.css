@@ -11,22 +11,6 @@ desk-space.class {
 	min-height: 0;
 	overflow: hidden;
 
-	/*
-	 * The far view's wash and its dithered field. They are one layer of
-	 * their own that only ever fades: the place's ground does not change
-	 * color under its rows, which would paint every row again on every
-	 * frame of a zoom, and the grain blends with nothing outside this.
-	 */
-	> space-ground {
-		position: absolute;
-		inset: 0;
-		isolation: isolate;
-		background-color: var(--bg-wash-1);
-		opacity: var(--desk-greek, 0);
-		transition: opacity var(--desk-far-fade, 0s) linear
-			var(--desk-far-wait, 0s);
-	}
-
 	> header {
 		position: relative;
 		display: flex;
@@ -132,7 +116,7 @@ desk-space.class {
 
 		> span {
 			display: block;
-			color: var(--color-accent);
+			color: var(--fg-soft-1);
 			font-size: 5cqw;
 			font-weight: var(--font-weight-semibold);
 			line-height: 1.2;
@@ -177,8 +161,7 @@ desk-space.class {
 		content: "";
 		position: absolute;
 		inset: 0;
-		border: calc(var(--stroke) / var(--desk-scale, 1)) solid
-			var(--color-accent);
+		border: calc(var(--stroke) / var(--desk-scale, 1)) solid var(--fg-color);
 		opacity: 0;
 		pointer-events: none;
 	}

@@ -5,7 +5,7 @@ form-field.class {
 		appearance: none;
 		display: block;
 		width: 100%;
-		height: calc(28 * var(--rpx));
+		height: var(--form-control-height, calc(28 * var(--rpx)));
 		margin: 0;
 		padding: calc(2 * var(--rpx)) calc(8 * var(--rpx)) 0;
 		border: var(--stroke) solid transparent;

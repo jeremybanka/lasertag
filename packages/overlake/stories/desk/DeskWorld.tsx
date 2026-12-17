@@ -17,6 +17,8 @@ import {
 } from "../../src/foundations/wheel.ts"
 import { DESK_ACROSS, DESK_SPACES } from "./desk-data.ts"
 import { ActionRail } from "./ActionRail.tsx"
+import { NoiseGrain } from "../../src/NoiseGrain.tsx"
+import { SkyWindow } from "../../src/SkyWindow.tsx"
 import type { DeskHint } from "./desk-state.ts"
 import {
 	carryPivot,
@@ -430,7 +432,13 @@ export function DeskWorld(props: { start?: `overview` | `rail` }): SpaElement {
 				event.preventDefault()
 			}}
 		>
+			<NoiseGrain />
 			<desk-glass>
+				{getView().zoom === `out` ? (
+					<desk-panes>
+						<SkyWindow />
+					</desk-panes>
+				) : null}
 				<desk-plane>
 					{DESK_SPACES.map((_, index) => (
 						<DeskSpace key={index} index={index} />

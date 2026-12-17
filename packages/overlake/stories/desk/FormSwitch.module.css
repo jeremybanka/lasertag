@@ -11,7 +11,7 @@ form-switch.class {
 		display: flex;
 		align-items: center;
 		gap: calc(12 * var(--rpx));
-		height: calc(28 * var(--rpx));
+		height: var(--form-control-height, calc(28 * var(--rpx)));
 		cursor: pointer;
 		-webkit-user-select: none;
 		user-select: none;

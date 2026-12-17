@@ -1,5 +1,6 @@
 import type { SpaElement } from "@atom.io/spa"
 
+import { SigilMark } from "../../src/SigilMark.tsx"
 import type { DeskRowData } from "./desk-data.ts"
 import { columnKey, rowElementId } from "./desk-state.ts"
 import css from "./DeskRow.module.css"
@@ -11,6 +12,9 @@ import css from "./DeskRow.module.css"
  * It has the desktop's four states and no others. The cursor lifts its text
  * to full strength and marks its edge; selection fills it with the accent. A
  * flag is a small square of the accent, and an unread row is heavier.
+ *
+ * Someone's name has their seal before it, the same one in every list, so a
+ * person can be found down a column, or across three, without reading.
  *
  * Zoomed out, the words give way to bars of their own length.
  *
@@ -47,7 +51,20 @@ export function DeskRow(props: {
 		>
 			<row-mark />
 			<row-lead>{props.row.lead}</row-lead>
-			<strong>{props.row.primary}</strong>
+			<strong>
+				{props.row.someone ? (
+					<row-seal>
+						<SigilMark
+							name={props.row.primary}
+							look="ink"
+							cells={9}
+							width="18px"
+							strength={0.65}
+						/>
+					</row-seal>
+				) : null}
+				{props.row.primary}
+			</strong>
 			<span>{props.row.secondary}</span>
 			<small>{props.row.tail}</small>
 		</desk-row>
