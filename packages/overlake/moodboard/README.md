@@ -4,7 +4,28 @@ Run `pnpm moodboard` from `packages/overlake` to open the current survey on
 port 6010. Press **V** for yes, **C** for no, **Enter** for a note, or the
 arrow keys to browse. **H** shows the whole screen. **O** opens the overview
 with the shortlists, original presentations and a way to copy the results.
-**?** shows all the keys. Only round five accepts answers.
+**?** shows all the keys. Rounds five and six accept answers.
+
+## Round six
+
+[Open the 23 samples](http://localhost:6010/?round=6) on texture and
+contrast. Each asks one question. **↑** and **↓** turn its first dial, and
+the answer keeps the setting. Hold **Space** to see the library as it is now.
+Under the question is what the sample measures of itself, on the screen it is
+shown on. That reading is saved with the answer, with the size and density of
+the screen, because grain is finer on a dense one.
+
+One shader in `rounds/6/press.ts` draws the paper, glass, grain and seals.
+
+- **Grain** is a step in Oklab lightness, up as often as down. A strength of
+  1.8 is a standard deviation of 1.8 percent of the way from black to white.
+  The library's blends reach 0.7 to 1.4 on the twenty papers and move the
+  average lightness of the page by 1.9 to 5.7 as they do.
+- **Contrast** is held by moving the sky's luminance under a soft ceiling, or
+  over a floor for dark ink, and keeping its hue. The reading is the worst
+  2 percent of the ground behind the words, averaged over about the width of
+  a stroke. It is not a WCAG measure, which is defined for two flat colors.
+- **Seals** are one step in lightness toward the page, whatever is behind.
 
 ## Light and material
 

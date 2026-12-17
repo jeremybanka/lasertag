@@ -92,6 +92,11 @@ function show(
 		history.replaceState(null, "", url)
 	}
 	scene = mountScene(card(), settingsOf(card()), stage)
+	find(`reading`).textContent = ``
+	const mounted = scene
+	mounted.watch?.((reading) => {
+		if (scene === mounted) find(`reading`).textContent = reading
+	})
 	if (leaving) {
 		if (way === `none` || REDUCED.matches) {
 			leaving.dispose()
@@ -185,6 +190,24 @@ function after<Item>(items: readonly Item[], item: Item): Item {
 	return items[(items.indexOf(item) + 1) % items.length] as Item
 }
 
+/** Turns the card's first knob by a step, or several. */
+function nudge(steps: number): void {
+	const [found] = Object.entries(card().knobs ?? {})
+	if (!found || !scene?.watch) return
+	const [name, { min, max, step }] = found
+	change((now) => {
+		const next = knobValue(card(), now, name) + steps * step
+		now.knobs[name] = Number(Math.min(max, Math.max(min, next)).toFixed(3))
+	})
+}
+
+/** The library as it is now, for as long as the key or button is down. */
+function compare(on: boolean): void {
+	if (!scene?.compare) return
+	scene.compare(on)
+	document.body.classList.toggle(`comparing`, on)
+}
+
 const turns = {
 	r: () =>
 		change((now) => {
@@ -192,8 +215,11 @@ const turns = {
 		}),
 	g: () => change((now) => (now.grain = after(GRAINS, now.grain))),
 	w: () =>
+		!card().fixed &&
 		change((now) => (now.condition = after(SKY_CONDITIONS, now.condition))),
-	t: () => change((now) => (now.daypart = after(DAYPARTS, now.daypart))),
+	t: () =>
+		!card().fixed &&
+		change((now) => (now.daypart = after(DAYPARTS, now.daypart))),
 	s: () => change((now) => (now.depth = after(DEPTHS, now.depth))),
 	z: () => {
 		settings.set(card().id, fresh(card()))
@@ -220,6 +246,18 @@ function button(
 		made.blur()
 		act()
 	})
+	return made
+}
+
+function holdButton(): HTMLElement {
+	const made = button(`Space`, `hold: as it is now`, () => {})
+	made.title = `Hold to see the library as it is now`
+	made.addEventListener(`pointerdown`, (event) => {
+		made.setPointerCapture(event.pointerId)
+		compare(true)
+	})
+	for (const end of [`pointerup`, `pointercancel`] as const)
+		made.addEventListener(end, () => compare(false))
 	return made
 }
 
@@ -287,8 +325,13 @@ function render(): void {
 			? [button(`R`, `new seed`, turns.r)]
 			: []),
 		button(`G`, `grain: ${GRAIN_NAMES[set.grain]}`, turns.g),
-		button(`W`, set.condition.replace(`-`, ` `), turns.w),
-		button(`T`, set.daypart, turns.t),
+		...(now.fixed
+			? []
+			: [
+					button(`W`, set.condition.replace(`-`, ` `), turns.w),
+					button(`T`, set.daypart, turns.t),
+				]),
+		...(scene?.compare ? [holdButton()] : []),
 		...(hasSky ? [button(`S`, `sky: ${set.depth}`, turns.s)] : []),
 		button(`Z`, `reset`, turns.z),
 		button(`O`, `overview`, openOverview),
@@ -503,10 +546,16 @@ ${
 <dt><kbd>Enter</kbd></dt><dd>Write a note; <kbd>Enter</kbd> or <kbd>Esc</kbd> leaves it, and it is kept either way</dd>`
 }
 <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Move without judging</dd>
-<dt><kbd>R</kbd></dt><dd>New seed, where there is land, a tree or a sigil</dd>
+${scene?.compare ? `` : `<dt><kbd>R</kbd></dt><dd>New seed, where there is land, a tree or a sigil</dd>`}
 <dt><kbd>G</kbd></dt><dd>Grain: both, ground only, sky only, none</dd>
 <dt><kbd>W</kbd> <kbd>T</kbd></dt><dd>Weather, time of day</dd>
-<dt><kbd>S</kbd></dt><dd>How strong the sky is</dd>
+${scene?.compare ? `` : `<dt><kbd>S</kbd></dt><dd>How strong the sky is</dd>`}
+${
+	scene?.compare
+		? `<dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Turn the first dial. A yes keeps the setting</dd>
+<dt><kbd>Space</kbd></dt><dd>Hold to see the library as it is now</dd>`
+		: ``
+}
 <dt><kbd>Z</kbd></dt><dd>Reset the sample</dd>
 <dt><kbd>H</kbd></dt><dd>Hide this bar, for the whole screen</dd>
 <dt><kbd>O</kbd></dt><dd>Overview, and copy the results</dd></dl>
@@ -549,7 +598,25 @@ addEventListener(`keydown`, (event) => {
 	// Leave the browser's own shortcuts alone: Ctrl+C is copy, not No.
 	if (event.target instanceof HTMLInputElement && event.target.type !== "range")
 		return
-	if (event.metaKey || event.ctrlKey || event.altKey || event.repeat) return
+	if (event.metaKey || event.ctrlKey || event.altKey) return
+	const dial = { ArrowUp: 1, ArrowDown: -1 }[event.key]
+	if (
+		dial &&
+		comment.hidden &&
+		help.hidden &&
+		overview.hidden &&
+		scene?.watch
+	) {
+		event.preventDefault()
+		return nudge(dial)
+	}
+	if (event.key === ` ` && scene?.compare && help.hidden && overview.hidden) {
+		if (!comment.hidden) return
+		event.preventDefault()
+		if (!event.repeat) compare(true)
+		return
+	}
+	if (event.repeat) return
 	if (event.key === "Enter" && event.target instanceof HTMLButtonElement) return
 	if (event.target instanceof HTMLInputElement && event.key.startsWith("Arrow"))
 		return
@@ -589,9 +656,18 @@ addEventListener(`keydown`, (event) => {
 	act()
 })
 
+addEventListener(`keyup`, (event) => {
+	if (event.key === ` `) compare(false)
+})
+addEventListener(`blur`, () => compare(false))
+
 show(index, `none`)
 if (RECORD) openOverview()
-else if (!card().mount && !Object.keys(saved.answers).length) openHelp()
+else if (
+	(!card().mount || scene?.compare) &&
+	!Object.keys(saved.answers).length
+)
+	openHelp()
 if (query.has(`card`)) closePanels()
 if (query.has("overview")) openOverview()
 
