@@ -148,6 +148,10 @@ The two study fonts are derived from Jeremy Banka’s Sinko. Copyright © 2015
 by Jeremy Banka. All rights reserved. Keep the fonts and the HTML that
 embeds them local. The source file stays outside the checkout.
 
+The fonts and the full pages for rounds four and six are on a local branch,
+`overlake-sinko`. Here, those two pages leave the fonts out, and the Sinko
+cards appear in Brahmin. Git ignores the two font files if you build them.
+
 With a built create-font checkout, run the following from packages/overlake.
 
 ```sh
