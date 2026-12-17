@@ -122,12 +122,11 @@ and light. A list row's name is 42.667 and semilight, with a 20-pixel line in
 the subtle color under it. Reach for `TextBlock`, `PageHeader` and `ListRow`
 before setting type by hand.
 
-Never letter-space capitals. Brahmin has Adaptive Caps: where capitals stand
-together it swaps in capitals drawn and spaced for that, through rules in its
-`liga` feature. Browsers apply it on their own, but they switch ligature
-features off on any text with `letter-spacing` set, and the capitals go back
-to the ones meant for starting a word. The application name over a page title
-is the place it shows most.
+Keep the font’s native spacing at every size and in every case. Never set
+`letter-spacing` on UI text, including headings, numbers, labels and studies.
+When a line is too wide, adjust the type size or layout. Brahmin’s Adaptive
+Caps use the `liga` feature to draw and space runs of capitals. Tracking can
+disable that feature in browsers.
 
 ## Color
 

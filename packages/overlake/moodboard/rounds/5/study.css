@@ -72,7 +72,6 @@
 	}
 	& .sleeve > span {
 		font-size: 0.94em;
-		letter-spacing: 0.02em;
 	}
 	& .sleeve button {
 		text-align: center;
@@ -82,7 +81,6 @@
 		display: block;
 		font-size: min(11.25cqw, 21cqh);
 		font-weight: 200;
-		letter-spacing: -0.04em;
 		margin-bottom: 1.8cqh;
 	}
 	& .sleeve button span {
@@ -107,7 +105,6 @@
 	& .library-title, & .where {
 		font-size: min(7.15cqw, 12cqh);
 		font-weight: 200;
-		letter-spacing: -0.05em;
 	}
 	& .library-title {
 		margin-bottom: 4cqh;
@@ -147,12 +144,10 @@
 		align-items: baseline;
 		font-weight: 200;
 		font-size: min(6.2cqw, 11cqh);
-		letter-spacing: -0.04em;
 	}
 	& .folio span {
 		font-size: var(--note);
 		font-weight: 300;
-		letter-spacing: 0;
 	}
 	& .blocks {
 		position: absolute;
@@ -167,7 +162,6 @@
 	& time {
 		display: block;
 		font-size: min(5.6cqw, 10cqh);
-		letter-spacing: -0.04em;
 		font-weight: 200;
 	}
 	& .bookends {
@@ -190,7 +184,6 @@
 	& .bookends span {
 		font-size: min(5.8cqw, 10cqh);
 		font-weight: 200;
-		letter-spacing: -0.035em;
 	}
 	& .session {
 		left: 6%;
@@ -218,7 +211,6 @@
 	& .now {
 		font-size: min(13cqw, 23cqh);
 		font-weight: 200;
-		letter-spacing: -0.065em;
 		margin: 1.4cqh 0 2cqh;
 	}
 	& .conditions {
@@ -232,7 +224,6 @@
 	& .message p {
 		font-size: min(3.6cqw, 6.7cqh);
 		font-weight: 200;
-		letter-spacing: -0.02em;
 		line-height: 1.28;
 		margin: 3cqh 0 5cqh;
 	}
