@@ -1,4 +1,5 @@
 import { CARDS as SIXTH } from "./rounds/6/cards.ts"
+import sixth from "./rounds/6/verdicts.json" with { type: "json" }
 import { CARDS as FIFTH } from "./rounds/5/cards.ts"
 import fourth from "./rounds/4/verdicts.json" with { type: "json" }
 import { CARDS as FOURTH } from "./rounds/4/cards.ts"
@@ -92,6 +93,19 @@ export const ROUNDS: Round[] = [
 		title: "Texture and contrast",
 		date: "17 December 2026",
 		cards: SIXTH,
+		record: sixth as unknown as Saved,
+		picks: [
+			"paper-day",
+			"paper-dusk",
+			"paper-twenty",
+			"glass-twenty",
+			"type-window",
+			"tiles-color",
+			"list-glass",
+			"seals-lift",
+			"whole-dusk",
+			"whole-snow",
+		],
 	},
 ]
 

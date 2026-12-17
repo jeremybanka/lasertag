@@ -4,7 +4,7 @@ Run `pnpm moodboard` from `packages/overlake` to open the current survey on
 port 6010. Press **V** for yes, **C** for no, **Enter** for a note, or the
 arrow keys to browse. **H** shows the whole screen. **O** opens the overview
 with the shortlists, original presentations and a way to copy the results.
-**?** shows all the keys. Rounds five and six accept answers.
+**?** shows all the keys. Round five accepts answers.
 
 ## Round six
 
@@ -59,7 +59,7 @@ and instant. Open sky is for decoration. Reading surfaces use a bounded ramp.
 
 ## Presentations and picks
 
-All four previous rounds are preserved as single HTML files with their original
+The five judged rounds are preserved as single HTML files with their original
 verdicts and notes. Open any file directly, even offline. The shortlists
 use today's source and the original settings. They are editorial selections
 from the yes votes. All the original votes remain intact.
@@ -83,6 +83,11 @@ from the yes votes. All the original votes remain intact.
 - [Round four](./rounds/4/index.html) has 18 samples, 6 yes and 12 no.
   [Six picks](http://localhost:6010/?round=4&picks) preserve the ink and
   satin fields plus four Sinko experiments.
+
+- [Round six](./rounds/6/index.html) has 23 samples, 14 yes and 9 no.
+  [Ten picks](http://localhost:6010/?round=6&picks) went into the library:
+  grain as a step in lightness, the whole window held to a contrast, tiles
+  and lists in the sky's own color, and seals with a larger step when small.
 
 ## Round five
 
