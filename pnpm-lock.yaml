@@ -340,6 +340,10 @@ importers:
         version: 1.9.21
 
   packages/overlake:
+    dependencies:
+      '@librefonts/segnavia':
+        specifier: 0.2.1
+        version: 0.2.1
     devDependencies:
       '@atom.io/spa':
         specifier: 0.0.17
@@ -1349,6 +1353,9 @@ packages:
 
   '@kwsites/promise-deferred@1.1.1':
     resolution: {integrity: sha512-GaHYm+c0O9MjZRu0ongGBRbinu8gVAMd2UZjji6jVmqKtZluZnptXGWhz1E8j8D2HJ3f/yMxKAUC0b+57wncIw==}
+
+  '@librefonts/segnavia@0.2.1':
+    resolution: {integrity: sha512-9VqEwCV/J2GDrz0ObhYPj+t3+izryMam4ubxIIsQGYaK8ewI7VN3yG34PiRUkdQaRSzKlXjELpamyDsGjsa79g==}
 
   '@manypkg/find-root@3.1.0':
     resolution: {integrity: sha512-BcSqCyKhBVZ5YkSzOiheMCV41kqAFptW6xGqYSTjkVTl9XQpr+pqHhwgGCOHQtjDCv7Is6EFyA14Sm5GVbVABA==}
@@ -5967,6 +5974,8 @@ snapshots:
       - supports-color
 
   '@kwsites/promise-deferred@1.1.1': {}
+
+  '@librefonts/segnavia@0.2.1': {}
 
   '@manypkg/find-root@3.1.0':
     dependencies:

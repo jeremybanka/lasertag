@@ -1,6 +1,6 @@
 /*
  * Everything the components need except a typeface: tokens, the page ground
- * and the form-control reset. `globals.css` is this plus Brahmin.
+ * and the form-control reset. `globals.css` is this plus Segnavia.
  */
 @import "./tokens/chromata.css";
 @import "./tokens/palettes.css";

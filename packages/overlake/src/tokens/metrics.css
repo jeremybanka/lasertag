@@ -33,11 +33,12 @@
 	/*
 	 * Typography. Set `--font-family` to change the typeface everywhere. The
 	 * four weights are light, semilight, normal and semibold; point them at
-	 * the weights your typeface has. Metro wants a true light: 200 or 300,
-	 * not 400.
+	 * the weights your typeface has. These are Segnavia's, which counts them
+	 * lower than most: its 350 is for text and its 500 is its semibold here.
+	 * Metro wants a true light: 200 or 300, not 400.
 	 */
 	--font-family:
-		"Brahmin",
+		"Segnavia",
 		"Segoe WP",
 		"Segoe UI",
 		system-ui,
@@ -45,8 +46,8 @@
 		sans-serif;
 	--font-weight-light: 200;
 	--font-weight-semilight: 300;
-	--font-weight-normal: 400;
-	--font-weight-semibold: 600;
+	--font-weight-normal: 350;
+	--font-weight-semibold: 500;
 
 	--font-size-small: calc(18.667 * var(--rpx));
 	--font-size-normal: calc(20 * var(--rpx));

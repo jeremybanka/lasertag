@@ -21,7 +21,7 @@ body {
 	overflow: hidden;
 	background: var(--deck);
 	color: var(--deck-ink);
-	font-family: "Brahmin", sans-serif;
+	font-family: "Segnavia", sans-serif;
 }
 [hidden] {
 	display: none !important;
@@ -417,7 +417,7 @@ kbd {
 	padding: 0 6px;
 	background: #3a3a3a;
 	color: #fff;
-	font: 500 12px/1 "Brahmin", sans-serif;
+	font: 400 12px/1 "Segnavia", sans-serif;
 }
 #ticks {
 	position: absolute;

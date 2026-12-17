@@ -22,7 +22,7 @@ text-box.class {
 			width: 100%;
 			min-height: var(--control-height);
 			margin: 0;
-			padding: calc(5 * var(--rpx)) calc(8 * var(--rpx));
+			padding: calc(4 * var(--rpx)) calc(8 * var(--rpx)) calc(6 * var(--rpx));
 			border: var(--stroke) solid transparent;
 			border-radius: 0;
 			background: var(--field-color);

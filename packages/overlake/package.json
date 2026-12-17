@@ -12,7 +12,7 @@
 	"exports": {
 		".": "./src/index.ts",
 		"./base.css": "./src/base.css",
-		"./brahmin.css": "./src/brahmin.css",
+		"./segnavia.css": "./src/segnavia.css",
 		"./components.css": "./src/components.css",
 		"./foundations": "./src/foundations/index.ts",
 		"./globals.css": "./src/globals.css"
@@ -37,6 +37,9 @@
 		"moodboard:build": "vp build --config moodboard/vite.config.ts",
 		"skies": "node scripts/solve-skies.node.ts",
 		"tokens": "node scripts/generate-tokens.node.ts"
+	},
+	"dependencies": {
+		"@librefonts/segnavia": "0.2.1"
 	},
 	"devDependencies": {
 		"@atom.io/spa": "0.0.17",
@@ -69,7 +72,7 @@
 				"import": "./dist/index.js"
 			},
 			"./base.css": "./dist/base.css",
-			"./brahmin.css": "./dist/brahmin.css",
+			"./segnavia.css": "./dist/segnavia.css",
 			"./components.css": "./dist/components.css",
 			"./foundations": {
 				"types": "./dist/foundations/index.d.ts",

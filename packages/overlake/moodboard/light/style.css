@@ -11,7 +11,7 @@
 body {
 	width: min(92%, 1480px);
 	margin: auto;
-	font: 300 clamp(17px, 1.4vw, 24px)/1.25 Brahmin, sans-serif;
+	font: 300 clamp(17px, 1.4vw, 24px)/1.25 Segnavia, sans-serif;
 	padding-bottom: 4vh;
 }
 button, a, select, input {
@@ -78,7 +78,7 @@ nav a, #day button {
 	opacity: 0.68;
 }
 [aria-pressed="true"], [aria-current="page"] {
-	font-weight: 500;
+	font-weight: 400;
 	opacity: 1 !important;
 	text-decoration: underline;
 	text-underline-offset: 0.36em;
@@ -207,7 +207,7 @@ small {
 	color: var(--color-on-tile);
 	padding: 0.82em 1.25em;
 	margin-left: auto;
-	font-weight: 400;
+	font-weight: 350;
 }
 #swatches, #tokens, #proof, #textures {
 	display: grid;
@@ -284,7 +284,7 @@ input {
 	line-height: 0.95;
 }
 #proof .sample small {
-	font-weight: 400;
+	font-weight: 350;
 	display: block;
 	font-size: clamp(16px, 1.4vw, 22px);
 	margin-top: 0.9em;
@@ -325,7 +325,7 @@ p, #offline {
 	max-height: 100%;
 }
 #tokens b {
-	font-weight: 400;
+	font-weight: 350;
 }
 #payload {
 	width: 100%;
@@ -563,7 +563,7 @@ p, #offline {
 	bottom: 15%;
 	right: 8%;
 	font-size: clamp(12px, 6.6cqw, 19px);
-	font-weight: 400;
+	font-weight: 350;
 }
 #matrix i {
 	display: none;
@@ -616,7 +616,7 @@ p, #offline {
 	border-top: 1px solid var(--hair);
 }
 #adjust select {
-	font-weight: 400;
+	font-weight: 350;
 	max-width: 7em;
 }
 #adjust label {
@@ -642,7 +642,7 @@ p, #offline {
 	text-align: right;
 	background: #2a2a2e;
 	padding: 5px 3px;
-	font-weight: 400;
+	font-weight: 350;
 }
 .recall {
 	border-top: 1px solid var(--hair);
@@ -663,7 +663,7 @@ p, #offline {
 	background: var(--signal);
 	color: var(--desk);
 	padding: 0.64em;
-	font-weight: 500;
+	font-weight: 400;
 	font-size: 1.08em;
 }
 #receipt {

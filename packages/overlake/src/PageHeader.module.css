@@ -1,6 +1,6 @@
 page-header.class {
 	display: block;
-	padding: calc(17 * var(--rpx)) 0 calc(28 * var(--rpx)) var(--space-1);
+	padding: calc(17 * var(--rpx)) 0 calc(36 * var(--rpx)) var(--space-1);
 
 	> small {
 		display: block;
@@ -8,7 +8,7 @@ page-header.class {
 		font-size: var(--font-size-normal);
 		font-weight: var(--font-weight-semibold);
 		/*
-		 * No letter-spacing: Brahmin spaces and redraws runs of capitals itself
+		 * No letter-spacing: Segnavia spaces and redraws runs of capitals itself
 		 * (its Adaptive Caps, part of `liga`), and browsers switch ligature
 		 * features off wherever letter-spacing is set.
 		 */
@@ -16,7 +16,7 @@ page-header.class {
 	}
 
 	> h1 {
-		margin: calc(-7 * var(--rpx)) 0 0 calc(-3 * var(--rpx));
+		margin: calc(-15 * var(--rpx)) 0 0 calc(-3 * var(--rpx));
 		color: var(--fg-color);
 		font-size: var(--font-size-extra-extra-large);
 		font-weight: var(--font-weight-light);

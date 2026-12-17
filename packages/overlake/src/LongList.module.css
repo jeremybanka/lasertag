@@ -70,7 +70,7 @@ long-list.class {
 				align-items: flex-end;
 				aspect-ratio: 1;
 				position: relative;
-				padding: 0 calc(8 * var(--rpx)) calc(4 * var(--rpx));
+				padding: 0 calc(8 * var(--rpx)) calc(9 * var(--rpx));
 				background: var(--sky-window-tile, var(--color-tile));
 				color: var(--sky-window-on-tile, var(--color-on-tile));
 				isolation: isolate;

@@ -15,7 +15,7 @@ import { TileGrid } from "../src/TileGrid.tsx"
 import { ToggleSwitch } from "../src/ToggleSwitch.tsx"
 
 const DARKNESS = [`10`, `20`, `30`, `40`, `60`, `80`, `k`]
-const WEIGHTS = [100, 200, 300, 400, 500, 600, 700, 800]
+const WEIGHTS = [100, 200, 300, 350, 400, 500, 600, 700]
 
 export function TypeRamp(): SpaElement {
 	return (
@@ -40,10 +40,10 @@ export function TypeRamp(): SpaElement {
 	)
 }
 
-export function BrahminWeights(): SpaElement {
+export function SegnaviaWeights(): SpaElement {
 	return (
 		<demo-page data-wide>
-			<PageHeader application="Metro for the web" title="brahmin" />
+			<PageHeader application="Metro for the web" title="segnavia" />
 			{WEIGHTS.map((weight) => (
 				<demo-weight key={weight} style={{ "font-weight": weight }}>
 					{weight} pack my box with five dozen liquor jugs

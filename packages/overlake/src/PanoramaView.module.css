@@ -55,8 +55,7 @@ panorama-view.class {
 	> h1 {
 		position: relative;
 		width: max-content;
-		margin: calc(-18 * var(--rpx)) 0 calc(-12 * var(--rpx))
-			calc(10 * var(--rpx));
+		margin: calc(-39 * var(--rpx)) 0 calc(9 * var(--rpx)) calc(10 * var(--rpx));
 		color: var(--fg-color);
 		font-size: calc(187 * var(--rpx));
 		font-weight: var(--font-weight-light);

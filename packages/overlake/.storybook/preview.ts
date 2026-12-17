@@ -38,16 +38,19 @@ let skyKey = ``
  * a family, and the weights that family has for Metro's four.
  */
 const TYPEFACES: Record<string, Record<string, string>> = {
-	brahmin: {},
+	segnavia: {},
 	system: {
 		"--font-family": `system-ui, sans-serif`,
 		"--font-weight-light": `300`,
 		"--font-weight-semilight": `300`,
+		"--font-weight-normal": `400`,
+		"--font-weight-semibold": `600`,
 	},
 	serif: {
 		"--font-family": `Georgia, "Times New Roman", serif`,
 		"--font-weight-light": `400`,
 		"--font-weight-semilight": `400`,
+		"--font-weight-normal": `400`,
 		"--font-weight-semibold": `700`,
 	},
 }
@@ -117,7 +120,7 @@ const preview: Preview = {
 				title: `Typeface`,
 				icon: `paragraph`,
 				items: [
-					{ value: `brahmin`, title: `Brahmin` },
+					{ value: `segnavia`, title: `Segnavia` },
 					{ value: `system`, title: `System sans` },
 					{ value: `serif`, title: `System serif` },
 				],
@@ -130,7 +133,7 @@ const preview: Preview = {
 		weather: `cloudy`,
 		daypart: `now`,
 		skyShows: `windows`,
-		typeface: `brahmin`,
+		typeface: `segnavia`,
 	},
 	decorators: [
 		(Story, context) => {

@@ -92,17 +92,17 @@ reference pixels, rounded to a whole device pixel and never thinner than two.
 
 ## Type
 
-The default typeface is Brahmin, in eight weights. It is a default, not a
+The default typeface is Segnavia, in eight weights and an italic. It is a default, not a
 requirement: `--font-family` and the four weight tokens below change the
 typeface everywhere, and the README shows how. overlake uses four weights,
-and maps them onto Brahmin like this:
+and maps them onto Segnavia like this:
 
-| Weight    | Token                     | Brahmin weight |
-| --------- | ------------------------- | -------------- |
-| Light     | `--font-weight-light`     | 200            |
-| SemiLight | `--font-weight-semilight` | 300            |
-| Normal    | `--font-weight-normal`    | 400            |
-| SemiBold  | `--font-weight-semibold`  | 600            |
+| Weight    | Token                     | Segnavia weight |
+| --------- | ------------------------- | --------------- |
+| Light     | `--font-weight-light`     | 200             |
+| SemiLight | `--font-weight-semilight` | 300             |
+| Normal    | `--font-weight-normal`    | 350             |
+| SemiBold  | `--font-weight-semibold`  | 500             |
 
 A number standing where an icon would, like the day on a calendar tile, is
 semibold. Its stems are then as thick as the strokes of the glyphs around it.
@@ -127,7 +127,7 @@ before setting type by hand.
 
 Keep the font’s native spacing at every size and in every case. Never set
 `letter-spacing` on UI text, including headings, numbers, labels and studies.
-When a line is too wide, adjust the type size or layout. Brahmin’s Adaptive
+When a line is too wide, adjust the type size or layout. Segnavia’s Adaptive
 Caps use the `liga` feature to draw and space runs of capitals. Tracking can
 disable that feature in browsers.
 
@@ -323,7 +323,7 @@ millisecond. Nothing is hidden; it just arrives.
 
 | The phone                                                    | Here                                                                     | Why                                            |
 | ------------------------------------------------------------ | ------------------------------------------------------------------------ | ---------------------------------------------- |
-| its own typeface                                             | Brahmin                                                                  | the brief                                      |
+| its own typeface                                             | Segnavia                                                                 | the brief                                      |
 | `#000` ground, grey chrome `#1F1F1F`                         | a page tinted by the sky, chrome laid over it                            | the weather outside                            |
 | Ten standard accent colors                                   | one tile color per sky                                                   | the weather outside                            |
 | Wide tile 356 across                                         | 358, two tiles and a gutter                                              | it lines up with the grid; the phone's did not |
