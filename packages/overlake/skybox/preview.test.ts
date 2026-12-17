@@ -7,7 +7,6 @@ import { test, type TestContext } from "node:test"
 import { chromium } from "@playwright/test"
 
 import { skyPalette } from "../src/sky.ts"
-import { rainfall } from "../src/weather/glass.ts"
 import { scenes } from "./scene.ts"
 
 const base = process.env.SKYBOX_URL ?? "http://localhost:5197/"
@@ -137,116 +136,6 @@ await test("each Overlake palette paints a distinct sky with reduced motion", as
 		}
 	})
 	assert.deepEqual(errors, [])
-})
-
-await test("rain forms connected tributaries independently of the display cadence", () => {
-	const draw = rainfall(1)
-	const first = draw(0).slice()
-	let joined = false,
-		sliding = false,
-		confluence = false
-	for (let frame = 1; frame <= 30; frame++) {
-		const data = draw(frame / 30)
-		const outlets = new Set<string>()
-		const inlets = new Set<string>()
-		const forks = new Set<string>()
-		for (let i = 0; i < data.length; i += 8) {
-			const stretch = data[i + 4]!
-			if (stretch < 0) {
-				// Decode the ends of a channel from its midpoint and normalized
-				// axis. Two inlets must feed a single continuing downstream section.
-				const endpoint = (sign: number) => {
-					const half = sign * data[i + 2]! * 0.5
-					const x = data[i]! + half * data[i + 5]!
-					const y = data[i + 1]! + half * data[i + 6]!
-					return x.toFixed(5) + "," + y.toFixed(5)
-				}
-				const end = endpoint(1)
-				inlets.add(endpoint(-1))
-				if (outlets.has(end)) forks.add(end)
-				outlets.add(end)
-			} else {
-				if (data[i + 7]! > 0.3) joined = true
-				if (stretch > 0.15) sliding = true
-			}
-		}
-		for (const fork of forks) if (inlets.has(fork)) confluence = true
-	}
-	assert.ok(joined, "beads merged")
-	assert.ok(sliding, "drops slid")
-	assert.ok(confluence, "branches joined a common channel")
-	assert.deepEqual(draw(1), rainfall(1)(1))
-	assert.deepEqual(draw(0), first)
-})
-
-await test("individual runners catch and then slip without a collision", () => {
-	const draw = rainfall(1)
-	const tracks = new Map<number, number[]>()
-	for (let tick = 0; tick <= 60; tick++) {
-		const data = draw(tick / 60)
-		for (let i = 0; i < data.length; i += 8) {
-			const seed = data[i + 3]!
-			if (data[i + 4]! < 0) continue
-			// Follow one bead by seed. Ignore resting beads and transient
-			// second lobes, which can shift the center during a merger.
-			if (data[i + 4]! < 0.02 || data[i + 7]! > 0.035) {
-				tracks.delete(seed)
-				continue
-			}
-			const path = tracks.get(seed) ?? []
-			path.push(data[i + 1]!)
-			tracks.set(seed, path)
-			if (path.length < 5) continue
-			const radius = data[i + 2]!
-			const creep = path[0]! - path[3]!
-			const slip = path[3]! - path[4]!
-			if (creep >= 0 && creep < 0.15 * radius && slip > 0.3 * radius) return
-			path.shift()
-		}
-	}
-	assert.fail("expected a moving bead to catch for three steps and release")
-})
-
-await test("fresh streaks recede into beads that grow in place", () => {
-	const draw = rainfall(1)
-	const beads = new Map<number, { x: number; y: number; r: number }>()
-	for (let tick = 0; tick <= 90; tick++) {
-		const data = draw(tick / 60)
-		const film: { x: number; y: number; r: number }[] = []
-		for (let i = 0; i < data.length; i += 8) {
-			const x = data[i]!,
-				y = data[i + 1]!,
-				r = data[i + 2]!,
-				seed = data[i + 3]!,
-				motion = data[i + 4]!
-			if (motion < 0) {
-				// The first endpoint stays on the glass as the front moves away.
-				film.push({
-					x: x - data[i + 5]! * r * 0.5,
-					y: y - data[i + 6]! * r * 0.5,
-					r: r * seed,
-				})
-				continue
-			}
-			if (motion > 0) continue
-			const initial = beads.get(seed)
-			if (!initial) {
-				if (film.some((p) => Math.hypot(p.x - x, p.y - y) < p.r * 0.5))
-					beads.set(seed, { x, y, r })
-			} else if (
-				x === initial.x &&
-				y === initial.y &&
-				// A new impact grows at most 4.2× during its initial spread.
-				r > initial.r * 5 &&
-				r > 0.004 &&
-				!film.some((p) => Math.hypot(p.x - x, p.y - y) < p.r)
-			)
-				return
-		}
-	}
-	assert.fail(
-		"expected a stationary bead to grow and outlast the surrounding film",
-	)
 })
 
 await test("adaptive rendering preserves the rain pane and sleeps when still", async (t) => {

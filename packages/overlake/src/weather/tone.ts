@@ -6,10 +6,14 @@
  * Holding moves the luminance alone, with a soft knee, and works in Oklab so
  * the hue stays. Darkening in light would drain the color, and lightening
  * toward white would fog it.
+ *
+ * Water on the pane comes as a layer of its own, and is put out of focus here
+ * by as much as each surface wants.
  */
 export const tone = `#version 300 es
 precision highp float;
-uniform sampler2D sky;
+uniform sampler2D sky, drops;
+uniform float haze;
 uniform vec3 colors[4];
 uniform int mode;
 uniform bool light;
@@ -70,8 +74,23 @@ vec3 held(vec3 c){
 	}
 	return clamp(fromLab(vec3(next, lab.yz)), 0., 1.);
 }
+// A disc, as a lens blurs. Each tap reads a coarser copy, to fill the gaps.
+vec4 droplets(){
+	float lod = max(0., log2(haze*.5));
+	vec2 texel = 1./vec2(textureSize(drops,0));
+	vec4 sum = textureLod(drops, uv, lod);
+	for(int i=0; i<20; i++){
+		float angle = float(i)*2.39996, away = sqrt((float(i)+.5)/20.)*haze;
+		sum += textureLod(drops, uv+vec2(cos(angle),sin(angle))*away*texel, lod);
+	}
+	return sum/21.;
+}
 void main(){
 	vec3 c = texture(sky,uv).rgb;
+	if(haze > 0.){
+		vec4 water = droplets();
+		c = c*(1.-water.a)+water.rgb;
+	}
 	if(mode == 0){ pixel = vec4(c,1.); return; }
 	if(mode == 2){ pixel = vec4(toSrgb(held(toLinear(c))),1.); return; }
 	float t = dot(c,Y);

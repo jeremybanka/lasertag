@@ -1,6 +1,7 @@
 import { skyHold } from "./sky-shader.ts"
 import { animateSky } from "./weather/animate.ts"
 import { skySceneAt } from "./weather/location.ts"
+import { HAZE } from "./weather/paint.ts"
 
 /**
  * What is on the glass. `deep` has nothing to read on it and shows the
@@ -130,7 +131,7 @@ function copy() {
 				const place = [stamp, r.left, r.top, r.width, r.height].join()
 				if (pane.place === place) continue
 				if (!prepared) {
-					s.sky.map(hold)
+					s.sky.map(hold, hold ? HAZE.text : HAZE.open)
 					prepared = true
 				}
 				pane.place = place

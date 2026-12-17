@@ -105,6 +105,22 @@ vec3 storm(vec2 st, float span, float warmth) {
 		lower += .074*lip+.075*ragged;
 		return mix(mix(lower,upper,transmit),vec3(.69,.754,.795),.11+.23*(1.-st.y));
 	}
+	if (rain) {
+		// The same deck in each hour's own colors. Rain lets less of the sun
+		// through than a dry overcast, so it warms only the lowest folds.
+		vec3 dark = night ? vec3(.092,.081,.08) : dawn ? vec3(.33,.385,.55) : vec3(.12,.1,.235);
+		vec3 pale = night ? vec3(.272,.243,.233) : dawn ? vec3(.655,.69,.84) : vec3(.365,.285,.5);
+		vec3 open = night ? vec3(.43,.378,.36) : dawn ? vec3(.89,.855,.945) : vec3(.565,.43,.66);
+		vec3 low = night ? vec3(.52,.31,.262) : dawn ? vec3(.995,.83,.855) : vec3(.9,.47,.545);
+		// After dark the city lights the whole base from below.
+		float glow = night ? .62*pow(1.-st.y,1.6) : warmth;
+		vec3 upper = mix(pale,open,smoothstep(-.23,.29,high));
+		upper = mix(upper,low,clamp(glow*(.85+high),0.,1.));
+		vec3 lower = mix(dark,pale,light);
+		lower = mix(lower,low,clamp(glow*(.1+.5*light+.5*lip),0.,1.));
+		lower += (.074*lip+.075*ragged)*(night ? .55 : 1.);
+		return mix(lower,upper,.04+.92*transmit);
+	}
 	vec3 deep = dawn ? vec3(.227,.296,.415) : vec3(.087,.094,.173);
 	vec3 grey = dawn ? vec3(.59,.643,.731) : vec3(.34,.305,.411);
 	vec3 ember = dawn ? vec3(1.,.76,.55) : vec3(1.,.48,.20);
@@ -127,7 +143,7 @@ vec4 outside(vec2 st) {
 	// gradients continue past the edge of the skylight.
 	float across = dawn ? st.x : 1.-st.x;
 	float warmth = exp(-1.66*st.y-.63*across);
-	if ((day && rain) || (overcast && (dawn || dusk))) {
+	if (rain || (overcast && (dawn || dusk))) {
 		return vec4(storm(st,span,warmth)+grain()*.006,0.);
 	}
 	vec2 p = vec2((st.x-.5)*span*.76,1.) / (h+.08);
@@ -136,7 +152,7 @@ vec4 outside(vec2 st) {
 	p += dawn ? vec2(31.7,19.2) : day && broken ? vec2(26.,6.) : vec2(5.,2.7);
 	// Shear between levels exposes and obscures the high sheet. Recompute
 	// coverage and lighting from the evolving density at each sample.
-	float age = time*(clearSky ? (night ? 0. : .55) : rain ? 1.25 : 1.);
+	float age = time*(clearSky ? (night ? 0. : .55) : 1.);
 	float veil = vapor((p-vec2(.042,.007)*age)*.73,age*.55);
 	float cloud = vapor((p-vec2(.081,-.013)*age)*1.68+23.,age);
 	float high = turbulence((p-vec2(.027,.002)*age)*vec2(.81,2.65)+veil);
@@ -161,7 +177,6 @@ vec4 outside(vec2 st) {
 			+vec3(.219,.21,.206)*mist*(.46+light)
 			+vec3(.342,.174,.154)*(glow+.24*light);
 		if (snow) deck+=vec3(.065,.061,.061);
-		if (rain) deck+=vec3(.033,.026,.026);
 		sky=mix(stars,deck,cover);
 	} else if (day) {
 		if (snow) {
@@ -206,7 +221,7 @@ vec4 outside(vec2 st) {
 			float thickness = smoothstep(-.24,.3,density);
 			vec3 deck = base + vec3(.34,.285,.27)*(1.-thickness)
 				+vec3(.47,.205,.128)*flare+.10*high;
-			sky=mix(sky,deck,(rain ? .78 : .45)+.21*thickness);
+			sky=mix(sky,deck,.45+.21*thickness);
 			if (snow) sky=mix(sky,vec3(.84,.848,.953),dawn ? .34 : .16);
 		}
 	}
