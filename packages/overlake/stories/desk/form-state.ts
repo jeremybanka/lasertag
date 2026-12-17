@@ -101,3 +101,9 @@ export function resetForm(): void {
 	for (const name of Object.keys(NUMBERS)) resetState(formNumberAtoms, name)
 	resetState(formNoteAtoms, `book`)
 }
+
+/** What is being typed into a number, until it is done with. */
+export const formDraftAtoms = atomFamily<string | undefined, string>({
+	key: `formDraft`,
+	default: undefined,
+})

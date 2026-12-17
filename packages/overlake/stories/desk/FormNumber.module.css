@@ -1,0 +1,62 @@
+/*
+ * The text box's slab with a figure in it. Until it is being typed in, the
+ * whole of it is a handle to drag across, and the pointer says so.
+ */
+form-number.class {
+	display: flex;
+	align-items: center;
+	gap: calc(8 * var(--rpx));
+	box-sizing: border-box;
+	width: 100%;
+	min-width: 0;
+	height: var(--form-control-height, calc(28 * var(--rpx)));
+	padding: 0 calc(8 * var(--rpx));
+	border: var(--stroke) solid transparent;
+	background: var(--field-color);
+	color: var(--field-ink);
+	font-size: var(--font-size-small);
+	line-height: 1;
+	cursor: ew-resize;
+	touch-action: pan-y;
+	-webkit-user-select: none;
+	user-select: none;
+
+	> span,
+	> small {
+		flex: none;
+		color: color-mix(in srgb, var(--field-ink) 62%, transparent);
+		font-size: inherit;
+	}
+
+	> input {
+		appearance: none;
+		flex: 1;
+		width: 0;
+		min-width: 0;
+		height: 100%;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		background: none;
+		color: inherit;
+		caret-color: var(--field-ink);
+		font: inherit;
+		/* cspell:ignore nums */
+		font-variant-numeric: tabular-nums;
+		outline: none;
+
+		&:not(:focus) {
+			pointer-events: none;
+		}
+	}
+
+	&:hover {
+		background: color-mix(in srgb, var(--field-edit-color) 88%, transparent);
+	}
+
+	&:focus-within {
+		border-color: var(--color-accent);
+		background: var(--field-edit-color);
+		cursor: text;
+	}
+}

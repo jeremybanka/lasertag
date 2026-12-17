@@ -4,31 +4,35 @@ import { useGetter } from "@atom.io/spa"
 import { IconButton } from "../../src/IconButton.tsx"
 import { NoiseGrain } from "../../src/NoiseGrain.tsx"
 import { SigilMark } from "../../src/SigilMark.tsx"
-import { SkyLight } from "../../src/SkyLight.tsx"
 import { SkyWindow } from "../../src/SkyWindow.tsx"
-import { chapterAt, clock } from "./disc-data.ts"
+import { clock } from "./disc-data.ts"
 import {
 	discSelector,
 	historyAtom,
+	momentAtom,
 	play,
 	playerAtom,
 	pressAtom,
 	redo,
+	show,
 	showingAtom,
 	undo,
 } from "./disc-state.ts"
 import { DiscLive } from "./DiscLive.tsx"
 import { DiscPicture } from "./DiscPicture.tsx"
-import { DiscStrip } from "./DiscStrip.tsx"
+import { DiscTimeline } from "./DiscTimeline.tsx"
 import { DiscWords } from "./DiscWords.tsx"
 import css from "./DiscWorkbench.module.css"
 
 /**
  * A disc authoring tool that fits whatever it is given, from a phone to a
- * wall. One idea carries it across: the picture takes the start of the long
- * side, and the words follow. Tall, the words are under it, and wide, beside
- * it. With room to spare the disc in the player joins them, and past that the
- * room goes to the sky, not to longer lines.
+ * wall. The picture is the work, so it takes the room first. It stands on an
+ * opening onto the sky that hangs from the top of the window, with air all
+ * round it for the handles. The bar stands on the bottom between the same
+ * two margins, and the feature's timeline runs between the two. The words go
+ * under the timeline when the window is tall, and beside the picture when it
+ * is wide. With room to spare the disc in the player joins them, and what is
+ * left after that is sky.
  *
  * Every part is here at every size, and the layout is only CSS, so nothing
  * is lost hold of while the window changes. How close things are packed
@@ -40,18 +44,18 @@ export function DiscWorkbench(props: { touch?: boolean }): SpaElement {
 	const getHistory = useGetter(historyAtom)
 	const getPress = useGetter(pressAtom)
 	const getPlayer = useGetter(playerAtom)
-	const where = (): string => {
+	const getMoment = useGetter(momentAtom)
+	const menu = (): string | undefined => {
 		const showing = getShowing()
-		if (`menu` in showing) return `${showing.menu} menu`
-		const disc = getDisc()
-		const chapter = disc.chapters[chapterAt(disc, showing.time)]
-		return `${chapter?.name} ${clock(showing.time)}`
+		return `menu` in showing ? showing.menu : undefined
 	}
 	const id = (): string => getPress().pressing ?? getPress().done[0]?.id ?? ``
 	return (
 		<disc-workbench
 			class={css.class}
 			data-touch={props.touch ? `` : undefined}
+			// A press anywhere in it is enough for its keys to work.
+			tabIndex={-1}
 			onKeyDown={(event) => {
 				if (!(event.ctrlKey || event.metaKey) || event.key !== `z`) return
 				event.preventDefault()
@@ -61,20 +65,45 @@ export function DiscWorkbench(props: { touch?: boolean }): SpaElement {
 		>
 			<NoiseGrain />
 			<bench-frame data-playing={getPlayer().playing ? `` : undefined}>
+				<bench-sky>
+					<SkyWindow depth="type" />
+				</bench-sky>
 				<header>
 					<small>{getDisc().name}</small>
-					<span>{where()}</span>
+					<nav>
+						{getDisc().menus.map(({ id: name }) => (
+							<button
+								key={name}
+								type="button"
+								aria-current={menu() === name ? `true` : undefined}
+								onClick={() => {
+									show({ menu: name })
+								}}
+							>
+								{name}
+							</button>
+						))}
+						<button
+							type="button"
+							aria-current={menu() === undefined ? `true` : undefined}
+							onClick={() => {
+								show({ time: getMoment() })
+							}}
+						>
+							subtitles
+						</button>
+					</nav>
+					<span>{menu() === undefined ? clock(getMoment()) : ``}</span>
 				</header>
 				<bench-stage>
 					<DiscPicture />
-					<DiscStrip />
 				</bench-stage>
+				<bench-time>
+					<DiscTimeline />
+				</bench-time>
 				<bench-words>
 					<DiscWords />
 				</bench-words>
-				<bench-sky>
-					<SkyLight x={[0, 1]} />
-				</bench-sky>
 				<bench-live>
 					<DiscLive />
 				</bench-live>

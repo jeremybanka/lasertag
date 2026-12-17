@@ -22,7 +22,8 @@ export function place(layer: Layer): Record<string, string> {
 	}
 }
 
-function cueStyle(look: CueLook): Record<string, number | string> {
+/** How the subtitles are set, for the one on screen and the hand on it. */
+export function cueStyle(look: CueLook): Record<string, number | string> {
 	return {
 		"--cue-size": look.size,
 		"--cue-y": look.y,
@@ -45,6 +46,8 @@ export function DiscScreen(props: {
 	time?: number
 	lit?: string | undefined
 	subtitles?: boolean
+	/** What is being written over it, which is not shown twice. */
+	writing?: string | undefined
 }): SpaElement {
 	const chapter = (): number => chapterAt(props.disc, props.time ?? 0)
 	/** How far through its chapter the feature is, which pans the still. */
@@ -54,7 +57,7 @@ export function DiscScreen(props: {
 		return Math.min(1, Math.max(0, ((props.time ?? 0) - from) / (to - from)))
 	}
 	const cue = (): string | undefined =>
-		props.subtitles === false
+		props.subtitles === false || props.writing === `cue`
 			? undefined
 			: cueAt(props.disc, props.time ?? 0)?.words
 	return (
@@ -78,6 +81,7 @@ export function DiscScreen(props: {
 						key={layer.id}
 						data-kind={layer.kind}
 						data-lit={props.lit === layer.id ? `` : undefined}
+						data-writing={props.writing === layer.id ? `` : undefined}
 						style={{ ...place(layer), "--layer-size": layer.size }}
 					>
 						{layer.kind === `art` ? (

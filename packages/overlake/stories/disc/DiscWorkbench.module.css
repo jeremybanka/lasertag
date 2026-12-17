@@ -13,58 +13,126 @@ disc-workbench.class {
 	container-type: size;
 	background: var(--bg-color);
 	color: var(--fg-color);
+	outline: none;
 
 	--edge: var(--space-2);
 	--bar: var(--touch-target);
+	/* Air round the picture, for the handles of what fills it. */
+	--air: calc(18 * var(--rpx));
 	--form-row-height: calc(34 * var(--rpx));
 	--form-control-height: calc(28 * var(--rpx));
-	--strip-height: calc(60 * var(--rpx));
+	--still-height: calc(44 * var(--rpx));
+	/* How wide a handle is, and how far one on a subtitle's end stands out. */
+	--grip: calc(24 * var(--rpx));
+	--grip-reach: 0px;
 
 	/* Close together for a mouse, far enough apart for a finger. */
 	&[data-touch] {
 		--form-row-height: calc(58 * var(--rpx));
 		--form-control-height: calc(48 * var(--rpx));
+		--grip: calc(48 * var(--rpx));
+		--grip-reach: calc(30 * var(--rpx));
 	}
 
 	@media (pointer: coarse) {
 		--form-row-height: calc(58 * var(--rpx));
 		--form-control-height: calc(48 * var(--rpx));
+		--grip: calc(48 * var(--rpx));
+		--grip-reach: calc(30 * var(--rpx));
 	}
 
-	/* Tall: the picture as wide as it goes, with the words under it. */
+	/* Tall: the picture as wide as it goes, then the timeline, then the words. */
 	> bench-frame {
-		--picture: min(100cqw - 2 * var(--edge), 50cqh * 1.5);
-		--words-inset: var(--edge);
+		--head: calc(94 * var(--rpx));
+		/* The timeline, with the gaps over and under it. */
+		--time: calc(
+			var(--still-height) + var(--form-control-height) + 58 * var(--rpx)
+		);
+		--picture: min(
+			100cqw - 2 * var(--edge) - 2 * var(--air),
+			72cqh,
+			(
+				100cqh - var(--head) - var(--air) - var(--time) - var(--bar) -
+					230 * var(--rpx)
+			) *
+				1.5
+		);
 		position: relative;
 		display: grid;
 		height: 100cqh;
 		grid-template:
-			"head" auto
-			"stage" auto
+			"head" var(--head)
+			"stage" calc(var(--picture) / 1.5 + var(--air))
+			"time" var(--time)
 			"words" minmax(0, 1fr)
 			"bar" var(--bar)
 			/ minmax(0, 1fr);
 
+		/* The opening hangs from the top, between the margins the bar stands in. */
+		> bench-sky {
+			grid-row: head-start / stage-end;
+			grid-column: stage;
+			position: relative;
+			isolation: isolate;
+			display: block;
+			margin: 0 var(--edge);
+			background: var(--sky-window-ground, var(--bg-soft-1));
+		}
+
 		> header {
 			grid-area: head;
-			display: flex;
+			position: relative;
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) max-content;
+			align-content: end;
 			align-items: baseline;
-			gap: var(--space-1);
-			padding: calc(14 * var(--rpx)) var(--edge) calc(10 * var(--rpx));
+			margin: 0 calc(var(--edge) + var(--air));
+			padding-bottom: calc(10 * var(--rpx));
+			color: var(--sky-window-ink, var(--fg-color));
 			white-space: nowrap;
 
 			> small {
 				font-size: var(--font-size-normal);
 				font-weight: var(--font-weight-semibold);
+				line-height: 1.3;
 				/* No letter-spacing: it would switch off Segnavia's Adaptive Caps. */
 				text-transform: uppercase;
 			}
 
+			> nav {
+				display: flex;
+				grid-row: 2;
+				grid-column: 1 / -1;
+				gap: calc(18 * var(--rpx));
+				font-size: calc(36 * var(--rpx));
+				font-weight: var(--font-weight-semilight);
+				line-height: 1.2;
+				text-transform: lowercase;
+
+				> button {
+					appearance: none;
+					margin: 0;
+					padding: 0;
+					border: 0;
+					background: none;
+					color: color-mix(in srgb, currentcolor 62%, transparent);
+					font: inherit;
+					text-transform: inherit;
+					cursor: pointer;
+
+					&:hover,
+					&[aria-current] {
+						color: inherit;
+					}
+
+					&:focus-visible {
+						outline: var(--stroke) solid var(--color-accent);
+					}
+				}
+			}
+
 			> span {
-				overflow: hidden;
-				color: var(--fg-soft-2);
-				font-size: var(--font-size-small);
-				text-overflow: ellipsis;
+				font-size: var(--font-size-normal);
 				/* cspell:ignore nums */
 				font-variant-numeric: tabular-nums;
 			}
@@ -72,25 +140,25 @@ disc-workbench.class {
 
 		> bench-stage {
 			grid-area: stage;
-			display: grid;
-			align-content: start;
-			gap: var(--space-1);
+			display: block;
 			width: var(--picture);
-			margin-left: var(--edge);
+			margin-left: calc(var(--edge) + var(--air));
+		}
+
+		> bench-time {
+			grid-area: time;
+			display: block;
+			min-width: 0;
+			padding: calc(12 * var(--rpx)) var(--edge) 0;
 		}
 
 		> bench-words {
 			grid-area: words;
 			display: block;
+			container-type: size;
 			min-width: 0;
 			min-height: 0;
-			padding-top: var(--space-2);
-		}
-
-		> bench-sky {
-			display: none;
-			grid-area: sky;
-			position: relative;
+			margin: 0 var(--edge);
 		}
 
 		> bench-live {
@@ -110,8 +178,12 @@ disc-workbench.class {
 				display: block;
 			}
 
+			> bench-sky,
 			> bench-stage,
-			> bench-words {
+			> bench-time,
+			> bench-words,
+			> header > nav,
+			> header > span {
 				visibility: hidden;
 			}
 		}
@@ -152,22 +224,48 @@ disc-workbench.class {
 		}
 	}
 
-	/* Wide: the picture at the start of the long side, the words after it. */
+	/* Wide: the words go beside the picture. The timeline has the whole width. */
 	@container (min-aspect-ratio: 21/20) and (min-width: 36rem) {
 		> bench-frame {
+			--head: calc(62 * var(--rpx));
+			--least: min(18rem, 42cqw);
+			/* What is neither the picture nor the words. */
+			--rest: calc(2 * var(--edge) + 2 * var(--air) + var(--space-2));
 			--picture: min(
-				50cqw,
-				(100cqh - var(--bar) - var(--strip-height) - 110 * var(--rpx)) * 1.5
+				(100cqh - var(--head) - var(--air) - var(--time) - var(--bar)) * 1.5,
+				100cqw - var(--rest) - var(--least)
 			);
-			--words-inset: 0px;
 			grid-template:
-				"head head" auto
+				"head words" var(--head)
 				"stage words" minmax(0, 1fr)
+				"time time" var(--time)
 				"bar bar" var(--bar)
-				/ calc(var(--picture) + var(--edge)) minmax(0, 1fr);
+				/ minmax(0, 1fr)
+				calc(
+					clamp(var(--least), 100cqw - var(--rest) - var(--picture), 36.5rem) +
+						var(--edge)
+				);
+			column-gap: var(--space-2);
+
+			> bench-sky {
+				margin-right: 0;
+			}
+
+			> header {
+				grid-template-columns: max-content minmax(0, 1fr) max-content;
+				column-gap: var(--space-2);
+				margin-right: var(--air);
+
+				> nav {
+					grid-row: 1;
+					grid-column: 2;
+					font-size: calc(32 * var(--rpx));
+				}
+			}
 
 			> bench-words {
-				padding: 0 0 0 var(--edge);
+				margin: 0 var(--edge) 0 0;
+				padding-top: calc(14 * var(--rpx));
 			}
 
 			> bench-live {
@@ -177,6 +275,7 @@ disc-workbench.class {
 				);
 				--live-flow: column wrap;
 				--remote-top: 0;
+				grid-row: stage-start / time-end;
 			}
 
 			> footer > bar-said {
@@ -186,50 +285,117 @@ disc-workbench.class {
 		}
 	}
 
-	/* Short: the name goes, and the picture has its line. */
-	@container (max-height: 25rem) and (min-aspect-ratio: 21/20) {
+	/* Too narrow for both, the picture's names matter more than the disc's. */
+	@container (min-aspect-ratio: 21/20) and (max-width: 50rem) {
+		> bench-frame > header {
+			grid-template-columns: minmax(0, 1fr);
+
+			> small,
+			> span {
+				display: none;
+			}
+
+			> nav {
+				grid-column: 1;
+			}
+		}
+	}
+
+	/* Short: the names go over the words, and the picture has their line. */
+	@container (max-height: 26rem) and (min-aspect-ratio: 21/20) {
+		--still-height: calc(14 * var(--rpx));
+
 		> bench-frame {
-			--picture: min(
-				50cqw,
-				(100cqh - var(--bar) - var(--strip-height) - 64 * var(--rpx)) * 1.5
+			--head: calc(46 * var(--rpx));
+			--time: calc(
+				var(--still-height) + var(--form-control-height) + 44 * var(--rpx)
 			);
+			--picture: min(
+				(100cqh - 2 * var(--air) - var(--time) - var(--bar)) * 1.5,
+				100cqw - var(--rest) - var(--least)
+			);
+			grid-template:
+				"stage head" var(--head)
+				"stage words" minmax(0, 1fr)
+				"time time" var(--time)
+				"bar bar" var(--bar)
+				/ minmax(0, 1fr)
+				calc(
+					clamp(var(--least), 100cqw - var(--rest) - var(--picture), 36.5rem) +
+						var(--edge)
+				);
+
+			> bench-sky {
+				grid-row: stage;
+			}
 
 			> header {
-				visibility: hidden;
-				height: var(--space-1);
-				padding: 0;
+				margin: 0 var(--edge) 0 calc(30 * var(--rpx));
+
+				grid-template-columns: minmax(0, 1fr) max-content;
+
+				> small {
+					display: none;
+				}
+
+				> nav {
+					grid-column: 1;
+				}
+			}
+
+			> bench-stage {
+				margin-top: var(--air);
+			}
+
+			> bench-words {
+				--words-heading: calc(26 * var(--rpx));
+				padding-top: 0;
+			}
+
+			> bench-time {
+				padding-top: calc(4 * var(--rpx));
+			}
+
+			> bench-live {
+				padding-top: var(--air);
 			}
 		}
 	}
 
 	/*
-	 * Expansive: the disc in the player stands beside the one being made. The
-	 * words have two columns before the sky has more than a strip.
+	 * Expansive: the disc in the player stands at the end, level with the one
+	 * being made.
 	 */
-	@container (min-aspect-ratio: 5/4) and (min-width: 76rem) {
+	@container (min-aspect-ratio: 5/4) and (min-width: 100rem) {
 		> bench-frame {
-			--picture: min(
-				36cqw,
-				(100cqh - var(--bar) - var(--strip-height) - 110 * var(--rpx)) * 1.5
+			--live: min(23cqw, 27rem);
+			--rest: calc(
+				2 * var(--edge) + 2 * var(--air) + 2 * var(--space-2) + var(--live)
 			);
-			--live: min(27cqw, 760 * var(--rpx));
-			--words-fill: balance;
 			grid-template:
-				"head head sky live" auto
-				"stage words sky live" minmax(0, 1fr)
-				"bar bar bar bar" var(--bar)
-				/ calc(var(--picture) + var(--edge)) minmax(0, 1fr)
-				clamp(3rem, 100cqw - var(--picture) - var(--live) - 49rem, 24cqw)
-				calc(var(--live) + 2 * var(--edge));
+				"head words live" var(--head)
+				"stage words live" minmax(0, 1fr)
+				"time time time" var(--time)
+				"bar bar bar" var(--bar)
+				/ minmax(0, 1fr)
+				clamp(
+					var(--least),
+					100cqw - var(--rest) - var(--picture),
+					36.5rem
+				)
+				calc(var(--live) + var(--edge));
 
-			> bench-stage,
 			> bench-words {
-				visibility: visible;
+				margin-right: 0;
 			}
 
-			> bench-sky {
-				display: block;
-				grid-row: 1 / -1;
+			> bench-sky,
+			> bench-stage,
+			> bench-time,
+			> bench-words,
+			> header > nav,
+			> header > span {
+				visibility: visible;
 			}
 
 			> bench-live {
@@ -237,7 +403,7 @@ disc-workbench.class {
 				--live-flow: column nowrap;
 				display: block;
 				grid-area: live;
-				padding: calc(48 * var(--rpx)) var(--edge) 0;
+				padding: var(--head) var(--edge) 0 0;
 			}
 		}
 	}

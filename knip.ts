@@ -60,6 +60,10 @@ export default {
 				// galley.md writes README.md from it, running what it imports.
 				"README.mdx",
 			],
+			ignoreDependencies: [
+				// The typeface, which src/segnavia.css imports.
+				"@librefonts/segnavia",
+			],
 			project: [
 				"*.{ts,mdx}",
 				"{src,stories,skybox,scripts,tests,examples,.storybook}/**/*.{ts,tsx}",

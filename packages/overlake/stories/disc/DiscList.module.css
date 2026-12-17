@@ -2,15 +2,6 @@ disc-list.class {
 	display: block;
 	min-width: 0;
 
-	> header {
-		padding: 0 0 calc(10 * var(--rpx)) calc(30 * var(--rpx));
-		font-size: calc(32 * var(--rpx));
-		font-weight: var(--font-weight-semilight);
-		line-height: 1.2;
-		text-transform: lowercase;
-		white-space: nowrap;
-	}
-
 	> ul {
 		display: grid;
 		grid-template-columns: max-content minmax(0, 1fr) max-content;

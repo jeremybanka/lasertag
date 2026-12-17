@@ -45,6 +45,10 @@ disc-screen.class {
 			background: rgb(244 241 234 / 0.2);
 		}
 
+		&[data-writing] {
+			color: transparent;
+		}
+
 		> img {
 			width: 100%;
 			height: 100%;

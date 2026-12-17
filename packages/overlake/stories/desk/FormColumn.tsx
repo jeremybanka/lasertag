@@ -8,12 +8,13 @@ import css from "./FormColumn.module.css"
  * line up down the column the way figures do in a timetable.
  */
 export function FormColumn(props: {
-	title: string
+	/** Left out where a pivot already says it. */
+	title?: string
 	children?: Children
 }): SpaElement {
 	return (
 		<form-column class={css.class}>
-			<header>{props.title}</header>
+			{props.title === undefined ? null : <header>{props.title}</header>}
 			<column-rows>{props.children}</column-rows>
 		</form-column>
 	)

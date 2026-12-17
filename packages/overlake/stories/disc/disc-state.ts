@@ -1,7 +1,8 @@
-import { atom, getState, selector, setState } from "atom.io"
+import { atom, atomFamily, getState, selector, setState } from "atom.io"
 
 import type { Cue, CueLook, Disc, Goal, Layer, Menu } from "./disc-data.ts"
 import { chapterAt, SIGNAL_ARCHIVE } from "./disc-data.ts"
+import type { Guide } from "./disc-grips.ts"
 
 /*
  * Nothing here knows the size of the window. A layout that changes while
@@ -40,6 +41,29 @@ export const momentAtom = atom<number>({
 	default: SIGNAL_ARCHIVE.cues[0]?.from ?? SIGNAL_ARCHIVE.from,
 })
 export const layerAtom = atom<string>({ key: `discLayer`, default: `feature` })
+
+/** The lines that what is in hand is level with, in each picture and timeline. */
+export const guideAtoms = atomFamily<Guide[], string>({
+	key: `discGuides`,
+	default: [],
+})
+/** What is being written in each picture: a layer, or a subtitle. */
+export const writingAtoms = atomFamily<string | undefined, string>({
+	key: `discWriting`,
+	default: undefined,
+})
+
+/**
+ * The words come in two sides: what there is, and what is in hand. Each side
+ * has one part open. Where there is room for only one side, `front` says
+ * which. Both are kept whatever the room, so a window pulled narrow and wide
+ * again comes back as it was.
+ */
+export type Side = `hand` | `what`
+export const partsAtom = atom<{ front: Side; open: Record<string, string> }>({
+	key: `discParts`,
+	default: { front: `what`, open: {} },
+})
 
 /** The disc in the player: a menu with one button lit, or the feature. */
 export type Player = {
@@ -132,11 +156,7 @@ function press(deed: string): void {
  * Change the disc. `grip` says what is being changed, and while it stays the
  * same the changes are one step to undo: a drag, or a word being typed.
  */
-export function edit(
-	deed: string,
-	grip: string,
-	change: (disc: Disc) => Disc,
-): void {
+function edit(deed: string, grip: string, change: (disc: Disc) => Disc): void {
 	setState(historyAtom, (now) => ({
 		disc: change(now.disc),
 		past:
@@ -217,11 +237,52 @@ export function editCue(id: string, deed: string, change: Partial<Cue>): void {
 	}))
 }
 
+export function editChapter(index: number, at: number): void {
+	edit(`moved a chapter`, `chapter/${index}`, (disc) => ({
+		...disc,
+		chapters: disc.chapters.map((each, place) =>
+			place === index ? { ...each, at } : each,
+		),
+	}))
+}
+
 export function editLook(deed: string, change: Partial<CueLook>): void {
 	edit(deed, `look/${Object.keys(change).join()}`, (disc) => ({
 		...disc,
 		look: { ...disc.look, ...change },
 	}))
+}
+
+/** Go to a moment and keep hold: where a hand on the timeline goes. */
+export function follow(time: number): void {
+	setState(showingAtom, { time })
+	setState(momentAtom, time)
+}
+
+/** Open a part of the words, and bring its side to the front. */
+export function openPart(mode: string, side: Side, part: string): void {
+	setState(partsAtom, ({ open }) => ({
+		front: side,
+		open: { ...open, [`${mode}/${side}`]: part },
+	}))
+}
+
+/** Something was taken in hand in the picture, so its numbers come forward. */
+function bringHand(mode: string, part: string): void {
+	const open = getState(partsAtom).open[`${mode}/hand`]
+	openPart(mode, `hand`, open === undefined || open === `discs` ? part : open)
+}
+
+export function takeLayer(id: string): void {
+	if (id !== getState(layerAtom)) {
+		letGo()
+		setState(layerAtom, id)
+	}
+	bringHand(`menu`, `layer`)
+}
+
+export function takeCue(): void {
+	bringHand(`time`, `cue`)
 }
 
 /** Show a menu or a moment in the picture. A menu comes with a layer in hand. */
@@ -248,7 +309,7 @@ function playerButtons(): Layer[] {
 	)
 }
 
-function follow(goal: Goal | undefined): void {
+function lead(goal: Goal | undefined): void {
 	if (goal === undefined) return
 	if (`menu` in goal) {
 		setState(playerAtom, (now) => ({ ...now, menu: goal.menu, lit: 0 }))
@@ -260,7 +321,7 @@ function follow(goal: Goal | undefined): void {
 
 /** The player's ok: follow the lit button. */
 export function enter(): void {
-	follow(playerButtons()[getState(playerAtom).lit]?.goal)
+	lead(playerButtons()[getState(playerAtom).lit]?.goal)
 }
 
 /** An arrow of the remote: the nearest button that way, as a player finds it. */

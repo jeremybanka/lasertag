@@ -17,7 +17,7 @@ form-column.class {
 			position: absolute;
 			top: 0;
 			left: 100%;
-			width: calc(56 * var(--rpx));
+			width: var(--form-tail, calc(56 * var(--rpx)));
 			height: 1px;
 		}
 	}

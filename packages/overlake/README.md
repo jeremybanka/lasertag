@@ -849,17 +849,18 @@ of the library yet. What it tries:
   being typed; A and D, H and L and the sideways arrows change the row they
   are on. What each phone-surface control became:
 
-  | Phone                  | Desk         | What changed                                             |
-  | ---------------------- | ------------ | -------------------------------------------------------- |
-  | `TextBox`              | `FormField`  | one row tall; the name sits beside it, not above         |
-  | `ListPicker`           | `FormPicker` | type to narrow; the list floats and never moves the rows |
-  | `RadioButton`          | `FormChoice` | every option in view on one line, like a pivot           |
-  | `CheckBox`             | `FormCheck`  | a 16 pixel box; Space ticks it                           |
-  | `ToggleSwitch`         | `FormSwitch` | small enough for a row; left and right set it            |
-  | `RangeSlider`          | `FormSlider` | a hairline with its figure; the wheel steps it           |
-  | `PushButton`           | `FormButton` | one row tall; it can print its key                       |
-  | `DatePicker`           | `FormDate`   | see below                                                |
-  | `PageHeader`, `AppBar` | `FormSheet`  | a heading above and a line of keys below                 |
+  | Phone                  | Desk         | What changed                                               |
+  | ---------------------- | ------------ | ---------------------------------------------------------- |
+  | `TextBox`              | `FormField`  | one row tall; the name sits beside it, not above           |
+  | `ListPicker`           | `FormPicker` | type to narrow; the list floats and never moves the rows   |
+  | `RadioButton`          | `FormChoice` | every option in view on one line, like a pivot             |
+  | `CheckBox`             | `FormCheck`  | a 16 pixel box; Space ticks it                             |
+  | `ToggleSwitch`         | `FormSwitch` | small enough for a row; left and right set it              |
+  | `RangeSlider`          | `FormSlider` | a hairline with its figure; the wheel steps it             |
+  |                        | `FormNumber` | a figure to type, or a short sum; drag across it to run it |
+  | `PushButton`           | `FormButton` | one row tall; it can print its key                         |
+  | `DatePicker`           | `FormDate`   | see below                                                  |
+  | `PageHeader`, `AppBar` | `FormSheet`  | a heading above and a line of keys below                   |
 
 - **A date you type or walk.** The desk's date field shows `2026-12-04` and
   takes eight digits straight into it, each replacing the figure it stands
