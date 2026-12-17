@@ -20,7 +20,7 @@ export const DEFAULT_SCALE = 1.25
 const CLOUD_SPEED = 0.25
 
 /** How far out of focus the water on the pane is, in CSS pixels. */
-const HAZE = 5
+const HAZE = 3
 
 /** A four-stop ramp, the light held for ink, or the sky as it is. */
 export type SkyTone = number[] | Hold | null

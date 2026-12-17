@@ -132,6 +132,28 @@ void describe(`rain on the glass`, () => {
 		assert.ok(ran > 5)
 	})
 
+	void test(`drops do not rest all but touching`, () => {
+		const draw = rainfall(1)
+		let before = new Map<string, number>()
+		for (let step = 0; step <= 600; step++) {
+			const still = read(draw(step / 60)).drops.filter(
+				({ speed }) => speed === 0,
+			)
+			const close = new Map<string, number>()
+			for (const [i, a] of still.entries())
+				for (const b of still.slice(i + 1)) {
+					const gap = Math.hypot(a.x - b.x, a.y - b.y) - a.r - b.r
+					if (gap > 0.3 * Math.min(a.r, b.r)) continue
+					const pair = `${a.seed} ${b.seed}`
+					const steps = (before.get(pair) ?? 0) + 1
+					// One that has just grown or moved joins its neighbor next.
+					assert.ok(steps <= 2, `${pair} at ${step}`)
+					close.set(pair, steps)
+				}
+			before = close
+		}
+	})
+
 	void test(`a trail is almost as wide as the drop it follows`, () => {
 		const { drops, films } = read(rainfall(1)(3))
 		let trails = 0
@@ -204,7 +226,7 @@ void describe(`rain on the glass`, () => {
 	void test("individual runners catch and then slip without a collision", () => {
 		const draw = rainfall(1)
 		const tracks = new Map<number, number[]>()
-		for (let tick = 0; tick <= 60; tick++) {
+		for (let tick = 0; tick <= 600; tick++) {
 			const data = draw(tick / 60)
 			for (let i = 0; i < data.length; i += 8) {
 				const seed = data[i + 3]!
