@@ -1,6 +1,5 @@
 import { check } from "./proof.ts"
 import { tuner } from "./tune.ts"
-import { glassStrength } from "../../src/sky-windows.ts"
 import { grainImage } from "../../src/grain.ts"
 import {
 	SKY_CONDITIONS,
@@ -10,7 +9,7 @@ import {
 	type SkyCondition,
 	type Daypart,
 } from "../../src/sky.ts"
-import { skyRamp } from "../../src/sky-shader.ts"
+import { skyRamp } from "./ramp.ts"
 import { animateSky } from "../../src/weather/animate.ts"
 import { paint } from "../../src/weather/paint.ts"
 import {
@@ -200,7 +199,7 @@ function sample() {
 			ctx.globalAlpha =
 				i === 2
 					? Number(css("grain-tile-opacity"))
-					: amount * glassStrength(i === 0 ? "deep" : "quiet")
+					: amount * (i === 0 ? 1 : 0.45)
 			ctx.globalCompositeOperation = (
 				i === 2 ? css("grain-tile-blend") : mode
 			) as GlobalCompositeOperation

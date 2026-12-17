@@ -1,5 +1,7 @@
 import type { Daypart, SkyCondition } from "./sky.ts"
 import { animateSky } from "./weather/animate.ts"
+import type { Hold } from "./weather/hold.ts"
+import { holdFor } from "./weather/hold.ts"
 export type SkyScene = { condition: SkyCondition; daypart: Daypart }
 
 export type SkyPainterOptions = {
@@ -55,14 +57,29 @@ function toRgb(color: string): Rgb {
 	return [r / 255, g / 255, b / 255]
 }
 
-export function skyRamp(canvas: Element, ground = "--bg-color", tile = false) {
+function skyRamp(canvas: Element, ground = "--bg-color") {
 	const style = getComputedStyle(canvas)
 	return COLOR_TOKENS.flatMap((token, i) =>
-		toRgb(
-			style.getPropertyValue(
-				tile ? "--sky-tile-" + (i + 1) : i === 0 ? ground : token,
-			),
-		),
+		toRgb(style.getPropertyValue(i === 0 ? ground : token)),
+	)
+}
+
+/**
+ * The hold that keeps these color tokens readable on the sky, each at its
+ * ratio. White cloud turns the tile color as it darkens. `distinct` keeps the
+ * darkest of it lighter than a dark page.
+ */
+export function skyHold(
+	element: Element,
+	inks: readonly [token: string, ratio: number][],
+	distinct = false,
+): Hold {
+	const style = getComputedStyle(element)
+	const color = (token: string) => toRgb(style.getPropertyValue(token))
+	return holdFor(
+		inks.map(([token, ratio]) => [color(token), ratio]),
+		color("--color-tile"),
+		distinct ? color("--bg-color") : undefined,
 	)
 }
 

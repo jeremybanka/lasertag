@@ -1,7 +1,7 @@
 /*
  * The sign is cut from the element with a clip path, not a mask image: an
  * image has to load, and until it does the whole square shows. Each look is
- * only what fills the shape.
+ * only what fills the shape, `--sigil-cut`.
  *
  * `--sigil-size` runs from 0 for an icon to 1 for a sign that fills a window.
  * The bigger it is, the less it needs to be seen.
@@ -11,6 +11,7 @@ sigil-mark.class {
 	display: block;
 	width: calc(62 * var(--rpx));
 	aspect-ratio: 1;
+	clip-path: var(--sigil-cut);
 	pointer-events: none;
 
 	&[data-look="ink"] {
@@ -29,21 +30,57 @@ sigil-mark.class {
 		background: rgb(255 255 255 / calc(0.24 * var(--sigil-force)));
 	}
 
-	/* The glass goes toward the surface beside it. */
+	/*
+	 * One step toward the page's lightness, the same on any sky. Contrast and
+	 * brightness undo each other's scale and leave only a shift: a contrast of
+	 * k and a brightness of 1/k move every color by (1/k - 1) / 2.
+	 *
+	 * A lit copy of the shape, a little lower, comes back over it. That leaves
+	 * the upper edges a shade darker and the lower ones lighter.
+	 * Both are backdrop filters, not blends, so a parent that isolates its
+	 * children, as one with a transform does, changes nothing.
+	 */
 	&[data-look="ground"] {
-		backdrop-filter: blur(2.5px);
-		background: color-mix(
-			in srgb,
-			var(--sigil-ground, var(--bg-color)) calc(
-				80% * min(1, var(--sigil-strength))
-			),
-			transparent
+		--seal-step: calc(
+			(0.105 - 0.035 * var(--sigil-size, 0)) * var(--sigil-strength)
 		);
+		--seal-edge: calc(0.5 * var(--seal-step));
+		--seal-shift: calc(
+			var(--seal-toward) * var(--seal-step) - var(--seal-edge)
+		);
+		position: relative;
+		clip-path: none;
+
+		&::before,
+		&::after {
+			content: "";
+			position: absolute;
+			inset: 0;
+			clip-path: var(--sigil-cut);
+		}
+
+		&::before {
+			backdrop-filter: blur(2.5px)
+				contrast(calc(1 / (1 + 2 * var(--seal-shift))))
+				brightness(calc(1 + 2 * var(--seal-shift)));
+		}
+
+		&::after {
+			translate: 0 1.2px;
+			backdrop-filter: contrast(calc(1 / (1 + 2 * var(--seal-edge))))
+				brightness(calc(1 + 2 * var(--seal-edge)));
+		}
 	}
 
 	@media (forced-colors: active) {
 		forced-color-adjust: none;
+		clip-path: var(--sigil-cut);
 		backdrop-filter: none;
 		background: CanvasText;
+
+		&::before,
+		&::after {
+			display: none;
+		}
 	}
 }

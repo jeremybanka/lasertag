@@ -106,7 +106,6 @@ function StartScreen() {
 }
 
 render(StartScreen, document.body)
-
 ```
 
 The components ship compiled by SPA, so the application compiles only its own
@@ -289,14 +288,14 @@ Sizes are exact minified and level-9 gzip JavaScript byte counts. Declarations, 
 
 | Import                 | Minified JS |  Gzip JS |
 | ---------------------- | ----------: | -------: |
-| `overlake`             |   147,462 B | 55,542 B |
+| `overlake`             |   151,408 B | 57,413 B |
 | `overlake/foundations` |    19,913 B |  7,459 B |
 
 ### Usage examples
 
 | Recipe       | Entry                       | Minified JS |  Gzip JS |
 | ------------ | --------------------------- | ----------: | -------: |
-| start screen | `examples/start-screen.tsx` |    51,572 B | 19,930 B |
+| start screen | `examples/start-screen.tsx` |    55,289 B | 21,658 B |
 
 Report maintained with [tonnage](https://github.com/jeremybanka/tonnage).
 
@@ -438,15 +437,17 @@ pairs of tokens carry what "accent" used to do alone:
   the page, 1.15, 1.3 and 1.5 to 1, the same in every palette. A wash steps toward the tile's lightness where it can
   reach that without turning white, and away otherwise. The generator fails
   if second-line text would fall under 4.5 to 1 on the strongest.
-- `--grain-blend`, `--grain-opacity` and their `--grain-ground-*` pair: how
-  `NoiseGrain` (experimental) lays its noise on. The blend depends on how
-  the surface catches light. Light paper uses multiply, dark paper soft
-  light, and nearly black paper screen. The `--grain-glass-*` pair keeps
-  full-color glass in soft light. The `--grain-tile-*` pair keeps grain
-  from brightening the background under light tile labels.
-  Grain belongs to a surface, so each `NoiseGrain` has its own. A `StartTile`
-  carries one that shows only inside an element with `data-grain`, and steps
-  aside for the glass's own where the tile is a window.
+- `--grain-step`, `--grain-glass-step` and `--grain-tile-step`: how much
+  noise `NoiseGrain` (experimental) puts on the page, on glass and on a tile.
+  It adds one half of the noise and takes away the other, so a surface gets
+  texture and keeps its own color. The generator solves each step for the
+  same spread of Oklab lightness in every palette: 1.8 hundredths on light
+  pages and 2.8 on dark ones, where it is harder to see, 2.6 on glass and 2.2
+  on tiles. Grain belongs to a surface, so each `NoiseGrain` has its own. A
+  `StartTile` carries one that shows only inside an element with `data-grain`,
+  and steps aside for the glass's own where the tile is a window.
+- `--seal-toward`: 1 or -1, which way a `SigilMark` moves the glass to go
+  toward the lightness of the page.
 - `--color-accent`: text and outlines on the page. It is the tile color when
   that reads on the page at 4.5 to 1, and otherwise the same hue made lighter
   or darker until it does.
@@ -642,16 +643,21 @@ window copies the part of it that lies behind it. That reaches surfaces a
 mask on the page cannot, such as a dialog in the top layer, and it is drawn
 only while some window is in view.
 
-It comes in three depths, the same weather in different colors, and a
-`SkyWindow` names one with `depth`:
+It comes in four depths. All of them are the sky in its own colors, and three
+hold its light to where their text can be read: under a ceiling for light
+ink, over a floor for dark, with a soft knee, so a sunset dims and is still a
+sunset. A `SkyWindow` names one with `depth`:
 
-- `quiet`, the default, is the page's washes. The bars, pickers and dialogs
-  use it: they take `--bg-sky` as their ground and the ink as their text,
-  from `--sky-window-ground` and `--sky-window-ink`, which the scope sets.
-- `tile` is the tile color's own lights and darks, `--sky-tile-1` to `4`, so
-  a tile that is a window is still a tile. The generator holds every one of
-  them to 4.5 to 1 under the tile's text.
-- `deep` shows the full-color weather. Keep text off that opening.
+- `quiet`, the default, is for small text. The ink stands 7 to 1 from the
+  brightest or darkest the sky can get there, and second-line text 4.5. The
+  bars, pickers and dialogs use it: until the sky is drawn they show
+  `--bg-sky`, from `--sky-window-ground`, which the scope sets.
+- `type` is for a few large words, such as the time on a lock screen. The ink
+  stands 4.5 to 1.
+- `tile` keeps a tile's own text at 4.5 to 1. On a dark page it also keeps
+  the darkest sky a mild 1.5 to 1 from the page, so a tile is still a tile
+  on a clear night.
+- `deep` is the weather as it is. Keep text off that opening.
 
 The grain belongs to the glass, not to the sky: each window has its own,
 which moves with it while the sky beyond stays put. `data-grain="off"` cleans
@@ -667,7 +673,7 @@ one, and `lean={0.36}` slants it into a parallelogram.
 
 It should meet one or two edges of the screen, never three, and leave flat
 ground on the rest. Opposite edges sit best; a corner is only acceptable.
-Keep type off it, use one to a screen, and leave it plain: in the moodboard
+Keep type off it unless its `depth` is `type`, use one to a screen, and leave it plain: in the moodboard
 that settled this, steps, folds, sashes, louvers and thick walls all lost.
 
 #### Texture for flat ground (experimental)
@@ -716,13 +722,14 @@ is the same in every mirror and no pinwheel can come up. Signs with empty
 corners are passed over, as four flared arms by themselves are somebody
 else's medal, and so are signs closed all the way round.
 
-`look` is `ink` on the page. Over a window it is `polished` (the grain wiped
-off, the glass a little darker), `frosted`, or `ground`, which takes the glass
-toward the surface beside it, as on a dialog. They soften by themselves as
-they get bigger. Keep one small in a corner of the window, or a few close
-together; centered and large is for a screen with nothing else on it, such as
-a lock screen. `arriving` is for waiting: the sign fills in from the middle,
-rests and goes.
+`look` is `ink` on the page. Over a window start with `ground`: it wipes the
+grain off and moves the glass one even step toward the lightness of the page,
+the same on every sky, with a fine edge. `polished` (the glass a little
+darker) and `frosted` follow the sky more. They soften by themselves as they
+get bigger, so a large one and a small one match. Keep one small in a corner
+of the window, or a few close together; centered and large is for a screen
+with nothing else on it, such as a lock screen. `arriving` is for waiting:
+the sign fills in from the middle, rests and goes.
 
 `<ContactAvatar fallback="sigil">` uses one for a person without a picture.
 

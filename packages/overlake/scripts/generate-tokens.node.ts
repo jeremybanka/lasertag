@@ -17,6 +17,7 @@ import { writeFileSync } from "node:fs"
 import { resolve } from "node:path"
 
 import type { Palette } from "../src/palettes.ts"
+import { grainSpread } from "../src/grain.ts"
 import { PALETTES } from "../src/palettes.ts"
 import { SKIES } from "../src/sky.ts"
 import chromata from "../src/tokens/chromata.json" with { type: "json" }
@@ -98,21 +99,45 @@ const TOP_L = BACKGROUND_MAX_L - 0.005
 /** A color with no hue to speak of. */
 const NEUTRAL_CHROMA = 0.02
 
-/** Paper follows the scheme. The glass has its own relief whatever the
- * paper color, so dawn does not darken the weather through multiplication. */
-function grainTokens(page: string, light: boolean, onTile: string): string[] {
-	const [l] = toLab(parseHex(page))
-	const black = !light && l < 0.15
+/**
+ * Grain, as the standard deviation it gives a surface's Oklab lightness, in
+ * hundredths. Settled in the moodboard's sixth round: the same step is harder
+ * to see in the dark, so dark pages get more, and glass more than light paper.
+ */
+const GRAIN = { light: 1.8, dark: 2.8, glass: 2.6, tile: 2.2 }
+
+/** A grey in the middle of what weather does, for the grain on glass. */
+const MIDDLE = `#808080`
+
+/**
+ * How much of the noise gives this color that deviation. Near black lightness
+ * is so steep that the answer would be nothing a screen can show, so there is
+ * a least amount.
+ */
+function grainStep(hex: string, deviation: number): string {
+	const at = [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16))
+	const lightness = (channels: number[]) =>
+		toLab(
+			channels.map((v) => {
+				const s = v / 255
+				return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4
+			}) as [number, number, number],
+		)[0]
+	// Across the noise's own reach, since the curve is steep near black.
+	const slope = at.map((v, channel) => {
+		const [low, high] = [Math.max(0, v - 8), Math.min(255, v + 8)]
+		const moved = (to: number) =>
+			lightness(at.map((other, i) => (i === channel ? to : other)))
+		return ((moved(high) - moved(low)) / (high - low)) * 255
+	})
+	return Math.max(0.1, deviation / 100 / grainSpread(slope)).toFixed(3)
+}
+
+function grainTokens(page: string, light: boolean, tile: string): string[] {
 	return [
-		`--grain-blend: ${light ? "multiply" : "soft-light"};`,
-		`--grain-opacity: ${light ? 0.22 : 0.35};`,
-		`--grain-ground-blend: ${light ? "multiply" : black ? "screen" : "soft-light"};`,
-		`--grain-ground-opacity: ${light ? 0.34 : black ? 0.14 : 0.55};`,
-		`--grain-glass-blend: soft-light;`,
-		`--grain-glass-opacity: 0.54;`,
-		// Grain on a tile can only move its background away from the label.
-		`--grain-tile-blend: ${toLab(parseHex(onTile))[0] > 0.5 ? "multiply" : "screen"};`,
-		`--grain-tile-opacity: 0.26;`,
+		`--grain-step: ${grainStep(page, light ? GRAIN.light : GRAIN.dark)};`,
+		`--grain-glass-step: ${grainStep(MIDDLE, GRAIN.glass)};`,
+		`--grain-tile-step: ${grainStep(tile, GRAIN.tile)};`,
 	]
 }
 
@@ -292,7 +317,9 @@ function paletteTokens(palette: Palette, name = palette.source): string[] {
 		`--bg-wash-3: ${wash[2]};`,
 		...deep.map((color, index) => `--sky-deep-${index + 1}: ${color};`),
 		...deepest.map((color, index) => `--sky-tile-${index + 1}: ${color};`),
-		...grainTokens(page, scheme === "light", onTile),
+		...grainTokens(page, scheme === "light", tile),
+		// Which way a seal goes on glass: toward the lightness of the page.
+		`--seal-toward: ${scheme === `dark` ? -1 : 1};`,
 		``,
 		`--fg-color: ${ink};`,
 		`--fg-soft-1: ${softText(0.85)};`,
@@ -324,7 +351,7 @@ function skyFade(): string[] {
 		.map((token) => /^(--[\w-]+): (.+);$/.exec(token))
 		.filter((match): match is RegExpExecArray => match !== null)
 		.map((match) => match[1] as string)
-		.filter((name) => !name.startsWith(`--grain-`))
+		.filter((name) => !/^--(grain|seal)-/.test(name))
 	const lines: string[] = []
 	for (const name of colors) {
 		lines.push(

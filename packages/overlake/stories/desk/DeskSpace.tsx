@@ -111,7 +111,7 @@ export function DeskSpace(props: { index: number }): SpaElement {
 					swellPeriod={16}
 					seed={props.index}
 				>
-					<NoiseGrain strength={2} />
+					<NoiseGrain />
 				</DitherBackdrop>
 			</space-ground>
 			<header>

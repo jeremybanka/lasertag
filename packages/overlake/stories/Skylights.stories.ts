@@ -17,6 +17,7 @@ import {
 	Reading,
 	SigilsInTheCorner,
 	StartOnTheLand,
+	TypeOnTheSky,
 } from "./Skylights.demo.tsx"
 import { stage } from "./SpaStage.ts"
 
@@ -37,5 +38,6 @@ export const SigilsForPeople = stage(PeopleAsSigils)
 export const SigilsForDocuments = stage(DocumentsAsSigils)
 export const SigilsInACorner = stage(SigilsInTheCorner)
 export const SigilOnALockScreen = stage(LockScreen)
+export const TypeOnGlass = stage(TypeOnTheSky)
 export const SigilArriving = stage(Arriving)
 export const SigilOnAQuestion = stage(QuestionAboutASheet)

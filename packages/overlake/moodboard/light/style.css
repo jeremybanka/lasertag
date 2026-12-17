@@ -1,4 +1,5 @@
 @import "../../src/globals.css";
+@import "../grain-then.css";
 :root {
 	--hair: color-mix(in srgb, currentColor 26%, transparent);
 	--gap: clamp(18px, 3vw, 56px);

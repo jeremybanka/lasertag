@@ -50,14 +50,10 @@
 	--sky-tile-2: #1374a3;
 	--sky-tile-3: #097db1;
 	--sky-tile-4: #067cae;
-	--grain-blend: soft-light;
-	--grain-opacity: 0.35;
-	--grain-ground-blend: screen;
-	--grain-ground-opacity: 0.14;
-	--grain-glass-blend: soft-light;
-	--grain-glass-opacity: 0.54;
-	--grain-tile-blend: multiply;
-	--grain-tile-opacity: 0.26;
+	--grain-step: 0.100;
+	--grain-glass-step: 0.177;
+	--grain-tile-step: 0.163;
+	--seal-toward: -1;
 
 	--fg-color: #ffffff;
 	--fg-soft-1: #d9d9d9;
@@ -120,14 +116,10 @@
 	--sky-tile-2: #256e25;
 	--sky-tile-3: #288529;
 	--sky-tile-4: #218625;
-	--grain-blend: soft-light;
-	--grain-opacity: 0.35;
-	--grain-ground-blend: screen;
-	--grain-ground-opacity: 0.14;
-	--grain-glass-blend: soft-light;
-	--grain-glass-opacity: 0.54;
-	--grain-tile-blend: multiply;
-	--grain-tile-opacity: 0.26;
+	--grain-step: 0.100;
+	--grain-glass-step: 0.177;
+	--grain-tile-step: 0.147;
+	--seal-toward: -1;
 
 	--fg-color: #ffffff;
 	--fg-soft-1: #d9d9d9;
@@ -190,14 +182,10 @@
 	--sky-tile-2: #cacaca;
 	--sky-tile-3: #b0b0b0;
 	--sky-tile-4: #919191;
-	--grain-blend: multiply;
-	--grain-opacity: 0.22;
-	--grain-ground-blend: multiply;
-	--grain-ground-opacity: 0.34;
-	--grain-glass-blend: soft-light;
-	--grain-glass-opacity: 0.54;
-	--grain-tile-blend: screen;
-	--grain-tile-opacity: 0.26;
+	--grain-step: 0.131;
+	--grain-glass-step: 0.177;
+	--grain-tile-step: 0.165;
+	--seal-toward: 1;
 
 	--fg-color: #000000;
 	--fg-soft-1: #1c1c1c;
@@ -260,14 +248,10 @@
 	--sky-tile-2: #1b1b1b;
 	--sky-tile-3: #222222;
 	--sky-tile-4: #333333;
-	--grain-blend: soft-light;
-	--grain-opacity: 0.35;
-	--grain-ground-blend: screen;
-	--grain-ground-opacity: 0.14;
-	--grain-glass-blend: soft-light;
-	--grain-glass-opacity: 0.54;
-	--grain-tile-blend: multiply;
-	--grain-tile-opacity: 0.26;
+	--grain-step: 0.100;
+	--grain-glass-step: 0.177;
+	--grain-tile-step: 0.123;
+	--seal-toward: -1;
 
 	--fg-color: #ffffff;
 	--fg-soft-1: #d9d9d9;
@@ -330,14 +314,10 @@
 	--sky-tile-2: #b83007;
 	--sky-tile-3: #db3400;
 	--sky-tile-4: #d93800;
-	--grain-blend: soft-light;
-	--grain-opacity: 0.35;
-	--grain-ground-blend: screen;
-	--grain-ground-opacity: 0.14;
-	--grain-glass-blend: soft-light;
-	--grain-glass-opacity: 0.54;
-	--grain-tile-blend: multiply;
-	--grain-tile-opacity: 0.26;
+	--grain-step: 0.100;
+	--grain-glass-step: 0.177;
+	--grain-tile-step: 0.203;
+	--seal-toward: -1;
 
 	--fg-color: #ffffff;
 	--fg-soft-1: #d9d9d9;
@@ -400,14 +380,10 @@
 	--sky-tile-2: #bbeb00;
 	--sky-tile-3: #a2cc00;
 	--sky-tile-4: #86a800;
-	--grain-blend: multiply;
-	--grain-opacity: 0.22;
-	--grain-ground-blend: multiply;
-	--grain-ground-opacity: 0.34;
-	--grain-glass-blend: soft-light;
-	--grain-glass-opacity: 0.54;
-	--grain-tile-blend: screen;
-	--grain-tile-opacity: 0.26;
+	--grain-step: 0.131;
+	--grain-glass-step: 0.177;
+	--grain-tile-step: 0.165;
+	--seal-toward: 1;
 
 	--fg-color: #000000;
 	--fg-soft-1: #1c1c1c;
@@ -470,14 +446,10 @@
 	--sky-tile-2: #387f88;
 	--sky-tile-3: #20818c;
 	--sky-tile-4: #16808c;
-	--grain-blend: soft-light;
-	--grain-opacity: 0.35;
-	--grain-ground-blend: screen;
-	--grain-ground-opacity: 0.14;
-	--grain-glass-blend: soft-light;
-	--grain-glass-opacity: 0.54;
-	--grain-tile-blend: multiply;
-	--grain-tile-opacity: 0.26;
+	--grain-step: 0.100;
+	--grain-glass-step: 0.177;
+	--grain-tile-step: 0.162;
+	--seal-toward: -1;
 
 	--fg-color: #ffffff;
 	--fg-soft-1: #d9d9d9;
@@ -540,14 +512,10 @@
 	--sky-tile-2: #0e1d42;
 	--sky-tile-3: #122452;
 	--sky-tile-4: #223565;
-	--grain-blend: soft-light;
-	--grain-opacity: 0.35;
-	--grain-ground-blend: screen;
-	--grain-ground-opacity: 0.14;
-	--grain-glass-blend: soft-light;
-	--grain-glass-opacity: 0.54;
-	--grain-tile-blend: multiply;
-	--grain-tile-opacity: 0.26;
+	--grain-step: 0.100;
+	--grain-glass-step: 0.177;
+	--grain-tile-step: 0.139;
+	--seal-toward: -1;
 
 	--fg-color: #ffffff;
 	--fg-soft-1: #d9d9d9;
@@ -610,14 +578,10 @@
 	--sky-tile-2: #995b56;
 	--sky-tile-3: #854f4b;
 	--sky-tile-4: #6e413e;
-	--grain-blend: multiply;
-	--grain-opacity: 0.22;
-	--grain-ground-blend: multiply;
-	--grain-ground-opacity: 0.34;
-	--grain-glass-blend: soft-light;
-	--grain-glass-opacity: 0.54;
-	--grain-tile-blend: multiply;
-	--grain-tile-opacity: 0.26;
+	--grain-step: 0.137;
+	--grain-glass-step: 0.177;
+	--grain-tile-step: 0.158;
+	--seal-toward: 1;
 
 	--fg-color: #140b06;
 	--fg-soft-1: #372a23;
@@ -680,14 +644,10 @@
 	--sky-tile-2: #3f6ea3;
 	--sky-tile-3: #36608e;
 	--sky-tile-4: #2d4f75;
-	--grain-blend: multiply;
-	--grain-opacity: 0.22;
-	--grain-ground-blend: multiply;
-	--grain-ground-opacity: 0.34;
-	--grain-glass-blend: soft-light;
-	--grain-glass-opacity: 0.54;
-	--grain-tile-blend: multiply;
-	--grain-tile-opacity: 0.26;
+	--grain-step: 0.136;
+	--grain-glass-step: 0.177;
+	--grain-tile-step: 0.152;
+	--seal-toward: 1;
 
 	--fg-color: #060e15;
 	--fg-soft-1: #252f37;
@@ -750,14 +710,10 @@
 	--sky-tile-2: #6f3932;
 	--sky-tile-3: #8b473f;
 	--sky-tile-4: #a05a51;
-	--grain-blend: soft-light;
-	--grain-opacity: 0.35;
-	--grain-ground-blend: soft-light;
-	--grain-ground-opacity: 0.55;
-	--grain-glass-blend: soft-light;
-	--grain-glass-opacity: 0.54;
-	--grain-tile-blend: multiply;
-	--grain-tile-opacity: 0.26;
+	--grain-step: 0.160;
+	--grain-glass-step: 0.177;
+	--grain-tile-step: 0.158;
+	--seal-toward: -1;
 
 	--fg-color: #f1e9e3;
 	--fg-soft-1: #d1c9c7;
@@ -820,14 +776,10 @@
 	--sky-tile-2: #5e3c35;
 	--sky-tile-3: #754b42;
 	--sky-tile-4: #885c53;
-	--grain-blend: soft-light;
-	--grain-opacity: 0.35;
-	--grain-ground-blend: screen;
-	--grain-ground-opacity: 0.14;
-	--grain-glass-blend: soft-light;
-	--grain-glass-opacity: 0.54;
-	--grain-tile-blend: multiply;
-	--grain-tile-opacity: 0.26;
+	--grain-step: 0.123;
+	--grain-glass-step: 0.177;
+	--grain-tile-step: 0.150;
+	--seal-toward: -1;
 
 	--fg-color: #f2e5db;
 	--fg-soft-1: #d0c4bc;
@@ -890,14 +842,10 @@
 	--sky-tile-2: #905e68;
 	--sky-tile-3: #7d525a;
 	--sky-tile-4: #67434b;
-	--grain-blend: multiply;
-	--grain-opacity: 0.22;
-	--grain-ground-blend: multiply;
-	--grain-ground-opacity: 0.34;
-	--grain-glass-blend: soft-light;
-	--grain-glass-opacity: 0.54;
-	--grain-tile-blend: multiply;
-	--grain-tile-opacity: 0.26;
+	--grain-step: 0.137;
+	--grain-glass-step: 0.177;
+	--grain-tile-step: 0.156;
+	--seal-toward: 1;
 
 	--fg-color: #150a08;
 	--fg-soft-1: #372926;
@@ -960,14 +908,10 @@
 	--sky-tile-2: #437091;
 	--sky-tile-3: #3a627e;
 	--sky-tile-4: #305168;
-	--grain-blend: multiply;
-	--grain-opacity: 0.22;
-	--grain-ground-blend: multiply;
-	--grain-ground-opacity: 0.34;
-	--grain-glass-blend: soft-light;
-	--grain-glass-opacity: 0.54;
-	--grain-tile-blend: multiply;
-	--grain-tile-opacity: 0.26;
+	--grain-step: 0.136;
+	--grain-glass-step: 0.177;
+	--grain-tile-step: 0.149;
+	--seal-toward: 1;
 
 	--fg-color: #050f15;
 	--fg-soft-1: #252f36;
@@ -1030,14 +974,10 @@
 	--sky-tile-2: #6b3c43;
 	--sky-tile-3: #854c54;
 	--sky-tile-4: #9a5e67;
-	--grain-blend: soft-light;
-	--grain-opacity: 0.35;
-	--grain-ground-blend: soft-light;
-	--grain-ground-opacity: 0.55;
-	--grain-glass-blend: soft-light;
-	--grain-glass-opacity: 0.54;
-	--grain-tile-blend: multiply;
-	--grain-tile-opacity: 0.26;
+	--grain-step: 0.158;
+	--grain-glass-step: 0.177;
+	--grain-tile-step: 0.156;
+	--seal-toward: -1;
 
 	--fg-color: #f1e9e3;
 	--fg-soft-1: #d2c9c6;
@@ -1100,14 +1040,10 @@
 	--sky-tile-2: #56403a;
 	--sky-tile-3: #6b5049;
 	--sky-tile-4: #7c6058;
-	--grain-blend: soft-light;
-	--grain-opacity: 0.35;
-	--grain-ground-blend: soft-light;
-	--grain-ground-opacity: 0.55;
-	--grain-glass-blend: soft-light;
-	--grain-glass-opacity: 0.54;
-	--grain-tile-blend: multiply;
-	--grain-tile-opacity: 0.26;
+	--grain-step: 0.132;
+	--grain-glass-step: 0.177;
+	--grain-tile-step: 0.146;
+	--seal-toward: -1;
 
 	--fg-color: #f1e6dc;
 	--fg-soft-1: #cfc5bd;
@@ -1170,14 +1106,10 @@
 	--sky-tile-2: #7c6573;
 	--sky-tile-3: #6c5864;
 	--sky-tile-4: #594953;
-	--grain-blend: multiply;
-	--grain-opacity: 0.22;
-	--grain-ground-blend: multiply;
-	--grain-ground-opacity: 0.34;
-	--grain-glass-blend: soft-light;
-	--grain-glass-opacity: 0.54;
-	--grain-tile-blend: multiply;
-	--grain-tile-opacity: 0.26;
+	--grain-step: 0.136;
+	--grain-glass-step: 0.177;
+	--grain-tile-step: 0.151;
+	--seal-toward: 1;
 
 	--fg-color: #110b0f;
 	--fg-soft-1: #30292e;
@@ -1240,14 +1172,10 @@
 	--sky-tile-2: #5f6d77;
 	--sky-tile-3: #525f67;
 	--sky-tile-4: #444f55;
-	--grain-blend: multiply;
-	--grain-opacity: 0.22;
-	--grain-ground-blend: multiply;
-	--grain-ground-opacity: 0.34;
-	--grain-glass-blend: soft-light;
-	--grain-glass-opacity: 0.54;
-	--grain-tile-blend: multiply;
-	--grain-tile-opacity: 0.26;
+	--grain-step: 0.135;
+	--grain-glass-step: 0.177;
+	--grain-tile-step: 0.147;
+	--seal-toward: 1;
 
 	--fg-color: #090e11;
 	--fg-soft-1: #282d31;
@@ -1310,14 +1238,10 @@
 	--sky-tile-2: #4c4951;
 	--sky-tile-3: #5f5c65;
 	--sky-tile-4: #726f79;
-	--grain-blend: soft-light;
-	--grain-opacity: 0.35;
-	--grain-ground-blend: soft-light;
-	--grain-ground-opacity: 0.55;
-	--grain-glass-blend: soft-light;
-	--grain-glass-opacity: 0.54;
-	--grain-tile-blend: multiply;
-	--grain-tile-opacity: 0.26;
+	--grain-step: 0.154;
+	--grain-glass-step: 0.177;
+	--grain-tile-step: 0.145;
+	--seal-toward: -1;
 
 	--fg-color: #f0eae5;
 	--fg-soft-1: #d0cbc8;
@@ -1380,14 +1304,10 @@
 	--sky-tile-2: #4a4540;
 	--sky-tile-3: #5d5650;
 	--sky-tile-4: #6c665f;
-	--grain-blend: soft-light;
-	--grain-opacity: 0.35;
-	--grain-ground-blend: soft-light;
-	--grain-ground-opacity: 0.55;
-	--grain-glass-blend: soft-light;
-	--grain-glass-opacity: 0.54;
-	--grain-tile-blend: multiply;
-	--grain-tile-opacity: 0.26;
+	--grain-step: 0.139;
+	--grain-glass-step: 0.177;
+	--grain-tile-step: 0.143;
+	--seal-toward: -1;
 
 	--fg-color: #eee7dd;
 	--fg-soft-1: #cdc7be;
@@ -1450,14 +1370,10 @@
 	--sky-tile-2: #626a89;
 	--sky-tile-3: #555c77;
 	--sky-tile-4: #464c62;
-	--grain-blend: multiply;
-	--grain-opacity: 0.22;
-	--grain-ground-blend: multiply;
-	--grain-ground-opacity: 0.34;
-	--grain-glass-blend: soft-light;
-	--grain-glass-opacity: 0.54;
-	--grain-tile-blend: multiply;
-	--grain-tile-opacity: 0.26;
+	--grain-step: 0.135;
+	--grain-glass-step: 0.177;
+	--grain-tile-step: 0.149;
+	--seal-toward: 1;
 
 	--fg-color: #050c10;
 	--fg-soft-1: #232a30;
@@ -1520,14 +1436,10 @@
 	--sky-tile-2: #4c7083;
 	--sky-tile-3: #426272;
 	--sky-tile-4: #37515e;
-	--grain-blend: multiply;
-	--grain-opacity: 0.22;
-	--grain-ground-blend: multiply;
-	--grain-ground-opacity: 0.34;
-	--grain-glass-blend: soft-light;
-	--grain-glass-opacity: 0.54;
-	--grain-tile-blend: multiply;
-	--grain-tile-opacity: 0.26;
+	--grain-step: 0.135;
+	--grain-glass-step: 0.177;
+	--grain-tile-step: 0.147;
+	--seal-toward: 1;
 
 	--fg-color: #050d10;
 	--fg-soft-1: #232d30;
@@ -1590,14 +1502,10 @@
 	--sky-tile-2: #3a4863;
 	--sky-tile-3: #495a7c;
 	--sky-tile-4: #5b6d91;
-	--grain-blend: soft-light;
-	--grain-opacity: 0.35;
-	--grain-ground-blend: soft-light;
-	--grain-ground-opacity: 0.55;
-	--grain-glass-blend: soft-light;
-	--grain-glass-opacity: 0.54;
-	--grain-tile-blend: multiply;
-	--grain-tile-opacity: 0.26;
+	--grain-step: 0.147;
+	--grain-glass-step: 0.177;
+	--grain-tile-step: 0.146;
+	--seal-toward: -1;
 
 	--fg-color: #f0eae4;
 	--fg-soft-1: #cecac7;
@@ -1660,14 +1568,10 @@
 	--sky-tile-2: #4c433a;
 	--sky-tile-3: #5f5449;
 	--sky-tile-4: #706458;
-	--grain-blend: soft-light;
-	--grain-opacity: 0.35;
-	--grain-ground-blend: screen;
-	--grain-ground-opacity: 0.14;
-	--grain-glass-blend: soft-light;
-	--grain-glass-opacity: 0.54;
-	--grain-tile-blend: multiply;
-	--grain-tile-opacity: 0.26;
+	--grain-step: 0.123;
+	--grain-glass-step: 0.177;
+	--grain-tile-step: 0.143;
+	--seal-toward: -1;
 
 	--fg-color: #ede7db;
 	--fg-soft-1: #cbc6bc;
@@ -1730,14 +1634,10 @@
 	--sky-tile-2: #726688;
 	--sky-tile-3: #635976;
 	--sky-tile-4: #524962;
-	--grain-blend: multiply;
-	--grain-opacity: 0.22;
-	--grain-ground-blend: multiply;
-	--grain-ground-opacity: 0.34;
-	--grain-glass-blend: soft-light;
-	--grain-glass-opacity: 0.54;
-	--grain-tile-blend: multiply;
-	--grain-tile-opacity: 0.26;
+	--grain-step: 0.137;
+	--grain-glass-step: 0.177;
+	--grain-tile-step: 0.152;
+	--seal-toward: 1;
 
 	--fg-color: #0e0c13;
 	--fg-soft-1: #2f2c34;
@@ -1800,14 +1700,10 @@
 	--sky-tile-2: #4e6f84;
 	--sky-tile-3: #446172;
 	--sky-tile-4: #38505e;
-	--grain-blend: multiply;
-	--grain-opacity: 0.22;
-	--grain-ground-blend: multiply;
-	--grain-ground-opacity: 0.34;
-	--grain-glass-blend: soft-light;
-	--grain-glass-opacity: 0.54;
-	--grain-tile-blend: multiply;
-	--grain-tile-opacity: 0.26;
+	--grain-step: 0.136;
+	--grain-glass-step: 0.177;
+	--grain-tile-step: 0.147;
+	--seal-toward: 1;
 
 	--fg-color: #070f12;
 	--fg-soft-1: #282f33;
@@ -1870,14 +1766,10 @@
 	--sky-tile-2: #474969;
 	--sky-tile-3: #595b83;
 	--sky-tile-4: #6c6e99;
-	--grain-blend: soft-light;
-	--grain-opacity: 0.35;
-	--grain-ground-blend: soft-light;
-	--grain-ground-opacity: 0.55;
-	--grain-glass-blend: soft-light;
-	--grain-glass-opacity: 0.54;
-	--grain-tile-blend: multiply;
-	--grain-tile-opacity: 0.26;
+	--grain-step: 0.158;
+	--grain-glass-step: 0.177;
+	--grain-tile-step: 0.149;
+	--seal-toward: -1;
 
 	--fg-color: #f0eae4;
 	--fg-soft-1: #d0cbc9;
@@ -1940,14 +1832,10 @@
 	--sky-tile-2: #4c473f;
 	--sky-tile-3: #5f584e;
 	--sky-tile-4: #726a60;
-	--grain-blend: soft-light;
-	--grain-opacity: 0.35;
-	--grain-ground-blend: soft-light;
-	--grain-ground-opacity: 0.55;
-	--grain-glass-blend: soft-light;
-	--grain-glass-opacity: 0.54;
-	--grain-tile-blend: multiply;
-	--grain-tile-opacity: 0.26;
+	--grain-step: 0.145;
+	--grain-glass-step: 0.177;
+	--grain-tile-step: 0.143;
+	--seal-toward: -1;
 
 	--fg-color: #f2eee6;
 	--fg-soft-1: #d1cdc6;
@@ -2010,14 +1898,10 @@
 	--sky-tile-2: #4a4540;
 	--sky-tile-3: #5d5650;
 	--sky-tile-4: #6c665f;
-	--grain-blend: soft-light;
-	--grain-opacity: 0.35;
-	--grain-ground-blend: soft-light;
-	--grain-ground-opacity: 0.55;
-	--grain-glass-blend: soft-light;
-	--grain-glass-opacity: 0.54;
-	--grain-tile-blend: multiply;
-	--grain-tile-opacity: 0.26;
+	--grain-step: 0.139;
+	--grain-glass-step: 0.177;
+	--grain-tile-step: 0.143;
+	--seal-toward: -1;
 
 	--fg-color: #eee7dd;
 	--fg-soft-1: #cdc7be;
@@ -2080,14 +1964,10 @@
 		--sky-tile-2: #5f6d77;
 		--sky-tile-3: #525f67;
 		--sky-tile-4: #444f55;
-		--grain-blend: multiply;
-		--grain-opacity: 0.22;
-		--grain-ground-blend: multiply;
-		--grain-ground-opacity: 0.34;
-		--grain-glass-blend: soft-light;
-		--grain-glass-opacity: 0.54;
-		--grain-tile-blend: multiply;
-		--grain-tile-opacity: 0.26;
+		--grain-step: 0.135;
+		--grain-glass-step: 0.177;
+		--grain-tile-step: 0.147;
+		--seal-toward: 1;
 
 		--fg-color: #090e11;
 		--fg-soft-1: #282d31;
