@@ -2,6 +2,7 @@
 @import "./rounds/3/study.css";
 @import "./rounds/4/study.css";
 @import "./rounds/5/study.css";
+@import "./rounds/6/study.css";
 
 :root {
 	color-scheme: dark;
@@ -808,5 +809,47 @@ kbd {
 	}
 	& .upright-words > li > * {
 		transform: skewX(var(--unlean));
+	}
+}
+
+#about #reading {
+	color: var(--deck-dim);
+	font-size: 13px;
+}
+.comparing #stage::after {
+	content: "as it is now";
+	position: absolute;
+	left: 50%;
+	top: 16px;
+	translate: -50% 0;
+	padding: 6px 14px;
+	background: var(--deck);
+	z-index: 3;
+}
+/* A phone or a narrow window stacks the bar, with the verdict first. */
+@media (width < 900px) {
+	:root {
+		--bar: 284px;
+	}
+	#deck {
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-rows: auto auto 1fr;
+		gap: 8px;
+		padding: 16px 12px 8px;
+	}
+	#verdict {
+		order: -1;
+		justify-content: space-between;
+	}
+	#verdict :is(.no, .yes) {
+		flex: 1;
+		justify-content: center;
+	}
+	#tweaks {
+		justify-items: start;
+		overflow-x: auto;
+	}
+	#tweaks :is(#states, #knobs) {
+		justify-content: flex-start;
 	}
 }

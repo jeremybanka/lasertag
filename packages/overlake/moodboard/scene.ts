@@ -54,6 +54,8 @@ export type Firs = FirOptions & {
 export type Card = {
 	sketch?: (settings: Settings) => HTMLElement
 	mount?: (initial: Settings, parent: HTMLElement) => Scene
+	/** The sample shows every sky, so weather and time are not for turning. */
+	fixed?: boolean
 	id: string
 	suit: string
 	title: string
@@ -112,6 +114,10 @@ export type Scene = {
 	element: HTMLElement
 	update: (settings: Settings) => void
 	cover?: (hidden: boolean) => void
+	/** Shows the library as it is now, while the key is held. */
+	compare?: (on: boolean) => void
+	/** Hears what the sample measures of itself, whenever that changes. */
+	watch?: (listener: (reading: string) => void) => void
 	dispose: () => void
 }
 
