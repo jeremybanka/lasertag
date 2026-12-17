@@ -7,8 +7,7 @@
  * the hue stays. Darkening in light would drain the color, and lightening
  * toward white would fog it.
  *
- * Water on the pane comes as a layer of its own, and is put out of focus here
- * by as much as each surface wants.
+ * Water on the pane comes as a layer of its own, and is put out of focus here.
  */
 export const tone = `#version 300 es
 precision highp float;

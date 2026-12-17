@@ -19,11 +19,8 @@ export type { Sky } from "./scene.ts"
 export const DEFAULT_SCALE = 1.25
 const CLOUD_SPEED = 0.25
 
-/**
- * How far out of focus the water on the pane is, in CSS pixels: a little on an
- * open sky, and more behind text, where a drop's edge would compete with it.
- */
-export const HAZE = { open: 1.5, text: 5 }
+/** How far out of focus the water on the pane is, in CSS pixels. */
+const HAZE = 5
 
 /** A four-stop ramp, the light held for ink, or the sky as it is. */
 export type SkyTone = number[] | Hold | null
@@ -184,11 +181,11 @@ export function paint(
 			)
 		saved = true
 	}
-	function finish(tone: SkyTone, blur: number) {
+	function finish(tone: SkyTone) {
 		gl.activeTexture(gl.TEXTURE1)
 		gl.bindTexture(gl.TEXTURE_2D, original)
 		gl.useProgram(mapped.program)
-		gl.uniform1f(haze!, wet ? Math.max(0.01, blur * density) : 0)
+		gl.uniform1f(haze!, wet ? HAZE * density : 0)
 		gl.uniform1i(mode!, tone === null ? 0 : Array.isArray(tone) ? 1 : 2)
 		if (Array.isArray(tone)) gl.uniform3fv(stops, tone)
 		else if (tone) {
@@ -386,19 +383,16 @@ export function paint(
 					gl.bindFramebuffer(gl.FRAMEBUFFER, null)
 					gl.activeTexture(gl.TEXTURE4)
 					gl.generateMipmap(gl.TEXTURE_2D)
-					finish(null, HAZE.open)
+					finish(null)
 				}
 			}
 		},
-		/**
-		 * Draws the same frame again for a surface that needs other colors, or
-		 * the water on it further out of focus. The sky is stored only then, and
-		 * serves every depth and any window that scrolls.
-		 */
-		map(tone: SkyTone, blur = HAZE.open) {
+		// Draws the same frame again for a surface that needs other colors. The sky
+		// is stored only then, and serves every depth and any window that scrolls.
+		map(tone: SkyTone) {
 			if (!current || (!saved && !tone)) return
 			if (!saved) save()
-			finish(tone, blur)
+			finish(tone)
 		},
 		stop() {
 			gl.deleteTexture(original)

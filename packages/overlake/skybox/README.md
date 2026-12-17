@@ -96,7 +96,7 @@ points on the glass. When a drop takes in another it moves into it: the middle
 of the new drop divides the line between them by the glass each one covered.
 
 The water is drawn as a layer of its own, and the last pass puts it out of
-focus: by 1.5 pixels on an open sky and 5 behind text (`HAZE` in `paint.ts`).
+focus by 5 pixels (`HAZE` in `paint.ts`).
 This is a reduced model for the study, with visually tuned flow
 rates and contact angles.
 

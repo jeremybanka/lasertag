@@ -288,14 +288,14 @@ Sizes are exact minified and level-9 gzip JavaScript byte counts. Declarations, 
 
 | Import                 | Minified JS |  Gzip JS |
 | ---------------------- | ----------: | -------: |
-| `overlake`             |   153,446 B | 58,212 B |
+| `overlake`             |   153,375 B | 58,181 B |
 | `overlake/foundations` |    19,913 B |  7,459 B |
 
 ### Usage examples
 
 | Recipe       | Entry                       | Minified JS |  Gzip JS |
 | ------------ | --------------------------- | ----------: | -------: |
-| start screen | `examples/start-screen.tsx` |    57,321 B | 22,464 B |
+| start screen | `examples/start-screen.tsx` |    57,249 B | 22,428 B |
 
 Report maintained with [tonnage](https://github.com/jeremybanka/tonnage).
 
@@ -659,8 +659,7 @@ sunset. A `SkyWindow` names one with `depth`:
   on a clear night.
 - `deep` is the weather as it is. Keep text off that opening.
 
-Water on the glass is a little out of focus, as the sky behind it is, and
-more so at every depth that carries text.
+Water on the glass is out of focus at every depth, as the sky behind it is.
 
 The grain belongs to the glass, not to the sky: each window has its own,
 which moves with it while the sky beyond stays put. `data-grain="off"` cleans
