@@ -3,17 +3,14 @@ import { onCleanup, onMount } from "@atom.io/spa"
 
 import { NoiseGrain } from "./NoiseGrain.tsx"
 import type { SkyDepth } from "./sky-windows.ts"
-import { openSkyWindow } from "./sky-windows.ts"
+import { openSkyWindow, glassStrength } from "./sky-windows.ts"
 import css from "./SkyWindow.module.css"
-
-/** Glass takes more grain than paper does before it looks like anything. */
-const GLASS_GRAIN = 2
 
 /**
  * A window onto the sky, for a surface that stands forward: a tile, the
  * application bar, a picker or a dialog. Experimental.
  *
- * Every window looks onto the same sky, the one behind the whole window,
+ * Windows in a palette scope share one continuous sky,
  * so the weather runs on unbroken from one surface to the next while the
  * page between them stays plain. It is the sky as a mask, but it reaches
  * surfaces a mask on the page cannot, such as a dialog in the top layer.
@@ -26,7 +23,7 @@ const GLASS_GRAIN = 2
  * `--sky-window-ink`.
  *
  * `depth` is how far the sky stands from the page: `quiet`, the washes, for
- * a surface with small text on it; `deep`, on toward the tile color, for a
+ * a surface with small text on it; `deep`, in full color, for a
  * window with nothing to read on it; and `tile`, the tile color's own lights
  * and darks, for a tile and its text.
  *
@@ -57,7 +54,10 @@ export function SkyWindow(
 					canvas = element
 				}}
 			/>
-			<NoiseGrain strength={GLASS_GRAIN} />
+			<NoiseGrain
+				blend={depth === "tile" ? "tile" : "glass"}
+				strength={glassStrength(depth)}
+			/>
 		</sky-window>
 	)
 }

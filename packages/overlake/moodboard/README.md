@@ -6,6 +6,23 @@ arrow keys to browse. **H** shows the whole screen. **O** opens the overview
 with the shortlists, original presentations and a way to copy the results.
 **?** shows all the keys. Only round five accepts answers.
 
+## Light and material
+
+[Open the studies](http://localhost:6010/light/) to compare the same ferry
+ticket across 20 skies. Grain compares paper and glass blends on one frame.
+Contrast measures the least favorable pixel against each foreground at
+normal canvas resolution. Step through the weather in four-second intervals
+and toggle grain. Sigils shows how the same construction grows with the input.
+Enter public values only. The binary grid is reversible.
+
+From `packages/overlake`, build a portable HTML file with
+`vp build --config moodboard/light/vite.config.ts`. With Playwright Chromium
+available, run `node --test moodboard/light/light.test.ts` to measure all
+20 skies at 0, 4 and 8 seconds with grain. The checks use the
+[WCAG contrast formula](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)
+across the whole pane, before text. Each check samples a specific viewport
+and instant. Open sky is for decoration. Reading surfaces use a bounded ramp.
+
 ## Presentations and picks
 
 All four previous rounds are preserved as single HTML files with their original
@@ -46,8 +63,8 @@ the controls. The data, recordings and forecasts are fictional. Brahmin carries 
   and retains some surface grain.
 - **Collections** let you select an item by name or its small engraving.
   All sizes use one tint and opacity. The small edge slider adjusts the
-  light and shadow along the cut. The UUID stays with the item. Its
-  15 by 15 mark is a recognition cue and can repeat.
+  light and shadow along the cut. Public sample UUIDs use 31 by 31 cells.
+  The almanac uses an 11 by 11 mark for its 16-bit day number.
 - **Intervals** compare shared corners, a pair of endpoints and a field
   of satin crosses with a 2 px stroke on a 64 px grid.
 - **Editions** pair dates, letters and names with their seals. Tap the

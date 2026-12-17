@@ -1,9 +1,14 @@
-import { sigilPath, sigilSeed } from "../../../src/sigils.ts"
+import { sigilTokenPath, uuidBits } from "../../../src/sigil-token.ts"
 import { glaze } from "../3/glass.ts"
 import type { Material } from "./cards.ts"
 
-export function engraving(uuid: string, size: number) {
-	return sigilPath({ seed: sigilSeed(uuid), cells: 15, ink: 0.55 }, size)
+export function engraving(id: string, size: number) {
+	// The almanac counts UTC days from 1970. A recording carries its full UUID.
+	const bits =
+		id.length === 10
+			? (Date.parse(id) / 86400000).toString(2).padStart(16, "0")
+			: uuidBits(id)
+	return sigilTokenPath(bits, size)
 }
 export type Cut = { path: Path2D; small?: boolean }
 export function mark(

@@ -29,7 +29,7 @@ export function StartTile(
 				<tile-art>{props.children}</tile-art>
 				{props.count ? <data value={props.count}>{props.count}</data> : null}
 				<strong>{props.title}</strong>
-				<NoiseGrain scoped />
+				<NoiseGrain scoped blend="tile" />
 			</button>
 		</start-tile>
 	)

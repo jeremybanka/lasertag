@@ -135,7 +135,12 @@ export function mount(
 				items.forEach(([id], i) => {
 					const x = w / 2 + (i - 1) * step,
 						y = h * 0.84,
-						side = Math.min(60, size * 0.125)
+						side = Math.min(
+							80,
+							Math.max(62, size * 0.125),
+							step * 0.86,
+							h * 0.26,
+						)
 					cuts.push(mark(id, x, y, side, true))
 					const target = buttons[i]!
 					target.style.left = pane.offsetLeft + x + "px"

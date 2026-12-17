@@ -24,11 +24,9 @@ import {
 	blend,
 	chromaOf,
 	contrast,
-	fromLab,
 	legible,
 	parseHex,
 	relit,
-	toHex,
 	toLab,
 } from "./color.ts"
 import {
@@ -100,35 +98,21 @@ const TOP_L = BACKGROUND_MAX_L - 0.005
 /** A color with no hue to speak of. */
 const NEUTRAL_CHROMA = 0.02
 
-/**
- * How grain is laid on. The atom.io devtools use soft light at 0.35 on their
- * dark surfaces and multiply at 0.12 on their light ones, and those are the
- * numbers here. Which one a page gets depends on how light it is, because
- * soft light does nothing at either end:
- *
- * - On a page that is nearly black, the ground is screened instead, and
- *   lightly: screen lifts the whole page as well as speckling it, and at
- *   0.35 the black turns to fog.
- * - On a page that is nearly white, everything is multiplied, as the
- *   devtools do.
- * - In between, as on Andrew Kim's grey pages, soft light works on the
- *   ground too, and unlike multiply it does not darken the page under text.
- */
-function grainTokens(page: string): string[] {
-	const [lightness] = toLab(parseHex(page))
-	if (lightness > 0.9) {
-		return [
-			`--grain-blend: multiply;`,
-			`--grain-opacity: 0.12;`,
-			`--grain-ground-blend: multiply;`,
-			`--grain-ground-opacity: 0.12;`,
-		]
-	}
+/** Paper follows the scheme. The glass has its own relief whatever the
+ * paper color, so dawn does not darken the weather through multiplication. */
+function grainTokens(page: string, light: boolean, onTile: string): string[] {
+	const [l] = toLab(parseHex(page))
+	const black = !light && l < 0.15
 	return [
-		`--grain-blend: soft-light;`,
-		`--grain-opacity: 0.35;`,
-		`--grain-ground-blend: ${lightness < 0.15 ? `screen` : `soft-light`};`,
-		`--grain-ground-opacity: ${lightness < 0.15 ? 0.14 : 0.35};`,
+		`--grain-blend: ${light ? "multiply" : "soft-light"};`,
+		`--grain-opacity: ${light ? 0.22 : 0.35};`,
+		`--grain-ground-blend: ${light ? "multiply" : black ? "screen" : "soft-light"};`,
+		`--grain-ground-opacity: ${light ? 0.34 : black ? 0.14 : 0.55};`,
+		`--grain-glass-blend: soft-light;`,
+		`--grain-glass-opacity: 0.54;`,
+		// Grain on a tile can only move its background away from the label.
+		`--grain-tile-blend: ${toLab(parseHex(onTile))[0] > 0.5 ? "multiply" : "screen"};`,
+		`--grain-tile-opacity: 0.26;`,
 	]
 }
 
@@ -217,7 +201,9 @@ function skyDepths(
 			]
 	return {
 		deep,
-		deepest: deepest.map((color) => legible(color, onTile, TEXT_CONTRAST)),
+		deepest: deepest.map((color) =>
+			legible(color, onTile, TEXT_CONTRAST + 0.08),
+		),
 	}
 }
 
@@ -306,7 +292,7 @@ function paletteTokens(palette: Palette, name = palette.source): string[] {
 		`--bg-wash-3: ${wash[2]};`,
 		...deep.map((color, index) => `--sky-deep-${index + 1}: ${color};`),
 		...deepest.map((color, index) => `--sky-tile-${index + 1}: ${color};`),
-		...grainTokens(page),
+		...grainTokens(page, scheme === "light", onTile),
 		``,
 		`--fg-color: ${ink};`,
 		`--fg-soft-1: ${softText(0.85)};`,
