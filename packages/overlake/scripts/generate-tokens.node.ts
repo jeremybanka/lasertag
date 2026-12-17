@@ -325,8 +325,6 @@ function paletteTokens(palette: Palette, name = palette.source): string[] {
 		...deep.map((color, index) => `--sky-deep-${index + 1}: ${color};`),
 		...deepest.map((color, index) => `--sky-tile-${index + 1}: ${color};`),
 		...grainTokens(page, scheme === "light", tile),
-		// Which way a seal goes on glass: toward the lightness of the page.
-		`--seal-toward: ${scheme === `dark` ? -1 : 1};`,
 		``,
 		`--fg-color: ${ink};`,
 		`--fg-soft-1: ${softText(0.85)};`,
