@@ -55,7 +55,6 @@ footer > * {
 }
 h1 {
 	text-transform: uppercase;
-	letter-spacing: 0.16em;
 	font-size: 13px;
 	font-weight: 500;
 	margin: 0 0 0.65em 0.18em;
@@ -72,7 +71,6 @@ a, #frames button {
 	font-size: clamp(23px, 3.17vw, 60px);
 	font-weight: 200;
 	line-height: 1.18;
-	letter-spacing: -0.035em;
 	white-space: nowrap;
 }
 #time {
@@ -219,7 +217,6 @@ body:has(footer[hidden]) main {
 #designs {
 	margin-left: 1em;
 	font: inherit;
-	letter-spacing: inherit;
 }
 #save {
 	width: 1.2em;

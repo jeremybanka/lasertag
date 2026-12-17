@@ -58,7 +58,6 @@
 	}
 	& .identifier, & .serial {
 		font: 400 min(1.26cqw, 2.42cqh)/1.4 ui-monospace, monospace;
-		letter-spacing: -0.015em;
 	}
 	& .proof, & .spec, & .field-copy, & .day-copy, & .departure {
 		position: absolute;
@@ -93,7 +92,6 @@
 	}
 	& .key-title {
 		font-size: var(--big);
-		letter-spacing: -0.05em;
 		font-weight: 200;
 		margin: 3cqh 0 2cqh;
 	}
@@ -144,7 +142,6 @@
 		top: 4%;
 		font-size: min(5.8cqw, 11cqh);
 		font-weight: 200;
-		letter-spacing: -0.05em;
 	}
 	& .scale-row {
 		position: absolute;
@@ -165,25 +162,21 @@
 		left: 6%;
 		font-weight: 200;
 		font-size: min(14cqw, 29cqh);
-		letter-spacing: -0.07em;
 	}
 	& .calendar {
 		display: block;
 		font-size: min(3cqw, 6cqh);
-		letter-spacing: -0.03em;
 		line-height: 1.22;
 	}
 	& .field-copy {
 		left: 6%;
 		font-size: min(7.7cqw, 15cqh);
-		letter-spacing: -0.055em;
 		font-weight: 200;
 	}
 	& .field-copy span {
 		display: block;
 		font-size: var(--caption);
 		font-weight: 300;
-		letter-spacing: 0.01em;
 		margin-top: 2cqh;
 	}
 	& .on-paper {
@@ -214,13 +207,11 @@
 		font-size: min(7.3cqw, 15cqh);
 		font-weight: 200;
 		line-height: 1.1;
-		letter-spacing: -0.04em;
 	}
 	& .agenda span {
 		display: block;
 		font-size: min(3.35cqw, 6cqh);
 		font-weight: 300;
-		letter-spacing: -0.02em;
 	}
 	&[data-layout="rule"][data-material="ink"] .agenda {
 		left: 7%;
@@ -397,7 +388,6 @@
 		justify-content: center;
 		gap: 2cqh;
 		font: var(--weight) min(6.25cqw, 11.5cqh)/1.1 SinkoMelt;
-		letter-spacing: 0.038em;
 	}
 	& .alphabet div:nth-child(even) {
 		margin-bottom: 3cqh;

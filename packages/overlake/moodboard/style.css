@@ -96,7 +96,6 @@ body {
 	font-size: clamp(56px, 7.4cqw, 150px);
 	font-weight: 200;
 	line-height: 0.98;
-	letter-spacing: -0.02em;
 	text-wrap: balance;
 	width: fit-content;
 }
