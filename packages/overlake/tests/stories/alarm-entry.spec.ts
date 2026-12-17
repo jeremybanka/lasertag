@@ -1,7 +1,9 @@
 import type { Locator, Page } from "@playwright/test"
 import { expect, test } from "@playwright/test"
 
-const STORY = `/iframe.html?id=controls--alarm-entry&viewMode=story`
+// Timed input, so the sky is off: drawing it without a graphics card takes
+// frames from the gestures. The foundations' tests keep it on.
+const STORY = `/iframe.html?id=controls--alarm-entry&viewMode=story&globals=skyShows:off`
 
 test.use({ viewport: { width: 480, height: 900 } })
 

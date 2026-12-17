@@ -439,7 +439,9 @@ export function drag(
 		}
 		const dx = event.clientX - origin.x
 		const dy = event.clientY - origin.y
-		const first = trail[0]
+		// Only what moved just before the release counts: after a pause there is
+		// no speed left to glide on.
+		const first = trail.find(({ time }) => event.timeStamp - time <= TRAIL)
 		const elapsed = first ? event.timeStamp - first.time : 0
 		const vx = first && elapsed > 0 ? (event.clientX - first.x) / elapsed : 0
 		const vy = first && elapsed > 0 ? (event.clientY - first.y) / elapsed : 0
