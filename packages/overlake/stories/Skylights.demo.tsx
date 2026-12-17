@@ -3,7 +3,7 @@ import type { Children, SpaElement } from "@atom.io/spa"
 import { ContactAvatar } from "../src/ContactAvatar.tsx"
 import { ContourBackdrop } from "../src/ContourBackdrop.tsx"
 import { reliefToward } from "../src/contours.ts"
-import { FirBackdrop } from "../src/FirBackdrop.tsx"
+import { CrossMarks } from "../src/CrossMarks.tsx"
 import { ListRow } from "../src/ListRow.tsx"
 import { MetroIcon } from "../src/MetroIcon.tsx"
 import { NoiseGrain } from "../src/NoiseGrain.tsx"
@@ -182,18 +182,6 @@ export function CutPaper(): SpaElement {
 			<ContourBackdrop form="bands" seed={9} />
 			<Place x={8} y={14} width={50}>
 				<Title title="lookout" note="Elevation 1,240 ft" />
-			</Place>
-		</Screen>
-	)
-}
-
-/** Firs on flat ground, each bough apart from the next. */
-export function Boughs(): SpaElement {
-	return (
-		<Screen>
-			<FirBackdrop seed={11} />
-			<Place x={8} y={10} width={60}>
-				<Title title="lights out" note="Alarm at 6:30" />
 			</Place>
 		</Screen>
 	)
@@ -422,9 +410,8 @@ export function Arriving(): SpaElement {
 					arriving
 					cells={21}
 					label="Opening"
-					look="frosted"
+					look="ground"
 					name="north approach"
-					strength={1.6}
 					width="min(16vw, 32vh)"
 				/>
 			</demo-middle>
@@ -453,6 +440,94 @@ export function QuestionAboutASheet(): SpaElement {
 			</demo-question>
 			<Place x={6} y={8} width={50}>
 				<Title title="inbox" />
+			</Place>
+		</Screen>
+	)
+}
+
+/** The three finishes side by side on one window, at the size each is for. */
+export function SealFinishes(): SpaElement {
+	return (
+		<Screen>
+			<SkyLight depth="tile" x={[0.42, 1]} />
+			<Place x={6} y={10} width={32}>
+				<Title title="seals" note="Ground, polished and frosted" />
+			</Place>
+			{(
+				[
+					[`ground`, 20],
+					[`polished`, 50],
+					[`frosted`, 80],
+				] as const
+			).map(([look, top]) => (
+				<demo-middle key={look} style={{ left: `71%`, top: `${top}%` }}>
+					<demo-finishes>
+						<SigilMark
+							cells={21}
+							look={look}
+							name="cedar river"
+							width="min(15vw, 25vh)"
+						/>
+						{SHEETS.slice(0, 2).map(([name]) => (
+							<SigilMark key={name} look={look} name={name} width="64px" />
+						))}
+					</demo-finishes>
+				</demo-middle>
+			))}
+		</Screen>
+	)
+}
+
+/** A day in four parts: nine crosses where its rules would meet. */
+export function DayInParts(): SpaElement {
+	return (
+		<Screen>
+			<SkyLight x={[0.7, 0.94]} />
+			<Place x={7} y={9} width={56}>
+				<Title title="wednesday" note="16 December" />
+			</Place>
+			<demo-parts
+				style={{ left: `7%`, top: `36%`, right: `37%`, bottom: `10%` }}
+			>
+				<CrossMarks columns={3} rows={3} />
+				{AGENDA.map(([what, when]) => (
+					<ListRow key={what} primary={what} secondary={when} />
+				))}
+			</demo-parts>
+		</Screen>
+	)
+}
+
+/** Two crosses at the ends of the opening between one thing and the next. */
+export function BetweenSailings(): SpaElement {
+	return (
+		<Screen>
+			<SkyLight x={[0.145, 0.855]} y={[0.435, 0.565]} />
+			<demo-parts
+				style={{ left: `8%`, top: `43.5%`, right: `8%`, bottom: `43.5%` }}
+			>
+				<CrossMarks columns={2} rows={1} size={36} />
+			</demo-parts>
+			<Place x={14.5} y={10} width={70}>
+				<Title title="9:30" note="Westbound, pier 52" />
+			</Place>
+			<Place x={14.5} y={64} width={70}>
+				<Title title="11:15" note="Eastbound, the landing" />
+			</Place>
+		</Screen>
+	)
+}
+
+/** A field of small frosted crosses on the glass, with the sky moving behind. */
+export function CrossesOnTheGlass(): SpaElement {
+	return (
+		<Screen>
+			<SkyLight depth="tile" x={[0.53, 1]} />
+			<demo-parts style={{ left: `53%`, top: `0`, right: `0`, bottom: `0` }}>
+				<CrossMarks look="frosted" pitch={64} />
+			</demo-parts>
+			<Place x={6} y={40} width={42}>
+				<Title title="cedar river" note="Field recording 03" />
 			</Place>
 		</Screen>
 	)

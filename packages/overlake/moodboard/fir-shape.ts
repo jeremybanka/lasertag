@@ -1,6 +1,6 @@
-import type { DitherPattern } from "./dither.ts"
-import { ditherPath } from "./dither.ts"
-import { clamp, hash } from "./random.ts"
+import type { DitherPattern } from "../src/dither.ts"
+import { ditherPath } from "../src/dither.ts"
+import { clamp, hash } from "../src/random.ts"
 
 /**
  * Douglas firs, drawn by diffusion. How solid the tree is at each point is

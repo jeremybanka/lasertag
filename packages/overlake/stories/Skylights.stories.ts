@@ -2,10 +2,12 @@ import type { Meta } from "@storybook/html-vite"
 
 import {
 	Arriving,
+	BetweenSailings,
 	Blade,
-	Boughs,
 	Column,
+	CrossesOnTheGlass,
 	CutPaper,
+	DayInParts,
 	DocumentsAsSigils,
 	Horizon,
 	LandFromTheEdge,
@@ -15,6 +17,7 @@ import {
 	QuestionAboutASheet,
 	RaiseAHill,
 	Reading,
+	SealFinishes,
 	SigilsInTheCorner,
 	StartOnTheLand,
 	TypeOnTheSky,
@@ -30,7 +33,6 @@ export const LeaningBlade = stage(Blade)
 export const ContoursFromTheEdge = stage(LandFromTheEdge)
 export const ContoursUnderThePointer = stage(RaiseAHill)
 export const ContoursAsCutPaper = stage(CutPaper)
-export const FirBoughs = stage(Boughs)
 export const Mail = stage(MailAtWork)
 export const Start = stage(StartOnTheLand)
 export const Reader = stage(Reading)
@@ -41,3 +43,7 @@ export const SigilOnALockScreen = stage(LockScreen)
 export const TypeOnGlass = stage(TypeOnTheSky)
 export const SigilArriving = stage(Arriving)
 export const SigilOnAQuestion = stage(QuestionAboutASheet)
+export const SigilFinishes = stage(SealFinishes)
+export const CrossesInADay = stage(DayInParts)
+export const CrossesAtTheEnds = stage(BetweenSailings)
+export const CrossesOnGlass = stage(CrossesOnTheGlass)

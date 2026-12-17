@@ -1,6 +1,8 @@
 import type { ForwardableProps, SpaElement } from "@atom.io/spa"
 import { onCleanup, onMount } from "@atom.io/spa"
 
+import type { CutLook } from "./GlassCut.tsx"
+import { GlassCut } from "./GlassCut.tsx"
 import { sigilTokenPath, uuidBits, sigilSize } from "./sigil-token.ts"
 import css from "./SigilMark.module.css"
 import type { SigilOptions } from "./sigils.ts"
@@ -31,11 +33,12 @@ const progress = (seconds: number): number => {
  * These drawings reveal the identifier. Use public identifiers only.
  *
  * `look` is how it is made. `ink` is flat, for the page. The others go over
- * a window onto the sky: `polished` wipes the grain off the glass and darkens
- * it a little, and `frosted` blurs the weather and catches some light.
- * `ground` is the one to start with: it wipes the grain off and takes the
- * glass one even step darker, whatever the sky is doing, with a fine edge. They soften by themselves as they get bigger, so
- * a large one and a small one match; `strength` is more or less than that.
+ * a window onto the sky. `ground` is the one to start with: it wipes the
+ * grain off and takes the glass one even step darker, whatever the sky is
+ * doing, with a fine edge. It softens by itself as it gets bigger, so a large
+ * one and a small one match. `polished` is cut into the glass and tinted with
+ * the page's own color. `frosted` stands on it, soft and grained, lit from
+ * above; it is for small signs only. `strength` is more or less of any.
  *
  * On a window, keep it small and in a corner, or a few close together.
  * Centered and large is for a screen with nothing else on it, such as a lock
@@ -54,7 +57,7 @@ export function SigilMark(
 			name?: string
 			bits?: string
 			uuid?: string
-			look?: `ink` | `polished` | `frosted` | `ground`
+			look?: CutLook
 			strength?: number
 			arriving?: boolean
 			width?: string
@@ -149,13 +152,11 @@ export function SigilMark(
 		<sigil-mark
 			class={css.class}
 			data-seed={shape()}
-			data-look={props.look ?? `ink`}
 			role={props.label ? `img` : undefined}
 			aria-label={props.label}
 			aria-hidden={props.label ? undefined : `true`}
 			style={{
 				[CUT]: `path("M0 0Z")`,
-				"--sigil-strength": props.strength ?? 1,
 				width:
 					props.width ??
 					(props.uuid !== undefined || props.bits !== undefined
@@ -169,6 +170,8 @@ export function SigilMark(
 			ref={(element) => {
 				mark = element
 			}}
-		/>
+		>
+			<GlassCut look={props.look} strength={props.strength} />
+		</sigil-mark>
 	)
 }

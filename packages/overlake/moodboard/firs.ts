@@ -1,5 +1,5 @@
-import type { FirOptions } from "../src/firs.ts"
-import { firShape } from "../src/firs.ts"
+import type { FirOptions } from "./fir-shape.ts"
+import { firShape } from "./fir-shape.ts"
 
 /** The stand as one canvas path, to fill in any color. */
 export function firPath(options: FirOptions): Path2D {

@@ -403,8 +403,8 @@ pairs of tokens carry what "accent" used to do alone:
   same spread of Oklab lightness in every palette: 1.8 hundredths on light
   pages and 2.8 on dark ones, where it is harder to see, 2.6 on glass and 2.2
   on tiles. Grain belongs to a surface, so each `NoiseGrain` has its own. A
-  `StartTile` carries one that shows only inside an element with `data-grain`,
-  and steps aside for the glass's own where the tile is a window.
+  `StartTile` carries one, which `data-grain="off"` on any element around it
+  cleans, and which steps aside for the glass's own where the tile is a window.
 - `--color-accent`: text and outlines on the page. It is the tile color when
   that reads on the page at 4.5 to 1, and otherwise the same hue made lighter
   or darker until it does.
@@ -583,9 +583,10 @@ shows both under Experiments/Backdrops.
 The surfaces that stand forward carry a `SkyWindow`: the tiles (`StartTile`,
 both faces of `LiveTile`, the letters of a `LongList` jump list), the
 `AppBar`, the pages of `DatePicker`, `TimePicker` and `ListPicker`, and the
-`MessageBox`. Inside an element with `data-sky-windows` the sky shows
-through them and the page between them stays plain; `data-sky-windows="off"`
-turns them back off further in. The desktop experiments carry them in the
+`MessageBox`. In any sky palette the weather shows through them and the page
+between them stays plain. `data-sky-windows="off"` on an element, the root
+included, closes the ones inside it. The fixed palettes have no sky, so they
+stay flat unless an element asks with `data-sky-windows`. The desktop experiments carry them in the
 same places: the status line and its command list, the head of the calendar, the
 list popover, the letters of the jump grid, the question and the foot of a
 form.
@@ -634,8 +635,8 @@ are where it starts and ends, in shares of the screen, so
 `<SkyLight x={[0.62, 0.82]} />` is a strip from the top edge to the bottom
 one, and `lean={0.36}` slants it into a parallelogram.
 
-It should meet one or two edges of the screen, never three, and leave flat
-ground on the rest. Opposite edges sit best; a corner is only acceptable.
+It should leave flat ground on at least two sides. Between opposite edges it
+sits best, touching no edge is fine, and a corner is only acceptable.
 Keep type off it unless its `depth` is `type`, use one to a screen, and leave it plain: in the moodboard
 that settled this, steps, folds, sashes, louvers and thick walls all lost.
 
@@ -648,13 +649,8 @@ under it. `relief={reliefToward("corner")}` raises the land only toward the
 far edges, `hill` raises it under the pointer, and `form` draws it as `lines`,
 `bands` of tint like cut paper, or `ticks`.
 
-`FirBackdrop` stands Douglas firs along the foot of a screen, drawn by the
-same diffusion as `DitherBackdrop` on a lattice turned 45 degrees, so a tree
-breaks into boughs where it thins.
-
-Both are the ink, faintly, and both belong on flat ground, not in a window.
-One texture to a screen, with or without a skylight: window, contours and firs
-all at once is too much. Experiments/Skylights in Storybook shows the
+It is the ink, faintly, and it belongs on flat ground, not in a window. One
+texture to a screen, with or without a skylight. Experiments/Skylights in Storybook shows the
 combinations that work.
 
 #### Sigils (experimental)
@@ -687,14 +683,24 @@ else's medal, and so are signs closed all the way round.
 
 `look` is `ink` on the page. Over a window start with `ground`: it wipes the
 grain off and takes the glass one even step darker, the same on every sky,
-with a fine edge. `polished` (the glass a little
-darker) and `frosted` follow the sky more. They soften by themselves as they
-get bigger, so a large one and a small one match. Keep one small in a corner
+with a fine edge. It softens by itself as it gets bigger, so a large one and
+a small one match. `polished` is cut into the glass and tinted with the page's
+own color. `frosted` stands on the glass, soft and grained, with light along
+its top and shadow along its foot; it is for small signs. Keep one small in a corner
 of the window, or a few close together; centered and large is for a screen
 with nothing else on it, such as a lock screen. `arriving` is for waiting:
 the sign fills in from the middle, rests and goes.
 
 `<ContactAvatar fallback="sigil">` uses one for a person without a picture.
+
+#### Crosses (experimental)
+
+`CrossMarks` puts small crosses where lines would meet, and leaves the lines
+out. It marks the nearest positioned ancestor: `columns={3} rows={3}` stands
+at the corners of four equal parts, and `columns={2} rows={1}` at the two ends
+of a band. `pitch={64}` makes a field instead, that many pixels apart, for a
+window onto the sky; give it `look="frosted"`. They are decoration, so spacing
+has to show the same grouping without them.
 
 #### Frosted glass (experimental)
 

@@ -1,6 +1,7 @@
 import { CARDS as SIXTH } from "./rounds/6/cards.ts"
 import sixth from "./rounds/6/verdicts.json" with { type: "json" }
 import { CARDS as FIFTH } from "./rounds/5/cards.ts"
+import fifth from "./rounds/5/verdicts.json" with { type: "json" }
 import fourth from "./rounds/4/verdicts.json" with { type: "json" }
 import { CARDS as FOURTH } from "./rounds/4/cards.ts"
 import { CARDS as FIRST } from "./rounds/1/cards.ts"
@@ -87,6 +88,18 @@ export const ROUNDS: Round[] = [
 		title: "Glass and composition",
 		date: "16 December 2026",
 		cards: FIFTH,
+		record: fifth as unknown as Saved,
+		picks: [
+			"sound-polish",
+			"sound-burn",
+			"files-polish",
+			"junctions",
+			"endpoints",
+			"veil",
+			"almanac",
+			"letter",
+			"label",
+		],
 	},
 	{
 		id: 6,

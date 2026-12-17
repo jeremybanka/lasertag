@@ -15,10 +15,10 @@ import css from "./SkyWindow.module.css"
  * page between them stays plain. It is the sky as a mask, but it reaches
  * surfaces a mask on the page cannot, such as a dialog in the top layer.
  *
- * Components build it into themselves, and it shows only inside an
- * element with `data-sky-windows`, so the windows are one switch for a
- * whole screen; `data-sky-windows="off"` turns them back off further in.
- * Inside that scope a surface with a quiet window takes `--bg-sky` as its
+ * Components build it into themselves, and it shows wherever the palette is a
+ * sky. `data-sky-windows="off"` on an element turns every window inside it
+ * off, and `data-sky-windows` opens them in a fixed palette too.
+ * Where it shows, a surface with a quiet window takes `--bg-sky` as its
  * ground and the ink as its text, read from `--sky-window-ground` and
  * `--sky-window-ink`, and a tile reads `--sky-window-tile` and
  * `--sky-window-on-tile`.

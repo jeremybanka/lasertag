@@ -152,8 +152,9 @@ const preview: Preview = {
 				skyBehind = sky ? paintSkyBehind(sky) : null
 				skyKey = key
 			}
-			if (shows === `windows`) root.dataset[`skyWindows`] = ``
-			else delete root.dataset[`skyWindows`]
+			// The windows are on by default, so the toolbar only turns them off.
+			if (shows === `windows`) delete root.dataset[`skyWindows`]
+			else root.dataset[`skyWindows`] = `off`
 			// The sky names its palette from the weather and the hour, from the
 			// toolbar or, live, from where this computer is.
 			const palette = String(context.globals[`palette`] ?? `sky`)

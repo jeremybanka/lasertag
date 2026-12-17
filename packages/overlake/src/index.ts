@@ -209,8 +209,6 @@ export { SkyLight } from "./SkyLight.tsx"
 export type { LandOptions } from "./contours.ts"
 export { reliefToward } from "./contours.ts"
 export { ContourBackdrop } from "./ContourBackdrop.tsx"
-export type { FirOptions } from "./firs.ts"
-export { FirBackdrop } from "./FirBackdrop.tsx"
 export {
 	sigilCapacity,
 	sigilSize,
@@ -222,6 +220,7 @@ export {
 export type { SigilFamily, SigilOptions } from "./sigils.ts"
 export { SIGIL_FAMILIES, sigilPath, sigilSeed } from "./sigils.ts"
 export { SigilMark } from "./SigilMark.tsx"
+export { CrossMarks } from "./CrossMarks.tsx"
 export type { GrainOptions } from "./grain.ts"
 export { grainHalves, grainImage } from "./grain.ts"
 export { ExpanderView } from "./ExpanderView.tsx"
