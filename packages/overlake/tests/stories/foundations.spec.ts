@@ -243,15 +243,20 @@ test(`a desk gutter dragged sideways widens one column at its neighbor's cost`, 
 	const y = box.y + box.height / 2
 	await page.mouse.move(x, y)
 	await page.mouse.down()
-	await page.mouse.move(x + 60, y, { steps: 6 })
-	await page.mouse.up()
+	await page.mouse.move(x + 40, y, { steps: 6 })
 	const after = await widths()
-	// The first column took the sixty pixels from the second; the rest kept theirs.
-	expect(Math.abs((after[0] ?? 0) - (before[0] ?? 0) - 60)).toBeLessThanOrEqual(
+	// The first column took the forty pixels from the second; the rest kept theirs.
+	expect(Math.abs((after[0] ?? 0) - (before[0] ?? 0) - 40)).toBeLessThanOrEqual(
 		2,
 	)
-	expect(Math.abs((before[1] ?? 0) - (after[1] ?? 0) - 60)).toBeLessThanOrEqual(
+	expect(Math.abs((before[1] ?? 0) - (after[1] ?? 0) - 40)).toBeLessThanOrEqual(
 		2,
 	)
 	expect(after.slice(2)).toEqual(before.slice(2))
+	// Pulled much further it stops, while the second can still be read.
+	await page.mouse.move(x + 300, y, { steps: 6 })
+	await page.mouse.up()
+	const last = await widths()
+	expect(last[1]).toBe(320)
+	expect(last.slice(2)).toEqual(before.slice(2))
 })
