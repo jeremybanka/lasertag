@@ -16,7 +16,9 @@
  * - So is a turn that begins with a jump of `notch` or more. Fingers start
  *   slowly.
  * - A small event that nothing follows was a click after all, from a wheel
- *   this could not recognize: it is a step too, a moment late.
+ *   this could not recognize: it is a step too, a moment late. If the next
+ *   event turns out to have come close behind it, and only the page was too
+ *   busy to hear it, the two are one swipe, and the swipe has had its step.
  *
  * The phone has no wheel of its own; a mouse's wheel steps its wheels and
  * lists the same way, with a larger notch.
@@ -93,6 +95,8 @@ export class WheelReader {
 	/** How many clicks the event just heard carries. */
 	private clicks = 1
 	private lone: ReturnType<typeof setTimeout> | undefined
+	/** The last event was taken for a click because nothing had followed it. */
+	private guessed = false
 	private readonly tuning: Readonly<WheelTuning>
 	constructor(tuning: Readonly<WheelTuning> = DESK_WHEEL) {
 		this.tuning = tuning
@@ -100,11 +104,17 @@ export class WheelReader {
 
 	/**
 	 * Take an event into the turn it belongs to, and say whether that turn is
-	 * a wheel going round in clicks (`true`) or fingers on a trackpad.
+	 * a wheel going round in clicks (`true`) or fingers on a trackpad. `now` is
+	 * when the event was made, not when it is heard: a slow frame holds events
+	 * back, and the fingers never paused.
 	 */
 	hear(event: WheelReading, now: number = event.timeStamp): boolean {
 		const { delta, sideways } = wheelTravel(event)
-		if (now - this.heardAt > this.tuning.quiet) {
+		const since = now - this.heardAt
+		const lonely = this.guessed && since > this.tuning.lone
+		if (this.guessed && !lonely) this.armed = false
+		this.guessed = false
+		if (lonely || since > this.tuning.quiet) {
 			this.swept = 0
 			this.armed = true
 			this.clicking = Math.abs(delta) >= this.tuning.notch
@@ -148,8 +158,7 @@ export class WheelReader {
 		}
 		this.lone = setTimeout(() => {
 			if (Math.abs(this.swept) < this.tuning.meant) return
-			// Whatever comes next is a new turn of the wheel.
-			this.heardAt = -Infinity
+			this.guessed = true
 			act(way)
 		}, this.tuning.lone)
 	}
@@ -157,6 +166,7 @@ export class WheelReader {
 	/** Forget the turn in progress. */
 	reset(): void {
 		clearTimeout(this.lone)
+		this.guessed = false
 		this.swept = 0
 		this.heardAt = -Infinity
 		this.armed = true

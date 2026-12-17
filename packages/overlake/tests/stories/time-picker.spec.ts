@@ -1,7 +1,9 @@
 import type { Locator, Page } from "@playwright/test"
 import { expect, test } from "@playwright/test"
 
-const STORY = `/iframe.html?id=controls--time-entry&viewMode=story`
+// These tests time flicks and glides, and drawing the sky without a graphics
+// card takes frames from both. The date picker's tests keep the sky on.
+const STORY = `/iframe.html?id=controls--time-entry&viewMode=story&globals=skyShows:off`
 
 test.use({ viewport: { width: 480, height: 900 } })
 
