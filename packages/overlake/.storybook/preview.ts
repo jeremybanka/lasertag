@@ -97,6 +97,18 @@ const preview: Preview = {
 				dynamicTitle: true,
 			},
 		},
+		grain: {
+			description: `Grain on every surface that carries it, or on none`,
+			toolbar: {
+				title: `Grain`,
+				icon: `grid`,
+				items: [
+					{ value: `on`, title: `grain` },
+					{ value: `off`, title: `no grain` },
+				],
+				dynamicTitle: true,
+			},
+		},
 		typeface: {
 			description: `Typeface, set through --font-family`,
 			toolbar: {
@@ -116,6 +128,7 @@ const preview: Preview = {
 		weather: `cloudy`,
 		daypart: `now`,
 		skyShows: `windows`,
+		grain: `on`,
 		typeface: `segnavia`,
 	},
 	decorators: [
@@ -133,6 +146,8 @@ const preview: Preview = {
 			// The windows are on by default, so the toolbar only turns them off.
 			if (shows === `windows`) delete root.dataset[`skyWindows`]
 			else root.dataset[`skyWindows`] = `off`
+			if (context.globals[`grain`] === `off`) root.dataset[`grain`] = `off`
+			else delete root.dataset[`grain`]
 			// The sky names its palette from the weather and the hour, from the
 			// toolbar or, live, from where this computer is.
 			const palette = String(context.globals[`palette`] ?? `sky`)
