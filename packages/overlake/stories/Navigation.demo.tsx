@@ -2,7 +2,6 @@ import type { SpaElement } from "@atom.io/spa"
 import { useGetter, useSetter } from "@atom.io/spa"
 
 import { AppBar } from "../src/AppBar.tsx"
-import { ContactAvatar } from "../src/ContactAvatar.tsx"
 import { ContourBackdrop } from "../src/ContourBackdrop.tsx"
 import { FeatherGroup } from "../src/FeatherGroup.tsx"
 import { ListRow } from "../src/ListRow.tsx"
@@ -13,6 +12,7 @@ import { PanoramaView } from "../src/PanoramaView.tsx"
 import { PivotView } from "../src/PivotView.tsx"
 import { PushButton } from "../src/PushButton.tsx"
 import { RadioButton } from "../src/RadioButton.tsx"
+import { SigilMark } from "../src/SigilMark.tsx"
 import { StartTile } from "../src/StartTile.tsx"
 import {
 	turnstileAtoms,
@@ -24,11 +24,13 @@ import { TileGrid } from "../src/TileGrid.tsx"
 import { ToggleSwitch } from "../src/ToggleSwitch.tsx"
 import type { PageTransition } from "../src/TurnstileView.tsx"
 import { TurnstileView } from "../src/TurnstileView.tsx"
+import { PageGround } from "../src/PageGround.tsx"
 import {
 	lastActionAtom,
 	pivotLockedAtom,
 	transitionKindAtom,
 } from "./demo-state.ts"
+import { FACES } from "./pictures.ts"
 
 /** The pages of the Settings demo, steering the turnstile called `name`. */
 function settingsPages(name: string): Record<string, () => SpaElement> {
@@ -119,6 +121,7 @@ const FEATHER_PAGES = settingsPages(`demo-settings-feathered`)
 export function TurnstileDemo(): SpaElement {
 	return (
 		<demo-phone>
+			<PageGround />
 			<TurnstileView
 				name="demo-settings"
 				initial="home"
@@ -131,6 +134,7 @@ export function TurnstileDemo(): SpaElement {
 export function FeatheredTurnstileDemo(): SpaElement {
 	return (
 		<demo-phone>
+			<PageGround />
 			<TurnstileView
 				name="demo-settings-feathered"
 				initial="home"
@@ -180,6 +184,7 @@ function UrgentMail(): SpaElement {
 export function PivotDemo(): SpaElement {
 	return (
 		<demo-phone>
+			<PageGround />
 			<PivotView
 				title="Inbox"
 				items={[
@@ -286,6 +291,7 @@ export function TransitionsDemo(): SpaElement {
 	const getKind = useGetter(transitionKindAtom)
 	return (
 		<demo-phone>
+			<PageGround />
 			<TurnstileView
 				name="demo-transitions"
 				initial="home"
@@ -301,6 +307,7 @@ export function LockedPivotDemo(): SpaElement {
 	const getLocked = useGetter(pivotLockedAtom)
 	return (
 		<demo-phone>
+			<PageGround />
 			<PivotView
 				title="Lockable"
 				locked={getLocked()}
@@ -317,18 +324,17 @@ export function LockedPivotDemo(): SpaElement {
 export function PanoramaDemo(): SpaElement {
 	return (
 		<demo-phone>
+			<PageGround />
 			<PanoramaView title="people" backdrop={<ContourBackdrop seed={7} />}>
 				<PanoramaItem header="recent">
 					<TileGrid>
-						<StartTile title="Ana">
-							<ContactAvatar name="Ana Ferreira" size="medium" />
-						</StartTile>
+						<StartTile title="Ana" image={FACES[`Ana Ferreira`]} />
 						<StartTile title="Kofi">
-							<ContactAvatar name="Kofi Mensah" size="medium" />
+							<demo-corner>
+								<SigilMark look="ground" name="Kofi Mensah" width="44px" />
+							</demo-corner>
 						</StartTile>
-						<StartTile title="Lin">
-							<ContactAvatar name="Lin Wei" size="medium" />
-						</StartTile>
+						<StartTile title="Lin" image={FACES[`Lin Wei`]} />
 						<StartTile title="Studio B">
 							<MetroIcon name="people" />
 						</StartTile>
@@ -357,6 +363,7 @@ export function AppBarDemo(): SpaElement {
 	}
 	return (
 		<demo-phone>
+			<PageGround />
 			<demo-screen>
 				<PageHeader application="Inbox" title="all" />
 				<Mail from="Ana Ferreira" subject="Prints are ready for Thursday" />

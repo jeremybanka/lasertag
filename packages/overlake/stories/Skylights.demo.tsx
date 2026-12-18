@@ -288,7 +288,7 @@ export function PeopleAsSigils(): SpaElement {
 						key={name}
 						primary={name}
 						secondary={said}
-						leading={<ContactAvatar fallback="sigil" name={name} />}
+						leading={<ContactAvatar name={name} />}
 					/>
 				))}
 			</Place>

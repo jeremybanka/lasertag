@@ -3,6 +3,7 @@ import type { SpaElement } from "@atom.io/spa"
 import { DataChart } from "../src/DataChart.tsx"
 import { DataTable } from "../src/DataTable.tsx"
 import { PageHeader } from "../src/PageHeader.tsx"
+import { PageGround } from "../src/PageGround.tsx"
 
 type Track = {
 	id: string
@@ -81,6 +82,7 @@ const PLAYS = new Intl.NumberFormat(`en-US`)
 export function Tables(): SpaElement {
 	return (
 		<demo-page data-wide>
+			<PageGround />
 			<PageHeader application="Data" title="tables" />
 			<DataTable
 				label="Tracks"
@@ -131,6 +133,7 @@ const MONTHS = [
 export function Charts(): SpaElement {
 	return (
 		<demo-page>
+			<PageGround />
 			<PageHeader application="Data" title="charts" />
 			<DataChart
 				title="Plays a month"

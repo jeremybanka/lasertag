@@ -21,10 +21,12 @@ import { TextBox } from "../src/TextBox.tsx"
 import { TimePicker } from "../src/TimePicker.tsx"
 import { TimeSpanPicker } from "../src/TimeSpanPicker.tsx"
 import { ToggleSwitch } from "../src/ToggleSwitch.tsx"
+import { PageGround } from "../src/PageGround.tsx"
 
 export function Buttons(): SpaElement {
 	return (
 		<demo-page>
+			<PageGround />
 			<PageHeader application="Controls" title="buttons" />
 			<demo-row>
 				<PushButton>save</PushButton>
@@ -49,6 +51,7 @@ export function Buttons(): SpaElement {
 export function Inputs(): SpaElement {
 	return (
 		<demo-page>
+			<PageGround />
 			<PageHeader application="Controls" title="text" />
 			<TextBox header="Name" placeholder="first and last" />
 			<TextBox
@@ -99,6 +102,7 @@ export function Inputs(): SpaElement {
 export function Choices(): SpaElement {
 	return (
 		<demo-page>
+			<PageGround />
 			<PageHeader application="Controls" title="choices" />
 			<ToggleSwitch header="Wi-Fi networking" defaultChecked />
 			<ToggleSwitch header="Flight mode" />
@@ -164,6 +168,7 @@ export function Choices(): SpaElement {
 export function Dates(): SpaElement {
 	return (
 		<demo-phone>
+			<PageGround />
 			<demo-screen>
 				<PageHeader application="Controls" title="dates" />
 				<DatePicker
@@ -197,6 +202,7 @@ export function DatePage(): SpaElement {
 	})
 	return (
 		<demo-phone>
+			<PageGround />
 			<demo-screen>
 				<PageHeader application="Controls" title="dates" />
 				<DatePicker header="Leaving" name="demo-chosen" />
@@ -208,6 +214,7 @@ export function DatePage(): SpaElement {
 export function Times(): SpaElement {
 	return (
 		<demo-phone>
+			<PageGround />
 			<demo-screen>
 				<PageHeader application="Controls" title="times" />
 				<TimePicker
@@ -237,6 +244,7 @@ export function Times(): SpaElement {
 export function Alarms(): SpaElement {
 	return (
 		<demo-phone>
+			<PageGround />
 			<demo-screen>
 				<PageHeader application="Alarms" title="new alarm" />
 				<TimePicker
@@ -273,6 +281,7 @@ export function TimePage(): SpaElement {
 	})
 	return (
 		<demo-phone>
+			<PageGround />
 			<demo-screen>
 				<PageHeader application="Controls" title="times" />
 				<TimePicker header="Alarm" name="demo-time-chosen" clock={12} />

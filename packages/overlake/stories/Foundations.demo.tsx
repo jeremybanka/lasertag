@@ -13,6 +13,7 @@ import { StartTile } from "../src/StartTile.tsx"
 import { TextBlock } from "../src/TextBlock.tsx"
 import { TileGrid } from "../src/TileGrid.tsx"
 import { ToggleSwitch } from "../src/ToggleSwitch.tsx"
+import { PageGround } from "../src/PageGround.tsx"
 
 const DARKNESS = [`10`, `20`, `30`, `40`, `60`, `80`, `k`]
 const WEIGHTS = [100, 200, 300, 350, 400, 500, 600, 700]
@@ -20,6 +21,7 @@ const WEIGHTS = [100, 200, 300, 350, 400, 500, 600, 700]
 export function TypeRamp(): SpaElement {
 	return (
 		<demo-page data-wide>
+			<PageGround />
 			<PageHeader application="Metro for the web" title="typography" />
 			<TextBlock variant="huge">huge</TextBlock>
 			<TextBlock variant="title-1">title one, 72</TextBlock>
@@ -43,6 +45,7 @@ export function TypeRamp(): SpaElement {
 export function SegnaviaWeights(): SpaElement {
 	return (
 		<demo-page data-wide>
+			<PageGround />
 			<PageHeader application="Metro for the web" title="segnavia" />
 			{WEIGHTS.map((weight) => (
 				<demo-weight key={weight} style={{ "font-weight": weight }}>
@@ -56,6 +59,7 @@ export function SegnaviaWeights(): SpaElement {
 export function Colorclock(): SpaElement {
 	return (
 		<demo-page data-wide>
+			<PageGround />
 			<PageHeader application="Sound and vision" title="colorclock" />
 			<TextBlock variant="subtle">
 				Twelve hues, a semitone apart. The first row is each hue at its truest;
@@ -149,6 +153,7 @@ function PaletteSample(props: { name: string }): SpaElement {
 export function Skies(): SpaElement {
 	return (
 		<demo-page data-wide>
+			<PageGround />
 			<PageHeader application="Metro for the web" title="skies" />
 			<TextBlock variant="subtle">
 				A palette for each weather condition at each part of the day. Choose the
@@ -172,6 +177,7 @@ export function Skies(): SpaElement {
 export function Icons(): SpaElement {
 	return (
 		<demo-page data-wide>
+			<PageGround />
 			<PageHeader application="Metro for the web" title="icons" />
 			<demo-row>
 				{(Object.keys(ICON_PATHS) as IconName[]).map((name) => (

@@ -1,6 +1,5 @@
 import type { SpaElement } from "@atom.io/spa"
 
-import { ContactAvatar } from "../src/ContactAvatar.tsx"
 import type { DitherOptions } from "../src/dither.ts"
 import { DataTable } from "../src/DataTable.tsx"
 import { DitherBackdrop } from "../src/DitherBackdrop.tsx"
@@ -10,15 +9,18 @@ import { grainHalves } from "../src/grain.ts"
 import { ListRow } from "../src/ListRow.tsx"
 import { MetroIcon } from "../src/MetroIcon.tsx"
 import { NoiseGrain } from "../src/NoiseGrain.tsx"
+import { PageGround } from "../src/PageGround.tsx"
 import { PageHeader } from "../src/PageHeader.tsx"
 import { PanoramaItem } from "../src/PanoramaItem.tsx"
 import { PanoramaView } from "../src/PanoramaView.tsx"
 import type { Daypart, SkyCondition } from "../src/sky.ts"
 import { DAYPARTS, SKY_CONDITIONS, skyPalette } from "../src/sky.ts"
 import { SkyBackdrop } from "../src/SkyBackdrop.tsx"
+import { SigilMark } from "../src/SigilMark.tsx"
 import { StartTile } from "../src/StartTile.tsx"
 import { TextBlock } from "../src/TextBlock.tsx"
 import { TileGrid } from "../src/TileGrid.tsx"
+import { FACES } from "./pictures.ts"
 
 type Trial = {
 	name: string
@@ -165,15 +167,13 @@ export function DitherPanorama(): SpaElement {
 			>
 				<PanoramaItem header="recent">
 					<TileGrid>
-						<StartTile title="Ana">
-							<ContactAvatar name="Ana Ferreira" size="medium" />
-						</StartTile>
+						<StartTile title="Ana" image={FACES[`Ana Ferreira`]} />
 						<StartTile title="Kofi">
-							<ContactAvatar name="Kofi Mensah" size="medium" />
+							<demo-corner>
+								<SigilMark look="ground" name="Kofi Mensah" width="44px" />
+							</demo-corner>
 						</StartTile>
-						<StartTile title="Lin">
-							<ContactAvatar name="Lin Wei" size="medium" />
-						</StartTile>
+						<StartTile title="Lin" image={FACES[`Lin Wei`]} />
 						<StartTile title="Studio B">
 							<MetroIcon name="people" />
 						</StartTile>
@@ -411,15 +411,13 @@ export function GrainPanorama(): SpaElement {
 			>
 				<PanoramaItem header="recent">
 					<TileGrid>
-						<StartTile title="Ana">
-							<ContactAvatar name="Ana Ferreira" size="medium" />
-						</StartTile>
+						<StartTile title="Ana" image={FACES[`Ana Ferreira`]} />
 						<StartTile title="Kofi">
-							<ContactAvatar name="Kofi Mensah" size="medium" />
+							<demo-corner>
+								<SigilMark look="ground" name="Kofi Mensah" width="44px" />
+							</demo-corner>
 						</StartTile>
-						<StartTile title="Lin">
-							<ContactAvatar name="Lin Wei" size="medium" />
-						</StartTile>
+						<StartTile title="Lin" image={FACES[`Lin Wei`]} />
 						<StartTile title="Studio B">
 							<MetroIcon name="people" />
 						</StartTile>
@@ -514,6 +512,7 @@ export function SkyBoard(): SpaElement {
 		DAYPARTS.find((part) => named.endsWith(`-${part}`)) ?? `night`
 	return (
 		<demo-page data-wide>
+			<PageGround />
 			<PageHeader application="Experiments" title="moving skies" />
 			<TextBlock variant="subtle">
 				Each weather at the toolbar's time of day, drawn by one shader in the
@@ -564,6 +563,7 @@ function WeatherTile(props: {
 export function SkyTiles(): SpaElement {
 	return (
 		<demo-phone>
+			<PageGround />
 			<demo-screen data-start="">
 				<TileGrid>
 					<WeatherTile size="wide" title="Here" temperature="12°" />
@@ -599,9 +599,7 @@ export function SkyPanorama(): SpaElement {
 						hour.
 					</TextBlock>
 					<TileGrid>
-						<StartTile title="Ana">
-							<ContactAvatar name="Ana Ferreira" size="medium" />
-						</StartTile>
+						<StartTile title="Ana" image={FACES[`Ana Ferreira`]} />
 						<StartTile title="Studio B">
 							<MetroIcon name="people" />
 						</StartTile>

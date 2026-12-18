@@ -1,0 +1,13 @@
+/*
+ * Behind the page's content and over the root's own color. It has that color
+ * too: an element this far back is a layer of its own, and grain blends with
+ * what is under it in its layer.
+ */
+page-ground.class {
+	position: fixed;
+	inset: 0;
+	z-index: -1;
+	display: var(--grain-display, none);
+	background: var(--bg-color);
+	pointer-events: none;
+}

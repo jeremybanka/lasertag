@@ -14,6 +14,7 @@ export default meta
 
 export const Typography = stage(TypeRamp)
 export const Segnavia = stage(SegnaviaWeights)
-export const Color = stage(Colorclock)
+// The colorclock is the old palettes' chart, and every palette is a sky now.
+export const Color = { ...stage(Colorclock), name: "❌ Color" }
 export const SkySet = stage(Skies)
 export const IconSet = stage(Icons)
