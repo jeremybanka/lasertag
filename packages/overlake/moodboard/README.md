@@ -4,8 +4,19 @@ Run `pnpm moodboard` from `packages/overlake` to open the current survey on
 port 6010. Press **V** for yes, **C** for no, **Enter** for a note, or the
 arrow keys to browse. **H** shows the whole screen. **O** opens the overview
 with the shortlists, original presentations and a way to copy the results.
-**?** shows all the keys. Every round has been judged, so none accepts
-answers.
+**?** shows all the keys. Round seven is open. The rounds before it have been
+judged and accept no answers.
+
+## Round seven
+
+[Open the 15 samples](http://localhost:6010/?round=7) on the corrections and
+what they left open. Each asks one question. A sample is the component itself
+in a window of its own, as wide as a phone or as the stage, so it can be
+pressed and pointed at, and the deck's keys still work after that. Hold
+**Space** to see it the other way. The button says which way that is: as it
+is now, as it was, or as it could be. What a card changes is in
+`rounds/7/cards.ts`, as styles laid over the real thing. The samples come from
+the running server, so the built page does not carry this round.
 
 ## Round six
 

@@ -116,6 +116,8 @@ export type Scene = {
 	cover?: (hidden: boolean) => void
 	/** Shows the library as it is now, while the key is held. */
 	compare?: (on: boolean) => void
+	/** What is shown while the key is held, where it is not the library as it is now. */
+	held?: string
 	/** Hears what the sample measures of itself, whenever that changes. */
 	watch?: (listener: (reading: string) => void) => void
 	dispose: () => void
