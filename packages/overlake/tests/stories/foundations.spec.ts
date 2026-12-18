@@ -146,7 +146,7 @@ test(`the context menu is a menu: the arrows walk it and come round`, async ({
 test(`the message box closes once it has swivelled away`, async ({ page }) => {
 	await open(page, `feedback--message-boxes`)
 	await page.locator(`push-button button`, { hasText: `delete thread` }).click()
-	const dialog = page.locator(`message-box dialog`)
+	const dialog = page.locator(`message-box dialog`).first()
 	await expect(dialog).toHaveAttribute(`data-state`, `open`)
 	await page.keyboard.press(`Escape`)
 	await expect(dialog).toHaveAttribute(`data-state`, `closed`)

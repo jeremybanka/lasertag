@@ -9,6 +9,7 @@ import {
 
 import type { IconName } from "./icons.ts"
 import { MetroIcon } from "./MetroIcon.tsx"
+import { NoiseGrain } from "./NoiseGrain.tsx"
 import { textLengthAtoms } from "./state/disclosure.ts"
 import css from "./TextBox.module.css"
 
@@ -78,60 +79,64 @@ export function TextBox(
 		>
 			<label>
 				{props.header ? <span>{props.header}</span> : null}
-				{props.multiline ? (
-					<textarea
-						name={props.name}
-						value={props.value}
-						defaultValue={props.defaultValue}
-						placeholder={props.placeholder}
-						disabled={props.disabled}
-						maxLength={props.maxLength}
-						aria-invalid={props.invalid ? `true` : undefined}
-						rows={4}
-						ref={(element) => {
-							field = element
-						}}
-						onInput={(event) => {
-							input(event.currentTarget.value)
-						}}
-					/>
-				) : (
-					<input
-						type={props.type ?? `text`}
-						name={props.name}
-						value={props.value}
-						defaultValue={props.defaultValue}
-						placeholder={props.placeholder}
-						disabled={props.disabled}
-						maxLength={props.maxLength}
-						aria-invalid={props.invalid ? `true` : undefined}
-						ref={(element) => {
-							field = element
-						}}
-						onInput={(event) => {
-							input(event.currentTarget.value)
-						}}
-						onKeyDown={(event) => {
-							if (event.key === `Enter` && props.action) {
-								event.preventDefault()
-								props.action.onClick(event.currentTarget.value)
-							}
-						}}
-					/>
-				)}
-				{props.action ? (
-					<button
-						type="button"
-						aria-label={props.action.label}
-						title={props.action.label}
-						disabled={props.disabled}
-						onClick={() => {
-							props.action?.onClick(field?.value ?? ``)
-						}}
-					>
-						<MetroIcon name={props.action.icon} />
-					</button>
-				) : null}
+				<text-field>
+					<NoiseGrain />
+					{props.multiline ? (
+						<textarea
+							name={props.name}
+							value={props.value}
+							defaultValue={props.defaultValue}
+							placeholder={props.placeholder}
+							disabled={props.disabled}
+							maxLength={props.maxLength}
+							aria-invalid={props.invalid ? `true` : undefined}
+							rows={4}
+							ref={(element) => {
+								field = element
+							}}
+							onInput={(event) => {
+								input(event.currentTarget.value)
+							}}
+						/>
+					) : (
+						<input
+							type={props.type ?? `text`}
+							spellcheck={props.type === `search` ? false : undefined}
+							name={props.name}
+							value={props.value}
+							defaultValue={props.defaultValue}
+							placeholder={props.placeholder}
+							disabled={props.disabled}
+							maxLength={props.maxLength}
+							aria-invalid={props.invalid ? `true` : undefined}
+							ref={(element) => {
+								field = element
+							}}
+							onInput={(event) => {
+								input(event.currentTarget.value)
+							}}
+							onKeyDown={(event) => {
+								if (event.key === `Enter` && props.action) {
+									event.preventDefault()
+									props.action.onClick(event.currentTarget.value)
+								}
+							}}
+						/>
+					)}
+					{props.action ? (
+						<button
+							type="button"
+							aria-label={props.action.label}
+							title={props.action.label}
+							disabled={props.disabled}
+							onClick={() => {
+								props.action?.onClick(field?.value ?? ``)
+							}}
+						>
+							<MetroIcon name={props.action.icon} />
+						</button>
+					) : null}
+				</text-field>
 			</label>
 			{noted() ? (
 				<text-notes>

@@ -1,6 +1,7 @@
 import type { ForwardableProps, SpaElement } from "@atom.io/spa"
 import { onCommit } from "@atom.io/spa"
 
+import { NoiseGrain } from "./NoiseGrain.tsx"
 import css from "./PickerField.module.css"
 
 /**
@@ -51,7 +52,8 @@ export function PickerField(
 					props.onOpen()
 				}}
 			>
-				{props.text}
+				<NoiseGrain />
+				<span>{props.text}</span>
 			</button>
 		</picker-field>
 	)

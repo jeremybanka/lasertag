@@ -34,8 +34,8 @@ In practice:
 
 - The ground is black. Text is white. One accent color marks what is live or
   chosen.
-- Corners are square. The only circles are application bar buttons and count
-  badges.
+- Corners are square. The only circles are the rings of icon buttons and
+  radio buttons. A count badge is a square.
 - Hierarchy comes from the size and weight of type, never from rules or
   boxes.
 - Titles, headers and button labels are lowercase. The application's name,
@@ -163,9 +163,10 @@ Every one is a token: `--chroma-cyan` is the hue at its truest, and
 from the essay's own figures. `pnpm tokens` regenerates them.
 
 These swatches are the raw material. The page itself is a sky (below), so
-loud color is used sparingly, and the tiles carry it. Semantic colors are
-fixed swatches, not part of any palette: red for error, orange for warning,
-green for success.
+loud color is used sparingly, and the tiles carry it. Error, warning and
+success are red, orange and green, and each sky has its own: the swatch
+itself reads on no page, so `--color-error`, `--color-warning` and
+`--color-success` are as near it as reads on that sky's page as text does.
 
 The Colorclock once also drew whole pages: a black ground tinted by a trine
 of the accent's hue, with `data-accent` choosing the hour and a `hue` prop on

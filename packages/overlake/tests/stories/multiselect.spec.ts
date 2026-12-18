@@ -59,3 +59,19 @@ test(`with the keys, Space checks a row and Escape puts the boxes away`, async (
 	await expect(list(page)).not.toHaveAttribute(`data-selecting`, ``)
 	await expect(list(page).locator(`li[data-checked]`)).toHaveCount(0)
 })
+
+test(`a touch on a row opens it, and delete takes the checked rows away`, async ({
+	page,
+}) => {
+	await row(page, `Kofi Mensah`).locator(`button`).click()
+	await expect(page.getByText(/^Opened Kofi Mensah/)).toHaveCount(1)
+
+	await page.locator(`app-bar button[aria-label="select"]`).click()
+	await row(page, `Sana Qureshi`).locator(`input`).check({ force: true })
+	await row(page, `Lin Wei`).locator(`input`).check({ force: true })
+	await page.locator(`app-bar button[aria-label="delete"]`).click()
+	await expect(list(page)).not.toHaveAttribute(`data-selecting`, ``)
+	await expect(list(page).locator(`li`)).toHaveCount(3)
+	await expect(row(page, `Sana Qureshi`)).toHaveCount(0)
+	await expect(page.getByText(`Deleted 2 messages`)).toHaveCount(1)
+})

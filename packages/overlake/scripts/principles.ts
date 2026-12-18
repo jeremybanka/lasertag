@@ -49,6 +49,9 @@ const TEXT_PAIRS: [text: string, ground: string, ratio: number][] = [
 	[`--fg-soft-3`, `--bg-color`, TEXT_CONTRAST],
 	[`--color-accent`, `--bg-color`, TEXT_CONTRAST],
 	[`--color-link`, `--bg-color`, TEXT_CONTRAST],
+	[`--color-error`, `--bg-color`, TEXT_CONTRAST],
+	[`--color-warning`, `--bg-color`, TEXT_CONTRAST],
+	[`--color-success`, `--bg-color`, TEXT_CONTRAST],
 	[`--color-on-tile`, `--color-tile`, TEXT_CONTRAST],
 	[`--color-on-sky-tile`, `--color-sky-tile`, TEXT_CONTRAST],
 	...[1, 2, 3, 4].map((step): [string, string, number] => [

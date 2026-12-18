@@ -20,35 +20,55 @@ auto-complete-box.class {
 			user-select: none;
 		}
 
-		> input {
-			appearance: none;
-			width: 100%;
-			min-height: var(--control-height);
-			margin: 0;
-			padding: calc(4 * var(--rpx)) calc(8 * var(--rpx)) calc(6 * var(--rpx));
-			border: var(--stroke) solid transparent;
-			border-radius: 0;
-			background: var(--field-color);
-			color: var(--field-ink);
-			caret-color: var(--field-ink);
-			font-size: var(--font-size-medium-large);
-			font-weight: var(--font-weight-medium-large);
-			line-height: 1.2;
-			outline: none;
+		/* The field is a ground, so it has grain; what is typed on it is not. */
+		> box-field {
+			position: relative;
+			display: block;
+			/* Over the page's color: grain can only be taken from a solid ground. */
+			background:
+				linear-gradient(var(--field-color), var(--field-color)),
+				var(--bg-color);
+			isolation: isolate;
+			--grain-shown: var(--grain-display, block);
 
-			&::placeholder {
-				color: color-mix(in srgb, var(--field-ink) 55%, transparent);
-			}
-
-			&:focus {
-				border-color: var(--color-accent);
+			&:focus-within {
 				background: var(--field-edit-color);
 			}
 
-			&:disabled {
-				border-color: var(--fg-faint);
-				background: transparent;
-				color: var(--fg-faint);
+			&:has(> input:disabled) {
+				background: none;
+				--grain-shown: none;
+			}
+
+			> input {
+				appearance: none;
+				width: 100%;
+				min-height: var(--control-height);
+				margin: 0;
+				padding: calc(4 * var(--rpx)) calc(8 * var(--rpx)) calc(6 * var(--rpx));
+				border: var(--stroke) solid transparent;
+				border-radius: 0;
+				position: relative;
+				background: none;
+				color: var(--field-ink);
+				caret-color: var(--field-ink);
+				font-size: var(--font-size-medium-large);
+				font-weight: var(--font-weight-medium-large);
+				line-height: 1.2;
+				outline: none;
+
+				&::placeholder {
+					color: color-mix(in srgb, var(--field-ink) 70%, transparent);
+				}
+
+				&:focus {
+					border-color: var(--color-accent);
+				}
+
+				&:disabled {
+					border-color: var(--fg-faint);
+					color: var(--fg-faint);
+				}
 			}
 		}
 	}

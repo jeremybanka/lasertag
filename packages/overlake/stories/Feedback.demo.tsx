@@ -12,7 +12,8 @@ import { StatusBar } from "../src/StatusBar.tsx"
 import { TextBlock } from "../src/TextBlock.tsx"
 import { ToastBanner } from "../src/ToastBanner.tsx"
 import { PageGround } from "../src/PageGround.tsx"
-import { lastActionAtom, messageBoxOpenAtom } from "./demo-state.ts"
+import { CheckBox } from "../src/CheckBox.tsx"
+import { lastActionAtom, messageBoxKindAtom } from "./demo-state.ts"
 import { Portrait } from "./people.tsx"
 
 export function Progress(): SpaElement {
@@ -26,6 +27,22 @@ export function Progress(): SpaElement {
 			<ProgressBar label="Downloading" value={35} />
 			<TextBlock variant="subtle">Nearly there</TextBlock>
 			<ProgressBar label="Installing" value={88} />
+			<TextBlock variant="subtle">Named, with how far along it is</TextBlock>
+			<ProgressBar label="Downloading Night Bus" value={62} captioned />
+			<ProgressBar label="Looking for updates" captioned />
+			<TextBlock variant="subtle">Stopped: paused, and failed</TextBlock>
+			<ProgressBar
+				label="Downloading Panorama"
+				value={41}
+				captioned
+				stopped="paused"
+			/>
+			<ProgressBar
+				label="Sending to Ana Ferreira"
+				value={17}
+				captioned
+				stopped="failed"
+			/>
 		</demo-page>
 	)
 }
@@ -65,7 +82,7 @@ export function StatusBarDemo(): SpaElement {
 				time="09:41"
 				clock={12}
 				battery={72}
-				progress={{ text: `Syncing mail...` }}
+				progress={{ text: `Syncing mail…` }}
 			/>
 			<TextBlock variant="subtle">Progress with a value</TextBlock>
 			<StatusBar
@@ -76,42 +93,105 @@ export function StatusBarDemo(): SpaElement {
 			/>
 			<TextBlock variant="subtle">Keeping its own time</TextBlock>
 			<StatusBar signal={5} battery={100} />
+			<TextBlock variant="subtle">Where it lives: over a page</TextBlock>
+			<demo-phone>
+				<PageGround />
+				<StatusBar
+					time="09:41"
+					clock={12}
+					signal={4}
+					network="3G"
+					wifi={3}
+					battery={72}
+					progress={{ text: `Syncing mail…`, value: 60 }}
+				/>
+				<demo-screen>
+					<PageHeader application="Mail" title="inbox" />
+					<ListRow
+						primary="Ana Ferreira"
+						secondary="Are we still on for six?"
+						leading={<Portrait name="Ana Ferreira" />}
+					/>
+					<ListRow
+						primary="Kofi Mensah"
+						secondary="Sheet 14, with the winter closures"
+						leading={<Portrait name="Kofi Mensah" />}
+					/>
+				</demo-screen>
+			</demo-phone>
 		</demo-page>
 	)
 }
 
 export function MessageBoxDemo(): SpaElement {
-	const isOpen = useGetter(messageBoxOpenAtom)
-	const setOpen = useSetter(messageBoxOpenAtom)
+	const getKind = useGetter(messageBoxKindAtom)
+	const setKind = useSetter(messageBoxKindAtom)
 	const getAction = useGetter(lastActionAtom)
 	const setAction = useSetter(lastActionAtom)
 	const answer = (action: string) => (): void => {
 		setAction(action)
-		setOpen(false)
+		setKind(null)
 	}
 	return (
 		<demo-page>
 			<PageGround />
 			<PageHeader application="Feedback" title="message box" />
-			<PushButton
-				onClick={() => {
-					setOpen(true)
-				}}
-			>
-				delete thread
-			</PushButton>
+			<demo-row>
+				<PushButton
+					onClick={() => {
+						setKind(`delete`)
+					}}
+				>
+					delete thread
+				</PushButton>
+				<PushButton
+					onClick={() => {
+						setKind(`notice`)
+					}}
+				>
+					one answer
+				</PushButton>
+				<PushButton
+					onClick={() => {
+						setKind(`terms`)
+					}}
+				>
+					a long one
+				</PushButton>
+			</demo-row>
 			<TextBlock variant="subtle">Last answer: {getAction()}</TextBlock>
 			<MessageBox
-				open={isOpen()}
+				open={getKind() === `delete`}
 				title="Messaging"
 				caption="Delete thread?"
 				message="The whole conversation with Ana Ferreira will be deleted from your phone."
 				actions={[
-					{ label: `delete`, onClick: answer(`delete`) },
+					{ label: `delete`, variant: `danger`, onClick: answer(`delete`) },
 					{ label: `cancel`, onClick: answer(`cancel`) },
 				]}
 				onDismiss={answer(`dismissed`)}
 			/>
+			<MessageBox
+				open={getKind() === `notice`}
+				title="Phone"
+				caption="No service"
+				message="Calls and messages will go out when the phone finds a network again."
+				actions={[{ label: `ok`, onClick: answer(`ok`) }]}
+				onDismiss={answer(`dismissed`)}
+			/>
+			<MessageBox
+				open={getKind() === `terms`}
+				title="Marketplace"
+				caption="Let this app use your location?"
+				message="Night Bus uses where you are to find the nearest stop and the next three departures from it. It reads your location only while it is open, keeps none of it, and sends none of it anywhere but the timetable service. You can turn this off at any time in settings, under location."
+				actions={[
+					{ label: `allow`, variant: `accent`, onClick: answer(`allow`) },
+					{ label: `not now`, onClick: answer(`not now`) },
+				]}
+				onDismiss={answer(`dismissed`)}
+			>
+				<CheckBox>Don't ask me again for this app</CheckBox>
+			</MessageBox>
 		</demo-page>
 	)
 }
@@ -141,6 +221,18 @@ export function ToastDemo(): SpaElement {
 					}}
 				>
 					remind me
+				</PushButton>
+				<PushButton
+					onClick={() => {
+						setToast(
+							raiseToast(
+								`Night Bus`,
+								`The 49 is running eleven minutes late from Pine and Broadway`,
+							),
+						)
+					}}
+				>
+					a long one, no glyph
 				</PushButton>
 			</demo-screen>
 		</demo-phone>

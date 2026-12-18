@@ -33,6 +33,82 @@ import {
 import { Portrait } from "./people.tsx"
 import { FACES } from "./pictures.ts"
 
+/** Every setting: its row on the first page, and what its own page says. */
+const SETTINGS: {
+	page: string
+	title: string
+	detail: string
+	about: string
+	switch?: string
+}[] = [
+	{
+		page: `sounds`,
+		title: `ringtones + sounds`,
+		detail: `Ringer on, vibrate on`,
+		about: `What the phone plays when someone calls, and whether it shakes.`,
+		switch: `Ringer`,
+	},
+	{
+		page: `theme`,
+		title: `theme`,
+		detail: `Dark, with the accent you chose`,
+		about: `Change your phone's background and accent color to suit your mood today, this week, or all month.`,
+	},
+	{
+		page: `flight`,
+		title: `flight mode`,
+		detail: `Off`,
+		about: `Turns off the phone's radios, every one of them, until you land.`,
+		switch: `Flight mode`,
+	},
+	{
+		page: `wifi`,
+		title: `wi-fi`,
+		detail: `Connected to studio`,
+		about: `The phone joins a network it knows whenever one is in reach.`,
+		switch: `Wi-Fi networking`,
+	},
+	{
+		page: `bluetooth`,
+		title: `bluetooth`,
+		detail: `Off`,
+		about: `While this is on, other devices nearby can find the phone.`,
+		switch: `Bluetooth`,
+	},
+	{
+		page: `lock`,
+		title: `lock + wallpaper`,
+		detail: `Screen times out after 1 minute`,
+		about: `The picture behind the lock screen, and how long the screen waits before it sleeps.`,
+	},
+	{
+		page: `location`,
+		title: `location`,
+		detail: `On`,
+		about: `Applications you have allowed can ask where the phone is.`,
+		switch: `Location services`,
+	},
+	{
+		page: `date`,
+		title: `date + time`,
+		detail: `Set automatically`,
+		about: `The network tells the phone what time it is, and where.`,
+		switch: `Set automatically`,
+	},
+	{
+		page: `keyboard`,
+		title: `keyboard`,
+		detail: `English`,
+		about: `The languages the keyboard can type in, and what it corrects.`,
+	},
+	{
+		page: `about`,
+		title: `about`,
+		detail: `More information`,
+		about: `The phone's name, its software, and the people who made it.`,
+	},
+]
+
 /** The pages of the Settings demo, steering the turnstile called `name`. */
 function settingsPages(name: string): Record<string, () => SpaElement> {
 	function SettingsHome(): SpaElement {
@@ -41,79 +117,48 @@ function settingsPages(name: string): Record<string, () => SpaElement> {
 			<demo-screen>
 				<FeatherGroup>
 					<PageHeader application="Settings" title="system" />
-					<ListRow
-						primary="ringtones + sounds"
-						secondary="Ringer on, vibrate on"
-						onClick={() => {
-							go(turnstileForward(`sounds`))
-						}}
-					/>
-					<ListRow
-						primary="theme"
-						secondary="Dark, with the accent you chose"
-						onClick={() => {
-							go(turnstileForward(`theme`))
-						}}
-					/>
-					<ListRow primary="flight mode" secondary="Off" />
-					<ListRow primary="wi-fi" secondary="Connected to studio" />
-					<ListRow primary="bluetooth" secondary="Off" />
-					<ListRow
-						primary="lock + wallpaper"
-						secondary="Screen times out after 1 minute"
-					/>
-					<ListRow primary="location" secondary="On" />
-					<ListRow primary="date + time" secondary="Set automatically" />
-					<ListRow primary="keyboard" secondary="English" />
-					<ListRow primary="about" secondary="More information" />
+					{SETTINGS.map((setting) => (
+						<ListRow
+							key={setting.page}
+							primary={setting.title}
+							secondary={setting.detail}
+							onClick={() => {
+								go(turnstileForward(setting.page))
+							}}
+						/>
+					))}
 				</FeatherGroup>
 			</demo-screen>
 		)
 	}
-
-	function SoundsPage(): SpaElement {
-		const go = useSetter(turnstileAtoms, name)
-		return (
-			<demo-screen>
-				<FeatherGroup>
-					<PageHeader application="Settings" title="ringtones + sounds" />
-					<ToggleSwitch header="Ringer" defaultChecked />
-					<ToggleSwitch header="Vibrate" />
-					<PushButton
-						onClick={() => {
-							go(turnstileBackward(`home`))
-						}}
-					>
-						back
-					</PushButton>
-				</FeatherGroup>
-			</demo-screen>
-		)
+	const pages: Record<string, () => SpaElement> = { home: SettingsHome }
+	for (const setting of SETTINGS) {
+		pages[setting.page] = function SettingPage(): SpaElement {
+			const go = useSetter(turnstileAtoms, name)
+			return (
+				<demo-screen>
+					<FeatherGroup>
+						<PageHeader application="Settings" title={setting.title} />
+						{setting.switch === undefined ? null : (
+							<ToggleSwitch
+								header={setting.switch}
+								defaultChecked={!/^off$/i.test(setting.detail)}
+							/>
+						)}
+						<TextBlock variant="subtle">{setting.about}</TextBlock>
+						<PushButton
+							onClick={() => {
+								go(turnstileBackward(`home`))
+							}}
+						>
+							back
+						</PushButton>
+					</FeatherGroup>
+				</demo-screen>
+			)
+		}
 	}
-
-	function ThemePage(): SpaElement {
-		const go = useSetter(turnstileAtoms, name)
-		return (
-			<demo-screen>
-				<FeatherGroup>
-					<PageHeader application="Settings" title="theme" />
-					<TextBlock variant="subtle">
-						Change your phone's background and accent color to suit your mood
-						today, this week, or all month.
-					</TextBlock>
-					<PushButton
-						onClick={() => {
-							go(turnstileBackward(`home`))
-						}}
-					>
-						back
-					</PushButton>
-				</FeatherGroup>
-			</demo-screen>
-		)
-	}
-
-	return { home: SettingsHome, sounds: SoundsPage, theme: ThemePage }
+	return pages
 }
 
 const TURNSTILE_PAGES = settingsPages(`demo-settings`)

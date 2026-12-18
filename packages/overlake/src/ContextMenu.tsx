@@ -10,6 +10,7 @@ import {
 import type { StyleObject } from "@atom.io/spa/jsx-runtime"
 
 import css from "./ContextMenu.module.css"
+import { NoiseGrain } from "./NoiseGrain.tsx"
 import type { LayerOptions } from "./foundations/layers.ts"
 import { layer } from "./foundations/layers.ts"
 import type { HoldOptions } from "./foundations/press.ts"
@@ -87,14 +88,24 @@ export function ContextMenu(
 			walked?.update(walking())
 		},
 	)
+	/** Where a mouse last pressed the target: its menu opens there. */
+	let pressed: { x: number; y: number } | null = null
 	const unfold = (target: Element): void => {
 		const rect = target.getBoundingClientRect()
-		const below = rect.top + rect.height / 2 < window.innerHeight / 2
+		const from = pressed ?? {
+			x: rect.left,
+			y: rect.top + rect.height / 2,
+		}
+		const below = from.y < window.innerHeight / 2
+		// Under a finger the menu hangs from its row; a mouse has it at the pointer.
+		const top = pressed === null ? rect.bottom : from.y
+		const bottom = pressed === null ? rect.top : from.y
+		pressed = null
 		setMenu({
 			open: true,
 			side: below ? `below` : `above`,
-			edge: below ? rect.bottom : window.innerHeight - rect.top,
-			left: Math.max(rect.left, 0),
+			edge: below ? top : window.innerHeight - bottom,
+			left: Math.max(from.x, 0),
 		})
 	}
 	const fold = (): void => {
@@ -103,9 +114,11 @@ export function ContextMenu(
 	const placement = (): StyleObject => {
 		const menu = getMenu()
 		const edge = `${menu.edge}px`
+		// As far right as its target, and no further than leaves it whole.
+		const left = `min(${menu.left}px, calc(100vw - var(--menu-width)))`
 		return menu.side === `below`
-			? { left: `${menu.left}px`, top: edge, bottom: `auto` }
-			: { left: `${menu.left}px`, top: `auto`, bottom: edge }
+			? { left, top: edge, bottom: `auto` }
+			: { left, top: `auto`, bottom: edge }
 	}
 	return (
 		<context-menu class={css.class}>
@@ -118,6 +131,12 @@ export function ContextMenu(
 							unfold(element)
 						},
 					})
+				}}
+				onPointerDown={(event) => {
+					pressed =
+						event.pointerType === `mouse` && props.trigger !== `press`
+							? { x: event.clientX, y: event.clientY }
+							: null
 				}}
 				onClick={(event) => {
 					if (props.trigger === `press`) unfold(event.currentTarget)
@@ -144,6 +163,7 @@ export function ContextMenu(
 						}
 					}}
 				>
+					<NoiseGrain />
 					{props.items.map((item, index) => (
 						<li key={index} role="none">
 							<button

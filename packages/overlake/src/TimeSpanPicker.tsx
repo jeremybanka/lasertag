@@ -106,14 +106,16 @@ export function TimeSpanPicker(
 					label="Hours"
 					position={() => getPicker().draft.hourTurn}
 					figure={(position) => String(wrap(position, 24))}
-					caption={() => `hours`}
+					caption={(position) => (wrap(position, 24) === 1 ? `hour` : `hours`)}
 					onTurn={turn(`hourTurn`)}
 				/>
 				<LoopingSelector
 					label="Minutes"
 					position={() => getPicker().draft.minuteTurn}
 					figure={(position) => two(wrap(position, 60))}
-					caption={() => `minutes`}
+					caption={(position) =>
+						wrap(position, 60) === 1 ? `minute` : `minutes`
+					}
 					onTurn={turn(`minuteTurn`)}
 				/>
 				{withSeconds() ? (
@@ -121,7 +123,9 @@ export function TimeSpanPicker(
 						label="Seconds"
 						position={() => getPicker().draft.secondTurn}
 						figure={(position) => two(wrap(position, 60))}
-						caption={() => `seconds`}
+						caption={(position) =>
+							wrap(position, 60) === 1 ? `second` : `seconds`
+						}
 						onTurn={turn(`secondTurn`)}
 					/>
 				) : null}

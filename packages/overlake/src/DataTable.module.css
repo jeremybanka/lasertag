@@ -1,12 +1,26 @@
 /*
  * A table in Metro's terms: no rules, boxes or stripes. Space separates the
  * rows and the columns; the headers are subtle until one sorts the table,
- * when it takes the foreground and an accent chevron. Checked rows take the
- * accent color, as a chosen item does in a list.
+ * when it takes the foreground and an accent chevron. A checked row keeps
+ * its ink and gets a bar of the accent at its start: colored text reads as
+ * faded on most skies, and on a grey one not at all.
+ *
+ * With a mouse the rows are 34 units high, and under a finger 48. Where the
+ * table is too narrow for its columns, each row folds in two: the first
+ * column and the figures above, the rest under them. Nothing is left out
+ * and nothing scrolls sideways.
  */
 /* cspell:ignore nums */
 data-table.class {
 	display: block;
+	container-type: inline-size;
+	--table-row: var(--control-height);
+
+	@media (pointer: fine) {
+		--table-row: calc(34 * var(--rpx));
+		/* The check box in a row is as high as the row. */
+		--touch-target: calc(34 * var(--rpx));
+	}
 
 	> table-search {
 		display: block;
@@ -18,8 +32,10 @@ data-table.class {
 		overflow-x: auto;
 		overscroll-behavior-x: contain;
 
+		/* A table is as wide as a page of text at most: figures stay by names. */
 		> table {
 			width: 100%;
+			max-width: calc(960 * var(--rpx));
 			border-collapse: collapse;
 			font-size: var(--font-size-normal);
 			font-weight: var(--font-weight-normal);
@@ -54,7 +70,7 @@ data-table.class {
 					display: inline-flex;
 					align-items: center;
 					gap: var(--space-half);
-					min-height: var(--control-height);
+					min-height: var(--table-row);
 					margin: 0;
 					padding: 0;
 					border: 0;
@@ -92,9 +108,22 @@ data-table.class {
 				}
 			}
 
+			/* Holds every column as wide as it ever gets, and has no height. */
+			> tfoot > tr > td {
+				height: 0;
+				padding: 0 var(--space-2) 0 0;
+				line-height: 0;
+				white-space: nowrap;
+				visibility: hidden;
+
+				&:last-child {
+					padding-right: 0;
+				}
+			}
+
 			> tbody > tr {
 				> td {
-					height: var(--control-height);
+					height: var(--table-row);
 					padding: 0 var(--space-2) 0 0;
 					white-space: nowrap;
 
@@ -111,12 +140,91 @@ data-table.class {
 					}
 				}
 
-				&[aria-selected="true"] > td {
-					color: var(--color-accent);
+				&[aria-selected="true"] > td:first-child {
+					box-shadow: inset var(--stroke) 0 0 var(--color-accent);
 				}
 
 				&[data-empty] > td {
 					color: var(--fg-soft-2);
+				}
+			}
+		}
+	}
+
+	@container (width < 30rem) {
+		> table-scroll > table {
+			&,
+			> thead,
+			> tbody {
+				display: block;
+			}
+
+			> tfoot {
+				display: none;
+			}
+
+			> thead > tr {
+				display: flex;
+				flex-wrap: wrap;
+				column-gap: var(--space-1);
+
+				> th {
+					padding-right: 0;
+				}
+			}
+
+			> tbody > tr {
+				position: relative;
+				display: flex;
+				flex-wrap: wrap;
+				align-items: baseline;
+				column-gap: var(--space-1);
+				padding-block: var(--space-half);
+
+				&:has(> td[data-select]) {
+					padding-inline-start: calc(48 * var(--rpx));
+				}
+
+				/* Between the first line and the second. */
+				&::after {
+					content: "";
+					order: 2;
+					flex-basis: 100%;
+				}
+
+				> td {
+					order: 3;
+					height: auto;
+					padding: 0;
+					color: var(--fg-soft-2);
+					font-size: var(--font-size-small);
+					font-weight: var(--font-weight-small);
+
+					&[data-select] {
+						position: absolute;
+						inset-block: 0;
+						inset-inline-start: 0;
+						display: grid;
+						align-items: center;
+					}
+
+					&:nth-child(1 of :not([data-select])) {
+						order: 0;
+						flex: 1 1 0;
+						min-width: 0;
+						overflow: hidden;
+						color: var(--fg-color);
+						font-size: var(--font-size-normal);
+						font-weight: var(--font-weight-normal);
+						text-overflow: ellipsis;
+					}
+
+					&[data-align="end"] {
+						order: 1;
+						color: var(--fg-color);
+						font-size: var(--font-size-normal);
+						font-weight: var(--font-weight-normal);
+					}
 				}
 			}
 		}

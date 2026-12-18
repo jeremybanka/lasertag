@@ -93,10 +93,10 @@ test.describe(`status bar`, () => {
 
 	test(`the progress indicator says what it is doing`, async ({ page }) => {
 		await expect(
-			page.getByRole(`progressbar`, { name: `Syncing mail...` }),
+			page.getByRole(`progressbar`, { name: `Syncing mail…` }).first(),
 		).toBeAttached()
 		await expect(page.locator(`status-bar`).nth(2).locator(`small`)).toHaveText(
-			`Syncing mail...`,
+			`Syncing mail…`,
 		)
 	})
 

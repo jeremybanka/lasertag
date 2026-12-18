@@ -56,3 +56,39 @@ test(`a letter goes to its group, and the arrows walk the grid`, async ({
 	await expect(jumpList(page)).toHaveCount(0)
 	await expect(header(page, `s`)).toBeFocused()
 })
+
+test(`every row of the jump list is on the screen at once`, async ({
+	page,
+}) => {
+	await header(page, `a`).click()
+	await expect(letter(page, `a`)).toBeFocused()
+	const fits = await jumpList(page).evaluate((list) => {
+		const screen = list.getBoundingClientRect()
+		return [...list.querySelectorAll(`button`)].every((button) => {
+			const box = button.getBoundingClientRect()
+			return box.top >= screen.top && box.bottom <= screen.bottom
+		})
+	})
+	expect(fits).toBe(true)
+	expect(
+		await jumpList(page).evaluate(
+			(list) => list.scrollHeight <= list.clientHeight,
+		),
+	).toBe(true)
+})
+
+test(`a pinned header is only its square, with no band behind it`, async ({
+	page,
+}) => {
+	const pinned = header(page, `a`)
+	const row = page.locator(`long-list list-row`).first()
+	const [head, wide] = await Promise.all([
+		pinned.boundingBox(),
+		row.boundingBox(),
+	])
+	if (head === null || wide === null) throw new Error(`no list`)
+	expect(head.width).toBeLessThan(wide.width / 2)
+	expect(
+		await pinned.evaluate((button) => getComputedStyle(button).backgroundColor),
+	).toBe(`rgba(0, 0, 0, 0)`)
+})

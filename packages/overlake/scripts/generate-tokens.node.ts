@@ -278,6 +278,17 @@ function castTokens(name: string, page: string): string[] {
 	)
 }
 
+/**
+ * Error, warning and success, each as near its own red, orange and green as
+ * reads on this page as text does. The colors by themselves read on none.
+ */
+function signalTokens(page: string): string[] {
+	return ([`error`, `warning`, `success`] as const).map((signal, at) => {
+		const hue = ([`red`, `orange`, `green`] as const)[at] ?? `red`
+		return `--color-${signal}: ${legible(table.true[hue].hex, page, TEXT_CONTRAST)};`
+	})
+}
+
 function paletteTokens(palette: Palette, name = palette.source): string[] {
 	const { scheme, page, ink, tile, onTile } = palette
 	const neutral = chromaOf(tile) < NEUTRAL_CHROMA
@@ -333,6 +344,7 @@ function paletteTokens(palette: Palette, name = palette.source): string[] {
 		`--color-fill: ${neutral ? ink : tile};`,
 		`--color-on-fill: ${neutral ? page : onTile};`,
 		...castTokens(name, page),
+		...signalTokens(page),
 		``,
 		`--bg-color: ${page};`,
 		...bg(`tint`, tint),
@@ -443,7 +455,7 @@ function defaultSky(): string[] {
 function palettesCss(): string {
 	const lines: string[] = [
 		HEADER,
-		`/* What every palette shares: the colors of error, warning and success. */`,
+		`/* Error, warning and success where no palette is set. Each palette has its own. */`,
 		`:root {`,
 		`\t--color-error: var(--chroma-red);`,
 		`\t--color-warning: var(--chroma-orange);`,

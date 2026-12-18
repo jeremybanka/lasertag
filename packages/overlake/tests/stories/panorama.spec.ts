@@ -68,3 +68,41 @@ test(`the backdrop pans the way the title does, slower, and is never cut off`, a
 		expect(title).toBeLessThan(sections)
 	}
 })
+
+test(`a mouse drags the panorama, and it settles on the next section`, async ({
+	page,
+}) => {
+	await page.goto(STORY)
+	await page.locator(`panorama-view`).waitFor()
+	// The entrance, 800ms, moves every layer.
+	await page.waitForTimeout(1200)
+	const box = await page.locator(`panorama-track`).boundingBox()
+	if (box === null) throw new Error(`the panorama has no box`)
+	const y = box.y + box.height / 2
+	const section = await page
+		.locator(`panorama-item`)
+		.first()
+		.evaluate((item) => item.getBoundingClientRect().width)
+
+	// A third of the window to the left: more than a fifth, so it turns.
+	await page.mouse.move(box.x + box.width * 0.8, y)
+	await page.mouse.down()
+	await page.mouse.move(box.x + box.width * 0.6, y, { steps: 6 })
+	await page.mouse.move(box.x + box.width * 0.45, y, { steps: 6 })
+	expect((await layers(page)).scroll).toBeGreaterThan(box.width * 0.25)
+	await page.waitForTimeout(150)
+	await page.mouse.up()
+	await expect
+		.poll(async () => Math.round((await layers(page)).scroll))
+		.toBe(Math.round(section))
+
+	// A nudge goes back where it was.
+	await page.mouse.move(box.x + box.width * 0.5, y)
+	await page.mouse.down()
+	await page.mouse.move(box.x + box.width * 0.42, y, { steps: 6 })
+	await page.waitForTimeout(150)
+	await page.mouse.up()
+	await expect
+		.poll(async () => Math.round((await layers(page)).scroll))
+		.toBe(Math.round(section))
+})

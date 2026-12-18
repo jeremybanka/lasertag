@@ -158,8 +158,14 @@ export function LongList(
 							layered = layer(element, layering())
 						}
 					}}
+					// A press anywhere but on a square puts the jump list away.
 					onClick={(event) => {
-						if (event.target === event.currentTarget) setOpen(false)
+						if (
+							event.target instanceof Element &&
+							event.target.closest(`button`) === null
+						) {
+							setOpen(false)
+						}
 					}}
 					onKeyDown={(event) => {
 						const items = [
@@ -182,23 +188,27 @@ export function LongList(
 						event.preventDefault()
 					}}
 				>
-					{offered().map((label) => (
-						<button
-							key={label}
-							type="button"
-							data-label={label}
-							// Not `disabled`: the arrows still walk across an empty letter.
-							aria-disabled={groupOf(label) === -1}
-							onClick={() => {
-								if (groupOf(label) !== -1) go(groupOf(label))
-							}}
-						>
-							{lettered() && groupOf(label) !== -1 ? (
-								<SkyWindow depth="tile" />
-							) : null}
-							{label}
-						</button>
-					))}
+					<jump-squares
+						style={{ "--jump-rows": Math.ceil(offered().length / ACROSS) }}
+					>
+						{offered().map((label) => (
+							<button
+								key={label}
+								type="button"
+								data-label={label}
+								// Not `disabled`: the arrows still walk across an empty letter.
+								aria-disabled={groupOf(label) === -1}
+								onClick={() => {
+									if (groupOf(label) !== -1) go(groupOf(label))
+								}}
+							>
+								{lettered() && groupOf(label) !== -1 ? (
+									<SkyWindow depth="tile" />
+								) : null}
+								{label}
+							</button>
+						))}
+					</jump-squares>
 				</jump-list>
 			) : null}
 		</long-list>

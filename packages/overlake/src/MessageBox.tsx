@@ -64,7 +64,15 @@ export function MessageBox(
 	onCommit(
 		() => props.open,
 		(open) => {
-			if (open && dialog !== null && !dialog.open) dialog.showModal()
+			if (open && dialog !== null && !dialog.open) {
+				dialog.showModal()
+				// Enter should never be the dangerous answer.
+				dialog
+					.querySelector<HTMLElement>(
+						`:scope > footer > :not([data-variant="danger"]) > button`,
+					)
+					?.focus()
+			}
 			layered?.update(layering())
 			leaving?.update(following())
 		},

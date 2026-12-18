@@ -142,8 +142,9 @@ type Turn = {
 /**
  * Play a feathered turnstile from the `leaving` page to the `arriving` page of
  * `view`. Either may be null. `pressed` is the element whose press caused the
- * move, if one did. Returns a function that ends it at once and puts every
- * part back as it was.
+ * move, if one did. `arrived` is called once the last part has stopped, and
+ * not at all if the turn is ended early. Returns a function that ends it at
+ * once and puts every part back as it was.
  */
 export function featherTurnstile(
 	view: HTMLElement,
@@ -151,6 +152,7 @@ export function featherTurnstile(
 	arriving: HTMLElement | null,
 	direction: `backward` | `forward`,
 	pressed: Element | null = null,
+	arrived?: () => void,
 ): () => void {
 	const style = getComputedStyle(view)
 	const turn = TURNS[direction]
@@ -253,6 +255,7 @@ export function featherTurnstile(
 		}
 		// Nothing is moving any more, so nothing needs a layer of its own.
 		for (const { element, lent } of turns) give(element, lent, [`will-change`])
+		arrived?.()
 	}
 	step(start)
 

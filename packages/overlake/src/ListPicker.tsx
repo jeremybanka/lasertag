@@ -15,6 +15,8 @@ import { roving } from "./foundations/roving.ts"
 import type { Binding } from "./foundations/surface.ts"
 import css from "./ListPicker.module.css"
 import { SkyWindow } from "./SkyWindow.tsx"
+import { IconButton } from "./IconButton.tsx"
+import { NoiseGrain } from "./NoiseGrain.tsx"
 import { PickerField } from "./PickerField.tsx"
 import { listPickerAtoms, pickListItem } from "./state/list-picker.ts"
 import { tilt } from "./tilt.ts"
@@ -156,9 +158,14 @@ export function ListPicker(
 				>
 					<header>
 						<SkyWindow />
-						{(
-							props.pageHeader ?? `choose ${props.header ?? `an item`}`
-						).toLowerCase()}
+						<span>
+							{(
+								props.pageHeader ?? `choose ${props.header ?? `an item`}`
+							).toLowerCase()}
+						</span>
+						<page-leave>
+							<IconButton icon="close" label="cancel" onClick={fold} />
+						</page-leave>
 					</header>
 					<main>
 						<ol
@@ -234,6 +241,7 @@ export function ListPicker(
 					}
 				}}
 			>
+				<NoiseGrain />
 				{props.items.map((item, index) => (
 					<li
 						key={index}

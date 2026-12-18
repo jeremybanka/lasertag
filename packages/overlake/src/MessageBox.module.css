@@ -10,12 +10,17 @@
 message-box.class {
 	display: contents;
 
+	/*
+	 * The box hangs from the top edge and stops short of both sides, so its
+	 * glass meets one edge of the screen; on a wide screen it is a column in
+	 * the middle and no wider than a phone.
+	 */
 	> dialog {
 		position: fixed;
-		inset: 0 0 auto;
-		width: 100%;
-		max-width: none;
-		margin: 0;
+		inset: 0 var(--space-1) auto;
+		width: auto;
+		max-width: calc(560 * var(--rpx));
+		margin: 0 auto;
 		padding: 0;
 		border: 0;
 		background: var(--sky-window-ground, var(--bg-soft-1));
@@ -73,7 +78,7 @@ message-box.class {
 			display: grid;
 			grid-template-columns: 1fr 1fr;
 			gap: var(--space-1);
-			padding: var(--space-2) var(--space-1) var(--space-1);
+			padding: var(--space-2) var(--space-2) var(--space-2);
 		}
 	}
 }

@@ -59,12 +59,18 @@ function two(value: number): string {
 	return String(value).padStart(2, `0`)
 }
 
-/** A length of time as a clock writes it: `1:05:30`, or `5:30` with no hours. */
+/**
+ * A length of time as a clock writes it: `1:05:30`, or `5:30` with no hours.
+ * Without seconds a clock's `1:30` could be either, so it is written out:
+ * `1 h 30 min`, or `30 min` with no hours.
+ */
 export function spokenSpan(seconds: number, withSeconds = true): string {
 	const draft = spanDraftOf(seconds)
 	const hours = draft.hourTurn
 	const minutes = draft.minuteTurn
-	if (!withSeconds) return `${hours}:${two(minutes)}`
+	if (!withSeconds) {
+		return hours > 0 ? `${hours} h ${two(minutes)} min` : `${minutes} min`
+	}
 	return hours > 0
 		? `${hours}:${two(minutes)}:${two(draft.secondTurn)}`
 		: `${minutes}:${two(draft.secondTurn)}`

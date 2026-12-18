@@ -1,5 +1,6 @@
 import type { Children, SpaElement } from "@atom.io/spa"
 import { useGetter, useSetter } from "@atom.io/spa"
+import { atom } from "atom.io"
 
 import { AppBar } from "../src/AppBar.tsx"
 import { ContactAvatar } from "../src/ContactAvatar.tsx"
@@ -10,9 +11,14 @@ import { ListRow } from "../src/ListRow.tsx"
 import { LongList } from "../src/LongList.tsx"
 import { MultiselectList } from "../src/MultiselectList.tsx"
 import { PageHeader } from "../src/PageHeader.tsx"
+import { PushButton } from "../src/PushButton.tsx"
 import { multiselectAtoms, setSelecting } from "../src/state/multiselect.ts"
+import { StartTile } from "../src/StartTile.tsx"
+import { MetroIcon } from "../src/MetroIcon.tsx"
+import { TileGrid } from "../src/TileGrid.tsx"
 import { TextBlock } from "../src/TextBlock.tsx"
 import { PageGround } from "../src/PageGround.tsx"
+import { lastActionAtom } from "./demo-state.ts"
 import { Portrait } from "./people.tsx"
 import { FACES } from "./pictures.ts"
 
@@ -110,36 +116,73 @@ export function Expanders(): SpaElement {
 	)
 }
 
+/** The small marks, alone and then where they are used. */
 export function Badges(): SpaElement {
 	return (
 		<demo-page>
 			<PageGround />
 			<PageHeader application="Lists" title="marks" />
-			<TextBlock variant="subtle">Group headers</TextBlock>
+			<TextBlock variant="subtle">
+				Group headers: a letter, a sign, a word
+			</TextBlock>
 			<demo-row>
 				<GroupHeader label="a" />
 				<GroupHeader label="#" />
 				<GroupHeader label="today" />
 			</demo-row>
-			<TextBlock variant="subtle">Counts</TextBlock>
+			<TextBlock variant="subtle">
+				Counts: one figure, two, too many, a word
+			</TextBlock>
 			<demo-row>
 				<CountBadge count={3} label="3 unread" />
 				<CountBadge count={27} />
 				<CountBadge count="99+" />
 				<CountBadge count="new" />
 			</demo-row>
-			<TextBlock variant="subtle">People are squares</TextBlock>
+			<TextBlock variant="subtle">
+				People are squares: a picture, or the sign made from the name
+			</TextBlock>
 			<demo-row>
 				<ContactAvatar name="Ana Ferreira" image={FACES[`Ana Ferreira`]} />
-				<ContactAvatar name="Kofi Mensah" size="medium" />
+				<ContactAvatar name="Kofi Mensah" />
 				<ContactAvatar name="Lin Wei" size="medium" image={FACES[`Lin Wei`]} />
+				<ContactAvatar name="Kofi Mensah" size="medium" />
 				<ContactAvatar name="Sana Qureshi" size="large" />
 			</demo-row>
+			<TextBlock variant="subtle">Where they go</TextBlock>
+			<demo-stack>
+				<GroupHeader label="today" />
+				<ListRow
+					primary="Ana Ferreira"
+					secondary="Prints are ready for Thursday"
+					leading={<Portrait name="Ana Ferreira" />}
+					trailing={<CountBadge count={3} label="3 unread" />}
+				/>
+				<ListRow
+					primary="Kofi Mensah"
+					secondary="Re: type specimens"
+					leading={<Portrait name="Kofi Mensah" />}
+					trailing={<CountBadge count="new" />}
+				/>
+				<ListRow
+					primary="Lin Wei"
+					secondary="Lunch?"
+					leading={<Portrait name="Lin Wei" />}
+				/>
+			</demo-stack>
+			<TileGrid>
+				<StartTile title="Messaging" count={3}>
+					<MetroIcon name="mail" />
+				</StartTile>
+				<StartTile title="Sana" sign="Sana Qureshi" count={12} />
+			</TileGrid>
 		</demo-page>
 	)
 }
 
-const INBOX = [
+type Mail = { id: string; primary: string; secondary: string }
+
+const INBOX: Mail[] = [
 	{
 		id: `1`,
 		primary: `Ana Ferreira`,
@@ -151,13 +194,30 @@ const INBOX = [
 	{ id: `5`, primary: `Lars Holm`, secondary: `Lunch on Thursday?` },
 ]
 
+/** The mail still in the multiselect demo's inbox. */
+const inboxAtom = atom<Mail[]>({ key: `demoInbox`, default: INBOX })
+
 /**
  * Mail that can be checked: a touch on a row's left edge, or the select
- * button, brings the check boxes out, and the bar's buttons follow.
+ * button, brings the check boxes out, and the bar's buttons follow. A touch
+ * on a row opens it, and delete takes the checked rows away.
  */
 export function Selection(): SpaElement {
 	const getList = useGetter(multiselectAtoms, `demo-inbox`)
 	const setList = useSetter(multiselectAtoms, `demo-inbox`)
+	const getInbox = useGetter(inboxAtom)
+	const setInbox = useSetter(inboxAtom)
+	const getAction = useGetter(lastActionAtom)
+	const setAction = useSetter(lastActionAtom)
+	const said = (): string => {
+		if (!getList().selecting) {
+			return getAction() === `nothing yet`
+				? `Touch a row to open it, or its left edge to check it.`
+				: getAction()
+		}
+		const count = getList().selected.length
+		return count === 1 ? `1 checked` : `${count} checked`
+	}
 	return (
 		<demo-phone>
 			<PageGround />
@@ -166,16 +226,26 @@ export function Selection(): SpaElement {
 				<MultiselectList
 					label="Inbox"
 					name="demo-inbox"
-					items={INBOX.map((mail) => ({
+					items={getInbox().map((mail) => ({
 						...mail,
 						leading: <Portrait name={mail.primary} />,
 					}))}
+					onOpen={(id) => {
+						const mail = getInbox().find((each) => each.id === id)
+						if (mail) setAction(`Opened ${mail.primary}: ${mail.secondary}`)
+					}}
 				/>
-				<TextBlock variant="subtle">
-					{getList().selecting
-						? `${getList().selected.length} checked`
-						: `Touch a row's left edge to check it.`}
-				</TextBlock>
+				{getInbox().length === 0 ? (
+					<PushButton
+						onClick={() => {
+							setInbox(INBOX)
+							setAction(`nothing yet`)
+						}}
+					>
+						get the mail back
+					</PushButton>
+				) : null}
+				<TextBlock variant="subtle">{said()}</TextBlock>
 			</demo-screen>
 			<AppBar
 				name="demo-inbox-bar"
@@ -186,6 +256,18 @@ export function Selection(): SpaElement {
 									icon: `delete`,
 									label: `delete`,
 									disabled: getList().selected.length === 0,
+									onClick: () => {
+										const gone = getList().selected
+										setInbox((inbox) =>
+											inbox.filter((mail) => !gone.includes(mail.id)),
+										)
+										setAction(
+											gone.length === 1
+												? `Deleted 1 message`
+												: `Deleted ${gone.length} messages`,
+										)
+										setList(setSelecting(false))
+									},
 								},
 								{
 									icon: `close`,
