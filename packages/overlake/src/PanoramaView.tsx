@@ -10,16 +10,20 @@ const panEase = exponentialEaseOut(5)
 
 /**
  * A wide canvas seen through a narrow window. Three layers pan at three
- * speeds: the sections fastest, the backdrop slower, the title slowest. Each
- * section stops short of the window's edge so the next one peeks in.
+ * speeds, all the same way: the sections fastest, the title slower, the
+ * backdrop slowest. Each section stops short of the window's edge so the
+ * next one peeks in.
  *
  * Fill it with `PanoramaItem`s. Dragging and flicking use the browser's own
  * scroll snapping; the arrow keys pan one section on the original curve.
  *
  * The backdrop is `image`, or whatever is given as `backdrop`, such as a
- * `DitherBackdrop`. It is two and a bit windows wide and pans with the rest.
- * Set `distant` for a backdrop that is very far away, like the sky: it is
- * barely wider than the window and barely moves.
+ * `ContourBackdrop`. It travels a third as far as the title and is that much
+ * wider than the window, so it is never cut off. `--panorama-backdrop-rate`
+ * sets another share of the title's travel, and `--panorama-backdrop-width`
+ * a width outright: its travel is then that width less the window's. Set
+ * `distant` for a backdrop that is very far away, like the sky: it is barely
+ * wider than the window and barely moves.
  */
 export function PanoramaView(
 	props: ForwardableProps<{
