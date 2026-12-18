@@ -56,6 +56,7 @@ const GROUPS: Readonly<Record<string, readonly string[]>> = {
 	Data: [`DataTable`, `DataChart`],
 	Experimental: [
 		`NoiseGrain`,
+		`PageGround`,
 		`DitherBackdrop`,
 		`SkyBackdrop`,
 		`SkyWindow`,

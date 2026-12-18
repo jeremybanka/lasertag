@@ -274,7 +274,7 @@ orange and green are kept for error, warning and success.
 | Feedback     | `ProgressBar`, `MessageBox`, `ToastBanner`, `ContextMenu`                                                                                                                                                                                                                         |
 | Lists        | `ListRow`, `LongList`, `MultiselectList`, `GroupHeader`, `ExpanderView`, `CountBadge`, `ContactAvatar`                                                                                                                                                                            |
 | Data         | `DataTable`, `DataChart`                                                                                                                                                                                                                                                          |
-| Experimental | `NoiseGrain`, `DitherBackdrop`, `SkyBackdrop`, `SkyWindow`, `SkyLight`, `ContourBackdrop`, `SigilMark`, `CrossMarks`, `FrostedPane`                                                                                                                                               |
+| Experimental | `NoiseGrain`, `PageGround`, `DitherBackdrop`, `SkyBackdrop`, `SkyWindow`, `SkyLight`, `ContourBackdrop`, `SigilMark`, `CrossMarks`, `FrostedPane`                                                                                                                                 |
 
 ## Bundle size
 
@@ -288,14 +288,14 @@ Sizes are exact minified and level-9 gzip JavaScript byte counts. Declarations, 
 
 | Import                 | Minified JS |  Gzip JS |
 | ---------------------- | ----------: | -------: |
-| `overlake`             |   152,571 B | 57,915 B |
+| `overlake`             |   152,537 B | 57,868 B |
 | `overlake/foundations` |    20,065 B |  7,508 B |
 
 ### Usage examples
 
 | Recipe       | Entry                       | Minified JS |  Gzip JS |
 | ------------ | --------------------------- | ----------: | -------: |
-| start screen | `examples/start-screen.tsx` |    57,106 B | 22,517 B |
+| start screen | `examples/start-screen.tsx` |    57,191 B | 22,548 B |
 
 Report maintained with [tonnage](https://github.com/jeremybanka/tonnage).
 
@@ -328,7 +328,7 @@ shape.
 | Menubar, Sheet, Drawer      | `AppBar`                                     | four icons and a menu                                  |
 | Accordion, Collapsible      | `ExpanderView`                               |                                                        |
 | Progress, Spinner, Skeleton | `ProgressBar`                                | five dots when the length is unknown                   |
-| Avatar                      | `ContactAvatar`                              | square                                                 |
+| Avatar                      | `ContactAvatar`                              | square; a picture, or the sign for the name            |
 | Badge                       | `CountBadge`                                 |                                                        |
 | Item                        | `ListRow`                                    | a line or two of large type, with art beside it        |
 | Scroll Area                 | `LongList`, `ListRow`                        | pinned headers, and a jump list from any of them       |
@@ -436,6 +436,8 @@ pairs of tokens carry what "accent" used to do alone:
   on tiles. Grain belongs to a surface, so each `NoiseGrain` has its own. A
   `StartTile` carries one, which `data-grain="off"` on any element around it
   cleans, and which steps aside for the glass's own where the tile is a window.
+  The page is the application's, so its grain is asked for: `PageGround`
+  (experimental), first in a page, lies behind everything else there.
 - `--color-accent`: text and outlines on the page. It is the tile color when
   that reads on the page at 4.5 to 1, and otherwise the same hue made lighter
   or darker until it does.
@@ -713,7 +715,7 @@ of the window, or a few close together; centered and large is for a screen
 with nothing else on it, such as a lock screen. `arriving` is for waiting:
 the sign fills in from the middle, rests and goes.
 
-`<ContactAvatar fallback="sigil">` uses one for a person without a picture.
+`ContactAvatar` uses one for a person without a picture.
 
 #### Crosses (experimental)
 
@@ -902,7 +904,7 @@ of the library yet. What it tries:
 
 ## What the evaluation found
 
-**It works.** The package exports 53 components, one CSS Module
+**It works.** The package exports 54 components, one CSS Module
 each, and `lasertag check` reports no dead CSS.
 
 What Lasertag made easier:

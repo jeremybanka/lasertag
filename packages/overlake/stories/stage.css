@@ -369,3 +369,10 @@ demo-family {
 	gap: var(--space-3);
 	padding: var(--space-3);
 }
+
+/* A person's sign on their tile, when they have no picture: small, in a corner. */
+demo-corner {
+	place-self: start end;
+	display: block;
+	margin: var(--space-1);
+}

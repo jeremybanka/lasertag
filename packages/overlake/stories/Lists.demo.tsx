@@ -12,14 +12,15 @@ import { MultiselectList } from "../src/MultiselectList.tsx"
 import { PageHeader } from "../src/PageHeader.tsx"
 import { multiselectAtoms, setSelecting } from "../src/state/multiselect.ts"
 import { TextBlock } from "../src/TextBlock.tsx"
-import { DUSK } from "./pictures.ts"
+import { PageGround } from "../src/PageGround.tsx"
+import { FACES } from "./pictures.ts"
 
 function contact(name: string, detail: string): () => Children {
 	return () => (
 		<ListRow
 			primary={name}
 			secondary={detail}
-			leading={<ContactAvatar name={name} />}
+			leading={<ContactAvatar name={name} image={FACES[name]} />}
 		/>
 	)
 }
@@ -27,6 +28,7 @@ function contact(name: string, detail: string): () => Children {
 export function People(): SpaElement {
 	return (
 		<demo-phone>
+			<PageGround />
 			<demo-screen>
 				<PageHeader application="People" title="all" />
 				<LongList
@@ -67,6 +69,7 @@ export function People(): SpaElement {
 export function Expanders(): SpaElement {
 	return (
 		<demo-page>
+			<PageGround />
 			<PageHeader application="Lists" title="expander" />
 			<ExpanderView header="design review" detail="4 messages, 1 unread" open>
 				<ListRow
@@ -88,6 +91,7 @@ export function Expanders(): SpaElement {
 export function Badges(): SpaElement {
 	return (
 		<demo-page>
+			<PageGround />
 			<PageHeader application="Lists" title="marks" />
 			<TextBlock variant="subtle">Group headers</TextBlock>
 			<demo-row>
@@ -104,9 +108,9 @@ export function Badges(): SpaElement {
 			</demo-row>
 			<TextBlock variant="subtle">People are squares</TextBlock>
 			<demo-row>
-				<ContactAvatar name="Ana Ferreira" />
+				<ContactAvatar name="Ana Ferreira" image={FACES[`Ana Ferreira`]} />
 				<ContactAvatar name="Kofi Mensah" size="medium" />
-				<ContactAvatar name="Lin Wei" size="medium" image={DUSK} />
+				<ContactAvatar name="Lin Wei" size="medium" image={FACES[`Lin Wei`]} />
 				<ContactAvatar name="Studio B" size="large" />
 			</demo-row>
 		</demo-page>
@@ -134,6 +138,7 @@ export function Selection(): SpaElement {
 	const setList = useSetter(multiselectAtoms, `demo-inbox`)
 	return (
 		<demo-phone>
+			<PageGround />
 			<demo-screen>
 				<PageHeader application="Inbox" title="all" />
 				<MultiselectList label="Inbox" name="demo-inbox" items={INBOX} />

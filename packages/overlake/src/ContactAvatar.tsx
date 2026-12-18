@@ -3,51 +3,31 @@ import type { ForwardableProps, SpaElement } from "@atom.io/spa"
 import css from "./ContactAvatar.module.css"
 import { SigilMark } from "./SigilMark.tsx"
 
-const graphemes = new Intl.Segmenter(undefined, { granularity: `grapheme` })
-
-function firstLetter(word: string): string {
-	for (const { segment } of graphemes.segment(word)) return segment
-	return ``
-}
-
-function initials(name: string): string {
-	return name
-		.split(/\s+/u)
-		.filter(Boolean)
-		.slice(0, 2)
-		.map(firstLetter)
-		.join(``)
-}
-
 /**
- * A person, as a square. It shows their picture, or their initials on the
- * accent color when there is none. Faces are never cropped to circles here.
+ * A person, as a square. It shows their picture, or the sign made from their
+ * name when there is none: always the same sign for the same name. Faces are
+ * never cropped to circles here, and a name is never cut down to initials.
  *
- * `fallback="sigil"` shows a sign made from their name in place of initials,
- * in ink on the page. It is always the same sign for the same name.
+ * It is for a row or a page. On a tile a person is their picture edge to
+ * edge: see `StartTile`.
  */
 export function ContactAvatar(
 	props: ForwardableProps<{
 		name: string
-		image?: string
+		image?: string | undefined
 		size?: `small` | `medium` | `large`
-		fallback?: `initials` | `sigil`
 	}>,
 ): SpaElement {
 	return (
 		<contact-avatar
 			class={css.class}
 			data-size={props.size ?? `small`}
-			data-sigil={!props.image && props.fallback === `sigil` ? `` : undefined}
+			data-sigil={props.image ? undefined : ``}
 		>
 			{props.image ? (
 				<img src={props.image} alt={props.name} />
-			) : props.fallback === `sigil` ? (
-				<SigilMark name={props.name} label={props.name} width="100%" />
 			) : (
-				<b role="img" aria-label={props.name}>
-					{initials(props.name)}
-				</b>
+				<SigilMark name={props.name} label={props.name} width="100%" />
 			)}
 		</contact-avatar>
 	)

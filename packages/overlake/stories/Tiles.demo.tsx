@@ -15,6 +15,7 @@ import {
 import { TextBlock } from "../src/TextBlock.tsx"
 import { TileGrid } from "../src/TileGrid.tsx"
 import { TurnstileView } from "../src/TurnstileView.tsx"
+import { PageGround } from "../src/PageGround.tsx"
 import { DAWN, DUSK, NIGHT } from "./pictures.ts"
 
 const START = `demo-start`
@@ -93,6 +94,7 @@ const START_PAGES = { start: StartPage, application: ApplicationPage }
 export function StartScreen(): SpaElement {
 	return (
 		<demo-phone>
+			<PageGround />
 			<TurnstileView name={START} initial="start" pages={START_PAGES} feather />
 		</demo-phone>
 	)
@@ -101,6 +103,7 @@ export function StartScreen(): SpaElement {
 export function TileSizes(): SpaElement {
 	return (
 		<demo-page>
+			<PageGround />
 			<TileGrid>
 				<StartTile title="Medium">
 					<MetroIcon name="favorite" />

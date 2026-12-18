@@ -33,6 +33,21 @@ start-tile.class {
 			outline-offset: var(--stroke);
 		}
 
+		> img {
+			position: absolute;
+			inset: 0;
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+		}
+
+		/* White on any picture, lifted off it by a hard shadow and no shade. */
+		&[data-picture] {
+			color: #fff;
+			text-shadow: calc(1.5 * var(--rpx)) calc(1.5 * var(--rpx)) 0
+				rgb(0 0 0 / 0.72);
+		}
+
 		> tile-art {
 			position: absolute;
 			inset: 0;

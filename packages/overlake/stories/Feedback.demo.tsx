@@ -11,11 +11,13 @@ import { raiseToast, toastAtom } from "../src/state/toast.ts"
 import { StatusBar } from "../src/StatusBar.tsx"
 import { TextBlock } from "../src/TextBlock.tsx"
 import { ToastBanner } from "../src/ToastBanner.tsx"
+import { PageGround } from "../src/PageGround.tsx"
 import { lastActionAtom, messageBoxOpenAtom } from "./demo-state.ts"
 
 export function Progress(): SpaElement {
 	return (
 		<demo-page>
+			<PageGround />
 			<PageHeader application="Feedback" title="progress" />
 			<TextBlock variant="subtle">Working, for an unknown while</TextBlock>
 			<ProgressBar label="Loading" />
@@ -35,6 +37,7 @@ export function Progress(): SpaElement {
 export function StatusBarDemo(): SpaElement {
 	return (
 		<demo-page>
+			<PageGround />
 			<PageHeader application="Feedback" title="status bar" />
 			<TextBlock variant="subtle">At rest. Tap it for the indicators</TextBlock>
 			<StatusBar
@@ -87,6 +90,7 @@ export function MessageBoxDemo(): SpaElement {
 	}
 	return (
 		<demo-page>
+			<PageGround />
 			<PageHeader application="Feedback" title="message box" />
 			<PushButton
 				onClick={() => {
@@ -115,6 +119,7 @@ export function ToastDemo(): SpaElement {
 	const setToast = useSetter(toastAtom)
 	return (
 		<demo-phone>
+			<PageGround />
 			<ToastBanner duration={6000} />
 			<demo-screen>
 				<PageHeader application="Feedback" title="toast" />
@@ -149,6 +154,7 @@ export function ContextMenuDemo(): SpaElement {
 	}
 	return (
 		<demo-page>
+			<PageGround />
 			<PageHeader application="Feedback" title="context menu" />
 			<TextBlock variant="subtle">
 				Press and hold a row, or right-click it.
