@@ -3,8 +3,11 @@ desk-column.class {
 	grid-template-rows: auto minmax(0, 1fr);
 	grid-template-columns: minmax(0, 1fr);
 	flex: 1 1 0;
-	/* Room for a name and what it says. Three of them fit a 60rem window. */
-	min-width: min(calc(360 * var(--rpx)), 100%);
+	/*
+	 * Room for a name and what it says. Three of them fit a 60rem window. No
+	 * percentage here: the gutter reads this back as a number of pixels.
+	 */
+	min-width: min(calc(360 * var(--rpx)), 100cqw - 2 * var(--space-2));
 	min-height: 0;
 	/* A page carried sideways goes under the column's edge, not over the next. */
 	overflow: hidden;

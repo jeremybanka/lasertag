@@ -55,13 +55,28 @@ test(`typing on a picker's page goes to the item it begins`, async ({
 	await expect(item(`Afro Funk`)).toBeFocused()
 	await page.keyboard.press(`m`)
 	await expect(item(`Marimba`)).toBeFocused()
-	// The same letter again goes on to the next that begins with it.
-	await page.keyboard.press(`c`)
+	// After a pause a letter begins a new search.
 	await page.waitForTimeout(1100)
 	await page.keyboard.press(`c`)
 	await expect(item(`Clock Tower`)).toBeFocused()
+	// The same letter again goes on to the next that begins with it.
 	await page.keyboard.press(`c`)
 	await expect(item(`Cymbal Crash`)).toBeFocused()
+})
+
+test(`Enter on a list page's cancel button goes back with nothing changed`, async ({
+	page,
+}) => {
+	await open(page, `controls--choice-set`)
+	const picker = page.locator(`list-picker[data-mode="page"]`)
+	const field = picker.locator(`picker-field > button`)
+	const before = await field.textContent()
+	await field.click()
+	await expect(picker).toHaveAttribute(`data-open`, ``)
+	await picker.getByRole(`button`, { name: `cancel` }).focus()
+	await page.keyboard.press(`Enter`)
+	await expect(picker).not.toHaveAttribute(`data-open`, ``)
+	expect(await field.textContent()).toBe(before)
 })
 
 test(`Enter on the page's cancel button cancels`, async ({ page }) => {
@@ -257,6 +272,6 @@ test(`a desk gutter dragged sideways widens one column at its neighbor's cost`, 
 	await page.mouse.move(x + 300, y, { steps: 6 })
 	await page.mouse.up()
 	const last = await widths()
-	expect(last[1]).toBe(320)
+	expect(last[1]).toBe(288)
 	expect(last.slice(2)).toEqual(before.slice(2))
 })
