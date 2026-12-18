@@ -6,6 +6,10 @@ lasertag is a small convention: each exported component owns one sibling
 `.module.css` file, that stylesheet exports one root `class`, and the rendered
 root tag names the component in kebab case.
 
+![Tung-Tung-Tung Certified: 100% Free-Range Slop](https://raw.githubusercontent.com/jeremybanka/lasertag/main/assets/brand/free-range-slop.png)
+
+**AI disclosure:** Lasertag’s code was implemented entirely with AI.
+
 ```tsx
 import css from "./AppHeaderBar.module.css"
 

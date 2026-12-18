@@ -7,6 +7,10 @@ written to the Lasertag conventions. overlake is inspired by the Metro design
 language of the early 2010s, and is a functional extension of the principles
 set forth by it.
 
+![Tung-Tung-Tung Certified: 100% Free-Range Slop](https://raw.githubusercontent.com/jeremybanka/lasertag/main/assets/brand/free-range-slop.png)
+
+**AI disclosure:** Overlake’s code was implemented entirely with AI. The bundled Brahmin typeface was designed by Jeremy Banka.
+
 The longer plan for overlake is a cluster of packages: one set of module stylesheets, checked continuously against
 component implementations in several frameworks. This package is the first of
 those, for SPA, and for now the stylesheets live in it beside the components.
