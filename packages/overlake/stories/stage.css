@@ -1,4 +1,6 @@
 /* Layout for story demos only. Component styling lives in CSS Modules. */
+@import "./skylights.css";
+@import "./backdrops.css";
 /* The host SPA's `stage` mounts each story in. */
 atom-io-spa-story {
 	display: block;
@@ -26,6 +28,17 @@ demo-row {
 
 demo-stack {
 	display: block;
+}
+
+/* Groups side by side, each as tall as it is, with its caption above it. */
+demo-row[data-top] {
+	align-items: flex-start;
+	gap: var(--space-3);
+}
+
+demo-row[data-top] > demo-stack {
+	display: grid;
+	gap: var(--space-1);
 }
 
 /* Pivot and panorama content sits 12 pixels inside its item. */
@@ -58,16 +71,83 @@ demo-screen {
 	scrollbar-width: none;
 }
 
-/* Start leaves room above its tiles for a status bar. */
-demo-screen[data-start] {
+/* Start has the status bar above its tiles, from edge to edge of the phone. */
+demo-screen[data-start] > status-bar {
+	flex: none;
+	margin: 0 calc(var(--space-2) * -1) calc(28 * var(--rpx));
+}
+
+/* Without one, the same room is left above them. */
+demo-screen[data-start]:not(:has(> status-bar)) {
 	padding-top: calc(72 * var(--rpx));
 }
 
-demo-weight {
-	display: block;
-	font-size: var(--font-size-large);
+/* On a phone the demo phone is the phone: the whole screen, with no frame. */
+@media (width < 30rem) {
+	atom-io-spa-story > demo-phone {
+		width: 100%;
+		height: 100dvh;
+		box-shadow: none;
+	}
+}
+
+/*
+ * A type specimen: each step is a sample with its caption. On a wide page the
+ * captions stand in a column of their own at the right; on a narrow one each
+ * goes under its sample. Nothing here is wider than the page.
+ */
+demo-specimen {
+	display: grid;
+	gap: var(--space-2);
+}
+
+demo-step {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, calc(360 * var(--rpx)));
+	align-items: last baseline;
+	gap: var(--space-quarter) var(--space-3);
+}
+
+demo-step > small {
+	color: var(--fg-soft-2);
+	font-size: var(--font-size-small);
+	font-weight: var(--font-weight-small);
 	line-height: 1.2;
-	white-space: nowrap;
+}
+
+demo-type {
+	display: block;
+	min-width: 0;
+	line-height: 1.1;
+	overflow-wrap: break-word;
+}
+
+@media (width < 50rem) {
+	demo-step {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+/* Every glyph, bare, with its name under it. */
+demo-glyphs {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(calc(104 * var(--rpx)), 1fr));
+	gap: var(--space-2) var(--space-1);
+}
+
+demo-glyph {
+	display: grid;
+	justify-items: start;
+	gap: var(--space-half);
+	font-size: calc(52 * var(--rpx));
+	line-height: 1;
+}
+
+demo-glyph > small {
+	color: var(--fg-soft-2);
+	font-size: var(--font-size-small);
+	font-weight: var(--font-weight-small);
+	line-height: 1.2;
 }
 
 demo-clock {
@@ -136,6 +216,33 @@ demo-sample {
 	box-shadow: 0 0 0 1px var(--bg-soft-2);
 }
 
+/*
+ * A board of four: all four across where a page has the room, two and two
+ * where it has not, and one under another on a phone. Never three and one.
+ */
+demo-board[data-four] {
+	display: grid;
+	grid-template-columns: repeat(4, max-content);
+	gap: calc(16 * var(--rpx));
+}
+
+demo-board[data-four] > demo-sample {
+	width: calc(382 * var(--rpx));
+	padding: var(--space-1);
+}
+
+@media (width < 81.5rem) {
+	demo-board[data-four] {
+		grid-template-columns: repeat(2, max-content);
+	}
+}
+
+@media (width < 41rem) {
+	demo-board[data-four] {
+		grid-template-columns: minmax(0, max-content);
+	}
+}
+
 /* One backdrop experiment: a labelled window with room for the fade. */
 demo-plate {
 	display: block;
@@ -193,188 +300,17 @@ demo-desk-columns demo-stack {
 	gap: var(--space-1);
 }
 
-/* Surfaces on a plain page; the sky shows through those marked data-sky. */
-demo-mask-grid {
-	display: grid;
-	grid-template-columns: repeat(3, minmax(0, 1fr));
-	gap: var(--space-2);
-}
-
-demo-window-pane,
-demo-plain-pane {
-	display: flex;
-	flex-direction: column;
-	gap: var(--space-half);
-	padding: var(--space-2);
-}
-
-demo-window-pane[data-span="wide"] {
-	grid-column: span 2;
-	min-height: calc(220 * var(--rpx));
-	justify-content: end;
-}
-
-demo-plain-pane {
-	box-shadow: inset 0 0 0 1px var(--border-soft-1);
-}
-
-/* A desktop screen, for the treatments of its ground. */
-demo-light {
-	display: block;
-	position: relative;
-	height: 100vh;
-	min-height: calc(560 * var(--rpx));
-	overflow: hidden;
-	isolation: isolate;
-	/* The ground's grain blends with this, not with what is under the page. */
-	background: var(--bg-color);
-}
-
-demo-place {
-	display: block;
-	position: absolute;
-}
-
-demo-place h1 {
-	width: fit-content;
-	margin: 0;
-	font-size: clamp(56px, 7.4vw, 150px);
-	font-weight: var(--font-weight-extra-extra-large);
-	line-height: 1;
-	text-wrap: balance;
-}
-
-demo-place h1 + p {
-	width: fit-content;
-	margin: var(--space-1) 0 0;
-	font-size: var(--font-size-large);
-	font-weight: var(--font-weight-large);
-}
-
-demo-place h2 {
-	margin: 0 0 var(--space-1);
-	font-size: var(--font-size-large);
-	font-weight: var(--font-weight-large);
-}
-
-demo-prose {
-	display: block;
-	max-width: 62ch;
-	line-height: 1.5;
-}
-
-/* Signs standing close together in a corner of the glass. */
-demo-corner {
-	display: flex;
-	gap: 8px;
-	position: absolute;
-}
-
-demo-middle {
-	position: absolute;
-	translate: -50% -50%;
-}
-
-/* The three seal finishes, each in a row of one large and two small. */
-demo-finishes {
-	display: flex;
-	align-items: end;
-	gap: 20px;
-}
-
-/* A part of the screen for crosses to mark out, with rows two by two in it. */
-demo-parts {
-	display: grid;
-	grid-template-columns: 1fr 1fr;
-	align-items: center;
-	position: absolute;
-}
-
-demo-parts > list-row {
-	padding-left: calc(36 * var(--rpx));
-}
-
-demo-question {
-	display: block;
-	position: absolute;
-	inset: 36% 0 auto;
-	background: var(--bg-soft-2);
-}
-
-demo-question > sigil-mark {
-	position: absolute;
-	left: calc(22% - 88px);
-	bottom: 16px;
-}
-
-demo-answer {
-	display: block;
-	padding: var(--space-2) var(--space-2) var(--space-2) calc(22% + 32px);
-}
-
-demo-answer h2 {
-	margin: 0 0 var(--space-1);
-	font-size: var(--font-size-extra-large);
-	font-weight: var(--font-weight-extra-large);
-}
-
 /* The disc workbench: a whole window, and windows of other sizes. */
 demo-bench {
 	display: block;
 	height: 100vh;
 }
 
-demo-frame {
-	display: block;
-	box-shadow: 0 0 0 1px var(--bg-soft-2);
-}
-
-demo-continuum {
+/* Charts side by side where there is room, each no narrower than a phone. */
+demo-charts {
 	display: grid;
-	justify-items: start;
-	gap: var(--space-2);
-	padding: var(--space-2);
-
-	> demo-row > button {
-		appearance: none;
-		padding: var(--space-half) 0;
-		border: 0;
-		background: none;
-		color: var(--fg-soft-3);
-		font: inherit;
-		font-size: var(--font-size-medium);
-		font-weight: var(--font-weight-medium);
-		cursor: pointer;
-
-		&[aria-pressed="true"] {
-			color: var(--fg-color);
-		}
-	}
-
-	> demo-frame {
-		overflow: hidden;
-		resize: both;
-		transition:
-			width 900ms var(--ease-in-out-exponential-4),
-			height 900ms var(--ease-in-out-exponential-4);
-
-		&:active {
-			transition: none;
-		}
-	}
-}
-
-demo-family {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: flex-start;
-	gap: var(--space-3);
-	padding: var(--space-3);
-}
-
-/* A person's sign on their tile, when they have no picture: small, in a corner. */
-demo-corner {
-	place-self: start end;
-	display: block;
-	margin: var(--space-1);
+	grid-template-columns:
+		repeat(auto-fit, minmax(min(100%, calc(420 * var(--rpx))), 1fr));
+	gap: var(--space-4) var(--space-4);
+	max-width: calc(1500 * var(--rpx));
 }

@@ -23,7 +23,7 @@ const EASE = 0.14
  * (hachures). `relief` says where there is land at all, from 0 to 1 at each
  * share of the screen; `reliefToward("corner")` raises it only toward the
  * far edges, which suits a screen with type on one side. With `hill` the
- * land rises under the pointer.
+ * land rises under the pointer, and stays level under the type.
  *
  * `scale` is the width of one hill in pixels, and `strength` how far the
  * lines go from the page toward the ink. Keep it clear of a window: land
@@ -65,7 +65,12 @@ export function ContourBackdrop(
 	}
 
 	const survey = () => {
-		const screen = picture?.parentElement?.parentElement
+		// The screen it fills, which a wrapper with no box of its own is not.
+		const backdrop = picture?.parentElement
+		const screen =
+			backdrop instanceof HTMLElement
+				? (backdrop.offsetParent ?? backdrop.parentElement)
+				: null
 		if (!picture || !screen) return
 		const bounds = picture.getBoundingClientRect()
 		if (bounds.width < 1 || bounds.height < 1) return

@@ -62,7 +62,7 @@ export const Frosted = {
 	name: "❌ Frosted",
 	parameters: { sky: {} },
 }
-export const SkyAsMask = {
-	...stage(SkyMasked),
-	parameters: { sky: { within: `[data-sky]` } },
-}
+// Each surface is a window now, not a hole in a mask over a sky painted
+// behind the page: a window has grain and reaches a dialog, and a mask does
+// neither.
+export const SkyAsMask = stage(SkyMasked)

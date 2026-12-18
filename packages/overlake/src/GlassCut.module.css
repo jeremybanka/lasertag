@@ -11,6 +11,8 @@ glass-cut.class {
 	position: relative;
 	width: 100%;
 	height: 100%;
+	/* Onto whole pixels, where what it is in knows how far that is. */
+	translate: var(--sigil-shift, 0 0);
 	clip-path: var(--sigil-cut);
 
 	/* On paper a sign is the accent color, or the one chosen for it. */
@@ -45,14 +47,21 @@ glass-cut.class {
 		}
 	}
 
-	/* Cut and polished: the grain wiped off, and a tint of the paper. */
+	/*
+	 * Cut and polished: the grain wiped off, and a tint of the paper. By day
+	 * the paper is near the color of the glass, and its tint alone cannot be
+	 * seen, so there the tint is heavier and of paper nearer to white.
+	 */
 	&[data-look="polished"] {
 		--seal-edge: calc(0.07 * var(--sigil-strength));
 
 		&::before {
-			background: rgb(
-				from var(--bg-color)
-				r g b / calc(0.26 * var(--sigil-strength))
+			background: light-dark(
+				rgb(
+					from color-mix(in oklab, var(--bg-color), #fff 45%)
+					r g b / calc(0.4 * var(--sigil-strength))
+				),
+				rgb(from var(--bg-color) r g b / calc(0.26 * var(--sigil-strength)))
 			);
 			backdrop-filter: blur(2.5px)
 				brightness(calc(1 / (1 + 2 * var(--seal-edge))))
@@ -69,6 +78,9 @@ glass-cut.class {
 	 * Frost standing on the glass, where the light catches the top. The blur is
 	 * slight enough to leave about half the window's own grain in it. Grain
 	 * added here would blend, and turn black in a parent with a transform.
+	 *
+	 * By day frost is whiter than the paper, as frost is: paper over glass of
+	 * nearly its own color would show nothing but its edge.
 	 */
 	&[data-look="frosted"] {
 		--seal-edge: calc(0.07 * var(--sigil-strength));
@@ -82,9 +94,12 @@ glass-cut.class {
 
 		&::after {
 			translate: none;
-			background: rgb(
-				from var(--bg-color)
-				r g b / calc(0.19 * var(--sigil-strength))
+			background: light-dark(
+				rgb(
+					from color-mix(in oklab, var(--bg-color), #fff 70%)
+					r g b / calc(0.36 * var(--sigil-strength))
+				),
+				rgb(from var(--bg-color) r g b / calc(0.19 * var(--sigil-strength)))
 			);
 			backdrop-filter: blur(0.7px) saturate(0.85)
 				contrast(calc(1 / (1 + 2 * var(--seal-edge))))

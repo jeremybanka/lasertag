@@ -14,6 +14,8 @@ const BEAT = { in: 1.1, out: 3.9, gone: 4.6, all: 5 }
 const STEPS = 24
 /** The shape is a property, so a layer can be cut to it and moved. */
 const CUT = `--sigil-cut`
+/** How far the shape is moved to stand on whole pixels. */
+const SHIFT = `--sigil-shift`
 
 const progress = (seconds: number): number => {
 	const at = seconds % BEAT.all
@@ -25,8 +27,9 @@ const progress = (seconds: number): number => {
  * A sigil: a square sign made from a name, for telling things apart at a
  * glance. Experimental.
  *
- * It is a picture of an id. The same `name` is always the same sign, so it
- * suits people without photos, documents, devices and days. It means
+ * It is a picture of an id. The same `name` is always the same sign, and it
+ * is for people without photos and for documents, not for places, devices
+ * or days. It means
  * nothing, so do not use it where an icon would say what something does.
  * One name is one shape everywhere: `family`, `cells` and `ink` are for signs
  * without a name, which `seed` deals, and do nothing to one with it. Use the explicit `uuid` prop for a complete
@@ -54,8 +57,10 @@ const progress = (seconds: number): number => {
  * `arriving` fills it in from the middle and lets it go again, over and over,
  * for waiting. Under `prefers-reduced-motion` it holds still.
  *
- * It is as wide as a tile icon until `width` says otherwise. With a `label` it
- * is an image of that; without one it is decoration.
+ * It is as wide as a tile icon until `width` says otherwise, and is drawn at
+ * whole pixels to a cell, so it can be a few pixels smaller than that: give
+ * it a width of so many times its cells, eleven for a name, to fill it. With
+ * a `label` it is an image of that; without one it is decoration.
  */
 export function SigilMark(
 	props: ForwardableProps<
@@ -75,6 +80,8 @@ export function SigilMark(
 	let mark: HTMLElement | null = null
 	let sizes: ResizeObserver | null = null
 	let size = 0
+	/** The size the sign is drawn at: whole pixels to a cell, where it can be. */
+	let drawn = 0
 	let frame = 0
 	let options: SigilOptions = { seed: 1 }
 	let bits: string | undefined
@@ -90,7 +97,7 @@ export function SigilMark(
 				? ``
 				: bits !== undefined
 					? sigilTokenPath(bits, size, step / STEPS)
-					: sigilPath({ ...options, arrived: step / STEPS }, size)
+					: sigilPath({ ...options, arrived: step / STEPS }, drawn)
 		// With nothing in it yet, the shape is still a shape, and shows nothing.
 		const shape = `path("${path || `M0 0Z`}")`
 		cuts.set(step, shape)
@@ -143,6 +150,21 @@ export function SigilMark(
 			const width = entry?.contentRect.width ?? 0
 			if (width === size || !mark) return
 			size = width
+			/*
+			 * A cell that is not a whole number of pixels wide has soft
+			 * edges, and a small sign is all edges. So it is drawn a little
+			 * smaller, at whole pixels to a cell, and moved to start on one.
+			 */
+			const cells = options.cells ?? 15
+			const cell = Math.floor(size / cells)
+			drawn = bits === undefined && cell >= 2 ? cell * cells : size
+			const { left, top } = mark.getBoundingClientRect()
+			const inset = (size - drawn) / 2
+			const shift = (at: number) => Math.round(at + inset) - at
+			mark.style.setProperty(
+				SHIFT,
+				drawn === size ? `0 0` : `${shift(left)}px ${shift(top)}px`,
+			)
 			cuts = new Map()
 			mark.style.setProperty(
 				`--sigil-size`,

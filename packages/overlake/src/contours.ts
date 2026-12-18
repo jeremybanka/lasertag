@@ -22,6 +22,8 @@ export type Land = {
 	columns: number
 	rows: number
 	heights: Float32Array
+	/** How far each point is from type: 0 on the shelf under it, 1 well clear. */
+	open: Float32Array
 	options: LandOptions
 }
 
@@ -42,6 +44,7 @@ export function surveyLand(
 	const columns = Math.ceil(w / STEP) + 2
 	const rows = Math.ceil(h / STEP) + 2
 	const heights = new Float32Array(columns * rows)
+	const open = new Float32Array(columns * rows)
 	const { seed, scale, levels } = options
 	const shelf = (Math.floor(levels / 2) + 0.5) / levels
 	for (let j = 0; j < rows; j++) {
@@ -68,16 +71,21 @@ export function surveyLand(
 			}
 			// The shore of the shelf wanders, so it never looks like a box.
 			const shore = noise(px / 150, py / 150, seed + 41) * 130
-			relief *= smooth(14, 210, away - shore * smooth(0, 60, away))
-			heights[j * columns + i] = shelf + (height - shelf) * clamp(relief)
+			const free = smooth(14, 210, away - shore * smooth(0, 60, away))
+			open[j * columns + i] = free
+			heights[j * columns + i] = shelf + (height - shelf) * clamp(relief * free)
 		}
 	}
-	return { columns, rows, heights, options }
+	return { columns, rows, heights, open, options }
 }
 
 export type Hill = { x: number; y: number; rise: number; radius: number }
 
-/** The land with a hill raised on it. */
+/**
+ * The land with a hill raised on it. The hill is lower the nearer it comes to
+ * type, and is not there at all under it, so the shelf the words stand on
+ * stays level wherever the pointer goes.
+ */
 function raised(land: Land, hill: Hill): Float32Array {
 	const heights = new Float32Array(land.heights)
 	const spread = 2 * hill.radius * hill.radius
@@ -87,7 +95,10 @@ function raised(land: Land, hill: Hill): Float32Array {
 			const dx = i * STEP - hill.x
 			const at = j * land.columns + i
 			heights[at] =
-				(heights[at] ?? 0) + hill.rise * Math.exp(-(dx * dx + dy * dy) / spread)
+				(heights[at] ?? 0) +
+				hill.rise *
+					(land.open[at] ?? 1) *
+					Math.exp(-(dx * dx + dy * dy) / spread)
 		}
 	}
 	return heights
