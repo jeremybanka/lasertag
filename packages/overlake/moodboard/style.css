@@ -4,6 +4,7 @@
 @import "./rounds/4/study.css";
 @import "./rounds/5/study.css";
 @import "./rounds/6/study.css";
+@import "./rounds/7/frame.css";
 
 :root {
 	color-scheme: dark;
@@ -818,7 +819,7 @@ kbd {
 	font-size: 13px;
 }
 .comparing #stage::after {
-	content: "as it is now";
+	content: attr(data-held);
 	position: absolute;
 	left: 50%;
 	top: 16px;

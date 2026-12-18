@@ -205,6 +205,7 @@ function nudge(steps: number): void {
 function compare(on: boolean): void {
 	if (!scene?.compare) return
 	scene.compare(on)
+	stage.dataset[`held`] = heldName()
 	document.body.classList.toggle(`comparing`, on)
 }
 
@@ -249,9 +250,14 @@ function button(
 	return made
 }
 
+/** What holding the key shows. */
+function heldName(): string {
+	return scene?.held ?? `as it is now`
+}
+
 function holdButton(): HTMLElement {
-	const made = button(`Space`, `hold: as it is now`, () => {})
-	made.title = `Hold to see the library as it is now`
+	const made = button(`Space`, `hold: ${heldName()}`, () => {})
+	made.title = `Hold to see it ${heldName()}`
 	made.addEventListener(`pointerdown`, (event) => {
 		made.setPointerCapture(event.pointerId)
 		compare(true)
@@ -553,7 +559,7 @@ ${scene?.compare ? `` : `<dt><kbd>S</kbd></dt><dd>How strong the sky is</dd>`}
 ${
 	scene?.compare
 		? `<dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Turn the first dial. A yes keeps the setting</dd>
-<dt><kbd>Space</kbd></dt><dd>Hold to see the library as it is now</dd>`
+<dt><kbd>Space</kbd></dt><dd>Hold to see it the other way, where there is one</dd>`
 		: ``
 }
 <dt><kbd>Z</kbd></dt><dd>Reset the sample</dd>

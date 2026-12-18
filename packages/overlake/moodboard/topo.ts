@@ -1,11 +1,23 @@
 import { parse } from "./color.ts"
 import type { Box, Hill, Land, LandOptions } from "../src/contours.ts"
-import { STEP, surveyLand } from "../src/contours.ts"
+import { STEP, surveyLand as survey } from "../src/contours.ts"
 import { clamp } from "../src/random.ts"
 
 export type { Box, Hill, Land }
-export type TopoOptions = LandOptions
-export { surveyLand }
+/** The first round also drew land as flat bands, which the library dropped. */
+export type TopoOptions = Omit<LandOptions, `style`> & {
+	style?: `bands` | `lines` | `ticks` | undefined
+}
+
+/** The land itself is the same however it is drawn. */
+export function surveyLand(
+	width: number,
+	height: number,
+	options: TopoOptions,
+	clear: Box[],
+): Land {
+	return survey(width, height, options as LandOptions, clear)
+}
 
 /** Draws the land's contours in `ink`, with `hill` raised under the pointer. */
 export function drawLand(
@@ -16,7 +28,8 @@ export function drawLand(
 	hill?: Hill,
 ): void {
 	const { columns, rows, options } = land
-	const { levels, style = `lines` } = options
+	const { levels } = options
+	const style = (options as TopoOptions).style ?? `lines`
 	let heights = land.heights
 	if (hill && Math.abs(hill.rise) > 0.002) {
 		heights = new Float32Array(land.heights)
