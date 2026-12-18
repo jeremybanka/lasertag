@@ -9,6 +9,11 @@ export type CrossOptions = {
 	pitch?: number | undefined
 	size: number
 	stroke: number
+	/**
+	 * Where the path's own corner is on the screen. With it, every stroke is
+	 * moved by less than a pixel to stand on whole ones, and stays sharp.
+	 */
+	origin?: readonly [x: number, y: number] | undefined
 }
 
 /** Where the crosses stand along one side of the box. */
@@ -27,15 +32,20 @@ function places(length: number, count: number, pitch?: number): number[] {
  * path's own corner, so that a cross on its edge is whole.
  */
 export function crossPath(options: CrossOptions): string {
-	const { width, height, columns, rows, pitch, size, stroke } = options
+	const { width, height, columns, rows, pitch, size, stroke, origin } = options
 	if (width <= 0 || height < 0) return ``
 	const arm = (size - stroke) / 2
+	const snap = (at: number, from: number): number =>
+		origin ? Math.round(from + at + arm) - from - arm : at
 	return places(height, rows, pitch)
+		.map((y) => snap(y, origin?.[1] ?? 0))
 		.flatMap((y) =>
-			places(width, columns, pitch).map(
-				(x) =>
-					`M${x + arm} ${y}h${stroke}v${arm}h${arm}v${stroke}h${-arm}v${arm}h${-stroke}v${-arm}h${-arm}v${-stroke}h${arm}Z`,
-			),
+			places(width, columns, pitch)
+				.map((x) => snap(x, origin?.[0] ?? 0))
+				.map(
+					(x) =>
+						`M${x + arm} ${y}h${stroke}v${arm}h${arm}v${stroke}h${-arm}v${arm}h${-stroke}v${-arm}h${-arm}v${-stroke}h${arm}Z`,
+				),
 		)
 		.join(``)
 }

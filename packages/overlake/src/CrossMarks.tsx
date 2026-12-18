@@ -38,7 +38,9 @@ export function CrossMarks(
 		sizes = new ResizeObserver(([entry]) => {
 			if (!entry || !marks) return
 			const { width, height } = entry.contentRect
+			const { left, top } = marks.getBoundingClientRect()
 			const path = crossPath({
+				origin: [left, top],
 				width: width - size(),
 				height: height - size(),
 				columns: props.columns ?? 2,

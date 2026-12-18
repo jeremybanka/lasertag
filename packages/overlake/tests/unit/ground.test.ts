@@ -64,6 +64,20 @@ void describe(`contours`, () => {
 			}
 		}
 	})
+	void test(`a hill raised on the type still runs no line under it`, () => {
+		const box: Box = { left: 150, top: 120, right: 420, bottom: 240 }
+		const land = surveyLand(900, 600, LAND, [box])
+		for (const x of [160, 285, 410, 520]) {
+			const hill = { x, y: 180, rise: 0.34, radius: 84 }
+			for (const { path } of landPaths(land, hill)) {
+				for (const [px, py] of points(path)) {
+					const under =
+						px > box.left && px < box.right && py > box.top && py < box.bottom
+					assert.ok(!under, `hill at ${x}: ${px}, ${py}`)
+				}
+			}
+		}
+	})
 	void test(`land toward one side leaves the other empty`, () => {
 		const relief = reliefToward(`right`, 0.5)
 		const land = surveyLand(1200, 600, { ...LAND, relief }, [])

@@ -1,0 +1,223 @@
+/* Layout for the Skylights scenes only. Component styling lives in CSS Modules. */
+
+/*
+ * A whole screen, for the treatments of its ground. It is its own measure:
+ * what is on it is placed in shares of it, and has a second place for when it
+ * is narrower than 1000 pixels. Nothing leaves a narrow screen; it moves.
+ */
+demo-light {
+	display: block;
+	position: relative;
+	height: 100vh;
+	min-height: calc(560 * var(--rpx));
+	overflow: hidden;
+	isolation: isolate;
+	container: scene / size;
+	/* The ground's grain blends with this, not with what is under the page. */
+	background: var(--bg-color);
+}
+
+demo-wide,
+demo-narrow {
+	display: contents;
+}
+
+demo-place {
+	display: block;
+	position: absolute;
+	left: calc(var(--x) * 1%);
+	top: calc(var(--y) * 1%);
+	width: calc(var(--w) * 1%);
+}
+
+/* Whatever is longer than the screen scrolls in its own place. */
+demo-place[data-scroll] {
+	bottom: 0;
+	padding-bottom: var(--space-2);
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	scrollbar-width: none;
+}
+
+demo-place[data-fill] {
+	bottom: calc(var(--foot, 0) * 1%);
+}
+
+demo-corner {
+	display: flex;
+	gap: 8px;
+	position: absolute;
+	right: calc(var(--x) * 1% + 20px);
+	bottom: calc(var(--y) * 1% + 20px);
+}
+
+demo-middle {
+	position: absolute;
+	left: calc(var(--x) * 1%);
+	top: calc(var(--y) * 1%);
+	translate: -50% -50%;
+}
+
+/* A part of the screen for crosses to mark out, with rows two by two in it. */
+demo-parts {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	align-items: center;
+	position: absolute;
+	left: calc(var(--x) * 1%);
+	top: calc(var(--y) * 1%);
+	right: calc(var(--r) * 1%);
+	bottom: calc(var(--b) * 1%);
+}
+
+demo-parts > list-row {
+	padding-left: calc(36 * var(--rpx));
+}
+
+@container scene (width < 1000px) {
+	demo-wide {
+		display: none;
+	}
+
+	demo-place {
+		left: calc(var(--nx) * 1%);
+		top: calc(var(--ny) * 1%);
+		width: calc(var(--nw) * 1%);
+	}
+
+	demo-corner {
+		right: calc(var(--nx) * 1% + 16px);
+		bottom: calc(var(--ny) * 1% + 16px);
+	}
+
+	demo-middle {
+		left: calc(var(--nx) * 1%);
+		top: calc(var(--ny) * 1%);
+	}
+
+	demo-parts {
+		grid-template-columns: 1fr;
+		left: calc(var(--nx) * 1%);
+		top: calc(var(--ny) * 1%);
+		right: calc(var(--nr) * 1%);
+		bottom: calc(var(--nb) * 1%);
+	}
+
+	demo-parts > list-row {
+		padding-left: calc(20 * var(--rpx));
+	}
+}
+
+@container scene (width >= 1000px) {
+	demo-narrow {
+		display: none;
+	}
+}
+
+demo-place h1 {
+	width: fit-content;
+	margin: 0;
+	font-size: clamp(56px, 7.4cqw, 150px);
+	font-weight: var(--font-weight-extra-extra-large);
+	line-height: 1.04;
+	text-wrap: balance;
+}
+
+/* The line under a title grows a little with it, so a wide screen has a step between. */
+demo-place h1 + p {
+	width: fit-content;
+	margin: var(--space-1) 0 0;
+	font-size: clamp(
+		calc(32 * var(--rpx)),
+		1.9cqw,
+		calc(42.667 * var(--rpx))
+	);
+	font-weight: var(--font-weight-large);
+	line-height: 1.2;
+}
+
+/*
+ * What heads a list is a label: small, heavy and in capitals, as the name of
+ * an application is over its page. It leads by weight, and the rows under it
+ * keep the size.
+ */
+demo-place h2 {
+	margin: 0 0 var(--space-half);
+	font-size: var(--font-size-normal);
+	font-weight: var(--font-strong-normal);
+	line-height: 1.2;
+	text-transform: uppercase;
+}
+
+/* A line of somebody's own words, larger than what is said about it. */
+demo-place p[data-lead] {
+	margin: 0;
+	font-size: var(--font-size-large);
+	font-weight: var(--font-weight-large);
+	line-height: 1.25;
+}
+
+demo-place small {
+	display: block;
+	margin-top: var(--space-quarter);
+	color: var(--fg-soft-2);
+	font-size: var(--font-size-normal);
+	font-weight: var(--font-weight-normal);
+}
+
+demo-prose {
+	display: block;
+	max-width: 62ch;
+	line-height: 1.5;
+}
+
+/* The chosen row of a list: a bar at its side, as a selection has anywhere. */
+demo-pick {
+	display: block;
+	margin-left: calc(var(--space-1) * -1);
+	padding-left: calc(var(--space-1) - var(--stroke));
+	border-left: var(--stroke) solid transparent;
+}
+
+demo-pick[data-on] {
+	border-left-color: currentcolor;
+}
+
+/* The open person: their sign, small, at the head of what they said. */
+demo-open {
+	display: grid;
+	justify-items: start;
+	gap: var(--space-1);
+}
+
+/* The seal finishes: a name on the ground, and its signs on the glass. */
+demo-finishes {
+	display: flex;
+	align-items: end;
+	gap: 12px;
+}
+
+demo-place[data-label] {
+	translate: 0 -50%;
+	text-align: right;
+	font-size: var(--font-size-normal);
+	font-weight: var(--font-strong-normal);
+	text-transform: uppercase;
+}
+
+/* The sheet's sign in a corner of its question. */
+demo-sign {
+	position: absolute;
+	top: calc(16 * var(--rpx));
+	right: var(--space-2);
+}
+
+/* The folders, the letters and the open one, as a pivot fills a narrow screen. */
+demo-place[data-fill] pivot-view demo-stack {
+	padding-block: var(--space-1);
+}
+
+/* A grid of tiles a little larger on a larger screen. */
+demo-place[data-tiles] {
+	--tile-size: clamp(calc(173 * var(--rpx)), 9.5cqw, calc(250 * var(--rpx)));
+}

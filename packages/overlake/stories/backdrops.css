@@ -1,0 +1,100 @@
+/* Layout for the Backdrops stories only. */
+
+/* Surfaces on a plain page: each is a window, and the page between them is not. */
+demo-mask-grid {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: var(--space-2);
+}
+
+demo-window-pane,
+demo-plain-pane {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-half);
+	padding: var(--space-2);
+}
+
+/* A pane is glass: its window fills it, under what is written on it. */
+demo-window-pane {
+	position: relative;
+	isolation: isolate;
+	background: var(--sky-window-ground, var(--bg-soft-1));
+}
+
+demo-window-pane[data-span="wide"] {
+	grid-column: 1 / -1;
+	min-height: calc(220 * var(--rpx));
+	justify-content: end;
+}
+
+/* What is on the page beside the windows has their margin and no edge. */
+demo-plain-pane {
+	justify-content: start;
+}
+
+/* What heads a list is a label: small, heavy and in capitals. */
+demo-window-pane h3,
+demo-plain-pane h3,
+demo-sky h3 {
+	margin: 0;
+	font-size: var(--font-size-normal);
+	font-weight: var(--font-strong-normal);
+	line-height: 1.2;
+	text-transform: uppercase;
+}
+
+/* A plate that is a surface of its own, so its grain is not the page's. */
+demo-plate[data-ground] {
+	height: calc(360 * var(--rpx));
+	isolation: isolate;
+	background: var(--bg-color);
+}
+
+demo-plate[data-ground] > demo-caption {
+	display: grid;
+	gap: var(--space-half);
+}
+
+demo-plate[data-ground] > demo-caption > tile-grid {
+	margin-top: var(--space-1);
+}
+
+/* The five weathers in a row where there is room, and in a column where not. */
+demo-skies {
+	display: grid;
+	grid-template-columns: repeat(5, minmax(0, 1fr));
+	gap: var(--space-2);
+}
+
+demo-sky {
+	display: grid;
+	align-content: start;
+	gap: var(--space-half);
+}
+
+/* One plain opening: the sky fills it, and nothing is written on it. */
+demo-opening {
+	display: block;
+	position: relative;
+	isolation: isolate;
+	aspect-ratio: 3 / 4;
+	margin-bottom: var(--space-half);
+	overflow: hidden;
+}
+
+@media (width < 900px) {
+	/* Narrow, the panes stand in one column, each the whole width. */
+	demo-mask-grid {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	demo-skies {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	demo-opening {
+		aspect-ratio: auto;
+		height: calc(150 * var(--rpx));
+	}
+}
