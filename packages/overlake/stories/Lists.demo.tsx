@@ -58,7 +58,7 @@ export function People(): SpaElement {
 						},
 						{
 							label: `s`,
-							rows: [contact(`Studio B`, `Front desk`)],
+							rows: [contact(`Sana Qureshi`, `Front desk`)],
 						},
 					]}
 				/>
@@ -89,9 +89,9 @@ export function Expanders(): SpaElement {
 					leading={<Portrait name="Lin Wei" />}
 				/>
 				<ListRow
-					primary="Studio B"
+					primary="Sana Qureshi"
 					secondary="Room booked"
-					leading={<Portrait name="Studio B" />}
+					leading={<Portrait name="Sana Qureshi" />}
 				/>
 			</ExpanderView>
 			<ExpanderView header="lunch" detail="2 messages">
@@ -133,7 +133,7 @@ export function Badges(): SpaElement {
 				<ContactAvatar name="Ana Ferreira" image={FACES[`Ana Ferreira`]} />
 				<ContactAvatar name="Kofi Mensah" size="medium" />
 				<ContactAvatar name="Lin Wei" size="medium" image={FACES[`Lin Wei`]} />
-				<ContactAvatar name="Studio B" size="large" />
+				<ContactAvatar name="Sana Qureshi" size="large" />
 			</demo-row>
 		</demo-page>
 	)
@@ -145,7 +145,7 @@ const INBOX = [
 		primary: `Ana Ferreira`,
 		secondary: `Prints are ready for Thursday`,
 	},
-	{ id: `2`, primary: `Studio B`, secondary: `Room booked: design review` },
+	{ id: `2`, primary: `Sana Qureshi`, secondary: `Room booked: design review` },
 	{ id: `3`, primary: `Kofi Mensah`, secondary: `Re: the station posters` },
 	{ id: `4`, primary: `Lin Wei`, secondary: `Type specimen, second round` },
 	{ id: `5`, primary: `Lars Holm`, secondary: `Lunch on Thursday?` },

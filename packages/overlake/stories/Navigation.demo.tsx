@@ -160,7 +160,7 @@ function AllMail(): SpaElement {
 	return (
 		<demo-stack>
 			<Mail from="Ana Ferreira" subject="Prints are ready for Thursday" />
-			<Mail from="Studio B" subject="Room booked: design review" />
+			<Mail from="Sana Qureshi" subject="Room booked: design review" />
 			<Mail from="Kofi Mensah" subject="Re: type specimens" />
 			<Mail from="Lin Wei" subject="Lunch?" />
 		</demo-stack>
@@ -342,7 +342,7 @@ export function PanoramaDemo(): SpaElement {
 						/>
 						<StartTile title="Kofi" sign="Kofi Mensah" />
 						<StartTile title="Lin" image={FACES[`Lin Wei`]} sign="Lin Wei" />
-						<StartTile title="Studio B" sign="Studio B" />
+						<StartTile title="Sana" sign="Sana Qureshi" />
 					</TileGrid>
 				</PanoramaItem>
 				<PanoramaItem header="all">
@@ -362,9 +362,9 @@ export function PanoramaDemo(): SpaElement {
 						leading={<Portrait name="Lin Wei" />}
 					/>
 					<ListRow
-						primary="Studio B"
+						primary="Sana Qureshi"
 						secondary="Front desk"
-						leading={<Portrait name="Studio B" />}
+						leading={<Portrait name="Sana Qureshi" />}
 					/>
 				</PanoramaItem>
 				<PanoramaItem header="what's new">
@@ -396,7 +396,7 @@ export function AppBarDemo(): SpaElement {
 			<demo-screen>
 				<PageHeader application="Inbox" title="all" />
 				<Mail from="Ana Ferreira" subject="Prints are ready for Thursday" />
-				<Mail from="Studio B" subject="Room booked: design review" />
+				<Mail from="Sana Qureshi" subject="Room booked: design review" />
 				<TextBlock variant="subtle">Last action: {getAction()}</TextBlock>
 			</demo-screen>
 			<AppBar
