@@ -57,13 +57,13 @@ function sky(
 }
 
 export const SKIES = {
-	// A clear sky: apricot at dawn, open blue by day, ember under violet at dusk, observatory red at night.
-	"clear-dawn": sky(`light`, `#fbdac5`, `#140b06`, `#a6635e`), // page 0.91 0.046 55, ink 0.16 0.02 50, tile 0.572 0.088 25
+	// A clear sky: powder blue at dawn with the sunrise in its tiles, open blue by day, ember under violet at dusk, observatory red at night.
+	"clear-dawn": sky(`light`, `#d5e4fa`, `#080d16`, `#a6635e`), // page 0.915 0.034 258, ink 0.16 0.02 258, tile 0.572 0.088 25
 	"clear-day": sky(`light`, `#d2e8f8`, `#060e15`, `#4478b1`), // page 0.92 0.032 238, ink 0.16 0.02 240, tile 0.562 0.105 252
 	"clear-dusk": sky(`dark`, `#1c1128`, `#f1e9e3`, `#9a4f46`), // page 0.205 0.046 304, ink 0.94 0.012 60, tile 0.517 0.102 28
 	"clear-night": sky(`dark`, `#0c0b09`, `#f2e5db`, `#825349`, `#f2e5db`), // page 0.15 0.004 70, ink 0.93 0.02 60, tile 0.493 0.066 32
 	// Some cloud: the clear sky's hues with less of their color.
-	"partly-cloudy-dawn": sky(`light`, `#f5d6d3`, `#150a08`, `#9c6671`), // page 0.9 0.035 23, ink 0.16 0.02 30, tile 0.57 0.072 6
+	"partly-cloudy-dawn": sky(`light`, `#d6e1ef`, `#070e16`, `#9c6671`), // page 0.905 0.023 254, ink 0.16 0.02 254, tile 0.57 0.072 6
 	"partly-cloudy-day": sky(`light`, `#d8e5ee`, `#050f15`, `#497a9e`), // page 0.915 0.019 237, ink 0.16 0.02 235, tile 0.56 0.077 242
 	"partly-cloudy-dusk": sky(`dark`, `#211423`, `#f1e9e3`, `#94545d`), // page 0.215 0.035 323, ink 0.94 0.012 60, tile 0.522 0.085 12
 	"partly-cloudy-night": sky(

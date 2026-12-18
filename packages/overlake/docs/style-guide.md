@@ -193,7 +193,7 @@ refuses to write a palette that breaks one:
 The sky is where every palette comes from: one for each of five weather conditions
 (clear, partly cloudy, cloudy, rain, snow) at dawn, by day, at dusk and
 by night. Dawn and day are light pages, and dusk and night dark ones. The weather sets the hue and how much of it
-there is: a clear sky is apricot, then blue, then ember under violet, then
+there is: a clear sky is powder blue with the sunrise in its tiles, then open blue, then ember under violet, then
 a grey night with observatory-red tiles; cloud takes color away until
 overcast is nearly grey; rain is cyan and blue-grey slate; snow is the
 brightest by day. Every night is a grey page, its sky lit from below by a
