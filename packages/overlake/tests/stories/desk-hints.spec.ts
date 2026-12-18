@@ -80,6 +80,7 @@ test(`resting the pointer on a row hangs its hints under the row, not at the poi
 	const row = page.locator(`desk-row`).nth(3)
 	const box = await row.boundingBox()
 	if (box === null) throw new Error(`the row has no box`)
+	const nextBefore = await page.locator(`desk-row`).nth(4).boundingBox()
 	const x = Math.round(box.x + 120)
 	const y = Math.round(box.y + box.height / 2)
 	// The desk does not heed the pointer until its place has stopped moving,
@@ -104,11 +105,11 @@ test(`resting the pointer on a row hangs its hints under the row, not at the poi
 	expect(box.y + box.height - hung.y).toBeLessThanOrEqual(5)
 	expect(box.y + box.height - hung.y).toBeGreaterThanOrEqual(0)
 
-	// The rows beneath part to let it in: it covers none, and none is dimmed.
+	// It is cut out of the rows beneath, which neither move nor dim for it.
 	const next = page.locator(`desk-row`).nth(4)
-	await expect
-		.poll(async () => ((await next.boundingBox())?.y ?? 0) + 1)
-		.toBeGreaterThanOrEqual(hung.y + hung.height)
+	expect(Math.round((await next.boundingBox())?.y ?? 0)).toBe(
+		Math.round(nextBefore?.y ?? -1),
+	)
 	expect(
 		await next
 			.locator(`strong`)

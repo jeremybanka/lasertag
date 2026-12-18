@@ -93,6 +93,18 @@ void describe(`casting a color in an atmosphere`, () => {
 		}
 	})
 
+	void test(`a clear day keeps all of every color, and the brightest skies nearly all`, () => {
+		const floor = (condition: SkyCondition, daypart: Daypart): number =>
+			gradeOf(condition, daypart).floor
+		assert.equal(floor(`clear`, `day`), 1)
+		for (const [condition, daypart] of [
+			[`partly-cloudy`, `day`],
+			[`clear`, `dawn`],
+			[`partly-cloudy`, `dawn`],
+		] as const)
+			assert.ok(floor(condition, daypart) >= 0.85, `${condition} ${daypart}`)
+	})
+
 	void test(`a picture's pixels are cast as a color is`, () => {
 		const grade = gradeOf(`rain`, `dusk`)
 		for (const hex of [`#808080`, `#c08a6b`, `#3a6ea5`]) {

@@ -10,10 +10,14 @@ import {
 	deskHintsAtom,
 	deskPlaceSelector,
 	deskSelectionAtom,
+	deskViewAtom,
 	redo,
 	toggleZoom,
 	undo,
 } from "./desk-state.ts"
+import { CountBadge } from "../../src/CountBadge.tsx"
+import { IconButton } from "../../src/IconButton.tsx"
+import type { IconName } from "../../src/icons.ts"
 import { SkyWindow } from "../../src/SkyWindow.tsx"
 import css from "./StatusLine.module.css"
 
@@ -28,17 +32,18 @@ const LEGEND: [keys: string, use: string][] = [
 ]
 
 /** What a phone has in place of the keys: the same things, to touch. */
-const ACTS: [label: string, act: () => void][] = [
+const ACTS: [icon: IconName, label: string, act: () => void][] = [
 	[
+		`command`,
 		`say`,
 		() => {
 			closeHint()
 			setState(deskCommandAtom, { open: true, query: ``, index: 0 })
 		},
 	],
-	[`zoom`, toggleZoom],
-	[`undo`, undo],
-	[`redo`, redo],
+	[`overview`, `zoom`, toggleZoom],
+	[`undo`, `undo`, undo],
+	[`redo`, `redo`, redo],
 ]
 
 /** How many commands the line offers at once. */
@@ -60,8 +65,10 @@ function matching(query: string): DeskCommand[] {
  * command after the pointer and the keys. Each command it offers is printed
  * with its key, so asking by name teaches the key.
  *
- * A phone has no keys to name. There the line has the same few things as
- * buttons, and the first of them opens the command line.
+ * A phone has no keys to name. There the line is an application bar, with
+ * the same few things as icons, and the first of them opens the command
+ * line. The place is named at the top of the window already, so the bar does
+ * not say it again; it only counts what is selected.
  */
 export function StatusLine(): SpaElement {
 	const getSelection = useGetter(deskSelectionAtom)
@@ -69,6 +76,7 @@ export function StatusLine(): SpaElement {
 	const setCommand = useSetter(deskCommandAtom)
 	const getPlace = useGetter(deskPlaceSelector)
 	const getHints = useGetter(deskHintsAtom)
+	const getView = useGetter(deskViewAtom)
 	let input: HTMLInputElement | null = null
 
 	const close = (): void => {
@@ -115,12 +123,24 @@ export function StatusLine(): SpaElement {
 				))}
 			</status-keys>
 			<status-acts>
-				{ACTS.map(([label, act]) => (
-					<button key={label} type="button" tabIndex={-1} onClick={act}>
-						{label}
-					</button>
+				{ACTS.map(([icon, label, act]) => (
+					<IconButton
+						key={label}
+						icon={icon}
+						label={label}
+						pressed={label === `zoom` ? getView().zoom === `out` : undefined}
+						onClick={act}
+					/>
 				))}
 			</status-acts>
+			{getSelection().length > 0 ? (
+				<status-count>
+					<CountBadge
+						count={getSelection().length}
+						label={`${getSelection().length} selected`}
+					/>
+				</status-count>
+			) : null}
 			<command-line>
 				<ol role="listbox" aria-label="Commands">
 					<SkyWindow />

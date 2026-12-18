@@ -28,7 +28,7 @@ function scatter(seed: number): [x: number, y: number] {
  * what is under it there. Give that ancestor `isolation: isolate` to keep the
  * blend inside it, and a background with it: anything that isolates, as a
  * transform or `contain: paint` also does, hides the page from the grain, and
- * grain over nothing is black. Inside a `DitherBackdrop` it is cut to the field's shape.
+ * grain over nothing is black.
  *
  * It is a step in lightness, up as often as down, so it adds texture and
  * leaves the surface its own color on average. The palette solves how big a

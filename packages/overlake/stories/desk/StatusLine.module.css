@@ -53,7 +53,8 @@ status-line.class {
 		}
 	}
 
-	> status-acts {
+	> status-acts,
+	> status-count {
 		display: none;
 	}
 
@@ -61,42 +62,29 @@ status-line.class {
 		display: none;
 	}
 
-	/* A phone: things to touch, and where the cursor is said more briefly. */
+	/*
+	 * A phone: an application bar, with its icons in the middle. The place is
+	 * named at the top already. What is selected is counted at the left end.
+	 */
 	@media (pointer: coarse), (width < 41rem) {
 		height: var(--touch-target);
-		gap: var(--space-1);
-		padding-right: calc(8 * var(--rpx));
+		grid-template-columns: minmax(0, 1fr);
+		padding: 0 var(--space-1);
 
-		> status-place > span {
-			display: none;
-		}
-
+		> status-place,
 		> status-keys {
 			display: none;
 		}
 
 		> status-acts {
 			display: flex;
-			justify-content: flex-end;
+			justify-content: center;
+		}
 
-			> button {
-				appearance: none;
-				height: var(--touch-target);
-				margin: 0;
-				padding: 0 calc(14 * var(--rpx));
-				border: 0;
-				background: none;
-				color: inherit;
-				font: inherit;
-				font-size: var(--font-size-normal);
-				font-weight: var(--font-strong-normal);
-				cursor: pointer;
-
-				&:active {
-					background: var(--fg-color);
-					color: var(--bg-color);
-				}
-			}
+		> status-count {
+			position: absolute;
+			left: var(--space-1);
+			display: block;
 		}
 	}
 
@@ -106,7 +94,8 @@ status-line.class {
 
 		> status-place,
 		> status-keys,
-		> status-acts {
+		> status-acts,
+		> status-count {
 			display: none;
 		}
 

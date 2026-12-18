@@ -18,8 +18,9 @@ export type MessageBoxAction = {
 
 /**
  * A question that must be answered before anything else. It is not a floating
- * card: it is a band docked to the top of the screen, as wide as the screen,
- * that swivels down into place. It takes one or two buttons.
+ * card: it is a band docked to an edge of the screen, the bottom one on a
+ * phone and the top one on anything wider, that swivels into place. It takes
+ * one or two buttons.
  *
  * `open` is yours to hold. `onDismiss` fires when the user backs out with
  * Escape or the back button; a touch beside the box does nothing, since it

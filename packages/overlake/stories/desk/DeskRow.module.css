@@ -15,7 +15,6 @@ desk-row.class {
 	line-height: 1.35;
 	white-space: nowrap;
 	cursor: default;
-	transition: translate 180ms var(--ease-out-exponential-5);
 
 	> row-mark {
 		display: block;
@@ -107,20 +106,6 @@ desk-row.class {
 	&[data-unread] > strong {
 		--ink: var(--fg-color);
 		font-weight: var(--font-strong-small);
-	}
-
-	/*
-	 * No row has space under it for the hints to lie in, so while they are out
-	 * the rows part: those after the cursor's go down by the height of the
-	 * hints, or those before it up, where the hints had to go over it. The
-	 * list is as long as it was, and nothing in it is covered or dimmed.
-	 */
-	&[data-cursor][data-rail="under"] ~ desk-row.class {
-		translate: 0 calc(var(--desk-asked, 0) * var(--rail-room, 0px));
-	}
-
-	&:has(~ [data-cursor][data-rail="over"]) {
-		translate: 0 calc(var(--desk-asked, 0) * var(--rail-room, 0px) * -1);
 	}
 
 	/*
@@ -216,12 +201,6 @@ desk-row.class {
 				inset calc(var(--stroke) * 2) 0 0 var(--fg-color),
 				inset calc(var(--stroke) * -1) 0 0 var(--color-accent);
 		}
-	}
-}
-
-@media (prefers-reduced-motion: reduce) {
-	desk-row.class {
-		transition: none;
 	}
 }
 

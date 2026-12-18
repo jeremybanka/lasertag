@@ -46,9 +46,8 @@ long-list.class {
 	}
 
 	/*
-	 * The jump list covers the screen, and the list under it is all but gone:
-	 * the page color at nine parts in ten, so nothing reads between the
-	 * squares. Filed by letter, it is four squares across, each the group
+	 * The jump list covers the screen with the page's own paper, so nothing
+	 * shows between the squares. Filed by letter, it is four squares across, each the group
 	 * header's square grown to fill its place; a letter with nothing filed
 	 * under it is barely there. The squares are as large as lets every row of them
 	 * onto the screen at once. They swing down from 60 degrees in 85ms.
@@ -61,11 +60,12 @@ long-list.class {
 		padding: var(--space-2);
 		overflow-y: auto;
 		overscroll-behavior: contain;
-		background: color-mix(in srgb, var(--bg-color) 90%, transparent);
+		background: var(--bg-color);
 		visibility: hidden;
 		container-type: size;
 
 		> jump-squares {
+			position: relative;
 			display: grid;
 			align-content: start;
 			gap: var(--space-1);

@@ -1,58 +1,108 @@
 /*
- * A picker page. It is the whole screen in the chrome color: a small heading,
- * the wheels side by side or a list of check boxes, and a bar at the bottom
- * with a tick and a cross. It opens by swinging up from 50 degrees about its
- * middle in 200ms, on no easing.
+ * Where a picker chooses: a sheet of the page's own paper over the page,
+ * which stays in view around it, dimmed. On a phone it stands on the bottom
+ * edge, near the thumb, and stops short of both sides. Where there is more
+ * room it is a phone's width, in the middle, and touches no edge. It is as
+ * tall as what is in it, and only its bar is a window onto the sky.
+ *
+ * It opens by swinging up from 50 degrees in 200ms, on no easing.
  */
 picker-page.class {
 	position: fixed;
 	inset: 0;
 	z-index: 10;
 	display: grid;
-	grid-template-rows: auto minmax(0, 1fr) auto;
-	background: var(--sky-window-ground, var(--bg-soft-1));
-	color: var(--fg-color);
+	align-items: end;
+	justify-items: center;
+	padding: 0 var(--space-1);
+	background: rgb(0 0 0 / 0.5);
 	visibility: hidden;
-	isolation: isolate;
+	/* The screen, or a story's phone: the sheet is laid out by its size. */
+	container-type: size;
 
-	> header {
-		padding: calc(40 * var(--rpx)) var(--space-2) var(--space-2);
-		font-size: var(--font-size-normal);
-		font-weight: var(--font-strong-normal);
-		text-transform: uppercase;
-	}
+	> picker-sheet {
+		--wheels: calc(136 * 3 * var(--rpx) + 12 * 4 * var(--rpx));
+		position: relative;
+		display: grid;
+		grid-template-rows: auto minmax(0, 1fr) auto;
+		width: 100%;
+		max-width: calc(560 * var(--rpx));
+		max-height: 80cqh;
+		background: var(--bg-color);
+		color: var(--fg-color);
+		transform-origin: bottom;
+		isolation: isolate;
 
-	> main {
-		display: flex;
-		justify-content: center;
-		gap: var(--space-1);
-		min-height: 0;
-
-		&[data-form="list"] {
-			flex-direction: column;
-			justify-content: flex-start;
-			gap: 0;
-			padding: 0 var(--space-2);
-			overflow-y: auto;
-			overscroll-behavior: contain;
+		@container (min-width: 41rem) {
+			align-self: center;
+			transform-origin: center;
 		}
-	}
 
-	> footer {
-		display: flex;
-		justify-content: center;
-		gap: var(--space-2);
-		min-height: var(--touch-target);
-		padding: var(--space-1);
+		/* Not positioned, so that the grain in it is the whole sheet's. */
+		> header {
+			padding: var(--space-2) var(--space-2) var(--space-1);
+			font-size: var(--font-size-normal);
+			font-weight: var(--font-strong-normal);
+			text-transform: uppercase;
+
+			> span {
+				position: relative;
+			}
+		}
+
+		> main {
+			position: relative;
+			display: flex;
+			justify-content: center;
+			gap: var(--space-1);
+			min-height: 0;
+
+			/* Three to a wheel, and the gap on either side of them. */
+			&[data-form="wheels"] {
+				height: var(--wheels);
+			}
+
+			&[data-form="list"] {
+				flex-direction: column;
+				justify-content: flex-start;
+				gap: 0;
+				padding: 0 var(--space-2) var(--space-1);
+				overflow-y: auto;
+				overscroll-behavior: contain;
+			}
+		}
+
+		/* In line with what is over it, so it runs off the bottom and no side. */
+		> footer {
+			position: relative;
+			display: flex;
+			justify-content: center;
+			gap: var(--space-2);
+			min-height: var(--touch-target);
+			margin: 0 var(--space-2);
+			background: var(--sky-window-ground, var(--bg-soft-1));
+			color: var(--sky-window-ink, var(--fg-color));
+			isolation: isolate;
+		}
 	}
 
 	&[data-open] {
 		visibility: visible;
-		animation: swivel-open 200ms linear both;
+		animation: dim 200ms linear both;
+
+		> picker-sheet {
+			animation: swivel-open 200ms linear both;
+		}
 	}
 }
 
-/* From 50 degrees about the horizontal middle to flat. */
+@keyframes dim {
+	from {
+		background: transparent;
+	}
+}
+
+/* From 50 degrees to flat. */
 @keyframes swivel-open {
 	from {
 		transform: perspective(var(--perspective)) rotateX(50deg);
@@ -64,7 +114,8 @@ picker-page.class {
 }
 
 @media (prefers-reduced-motion: reduce) {
-	picker-page.class[data-open] {
+	picker-page.class[data-open],
+	picker-page.class[data-open] > picker-sheet {
 		animation: none;
 	}
 }

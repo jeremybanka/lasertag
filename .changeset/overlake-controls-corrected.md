@@ -12,11 +12,13 @@
 
 ✨ Text boxes, the autocomplete box, picker fields and the in-place `ListPicker` are grained, as every ground is.
 
-✨ `ToastBanner` is a window onto the sky, as a tile is, with its glyph and text centered. It and `MessageBox` stop short of both sides of the screen and are no wider than a phone.
+✨ `ToastBanner` is a window onto the sky, as a tile is, with its glyph and text centered. It and `MessageBox` stop short of both sides of the screen and are no wider than a phone, and on a phone `MessageBox` stands on the bottom edge, near the thumb.
 
 ✨ `ContextMenu` hangs from what it is for and lines up with it, whatever asked for it, and never covers it. Only a target taller than a third of the window has it at the pointer instead. It stays on the screen, giving up width before its place, and is grained.
 
-✨ The full-page `ListPicker` marks its chosen item with a bar and heavier type, and has a close button where there is a mouse.
+✨ Pickers no longer cover the screen. `PickerPage`, which the date, time, span and days pickers and a `ListPicker` with many items open, is a sheet as tall as what is in it, with the page in view around it: on the bottom edge of a phone, and in the middle of anything wider. A touch beside it leaves. Only its bar is a window onto the sky, and without `onKeep` it has no tick. `ListPicker` marks its chosen item with a bar and heavier type.
+
+✨ `PushButton` opens onto the sky while a mouse is on it.
 
 ✨ `StatusBar` takes focus, and shows its indicators when it does.
 

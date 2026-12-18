@@ -6,10 +6,10 @@
 
 🖱️ A mouse drags a `PanoramaView`. On letting go it settles on the nearest section, or the next one after a flick.
 
-🔲 `LiveTile` always shows its name in its lower left corner, as a `StartTile` does. While the title block is half way over, the artwork draws back whole into the half it leaves. A long title is set smaller, not cut. `CountBadge` and a tile's count are square, and a count lies over the corner of a tile's sign without moving it, and no longer takes the shadow of a name over a picture.
+🔲 `LiveTile` always shows its name in its lower left corner, as a `StartTile` does. While the title block is half way over, the artwork draws back whole into the half it leaves. A long title is set smaller, not cut. A count on a tile's sign does not move it: the sign is cut away around the count. Over a picture the sign is in the upper-left corner, out of a count's way. A count no longer takes the shadow of a name over a picture.
 
 ⌨️ A feathered `TurnstileView` gives the keys to the page that arrives, as a plain one does, and going back gives them to the control the page was left by.
 
-🗂️ `LongList` pins only a header's square: there is no band behind it. `GroupHeader` is a window onto the sky, as a tile is. The jump list shows every row at once, and the list under it no longer reads through. Letters with nothing under them are barely there. `ListRow` takes `trailing`, for a count at the row's far end.
+🗂️ `LongList` pins only a header's square: there is no band behind it. `GroupHeader` is a window onto the sky, as a tile is. The jump list shows every row at once, on the page's own paper, with nothing of the list behind it. Letters with nothing under them are barely there. `ListRow` takes `trailing`, for a count at the row's far end.
 
-✏️ `TextBlock`'s `title-3` is strong, so that it leads the text it heads. The delete, skip, undo and redo glyphs no longer fill in at bar size.
+✏️ `TextBlock`'s `title-3` is strong, so that it leads the text it heads, and stands clear of what comes before it. The delete, skip, undo and redo glyphs no longer fill in at bar size, and there are two new ones, `command` and `overview`.

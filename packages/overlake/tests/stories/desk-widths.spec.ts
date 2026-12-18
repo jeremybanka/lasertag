@@ -54,16 +54,19 @@ for (const width of [390, 600, 900]) {
 		// What a message is about is never squeezed away to make room.
 		const about = column(page, 0).locator(`desk-row > span`).first()
 		expect((await about.boundingBox())?.width).toBeGreaterThan(60)
-		// The place and what is beside it share the bar, neither on the other. A
-		// phone has things to touch there, and is told of no keys anywhere.
+		// The place and the keys share the bar, neither on the other. A phone
+		// has icons there and nothing else: the place is named at the top.
 		const phone = width < 656
-		const place = await page.locator(`status-place`).boundingBox()
-		const beside = await page
-			.locator(phone ? `status-acts` : `status-keys`)
-			.boundingBox()
-		expect((place?.x ?? 0) + (place?.width ?? 0)).toBeLessThanOrEqual(
-			beside?.x ?? 0,
-		)
+		if (phone) {
+			await expect(page.locator(`status-place`)).toBeHidden()
+			await expect(page.locator(`status-acts button`)).toHaveCount(4)
+		} else {
+			const place = await page.locator(`status-place`).boundingBox()
+			const keysBox = await page.locator(`status-keys`).boundingBox()
+			expect((place?.x ?? 0) + (place?.width ?? 0)).toBeLessThanOrEqual(
+				keysBox?.x ?? 0,
+			)
+		}
 		const keys = await page
 			.locator(`desk-world kbd`)
 			.evaluateAll(
@@ -80,8 +83,15 @@ test(`a phone zooms, and opens the command line, by its buttons`, async ({
 	const world = page.locator(`desk-world`)
 	await page.getByRole(`button`, { name: `zoom`, exact: true }).click()
 	await expect(world).toHaveAttribute(`data-zoom`, `out`)
+	// The rows are faint while they are far away, and whole again on the way in.
+	const strength = (): Promise<string> =>
+		page
+			.locator(`desk-space[data-space="0"] > desk-columns`)
+			.evaluate((columns) => getComputedStyle(columns).opacity)
+	expect(Number(await strength())).toBeLessThan(0.3)
 	await page.getByRole(`button`, { name: `zoom`, exact: true }).click()
 	await expect(world).toHaveAttribute(`data-zoom`, `in`)
+	expect(await strength()).toBe(`1`)
 	await page.getByRole(`button`, { name: `say`, exact: true }).click()
 	await expect(page.getByLabel(`Command`, { exact: true })).toBeFocused()
 })

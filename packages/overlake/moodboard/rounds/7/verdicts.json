@@ -1,0 +1,187 @@
+{
+	"savedAt": 1797623188305,
+	"current": "retired",
+	"swapped": false,
+	"answers": {
+		"rail-part": {
+			"verdict": "dislike",
+			"note": "Too visually disruptive...",
+			"settings": {
+				"condition": "clear",
+				"daypart": "day",
+				"seed": 1,
+				"depth": "quiet",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"rail-cut": {
+			"verdict": "like",
+			"note": "Yep. This is it.",
+			"settings": {
+				"condition": "clear",
+				"daypart": "day",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"zoom-faint": {
+			"verdict": "like",
+			"note": "Yeah but it seems to stay faint when zooming in",
+			"settings": {
+				"condition": "clear",
+				"daypart": "dusk",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"desk-words": {
+			"verdict": "like",
+			"note": "Pretty dang good but as encircled icons would probably be better?\n\nAlso I don't think we need MAIL at the top and the bottom. Probably just the top.",
+			"settings": {
+				"condition": "partly-cloudy",
+				"daypart": "day",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"bar-hairline": {
+			"verdict": "like",
+			"note": "",
+			"settings": {
+				"condition": "partly-cloudy",
+				"daypart": "dusk",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"picker-page": {
+			"verdict": "like",
+			"note": "Nice. I think I want more of a modal thing for this though. The look is good but I don't like that it eradicates the surrounding context. It also doesn't need all that vertical space.\n\nModals on mobile should tend to be near the bottom where the thumb is.",
+			"settings": {
+				"condition": "clear",
+				"daypart": "dusk",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"jump-solid": {
+			"verdict": "like",
+			"note": "Exactly!",
+			"settings": {
+				"condition": "cloudy",
+				"daypart": "dusk",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"wheel-ink": {
+			"verdict": "dislike",
+			"note": "",
+			"settings": {
+				"condition": "clear",
+				"daypart": "day",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"hover": {
+			"verdict": "like",
+			"note": "",
+			"settings": {
+				"condition": "partly-cloudy",
+				"daypart": "dusk",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"sign-under": {
+			"verdict": "dislike",
+			"note": "Oh, good point. Actually it doesn't hide the left edge. For users with a PFP let's put the sigil upper-left",
+			"settings": {
+				"condition": "clear",
+				"daypart": "day",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"counts-square": {
+			"verdict": "dislike",
+			"note": "I can see why, but I think the circle or pill actually works better—it's more interesting. But when inset over a square system like the sigil, it needs a treatment that offsets it so there's no edging of circle extrema against flat sides",
+			"settings": {
+				"condition": "clear",
+				"daypart": "dawn",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"radio-round": {
+			"verdict": "like",
+			"note": "",
+			"settings": {
+				"condition": "cloudy",
+				"daypart": "day",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"title-strong": {
+			"verdict": "like",
+			"note": "Yep. It needs a little more top margin though probably",
+			"settings": {
+				"condition": "snow",
+				"daypart": "day",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"faces-cast": {
+			"verdict": "like",
+			"note": "Correct in principle but clear day should be 100 universally, with partly cloudy day, clear dawn, and partly cloudy day being near this.",
+			"settings": {
+				"condition": "clear",
+				"daypart": "day",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"retired": {
+			"verdict": "like",
+			"note": "",
+			"settings": {
+				"condition": "clear",
+				"daypart": "dusk",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		}
+	}
+}

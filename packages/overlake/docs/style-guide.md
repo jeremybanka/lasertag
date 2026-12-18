@@ -34,8 +34,10 @@ In practice:
 
 - The ground is black. Text is white. One accent color marks what is live or
   chosen.
-- Corners are square. The only circles are the rings of icon buttons and
-  radio buttons. A count badge is a square.
+- Corners are square. The only round things are the rings of icon buttons,
+  radio buttons, and counts, which are a circle or a pill. Where a count lies
+  on a sign, the sign is cut away around it, so that no curve grazes a
+  straight edge.
 - Hierarchy comes from the size and weight of type, never from rules or
   boxes.
 - Titles, headers and button labels are lowercase. The application's name,
@@ -200,8 +202,8 @@ refuses to write a palette that breaks one:
    is lit at night: red, amber, olive and warm grey.
 3. **No white backgrounds.** Nothing a page draws on is lighter than 0.93 in
    Oklab lightness. White is for text.
-4. **Quiet surfaces are mildly distinct.** The washes behind content, and the
-   dots of a dithered backdrop, stand 1.15, 1.3 and 1.5 to 1 from the page in
+4. **Quiet surfaces are mildly distinct.** The washes behind content
+   stand 1.15, 1.3 and 1.5 to 1 from the page in
    every palette: there to be seen, never loud enough to compete with text.
 
 ### Skies
@@ -325,10 +327,12 @@ millisecond. Nothing is hidden; it just arrives.
   with the page's margins, and runs off the bottom alone.
 - **Sigils** are reference points. A name has one sign, the same at every size
   and in every place, so nothing may choose how finely it is drawn.
-- **A message box** is a band across the top of the screen, never a card in
-  the middle of it.
-- **A list picker** opens in place and pushes the page down. Nothing floats
-  except the context menu, and that is opaque white.
+- **A modal on a phone** stands on the bottom edge, near the thumb, is no
+  taller than it has to be, and leaves the page in view around it.
+- **A message box** is a band across that edge, or across the top of a wider
+  screen, never a card in the middle of it.
+- **A list picker** opens in place and pushes the page down. One with more
+  than five items opens a sheet, as the date and time pickers do.
 - **Progress** of unknown length is five dots crossing the top of the page,
   not a spinner.
 - **Chrome is not text.** Anything you press, drag or hold, and the marks and

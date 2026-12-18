@@ -69,6 +69,20 @@ const HOURS: Record<
 }
 
 /**
+ * The brightest atmospheres are told one by one. Under a clear sky by day
+ * every hue keeps all of its color, and dawn and a few clouds take only a
+ * little from it.
+ */
+const BRIGHT: Partial<
+	Record<`${SkyCondition}-${Daypart}`, { gain: number; floor: number }>
+> = {
+	"clear-day": { gain: 1, floor: 1 },
+	"partly-cloudy-day": { gain: 0.97, floor: 0.94 },
+	"clear-dawn": { gain: 0.96, floor: 0.92 },
+	"partly-cloudy-dawn": { gain: 0.94, floor: 0.88 },
+}
+
+/**
  * The grade of an atmosphere. Its own colors say which hues saturate: its
  * tiles' hue most, and its page's as far as the page has one, so a grey
  * night page adds nothing. The weather and the hour say how much.
@@ -80,14 +94,17 @@ export function gradeOf(condition: SkyCondition, daypart: Daypart): Grade {
 	const tile = toLab(parseHex(palette.tile))
 	const light = palette.scheme === `light`
 	const hour = HOURS[daypart]
-	const gain = OPEN[condition] * hour.keeps
+	const { gain, floor } = BRIGHT[`${condition}-${daypart}`] ?? {
+		gain: OPEN[condition] * hour.keeps,
+		floor: OPEN[condition] * hour.keeps * hour.breadth,
+	}
 	return {
 		keys: [
 			{ hue: hue(tile), weight: 1 },
 			{ hue: hue(page), weight: clamp(chroma(page) / 0.03) },
 		],
 		gain,
-		floor: gain * hour.breadth,
+		floor,
 		dark: light ? ink : page,
 		light: light ? page : ink,
 		gamma: hour.gamma,

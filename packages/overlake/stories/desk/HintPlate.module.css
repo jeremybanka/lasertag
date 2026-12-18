@@ -2,7 +2,9 @@
  * A hint is type, not a plate: it has no ground of its own, so whatever it
  * lies over stays in view. One thing keeps it readable there: a second copy
  * of the type, set off down and to the right in the ground color, which
- * lifts it off as a different layer without adding a color.
+ * lifts it off as a different layer without adding a color. Over rows of
+ * type that is not enough, so there the copy goes all the way round it
+ * (`--hint-lift`, `--hint-key-lift`).
  *
  * Only the hint being pointed at gets a ground, and that ground is a window
  * onto the sky, as a hovered button's is. Its size, the size of its
@@ -33,7 +35,10 @@ button.class {
 	font-size: var(--hint-type, var(--font-size-normal));
 	font-weight: var(--font-strong-normal);
 	line-height: 1;
-	text-shadow: var(--offset) var(--offset) 0 var(--bg-color);
+	text-shadow: var(
+		--hint-lift,
+		var(--offset) var(--offset) 0 var(--bg-color)
+	);
 	text-transform: lowercase;
 	white-space: nowrap;
 	cursor: pointer;
@@ -59,13 +64,15 @@ button.class {
 		}
 
 		> kbd {
+			background: none;
 			box-shadow: none;
 		}
 	}
 
 	/*
 	 * The key is drawn as a key: an upright rectangle, square at the corners,
-	 * with its letter on it. It has no ground either. Like the type, it is set
+	 * with its letter on it. It has no ground either, unless it is cut out of
+	 * the rows under it (`--hint-key-ground`). Like the type, it is set
 	 * off by a copy of itself down and to the right in the ground color: the
 	 * outer shadow is that copy's outside edge, the inset one its inside edge.
 	 *
@@ -81,9 +88,12 @@ button.class {
 		width: round(calc(var(--key-height) * 0.78), 1px);
 		height: var(--key-height);
 		border: calc(0.75 * var(--stroke)) solid currentcolor;
-		box-shadow:
+		background: var(--hint-key-ground, none);
+		box-shadow: var(
+			--hint-key-lift,
 			var(--offset) var(--offset) 0 var(--bg-color),
-			inset var(--offset) var(--offset) 0 var(--bg-color);
+			inset var(--offset) var(--offset) 0 var(--bg-color)
+		);
 		font: inherit;
 		line-height: 1;
 		text-align: center;
