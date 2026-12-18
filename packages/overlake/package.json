@@ -49,7 +49,7 @@
 		"lasertag": "workspace:*",
 		"storybook": "11.0.7",
 		"tonnage": "0.5.2",
-		"typescript": "7.1.0-dev.20261202.1",
+		"typescript": "7.1.2",
 		"vite": "catalog:"
 	},
 	"peerDependencies": {

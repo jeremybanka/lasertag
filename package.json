@@ -40,7 +40,7 @@
 		"dprint-plugin-malva": "0.16.2",
 		"dprint-plugin-yaml": "0.6.0",
 		"knip": "6.56.2",
-		"typescript": "7.1.0-dev.20261202.1",
+		"typescript": "7.1.2",
 		"vite-plus": "catalog:"
 	},
 	"packageManager": "pnpm@12.30.1",

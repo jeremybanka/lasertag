@@ -8,6 +8,6 @@
 		"@solidjs/babel-plugin": "2.0.4",
 		"@solidjs/web": "2.0.5",
 		"solid-js": "2.0.5",
-		"typescript": "7.1.0-dev.20261202.1"
+		"typescript": "7.1.2"
 	}
 }
