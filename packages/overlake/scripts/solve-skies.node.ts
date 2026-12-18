@@ -32,8 +32,12 @@ const TILE_CHROMA = 0.55
 
 const SKIES: Record<string, { note: string } & Record<Daypart, Intent>> = {
 	clear: {
-		note: `A clear sky: apricot at dawn, open blue by day, ember under violet at dusk, observatory red at night.`,
-		dawn: { page: [0.91, 0.046, 55], ink: [0.16, 0.02, 50], tile: [0.16, 25] },
+		note: `A clear sky: powder blue at dawn with the sunrise in its tiles, open blue by day, ember under violet at dusk, observatory red at night.`,
+		dawn: {
+			page: [0.915, 0.034, 258],
+			ink: [0.16, 0.02, 258],
+			tile: [0.16, 25],
+		},
 		day: {
 			page: [0.92, 0.032, 238],
 			ink: [0.16, 0.02, 240],
@@ -48,7 +52,11 @@ const SKIES: Record<string, { note: string } & Record<Daypart, Intent>> = {
 	},
 	"partly-cloudy": {
 		note: `Some cloud: the clear sky's hues with less of their color.`,
-		dawn: { page: [0.9, 0.035, 23], ink: [0.16, 0.02, 30], tile: [0.13, 6] },
+		dawn: {
+			page: [0.905, 0.023, 254],
+			ink: [0.16, 0.02, 254],
+			tile: [0.13, 6],
+		},
 		day: {
 			page: [0.915, 0.019, 237],
 			ink: [0.16, 0.02, 235],

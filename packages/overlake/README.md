@@ -288,14 +288,14 @@ Sizes are exact minified and level-9 gzip JavaScript byte counts. Declarations, 
 
 | Import                 | Minified JS |  Gzip JS |
 | ---------------------- | ----------: | -------: |
-| `overlake`             |   152,537 B | 57,868 B |
+| `overlake`             |   152,537 B | 57,867 B |
 | `overlake/foundations` |    20,065 B |  7,508 B |
 
 ### Usage examples
 
 | Recipe       | Entry                       | Minified JS |  Gzip JS |
 | ------------ | --------------------------- | ----------: | -------: |
-| start screen | `examples/start-screen.tsx` |    57,191 B | 22,548 B |
+| start screen | `examples/start-screen.tsx` |    57,191 B | 22,546 B |
 
 Report maintained with [tonnage](https://github.com/jeremybanka/tonnage).
 
