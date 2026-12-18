@@ -1,7 +1,7 @@
 import type { ForwardableProps, SpaElement } from "@atom.io/spa"
 
 import type { GrainOptions } from "./grain.ts"
-import { grainHalves } from "./grain.ts"
+import { drawGrainOnce, grainHalves } from "./grain.ts"
 import css from "./NoiseGrain.module.css"
 
 let grains = 0
@@ -56,7 +56,11 @@ export function NoiseGrain(
 ): SpaElement {
 	const { blend, strength, size, seed, scoped, ...options } = props
 	const [x, y] = scatter(seed ?? ++grains)
-	const custom = Object.values(options).some((value) => value !== undefined)
+	// A grain of another size keeps the filter: a picture would be stretched.
+	const custom =
+		size !== undefined ||
+		Object.values(options).some((value) => value !== undefined)
+	drawGrainOnce()
 	return (
 		<noise-grain
 			class={css.class}
