@@ -24,6 +24,40 @@ form-sheet.class {
 			/* No letter-spacing: it would switch off Segnavia's Adaptive Caps. */
 			text-transform: uppercase;
 		}
+
+		/*
+		 * The titles of the columns, set as a pivot's: only a folded sheet
+		 * shows them here, in place of the heading over each column.
+		 */
+		> nav {
+			display: none;
+			gap: calc(16 * var(--rpx));
+			padding-top: calc(6 * var(--rpx));
+			overflow: hidden;
+			font-size: calc(32 * var(--rpx));
+			font-weight: var(--font-weight-large);
+			line-height: 1.2;
+			text-transform: lowercase;
+			white-space: nowrap;
+
+			> button {
+				appearance: none;
+				flex: none;
+				margin: 0;
+				padding: 0;
+				border: 0;
+				background: none;
+				color: var(--fg-soft-3);
+				font: inherit;
+				text-transform: inherit;
+				cursor: pointer;
+
+				&[aria-current="true"],
+				&:hover {
+					color: var(--fg-color);
+				}
+			}
+		}
 	}
 
 	> sheet-columns {
@@ -31,38 +65,29 @@ form-sheet.class {
 		gap: var(--space-2);
 		min-height: 0;
 		padding: 0 var(--space-2);
-		overflow: auto;
-		scrollbar-width: none;
+		overflow: hidden;
 	}
 
-	/* In a small window the columns run down and then across, as a paper's do. */
+	/*
+	 * In a small window the sheet folds to one column, which the titles
+	 * above turn (`FormColumn` and `JumpList` put the others away). A column
+	 * longer than the window scrolls down, and never across.
+	 */
 	@container (max-width: 64rem) {
-		> sheet-columns {
-			/*
-			 * The padding leaves room for one column, so every column is that
-			 * wide and none stretches, and the rest lie over the padding. The
-			 * window's edge cuts whichever one it comes to.
-			 */
-			--column: calc(440 * var(--rpx));
-			display: block;
-			padding-right: max(
-				calc(70 * var(--rpx)),
-				calc(100cqw - var(--space-2) - var(--column))
-			);
-			column-count: 1;
-			column-gap: calc(8 * var(--rpx));
-			column-fill: auto;
-			scroll-padding-inline: var(--space-2);
-			/* It comes to rest with a column at the margin. */
-			scroll-snap-type: x mandatory;
-			overflow-y: hidden;
-		}
-	}
+		> header {
+			padding-bottom: calc(10 * var(--rpx));
 
-	/* A pocket-sized one gives the remarks and fields all it can. */
-	@container (max-width: 30rem) {
+			> nav {
+				display: flex;
+			}
+		}
+
 		> sheet-columns {
-			padding-right: calc(56 * var(--rpx));
+			display: block;
+			overflow-x: hidden;
+			overflow-y: auto;
+			scrollbar-width: thin;
+			scrollbar-color: var(--bg-soft-3) transparent;
 		}
 	}
 
@@ -76,7 +101,8 @@ form-sheet.class {
 		margin: 0 var(--space-2);
 		padding: 0 var(--space-2) 0 calc(30 * var(--rpx));
 		background: var(--sky-window-ground, var(--bg-soft-1));
-		color: var(--fg-soft-2);
+		/* Small type on the sky is the sky's own ink: nothing softer reads there. */
+		color: var(--sky-window-ink, var(--fg-soft-1));
 		font-size: var(--font-size-small);
 		font-weight: var(--font-weight-small);
 		line-height: 1;

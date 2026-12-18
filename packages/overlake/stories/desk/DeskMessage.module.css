@@ -20,7 +20,8 @@ desk-message.class {
 		inset: 0 auto auto 0;
 		box-sizing: border-box;
 		width: max-content;
-		max-width: min(calc(560 * var(--rpx)), calc(100vw - 12px));
+		/* It keeps the page's gutter either side, however narrow the window. */
+		max-width: min(calc(560 * var(--rpx)), calc(100vw - 2 * var(--space-2)));
 		margin: 0;
 		--anchor-height: 0px;
 		padding: calc(var(--anchor-height) + 8 * var(--rpx)) calc(18 * var(--rpx))
@@ -37,7 +38,8 @@ desk-message.class {
 		box-shadow:
 			inset var(--stroke) 0 0 var(--color-accent),
 			0 0 0 100vmax color-mix(in srgb, var(--bg-color) 55%, transparent);
-		color: var(--fg-color);
+		/* Its words are on the sky, so they are in the sky's ink. */
+		color: var(--sky-window-ink, var(--fg-color));
 		outline: none;
 
 		&[data-side="above"] {
@@ -65,17 +67,18 @@ desk-message.class {
 		}
 
 		> header {
+			/* A size above the message, so it leads by more than its weight. */
 			> h2 {
 				margin: 0;
-				font-size: var(--font-size-normal);
-				font-weight: var(--font-strong-normal);
-				line-height: 1.35;
+				font-size: var(--font-size-medium-large);
+				font-weight: var(--font-strong-medium-large);
+				line-height: 1.25;
 			}
 
 			> p {
 				max-width: 60ch;
-				margin: calc(2 * var(--rpx)) 0 0;
-				color: var(--fg-soft-1);
+				margin: calc(4 * var(--rpx)) 0 0;
+				color: var(--sky-window-ink, var(--fg-soft-1));
 				font-size: var(--font-size-small);
 				font-weight: var(--font-weight-small);
 				line-height: 1.35;

@@ -101,11 +101,12 @@ desk-world.class {
 	/*
 	 * Past this width longer lines would only be harder to follow across, so
 	 * the columns stop growing and the rest is open sky (`DeskSpace` leaves
-	 * it clear). The places slide by under it.
+	 * it clear). The places slide by under it. It runs off the top and the
+	 * right and stops short of the status line, so the two skies never meet.
 	 */
 	> desk-glass > desk-sky {
 		position: absolute;
-		inset: 0 var(--space-2) 0 110rem;
+		inset: 0 0 var(--space-2) 110rem;
 		display: none;
 		pointer-events: none;
 

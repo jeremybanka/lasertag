@@ -19,15 +19,38 @@ function column(page: Page, index: number): Locator {
 	return page.locator(`desk-column[data-space="0"][data-column="${index}"]`)
 }
 
-for (const width of [390, 600, 900, 1440]) {
-	test(`a ${width} pixel window keeps every column wide enough to read`, async ({
+/** The names of the first place's columns, which stand in its header when it is folded. */
+function names(page: Page): Locator {
+	return page.locator(`desk-space[data-space="0"] > header > nav > button`)
+}
+
+/** Nothing on the desk is reached by scrolling sideways. */
+async function runsOver(page: Page): Promise<boolean> {
+	return page.evaluate(() => {
+		const columns = document.querySelector(
+			`desk-space[data-space="0"] > desk-columns`,
+		)
+		return (
+			document.documentElement.scrollWidth > window.innerWidth ||
+			(columns !== null && columns.scrollWidth > columns.clientWidth + 1)
+		)
+	})
+}
+
+for (const width of [390, 600, 900]) {
+	test(`a ${width} pixel window folds to the column the cursor is in`, async ({
 		page,
 	}) => {
 		await open(page, width)
-		for (const index of [0, 1, 2]) {
-			const box = await column(page, index).boundingBox()
-			expect(box?.width).toBeGreaterThanOrEqual(Math.min(290, width - 100))
-		}
+		await expect(column(page, 0)).toBeVisible()
+		await expect(column(page, 1)).toBeHidden()
+		await expect(column(page, 2)).toBeHidden()
+		const box = await column(page, 0).boundingBox()
+		expect(box?.width).toBeGreaterThanOrEqual(Math.min(290, width - 100))
+		expect(await runsOver(page)).toBe(false)
+		// Every column is named at the top, and the one in view is marked.
+		await expect(names(page)).toHaveCount(3)
+		await expect(names(page).nth(0)).toHaveAttribute(`aria-current`, `true`)
 		// What a message is about is never squeezed away to make room.
 		const about = column(page, 0).locator(`desk-row > span`).first()
 		expect((await about.boundingBox())?.width).toBeGreaterThan(60)
@@ -40,22 +63,39 @@ for (const width of [390, 600, 900, 1440]) {
 	})
 }
 
-test(`the keys bring a column that is cut short all the way in`, async ({
+test(`a 1440 pixel window has every column, wide enough to read`, async ({
+	page,
+}) => {
+	await open(page, 1440)
+	for (const index of [0, 1, 2]) {
+		await expect(column(page, index)).toBeVisible()
+		const box = await column(page, index).boundingBox()
+		expect(box?.width).toBeGreaterThanOrEqual(290)
+	}
+	expect(await runsOver(page)).toBe(false)
+	await expect(names(page).first()).toBeHidden()
+})
+
+test(`the keys turn a folded place to the next column and back`, async ({
 	page,
 }) => {
 	await open(page, 600)
-	await expect(column(page, 2)).not.toBeInViewport()
 	await page.keyboard.press(`d`)
 	await page.keyboard.press(`d`)
-	await expect(column(page, 2)).toBeInViewport({ ratio: 0.99 })
+	await expect(column(page, 2)).toBeVisible()
+	await expect(column(page, 0)).toBeHidden()
+	await expect(names(page).nth(2)).toHaveAttribute(`aria-current`, `true`)
 	await page.keyboard.press(`a`)
 	await page.keyboard.press(`a`)
-	await expect(column(page, 0)).toBeInViewport({ ratio: 0.99 })
+	await expect(column(page, 0)).toBeVisible()
+	await expect(column(page, 2)).toBeHidden()
 })
 
-test(`so does a press on the part of it that shows`, async ({ page }) => {
+test(`so does a press on a column's name`, async ({ page }) => {
 	await open(page, 600)
-	await expect(column(page, 1)).not.toBeInViewport({ ratio: 0.99 })
-	await page.mouse.click(500, 300)
-	await expect(column(page, 1)).toBeInViewport({ ratio: 0.99 })
+	await names(page).nth(1).click()
+	await expect(column(page, 1)).toBeVisible()
+	await expect(column(page, 0)).toBeHidden()
+	const box = await column(page, 1).boundingBox()
+	expect(box?.width).toBeGreaterThanOrEqual(290)
 })

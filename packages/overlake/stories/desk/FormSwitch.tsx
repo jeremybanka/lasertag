@@ -19,7 +19,11 @@ const SETS: Record<string, boolean> = {
  * with the word for its state beside it. Space flips it; left and right put
  * it where they say.
  */
-export function FormSwitch(props: { name: string; label: string }): SpaElement {
+export function FormSwitch(props: {
+	name: string
+	label: string
+	disabled?: boolean
+}): SpaElement {
 	const isOn = useGetter(formFlagAtoms, props.name)
 	const setOn = useSetter(formFlagAtoms, props.name)
 	return (
@@ -31,6 +35,7 @@ export function FormSwitch(props: { name: string; label: string }): SpaElement {
 					data-stop=""
 					name={props.name}
 					aria-label={props.label}
+					disabled={props.disabled}
 					checked={isOn()}
 					onChange={(event) => {
 						setOn(event.currentTarget.checked)

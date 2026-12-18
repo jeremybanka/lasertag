@@ -31,6 +31,10 @@ form-row.class {
 		text-overflow: ellipsis;
 	}
 
+	&[data-wrong] > span {
+		color: var(--color-error);
+	}
+
 	&:hover {
 		background: color-mix(in srgb, var(--bg-soft-1) 55%, transparent);
 	}
@@ -46,6 +50,10 @@ form-row.class {
 
 		> span {
 			color: var(--fg-soft-1);
+		}
+
+		&[data-wrong] > span {
+			color: var(--color-error);
 		}
 	}
 }

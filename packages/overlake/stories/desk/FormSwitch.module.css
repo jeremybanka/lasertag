@@ -62,8 +62,27 @@ form-switch.class {
 			}
 		}
 
+		/* The phone's ring, set off from the track. */
 		> input:focus-visible + switch-track {
-			border-color: var(--color-accent);
+			outline: var(--stroke) solid var(--color-accent);
+			outline-offset: calc(var(--stroke) + 2 * var(--rpx));
+		}
+
+		&:has(> input:disabled) {
+			cursor: default;
+
+			> switch-track {
+				border-color: var(--fg-faint);
+				background: none;
+
+				> switch-thumb {
+					background-color: var(--fg-faint);
+				}
+			}
+
+			> b {
+				color: var(--fg-faint);
+			}
 		}
 
 		> b {

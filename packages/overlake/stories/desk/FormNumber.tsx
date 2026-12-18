@@ -14,6 +14,9 @@ import { formDraftAtoms } from "./form-state.ts"
 import css from "./FormNumber.module.css"
 import { reckon } from "./reckon.ts"
 
+/** Down to the left and up to the right, under either hand. */
+const TURNS: Record<string, -1 | 1> = { h: -1, a: -1, l: 1, d: 1 }
+
 /** The most and the least pixels a pointer goes for one step. */
 const FAR = 6
 const NEAR = 1
@@ -22,7 +25,8 @@ const TRAVEL = 240
 
 /**
  * A number at a desk. Press it and type, and a short sum will do: `720/3`.
- * Up and down step it, ten at a time with Shift. Drag across it and it runs
+ * Up and down step it, ten at a time with Shift, and so do A and D (or H
+ * and L), as they turn every other control. Drag across it and it runs
  * up and down under the pointer, for when the number matters less than what
  * it does to the picture.
  *
@@ -31,6 +35,8 @@ const TRAVEL = 240
  */
 export function FormNumber(props: {
 	label: string
+	/** For a figure a form keeps, and a test finds. */
+	name?: string
 	/** A letter or a short word inside the box, ahead of the figure. */
 	mark?: string
 	unit?: string
@@ -111,6 +117,7 @@ export function FormNumber(props: {
 				inputmode="decimal"
 				role="spinbutton"
 				data-stop=""
+				name={props.name}
 				aria-label={props.label}
 				aria-valuemin={min()}
 				aria-valuemax={max()}
@@ -154,10 +161,16 @@ export function FormNumber(props: {
 						const way = event.key === `ArrowUp` ? 1 : -1
 						setDraft(undefined)
 						change(props.value + way * step() * (event.shiftKey ? 10 : 1))
+					} else if (event.key.toLowerCase() in TURNS) {
+						event.preventDefault()
+						const way = TURNS[event.key.toLowerCase()] ?? 1
+						setDraft(undefined)
+						change(props.value + way * step() * (event.shiftKey ? 10 : 1))
 					}
 				}}
 				onKeyUp={(event) => {
-					if (event.key.startsWith(`Arrow`)) props.onSettle?.()
+					if (event.key.startsWith(`Arrow`) || event.key.toLowerCase() in TURNS)
+						props.onSettle?.()
 				}}
 			/>
 			{props.unit === undefined ? null : (

@@ -9,7 +9,9 @@ desk-space.class {
 	grid-template-rows: auto minmax(0, 1fr);
 	min-width: 0;
 	min-height: 0;
-	overflow: hidden;
+	/* Clipped, but for the crosses that mark it, which stand on its corners. */
+	overflow: clip;
+	overflow-clip-margin: calc(10px / var(--desk-scale, 1));
 
 	> header {
 		position: relative;
@@ -35,6 +37,47 @@ desk-space.class {
 			font-size: var(--font-size-small);
 			font-weight: var(--font-strong-small);
 		}
+
+		/* The columns to turn to. Only a folded place needs them. */
+		> nav {
+			display: none;
+			gap: var(--space-1);
+			min-width: 0;
+			margin-left: var(--space-1);
+			overflow: hidden;
+			font-size: var(--font-size-small);
+			font-weight: var(--font-weight-small);
+			text-transform: lowercase;
+			white-space: nowrap;
+
+			> button {
+				appearance: none;
+				flex: none;
+				margin: 0;
+				padding: 0;
+				border: 0;
+				background: none;
+				color: var(--fg-soft-2);
+				font: inherit;
+				text-transform: inherit;
+				cursor: pointer;
+
+				&:hover {
+					color: var(--fg-color);
+				}
+
+				&[aria-current="true"] {
+					color: var(--fg-color);
+					font-weight: var(--font-strong-small);
+				}
+			}
+		}
+
+		@container (max-width: 60rem) {
+			> nav {
+				display: flex;
+			}
+		}
 	}
 
 	> desk-columns {
@@ -43,18 +86,15 @@ desk-space.class {
 		min-height: 0;
 		padding: 0 var(--space-2);
 		/*
-		 * A column is never narrower than it can be read at. When they do not
-		 * all fit, the last is cut by the window's edge, and goes on past it.
-		 * A finger drags them; the keys and a click bring one in.
+		 * A column is never narrower than it can be read at. Where they do
+		 * not all fit, the place folds: `DeskColumn` shows only the one the
+		 * cursor is in, and the header above lists the rest.
 		 */
-		overflow-x: auto;
-		overflow-y: hidden;
-		scroll-padding-inline: var(--space-2);
-		scrollbar-width: none;
+		overflow: hidden;
 		opacity: calc(1 - var(--desk-greek, 0) * 0.35);
 		/* The rest of a very wide window is the sky's, which `DeskWorld` opens. */
 		@container (min-width: 118rem) {
-			padding-right: calc(100cqw - 110rem + var(--space-2));
+			padding-right: calc(100cqw - 110rem + var(--space-3));
 		}
 
 		/* Far away, the columns show only under the name. */
@@ -87,6 +127,11 @@ desk-space.class {
 			&:active::after {
 				opacity: calc(1 - var(--desk-greek, 0));
 			}
+
+			/* One column at a time has nothing to trade width with. */
+			@container (max-width: 60rem) {
+				display: none;
+			}
 		}
 	}
 
@@ -106,13 +151,14 @@ desk-space.class {
 			right: 5cqw;
 			display: grid;
 			place-items: center;
-			width: 9cqw;
-			height: 9cqw;
+			/* Small windows make small panes: the figure is never under 12 pixels as it is seen. */
+			width: max(9cqw, calc(22px / var(--desk-scale, 1)));
+			height: max(9cqw, calc(22px / var(--desk-scale, 1)));
 			border: calc(var(--stroke) / var(--desk-scale, 1)) solid currentcolor;
 			border-radius: 50%;
-			color: var(--fg-soft-2);
+			color: var(--fg-soft-1);
 			font: inherit;
-			font-size: 4.6cqw;
+			font-size: max(4.6cqw, calc(12px / var(--desk-scale, 1)));
 			font-weight: var(--font-strong-normal);
 			line-height: 1;
 		}
@@ -173,12 +219,33 @@ desk-space.class {
 		}
 	}
 
-	/* Which place the cursor is in, seen from far away. */
+	/*
+	 * Which place the cursor is in, seen from far away: marked as anything
+	 * selected is, by a cross at each corner and a bar down either side, and
+	 * not by a box drawn round it.
+	 */
 	&::after {
+		--line: calc(var(--stroke) / var(--desk-scale, 1));
+		--arm: calc(9px / var(--desk-scale, 1));
+		--mid: calc(var(--arm) - var(--line) / 2);
+		--across: calc(var(--arm) * 2) var(--line);
+		--down: var(--line) calc(var(--arm) * 2);
+		--ink: linear-gradient(var(--fg-color) 0 0);
 		content: "";
 		position: absolute;
-		inset: 0;
-		border: calc(var(--stroke) / var(--desk-scale, 1)) solid var(--fg-color);
+		inset: calc(var(--arm) * -1);
+		background:
+			var(--ink) left top var(--mid) / var(--across),
+			var(--ink) left var(--mid) top / var(--down),
+			var(--ink) right top var(--mid) / var(--across),
+			var(--ink) right var(--mid) top / var(--down),
+			var(--ink) left bottom var(--mid) / var(--across),
+			var(--ink) left var(--mid) bottom / var(--down),
+			var(--ink) right bottom var(--mid) / var(--across),
+			var(--ink) right var(--mid) bottom / var(--down),
+			var(--ink) left var(--mid) top 50% / var(--line) 28%,
+			var(--ink) right var(--mid) top 50% / var(--line) 28%;
+		background-repeat: no-repeat;
 		opacity: 0;
 		pointer-events: none;
 	}

@@ -1,7 +1,8 @@
 import type { Children, SpaElement } from "@atom.io/spa"
-import { onMount } from "@atom.io/spa"
+import { onMount, useGetter, useSetter } from "@atom.io/spa"
+import { setState } from "atom.io"
 
-import { resetForm } from "./form-state.ts"
+import { resetForm, sheetPivotAtom } from "./form-state.ts"
 import { NoiseGrain } from "../../src/NoiseGrain.tsx"
 import { SkyWindow } from "../../src/SkyWindow.tsx"
 import css from "./FormSheet.module.css"
@@ -41,14 +42,43 @@ const LEGEND: SheetKey[] = [
  * picker or a date, keeps the keys while it is open: Enter goes in and
  * Escape comes out, as they do for the places.
  *
- * `keys` is the line of keys at the bottom, for a sheet that has its own.
+ * In a window too narrow for its columns the sheet folds: it shows one
+ * column, and the titles of all of them stand in a row at the top as a
+ * pivot's do. Nothing is cut by the window's edge and nothing scrolls
+ * sideways. The keys still walk the whole form: a step past the last
+ * control of a column turns to the next column, and so does Tab.
+ *
+ * `columns` is the title of each column, in order. `keys` is the line of
+ * keys at the bottom, for a sheet that has its own.
  */
 export function FormSheet(props: {
 	title: string
+	columns: string[]
 	keys?: SheetKey[]
 	children?: Children
 }): SpaElement {
+	// Before the columns are drawn, so a folded sheet arrives showing its first.
+	setState(sheetPivotAtom, props.columns[0] ?? ``)
+	const getPivot = useGetter(sheetPivotAtom)
+	const setPivot = useSetter(sheetPivotAtom)
 	let sheet: HTMLElement | null = null
+	let nav: HTMLElement | null = null
+	/** The stops that are in view: a shut fold or a folded column has none. */
+	const stops = (): HTMLElement[] =>
+		[
+			...(sheet?.querySelectorAll<HTMLElement>(`[data-stop]:not(:disabled)`) ??
+				[]),
+		].filter((stop) => stop.getClientRects().length > 0)
+	const folded = (): boolean => (nav?.getClientRects().length ?? 0) > 0
+	/** Turn to a column and give the keys to its first control, or its last. */
+	const turnTo = (title: string, end: `first` | `last` = `first`): void => {
+		setPivot(title)
+		requestAnimationFrame(() => {
+			stops()
+				.at(end === `first` ? 0 : -1)
+				?.focus()
+		})
+	}
 	onMount(() => {
 		resetForm()
 		sheet?.querySelector<HTMLElement>(`[data-stop]`)?.focus()
@@ -62,29 +92,57 @@ export function FormSheet(props: {
 			onKeyDown={(event) => {
 				if (event.defaultPrevented) return
 				if (event.ctrlKey || event.metaKey || event.altKey) return
+				// A figure takes digits, so on one the letters still walk the form.
 				const typing =
 					event.target instanceof HTMLInputElement &&
-					event.target.type === `text`
+					event.target.type === `text` &&
+					event.target.role !== `spinbutton`
 				if (typing && event.key.length === 1) return
 				const key = event.key.length === 1 ? event.key.toLowerCase() : event.key
-				const step = MOVES[key]
+				const tab = key === `Tab` ? (event.shiftKey ? -1 : 1) : undefined
+				const step = MOVES[key] ?? tab
 				if (step === undefined) return
-				// Only what is in view: a shut fold keeps its rows out of the way.
-				const stops = [
-					...event.currentTarget.querySelectorAll<HTMLElement>(
-						`[data-stop]:not(:disabled)`,
-					),
-				].filter((stop) => stop.getClientRects().length > 0)
-				const at = stops.indexOf(document.activeElement as HTMLElement)
-				const next = stops[at + step]
-				if (next === undefined) return
+				const inView = stops()
+				const at = inView.indexOf(document.activeElement as HTMLElement)
+				const next = at === -1 ? undefined : inView[at + step]
+				if (next !== undefined) {
+					// Tab goes on as the browser has it; the other keys are ours.
+					if (tab !== undefined) return
+					event.preventDefault()
+					next.focus()
+					return
+				}
+				// Past the end of a folded column is the next column.
+				if (at === -1 || !folded()) return
+				const beside = props.columns[props.columns.indexOf(getPivot()) + step]
+				if (beside === undefined) return
 				event.preventDefault()
-				next.focus()
+				turnTo(beside, step > 0 ? `first` : `last`)
 			}}
 		>
 			<NoiseGrain />
 			<header>
 				<small>{props.title}</small>
+				<nav
+					aria-label="Columns"
+					ref={(element) => {
+						nav = element
+					}}
+				>
+					{props.columns.map((title) => (
+						<button
+							key={title}
+							type="button"
+							tabIndex={-1}
+							aria-current={getPivot() === title}
+							onClick={() => {
+								turnTo(title)
+							}}
+						>
+							{title}
+						</button>
+					))}
+				</nav>
 			</header>
 			<sheet-columns>{props.children}</sheet-columns>
 			<footer>

@@ -79,6 +79,10 @@ function DeskGutter(props: { space: number; right: number }): SpaElement {
  * all of it. Its sections are columns side by side, and the bars between them
  * drag to make one wider at its neighbor's cost.
  *
+ * In a window too narrow for all of them it shows one column, the one the
+ * cursor is in, and the place's header lists the columns to turn to: nothing
+ * is cut by the window's edge, and nothing scrolls sideways.
+ *
  * A place has two levels of detail and is the same place in both. Zoomed in
  * it is its columns. Zoomed out it is its name, set very large, on one pane
  * of the window that `DeskWorld` opens onto the sky, with the columns still
@@ -87,6 +91,7 @@ function DeskGutter(props: { space: number; right: number }): SpaElement {
 export function DeskSpace(props: { index: number }): SpaElement {
 	const plan = DESK_SPACES[props.index] ?? DESK_SPACES[0]
 	const getSpace = useGetter(deskSpaceAtoms, props.index)
+	const setSpace = useSetter(deskSpaceAtoms, props.index)
 	const getView = useGetter(deskViewAtom)
 
 	return (
@@ -99,6 +104,22 @@ export function DeskSpace(props: { index: number }): SpaElement {
 			<header>
 				<small>{plan?.name}</small>
 				<kbd>{props.index + 1}</kbd>
+				{/* Each column goes by its first view, as a drawer by its first file. */}
+				<nav aria-label="Columns">
+					{plan?.columns.map((column, index) => (
+						<button
+							key={index}
+							type="button"
+							tabIndex={-1}
+							aria-current={getSpace().column === index}
+							onClick={() => {
+								setSpace((now) => ({ ...now, column: index }))
+							}}
+						>
+							{column.pivots[0]?.name}
+						</button>
+					))}
+				</nav>
 			</header>
 			<desk-columns>
 				{plan?.columns.flatMap((_, column) => [
@@ -114,6 +135,7 @@ export function DeskSpace(props: { index: number }): SpaElement {
 						space={props.index}
 						column={column}
 						weight={getSpace().weights[column] ?? 1}
+						shown={getSpace().column === column}
 					/>,
 				])}
 			</desk-columns>

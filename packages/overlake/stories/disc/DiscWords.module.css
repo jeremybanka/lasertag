@@ -5,6 +5,7 @@
 disc-words.class {
 	/* Parts scroll downward alone, so a form needs no room past its side. */
 	--form-tail: 0px;
+	--heading: calc(32 * var(--rpx));
 	display: grid;
 	grid-template: auto minmax(0, 1fr) / minmax(0, max-content) minmax(0, 1fr);
 	column-gap: calc(16 * var(--rpx));
@@ -20,7 +21,8 @@ disc-words.class {
 			padding: 0 0 calc(8 * var(--rpx));
 			overflow: auto hidden;
 			scrollbar-width: none;
-			font-size: var(--words-heading, calc(32 * var(--rpx)));
+			/* The bench may ask for a size; else it goes by the room. */
+			font-size: var(--words-heading, var(--heading));
 			font-weight: var(--font-weight-large);
 			line-height: 1.2;
 			text-transform: lowercase;
@@ -75,6 +77,8 @@ disc-words.class {
 			padding-bottom: var(--space-1);
 			overflow: hidden auto;
 			scrollbar-width: none;
+			/* What runs on below fades out, where it would be cut. */
+			mask-image: linear-gradient(to top, transparent, #000 var(--space-2));
 		}
 
 		&[data-front] > words-part {
@@ -83,7 +87,7 @@ disc-words.class {
 	}
 
 	@container (max-width: 22rem) {
-		--words-heading: calc(28 * var(--rpx));
+		--heading: calc(28 * var(--rpx));
 	}
 
 	/* Beside each other. */

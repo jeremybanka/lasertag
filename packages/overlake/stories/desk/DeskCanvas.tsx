@@ -9,6 +9,7 @@ import {
 	canvasMarksAtom,
 	closeCanvasHint,
 	eraseCanvas,
+	fitCanvas,
 	markCanvas,
 	redoCanvas,
 	resetCanvas,
@@ -16,10 +17,11 @@ import {
 	undoCanvas,
 } from "./canvas-state.ts"
 import type { DeskCommand } from "./desk-state.ts"
+import { NoiseGrain } from "../../src/NoiseGrain.tsx"
 import { SkyWindow } from "../../src/SkyWindow.tsx"
 import css from "./DeskCanvas.module.css"
 import type { HintPlates } from "./hint-placement.ts"
-import { HINT_PLATE, placeHints } from "./hint-placement.ts"
+import { HINT_PLATE, placeHints, squeezeHints } from "./hint-placement.ts"
 import { KeyFan } from "./KeyFan.tsx"
 
 /** How long the pointer rests on the sheet before its hints spring out. */
@@ -33,6 +35,9 @@ const PLATE: HintPlates = {
 	full: { width: 72, height: HINT_PLATE.full.height },
 	compact: HINT_PLATE.compact,
 }
+
+/** How far a mark's name reaches from its point: right, and up or down. */
+const NAME = { reach: 60, rise: 10 }
 
 /** The keys worth knowing before any other, and what each is for. */
 const LEGEND: [keys: string, use: string][] = [
@@ -53,7 +58,11 @@ const LEGEND: [keys: string, use: string][] = [
  * enough to hang anything from, and the pointer is the only thing that says
  * which part of it is meant. So the keys act where the pointer is, and the
  * hints for them come out there, below it and to its right, when it rests
- * or on a right-click. `?` turns them off and on.
+ * or on a right-click, or on Tab, which asks for hints everywhere on the
+ * desk. `?` turns them off and on. In the last pixels of the right or the
+ * bottom edge, where nothing would fit, they are cut down to their keys and
+ * step back just far enough to be whole. A mark's name steps back while
+ * hints lie over it, as a row does under the action rail.
  *
  * What a key does is said by the mark it leaves, where it leaves it.
  *
@@ -74,7 +83,7 @@ export function DeskCanvas(props: { start?: `hints` }): SpaElement {
 	/** Where a key acts: where its hints were asked for, or else at the pointer. */
 	const here = (): { x: number; y: number } => {
 		const hint = getState(canvasHintAtom)
-		return hint.open ? { x: hint.x, y: hint.y } : pointer
+		return hint.open ? hint.at : pointer
 	}
 	const commands: DeskCommand[] = [
 		{
@@ -105,24 +114,45 @@ export function DeskCanvas(props: { start?: `hints` }): SpaElement {
 	/** Spring the hints from a point on the sheet, in whatever shape fits. */
 	const spring = (x: number, y: number): void => {
 		if (sheet === null) return
-		const layout = placeHints(
-			commands.length,
-			{
-				right: sheet.clientWidth - x - EDGE,
-				below: sheet.clientHeight - y - EDGE,
-			},
-			PLATE,
-		)
-		if (layout !== undefined) {
-			setState(canvasHintAtom, { open: true, x, y, layout })
+		const room = {
+			right: sheet.clientWidth - x - EDGE,
+			below: sheet.clientHeight - y - EDGE,
 		}
+		const at = { x, y }
+		const layout = placeHints(commands.length, room, PLATE)
+		if (layout !== undefined) {
+			setState(canvasHintAtom, { open: true, x, y, at, layout })
+			return
+		}
+		const squeezed = squeezeHints(commands.length, room, PLATE)
+		if (squeezed === undefined) return
+		setState(canvasHintAtom, {
+			open: true,
+			x: Math.max(0, x - squeezed.back.x),
+			y: Math.max(0, y - squeezed.back.y),
+			at,
+			layout: squeezed.layout,
+		})
+	}
+	/** Whether the hints that are out lie over a mark's name. */
+	const under = (mark: { x: number; y: number }): boolean => {
+		const hint = getHint()
+		if (!hint.open || hint.layout === undefined) return false
+		return (
+			mark.x + NAME.reach > hint.x &&
+			mark.x < hint.x + hint.layout.width &&
+			mark.y + NAME.rise > hint.y &&
+			mark.y - NAME.rise < hint.y + hint.layout.height
+		)
 	}
 
 	onMount(() => {
 		resetCanvas()
+		const across =
+			sheet === null ? 1 : fitCanvas(sheet.clientWidth, sheet.clientHeight)
 		canvas?.focus({ preventScroll: true })
 		if (props.start === `hints`) {
-			pointer.x = 520
+			pointer.x = Math.round(520 * across)
 			pointer.y = 330
 			requestAnimationFrame(() => {
 				spring(pointer.x, pointer.y)
@@ -203,6 +233,10 @@ export function DeskCanvas(props: { start?: `hints` }): SpaElement {
 					closeCanvasHint()
 				} else if (key === `Escape`) {
 					closeCanvasHint()
+				} else if (key === `Tab`) {
+					// Asked for, the hints come at once, where the pointer is.
+					if (getState(canvasHintAtom).open) closeCanvasHint()
+					else spring(pointer.x, pointer.y)
 				} else if (key === `z`) {
 					if (event.shiftKey) redoCanvas()
 					else undoCanvas()
@@ -215,6 +249,7 @@ export function DeskCanvas(props: { start?: `hints` }): SpaElement {
 				event.preventDefault()
 			}}
 		>
+			<NoiseGrain />
 			<header>
 				<small>Map</small>
 			</header>
@@ -224,10 +259,12 @@ export function DeskCanvas(props: { start?: `hints` }): SpaElement {
 					sheet = element
 				}}
 			>
+				<NoiseGrain />
 				{getMarks().map((mark) => (
 					<canvas-mark
 						key={mark.id}
 						data-kind={mark.kind}
+						data-under={under(mark) ? `` : undefined}
 						style={{ left: `${mark.x}px`, top: `${mark.y}px` }}
 					>
 						<b />
@@ -245,16 +282,19 @@ export function DeskCanvas(props: { start?: `hints` }): SpaElement {
 			</canvas-sheet>
 			<footer>
 				<SkyWindow />
-				{LEGEND.map(([keys, use]) => (
-					<span key={keys}>
-						<kbd>{keys}</kbd>
-						{use}
+				{/* The key that explains the rest comes first: a narrow bar keeps it. */}
+				<canvas-keys>
+					<span>
+						<kbd>?</kbd>
+						{getHints() ? `hints` : `hints off`}
 					</span>
-				))}
-				<span>
-					<kbd>?</kbd>
-					{getHints() ? `hints` : `hints off`}
-				</span>
+					{LEGEND.map(([keys, use]) => (
+						<span key={keys}>
+							<kbd>{keys}</kbd>
+							{use}
+						</span>
+					))}
+				</canvas-keys>
 			</footer>
 		</desk-canvas>
 	)

@@ -3,11 +3,18 @@ desk-column.class {
 	grid-template-rows: auto minmax(0, 1fr);
 	grid-template-columns: minmax(0, 1fr);
 	flex: 1 1 0;
-	/* Room for a name and what it says, with the next column in sight. */
-	min-width: min(calc(400 * var(--rpx)), 100cqw - 5 * var(--space-2));
+	/* Room for a name and what it says. Three of them fit a 60rem window. */
+	min-width: min(calc(360 * var(--rpx)), 100%);
 	min-height: 0;
 	/* A page carried sideways goes under the column's edge, not over the next. */
 	overflow: hidden;
+
+	/* Folded, a place is one column: the one its cursor is in. */
+	@container (max-width: 60rem) {
+		&:not([data-shown]) {
+			display: none;
+		}
+	}
 
 	> header {
 		position: relative;
