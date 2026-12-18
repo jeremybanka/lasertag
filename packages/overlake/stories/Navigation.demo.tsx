@@ -30,6 +30,7 @@ import {
 	pivotLockedAtom,
 	transitionKindAtom,
 } from "./demo-state.ts"
+import { Portrait } from "./people.tsx"
 import { FACES } from "./pictures.ts"
 
 /** The pages of the Settings demo, steering the turnstile called `name`. */
@@ -146,7 +147,13 @@ export function FeatheredTurnstileDemo(): SpaElement {
 }
 
 function Mail(props: { from: string; subject: string }): SpaElement {
-	return <ListRow primary={props.from} secondary={props.subject} />
+	return (
+		<ListRow
+			primary={props.from}
+			secondary={props.subject}
+			leading={<Portrait name={props.from} />}
+		/>
+	)
 }
 
 function AllMail(): SpaElement {
@@ -328,27 +335,49 @@ export function PanoramaDemo(): SpaElement {
 			<PanoramaView title="people" backdrop={<ContourBackdrop seed={7} />}>
 				<PanoramaItem header="recent">
 					<TileGrid>
-						<StartTile title="Ana" image={FACES[`Ana Ferreira`]} />
-						<StartTile title="Kofi">
-							<demo-corner>
-								<SigilMark look="ground" name="Kofi Mensah" width="44px" />
-							</demo-corner>
-						</StartTile>
-						<StartTile title="Lin" image={FACES[`Lin Wei`]} />
-						<StartTile title="Studio B">
-							<MetroIcon name="people" />
-						</StartTile>
+						<StartTile
+							title="Ana"
+							image={FACES[`Ana Ferreira`]}
+							sign="Ana Ferreira"
+						/>
+						<StartTile title="Kofi" sign="Kofi Mensah" />
+						<StartTile title="Lin" image={FACES[`Lin Wei`]} sign="Lin Wei" />
+						<StartTile title="Studio B" sign="Studio B" />
 					</TileGrid>
 				</PanoramaItem>
 				<PanoramaItem header="all">
-					<ListRow primary="Ana Ferreira" secondary="Mobile" />
-					<ListRow primary="Kofi Mensah" secondary="Work" />
-					<ListRow primary="Lin Wei" secondary="Mobile" />
-					<ListRow primary="Studio B" secondary="Front desk" />
+					<ListRow
+						primary="Ana Ferreira"
+						secondary="Mobile"
+						leading={<Portrait name="Ana Ferreira" />}
+					/>
+					<ListRow
+						primary="Kofi Mensah"
+						secondary="Work"
+						leading={<Portrait name="Kofi Mensah" />}
+					/>
+					<ListRow
+						primary="Lin Wei"
+						secondary="Mobile"
+						leading={<Portrait name="Lin Wei" />}
+					/>
+					<ListRow
+						primary="Studio B"
+						secondary="Front desk"
+						leading={<Portrait name="Studio B" />}
+					/>
 				</PanoramaItem>
 				<PanoramaItem header="what's new">
-					<ListRow primary="Ana Ferreira" secondary="Posted 12 photos" />
-					<ListRow primary="Lin Wei" secondary="Is at the letterpress" />
+					<ListRow
+						primary="Ana Ferreira"
+						secondary="Posted 12 photos"
+						leading={<Portrait name="Ana Ferreira" />}
+					/>
+					<ListRow
+						primary="Lin Wei"
+						secondary="Is at the letterpress"
+						leading={<Portrait name="Lin Wei" />}
+					/>
 				</PanoramaItem>
 			</PanoramaView>
 		</demo-phone>

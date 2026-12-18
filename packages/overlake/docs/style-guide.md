@@ -92,20 +92,35 @@ reference pixels, rounded to a whole device pixel and never thinner than two.
 
 ## Type
 
-The default typeface is Segnavia, in eight weights and an italic. It is a default, not a
-requirement: `--font-family` and the four weight tokens below change the
-typeface everywhere, and the README shows how. overlake uses four weights,
-and maps them onto Segnavia like this:
+The default typeface is Segnavia, a variable font with one axis: weight, from
+100 to 700. It is a default, not a requirement: `--font-family` changes the
+typeface everywhere, and the README shows how.
 
-| Weight    | Token                     | Segnavia weight |
-| --------- | ------------------------- | --------------- |
-| Light     | `--font-weight-light`     | 200             |
-| SemiLight | `--font-weight-semilight` | 300             |
-| Normal    | `--font-weight-normal`    | 350             |
-| SemiBold  | `--font-weight-semibold`  | 500             |
+Weight is not a style here. It is spent on keeping strokes about as thick as
+the text's own at every size, so a weight goes with each size and has its
+name. Three are given: text is 400, a page's title is 200, and only `huge` is
+100, the lightest the typeface has. Every size between takes the weight that
+puts its stroke on a line between those. Type that stands out, a button or a
+label, is half again as thick as plain type of its size.
+
+| Size                | Plain, `--font-weight-*` | Strong, `--font-strong-*` |
+| ------------------- | ------------------------ | ------------------------- |
+| `small`             | 440                      | 645                       |
+| `normal`            | 400                      | 605                       |
+| `medium`            | 380                      | 560                       |
+| `medium-large`      | 365                      | 525                       |
+| `large`             | 335                      | 435                       |
+| `extra-large`       | 305                      | 365                       |
+| `extra-extra-large` | 200                      | 300                       |
+| `huge`              | 100                      | 185                       |
+
+`scripts/weights.ts` solves these from Segnavia's measured stems, and a test
+keeps the tokens to it. A size between two of these takes a weight between
+theirs, and a size under `small` takes `small`'s.
 
 A number standing where an icon would, like the day on a calendar tile, is
-semibold. Its stems are then as thick as the strokes of the glyphs around it.
+`--font-weight-figure`, 500. Its stems are then as thick as the strokes of
+the glyphs around it.
 
 The sizes are tokens, as `--font-size-*`:
 
@@ -120,9 +135,9 @@ The sizes are tokens, as `--font-size-*`:
 | `extra-extra-large` | 72      | page titles, pivot headers, panorama section headers |
 | `huge`              | 186.667 | panorama titles                                      |
 
-Large sizes are light; small sizes are regular or semibold. A page title is 72
-and light. A list row's name is 42.667 and semilight, with a 20-pixel line in
-the subtle color under it. Reach for `TextBlock`, `PageHeader` and `ListRow`
+Set a size and its weight together, never one alone. A page title is 72 at
+200. A list row's name is 42.667 at 305, with a 20-pixel line in the subtle
+color under it. Reach for `TextBlock`, `PageHeader` and `ListRow`
 before setting type by hand.
 
 Keep the font’s native spacing at every size and in every case. Never set

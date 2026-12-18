@@ -12,45 +12,46 @@ text-block.class {
 	&[data-variant="small"] {
 		color: var(--fg-soft-2);
 		font-size: var(--font-size-small);
+		font-weight: var(--font-weight-small);
 	}
 
 	&[data-variant="accent"] {
 		color: var(--color-accent);
-		font-weight: var(--font-weight-semibold);
+		font-weight: var(--font-strong-normal);
 	}
 
 	&[data-variant="title-1"] {
 		font-size: var(--font-size-extra-extra-large);
-		font-weight: var(--font-weight-light);
+		font-weight: var(--font-weight-extra-extra-large);
 		line-height: 1;
 	}
 
 	&[data-variant="title-2"],
 	&[data-variant="large"] {
 		font-size: var(--font-size-large);
-		font-weight: var(--font-weight-semilight);
+		font-weight: var(--font-weight-large);
 	}
 
 	&[data-variant="title-3"] {
 		font-size: var(--font-size-medium);
-		font-weight: var(--font-weight-semilight);
+		font-weight: var(--font-weight-medium);
 	}
 
 	&[data-variant="extra-large"] {
 		font-size: var(--font-size-extra-large);
-		font-weight: var(--font-weight-semilight);
+		font-weight: var(--font-weight-extra-large);
 		line-height: 1.1;
 	}
 
 	&[data-variant="group-header"] {
 		color: var(--fg-soft-2);
 		font-size: var(--font-size-large);
-		font-weight: var(--font-weight-semilight);
+		font-weight: var(--font-weight-large);
 	}
 
 	&[data-variant="huge"] {
 		font-size: var(--font-size-huge);
-		font-weight: var(--font-weight-light);
+		font-weight: var(--font-weight-huge);
 		line-height: 0.9;
 		white-space: nowrap;
 	}

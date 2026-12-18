@@ -15,7 +15,7 @@ row-note.class {
 	visibility: hidden;
 	color: var(--fg-color);
 	font-size: calc(16 * var(--rpx));
-	font-weight: var(--font-weight-semibold);
+	font-weight: var(--font-strong-small);
 	line-height: var(--note-height);
 	text-shadow: 1px 1px 0 var(--bg-color);
 	text-transform: lowercase;

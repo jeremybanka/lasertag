@@ -31,7 +31,7 @@ pivot-view.class {
 			margin: calc(17 * var(--rpx)) 0 calc(-15 * var(--rpx)) var(--space-2);
 			color: var(--fg-color);
 			font-size: var(--font-size-normal);
-			font-weight: var(--font-weight-semibold);
+			font-weight: var(--font-strong-normal);
 			/* No letter-spacing: it would switch off Segnavia's Adaptive Caps. */
 			text-transform: uppercase;
 		}
@@ -43,7 +43,7 @@ pivot-view.class {
 			width: max-content;
 			color: var(--fg-color);
 			font-size: var(--font-size-extra-extra-large);
-			font-weight: var(--font-weight-semilight);
+			font-weight: var(--font-weight-extra-extra-large);
 			line-height: 1.2;
 			text-transform: lowercase;
 			white-space: nowrap;

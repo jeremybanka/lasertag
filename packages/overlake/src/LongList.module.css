@@ -75,7 +75,7 @@ long-list.class {
 				color: var(--sky-window-on-tile, var(--color-on-tile));
 				isolation: isolate;
 				font-size: calc(48 * var(--rpx));
-				font-weight: var(--font-weight-semilight);
+				font-weight: 280;
 				line-height: 1;
 
 				&[aria-disabled="true"] {
@@ -94,7 +94,7 @@ long-list.class {
 				background: none;
 				color: var(--color-accent);
 				font-size: var(--font-size-extra-large);
-				font-weight: var(--font-weight-semilight);
+				font-weight: var(--font-weight-extra-large);
 				text-align: left;
 				text-transform: lowercase;
 			}

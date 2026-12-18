@@ -13,6 +13,7 @@ status-line.class {
 	color: var(--fg-soft-2);
 	isolation: isolate;
 	font-size: var(--font-size-small);
+	font-weight: var(--font-weight-small);
 	line-height: 1;
 	white-space: nowrap;
 
@@ -24,13 +25,13 @@ status-line.class {
 		> small {
 			color: var(--fg-color);
 			font-size: inherit;
-			font-weight: var(--font-weight-semibold);
+			font-weight: var(--font-strong-small);
 			text-transform: uppercase;
 		}
 
 		> b {
 			color: var(--color-accent);
-			font-weight: var(--font-weight-semibold);
+			font-weight: var(--font-strong-small);
 		}
 	}
 
@@ -48,7 +49,7 @@ status-line.class {
 			margin-right: var(--space-half);
 			color: var(--fg-color);
 			font: inherit;
-			font-weight: var(--font-weight-semibold);
+			font-weight: var(--font-strong-small);
 		}
 	}
 
@@ -92,7 +93,7 @@ status-line.class {
 						min-width: 3.4em;
 						color: var(--color-accent);
 						font: inherit;
-						font-weight: var(--font-weight-semibold);
+						font-weight: var(--font-strong-small);
 					}
 
 					&:hover {
@@ -117,7 +118,7 @@ status-line.class {
 
 				> span {
 					color: var(--color-accent);
-					font-weight: var(--font-weight-semibold);
+					font-weight: var(--font-strong-small);
 					text-transform: uppercase;
 				}
 
@@ -133,6 +134,7 @@ status-line.class {
 					color: var(--fg-color);
 					caret-color: var(--color-accent);
 					font-size: var(--font-size-normal);
+					font-weight: var(--font-weight-normal);
 
 					&::placeholder {
 						color: var(--fg-soft-3);

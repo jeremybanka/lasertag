@@ -6,4 +6,6 @@ cross-marks.class {
 	position: absolute;
 	inset: calc(-0.5 * var(--cross-size));
 	pointer-events: none;
+	/* Crosses on paper are the text's color. Only a sign has one of its own. */
+	--sigil-color: currentcolor;
 }

@@ -12,7 +12,7 @@ count-badge.class {
 
 	> b {
 		font-size: var(--font-size-normal);
-		font-weight: var(--font-weight-semibold);
+		font-weight: var(--font-strong-normal);
 		line-height: 1;
 		white-space: nowrap;
 	}

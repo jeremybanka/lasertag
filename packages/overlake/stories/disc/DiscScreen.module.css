@@ -27,7 +27,7 @@ disc-screen.class {
 		white-space: nowrap;
 
 		&[data-kind="label"] {
-			font-weight: var(--font-weight-light);
+			font-weight: 200;
 		}
 
 		&[data-kind="button"] {
@@ -76,7 +76,7 @@ disc-screen.class {
 			right: calc(44 * var(--px));
 			margin: 0;
 			font-size: calc(var(--cue-size) * var(--px));
-			font-weight: var(--font-weight-semibold);
+			font-weight: 600;
 			line-height: 1.2;
 			text-shadow: calc(var(--cue-shadow) * var(--px))
 				calc(var(--cue-shadow) * var(--px)) 0 #000;

@@ -70,7 +70,7 @@ live-tile.class {
 
 					> strong {
 						font-size: calc(41 * var(--rpx));
-						font-weight: var(--font-weight-semilight);
+						font-weight: var(--font-weight-extra-large);
 						line-height: calc(39 * var(--rpx));
 						white-space: nowrap;
 					}
@@ -82,7 +82,7 @@ live-tile.class {
 					min-height: 0;
 					font-size: calc(72 * var(--rpx));
 					/* A number stands among icons here, and these stems match their strokes. */
-					font-weight: var(--font-weight-semibold);
+					font-weight: var(--font-weight-figure);
 					line-height: 1;
 				}
 
@@ -125,7 +125,7 @@ live-tile.class {
 				> b {
 					margin: calc(8 * var(--rpx)) calc(8 * var(--rpx)) 0;
 					font-size: var(--font-size-large);
-					font-weight: var(--font-weight-semilight);
+					font-weight: var(--font-weight-large);
 					line-height: 1;
 				}
 
@@ -133,13 +133,14 @@ live-tile.class {
 					margin: calc(10 * var(--rpx)) calc(10 * var(--rpx)) 0;
 					overflow: hidden;
 					font-size: var(--font-size-normal);
+					font-weight: var(--font-weight-normal);
 					line-height: calc(23.333 * var(--rpx));
 				}
 
 				> strong {
 					margin: 0 calc(10 * var(--rpx)) var(--space-half);
 					font-size: var(--font-size-normal);
-					font-weight: var(--font-weight-semibold);
+					font-weight: var(--font-strong-normal);
 					white-space: nowrap;
 				}
 			}

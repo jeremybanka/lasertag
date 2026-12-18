@@ -32,6 +32,7 @@ disc-list.class {
 				color: var(--fg-soft-1);
 				font: inherit;
 				font-size: var(--font-size-small);
+				font-weight: var(--font-weight-small);
 				line-height: 1.35;
 				text-align: left;
 				white-space: nowrap;
@@ -60,7 +61,7 @@ disc-list.class {
 
 				> strong {
 					overflow: hidden;
-					font-weight: var(--font-weight-normal);
+					font-weight: var(--font-weight-small);
 					text-overflow: ellipsis;
 				}
 

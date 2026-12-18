@@ -56,7 +56,7 @@ start-tile.class {
 			padding-bottom: var(--space-1);
 			font-size: calc(72 * var(--rpx));
 			/* A number stands among icons here, and these stems match their strokes. */
-			font-weight: var(--font-weight-semibold);
+			font-weight: var(--font-weight-figure);
 			line-height: 1;
 		}
 
@@ -73,8 +73,35 @@ start-tile.class {
 			background: var(--bg-hard-3);
 			color: var(--fg-color);
 			font-size: var(--font-size-normal);
-			font-weight: var(--font-weight-semibold);
+			font-weight: var(--font-strong-normal);
 			line-height: 1;
+		}
+
+		/*
+		 * The sign for who or what the tile is. Eleven cells across: seven
+		 * pixels to a cell as the tile's face, two over a picture.
+		 */
+		> tile-sign {
+			position: absolute;
+			top: var(--space-1);
+			right: var(--space-1);
+			display: block;
+			width: calc(96.25 * var(--rpx));
+		}
+
+		&[data-picture] > tile-sign {
+			--sigil-color: #fff;
+			width: calc(27.5 * var(--rpx));
+			filter: drop-shadow(
+				calc(1.5 * var(--rpx))
+				calc(1.5 * var(--rpx))
+				0 rgb(0 0 0 / 0.72)
+			);
+		}
+
+		/* A count has the corner, and the sign stands beside it. */
+		> data + tile-sign {
+			right: calc(var(--space-1) + var(--space-3) + var(--space-half));
 		}
 
 		> strong {

@@ -86,7 +86,7 @@ form-date.class {
 			background: var(--sky-window-tile, transparent);
 			isolation: isolate;
 			font-size: calc(32 * var(--rpx));
-			font-weight: var(--font-weight-semilight);
+			font-weight: var(--font-weight-large);
 			line-height: 1.2;
 			text-transform: lowercase;
 			white-space: nowrap;
@@ -109,7 +109,7 @@ form-date.class {
 				}
 
 				&[aria-current="true"] {
-					font-weight: var(--font-weight-normal);
+					font-weight: var(--font-weight-large);
 				}
 			}
 		}
@@ -135,6 +135,7 @@ form-date.class {
 			> span:first-child {
 				color: var(--fg-faint);
 				font-size: calc(14 * var(--rpx));
+				font-weight: var(--font-weight-small);
 			}
 		}
 
@@ -161,19 +162,20 @@ form-date.class {
 				&[data-today] {
 					box-shadow: inset 0 calc(var(--stroke) * -1) 0 var(--color-accent);
 					color: var(--color-accent);
-					font-weight: var(--font-weight-semibold);
+					font-weight: var(--font-strong-normal);
 				}
 
 				&[aria-pressed="true"] {
 					background: var(--color-fill);
 					box-shadow: none;
 					color: var(--color-on-fill);
-					font-weight: var(--font-weight-semibold);
+					font-weight: var(--font-strong-normal);
 				}
 
 				&[data-week] {
 					color: var(--fg-faint);
 					font-size: calc(14 * var(--rpx));
+					font-weight: var(--font-weight-small);
 					cursor: default;
 
 					&:hover {
@@ -189,12 +191,13 @@ form-date.class {
 			padding: calc(8 * var(--rpx)) 0 0 var(--cell);
 			color: var(--fg-soft-3);
 			font-size: calc(15 * var(--rpx));
+			font-weight: var(--font-weight-small);
 
 			> span > kbd {
 				margin-right: var(--space-half);
 				color: var(--fg-soft-1);
 				font: inherit;
-				font-weight: var(--font-weight-semibold);
+				font-weight: var(--font-strong-small);
 			}
 		}
 	}

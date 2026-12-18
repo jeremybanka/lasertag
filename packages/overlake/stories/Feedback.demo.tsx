@@ -13,6 +13,7 @@ import { TextBlock } from "../src/TextBlock.tsx"
 import { ToastBanner } from "../src/ToastBanner.tsx"
 import { PageGround } from "../src/PageGround.tsx"
 import { lastActionAtom, messageBoxOpenAtom } from "./demo-state.ts"
+import { Portrait } from "./people.tsx"
 
 export function Progress(): SpaElement {
 	return (
@@ -166,7 +167,11 @@ export function ContextMenuDemo(): SpaElement {
 					{ label: `delete`, onSelect: say(`delete Ana`) },
 				]}
 			>
-				<ListRow primary="Ana Ferreira" secondary="Mobile" />
+				<ListRow
+					primary="Ana Ferreira"
+					secondary="Mobile"
+					leading={<Portrait name="Ana Ferreira" />}
+				/>
 			</ContextMenu>
 			<ContextMenu
 				items={[
@@ -175,7 +180,11 @@ export function ContextMenuDemo(): SpaElement {
 					{ label: `delete`, onSelect: say(`delete Kofi`) },
 				]}
 			>
-				<ListRow primary="Kofi Mensah" secondary="Work" />
+				<ListRow
+					primary="Kofi Mensah"
+					secondary="Work"
+					leading={<Portrait name="Kofi Mensah" />}
+				/>
 			</ContextMenu>
 			<ContextMenu
 				trigger="press"

@@ -2,6 +2,7 @@ import type { Children, ForwardableProps, SpaElement } from "@atom.io/spa"
 import type { JSX } from "@atom.io/spa/jsx-runtime"
 
 import { NoiseGrain } from "./NoiseGrain.tsx"
+import { SigilMark } from "./SigilMark.tsx"
 import css from "./StartTile.module.css"
 import { SkyWindow } from "./SkyWindow.tsx"
 import { tilt } from "./tilt.ts"
@@ -15,12 +16,18 @@ import { tilt } from "./tilt.ts"
  * corner in white: a person pinned to Start is their picture, edge to edge.
  * A picture has no grain and is not a window.
  *
+ * `sign` is the name of the person or document the tile is. The sign made
+ * from it stands in the upper-right corner: half the tile across on a tile
+ * with no picture, where it is the face, and tiny and white over a picture,
+ * where it says who this is on any screen that shows only signs.
+ *
  * Inside a `data-grain` scope each tile has grain of its own.
  */
 export function StartTile(
 	props: ForwardableProps<{
 		title: string
 		image?: string | undefined
+		sign?: string | undefined
 		children?: Children
 		count?: number
 		size?: `medium` | `wide`
@@ -42,6 +49,15 @@ export function StartTile(
 				)}
 				<tile-art>{props.children}</tile-art>
 				{props.count ? <data value={props.count}>{props.count}</data> : null}
+				{props.sign ? (
+					<tile-sign>
+						<SigilMark
+							name={props.sign}
+							look={props.image ? `ink` : `ground`}
+							width="100%"
+						/>
+					</tile-sign>
+				) : null}
 				<strong>{props.title}</strong>
 				{props.image ? null : <NoiseGrain scoped blend="tile" />}
 			</button>

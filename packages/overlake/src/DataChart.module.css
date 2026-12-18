@@ -33,6 +33,7 @@ data-chart.class {
 		> span {
 			color: var(--fg-soft-2);
 			font-size: var(--font-size-normal);
+			font-weight: var(--font-weight-normal);
 		}
 
 		> button {
@@ -45,6 +46,7 @@ data-chart.class {
 			color: var(--fg-soft-2);
 			font: inherit;
 			font-size: var(--font-size-normal);
+			font-weight: var(--font-weight-normal);
 			cursor: pointer;
 			touch-action: manipulation;
 
@@ -67,6 +69,7 @@ data-chart.class {
 			display: block;
 			color: var(--fg-soft-2);
 			font-size: var(--font-size-small);
+			font-weight: var(--font-weight-small);
 		}
 
 		> ul {
@@ -92,13 +95,14 @@ data-chart.class {
 
 				> strong {
 					font-size: var(--font-size-extra-large);
-					font-weight: var(--font-weight-light);
+					font-weight: var(--font-weight-extra-large);
 					line-height: 1.2;
 				}
 
 				> span {
 					color: var(--fg-soft-2);
 					font-size: var(--font-size-small);
+					font-weight: var(--font-weight-small);
 				}
 			}
 		}
@@ -110,6 +114,7 @@ data-chart.class {
 		height: calc(220 * var(--rpx));
 		overflow: visible;
 		font-size: var(--font-size-small);
+		font-weight: var(--font-weight-small);
 		outline: none;
 		touch-action: pan-y;
 
@@ -200,6 +205,7 @@ data-chart.class {
 		margin-top: var(--space-1);
 		color: var(--fg-soft-2);
 		font-size: var(--font-size-small);
+		font-weight: var(--font-weight-small);
 
 		> span {
 			display: flex;

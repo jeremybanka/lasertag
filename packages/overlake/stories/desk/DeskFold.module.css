@@ -24,6 +24,7 @@ desk-fold.class {
 		color: var(--fg-color);
 		font: inherit;
 		font-size: var(--font-size-small);
+		font-weight: var(--font-weight-small);
 		line-height: calc(34 * var(--rpx));
 		text-align: left;
 		white-space: nowrap;
@@ -33,7 +34,7 @@ desk-fold.class {
 		user-select: none;
 
 		> strong {
-			font-weight: var(--font-weight-semibold);
+			font-weight: var(--font-strong-small);
 			text-transform: lowercase;
 		}
 
@@ -54,7 +55,7 @@ desk-fold.class {
 				margin-right: var(--space-half);
 				color: var(--fg-soft-1);
 				font: inherit;
-				font-weight: var(--font-weight-semibold);
+				font-weight: var(--font-strong-small);
 			}
 		}
 

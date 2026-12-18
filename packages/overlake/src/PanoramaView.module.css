@@ -58,7 +58,7 @@ panorama-view.class {
 		margin: calc(-39 * var(--rpx)) 0 calc(9 * var(--rpx)) calc(10 * var(--rpx));
 		color: var(--fg-color);
 		font-size: calc(187 * var(--rpx));
-		font-weight: var(--font-weight-light);
+		font-weight: var(--font-weight-huge);
 		line-height: 1.1;
 		text-transform: lowercase;
 		white-space: nowrap;

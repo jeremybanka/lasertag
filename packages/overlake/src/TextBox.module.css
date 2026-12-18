@@ -11,6 +11,7 @@ text-box.class {
 			margin-bottom: var(--space-half);
 			color: var(--fg-soft-2);
 			font-size: var(--font-size-normal);
+			font-weight: var(--font-weight-normal);
 			-webkit-user-select: none;
 			user-select: none;
 		}
@@ -29,6 +30,7 @@ text-box.class {
 			color: var(--field-ink);
 			caret-color: var(--field-ink);
 			font-size: var(--font-size-medium-large);
+			font-weight: var(--font-weight-medium-large);
 			line-height: 1.2;
 			outline: none;
 
@@ -70,6 +72,7 @@ text-box.class {
 			background: none;
 			color: var(--field-ink);
 			font-size: calc(26 * var(--rpx));
+			font-weight: var(--font-weight-medium-large);
 			cursor: pointer;
 			outline: none;
 			touch-action: manipulation;
@@ -100,6 +103,7 @@ text-box.class {
 		gap: var(--space-1);
 		margin-top: var(--space-half);
 		font-size: var(--font-size-small);
+		font-weight: var(--font-weight-small);
 
 		> small {
 			flex: 1;

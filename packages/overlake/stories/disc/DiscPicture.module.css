@@ -45,7 +45,7 @@ disc-picture.class {
 		left: calc(44 * var(--px));
 		right: calc(44 * var(--px));
 		font-size: calc(var(--cue-size) * var(--px));
-		font-weight: var(--font-weight-semibold);
+		font-weight: 600;
 		line-height: 1.2;
 		pointer-events: none;
 
@@ -208,7 +208,7 @@ disc-picture.class {
 		outline: none;
 
 		&[data-kind="label"] {
-			font-weight: var(--font-weight-light);
+			font-weight: 200;
 		}
 
 		&[data-kind="button"] {

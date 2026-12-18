@@ -83,6 +83,7 @@ app-bar.class {
 				background: none;
 				color: inherit;
 				font-size: var(--font-size-medium-large);
+				font-weight: var(--font-weight-medium-large);
 				line-height: 1.2;
 				text-align: left;
 				text-transform: lowercase;

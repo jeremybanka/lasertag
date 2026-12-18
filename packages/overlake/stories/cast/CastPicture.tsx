@@ -1,8 +1,8 @@
 import type { SpaElement } from "@atom.io/spa"
 import { onMount } from "@atom.io/spa"
 
-import type { Grade } from "./cast.ts"
-import { castPixels } from "./cast.ts"
+import type { Grade } from "../../scripts/cast.ts"
+import { castPixels } from "../../scripts/cast.ts"
 import css from "./CastPicture.module.css"
 
 /** The most pixels across that a picture is cast at. */

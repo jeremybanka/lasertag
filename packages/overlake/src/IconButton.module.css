@@ -25,12 +25,14 @@ icon-button.class {
 			border: var(--stroke) solid currentcolor;
 			border-radius: 50%;
 			font-size: calc(26 * var(--rpx));
+			font-weight: var(--font-weight-medium-large);
 		}
 
 		> small {
 			max-width: var(--touch-target);
 			overflow: hidden;
 			font-size: calc(14 * var(--rpx));
+			font-weight: var(--font-weight-small);
 			line-height: 1.2;
 			text-overflow: ellipsis;
 			text-transform: lowercase;

@@ -28,7 +28,7 @@ button.class {
 	padding: var(--hint-padding, 0 calc(14 * var(--rpx)) 0 calc(5 * var(--rpx)));
 	color: var(--fg-color);
 	font-size: var(--hint-type, var(--font-size-normal));
-	font-weight: var(--font-weight-semibold);
+	font-weight: var(--font-strong-normal);
 	line-height: 1;
 	text-shadow: var(--offset) var(--offset) 0 var(--bg-color);
 	text-transform: lowercase;

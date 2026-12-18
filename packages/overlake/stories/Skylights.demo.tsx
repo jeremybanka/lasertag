@@ -12,6 +12,7 @@ import { SigilMark } from "../src/SigilMark.tsx"
 import { SkyLight } from "../src/SkyLight.tsx"
 import { StartTile } from "../src/StartTile.tsx"
 import { TileGrid } from "../src/TileGrid.tsx"
+import { HUES } from "./pictures.ts"
 
 const AGENDA = [
 	[`Standup`, `9:30 – 9:45`],
@@ -288,12 +289,16 @@ export function PeopleAsSigils(): SpaElement {
 						key={name}
 						primary={name}
 						secondary={said}
-						leading={<ContactAvatar name={name} />}
+						leading={<ContactAvatar name={name} hue={HUES[name]} />}
 					/>
 				))}
 			</Place>
 			<Place x={60} y={14} width={34}>
-				<SigilMark name={MAIL[0][0]} width="min(24vw, 38vh)" />
+				<SigilMark
+					name={MAIL[0][0]}
+					hue={HUES[MAIL[0][0]]}
+					width="min(24vw, 38vh)"
+				/>
 			</Place>
 			<Place x={60} y={62} width={34}>
 				<Rows head={MAIL[0][0]} rows={[[MAIL[0][1], `9:12`]]} />
@@ -334,7 +339,7 @@ export function DocumentsAsSigils(): SpaElement {
 						key={name}
 						primary={name}
 						secondary={about}
-						leading={<SigilMark name={name} />}
+						leading={<SigilMark name={name} hue={HUES[name]} />}
 					/>
 				))}
 			</Place>

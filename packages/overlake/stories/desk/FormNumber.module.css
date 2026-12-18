@@ -15,6 +15,7 @@ form-number.class {
 	background: var(--field-color);
 	color: var(--field-ink);
 	font-size: var(--font-size-small);
+	font-weight: var(--font-weight-small);
 	line-height: 1;
 	cursor: ew-resize;
 	touch-action: pan-y;

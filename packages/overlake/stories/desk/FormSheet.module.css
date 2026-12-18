@@ -20,7 +20,7 @@ form-sheet.class {
 
 		> small {
 			font-size: var(--font-size-normal);
-			font-weight: var(--font-weight-semibold);
+			font-weight: var(--font-strong-normal);
 			/* No letter-spacing: it would switch off Segnavia's Adaptive Caps. */
 			text-transform: uppercase;
 		}
@@ -78,6 +78,7 @@ form-sheet.class {
 		background: var(--sky-window-ground, var(--bg-soft-1));
 		color: var(--fg-soft-2);
 		font-size: var(--font-size-small);
+		font-weight: var(--font-weight-small);
 		line-height: 1;
 		white-space: nowrap;
 
@@ -94,7 +95,7 @@ form-sheet.class {
 				margin-right: var(--space-half);
 				color: var(--fg-color);
 				font: inherit;
-				font-weight: var(--font-weight-semibold);
+				font-weight: var(--font-strong-small);
 			}
 		}
 	}

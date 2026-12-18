@@ -22,6 +22,7 @@ data-table.class {
 			width: 100%;
 			border-collapse: collapse;
 			font-size: var(--font-size-normal);
+			font-weight: var(--font-weight-normal);
 			font-variant-numeric: tabular-nums;
 
 			> thead > tr > th {
@@ -126,5 +127,6 @@ data-table.class {
 		margin-top: var(--space-half);
 		color: var(--fg-soft-2);
 		font-size: var(--font-size-small);
+		font-weight: var(--font-weight-small);
 	}
 }

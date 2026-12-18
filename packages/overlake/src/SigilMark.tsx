@@ -1,6 +1,7 @@
 import type { ForwardableProps, SpaElement } from "@atom.io/spa"
 import { onCleanup, onMount } from "@atom.io/spa"
 
+import type { AccentHue } from "./colorclock.ts"
 import type { CutLook } from "./GlassCut.tsx"
 import { GlassCut } from "./GlassCut.tsx"
 import { sigilTokenPath, uuidBits, sigilSize } from "./sigil-token.ts"
@@ -33,7 +34,11 @@ const progress = (seconds: number): number => {
  * `bits` instead. The payload chooses the grid, and width scales that grid.
  * These drawings reveal the identifier. Use public identifiers only.
  *
- * `look` is how it is made. `ink` is flat, for the page. The others go over
+ * `look` is how it is made. `ink` is flat, for the page, and it is the accent
+ * color until `hue` gives it one of the colorclock's twelve: the color a
+ * person chose, or one chosen for a document. The sky casts that hue, so it
+ * stays legible on every page, and at night a blue one goes grey. Set
+ * `--sigil-color` instead for any other color. The other looks go over
  * a window onto the sky. `ground` is the one to start with: it wipes the
  * grain off and takes the glass one even step darker, whatever the sky is
  * doing, with a fine edge. It softens by itself as it gets bigger, so a large
@@ -59,6 +64,7 @@ export function SigilMark(
 			bits?: string
 			uuid?: string
 			look?: CutLook
+			hue?: AccentHue | undefined
 			strength?: number
 			arriving?: boolean
 			width?: string
@@ -160,6 +166,7 @@ export function SigilMark(
 			aria-hidden={props.label ? undefined : `true`}
 			style={{
 				[CUT]: `path("M0 0Z")`,
+				...(props.hue ? { "--sigil-color": `var(--cast-${props.hue})` } : {}),
 				width:
 					props.width ??
 					(props.uuid !== undefined || props.bits !== undefined
