@@ -1,7 +1,7 @@
 import type { Locator, Page } from "@playwright/test"
 import { expect, test } from "@playwright/test"
 
-const STORY = `/iframe.html?id=experiments-desktop--desk&viewMode=story&globals=skyShows:off`
+const STORY = `/iframe.html?id=experiments-desktop--desk&viewMode=story&globals=skyShows:off;grain:off`
 
 async function open(page: Page, width: number): Promise<void> {
 	await page.setViewportSize({ width, height: 800 })

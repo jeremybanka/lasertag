@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test"
 import { expect, test } from "@playwright/test"
 
-const STORY = `/iframe.html?id=navigation--panorama&viewMode=story&globals=skyShows:off`
+const STORY = `/iframe.html?id=navigation--panorama&viewMode=story&globals=skyShows:off;grain:off`
 
 type Layers = {
 	scroll: number
