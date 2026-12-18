@@ -34,6 +34,11 @@
 	],
 	"packageRules": [
 		{
+			"description": "Exempt Node runtime releases from the release-age wait",
+			"matchDatasources": ["node-version"],
+			"minimumReleaseAge": null
+		},
+		{
 			"description": "Keep the workspace Solid tests and Solid 1 peer environment on the Solid 1 toolchain",
 			"groupName": "Solid 1 toolchain",
 			"matchManagers": ["npm"],
