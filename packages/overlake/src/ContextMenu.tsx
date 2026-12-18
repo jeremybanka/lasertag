@@ -27,10 +27,23 @@ export type ContextMenuItem = {
 	onSelect?: () => void
 }
 
+/** How wide the sheet is where there is room, in the stylesheet's units. */
+const MENU_WIDTH = 480
+/** A target taller than this share of the window cannot have it hung beside it. */
+const LARGE = 1 / 3
+
+/** One of the stylesheet's units, in pixels: a twentieth of a rem. */
+function unit(element: Element): number {
+	const root = element.ownerDocument.documentElement
+	return Number.parseFloat(getComputedStyle(root).fontSize) / 20
+}
+
 /**
  * Commands for the thing it wraps. Press and hold the target (or right-click
  * it, or press the menu key or Shift+F10 on it) and a white sheet unfolds
- * beside it: a line is drawn across, then the sheet drops open. With
+ * beside it: a line is drawn across, then the sheet drops open. It lines up
+ * with the target and does not cover it, so what the commands are for stays
+ * in view; a mouse far along a wide row has it under the pointer. With
  * `trigger="press"` an ordinary press opens it too, which makes this the
  * library's dropdown menu as well.
  *
@@ -88,24 +101,26 @@ export function ContextMenu(
 			walked?.update(walking())
 		},
 	)
-	/** Where a mouse last pressed the target: its menu opens there. */
+	/** Where a mouse last pressed the target. */
 	let pressed: { x: number; y: number } | null = null
 	const unfold = (target: Element): void => {
 		const rect = target.getBoundingClientRect()
-		const from = pressed ?? {
-			x: rect.left,
-			y: rect.top + rect.height / 2,
-		}
-		const below = from.y < window.innerHeight / 2
-		// Under a finger the menu hangs from its row; a mouse has it at the pointer.
-		const top = pressed === null ? rect.bottom : from.y
-		const bottom = pressed === null ? rect.top : from.y
+		const at = pressed ?? { x: rect.left, y: rect.top + rect.height / 2 }
 		pressed = null
+		const below = at.y < window.innerHeight / 2
+		// It hangs from its target and leaves it in view, and lines up with it.
+		// Only a target too big for that has the menu where the mouse is.
+		const tall = rect.height > window.innerHeight * LARGE
+		const top = tall ? at.y : rect.bottom
+		const bottom = tall ? at.y : rect.top
+		const reach = MENU_WIDTH * unit(target)
+		const beside = at.x > rect.left + reach
 		setMenu({
 			open: true,
 			side: below ? `below` : `above`,
 			edge: below ? top : window.innerHeight - bottom,
-			left: Math.max(from.x, 0),
+			left: Math.max(beside || tall ? at.x : rect.left, 0),
+			lead: Math.max(rect.left, 0),
 		})
 	}
 	const fold = (): void => {
@@ -114,11 +129,13 @@ export function ContextMenu(
 	const placement = (): StyleObject => {
 		const menu = getMenu()
 		const edge = `${menu.edge}px`
-		// As far right as its target, and no further than leaves it whole.
-		const left = `min(${menu.left}px, calc(100vw - var(--menu-width)))`
+		const across = {
+			"--menu-left": `${menu.left}px`,
+			"--menu-lead": `${menu.lead}px`,
+		}
 		return menu.side === `below`
-			? { left, top: edge, bottom: `auto` }
-			: { left, top: `auto`, bottom: edge }
+			? { ...across, top: edge, bottom: `auto` }
+			: { ...across, top: `auto`, bottom: edge }
 	}
 	return (
 		<context-menu class={css.class}>

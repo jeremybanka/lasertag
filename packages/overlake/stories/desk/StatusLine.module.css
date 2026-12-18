@@ -53,8 +53,51 @@ status-line.class {
 		}
 	}
 
+	> status-acts {
+		display: none;
+	}
+
 	> command-line {
 		display: none;
+	}
+
+	/* A phone: things to touch, and where the cursor is said more briefly. */
+	@media (pointer: coarse), (width < 41rem) {
+		height: var(--touch-target);
+		gap: var(--space-1);
+		padding-right: calc(8 * var(--rpx));
+
+		> status-place > span {
+			display: none;
+		}
+
+		> status-keys {
+			display: none;
+		}
+
+		> status-acts {
+			display: flex;
+			justify-content: flex-end;
+
+			> button {
+				appearance: none;
+				height: var(--touch-target);
+				margin: 0;
+				padding: 0 calc(14 * var(--rpx));
+				border: 0;
+				background: none;
+				color: inherit;
+				font: inherit;
+				font-size: var(--font-size-normal);
+				font-weight: var(--font-strong-normal);
+				cursor: pointer;
+
+				&:active {
+					background: var(--fg-color);
+					color: var(--bg-color);
+				}
+			}
+		}
 	}
 
 	/* Said aloud: the line becomes somewhere to type. */
@@ -62,7 +105,8 @@ status-line.class {
 		grid-template-columns: minmax(0, 1fr);
 
 		> status-place,
-		> status-keys {
+		> status-keys,
+		> status-acts {
 			display: none;
 		}
 
@@ -95,6 +139,7 @@ status-line.class {
 
 					/* The key is told from its word by weight; the accent is too faint here. */
 					> kbd {
+						display: var(--desk-keys, inline);
 						min-width: 3.4em;
 						color: inherit;
 						font: inherit;

@@ -553,7 +553,7 @@ function act(action: DeskAction): void {
 	closeHint()
 }
 
-function undo(): void {
+export function undo(): void {
 	const before = history.pop()
 	closeHint()
 	if (before === undefined) {
@@ -566,7 +566,7 @@ function undo(): void {
 	note(`undone`)
 }
 
-function redo(): void {
+export function redo(): void {
 	const after = undone.pop()
 	closeHint()
 	if (after === undefined) {

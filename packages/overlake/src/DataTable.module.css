@@ -5,21 +5,29 @@
  * its ink and gets a bar of the accent at its start: colored text reads as
  * faded on most skies, and on a grey one not at all.
  *
- * With a mouse the rows are 34 units high, and under a finger 48. Where the
- * table is too narrow for its columns, each row folds in two: the first
- * column and the figures above, the rest under them. Nothing is left out
- * and nothing scrolls sideways.
+ * With a mouse the rows are 34 units high, and under a finger 56. Rows with
+ * check boxes are 40 with a mouse, and the boxes smaller, so that a column of
+ * them has as much space between as box.
+ *
+ * Where the table is too narrow for its columns, each row folds in two, and
+ * the header folds the same way over it: the first column and the first
+ * column of figures above, the rest under them. Every column keeps one place
+ * across, so the header still says what is under it. Nothing is left out and
+ * nothing scrolls sideways.
  */
 /* cspell:ignore nums */
 data-table.class {
 	display: block;
 	container-type: inline-size;
-	--table-row: var(--control-height);
+	--table-row: calc(56 * var(--rpx));
 
 	@media (pointer: fine) {
 		--table-row: calc(34 * var(--rpx));
-		/* The check box in a row is as high as the row. */
-		--touch-target: calc(34 * var(--rpx));
+		--check-size: calc(20 * var(--rpx));
+
+		&:has([data-select]) {
+			--table-row: calc(40 * var(--rpx));
+		}
 	}
 
 	> table-search {
@@ -40,6 +48,8 @@ data-table.class {
 			font-size: var(--font-size-normal);
 			font-weight: var(--font-weight-normal);
 			font-variant-numeric: tabular-nums;
+			/* The check box in a row is as high as the row. */
+			--touch-target: var(--table-row);
 
 			> thead > tr > th {
 				padding: 0 var(--space-2) var(--space-half) 0;
@@ -163,25 +173,21 @@ data-table.class {
 				display: none;
 			}
 
-			> thead > tr {
-				display: flex;
-				flex-wrap: wrap;
-				column-gap: var(--space-1);
-
-				> th {
-					padding-right: 0;
-				}
-			}
-
-			> tbody > tr {
+			/*
+			 * One shape for the header and the rows, so each name stands over
+			 * its column: two lines, with the figures in a column of their own
+			 * at the end of both.
+			 */
+			> thead > tr,
+			> tbody > tr:not([data-empty]) {
+				--figures: calc(96 * var(--rpx));
 				position: relative;
 				display: flex;
 				flex-wrap: wrap;
 				align-items: baseline;
 				column-gap: var(--space-1);
-				padding-block: var(--space-half);
 
-				&:has(> td[data-select]) {
+				&:has(> [data-select]) {
 					padding-inline-start: calc(48 * var(--rpx));
 				}
 
@@ -192,40 +198,70 @@ data-table.class {
 					flex-basis: 100%;
 				}
 
-				> td {
+				> * {
 					order: 3;
+					flex: 1 1 0;
+					min-width: 0;
 					height: auto;
 					padding: 0;
-					color: var(--fg-soft-2);
+					overflow: hidden;
 					font-size: var(--font-size-small);
 					font-weight: var(--font-weight-small);
+					text-overflow: ellipsis;
+				}
 
-					&[data-select] {
-						position: absolute;
-						inset-block: 0;
-						inset-inline-start: 0;
-						display: grid;
-						align-items: center;
-					}
+				> *[data-align="end"] {
+					order: 4;
+					flex: 0 0 var(--figures);
+				}
 
-					&:nth-child(1 of :not([data-select])) {
-						order: 0;
-						flex: 1 1 0;
-						min-width: 0;
-						overflow: hidden;
-						color: var(--fg-color);
-						font-size: var(--font-size-normal);
-						font-weight: var(--font-weight-normal);
-						text-overflow: ellipsis;
-					}
+				> *[data-select] {
+					position: absolute;
+					inset-block: 0;
+					inset-inline-start: 0;
+					display: grid;
+					align-items: center;
+					overflow: visible;
+				}
 
-					&[data-align="end"] {
-						order: 1;
-						color: var(--fg-color);
-						font-size: var(--font-size-normal);
-						font-weight: var(--font-weight-normal);
+				> *:nth-child(1 of :not([data-select])),
+				> *:nth-child(1 of [data-align="end"]) {
+					font-size: var(--font-size-normal);
+					font-weight: var(--font-weight-normal);
+				}
+
+				> *:nth-child(1 of :not([data-select])) {
+					order: 0;
+				}
+
+				> *:nth-child(1 of [data-align="end"]) {
+					order: 1;
+				}
+			}
+
+			> thead > tr {
+				padding-bottom: var(--space-half);
+
+				> th > button {
+					min-height: calc(28 * var(--rpx));
+
+					@media (pointer: coarse) {
+						min-height: calc(44 * var(--rpx));
 					}
 				}
+			}
+
+			> tbody > tr:not([data-empty]) {
+				row-gap: calc(2 * var(--rpx));
+				padding-block: calc(14 * var(--rpx));
+
+				> td:not(:nth-child(1 of :not([data-select])), :nth-child(1 of [data-align="end"])) {
+					color: var(--fg-soft-2);
+				}
+			}
+
+			> tbody > tr[data-empty] {
+				display: block;
 			}
 		}
 	}

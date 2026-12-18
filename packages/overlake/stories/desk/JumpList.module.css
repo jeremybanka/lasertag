@@ -173,7 +173,7 @@ jump-list.class {
 
 				/* Nothing under this letter. */
 				&[aria-disabled="true"] {
-					background: var(--bg-soft-3);
+					background: none;
 					box-shadow: none;
 					color: var(--fg-faint);
 					font-weight: var(--font-weight-small);
@@ -192,7 +192,7 @@ jump-list.class {
 		}
 
 		> footer {
-			display: flex;
+			display: var(--desk-keys, flex);
 			gap: var(--space-1);
 			position: relative;
 			padding-top: calc(8 * var(--rpx));

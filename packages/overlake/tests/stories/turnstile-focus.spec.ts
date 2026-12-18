@@ -36,6 +36,8 @@ for (const id of [`navigation--turnstile`, `navigation--feathered-turnstile`]) {
 		page,
 	}) => {
 		await open(page, id)
+		// A feathered page brings its rows in one by one, hidden until then.
+		await expect(row(page, `wi-fi`)).toBeVisible()
 		await row(page, `wi-fi`).focus()
 		await page.keyboard.press(`Enter`)
 		await expect(section(page, `wifi`)).toHaveAttribute(`data-state`, `in`)

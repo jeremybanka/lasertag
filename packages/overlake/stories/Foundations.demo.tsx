@@ -1,6 +1,5 @@
 import type { SpaElement } from "@atom.io/spa"
 
-import { COLORCLOCK } from "../src/colorclock.ts"
 import type { IconName } from "../src/icons.ts"
 import { ICON_PATHS } from "../src/icons.ts"
 import { IconButton } from "../src/IconButton.tsx"
@@ -15,7 +14,6 @@ import { TileGrid } from "../src/TileGrid.tsx"
 import { ToggleSwitch } from "../src/ToggleSwitch.tsx"
 import { PageGround } from "../src/PageGround.tsx"
 
-const DARKNESS = [`10`, `20`, `30`, `40`, `60`, `80`, `k`]
 const WEIGHTS = [100, 200, 300, 400, 500, 600, 700]
 
 /** The eight sizes of the scale, largest first, as `metrics.css` has them. */
@@ -150,6 +148,33 @@ export function TypeRamp(): SpaElement {
 						</small>
 					</demo-step>
 				))}
+			</demo-specimen>
+			<TextBlock variant="group-header">the line in capitals</TextBlock>
+			<TextBlock variant="subtle">
+				What stands over a title says whose page it is: the application over a
+				page or a pivot, the place over a column on the desk. It is the one
+				style set in capitals.
+			</TextBlock>
+			<demo-specimen>
+				<demo-step>
+					<PageHeader application="Overlake" title="title one" />
+					<small>
+						normal, 20 units, strong at 605, in capitals. It stands eighteen
+						units clear of title one's tall letters, and thirty-four of its
+						short ones.
+					</small>
+				</demo-step>
+				<demo-step>
+					<demo-capitals>
+						<span>Calendar</span> <span>14 days</span> <span>a.m.</span>
+					</demo-capitals>
+					<small>
+						Type the name as it is written, and let the stylesheet raise it.
+						Segnavia draws a run of capitals a little smaller and spaces it
+						itself, which is called Adaptive Caps. Letter-spacing switches that
+						off, so there is none, ever.
+					</small>
+				</demo-step>
 			</demo-specimen>
 			<TextBlock variant="group-header">the named styles</TextBlock>
 			<TextBlock variant="subtle">
@@ -372,75 +397,6 @@ export function SegnaviaWeights(): SpaElement {
 					<small>Times, in figures of one width</small>
 				</demo-step>
 			</demo-specimen>
-		</demo-page>
-	)
-}
-
-export function Colorclock(): SpaElement {
-	return (
-		<demo-page data-wide>
-			<PageGround />
-			<PageHeader application="Sound and vision" title="colorclock" />
-			<TextBlock variant="subtle">
-				Twelve hues, a semitone apart. The first row is each hue at its truest;
-				the rows beneath step from 10K down to K, loud, then drab, then muted.
-			</TextBlock>
-			<demo-clock>
-				{COLORCLOCK.map((hue) => (
-					<demo-hue key={hue}>
-						<demo-swatch
-							data-true
-							style={{ background: `var(--chroma-${hue})` }}
-						/>
-						{[`loud`, `drab`, `muted`].map((loudness) => (
-							<demo-scale key={loudness}>
-								{DARKNESS.map((step) => (
-									<demo-swatch
-										key={step}
-										style={{
-											background: `var(--chroma-${hue}-${loudness}-${step})`,
-										}}
-									/>
-								))}
-							</demo-scale>
-						))}
-						<small>{hue}</small>
-					</demo-hue>
-				))}
-			</demo-clock>
-			<TextBlock variant="title-3">the working palette</TextBlock>
-			<TextBlock variant="subtle">
-				The page's accent and text, and its grounds: tints are lighter and
-				shades darker in either scheme; hard steps away from the ink and soft
-				toward it, so on a light page hard is the tints and soft the shades, and
-				on a dark page the other way round. Change the palette in the toolbar.
-			</TextBlock>
-			<demo-palette>
-				{[
-					`--color-accent`,
-					`--color-accent-soft`,
-					`--color-accent-hard`,
-					`--color-accent-drab`,
-					`--color-accent-muted`,
-					`--bg-shade-3`,
-					`--bg-shade-2`,
-					`--bg-shade-1`,
-					`--bg-color`,
-					`--bg-tint-1`,
-					`--bg-tint-2`,
-					`--bg-tint-3`,
-					`--fg-faint`,
-					`--fg-soft-3`,
-					`--fg-soft-2`,
-					`--fg-soft-1`,
-					`--fg-color`,
-				].map((token) => (
-					<demo-chip key={token}>
-						<demo-swatch style={{ background: `var(${token})` }} />
-						<small>{token.slice(2)}</small>
-					</demo-chip>
-				))}
-			</demo-palette>
 		</demo-page>
 	)
 }

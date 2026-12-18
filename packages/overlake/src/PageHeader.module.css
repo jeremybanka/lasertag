@@ -22,7 +22,7 @@ page-header.class {
 	}
 
 	> h1 {
-		margin: calc(-15 * var(--rpx)) 0 0 calc(-3 * var(--rpx));
+		margin: calc(-5 * var(--rpx)) 0 0 calc(-3 * var(--rpx));
 		color: var(--fg-color);
 		font-size: var(--font-size-extra-extra-large);
 		font-weight: var(--font-weight-extra-extra-large);

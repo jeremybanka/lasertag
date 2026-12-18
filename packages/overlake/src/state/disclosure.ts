@@ -13,12 +13,14 @@ export type ContextMenuState = {
 	side: `below` | `above`
 	edge: number
 	left: number
+	/** Where its target starts: it is moved no further left than this. */
+	lead: number
 }
 
 /** State for each `ContextMenu`, keyed by the menu's own id. */
 export const contextMenuAtoms = atomFamily<ContextMenuState, string>({
 	key: `overlakeContextMenu`,
-	default: { open: false, side: `below`, edge: 0, left: 0 },
+	default: { open: false, side: `below`, edge: 0, left: 0, lead: 0 },
 })
 
 /** Whether a `LongList` has its jump list out. Keyed by the list's name or own id. */

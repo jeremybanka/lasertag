@@ -9,8 +9,8 @@ import css from "./ToastBanner.module.css"
 
 /**
  * The place toasts appear: a band across the top of the screen, a window
- * onto the sky as a tile is, with the sender's glyph, a bold title and a line of text. Mount one per page, then raise
- * a toast from anywhere with `setState(toastAtom, raiseToast(title, text))`.
+ * onto the sky as a tile is, with the sender's glyph, a bold title and a line
+ * of text. Mount one per page, then raise a toast from anywhere with `setState(toastAtom, raiseToast(title, text))`.
  *
  * A toast leaves by itself after `duration` milliseconds (ten seconds unless
  * you say otherwise), or at once when pressed.

@@ -27,6 +27,7 @@ form-button.class {
 
 		/* The key is told from the word by weight: fading it cost its contrast. */
 		> kbd {
+			display: var(--desk-keys, inline);
 			font: inherit;
 			font-weight: var(--font-weight-normal);
 		}

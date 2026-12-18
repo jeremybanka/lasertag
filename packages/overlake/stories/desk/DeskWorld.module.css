@@ -1,10 +1,11 @@
 /*
- * The world sets three things for everything inside it:
+ * The world sets these for everything inside it:
  *
  * - `--desk-greek`: 0 zoomed in, 1 zoomed out. Type gives way to bars at 1.
  * - `--desk-move`: how long a move of the plane takes. Keys get the least.
  * - `--desk-scale`: how small the plane is drawn when zoomed out.
  * - `--desk-hints`: 1 while hints are on, 0 while `?` has them off.
+ * - `--desk-keys`: `none` where there is no keyboard to speak of.
  */
 desk-world.class {
 	--desk-greek: 0;
@@ -22,6 +23,11 @@ desk-world.class {
 	outline: 0;
 	-webkit-user-select: none;
 	user-select: none;
+
+	/* A phone has no keys, so none is named on one. */
+	@media (pointer: coarse), (width < 41rem) {
+		--desk-keys: none;
+	}
 
 	&[data-input="keys"] {
 		--desk-move: 200ms;
@@ -101,12 +107,14 @@ desk-world.class {
 	/*
 	 * Past this width longer lines would only be harder to follow across, so
 	 * the columns stop growing and the rest is open sky (`DeskSpace` leaves
-	 * it clear). The places slide by under it. It runs off the top and the
-	 * right and stops short of the status line, so the two skies never meet.
+	 * it clear). The places slide by under it. It runs off the top and no
+	 * other edge, since an opening never takes a corner of the window: it
+	 * stands in from the right as far as the status line does, and stops
+	 * short of that line, so the two skies never meet.
 	 */
 	> desk-glass > desk-sky {
 		position: absolute;
-		inset: 0 0 var(--space-2) 110rem;
+		inset: 0 var(--space-2) var(--space-2) 110rem;
 		display: none;
 		pointer-events: none;
 

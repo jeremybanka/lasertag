@@ -191,7 +191,7 @@ form-date.class {
 		}
 
 		> footer {
-			display: flex;
+			display: var(--desk-keys, flex);
 			gap: var(--space-1);
 			padding: calc(8 * var(--rpx)) 0 0 var(--cell);
 			color: var(--fg-soft-1);

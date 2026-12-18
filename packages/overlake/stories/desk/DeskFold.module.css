@@ -52,6 +52,7 @@ desk-fold.class {
 			opacity: 0;
 
 			> kbd {
+				display: var(--desk-keys, inline);
 				margin-right: var(--space-half);
 				color: var(--fg-soft-1);
 				font: inherit;

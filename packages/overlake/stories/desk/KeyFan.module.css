@@ -23,10 +23,18 @@ key-fan.class {
 	visibility: hidden;
 
 	/* Cut down to the keys, for where there is no room for the words. */
-	&[data-form="compact"] {
-		--hint-label-display: none;
-		--hint-justify: center;
-		--hint-padding: 0;
+	@media (pointer: fine) and (width >= 41rem) {
+		&[data-form="compact"] {
+			--hint-label-display: none;
+			--hint-justify: center;
+			--hint-padding: 0;
+		}
+	}
+
+	@media (pointer: coarse), (width < 41rem) {
+		--desk-keys: none;
+		--hint-type: var(--font-size-medium);
+		--hint-padding: 0 calc(8 * var(--rpx));
 	}
 
 	&[data-open] {

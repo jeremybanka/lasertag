@@ -1,13 +1,18 @@
 import type { SpaElement } from "@atom.io/spa"
 import { onCommit, useGetter, useSetter } from "@atom.io/spa"
+import { setState } from "atom.io"
 
 import type { DeskCommand } from "./desk-state.ts"
 import {
+	closeHint,
 	DESK_COMMANDS,
 	deskCommandAtom,
 	deskHintsAtom,
 	deskPlaceSelector,
 	deskSelectionAtom,
+	redo,
+	toggleZoom,
+	undo,
 } from "./desk-state.ts"
 import { SkyWindow } from "../../src/SkyWindow.tsx"
 import css from "./StatusLine.module.css"
@@ -20,6 +25,20 @@ const LEGEND: [keys: string, use: string][] = [
 	[`space`, `zoom`],
 	[`z`, `undo`],
 	[`shift z`, `redo`],
+]
+
+/** What a phone has in place of the keys: the same things, to touch. */
+const ACTS: [label: string, act: () => void][] = [
+	[
+		`say`,
+		() => {
+			closeHint()
+			setState(deskCommandAtom, { open: true, query: ``, index: 0 })
+		},
+	],
+	[`zoom`, toggleZoom],
+	[`undo`, undo],
+	[`redo`, redo],
 ]
 
 /** How many commands the line offers at once. */
@@ -40,6 +59,9 @@ function matching(query: string): DeskCommand[] {
  * The backtick turns it into a command line, the third route to every
  * command after the pointer and the keys. Each command it offers is printed
  * with its key, so asking by name teaches the key.
+ *
+ * A phone has no keys to name. There the line has the same few things as
+ * buttons, and the first of them opens the command line.
  */
 export function StatusLine(): SpaElement {
 	const getSelection = useGetter(deskSelectionAtom)
@@ -92,6 +114,13 @@ export function StatusLine(): SpaElement {
 					</span>
 				))}
 			</status-keys>
+			<status-acts>
+				{ACTS.map(([label, act]) => (
+					<button key={label} type="button" tabIndex={-1} onClick={act}>
+						{label}
+					</button>
+				))}
+			</status-acts>
 			<command-line>
 				<ol role="listbox" aria-label="Commands">
 					<SkyWindow />

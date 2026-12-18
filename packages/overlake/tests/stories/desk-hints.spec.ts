@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test"
 
 // Timed input, so the sky is off: drawing it without a graphics card takes
 // frames from the gestures. The foundations' tests keep it on.
-const STORY = `/iframe.html?id=experiments-desktop--desk&viewMode=story&globals=skyShows:off;grain:off`
+const STORY = `/iframe.html?id=desktop--desk&viewMode=story&globals=skyShows:off;grain:off`
 const VIEW = { width: 1440, height: 900 }
 
 test.use({ viewport: VIEW })
@@ -103,6 +103,17 @@ test(`resting the pointer on a row hangs its hints under the row, not at the poi
 	if (hung === null) throw new Error(`the rail has no box`)
 	expect(box.y + box.height - hung.y).toBeLessThanOrEqual(5)
 	expect(box.y + box.height - hung.y).toBeGreaterThanOrEqual(0)
+
+	// The rows beneath part to let it in: it covers none, and none is dimmed.
+	const next = page.locator(`desk-row`).nth(4)
+	await expect
+		.poll(async () => ((await next.boundingBox())?.y ?? 0) + 1)
+		.toBeGreaterThanOrEqual(hung.y + hung.height)
+	expect(
+		await next
+			.locator(`strong`)
+			.evaluate((name) => getComputedStyle(name).opacity),
+	).toBe(`1`)
 
 	// It holds while the pointer goes down to the last of its hints.
 	const last = await rail(page).locator(`button`).last().boundingBox()
@@ -213,9 +224,7 @@ test(`each hint is a button too, even on a rail the keys put out`, async ({
 test(`the action rail's own story can be pressed from the pointer`, async ({
 	page,
 }) => {
-	await page.goto(
-		`/iframe.html?id=experiments-desktop--action-rail&viewMode=story`,
-	)
+	await page.goto(`/iframe.html?id=desktop--action-rail&viewMode=story`)
 	await expect(rail(page)).toHaveCount(1)
 	const read = rail(page).getByRole(`button`, { name: `read` })
 	await expect(read).toHaveAttribute(`aria-keyshortcuts`, `R`)

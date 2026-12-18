@@ -85,9 +85,10 @@ desk-canvas.class {
 				color: var(--fg-soft-1);
 			}
 
-			/* Hints lie over its name: the name steps back, as a row does. */
+			/* Hints are where its name would be: it says it on its other side. */
 			&[data-under] > span {
-				opacity: 0.2;
+				left: auto;
+				right: calc(14 * var(--rpx));
 			}
 
 			&[data-kind="flag"] > b {
@@ -123,6 +124,10 @@ desk-canvas.class {
 		line-height: 1;
 		white-space: nowrap;
 
+		> canvas-acts {
+			display: none;
+		}
+
 		/* The keys there is no room for wrap out of sight. */
 		> canvas-keys {
 			display: flex;
@@ -137,6 +142,37 @@ desk-canvas.class {
 				color: var(--sky-window-ink, var(--fg-color));
 				font: inherit;
 				font-weight: var(--font-strong-small);
+			}
+		}
+
+		@media (pointer: coarse), (width < 41rem) {
+			height: var(--touch-target);
+
+			> canvas-keys {
+				display: none;
+			}
+
+			> canvas-acts {
+				display: flex;
+
+				> button {
+					appearance: none;
+					height: var(--touch-target);
+					margin: 0;
+					padding: 0 calc(14 * var(--rpx));
+					border: 0;
+					background: none;
+					color: inherit;
+					font: inherit;
+					font-size: var(--font-size-normal);
+					font-weight: var(--font-strong-normal);
+					cursor: pointer;
+
+					&:active {
+						background: var(--fg-color);
+						color: var(--bg-color);
+					}
+				}
 			}
 		}
 	}
