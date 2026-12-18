@@ -25,7 +25,7 @@ form-picker.class {
 		outline: none;
 
 		&::placeholder {
-			color: color-mix(in srgb, var(--field-ink) 55%, transparent);
+			color: color-mix(in srgb, var(--field-ink) 72%, transparent);
 		}
 
 		&:hover {
@@ -50,7 +50,7 @@ form-picker.class {
 		margin: 0;
 		padding: 0;
 		background: var(--sky-window-ground, var(--bg-soft-2));
-		color: var(--fg-soft-1);
+		color: var(--sky-window-ink, var(--fg-soft-1));
 		list-style: none;
 		isolation: isolate;
 		visibility: hidden;
@@ -62,18 +62,21 @@ form-picker.class {
 			padding: 0 calc(10 * var(--rpx));
 			cursor: pointer;
 
+			/* On glass the accent is too faint to mark anything: weight does it. */
 			&[data-chosen] {
-				color: var(--color-accent);
+				color: var(--sky-window-ink, var(--fg-color));
 				font-weight: var(--font-strong-normal);
 			}
 
 			&:hover {
-				background: var(--bg-soft-3);
+				box-shadow: inset var(--stroke) 0 0 currentcolor;
 			}
 
+			/* The lit one: the list's cursor, in the ink, as a pressed button is. */
 			&[aria-selected="true"] {
-				background: var(--color-fill);
-				color: var(--color-on-fill);
+				background: var(--fg-color);
+				box-shadow: none;
+				color: var(--bg-color);
 			}
 		}
 	}

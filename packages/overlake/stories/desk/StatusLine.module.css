@@ -10,7 +10,8 @@ status-line.class {
 	margin: 0 var(--space-2);
 	padding: 0 var(--space-2) 0 calc(30 * var(--rpx));
 	background: var(--sky-window-ground, var(--bg-soft-1));
-	color: var(--fg-soft-2);
+	/* Small type on the sky is the sky's own ink: nothing softer reads there. */
+	color: var(--sky-window-ink, var(--fg-soft-1));
 	isolation: isolate;
 	font-size: var(--font-size-small);
 	font-weight: var(--font-weight-small);
@@ -30,7 +31,6 @@ status-line.class {
 		}
 
 		> b {
-			color: var(--color-accent);
 			font-weight: var(--font-strong-small);
 		}
 	}
@@ -69,15 +69,19 @@ status-line.class {
 		> command-line {
 			display: block;
 
+			/*
+			 * As wide as the line it rises from, so the two are one
+			 * rectangle of sky and not a panel standing on a bar.
+			 */
 			> ol {
 				position: absolute;
 				bottom: 100%;
 				left: 0;
-				min-width: calc(480 * var(--rpx));
+				right: 0;
 				margin: 0;
 				padding: var(--space-half) 0;
 				background: var(--sky-window-ground, var(--bg-soft-1));
-				color: var(--fg-soft-1);
+				color: var(--sky-window-ink, var(--fg-soft-1));
 				isolation: isolate;
 				list-style: none;
 
@@ -89,15 +93,16 @@ status-line.class {
 					padding: 0 var(--space-2) 0 calc(30 * var(--rpx));
 					cursor: pointer;
 
+					/* The key is told from its word by weight; the accent is too faint here. */
 					> kbd {
 						min-width: 3.4em;
-						color: var(--color-accent);
+						color: inherit;
 						font: inherit;
 						font-weight: var(--font-strong-small);
 					}
 
 					&:hover {
-						color: var(--fg-color);
+						box-shadow: inset var(--stroke) 0 0 currentcolor;
 					}
 
 					&[aria-selected="true"] {
@@ -117,7 +122,7 @@ status-line.class {
 				gap: var(--space-1);
 
 				> span {
-					color: var(--color-accent);
+					color: var(--sky-window-ink, var(--fg-color));
 					font-weight: var(--font-strong-small);
 					text-transform: uppercase;
 				}

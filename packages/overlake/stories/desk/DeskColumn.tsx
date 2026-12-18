@@ -2,7 +2,6 @@ import type { SpaElement } from "@atom.io/spa"
 import { onCommit, useGetter } from "@atom.io/spa"
 import { getState } from "atom.io"
 
-import { prefersReducedMotion } from "../../src/foundations/presence.ts"
 import { tokenEasing } from "../../src/easing.ts"
 import { DESK_SPACES } from "./desk-data.ts"
 import {
@@ -39,6 +38,8 @@ export function DeskColumn(props: {
 	space: number
 	column: number
 	weight: number
+	/** Whether it is the one a folded place shows. */
+	shown: boolean
 }): SpaElement {
 	const key = columnKey(props.space, props.column)
 	const pivots = DESK_SPACES[props.space]?.columns[props.column]?.pivots ?? []
@@ -51,27 +52,6 @@ export function DeskColumn(props: {
 	let nav: HTMLElement | null = null
 	let list: HTMLElement | null = null
 	let beside: HTMLElement | null = null
-	let column: HTMLElement | null = null
-
-	/** Brings the whole column into the window, if its edge cuts it. */
-	const bringIn = (): void => {
-		const row = column?.parentElement
-		if (!column || !row) return
-		const margin = Number.parseFloat(getComputedStyle(row).paddingLeft)
-		const left = column.offsetLeft - margin
-		const right = column.offsetLeft + column.offsetWidth + margin
-		const to =
-			left < row.scrollLeft
-				? left
-				: right > row.scrollLeft + row.clientWidth
-					? right - row.clientWidth
-					: undefined
-		if (to === undefined) return
-		row.scrollTo({
-			left: to,
-			behavior: prefersReducedMotion() ? `auto` : `smooth`,
-		})
-	}
 
 	const rows = (): ReturnType<typeof shownRows> =>
 		shownRows(getLists(), pivots[getColumn().pivot])
@@ -121,14 +101,6 @@ export function DeskColumn(props: {
 		},
 	)
 
-	// The keys can go to a column the window cuts short; bring all of it in.
-	onCommit(
-		() => focused() && getView().input === `keys`,
-		(here) => {
-			if (here) bringIn()
-		},
-	)
-
 	// The keys can move the cursor out of sight; bring its row back.
 	onCommit(
 		() => (focused() && getView().input === `keys` ? cursor() : -1),
@@ -147,11 +119,6 @@ export function DeskColumn(props: {
 	return (
 		<desk-column
 			class={css.class}
-			ref={(element) => {
-				column = element
-			}}
-			// A press anywhere on a column that is cut short brings it in too.
-			onClick={bringIn}
 			style={{
 				"flex-grow": props.weight,
 				"--swipe-x": `${-getSwipe().offset}px`,
@@ -160,6 +127,7 @@ export function DeskColumn(props: {
 			}}
 			data-space={props.space}
 			data-column={props.column}
+			data-shown={props.shown ? `` : undefined}
 			data-swiping={getSwipe().ghost === undefined ? undefined : ``}
 			data-settling={getSwipe().settling ? `` : undefined}
 		>

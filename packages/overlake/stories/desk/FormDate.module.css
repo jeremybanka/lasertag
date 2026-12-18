@@ -44,13 +44,13 @@ form-date.class {
 
 		/* What has not been typed yet. */
 		> i {
-			color: color-mix(in srgb, var(--field-ink) 40%, transparent);
+			color: color-mix(in srgb, var(--field-ink) 55%, transparent);
 			font-style: normal;
 		}
 
 		> small {
 			margin-left: calc(10 * var(--rpx));
-			color: color-mix(in srgb, var(--field-ink) 60%, transparent);
+			color: color-mix(in srgb, var(--field-ink) 76%, transparent);
 			font-size: inherit;
 			text-transform: lowercase;
 		}
@@ -81,7 +81,8 @@ form-date.class {
 			gap: calc(14 * var(--rpx));
 			overflow: hidden;
 			margin: calc(-6 * var(--rpx)) calc(-1 * var(--space-1)) 0;
-			padding: calc(6 * var(--rpx)) var(--space-1) calc(6 * var(--rpx))
+			/* Air past the last month's name, so it is cut or it is clear. */
+			padding: calc(6 * var(--rpx)) var(--space-2) calc(6 * var(--rpx))
 				calc(var(--space-1) + var(--cell));
 			background: var(--sky-window-tile, transparent);
 			isolation: isolate;
@@ -124,16 +125,19 @@ form-date.class {
 		> grid-head {
 			height: var(--cell);
 			align-items: center;
-			color: var(--fg-soft-3);
+			color: var(--fg-soft-1);
 			text-transform: lowercase;
 
 			> span {
 				text-align: center;
 			}
 
-			/* The year sits over the week numbers, and is as quiet as they are. */
+			/*
+			 * The year sits over the week numbers. Both are set smaller than the
+			 * days, which is all that keeps them quiet: they are still to be read.
+			 */
 			> span:first-child {
-				color: var(--fg-faint);
+				color: var(--fg-soft-1);
 				font-size: calc(14 * var(--rpx));
 				font-weight: var(--font-weight-small);
 			}
@@ -156,24 +160,25 @@ form-date.class {
 				}
 
 				&[data-outside] {
-					color: var(--fg-faint);
+					color: var(--fg-soft-3);
 				}
 
+				/* Today is underlined in the accent, and keeps the ink. */
 				&[data-today] {
 					box-shadow: inset 0 calc(var(--stroke) * -1) 0 var(--color-accent);
-					color: var(--color-accent);
 					font-weight: var(--font-strong-normal);
 				}
 
+				/* The day chosen: the ink turned over, as a pressed button is. */
 				&[aria-pressed="true"] {
-					background: var(--color-fill);
+					background: var(--fg-color);
 					box-shadow: none;
-					color: var(--color-on-fill);
+					color: var(--bg-color);
 					font-weight: var(--font-strong-normal);
 				}
 
 				&[data-week] {
-					color: var(--fg-faint);
+					color: var(--fg-soft-1);
 					font-size: calc(14 * var(--rpx));
 					font-weight: var(--font-weight-small);
 					cursor: default;
@@ -189,13 +194,13 @@ form-date.class {
 			display: flex;
 			gap: var(--space-1);
 			padding: calc(8 * var(--rpx)) 0 0 var(--cell);
-			color: var(--fg-soft-3);
+			color: var(--fg-soft-1);
 			font-size: calc(15 * var(--rpx));
 			font-weight: var(--font-weight-small);
 
 			> span > kbd {
 				margin-right: var(--space-half);
-				color: var(--fg-soft-1);
+				color: var(--fg-color);
 				font: inherit;
 				font-weight: var(--font-strong-small);
 			}

@@ -129,7 +129,7 @@ function candidates(count: number, plate: HintPlates): HintLayout[] {
  * 3. The same again with each hint cut down to its key.
  *
  * In the last few pixels of a corner nothing fits, and this returns
- * `undefined`.
+ * `undefined`: `squeezeHints` is for there.
  */
 export function placeHints(
 	count: number,
@@ -140,4 +140,26 @@ export function placeHints(
 	return candidates(count, plate).find(
 		(layout) => layout.width <= room.right && layout.height <= room.below,
 	)
+}
+
+/**
+ * For the last few pixels of an edge, where `placeHints` has nothing: the
+ * keys alone, in whichever shape overruns the room least, and how far back
+ * from the edge they must start to be whole. Hints still never turn around;
+ * here they step back, by less than their own size.
+ */
+export function squeezeHints(
+	count: number,
+	room: HintRoom,
+	plate: HintPlates = HINT_PLATE,
+): { layout: HintLayout; back: { x: number; y: number } } | undefined {
+	if (count < 1) return undefined
+	const over = (layout: HintLayout): { x: number; y: number } => ({
+		x: Math.max(0, layout.width - room.right),
+		y: Math.max(0, layout.height - room.below),
+	})
+	const [least] = candidates(count, plate)
+		.filter((layout) => layout.form === `compact`)
+		.sort((a, b) => over(a).x + over(a).y - (over(b).x + over(b).y))
+	return least === undefined ? undefined : { layout: least, back: over(least) }
 }

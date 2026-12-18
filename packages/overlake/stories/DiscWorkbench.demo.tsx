@@ -3,6 +3,8 @@ import { useGetter } from "@atom.io/spa"
 import { atom, setState } from "atom.io"
 
 import { DiscWorkbench } from "./disc/DiscWorkbench.tsx"
+import { SizeFrame } from "./disc/SizeFrame.tsx"
+import { SizePage } from "./disc/SizePage.tsx"
 
 /** The workbench in the whole window, to be pulled about. */
 export function Bench(): SpaElement {
@@ -27,56 +29,53 @@ const SIZES: Size[] = [
 
 const sizeAtom = atom<number>({ key: `discDemoSize`, default: 0 })
 
+/** The widest of them: a set of frames is drawn at the scale that fits it. */
+const WIDEST = Math.max(...SIZES.map(({ width }) => width))
+
 /**
  * One workbench, pulled from each size to the next. Take its corner to find
- * the sizes between, and keep hold of something while you do.
+ * the sizes between, and keep hold of something while you do. A size wider
+ * than the window is drawn smaller, so every layout can be reached from any.
  */
 export function Continuum(): SpaElement {
 	const getSize = useGetter(sizeAtom)
 	const size = (): Size => SIZES[getSize()] ?? (SIZES[0] as Size)
 	return (
-		<demo-continuum>
-			<demo-row>
-				{SIZES.map(({ name }, index) => (
-					<button
-						key={name}
-						type="button"
-						aria-pressed={index === getSize()}
-						onClick={() => {
-							setState(sizeAtom, index)
-						}}
-					>
-						{name}
-					</button>
-				))}
-			</demo-row>
-			<demo-frame
-				style={{
-					width: `calc(${size().width} * var(--rpx))`,
-					height: `calc(${size().height} * var(--rpx))`,
-				}}
-			>
-				<DiscWorkbench touch={size().touch ?? false} />
-			</demo-frame>
-		</demo-continuum>
+		<SizePage
+			sizes={SIZES.map(({ name }) => name)}
+			chosen={getSize()}
+			onChoose={(index) => {
+				setState(sizeAtom, index)
+			}}
+		>
+			<SizeFrame
+				name={size().name}
+				width={size().width}
+				height={size().height}
+				touch={size().touch ?? false}
+				pull
+			/>
+		</SizePage>
 	)
 }
 
-/** Every size at once, all with their hands on the same disc. */
+/**
+ * Every size at once, all with their hands on the same disc, each under its
+ * name and all at one scale, so they can be told apart and compared.
+ */
 export function Family(): SpaElement {
 	return (
-		<demo-family>
+		<SizePage>
 			{SIZES.map(({ name, width, height, touch }) => (
-				<demo-frame
+				<SizeFrame
 					key={name}
-					style={{
-						width: `calc(${width} * var(--rpx))`,
-						height: `calc(${height} * var(--rpx))`,
-					}}
-				>
-					<DiscWorkbench touch={touch ?? false} />
-				</demo-frame>
+					name={name}
+					width={width}
+					height={height}
+					touch={touch ?? false}
+					fit={WIDEST}
+				/>
 			))}
-		</demo-family>
+		</SizePage>
 	)
 }

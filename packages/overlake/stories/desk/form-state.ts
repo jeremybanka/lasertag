@@ -1,5 +1,5 @@
 /* cspell:disable -- invented stops */
-import { atomFamily, resetState } from "atom.io"
+import { atom, atomFamily, resetState } from "atom.io"
 
 const TEXT: Record<string, string> = {
 	from: `Harbour East`,
@@ -9,6 +9,8 @@ const TEXT: Record<string, string> = {
 	fare: `standard`,
 	by: `mail`,
 	note: ``,
+	card: `9930 2204 18`,
+	coach: ``,
 	"coast-runs": `all day`,
 	"hill-runs": `all day`,
 	"ring-runs": `peaks`,
@@ -19,6 +21,8 @@ const FLAGS: Record<string, boolean> = {
 	delays: true,
 	platforms: false,
 	quiet: false,
+	bicycle: false,
+	strikes: false,
 	"coast-notices": true,
 	"hill-notices": true,
 	"ring-notices": false,
@@ -27,6 +31,7 @@ const FLAGS: Record<string, boolean> = {
 const NUMBERS: Record<string, number> = {
 	seats: 2,
 	notice: 30,
+	chime: 6,
 	"coast-every": 12,
 	"hill-every": 20,
 	"ring-every": 8,
@@ -87,6 +92,15 @@ export const formDateAtoms = atomFamily<FormDateState, string>({
  */
 export const formNoteAtoms = atomFamily<string, string>({
 	key: `deskFormNote`,
+	default: ``,
+})
+
+/**
+ * Which column a folded sheet is showing, by the column's title. A window
+ * too narrow for a sheet's columns shows one of them and names the rest.
+ */
+export const sheetPivotAtom = atom<string>({
+	key: `deskSheetPivot`,
 	default: ``,
 })
 

@@ -19,7 +19,7 @@ form-field.class {
 		outline: none;
 
 		&::placeholder {
-			color: color-mix(in srgb, var(--field-ink) 55%, transparent);
+			color: color-mix(in srgb, var(--field-ink) 72%, transparent);
 		}
 
 		&:hover {
@@ -33,6 +33,21 @@ form-field.class {
 		&:focus {
 			border-color: var(--color-accent);
 			background: var(--field-edit-color);
+		}
+
+		&[aria-invalid="true"] {
+			border-color: var(--color-error);
+		}
+
+		/* As the phone's: an outline with nothing in it, and faint type. */
+		&:disabled {
+			border-color: var(--fg-faint);
+			background: none;
+			color: var(--fg-faint);
+
+			&::placeholder {
+				color: var(--fg-faint);
+			}
 		}
 	}
 }

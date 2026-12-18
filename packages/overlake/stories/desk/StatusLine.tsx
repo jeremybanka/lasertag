@@ -14,12 +14,12 @@ import css from "./StatusLine.module.css"
 
 /** The keys worth knowing before any other, and what each is for. */
 const LEGEND: [keys: string, use: string][] = [
+	[`/`, `say`],
 	[`wasd`, `move`],
 	[`q e`, `turn`],
 	[`space`, `zoom`],
 	[`z`, `undo`],
 	[`shift z`, `redo`],
-	[`/`, `say`],
 ]
 
 /** How many commands the line offers at once. */
@@ -79,17 +79,18 @@ export function StatusLine(): SpaElement {
 					<b>{getSelection().length} selected</b>
 				) : null}
 			</status-place>
+			{/* The two that lead to all the rest come first: a narrow bar keeps them. */}
 			<status-keys>
+				<span>
+					<kbd>?</kbd>
+					{getHints() ? `hints` : `hints off`}
+				</span>
 				{LEGEND.map(([keys, use]) => (
 					<span key={keys}>
 						<kbd>{keys}</kbd>
 						{use}
 					</span>
 				))}
-				<span>
-					<kbd>?</kbd>
-					{getHints() ? `hints` : `hints off`}
-				</span>
 			</status-keys>
 			<command-line>
 				<ol role="listbox" aria-label="Commands">

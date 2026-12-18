@@ -15,10 +15,17 @@ jump-list.class {
 	min-height: 0;
 	break-inside: avoid;
 
-	/* A whole column to itself, since it scrolls. */
+	/* Folded, the sheet shows it only when turned to it, and names it itself. */
 	@container (max-width: 64rem) {
 		height: 100%;
-		scroll-snap-align: start;
+
+		&:not([data-current]) {
+			display: none;
+		}
+
+		> header {
+			display: none;
+		}
 	}
 
 	> header {
@@ -66,8 +73,8 @@ jump-list.class {
 				cursor: pointer;
 
 				&:hover {
-					background: var(--color-fill);
-					color: var(--color-on-fill);
+					background: var(--fg-color);
+					color: var(--bg-color);
 				}
 			}
 
@@ -187,14 +194,15 @@ jump-list.class {
 		> footer {
 			display: flex;
 			gap: var(--space-1);
+			position: relative;
 			padding-top: calc(8 * var(--rpx));
-			color: var(--fg-soft-3);
+			color: var(--fg-soft-1);
 			font-size: calc(15 * var(--rpx));
 			font-weight: var(--font-weight-small);
 
 			> span > kbd {
 				margin-right: var(--space-half);
-				color: var(--fg-soft-1);
+				color: var(--fg-color);
 				font: inherit;
 				font-weight: var(--font-strong-small);
 			}

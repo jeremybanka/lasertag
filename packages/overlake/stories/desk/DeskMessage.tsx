@@ -38,8 +38,8 @@ const STEPS: Record<string, -1 | 1> = {
 	ArrowDown: 1,
 }
 
-/** How close the question may come to the edge of the window. */
-const EDGE = 6
+/** How close the question may come to the edge of the window: the page's gutter. */
+const EDGE = 19
 
 /**
  * A question, asked where the thing it is about already is. It hangs off

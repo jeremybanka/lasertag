@@ -109,14 +109,28 @@ desk-row.class {
 	}
 
 	/*
-	 * A folded row has no space under it for the hints to lie in, so while
-	 * they are out the row they lie over steps back.
+	 * No row has space under it for the hints to lie in, one line or two, so
+	 * while they are out the row they lie over steps back.
 	 */
-	@container (max-width: 79rem) {
-		&[data-cursor][data-rail="under"] + desk-row.class > *,
-		&:has(+ [data-cursor][data-rail="over"]) > * {
-			opacity: calc(1 - var(--desk-asked, 0) * 0.8);
-		}
+	&[data-cursor][data-rail="under"] + desk-row.class > *,
+	&:has(+ [data-cursor][data-rail="over"]) > * {
+		opacity: calc(1 - var(--desk-asked, 0) * 0.8);
+	}
+
+	/*
+	 * What was just done is said on a row's upper edge, at its far end
+	 * (`RowNote`). The figures either side of that edge step out while it is
+	 * said, so the note never lies wedged between two of them. Two names for
+	 * the one animation, so a second note on the same row starts it again.
+	 */
+	&[data-noted="a"] > small,
+	&:has(+ [data-noted="a"]) > small {
+		animation: yield-a 2600ms linear both;
+	}
+
+	&[data-noted="b"] > small,
+	&:has(+ [data-noted="b"]) > small {
+		animation: yield-b 2600ms linear both;
 	}
 
 	/* Folded: who and when on one line, and what about on the next. */
@@ -171,28 +185,44 @@ desk-row.class {
 		}
 	}
 
+	/*
+	 * Selected: a bar of the accent at either side and a wash of it between,
+	 * with the type left in the page's own ink. A slab of the accent under
+	 * white type read at 4.6 to 1 by day, which small type cannot afford.
+	 */
 	&[aria-selected="true"] {
-		background: var(--color-fill);
+		background: color-mix(in oklab, var(--color-accent) 20%, var(--bg-color));
+		box-shadow:
+			inset var(--stroke) 0 0 var(--color-accent),
+			inset calc(var(--stroke) * -1) 0 0 var(--color-accent);
 
 		> row-lead,
 		> row-seal,
 		> strong,
 		> span,
 		> small {
-			--ink: var(--color-on-fill);
+			--ink: var(--fg-color);
 		}
 
-		/* The fill is the accent, so a sign on it is the fill's own ink. */
-		> row-seal {
-			--sigil-color: var(--color-on-fill);
-		}
-
-		&[data-flagged] > row-mark {
-			background: var(--color-on-fill);
-		}
-
+		/* The cursor in a selection: its bar is twice as wide, and ink. */
 		&[data-cursor] {
-			box-shadow: inset var(--stroke) 0 0 var(--color-on-fill);
+			box-shadow:
+				inset calc(var(--stroke) * 2) 0 0 var(--fg-color),
+				inset calc(var(--stroke) * -1) 0 0 var(--color-accent);
 		}
+	}
+}
+
+@keyframes yield-a {
+	0%,
+	80% {
+		opacity: 0;
+	}
+}
+
+@keyframes yield-b {
+	0%,
+	80% {
+		opacity: 0;
 	}
 }

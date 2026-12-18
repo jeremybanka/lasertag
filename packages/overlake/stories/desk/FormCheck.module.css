@@ -58,8 +58,21 @@ form-check.class {
 			color: var(--bg-color);
 		}
 
+		/* The phone's ring, set off from the box, so it shows where accent and ink agree. */
 		> input:focus-visible + check-mark {
-			border-color: var(--color-accent);
+			outline: var(--stroke) solid var(--color-accent);
+			outline-offset: var(--stroke);
+		}
+
+		&:has(> input:disabled) {
+			color: var(--fg-faint);
+			cursor: default;
+
+			> check-mark {
+				border-color: var(--fg-faint);
+				background: none;
+				color: var(--fg-faint);
+			}
 		}
 	}
 }

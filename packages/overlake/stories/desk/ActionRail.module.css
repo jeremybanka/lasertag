@@ -18,6 +18,8 @@ action-rail.class {
 	flex-wrap: wrap;
 	box-sizing: border-box;
 	width: max-content;
+	/* In from the cursor's bar and the flag's column, to where the row's type starts. */
+	padding-left: calc(30 * var(--rpx));
 	visibility: hidden;
 
 	&[data-open] {

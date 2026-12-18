@@ -112,10 +112,23 @@ disc-timeline.class {
 		cursor: grab;
 		outline: none;
 
+		/* Asked how wide it is, so that it never says half a word. */
+		container-type: inline-size;
+
 		> span {
 			display: block;
 			overflow: hidden;
 			text-overflow: ellipsis;
+		}
+
+		/*
+		 * Too short to hold a word, it is a plain block: its words are in the
+		 * list, and under the picture when it is the one in hand.
+		 */
+		@container (max-width: 4.5rem) {
+			> span {
+				visibility: hidden;
+			}
 		}
 
 		> cue-end {

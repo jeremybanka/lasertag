@@ -1,0 +1,71 @@
+/*
+ * The page it stands on is the container asked for its width. A ratio of two
+ * lengths is not a number in CSS, so the scale is read off an angle.
+ */
+size-frame.class {
+	--w: calc(var(--frame-w) * var(--rpx));
+	--h: calc(var(--frame-h) * var(--rpx));
+	/* A set shares the scale of its widest, down to where nothing could be made out. */
+	--shared: max(
+		0.35,
+		tan(atan2(100cqw, calc(var(--frame-fit) * var(--rpx))))
+	);
+	--scale: min(1, var(--shared), tan(atan2(100cqw, var(--w))));
+	display: grid;
+	gap: calc(8 * var(--rpx));
+	justify-items: start;
+	min-width: 0;
+
+	> small {
+		color: var(--fg-soft-1);
+		font-size: var(--font-size-small);
+		font-weight: var(--font-weight-small);
+		line-height: 1.2;
+		/* cspell:ignore nums */
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
+
+		> b {
+			margin-right: var(--space-1);
+			color: var(--fg-color);
+			font-weight: var(--font-strong-small);
+		}
+	}
+
+	/* The room the frame takes on the page, once it is drawn smaller. */
+	> frame-room {
+		display: block;
+		width: calc(var(--w) * var(--scale));
+		height: calc(var(--h) * var(--scale));
+		transition:
+			width 900ms var(--ease-in-out-exponential-4),
+			height 900ms var(--ease-in-out-exponential-4);
+
+		> frame-glass {
+			display: block;
+			box-shadow: 0 0 0 calc(1px / var(--scale)) var(--fg-soft-3);
+			transform: scale(var(--scale));
+			transform-origin: 0 0;
+		}
+	}
+
+	&[data-pull] > frame-room > frame-glass {
+		overflow: hidden;
+		resize: both;
+		transition:
+			width 900ms var(--ease-in-out-exponential-4),
+			height 900ms var(--ease-in-out-exponential-4),
+			transform 900ms var(--ease-in-out-exponential-4);
+
+		&:active {
+			transition: none;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		> frame-room,
+		&[data-pull] > frame-room > frame-glass {
+			transition: none;
+		}
+	}
+}

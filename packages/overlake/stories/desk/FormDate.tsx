@@ -19,6 +19,7 @@ import {
 	weekdayOf,
 } from "../../src/dates.ts"
 import { formDateAtoms, formTextAtoms } from "./form-state.ts"
+import { NoiseGrain } from "../../src/NoiseGrain.tsx"
 import { SkyWindow } from "../../src/SkyWindow.tsx"
 import css from "./FormDate.module.css"
 
@@ -190,6 +191,7 @@ export function FormDate(props: { name: string; label: string }): SpaElement {
 					event.preventDefault()
 				}}
 			>
+				<NoiseGrain />
 				<header>
 					<SkyWindow depth="tile" />
 					{[0, 1, 2].map((ahead) => (

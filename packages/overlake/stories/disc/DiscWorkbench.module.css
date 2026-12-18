@@ -115,7 +115,8 @@ disc-workbench.class {
 					padding: 0;
 					border: 0;
 					background: none;
-					color: color-mix(in srgb, currentcolor 62%, transparent);
+					/* As soft as large type may be on the sky by day: 4.5 to 1. */
+					color: color-mix(in srgb, currentcolor 78%, transparent);
 					font: inherit;
 					text-transform: inherit;
 					cursor: pointer;
@@ -356,8 +357,9 @@ disc-workbench.class {
 				margin-top: var(--air);
 			}
 
+			/* Two pivots stand one over the other here: the lower is a size under. */
 			> bench-words {
-				--words-heading: calc(26 * var(--rpx));
+				--words-heading: var(--font-size-medium);
 				padding-top: 0;
 			}
 
@@ -377,6 +379,8 @@ disc-workbench.class {
 	 */
 	@container (min-aspect-ratio: 5/4) and (min-width: 100rem) {
 		> bench-frame {
+			/* Room for every name of the words' pivot: nothing is cut for a picture. */
+			--least: 21rem;
 			--live: min(23cqw, 27rem);
 			--rest: calc(
 				2 * var(--edge) + 2 * var(--air) + 2 * var(--space-2) + var(--live)

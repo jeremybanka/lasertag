@@ -10,8 +10,9 @@ import css from "./DeskRow.module.css"
  * its own column so a whole list reads down as well as across.
  *
  * It has the desktop's four states and no others. The cursor lifts its text
- * to full strength and marks its edge; selection fills it with the accent. A
- * flag is a small square of the accent, and an unread row is heavier.
+ * to full strength and marks its edge; selection bars both edges with the
+ * accent and washes the row with it. A flag is a small square of the accent,
+ * and an unread row is heavier.
  *
  * Someone's name has their seal before it, the same one in every list, so a
  * person can be found down a column, or across three, without reading.
