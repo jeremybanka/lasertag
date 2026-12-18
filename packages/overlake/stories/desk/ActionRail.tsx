@@ -13,13 +13,10 @@ import {
 } from "./desk-state.ts"
 import { HintPlate } from "./HintPlate.tsx"
 
-/** How tall a hint on the rail is, and its key, in CSS pixels. */
-const HEIGHT = 18
-
 /**
- * How much of the rail lies on its own row, in CSS pixels. Enough that its
- * words sit in the space between two lines of type and not on the line
- * beneath; no more, so the row it belongs to stays whole.
+ * How much of the rail lies on its own row, in CSS pixels: the space a row
+ * has under its type, so that the rows beneath need part no further than
+ * they must, and the row it belongs to stays whole.
  */
 const HOLD = 4
 
@@ -28,6 +25,9 @@ const HOLD = 4
  * pixels. It is never wider than its row, so on a narrow one the hints go
  * to a second line. Over the row above only when there is no room below,
  * and slid along to stay inside the window.
+ *
+ * The rows on that side part to let it in. It tells the list how far, which
+ * is however tall it came out.
  */
 const MIDDLEWARE = [
 	offset(-HOLD),
@@ -39,13 +39,16 @@ const MIDDLEWARE = [
 	flip({ fallbackPlacements: [`top-start`] }),
 	shift({ padding: 6 }),
 	{
-		// Which way it went, for the folded row it lies over to step back.
-		name: `side`,
-		fn: ({ placement, elements }) => {
+		name: `part`,
+		fn: ({ placement, elements, rects }) => {
 			if (elements.reference instanceof HTMLElement) {
 				elements.reference.dataset[`rail`] = placement.startsWith(`top`)
 					? `over`
 					: `under`
+				elements.reference.parentElement?.style.setProperty(
+					`--rail-room`,
+					`${rects.floating.height - HOLD}px`,
+				)
 			}
 			return {}
 		},
@@ -83,7 +86,6 @@ export function ActionRail(): SpaElement {
 			role="group"
 			aria-label="Do to this row"
 			data-open={getHint().open ? `` : undefined}
-			style={{ "--hint-height": `${HEIGHT}px`, "--hint-key": `${HEIGHT}px` }}
 			floating:reference={anchor()}
 			floating:placement="bottom-start"
 			floating:middleware={MIDDLEWARE}

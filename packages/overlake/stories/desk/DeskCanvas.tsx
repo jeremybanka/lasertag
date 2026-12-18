@@ -36,6 +36,14 @@ const PLATE: HintPlates = {
 	compact: HINT_PLATE.compact,
 }
 
+/** On a phone a hint is a word to touch, and is never cut down to a key. */
+const TOUCH_PLATE: HintPlates = {
+	full: { width: 88, height: 48 },
+	compact: { width: 88, height: 48 },
+}
+/** Where there are no keys, as the stylesheets have it. */
+const KEYLESS = `(pointer: coarse), (width < 41rem)`
+
 /** How far a mark's name reaches from its point: right, and up or down. */
 const NAME = { reach: 60, rise: 10 }
 
@@ -47,6 +55,13 @@ const LEGEND: [keys: string, use: string][] = [
 	[`z`, `undo`],
 	[`shift z`, `redo`],
 	[`right-click`, `ask`],
+]
+
+/** What a phone has in place of the keys: the same things, to touch. */
+const ACTS: [label: string, act: () => void][] = [
+	[`grid`, toggleCanvasGrid],
+	[`undo`, undoCanvas],
+	[`redo`, redoCanvas],
 ]
 
 /**
@@ -61,13 +76,16 @@ const LEGEND: [keys: string, use: string][] = [
  * or on a right-click, or on Tab, which asks for hints everywhere on the
  * desk. `?` turns them off and on. In the last pixels of the right or the
  * bottom edge, where nothing would fit, they are cut down to their keys and
- * step back just far enough to be whole. A mark's name steps back while
- * hints lie over it, as a row does under the action rail.
+ * step back just far enough to be whole. A mark whose name would be under
+ * them says it on its other side instead.
  *
  * What a key does is said by the mark it leaves, where it leaves it.
  *
  * Undo and redo are about the whole sheet, not the point under the pointer,
  * so they are not among the hints there: their keys are along the bottom.
+ *
+ * On a phone a touch asks for the hints, which are words with no keys, and
+ * what is along the bottom is buttons.
  */
 export function DeskCanvas(props: { start?: `hints` }): SpaElement {
 	const getMarks = useGetter(canvasMarksAtom)
@@ -119,12 +137,13 @@ export function DeskCanvas(props: { start?: `hints` }): SpaElement {
 			below: sheet.clientHeight - y - EDGE,
 		}
 		const at = { x, y }
-		const layout = placeHints(commands.length, room, PLATE)
+		const plate = matchMedia(KEYLESS).matches ? TOUCH_PLATE : PLATE
+		const layout = placeHints(commands.length, room, plate)
 		if (layout !== undefined) {
 			setState(canvasHintAtom, { open: true, x, y, at, layout })
 			return
 		}
-		const squeezed = squeezeHints(commands.length, room, PLATE)
+		const squeezed = squeezeHints(commands.length, room, plate)
 		if (squeezed === undefined) return
 		setState(canvasHintAtom, {
 			open: true,
@@ -205,9 +224,21 @@ export function DeskCanvas(props: { start?: `hints` }): SpaElement {
 			onPointerLeave={() => {
 				clearTimeout(dwell)
 			}}
-			onClick={() => {
+			onClick={(event) => {
 				clearTimeout(dwell)
+				const open = getState(canvasHintAtom).open
 				closeCanvasHint()
+				// A finger asks with a touch: it has no rest, and no other button.
+				const touched =
+					event instanceof PointerEvent && event.pointerType === `touch`
+				const onSheet =
+					event.target instanceof Element && sheet?.contains(event.target)
+				if (sheet === null || open || !touched || !onSheet) return
+				const box = sheet.getBoundingClientRect()
+				spring(
+					Math.round(event.clientX - box.left),
+					Math.round(event.clientY - box.top),
+				)
 			}}
 			onContextMenu={(event) => {
 				// The hints are the menu: there is not another one behind them.
@@ -295,6 +326,13 @@ export function DeskCanvas(props: { start?: `hints` }): SpaElement {
 						</span>
 					))}
 				</canvas-keys>
+				<canvas-acts>
+					{ACTS.map(([label, act]) => (
+						<button key={label} type="button" tabIndex={-1} onClick={act}>
+							{label}
+						</button>
+					))}
+				</canvas-acts>
 			</footer>
 		</desk-canvas>
 	)

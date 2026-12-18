@@ -1,7 +1,4 @@
-/*
- * Lines are solid ink in a faint picture, so nothing shows where two meet.
- * Cut paper is the other way about: each sheet is faint, and they build.
- */
+/* Lines are solid ink in a faint picture, so nothing shows where two meet. */
 contour-backdrop.class {
 	position: absolute;
 	inset: 0;
@@ -18,15 +15,5 @@ contour-backdrop.class {
 		stroke-width: var(--contour-width, 1.2);
 		stroke-linecap: round;
 		stroke-linejoin: round;
-	}
-
-	&[data-form="bands"] > svg {
-		opacity: 1;
-		fill: var(--fg-color);
-		fill-rule: evenodd;
-		fill-opacity: calc(
-			var(--contour-strength, 0.12) / (var(--contour-levels) * 0.4)
-		);
-		stroke: none;
 	}
 }

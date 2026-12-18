@@ -285,14 +285,14 @@ Sizes are exact minified and level-9 gzip JavaScript byte counts. Declarations, 
 
 | Import                 | Minified JS |  Gzip JS |
 | ---------------------- | ----------: | -------: |
-| `overlake`             |   158,446 B | 60,105 B |
+| `overlake`             |   158,116 B | 59,915 B |
 | `overlake/foundations` |    20,065 B |  7,508 B |
 
 ### Usage examples
 
 | Recipe       | Entry                       | Minified JS |  Gzip JS |
 | ------------ | --------------------------- | ----------: | -------: |
-| start screen | `examples/start-screen.tsx` |    68,273 B | 27,645 B |
+| start screen | `examples/start-screen.tsx` |    68,291 B | 27,660 B |
 
 Report maintained with [tonnage](https://github.com/jeremybanka/tonnage).
 
@@ -596,15 +596,14 @@ ground, `--bg-sky`, instead of the page color, so `paintSkyBehind({ within:
 "[data-sky]" })` turns every `data-sky` surface into a `--bg-sky` surface
 with the weather in it. `ground` names another token to start from instead.
 Those surfaces should have no background of
-their own. A story asks Storybook for this with its `sky` parameter, as
-Experiments/Backdrops/Sky As Mask does.
+their own. A story asks Storybook for this with its `sky` parameter.
 
 It also works as a panorama's `backdrop`. Give the panorama `distant` and the
 backdrop is barely wider than the window and barely moves, as something very
 far away should. It also works inside a tile, as a window onto the sky. A tile like that
 wants `--color-tile: var(--bg-color)` and `--color-on-tile: var(--fg-color)`,
-so its text is the ink, which is checked against the strongest wash; Storybook
-shows both under Experiments/Backdrops.
+so its text is the ink, which is checked against the strongest wash. Storybook
+shows it under Tiles/Weather Tiles.
 
 #### Windows onto the sky (experimental)
 
@@ -662,8 +661,8 @@ are where it starts and ends, in shares of the screen, so
 `<SkyLight x={[0.62, 0.82]} />` is a strip from the top edge to the bottom
 one, and `lean={0.36}` slants it into a parallelogram.
 
-It should leave flat ground on at least two sides. Between opposite edges it
-sits best, touching no edge is fine, and a corner is only acceptable.
+It touches no edge of the screen, or one edge, or two that are opposite, and
+never a corner. Between opposite edges it sits best.
 Keep type off it unless its `depth` is `type`, use one to a screen, and leave it plain: in the moodboard
 that settled this, steps, folds, sashes, louvers and thick walls all lost.
 
@@ -673,11 +672,11 @@ that settled this, steps, folds, sashes, louvers and thick walls all lost.
 is always the same land. It levels off around anything marked `data-clear`
 (or whatever `clear` selects), so the lines bend round type rather than run
 under it. `relief={reliefToward("corner")}` raises the land only toward the
-far edges, `hill` raises it under the pointer, and `form` draws it as `lines`,
-`bands` of tint like cut paper, or `ticks`.
+far edges, `hill` raises it under the pointer, and `form` draws it as `lines`
+or `ticks`.
 
 It is the ink, faintly, and it belongs on flat ground, not in a window. One
-texture to a screen, with or without a skylight. Experiments/Skylights in Storybook shows the
+texture to a screen, with or without a skylight. Skylights in Storybook shows the
 combinations that work.
 
 #### Sigils (experimental)
@@ -751,12 +750,11 @@ between the page and the third wash, so text on it keeps its contrast.
 `cell` is a cell's size in reference pixels (12),
 and `bleed` how many cells past the content the frost reaches (6); the frost
 draws outside the pane's box, so leave it that much room. `frostPattern`
-gives the cells on their own. Storybook's Experiments/Backdrops/Frosted shows
-it on a desktop page.
+gives the cells on their own.
 
 ## The desk (experimental)
 
-Experiments/Desktop in Storybook is a prototype of the same language for a
+Desktop in Storybook is a prototype of the same language for a
 mouse, a keyboard and a trackpad. It lives in `stories/desk` and is not part
 of the library yet. What it tries:
 

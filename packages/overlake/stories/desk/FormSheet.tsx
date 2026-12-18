@@ -49,7 +49,8 @@ const LEGEND: SheetKey[] = [
  * control of a column turns to the next column, and so does Tab.
  *
  * `columns` is the title of each column, in order. `keys` is the line of
- * keys at the bottom, for a sheet that has its own.
+ * keys at the bottom, for a sheet that has its own. A phone has no such line:
+ * every control on the sheet is one to touch.
  */
 export function FormSheet(props: {
 	title: string

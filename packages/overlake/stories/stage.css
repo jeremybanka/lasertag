@@ -51,6 +51,7 @@ demo-phone {
 	display: block;
 	position: relative;
 	width: calc(480 * var(--rpx));
+	max-width: 100%;
 	height: calc(800 * var(--rpx));
 	max-height: 100vh;
 	overflow: hidden;
@@ -150,56 +151,6 @@ demo-glyph > small {
 	line-height: 1.2;
 }
 
-demo-clock {
-	display: grid;
-	grid-template-columns: repeat(12, minmax(0, 1fr));
-	gap: var(--space-quarter);
-}
-
-demo-hue {
-	display: grid;
-	gap: var(--space-quarter);
-}
-
-demo-hue > small,
-demo-chip > small {
-	color: var(--fg-soft-2);
-	font-size: calc(13 * var(--rpx));
-	font-weight: var(--font-weight-small);
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-}
-
-demo-scale {
-	display: grid;
-}
-
-demo-swatch {
-	display: block;
-	height: calc(14 * var(--rpx));
-}
-
-demo-swatch[data-true] {
-	height: calc(56 * var(--rpx));
-}
-
-demo-palette {
-	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(calc(110 * var(--rpx)), 1fr));
-	gap: var(--space-1);
-}
-
-demo-chip {
-	display: grid;
-	gap: var(--space-quarter);
-}
-
-demo-chip > demo-swatch {
-	height: calc(56 * var(--rpx));
-	box-shadow: 0 0 0 1px var(--bg-soft-2);
-}
-
 /* One sample screen per palette, side by side. */
 demo-board {
 	display: flex;
@@ -243,7 +194,7 @@ demo-board[data-four] > demo-sample {
 	}
 }
 
-/* One backdrop experiment: a labelled window with room for the fade. */
+/* One treatment of a ground: a labelled window. */
 demo-plate {
 	display: block;
 	position: relative;
@@ -279,25 +230,12 @@ demo-temperature {
 	font-weight: 245;
 }
 
-/* A desktop page of dense content, with room around each block for frost. */
+/* A desktop page: panes side by side, with room around them. */
 demo-desk {
 	display: flex;
 	flex-direction: column;
 	gap: var(--space-2);
 	padding: calc(48 * var(--rpx)) calc(72 * var(--rpx));
-}
-
-demo-desk-columns {
-	display: grid;
-	grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-	align-items: start;
-	gap: calc(120 * var(--rpx));
-}
-
-demo-desk-columns demo-stack {
-	display: flex;
-	flex-direction: column;
-	gap: var(--space-1);
 }
 
 /* The disc workbench: a whole window, and windows of other sizes. */
@@ -313,4 +251,14 @@ demo-charts {
 		repeat(auto-fit, minmax(min(100%, calc(420 * var(--rpx))), 1fr));
 	gap: var(--space-4) var(--space-4);
 	max-width: calc(1500 * var(--rpx));
+}
+
+/* The line in capitals by itself, as `PageHeader` and the pivot set it. */
+demo-capitals {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-1);
+	font-size: var(--font-size-normal);
+	font-weight: var(--font-strong-normal);
+	text-transform: uppercase;
 }

@@ -19,7 +19,8 @@ import { tilt } from "./tilt.ts"
  * `sign` is the name of the person or document the tile is. The sign made
  * from it stands in the upper-right corner: half the tile across on a tile
  * with no picture, where it is the face, and tiny and white over a picture,
- * where it says who this is on any screen that shows only signs.
+ * where it says who this is on any screen that shows only signs. A `count`
+ * lies over the corner of the larger one, and does not move it.
  *
  * Inside a `data-grain` scope each tile has grain of its own.
  */

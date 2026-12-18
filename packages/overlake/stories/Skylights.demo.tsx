@@ -316,18 +316,6 @@ export function RaiseAHill(): SpaElement {
 	)
 }
 
-/** The same kind of land as flat steps of tint. */
-export function CutPaper(): SpaElement {
-	return (
-		<Screen>
-			<ContourBackdrop form="bands" seed={9} />
-			<Place x={8} y={14} width={50} narrow={{ x: 6, y: 8, width: 88 }}>
-				<Title title="lookout" note="Elevation 1,240&nbsp;ft" />
-			</Place>
-		</Screen>
-	)
-}
-
 /**
  * A slit of sky on a busy screen, and land kept to its empty side. The
  * folders, the letters and the open one stand side by side where there is
@@ -497,21 +485,15 @@ export function StartOnTheLand(): SpaElement {
 	)
 }
 
-/** Cut paper, one narrow blade of sky, and a text to read. */
+/** One narrow blade of sky, land to its right, and a text to read. */
 export function Reading(): SpaElement {
 	return (
 		<Screen>
-			<ContourBackdrop
-				form="bands"
-				seed={23}
-				scale={480}
-				levels={12}
-				strength={0.07}
-			/>
+			<ContourBackdrop seed={23} relief={reliefToward(`corner`)} />
 			<Light
-				x={[0.66, 0.74]}
+				x={[0.62, 0.7]}
 				lean={0.3}
-				narrow={{ x: [0.78, 0.88], lean: 0.05 }}
+				narrow={{ x: [0.76, 0.86], lean: 0.05 }}
 			/>
 			<Place x={8} y={10} width={50} narrow={{ x: 6, y: 7, width: 68 }}>
 				<Title title="past the footbridge" />

@@ -17,9 +17,9 @@ export type Span = readonly [from: number, to: number]
  * sides: how far they go sideways for each pixel they climb, with `x` where
  * they meet its foot.
  *
- * It should leave flat ground on at least two sides. A strip between opposite
- * edges sits best, and one that touches no edge is fine. Keep it one plain shape,
- * and use one to a screen. Keep type off it, unless `depth` is `type`, which
+ * It touches no edge of the screen, or one, or two that are opposite, and
+ * never a corner. A strip between opposite edges sits best. Keep it one plain
+ * shape, and use one to a screen. Keep type off it, unless `depth` is `type`, which
  * holds the sky to where a few large words can be read.
  *
  * It sits wherever it falls in the painting order, so give the content over

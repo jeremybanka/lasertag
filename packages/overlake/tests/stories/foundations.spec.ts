@@ -140,6 +140,14 @@ test(`the context menu is a menu: the arrows walk it and come round`, async ({
 	const item = (name: string): Locator =>
 		menu.locator(`[role="menuitem"]`, { hasText: name })
 	await expect(item(`pin to start`)).toBeFocused()
+	// It lines up with what it is for, and leaves it in view.
+	const row = await target.boundingBox()
+	const sheet = await page.locator(`context-menu dialog[open]`).boundingBox()
+	expect(Math.abs((sheet?.x ?? 0) - (row?.x ?? 99))).toBeLessThanOrEqual(1)
+	expect(
+		(sheet?.y ?? 0) >= (row?.y ?? 0) + (row?.height ?? 0) - 1 ||
+			(sheet?.y ?? 0) + (sheet?.height ?? 0) <= (row?.y ?? 0) + 1,
+	).toBe(true)
 	// `edit` is disabled here, so the cursor passes over it.
 	await page.keyboard.press(`ArrowDown`)
 	await expect(item(`delete`)).toBeFocused()
@@ -219,7 +227,7 @@ test(`the desk's picker announces the item it has lit, and the pointer lights it
 	page,
 }) => {
 	await page.setViewportSize({ width: 1280, height: 900 })
-	await open(page, `experiments-desktop--control-set`)
+	await open(page, `desktop--control-set`)
 	const field = page.locator(`form-picker input`).first()
 	await field.click()
 	await page.keyboard.type(`har`)
@@ -243,7 +251,7 @@ test(`a desk gutter dragged sideways widens one column at its neighbor's cost`, 
 	page,
 }) => {
 	await page.setViewportSize({ width: 1440, height: 900 })
-	await open(page, `experiments-desktop--desk`)
+	await open(page, `desktop--desk`)
 	await page.locator(`desk-row`).first().hover({ trial: true })
 	const columns = page.locator(`desk-space[data-current] desk-column`)
 	const widths = (): Promise<number[]> =>

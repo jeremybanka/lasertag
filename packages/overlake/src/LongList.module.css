@@ -50,7 +50,7 @@ long-list.class {
 	 * the page color at nine parts in ten, so nothing reads between the
 	 * squares. Filed by letter, it is four squares across, each the group
 	 * header's square grown to fill its place; a letter with nothing filed
-	 * under it is grey. The squares are as large as lets every row of them
+	 * under it is barely there. The squares are as large as lets every row of them
 	 * onto the screen at once. They swing down from 60 degrees in 85ms.
 	 */
 	> jump-list {
@@ -97,8 +97,8 @@ long-list.class {
 				line-height: 1;
 
 				&[aria-disabled="true"] {
-					background: var(--fg-faint);
-					color: var(--fg-soft-2);
+					background: color-mix(in srgb, var(--fg-color) 6%, transparent);
+					color: var(--fg-faint);
 					cursor: default;
 				}
 			}

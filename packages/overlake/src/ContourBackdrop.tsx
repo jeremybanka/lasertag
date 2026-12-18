@@ -3,9 +3,7 @@ import { onCleanup, onMount } from "@atom.io/spa"
 
 import css from "./ContourBackdrop.module.css"
 import type { Box, Land, LandOptions } from "./contours.ts"
-import { landPaths, surveyLand } from "./contours.ts"
-
-const SVG = `http://www.w3.org/2000/svg`
+import { landPath, surveyLand } from "./contours.ts"
 
 /** How high the hill under the pointer stands, and how much of the way there it goes each frame. */
 const RISE = 0.34
@@ -19,8 +17,7 @@ const EASE = 0.14
  * than run under them: it finds them by `clear`, a selector looked for
  * beside it, `[data-clear]` unless given.
  *
- * `form` is `lines`, `bands` (flat steps of tint, like cut paper) or `ticks`
- * (hachures). `relief` says where there is land at all, from 0 to 1 at each
+ * `form` is `lines` or `ticks` (hachures). `relief` says where there is land at all, from 0 to 1 at each
  * share of the screen; `reliefToward("corner")` raises it only toward the
  * far edges, which suits a screen with type on one side. With `hill` the
  * land rises under the pointer, and stays level under the type.
@@ -35,7 +32,7 @@ const EASE = 0.14
 export function ContourBackdrop(
 	props: ForwardableProps<
 		Partial<Omit<LandOptions, `index` | `style`>> & {
-			form?: `bands` | `lines` | `ticks`
+			form?: `lines` | `ticks`
 			clear?: string
 			hill?: boolean
 			strength?: number
@@ -43,8 +40,9 @@ export function ContourBackdrop(
 	>,
 ): SpaElement {
 	const form = props.form ?? `lines`
-	const levels = props.levels ?? (form === `bands` ? 14 : 18)
+	const levels = props.levels ?? 18
 	let picture: SVGSVGElement | null = null
+	let line: SVGPathElement | null = null
 	let sizes: ResizeObserver | null = null
 	let land: Land | null = null
 	let frame = 0
@@ -54,14 +52,7 @@ export function ContourBackdrop(
 	const draw = () => {
 		if (!picture || !land) return
 		const radius = picture.clientHeight * 0.14
-		const paths = landPaths(land, { ...now, radius })
-		while (picture.childElementCount > paths.length) picture.lastChild?.remove()
-		while (picture.childElementCount < paths.length) {
-			picture.append(document.createElementNS(SVG, `path`))
-		}
-		paths.forEach(({ path }, index) => {
-			picture?.children[index]?.setAttribute(`d`, path)
-		})
+		line?.setAttribute(`d`, landPath(land, { ...now, radius }))
 	}
 
 	const survey = () => {
@@ -92,7 +83,7 @@ export function ContourBackdrop(
 			bounds.height,
 			{
 				seed: props.seed ?? 1,
-				scale: props.scale ?? (form === `bands` ? 460 : 330),
+				scale: props.scale ?? 330,
 				levels,
 				style: form,
 				relief: props.relief,
@@ -149,18 +140,22 @@ export function ContourBackdrop(
 		<contour-backdrop
 			class={css.class}
 			aria-hidden="true"
-			data-form={form}
 			style={{
 				"--contour-strength": props.strength,
 				"--contour-width": props.width,
-				"--contour-levels": levels,
 			}}
 		>
 			<svg
 				ref={(element) => {
 					picture = element
 				}}
-			/>
+			>
+				<path
+					ref={(element) => {
+						line = element
+					}}
+				/>
+			</svg>
 		</contour-backdrop>
 	)
 }

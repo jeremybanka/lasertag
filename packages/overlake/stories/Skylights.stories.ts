@@ -1,12 +1,12 @@
 import type { Meta } from "@storybook/html-vite"
 
+import { SkyPanes } from "./Backdrops.demo.tsx"
 import {
 	Arriving,
 	BetweenSailings,
 	Blade,
 	Column,
 	CrossesOnTheGlass,
-	CutPaper,
 	DayInParts,
 	DocumentsAsSigils,
 	Horizon,
@@ -24,15 +24,15 @@ import {
 } from "./Skylights.demo.tsx"
 import { stage } from "./SpaStage.ts"
 
-const meta: Meta = { title: "Experiments/Skylights" }
+const meta: Meta = { title: "Skylights" }
 export default meta
 
+export const Panes = stage(SkyPanes)
 export const ColumnOfSky = stage(Column)
 export const HorizonSlot = stage(Horizon)
 export const LeaningBlade = stage(Blade)
 export const ContoursFromTheEdge = stage(LandFromTheEdge)
 export const ContoursUnderThePointer = stage(RaiseAHill)
-export const ContoursAsCutPaper = stage(CutPaper)
 export const Mail = stage(MailAtWork)
 export const Start = stage(StartOnTheLand)
 export const Reader = stage(Reading)

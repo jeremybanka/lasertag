@@ -1,7 +1,6 @@
 /*
- * A line of hints under the cursor row, set small. It has no ground: the
- * hints are type, set off from the row beneath the way every hint is, by a
- * second copy in the ground color.
+ * A line of hints under the cursor row, set small. It has no ground and
+ * needs none: the rows beneath part, and the hints lie on the page between.
  *
  * Floating UI places it: it owns `position`, `top`, `left` and `translate`
  * here, so the slots the plates sit in are what move when it opens.
@@ -11,6 +10,8 @@ action-rail.class {
 	top: 0;
 	left: 0;
 	z-index: 2;
+	--hint-height: 18px;
+	--hint-key: 18px;
 	--hint-type: calc(16 * var(--rpx));
 	--hint-offset: 1px;
 	--hint-padding: 0 calc(12 * var(--rpx)) 0 0;
@@ -21,6 +22,13 @@ action-rail.class {
 	/* In from the cursor's bar and the flag's column, to where the row's type starts. */
 	padding-left: calc(30 * var(--rpx));
 	visibility: hidden;
+
+	/* Under a finger the hints are buttons and nothing else, as tall as one. */
+	@media (pointer: coarse) {
+		--hint-height: calc(64 * var(--rpx));
+		--hint-type: var(--font-size-normal);
+		--hint-padding: 0 calc(20 * var(--rpx)) 0 0;
+	}
 
 	&[data-open] {
 		visibility: visible;

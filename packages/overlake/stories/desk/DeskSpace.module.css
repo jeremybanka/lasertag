@@ -32,6 +32,7 @@ desk-space.class {
 		}
 
 		> kbd {
+			display: var(--desk-keys, inline);
 			color: var(--color-accent);
 			font: inherit;
 			font-size: var(--font-size-small);
@@ -91,18 +92,16 @@ desk-space.class {
 		 * cursor is in, and the header above lists the rest.
 		 */
 		overflow: hidden;
-		opacity: calc(1 - var(--desk-greek, 0) * 0.35);
+		/*
+		 * Far away every row is still there, from the first to the last, and
+		 * all of it as faint as a watermark, so the name over it is read
+		 * first and the shape of the day after.
+		 */
+		opacity: calc(1 - var(--desk-greek, 0) * 0.8);
 		/* The rest of a very wide window is the sky's, which `DeskWorld` opens. */
 		@container (min-width: 118rem) {
 			padding-right: calc(100cqw - 110rem + var(--space-3));
 		}
-
-		/* Far away, the columns show only under the name. */
-		mask-image: linear-gradient(
-			to bottom,
-			transparent calc(var(--desk-greek, 0) * 52%),
-			#000 calc(var(--desk-greek, 0) * 62%)
-		);
 
 		/* Drag to trade width between the columns either side. */
 		> desk-gutter {
@@ -149,7 +148,7 @@ desk-space.class {
 			position: absolute;
 			top: 4.5cqw;
 			right: 5cqw;
-			display: grid;
+			display: var(--desk-keys, grid);
 			place-items: center;
 			/* Small windows make small panes: the figure is never under 12 pixels as it is seen. */
 			width: max(9cqw, calc(22px / var(--desk-scale, 1)));

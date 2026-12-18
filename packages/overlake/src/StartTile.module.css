@@ -71,6 +71,8 @@ start-tile.class {
 			position: absolute;
 			top: var(--space-1);
 			right: var(--space-1);
+			/* Over the sign, which has the same corner. */
+			z-index: 1;
 			display: grid;
 			place-items: center;
 			min-width: var(--space-3);
@@ -81,6 +83,8 @@ start-tile.class {
 			font-size: var(--font-size-normal);
 			font-weight: var(--font-strong-normal);
 			line-height: 1;
+			/* It has a ground of its own, so it needs no lift off a picture. */
+			text-shadow: none;
 		}
 
 		/*
@@ -105,8 +109,13 @@ start-tile.class {
 			);
 		}
 
-		/* A count has the corner, and the sign stands beside it. */
-		> data + tile-sign {
+		/*
+		 * A count lies over the sign's corner and the sign stays where it is: it
+		 * is the same at every quarter turn, so the three corners in view say
+		 * all of it. Only a sign small enough to be wholly under the count, as
+		 * one over a picture is, stands beside it.
+		 */
+		&[data-picture] > data + tile-sign {
 			right: calc(var(--space-1) + var(--space-3) + var(--space-half));
 		}
 

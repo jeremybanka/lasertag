@@ -3,7 +3,7 @@ import type { Meta } from "@storybook/html-vite"
 import { Bench, Continuum, Family } from "./DiscWorkbench.demo.tsx"
 import { stage } from "./SpaStage.ts"
 
-const meta: Meta = { title: "Experiments/Disc Workbench" }
+const meta: Meta = { title: "Disc Workbench" }
 export default meta
 
 export const Workbench = stage(Bench)

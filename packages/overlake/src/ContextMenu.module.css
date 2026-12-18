@@ -17,9 +17,23 @@ context-menu.class {
 	}
 
 	> dialog {
-		--menu-width: min(calc(480 * var(--rpx)), 100vw);
+		/*
+		 * It starts where its target does, or under a mouse that is far along
+		 * it, and is moved left of there only as far as keeps all of it in the
+		 * window. Where the window is too narrow for that, it gives up width
+		 * and not its place.
+		 */
+		--menu-width: calc(480 * var(--rpx));
+		--menu-start: min(
+			var(--menu-left, 0px),
+			max(
+				min(var(--menu-lead, 0px), 100vw - 320 * var(--rpx)),
+				100vw - var(--menu-width)
+			)
+		);
 		position: fixed;
-		width: var(--menu-width);
+		left: var(--menu-start);
+		width: min(var(--menu-width), 100vw - var(--menu-start));
 		max-width: none;
 		max-height: none;
 		margin: 0;

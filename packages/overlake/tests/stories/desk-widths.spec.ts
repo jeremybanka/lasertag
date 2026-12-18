@@ -1,7 +1,7 @@
 import type { Locator, Page } from "@playwright/test"
 import { expect, test } from "@playwright/test"
 
-const STORY = `/iframe.html?id=experiments-desktop--desk&viewMode=story&globals=skyShows:off;grain:off`
+const STORY = `/iframe.html?id=desktop--desk&viewMode=story&globals=skyShows:off;grain:off`
 
 async function open(page: Page, width: number): Promise<void> {
 	await page.setViewportSize({ width, height: 800 })
@@ -54,14 +54,37 @@ for (const width of [390, 600, 900]) {
 		// What a message is about is never squeezed away to make room.
 		const about = column(page, 0).locator(`desk-row > span`).first()
 		expect((await about.boundingBox())?.width).toBeGreaterThan(60)
-		// The place and the keys share the bar without lying on each other.
+		// The place and what is beside it share the bar, neither on the other. A
+		// phone has things to touch there, and is told of no keys anywhere.
+		const phone = width < 656
 		const place = await page.locator(`status-place`).boundingBox()
-		const keys = await page.locator(`status-keys`).boundingBox()
+		const beside = await page
+			.locator(phone ? `status-acts` : `status-keys`)
+			.boundingBox()
 		expect((place?.x ?? 0) + (place?.width ?? 0)).toBeLessThanOrEqual(
-			keys?.x ?? 0,
+			beside?.x ?? 0,
 		)
+		const keys = await page
+			.locator(`desk-world kbd`)
+			.evaluateAll(
+				(all) => all.filter((key) => key.getClientRects().length > 0).length,
+			)
+		expect(keys > 0).toBe(!phone)
 	})
 }
+
+test(`a phone zooms, and opens the command line, by its buttons`, async ({
+	page,
+}) => {
+	await open(page, 390)
+	const world = page.locator(`desk-world`)
+	await page.getByRole(`button`, { name: `zoom`, exact: true }).click()
+	await expect(world).toHaveAttribute(`data-zoom`, `out`)
+	await page.getByRole(`button`, { name: `zoom`, exact: true }).click()
+	await expect(world).toHaveAttribute(`data-zoom`, `in`)
+	await page.getByRole(`button`, { name: `say`, exact: true }).click()
+	await expect(page.getByLabel(`Command`, { exact: true })).toBeFocused()
+})
 
 test(`a 1440 pixel window has every column, wide enough to read`, async ({
 	page,

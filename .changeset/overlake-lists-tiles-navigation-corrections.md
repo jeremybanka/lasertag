@@ -2,14 +2,14 @@
 "overlake": minor
 ---
 
-📐 One left edge. `PageHeader` no longer indents itself: the application's name starts on the left edge of whatever holds the header, as the page under it does, and a `PanoramaItem`'s header and content share an edge too. A title too long for a phone is set a size smaller, and heavier to keep its strokes, so that it is never cut off.
+📐 One left edge. `PageHeader` no longer indents itself: the application's name starts on the left edge of whatever holds the header, as the page under it does, and a `PanoramaItem`'s header and content share an edge too. A title too long for a phone is set a size smaller, and heavier to keep its strokes, so that it is never cut off. The name stands clear of the title under it, there and over a `PivotView`.
 
 🖱️ A mouse drags a `PanoramaView`. On letting go it settles on the nearest section, or the next one after a flick.
 
-🔲 `LiveTile` always shows its name in its lower left corner, as a `StartTile` does. While the title block is half way over, the artwork draws back whole into the half it leaves. A long title is set smaller, not cut. `CountBadge` and a tile's count are square.
+🔲 `LiveTile` always shows its name in its lower left corner, as a `StartTile` does. While the title block is half way over, the artwork draws back whole into the half it leaves. A long title is set smaller, not cut. `CountBadge` and a tile's count are square, and a count lies over the corner of a tile's sign without moving it, and no longer takes the shadow of a name over a picture.
 
 ⌨️ A feathered `TurnstileView` gives the keys to the page that arrives, as a plain one does, and going back gives them to the control the page was left by.
 
-🗂️ `LongList` pins only a header's square: there is no band behind it. `GroupHeader` is a window onto the sky, as a tile is. The jump list shows every row at once, and the list under it no longer reads through. `ListRow` takes `trailing`, for a count at the row's far end.
+🗂️ `LongList` pins only a header's square: there is no band behind it. `GroupHeader` is a window onto the sky, as a tile is. The jump list shows every row at once, and the list under it no longer reads through. Letters with nothing under them are barely there. `ListRow` takes `trailing`, for a count at the row's far end.
 
 ✏️ `TextBlock`'s `title-3` is strong, so that it leads the text it heads. The delete, skip, undo and redo glyphs no longer fill in at bar size.

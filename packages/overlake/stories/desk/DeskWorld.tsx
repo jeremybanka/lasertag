@@ -375,6 +375,10 @@ export function DeskWorld(props: { start?: `overview` | `rail` }): SpaElement {
 							? `toggle`
 							: `only`,
 				)
+				// A finger has no rest to ask with: its touch is the asking.
+				if (event instanceof PointerEvent && event.pointerType === `touch`) {
+					showRail(`pointer`)
+				}
 			}}
 			onKeyUp={(event) => {
 				// Alt alone opens the browser's menu on some systems.

@@ -11,7 +11,7 @@ import {
 import { Asking, Jumping, Lists } from "./DeskLists.demo.tsx"
 import { stage } from "./SpaStage.ts"
 
-const meta: Meta = { title: "Experiments/Desktop" }
+const meta: Meta = { title: "Desktop" }
 export default meta
 
 export const Desk = stage(Workbench)

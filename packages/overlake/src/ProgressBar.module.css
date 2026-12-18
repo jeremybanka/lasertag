@@ -46,16 +46,18 @@ progress-bar.class {
 	}
 
 	/*
-	 * The track is the ink at a fifth: enough to see where the line is going
-	 * on any sky, and well short of the line itself.
+	 * What is done is a bar, and what is left is a hairline along its foot.
+	 * The two are told apart by thickness and not by tone, since no tone
+	 * stands well clear of both the page and the fill on every sky.
 	 */
 	> progress {
 		appearance: none;
 		display: block;
 		width: 100%;
-		height: calc(4 * var(--rpx));
+		height: calc(5 * var(--rpx));
 		border: 0;
-		background: var(--border-soft-2);
+		background: linear-gradient(var(--border-soft-3) 0 0) bottom / 100% 1px
+			no-repeat;
 		color: var(--bar-line);
 
 		&::-webkit-progress-bar {

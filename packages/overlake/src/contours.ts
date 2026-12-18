@@ -11,7 +11,7 @@ export type LandOptions = {
 	width?: number | undefined
 	/** Every how many lines one is drawn heavier; 0 for none. */
 	index?: number | undefined
-	style?: `bands` | `lines` | `ticks` | undefined
+	style?: `lines` | `ticks` | undefined
 	/** Where the land is: 1 for full relief, 0 for flat. In shares of the screen. */
 	relief?: ((x: number, y: number) => number) | undefined
 }
@@ -122,25 +122,15 @@ export function reliefToward(
 /**
  * The line through every point at height `z`, as an SVG path. Each crossing
  * of a grid edge is a point, and the pieces between them are strung together
- * into as few runs as possible. With `close`, whatever is past the edges of
- * the land counts as lower, so every run is a closed shape to fill.
+ * into as few runs as possible.
  */
 export function contourPath(
 	heights: Float32Array,
 	columns: number,
 	rows: number,
 	z: number,
-	close = false,
 ): string {
-	const pad = close ? 1 : 0
-	const wide = columns + 2 * pad
-	const tall = rows + 2 * pad
-	const at = (i: number, j: number): number => {
-		const x = i - pad
-		const y = j - pad
-		if (x < 0 || y < 0 || x >= columns || y >= rows) return z - 1
-		return heights[y * columns + x] ?? 0
-	}
+	const at = (i: number, j: number): number => heights[j * columns + i] ?? 0
 	// An edge of the grid is named by the point it starts at: even numbers run
 	// right from it, odd ones run down. At most two pieces meet on an edge.
 	const joins = new Map<number, number[]>()
@@ -152,18 +142,18 @@ export function contourPath(
 		if (to) to.push(a)
 		else joins.set(b, [a])
 	}
-	for (let j = 0; j < tall - 1; j++) {
-		for (let i = 0; i < wide - 1; i++) {
+	for (let j = 0; j < rows - 1; j++) {
+		for (let i = 0; i < columns - 1; i++) {
 			const a = at(i, j) < z
 			const b = at(i + 1, j) < z
 			const c = at(i + 1, j + 1) < z
 			const d = at(i, j + 1) < z
 			if (a === b && b === c && c === d) continue
-			const start = (j * wide + i) * 2
+			const start = (j * columns + i) * 2
 			const ends: number[] = []
 			if (a !== b) ends.push(start)
 			if (b !== c) ends.push(start + 3)
-			if (c !== d) ends.push(start + wide * 2)
+			if (c !== d) ends.push(start + columns * 2)
 			if (a !== d) ends.push(start + 1)
 			for (let k = 0; k + 1 < ends.length; k += 2) {
 				join(ends[k] as number, ends[k + 1] as number)
@@ -172,13 +162,13 @@ export function contourPath(
 	}
 	const place = (edge: number): string => {
 		const start = edge >> 1
-		const i = start % wide
-		const j = (start - i) / wide
+		const i = start % columns
+		const j = (start - i) / columns
 		const from = at(i, j)
 		const to = edge & 1 ? at(i, j + 1) : at(i + 1, j)
 		const along = (z - from) / (to - from)
-		const x = (i - pad + (edge & 1 ? 0 : along)) * STEP
-		const y = (j - pad + (edge & 1 ? along : 0)) * STEP
+		const x = (i + (edge & 1 ? 0 : along)) * STEP
+		const y = (j + (edge & 1 ? along : 0)) * STEP
 		return `${x.toFixed(1)} ${y.toFixed(1)}`
 	}
 	const parts: string[] = []
@@ -235,40 +225,14 @@ function ticksPath(land: Land, heights: Float32Array): string {
 	return parts.join(``)
 }
 
-/** One path to draw, and whether it is a line or a flat step of color. */
-export type LandPath = { path: string; fill: boolean }
-
-/** The land as paths, all to be drawn in one ink. */
-export function landPaths(land: Land, hill?: Hill): LandPath[] {
+/** The land as one path, to be drawn in one ink. */
+export function landPath(land: Land, hill?: Hill): string {
 	const { columns, rows, options } = land
 	const { levels, style = `lines` } = options
 	const heights =
 		hill && Math.abs(hill.rise) > 0.002 ? raised(land, hill) : land.heights
-	if (style === `ticks`) {
-		return [{ path: ticksPath(land, heights), fill: false }]
-	}
-	const path = (z: number) => contourPath(heights, columns, rows, z)
-	if (style === `lines`) {
-		const lines = Array.from({ length: levels + 1 }, (_, n) => path(n / levels))
-		return [{ path: lines.join(``), fill: false }]
-	}
-	// Cut paper: a sheet for each step away from the shelf type sits on, up
-	// and down, each laid on the last so the tint builds.
-	const shelf = Math.floor(levels / 2)
-	const sunk = heights.map((height) => -height)
-	const sheets: LandPath[] = []
-	for (let n = 1; n <= levels; n++) {
-		const up = n > shelf
-		sheets.push({
-			path: contourPath(
-				up ? heights : sunk,
-				columns,
-				rows,
-				up ? n / levels : -n / levels,
-				true,
-			),
-			fill: true,
-		})
-	}
-	return sheets.filter((sheet) => sheet.path !== ``)
+	if (style === `ticks`) return ticksPath(land, heights)
+	return Array.from({ length: levels + 1 }, (_, n) =>
+		contourPath(heights, columns, rows, n / levels),
+	).join(``)
 }
