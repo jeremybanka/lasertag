@@ -1,3 +1,4 @@
+/* cspell:ignore dppx */
 /**
  * Grain: the fine noise atom.io.fyi and the atom.io devtools lay over their
  * surfaces. It is one SVG, a rectangle run through `feTurbulence`, tiled and
@@ -102,5 +103,129 @@ export function grainHalves(options: Omit<GrainOptions, `half`> = {}): {
 	return {
 		"--grain-light": grainImage({ ...options, half: `light` }),
 		"--grain-dark": grainImage({ ...options, half: `dark` }),
+	}
+}
+
+/** How many reference pixels one tile of grain is across. */
+const TILE = 1280
+/**
+ * No picture is made larger than this. Two of them are kept, at four bytes
+ * to the pixel, so this is some 13 megabytes at most. A denser screen keeps
+ * the filter, and has a graphics card to work it out with.
+ */
+const LARGEST = 1280
+
+let drawn = false
+let made: string[] = []
+
+/**
+ * Draw the default grain once, and have every grain on the page use the
+ * picture.
+ *
+ * Noise from a filter is worked out again wherever the browser paints it. On
+ * a machine that paints without a graphics card, a page with grain behind it
+ * then takes twice as long for every frame that anything moves in. A picture
+ * of the same noise is only copied. `NoiseGrain` calls this by itself.
+ *
+ * It draws both halves at the size they are shown and sets `--grain-light`
+ * and `--grain-dark` on the root element, a frame or two after it is called.
+ * Until then, on a screen dense enough to need a picture over `LARGEST`
+ * pixels across, and wherever a picture cannot be made or loaded, the filter
+ * draws as before. A root that has its own `--grain-light` is left alone,
+ * and so is any grain with options or a size of its own.
+ */
+export function drawGrainOnce(): void {
+	if (drawn || typeof document === `undefined`) return
+	drawn = true
+	void draw(false)
+}
+
+async function draw(again: boolean): Promise<void> {
+	const root = document.documentElement
+	const ratio = window.devicePixelRatio
+	// A window dragged to another screen, or zoomed, needs its grain again.
+	window
+		.matchMedia(`(resolution: ${ratio}dppx)`)
+		.addEventListener(`change`, () => void draw(true), { once: true })
+	const probe = document.createElement(`div`)
+	probe.style.cssText = `position:absolute;visibility:hidden;width:calc(${TILE} * var(--rpx))`
+	root.append(probe)
+	const side = Math.round(probe.getBoundingClientRect().width * ratio)
+	probe.remove()
+	const theirs = getComputedStyle(root)
+	const mine = made
+	made = []
+	await Promise.all(
+		Object.entries(grainHalves()).map(async ([name, image]) => {
+			const now = theirs.getPropertyValue(name).trim()
+			if (now !== `` && !mine.some((url) => now.includes(url))) return
+			root.style.removeProperty(name)
+			if (side < 1 || side > LARGEST) return
+			const url = await picture(image.slice(5, -2), side)
+			if (url === null) return
+			made.push(url)
+			root.style.setProperty(name, `url("${url}")`)
+			// A page may not be allowed to load what it has just made.
+			const copy = new Image()
+			copy.addEventListener(`error`, () => {
+				if (root.style.getPropertyValue(name).includes(url)) {
+					root.style.removeProperty(name)
+				}
+			})
+			copy.src = url
+		}),
+	)
+	for (const url of mine) URL.revokeObjectURL(url)
+}
+
+/**
+ * The image at `source`, drawn `side` pixels square: where the copy is.
+ * The copy is a bitmap as plain as they come, since nothing has to be
+ * packed to make one, and packing noise takes long and saves nothing.
+ */
+async function picture(source: string, side: number): Promise<string | null> {
+	try {
+		const image = new Image()
+		image.src = source
+		await image.decode()
+		const canvas = document.createElement(`canvas`)
+		canvas.width = side
+		canvas.height = side
+		const context = canvas.getContext(`2d`, { willReadFrequently: true })
+		if (context === null) return null
+		context.drawImage(image, 0, 0, side, side)
+		const pixels = new Uint32Array(
+			context.getImageData(0, 0, side, side).data.buffer,
+		)
+		const HEADER = 54
+		const file = new ArrayBuffer(HEADER + side * side * 4)
+		const head = new DataView(file)
+		head.setUint16(0, 0x4d42, true)
+		head.setUint32(2, file.byteLength, true)
+		head.setUint32(10, HEADER, true)
+		head.setUint32(14, 40, true)
+		head.setInt32(18, side, true)
+		head.setInt32(22, side, true)
+		head.setUint16(26, 1, true)
+		head.setUint16(28, 32, true)
+		head.setUint32(34, side * side * 4, true)
+		// A bitmap's rows run from the bottom up, and blue comes before red.
+		const body = new DataView(file, HEADER)
+		for (let row = 0; row < side; row++) {
+			const from = (side - 1 - row) * side
+			for (let column = 0; column < side; column++) {
+				const pixel = pixels[from + column] ?? 0
+				body.setUint32(
+					(row * side + column) * 4,
+					(pixel & 0xff00ff00) |
+						((pixel & 0xff) << 16) |
+						((pixel >>> 16) & 0xff),
+					true,
+				)
+			}
+		}
+		return URL.createObjectURL(new Blob([file], { type: `image/bmp` }))
+	} catch {
+		return null
 	}
 }

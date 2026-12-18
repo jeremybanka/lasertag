@@ -285,14 +285,14 @@ Sizes are exact minified and level-9 gzip JavaScript byte counts. Declarations, 
 
 | Import                 | Minified JS |  Gzip JS |
 | ---------------------- | ----------: | -------: |
-| `overlake`             |   152,701 B | 57,986 B |
+| `overlake`             |   154,428 B | 58,721 B |
 | `overlake/foundations` |    20,065 B |  7,508 B |
 
 ### Usage examples
 
 | Recipe       | Entry                       | Minified JS |  Gzip JS |
 | ------------ | --------------------------- | ----------: | -------: |
-| start screen | `examples/start-screen.tsx` |    66,172 B | 26,711 B |
+| start screen | `examples/start-screen.tsx` |    67,901 B | 27,494 B |
 
 Report maintained with [tonnage](https://github.com/jeremybanka/tonnage).
 
@@ -435,6 +435,9 @@ pairs of tokens carry what "accent" used to do alone:
   cleans, and which steps aside for the glass's own where the tile is a window.
   The page is the application's, so its grain is asked for: `PageGround`
   (experimental), first in a page, lies behind everything else there.
+  The noise is drawn once to a picture, which every grain then copies, since
+  a filter is worked out again on each frame where there is no graphics card
+  to do it. A screen too dense for a picture of 1280 pixels keeps the filter.
 - `--color-accent`: text and outlines on the page. It is the tile color when
   that reads on the page at 4.5 to 1, and otherwise the same hue made lighter
   or darker until it does.
