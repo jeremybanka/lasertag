@@ -1,9 +1,9 @@
 /*
- * Where a picker chooses: a sheet of the page's own paper over the page,
- * which stays in view around it, dimmed. On a phone it stands on the bottom
- * edge, near the thumb, and stops short of both sides. Where there is more
- * room it is a phone's width, in the middle, and touches no edge. It is as
- * tall as what is in it, and only its bar is a window onto the sky.
+ * Where a picker chooses: one pane of the sky, as a message box is, over the
+ * page, which stays in view around it, dimmed. On a phone it stands on the
+ * bottom edge, near the thumb, and stops short of both sides. Where there is
+ * more room it is a phone's width, in the middle, and touches no edge. It is
+ * as tall as what is in it.
  *
  * It opens by swinging up from 50 degrees in 200ms, on no easing.
  */
@@ -28,8 +28,8 @@ picker-page.class {
 		width: 100%;
 		max-width: calc(560 * var(--rpx));
 		max-height: 80cqh;
-		background: var(--bg-color);
-		color: var(--fg-color);
+		background: var(--sky-window-ground, var(--bg-soft-1));
+		color: var(--sky-window-ink, var(--fg-color));
 		transform-origin: bottom;
 		isolation: isolate;
 
@@ -38,16 +38,12 @@ picker-page.class {
 			transform-origin: center;
 		}
 
-		/* Not positioned, so that the grain in it is the whole sheet's. */
+		/* Not positioned, so that the sky's window in it fills the whole sheet. */
 		> header {
 			padding: var(--space-2) var(--space-2) var(--space-1);
 			font-size: var(--font-size-normal);
 			font-weight: var(--font-strong-normal);
 			text-transform: uppercase;
-
-			> span {
-				position: relative;
-			}
 		}
 
 		> main {
@@ -72,17 +68,11 @@ picker-page.class {
 			}
 		}
 
-		/* In line with what is over it, so it runs off the bottom and no side. */
 		> footer {
-			position: relative;
 			display: flex;
 			justify-content: center;
 			gap: var(--space-2);
 			min-height: var(--touch-target);
-			margin: 0 var(--space-2);
-			background: var(--sky-window-ground, var(--bg-soft-1));
-			color: var(--sky-window-ink, var(--fg-color));
-			isolation: isolate;
 		}
 	}
 

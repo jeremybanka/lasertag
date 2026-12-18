@@ -5,6 +5,9 @@
 disc-words.class {
 	/* Parts scroll downward alone, so a form needs no room past its side. */
 	--form-tail: 0px;
+	/* What the desk's rows ask of whatever holds them. */
+	--desk-inset: calc(30 * var(--rpx));
+	--desk-outset: 0px;
 	--heading: calc(32 * var(--rpx));
 	display: grid;
 	grid-template: auto minmax(0, 1fr) / minmax(0, max-content) minmax(0, 1fr);

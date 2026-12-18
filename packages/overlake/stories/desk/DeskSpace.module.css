@@ -9,6 +9,14 @@ desk-space.class {
 	grid-template-rows: auto minmax(0, 1fr);
 	min-width: 0;
 	min-height: 0;
+	/*
+	 * A window tall, or from far away as tall as its pane, which is a little
+	 * more or less: the gaps are equal, so panes are not quite the window's shape.
+	 */
+	height: calc(
+		100cqh +
+			var(--desk-greek, 0) * (var(--desk-pane-y) / var(--desk-scale) - 100cqh)
+	);
 	/* Clipped, but for the crosses that mark it, which stand on its corners. */
 	overflow: clip;
 	overflow-clip-margin: calc(10px / var(--desk-scale, 1));
@@ -19,7 +27,7 @@ desk-space.class {
 		align-items: baseline;
 		gap: var(--space-1);
 		padding: calc(14 * var(--rpx)) var(--space-2) calc(6 * var(--rpx))
-			calc(54 * var(--rpx));
+			calc(var(--desk-side) + var(--desk-inset));
 		opacity: calc(1 - var(--desk-greek, 0));
 		transition: opacity 160ms linear;
 
@@ -85,7 +93,7 @@ desk-space.class {
 		position: relative;
 		display: flex;
 		min-height: 0;
-		padding: 0 var(--space-2);
+		padding: 0 var(--desk-side);
 		/*
 		 * A column is never narrower than it can be read at. Where they do
 		 * not all fit, the place folds: `DeskColumn` shows only the one the

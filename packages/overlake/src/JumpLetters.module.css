@@ -1,0 +1,66 @@
+/*
+ * The alphabet in a jump list's sheet, five squares across. A letter with a
+ * group under it is outlined, as a button is; the one the list is at is
+ * filled, as a chosen date is; one with nothing under it is barely there. In
+ * a low window the squares give up height, so that every row is in view.
+ */
+jump-letters.class {
+	/* What the sheet's heading, foot and edges take of its height. */
+	--around: calc(
+		var(--touch-target) + var(--space-4) + 2 * var(--font-size-normal)
+	);
+	display: grid;
+	grid-template-columns: repeat(5, minmax(0, 1fr));
+	gap: var(--space-1);
+
+	> button {
+		appearance: none;
+		display: flex;
+		align-items: flex-end;
+		width: 100%;
+		aspect-ratio: 1;
+		/* The sheet is 80cqh at its tallest. */
+		max-height: calc(
+			(80cqh - var(--around) - (var(--rows) - 1) * var(--space-1)) / var(--rows)
+		);
+		margin: 0;
+		padding: 0 calc(8 * var(--rpx)) calc(5 * var(--rpx));
+		border: var(--stroke) solid currentcolor;
+		border-radius: 0;
+		background: none;
+		color: var(--sky-window-ink, var(--fg-color));
+		font-family: inherit;
+		font-size: var(--font-size-large);
+		font-weight: var(--font-strong-large);
+		line-height: 1.1;
+		cursor: pointer;
+		outline: none;
+		touch-action: manipulation;
+		-webkit-user-select: none;
+		user-select: none;
+
+		&:active {
+			background: var(--fg-color);
+			color: var(--bg-color);
+		}
+
+		&[aria-current="true"] {
+			border-color: var(--color-fill);
+			background: var(--color-fill);
+			color: var(--color-on-fill);
+		}
+
+		&[aria-disabled="true"] {
+			border-color: transparent;
+			background: none;
+			color: var(--fg-faint);
+			font-weight: var(--font-weight-large);
+			cursor: default;
+		}
+
+		&:focus-visible {
+			outline: var(--stroke) solid var(--sky-window-ink, var(--fg-color));
+			outline-offset: var(--stroke);
+		}
+	}
+}

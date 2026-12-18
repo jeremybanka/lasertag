@@ -71,9 +71,11 @@ test(`a picker's sheet stands on a phone's bottom edge with the page in view, an
 		expect(box.x).toBeGreaterThan(4)
 		expect(box.x + box.width).toBeLessThan(386)
 		expect(box.y).toBeGreaterThan(844 * 0.19)
-		// Its one window runs off the bottom and takes no corner.
-		const bar = await sheet.locator(`footer`).boundingBox()
-		expect(bar?.x).toBeGreaterThan(box.x)
+		// All of it is one window onto the sky.
+		await expect(sheet.locator(`sky-window`)).toHaveCount(1)
+		const sky = await sheet.locator(`sky-window`).boundingBox()
+		expect(Math.round(sky?.width ?? 0)).toBe(Math.round(box.width))
+		expect(Math.round(sky?.height ?? 0)).toBe(Math.round(box.height))
 		await page.mouse.click(195, 60)
 		await expect(page.locator(`picker-page[data-open]`)).toHaveCount(0)
 		expect(await field.textContent()).toBe(before)

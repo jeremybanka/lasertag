@@ -13,15 +13,25 @@ form-sheet.class {
 	background: var(--bg-color);
 	/* Keeps the page's grain to the page. */
 	isolation: isolate;
+	--desk-side: var(--space-2);
+	--desk-inset: calc(30 * var(--rpx));
+	--desk-outset: 0px;
 
 	/* A phone has no keys, so none is named on one. */
 	@media (pointer: coarse), (width < 41rem) {
 		--desk-keys: none;
 	}
 
+	/* A phone has no width to spare: rows run from side to side. */
+	@media (width < 41rem) {
+		--desk-side: 0px;
+		--desk-inset: var(--space-2);
+		--desk-outset: var(--space-2);
+	}
+
 	> header {
 		padding: calc(14 * var(--rpx)) var(--space-2) calc(6 * var(--rpx))
-			calc(54 * var(--rpx));
+			calc(var(--desk-side) + var(--desk-inset));
 
 		> small {
 			font-size: var(--font-size-normal);
@@ -69,7 +79,7 @@ form-sheet.class {
 		display: flex;
 		gap: var(--space-2);
 		min-height: 0;
-		padding: 0 var(--space-2);
+		padding: 0 var(--desk-side);
 		overflow: hidden;
 	}
 

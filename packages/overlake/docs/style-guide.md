@@ -328,7 +328,8 @@ millisecond. Nothing is hidden; it just arrives.
 - **Sigils** are reference points. A name has one sign, the same at every size
   and in every place, so nothing may choose how finely it is drawn.
 - **A modal on a phone** stands on the bottom edge, near the thumb, is no
-  taller than it has to be, and leaves the page in view around it.
+  taller than it has to be, and leaves the page in view around it. All of it
+  is one pane of the sky. A picker, a jump list and a message box are alike.
 - **A message box** is a band across that edge, or across the top of a wider
   screen, never a card in the middle of it.
 - **A list picker** opens in place and pushes the page down. One with more

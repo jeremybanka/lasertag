@@ -31,7 +31,11 @@ picker-options.class {
 			user-select: none;
 
 			&[aria-selected="true"] {
-				border-inline-start-color: var(--color-accent);
+				/* The accent is too faint against some skies. */
+				border-inline-start-color: var(
+					--sky-window-ink,
+					var(--color-accent)
+				);
 				font-weight: var(--font-strong-extra-large);
 			}
 

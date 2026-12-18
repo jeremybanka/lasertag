@@ -8,7 +8,7 @@ import css from "./PickerOptions.module.css"
 import { tilt } from "./tilt.ts"
 
 /**
- * The items a `ListPicker` sets down its sheet. The chosen one is in view and
+ * The items a `ListPicker`, or a jump list of words, sets down its sheet. The chosen one is in view and
  * has the focus when the sheet opens, and the focus is the cursor from there:
  * the arrows, Home, End and an item's first letters move it, and Enter or a
  * touch takes the item.

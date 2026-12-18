@@ -14,10 +14,10 @@ test.beforeEach(async ({ page }) => {
 })
 
 function jumpList(page: Page): Locator {
-	return page.locator(`long-list[data-jump-open] jump-list`)
+	return page.locator(`long-list picker-page[data-open] > picker-sheet`)
 }
 function letter(page: Page, label: string): Locator {
-	return page.locator(`jump-list button[data-label="${label}"]`)
+	return page.locator(`jump-letters button[data-label="${label}"]`)
 }
 function header(page: Page, label: string): Locator {
 	return page.locator(`long-list > section > button`, { hasText: label })
@@ -29,12 +29,16 @@ test(`a touch on a header brings out every letter, and the empty ones are grey`,
 	await expect(jumpList(page)).toHaveCount(0)
 	await header(page, `k`).click()
 	await expect(jumpList(page)).toHaveCount(1)
-	await expect(jumpList(page)).toHaveAttribute(`data-form`, `grid`)
-	await expect(jumpList(page).locator(`button`)).toHaveCount(27)
+	await expect(jumpList(page).locator(`jump-letters button`)).toHaveCount(27)
 	await expect(letter(page, `k`)).toBeFocused()
 	await expect(letter(page, `a`)).toHaveAttribute(`aria-disabled`, `false`)
 	await expect(letter(page, `b`)).toHaveAttribute(`aria-disabled`, `true`)
 	await expect(letter(page, `#`)).toHaveAttribute(`aria-disabled`, `true`)
+	// The group it came from is marked, and no other.
+	await expect(letter(page, `k`)).toHaveAttribute(`aria-current`, `true`)
+	await expect(
+		jumpList(page).locator(`button[aria-current="true"]`),
+	).toHaveCount(1)
 })
 
 test(`a letter goes to its group, and the arrows walk the grid`, async ({
@@ -42,9 +46,9 @@ test(`a letter goes to its group, and the arrows walk the grid`, async ({
 }) => {
 	await header(page, `a`).click()
 	await expect(letter(page, `a`)).toBeFocused()
-	// Down a row of four, from a to e, though nothing is filed under e.
+	// Down a row of five, from a to f, though nothing is filed under f.
 	await page.keyboard.press(`ArrowDown`)
-	await expect(letter(page, `e`)).toBeFocused()
+	await expect(letter(page, `f`)).toBeFocused()
 	await page.keyboard.press(`Enter`)
 	await expect(jumpList(page)).toHaveCount(1)
 	await page.keyboard.press(`Escape`)
@@ -55,27 +59,51 @@ test(`a letter goes to its group, and the arrows walk the grid`, async ({
 	await letter(page, `s`).click()
 	await expect(jumpList(page)).toHaveCount(0)
 	await expect(header(page, `s`)).toBeFocused()
+
+	// The keys take a letter too: from s up a row and back two, to l.
+	await header(page, `s`).click()
+	await expect(letter(page, `s`)).toBeFocused()
+	await page.keyboard.press(`ArrowUp`)
+	await page.keyboard.press(`ArrowLeft`)
+	await page.keyboard.press(`ArrowLeft`)
+	await expect(letter(page, `l`)).toBeFocused()
+	await page.keyboard.press(`Enter`)
+	await expect(jumpList(page)).toHaveCount(0)
+	await expect(header(page, `l`)).toBeFocused()
 })
 
-test(`every row of the jump list is on the screen at once`, async ({
+test(`a touch beside the jump list puts it away, and so does its cross`, async ({
 	page,
 }) => {
-	await header(page, `a`).click()
-	await expect(letter(page, `a`)).toBeFocused()
-	const fits = await jumpList(page).evaluate((list) => {
-		const screen = list.getBoundingClientRect()
-		return [...list.querySelectorAll(`button`)].every((button) => {
-			const box = button.getBoundingClientRect()
-			return box.top >= screen.top && box.bottom <= screen.bottom
-		})
-	})
-	expect(fits).toBe(true)
-	expect(
-		await jumpList(page).evaluate(
-			(list) => list.scrollHeight <= list.clientHeight,
-		),
-	).toBe(true)
+	for (const leave of [
+		() => page.mouse.click(240, 20),
+		() => jumpList(page).locator(`footer button`).click(),
+	]) {
+		await header(page, `a`).click()
+		await expect(letter(page, `a`)).toBeFocused()
+		await leave()
+		await expect(jumpList(page)).toHaveCount(0)
+		await expect(header(page, `a`)).toBeFocused()
+	}
 })
+
+for (const height of [900, 560]) {
+	test(`every letter is in view at once in a window ${height} pixels tall`, async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width: 390, height })
+		await header(page, `a`).click()
+		await expect(letter(page, `a`)).toBeFocused()
+		const main = jumpList(page).locator(`main`)
+		expect(
+			await main.evaluate((list) => list.scrollHeight <= list.clientHeight),
+		).toBe(true)
+		// The page stays in view over it.
+		await expect
+			.poll(async () => (await jumpList(page).boundingBox())?.y ?? 0)
+			.toBeGreaterThanOrEqual(height * 0.19)
+	})
+}
 
 test(`a pinned header is only its square, with no band behind it`, async ({
 	page,

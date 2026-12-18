@@ -6,7 +6,7 @@
  */
 jump-list.class {
 	--row: calc(34 * var(--rpx));
-	--margin: calc(30 * var(--rpx));
+	--margin: var(--desk-inset);
 	position: relative;
 	display: grid;
 	grid-template-rows: auto minmax(0, 1fr);

@@ -221,7 +221,9 @@ stops on halves, and `readOnly` draws a small picture of a rating.
 
 `ListPicker` unfolds in place with five items or fewer. With more, it opens a
 sheet, the way Metro picks a ringtone: the items one to a line in large light
-type, a bar beside the chosen one, and a touch on one takes it. `mode` overrides the count.
+type, a bar beside the chosen one, and a touch on one takes it. `mode`
+overrides the count. A `LongList`'s jump list opens on the same sheet: letters
+to go to are outlined, as buttons are, and the one the list is at is filled.
 
 ### Chrome
 
@@ -287,14 +289,14 @@ Sizes are exact minified and level-9 gzip JavaScript byte counts. Declarations, 
 
 | Import                 | Minified JS |  Gzip JS |
 | ---------------------- | ----------: | -------: |
-| `overlake`             |   153,235 B | 57,878 B |
+| `overlake`             |   153,272 B | 57,897 B |
 | `overlake/foundations` |    20,065 B |  7,508 B |
 
 ### Usage examples
 
 | Recipe       | Entry                       | Minified JS |  Gzip JS |
 | ------------ | --------------------------- | ----------: | -------: |
-| start screen | `examples/start-screen.tsx` |    68,058 B | 27,588 B |
+| start screen | `examples/start-screen.tsx` |    68,193 B | 27,615 B |
 
 Report maintained with [tonnage](https://github.com/jeremybanka/tonnage).
 
@@ -584,8 +586,8 @@ the underlying palette remains visible.
 #### Windows onto the sky (experimental)
 
 The surfaces that stand forward carry a `SkyWindow`: the tiles (`StartTile`,
-both faces of `LiveTile`, the letters of a `LongList` jump list), the
-`AppBar`, the bar at the foot of a picker's sheet, the `MessageBox`, and a
+both faces of `LiveTile`), the
+`AppBar`, a picker's sheet, the `MessageBox`, and a
 `PushButton` while a mouse is on it. The weather shows through them and the page
 between them stays plain. `data-sky-windows="off"` on an element, the root
 included, closes the ones inside it. The desktop experiments carry them in the
@@ -847,7 +849,7 @@ of the library yet. What it tries:
   `JumpList`, the desk's `LongList`. No row is spent on a group heading: each
   group's letter hangs in the margin beside its first row and stays at the top
   while the group passes. `q` and `e` go a group back and a group on. The
-  phone surface's jump list, which fills the screen with every letter, is here a small
+  phone surface's jump list, a sheet with every letter, is here a small
   block of tiles that drops from the letter it was asked from. `g` brings it
   out, or a click on a letter in the margin; then a letter is a place to go
   and not a command, so `g` then `k` is two keystrokes to anything under K.
