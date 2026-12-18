@@ -18,7 +18,7 @@ form-column.class {
 	}
 
 	> header {
-		padding: 0 0 calc(10 * var(--rpx)) calc(30 * var(--rpx));
+		padding: 0 0 calc(10 * var(--rpx)) var(--desk-inset);
 		font-size: calc(32 * var(--rpx));
 		font-weight: var(--font-weight-large);
 		line-height: 1.2;

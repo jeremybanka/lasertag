@@ -17,7 +17,7 @@ desk-fold.class {
 		gap: calc(12 * var(--rpx));
 		height: calc(34 * var(--rpx));
 		margin: 0;
-		padding: 0 calc(12 * var(--rpx)) 0 calc(30 * var(--rpx));
+		padding: 0 calc(12 * var(--rpx)) 0 var(--desk-inset);
 		border: 0;
 		border-radius: 0;
 		background: none;

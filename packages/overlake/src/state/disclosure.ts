@@ -29,6 +29,12 @@ export const jumpListOpenAtoms = atomFamily<boolean, string>({
 	default: false,
 })
 
+/** The group whose header brought a `LongList`'s jump list out. Keyed the same way. */
+export const jumpListFromAtoms = atomFamily<number, string>({
+	key: `overlakeJumpListFrom`,
+	default: 0,
+})
+
 /** How long the text in a `TextBox` with a `maxLength` is. Keyed by the box's own id. */
 export const textLengthAtoms = atomFamily<number, string>({
 	key: `overlakeTextLength`,

@@ -16,7 +16,7 @@
 
 ✨ `ContextMenu` hangs from what it is for and lines up with it, whatever asked for it, and never covers it. Only a target taller than a third of the window has it at the pointer instead. It stays on the screen, giving up width before its place, and is grained.
 
-✨ Pickers no longer cover the screen. `PickerPage`, which the date, time, span and days pickers and a `ListPicker` with many items open, is a sheet as tall as what is in it, with the page in view around it: on the bottom edge of a phone, and in the middle of anything wider. A touch beside it leaves. Only its bar is a window onto the sky, and without `onKeep` it has no tick. `ListPicker` marks its chosen item with a bar and heavier type.
+✨ Pickers no longer cover the screen. `PickerPage`, which the date, time, span and days pickers and a `ListPicker` with many items open, is a sheet as tall as what is in it, with the page in view around it: on the bottom edge of a phone, and in the middle of anything wider. A touch beside it leaves. All of it is one window onto the sky, as a `MessageBox` is, and without `onKeep` it has no tick. `ListPicker` marks its chosen item with a bar and heavier type.
 
 ✨ `PushButton` opens onto the sky while a mouse is on it.
 

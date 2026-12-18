@@ -96,7 +96,7 @@ desk-row.class {
 	> small {
 		--ink: var(--fg-soft-3);
 		justify-self: end;
-		margin-right: var(--space-half);
+		margin-right: var(--desk-outset);
 	}
 
 	&[data-unread] > row-seal {
@@ -147,7 +147,7 @@ desk-row.class {
 			}
 
 			~ span {
-				max-width: calc(100% - 42px - var(--space-half));
+				max-width: calc(100% - 42px - var(--desk-outset));
 			}
 		}
 

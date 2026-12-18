@@ -33,7 +33,7 @@ action-rail.class {
 	box-sizing: border-box;
 	width: max-content;
 	/* In from the cursor's bar and the flag's column, to where the row's type starts. */
-	padding-left: calc(30 * var(--rpx));
+	padding-left: var(--desk-inset);
 	visibility: hidden;
 
 	/* Under a finger the hints are buttons and nothing else, as tall as one. */

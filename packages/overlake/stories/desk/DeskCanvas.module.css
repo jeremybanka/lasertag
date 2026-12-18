@@ -15,14 +15,22 @@ desk-canvas.class {
 	/* Keeps the page's grain to the page. */
 	isolation: isolate;
 	outline: 0;
+	--desk-side: var(--space-2);
+	--desk-inset: calc(30 * var(--rpx));
 	-webkit-user-select: none;
 	user-select: none;
+
+	/* On a phone the title stands where every other one does. */
+	@media (width < 41rem) {
+		--desk-side: 0px;
+		--desk-inset: var(--space-2);
+	}
 
 	> header {
 		/* Over the page's grain. */
 		position: relative;
 		padding: calc(14 * var(--rpx)) var(--space-2) calc(6 * var(--rpx))
-			calc(54 * var(--rpx));
+			calc(var(--desk-side) + var(--desk-inset));
 
 		> small {
 			font-size: var(--font-size-normal);

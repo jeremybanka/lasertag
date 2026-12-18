@@ -20,12 +20,12 @@ desk-message.class {
 		inset: 0 auto auto 0;
 		box-sizing: border-box;
 		width: max-content;
-		/* It keeps the page's gutter either side, however narrow the window. */
-		max-width: min(calc(560 * var(--rpx)), calc(100vw - 2 * var(--space-2)));
+		/* It keeps the page's own margin either side, however narrow the window. */
+		max-width: min(calc(560 * var(--rpx)), calc(100vw - 2 * var(--desk-side)));
 		margin: 0;
 		--anchor-height: 0px;
 		padding: calc(var(--anchor-height) + 8 * var(--rpx)) calc(18 * var(--rpx))
-			calc(12 * var(--rpx)) calc(30 * var(--rpx));
+			calc(12 * var(--rpx)) var(--desk-inset);
 		border: 0;
 		background: linear-gradient(
 			to bottom,

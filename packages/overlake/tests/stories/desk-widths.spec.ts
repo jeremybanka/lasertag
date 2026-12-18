@@ -132,3 +132,64 @@ test(`so does a press on a column's name`, async ({ page }) => {
 	const box = await column(page, 1).boundingBox()
 	expect(box?.width).toBeGreaterThanOrEqual(290)
 })
+
+test(`a phone's rows run from side to side, with their type on the page's margin`, async ({
+	page,
+}) => {
+	await open(page, 390)
+	const row = page.locator(`desk-row`).first()
+	const band = await row.boundingBox()
+	expect(band?.x).toBe(0)
+	expect(band?.width).toBeGreaterThanOrEqual(375)
+	const left = async (locator: Locator): Promise<number> =>
+		Math.round((await locator.boundingBox())?.x ?? 0)
+	// 24 reference pixels, as on every other page for a phone.
+	expect(await left(row.locator(`row-lead`))).toBe(19)
+	expect(
+		await left(column(page, 0).locator(`header > nav > button`).first()),
+	).toBe(19)
+})
+
+for (const [width, height] of [
+	[390, 844],
+	[1440, 900],
+	[2200, 1000],
+] as const) {
+	test(`from far away the places stand evenly apart at ${width} by ${height}`, async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width, height })
+		await page.goto(
+			`/iframe.html?id=desktop--zoomed-out&viewMode=story&globals=skyShows:off;grain:off`,
+		)
+		const places = page.locator(`desk-space`)
+		await expect(places).toHaveCount(9)
+		const gaps = (): Promise<number[]> =>
+			page.evaluate(() => {
+				const glass = document.querySelector(`desk-glass`)
+				const boxes = [...document.querySelectorAll(`desk-space`)].map(
+					(place) => place.getBoundingClientRect(),
+				)
+				const [first, second, , fourth] = boxes
+				const last = boxes.at(-1)
+				const all = glass?.getBoundingClientRect()
+				if (!first || !second || !fourth || !last || !all) return [0, 99]
+				return [
+					first.left - all.left,
+					first.top - all.top,
+					second.left - first.right,
+					fourth.top - first.bottom,
+					all.right - last.right,
+					all.bottom - last.bottom,
+				]
+			})
+		// Once the plane has come to rest.
+		await expect
+			.poll(async () => {
+				const every = await gaps()
+				return Math.max(...every) - Math.min(...every)
+			})
+			.toBeLessThan(1)
+		expect(Math.min(...(await gaps()))).toBeGreaterThan(6)
+	})
+}

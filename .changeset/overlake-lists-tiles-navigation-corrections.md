@@ -10,6 +10,6 @@
 
 ⌨️ A feathered `TurnstileView` gives the keys to the page that arrives, as a plain one does, and going back gives them to the control the page was left by.
 
-🗂️ `LongList` pins only a header's square: there is no band behind it. `GroupHeader` is a window onto the sky, as a tile is. The jump list shows every row at once, on the page's own paper, with nothing of the list behind it. Letters with nothing under them are barely there. `ListRow` takes `trailing`, for a count at the row's far end.
+🗂️ `LongList` pins only a header's square: there is no band behind it. `GroupHeader` is a window onto the sky, as a tile is. The jump list is a `PickerPage`, a sheet with the list in view around it: every letter at once, five across, outlined as a button is where there is a group, filled for the group it came from, and barely there where there is none. Groups named in words are set as a `ListPicker`'s items are. `ListRow` takes `trailing`, for a count at the row's far end.
 
 ✏️ `TextBlock`'s `title-3` is strong, so that it leads the text it heads, and stands clear of what comes before it. The delete, skip, undo and redo glyphs no longer fill in at bar size, and there are two new ones, `command` and `overview`.

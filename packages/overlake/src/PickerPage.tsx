@@ -6,13 +6,12 @@ import type { LayerOptions } from "./foundations/layers.ts"
 import { layer } from "./foundations/layers.ts"
 import type { Binding } from "./foundations/surface.ts"
 import { IconButton } from "./IconButton.tsx"
-import { NoiseGrain } from "./NoiseGrain.tsx"
 import css from "./PickerPage.module.css"
 import { SkyWindow } from "./SkyWindow.tsx"
 
 /**
- * What a picker opens to choose on: a sheet over the page, with a small
- * heading, what is being chosen with, and a bar at its foot with a tick that
+ * What a picker opens to choose on: a sheet of glass over the page, with a
+ * small heading, what is being chosen with, and at its foot a tick that
  * keeps what was chosen and a cross that leaves what was there before.
  * Without `onKeep` there is no tick, for a choice that is made by touching it.
  *
@@ -21,13 +20,14 @@ import { SkyWindow } from "./SkyWindow.tsx"
  * it is in the middle.
  *
  * It is modal: while it is open the page behind it is inert and does not
- * scroll. Enter keeps, except on the bar's buttons, which do what they say;
+ * scroll. Enter keeps, except on a button, which do what they say;
  * Escape, the back button where the browser hears it, or a touch beside the
  * sheet, leaves. Left and right go from wheel to wheel, and the first wheel,
  * or the first check box, has the focus when it opens.
  *
- * `DatePicker`, `TimePicker`, `TimeSpanPicker`, `RecurringDaysPicker` and a
- * `ListPicker` with many items are built on it, and so can any picker be.
+ * `DatePicker`, `TimePicker`, `TimeSpanPicker`, `RecurringDaysPicker`, a
+ * `ListPicker` with many items and the jump list of a `LongList` are built on
+ * it, and so can any picker be.
  */
 export function PickerPage(
 	props: ForwardableProps<{
@@ -93,12 +93,11 @@ export function PickerPage(
 				}}
 			>
 				<header>
-					<NoiseGrain />
-					<span>{props.heading}</span>
+					<SkyWindow />
+					{props.heading}
 				</header>
 				<main data-form={props.form ?? `wheels`}>{props.children}</main>
 				<footer>
-					<SkyWindow />
 					{props.onKeep ? (
 						<IconButton icon="check" label="done" onClick={props.onKeep} />
 					) : null}
