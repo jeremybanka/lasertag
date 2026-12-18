@@ -21,11 +21,11 @@ test(`a touch on a row's left edge checks it and brings every box out`, async ({
 	page,
 }) => {
 	await expect(list(page)).not.toHaveAttribute(`data-selecting`, ``)
-	const box = await row(page, `Studio B`).boundingBox()
+	const box = await row(page, `Sana Qureshi`).boundingBox()
 	if (box === null) throw new Error(`the row has no box`)
 	await page.mouse.click(box.x + 8, box.y + box.height / 2)
 	await expect(list(page)).toHaveAttribute(`data-selecting`, ``)
-	await expect(row(page, `Studio B`)).toHaveAttribute(`data-checked`, ``)
+	await expect(row(page, `Sana Qureshi`)).toHaveAttribute(`data-checked`, ``)
 	await expect(page.getByText(`1 checked`)).toHaveCount(1)
 
 	// Now a touch anywhere on a row checks it.
@@ -35,7 +35,7 @@ test(`a touch on a row's left edge checks it and brings every box out`, async ({
 
 	// Unchecking the last puts the boxes away.
 	await row(page, `Lin Wei`).click()
-	await row(page, `Studio B`).click()
+	await row(page, `Sana Qureshi`).click()
 	await expect(list(page)).not.toHaveAttribute(`data-selecting`, ``)
 })
 

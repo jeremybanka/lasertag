@@ -175,7 +175,7 @@ export function DitherPanorama(): SpaElement {
 						/>
 						<StartTile title="Kofi" sign="Kofi Mensah" />
 						<StartTile title="Lin" image={FACES[`Lin Wei`]} sign="Lin Wei" />
-						<StartTile title="Studio B" sign="Studio B" />
+						<StartTile title="Sana" sign="Sana Qureshi" />
 					</TileGrid>
 				</PanoramaItem>
 				<PanoramaItem header="all">
@@ -195,9 +195,9 @@ export function DitherPanorama(): SpaElement {
 						leading={<Portrait name="Lin Wei" />}
 					/>
 					<ListRow
-						primary="Studio B"
+						primary="Sana Qureshi"
 						secondary="Front desk"
-						leading={<Portrait name="Studio B" />}
+						leading={<Portrait name="Sana Qureshi" />}
 					/>
 				</PanoramaItem>
 				<PanoramaItem header="what's new">
@@ -441,7 +441,7 @@ export function GrainPanorama(): SpaElement {
 						/>
 						<StartTile title="Kofi" sign="Kofi Mensah" />
 						<StartTile title="Lin" image={FACES[`Lin Wei`]} sign="Lin Wei" />
-						<StartTile title="Studio B" sign="Studio B" />
+						<StartTile title="Sana" sign="Sana Qureshi" />
 					</TileGrid>
 				</PanoramaItem>
 				<PanoramaItem header="all">
@@ -461,9 +461,9 @@ export function GrainPanorama(): SpaElement {
 						leading={<Portrait name="Lin Wei" />}
 					/>
 					<ListRow
-						primary="Studio B"
+						primary="Sana Qureshi"
 						secondary="Front desk"
-						leading={<Portrait name="Studio B" />}
+						leading={<Portrait name="Sana Qureshi" />}
 					/>
 				</PanoramaItem>
 				<PanoramaItem header="what's new">
@@ -649,7 +649,7 @@ export function SkyPanorama(): SpaElement {
 							image={FACES[`Ana Ferreira`]}
 							sign="Ana Ferreira"
 						/>
-						<StartTile title="Studio B" sign="Studio B" />
+						<StartTile title="Sana" sign="Sana Qureshi" />
 					</TileGrid>
 				</PanoramaItem>
 				<PanoramaItem header="this week">
