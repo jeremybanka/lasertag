@@ -149,7 +149,7 @@ const WASH_CHROMA = 0.06
 /**
  * Three washes: the page color moved toward the tile color, with the tile's
  * hue and a capped share of its chroma. They are for large quiet surfaces
- * behind content, and they are the dots of a dithered backdrop, so each
+ * behind content, so each
  * stands a fixed, mild contrast from the page (`WASH_CONTRAST`): enough to
  * be seen, not enough to compete with text. The ratios are the same in
  * every palette, so no palette's backdrop is louder than another's.

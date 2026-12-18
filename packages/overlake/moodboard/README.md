@@ -4,8 +4,8 @@ Run `pnpm moodboard` from `packages/overlake` to open the current survey on
 port 6010. Press **V** for yes, **C** for no, **Enter** for a note, or the
 arrow keys to browse. **H** shows the whole screen. **O** opens the overview
 with the shortlists, original presentations and a way to copy the results.
-**?** shows all the keys. Round seven is open. The rounds before it have been
-judged and accept no answers.
+**?** shows all the keys. All seven rounds have been judged and accept no
+answers.
 
 ## Round seven
 
@@ -13,10 +13,13 @@ judged and accept no answers.
 what they left open. Each asks one question. A sample is the component itself
 in a window of its own, as wide as a phone or as the stage, so it can be
 pressed and pointed at, and the deck's keys still work after that. Hold
-**Space** to see it the other way. The button says which way that is: as it
-is now, as it was, or as it could be. What a card changes is in
-`rounds/7/cards.ts`, as styles laid over the real thing. The samples come from
-the running server, so the built page does not carry this round.
+**Space** to see it the other way. The button says which way that is, as of
+the day it was judged. What a card changes is in `rounds/7/cards.ts`, as
+styles laid over the real thing.
+
+The components have changed since, and four of them are gone, so the samples
+are kept as they were judged: `rounds/7/sample.html` is every view of the
+round built into one page, and each card opens it in a frame.
 
 ## Round six
 
@@ -72,7 +75,7 @@ and instant. Open sky is for decoration. Reading surfaces use a bounded ramp.
 
 ## Presentations and picks
 
-The six judged rounds are preserved as single HTML files with their original
+The seven judged rounds are preserved as single HTML files with their original
 verdicts and notes. Open any file directly, even offline. The shortlists
 use today's source and the original settings. They are editorial selections
 from the yes votes. All the original votes remain intact.
@@ -107,6 +110,14 @@ from the yes votes. All the original votes remain intact.
   [Ten picks](http://localhost:6010/?round=6&picks) went into the library:
   grain as a step in lightness, the whole window held to a contrast, tiles
   and lists in the sky's own color, and seals with a larger step when small.
+
+- [Round seven](./rounds/7/index.html) has 15 samples, 11 yes and 4 no.
+  [Six picks](http://localhost:6010/?round=7&picks) went on: hints cut out of
+  the rows, the phone's bar at the desk, pickers on the page's own paper, a
+  jump list with nothing behind it, buttons that answer a mouse, and faces in
+  every weather. Notes on five of them changed what was built: the bar has
+  icons, a picker is a sheet near the thumb, and a clear day keeps all of
+  every color.
 
 ## Round five
 
@@ -167,8 +178,9 @@ by Jeremy Banka. All rights reserved. Keep the fonts and the HTML that
 embeds them local. The source file stays outside the checkout.
 
 The fonts and the full pages for rounds four and six are on a local branch,
-`overlake-sinko`. Here, those two pages and round five's leave the fonts
-out, and the Sinko cards appear in Brahmin. Git ignores the two font files if you build them.
+`overlake-sinko`. Here, the pages for rounds four to seven leave the
+fonts out, and the Sinko cards appear in another typeface. Git ignores the two
+font files if you build them, and `moodboard:build` takes them out of the page.
 
 With a built create-font checkout, run the following from packages/overlake.
 

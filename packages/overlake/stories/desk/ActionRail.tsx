@@ -13,11 +13,7 @@ import {
 } from "./desk-state.ts"
 import { HintPlate } from "./HintPlate.tsx"
 
-/**
- * How much of the rail lies on its own row, in CSS pixels: the space a row
- * has under its type, so that the rows beneath need part no further than
- * they must, and the row it belongs to stays whole.
- */
+/** How much of the rail lies on its own row, in CSS pixels, so it is tied to it. */
 const HOLD = 4
 
 /**
@@ -25,9 +21,6 @@ const HOLD = 4
  * pixels. It is never wider than its row, so on a narrow one the hints go
  * to a second line. Over the row above only when there is no room below,
  * and slid along to stay inside the window.
- *
- * The rows on that side part to let it in. It tells the list how far, which
- * is however tall it came out.
  */
 const MIDDLEWARE = [
 	offset(-HOLD),
@@ -38,26 +31,12 @@ const MIDDLEWARE = [
 	}),
 	flip({ fallbackPlacements: [`top-start`] }),
 	shift({ padding: 6 }),
-	{
-		name: `part`,
-		fn: ({ placement, elements, rects }) => {
-			if (elements.reference instanceof HTMLElement) {
-				elements.reference.dataset[`rail`] = placement.startsWith(`top`)
-					? `over`
-					: `under`
-				elements.reference.parentElement?.style.setProperty(
-					`--rail-room`,
-					`${rects.floating.height - HOLD}px`,
-				)
-			}
-			return {}
-		},
-	},
 ] satisfies Middleware[]
 
 /**
  * What can be done to the row under the cursor, hung under the row itself:
- * a line of small type with no ground of its own.
+ * a line of small type, cut out of the rows it lies over by a hard line of
+ * the page's color round every letter. No row moves or fades for it.
  *
  * It is how a row's hints are shown however they were asked for: by the
  * pointer resting on the row, by a right-click, by the keys going quiet, or

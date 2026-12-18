@@ -31,6 +31,7 @@ function named(degrees: number): string {
 
 /** A grade in a line: which hues it lets saturate, and what the rest keep. */
 function said(grade: Grade): string {
+	if (grade.floor === grade.gain) return `every hue to ${percent(grade.gain)}`
 	const keys = grade.keys
 		.filter(({ weight }) => weight >= 0.5)
 		.map(({ hue }) => named(hue))

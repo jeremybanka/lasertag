@@ -183,26 +183,10 @@ export { CountBadge } from "./CountBadge.tsx"
 export type { ChartSeries } from "./DataChart.tsx"
 export { DataChart } from "./DataChart.tsx"
 export { DataTable } from "./DataTable.tsx"
-export type {
-	DitherMask,
-	DitherMatrix,
-	DitherOptions,
-	DitherPattern,
-	FrostOptions,
-} from "./dither.ts"
-export {
-	ditherMask,
-	ditherPath,
-	ditherPattern,
-	frostPattern,
-} from "./dither.ts"
-export { DitherBackdrop } from "./DitherBackdrop.tsx"
-export { FrostedPane } from "./FrostedPane.tsx"
+export type { DitherPattern } from "./dither.ts"
+export { ditherPath } from "./dither.ts"
 export type { SkyPainter, SkyPainterOptions, SkyScene } from "./sky-shader.ts"
 export { paintSky } from "./sky-shader.ts"
-export type { SkyBehindOptions } from "./sky-behind.ts"
-export { paintSkyBehind } from "./sky-behind.ts"
-export { SkyBackdrop } from "./SkyBackdrop.tsx"
 export type { SkyDepth } from "./sky-windows.ts"
 export { SkyWindow } from "./SkyWindow.tsx"
 export type { Span } from "./SkyLight.tsx"

@@ -4,8 +4,6 @@ import "../stories/stage.css"
 import type { Preview } from "@storybook/html-vite"
 
 import { followTheSky } from "../src/follow-the-sky.ts"
-import type { SkyBehindOptions } from "../src/sky-behind.ts"
-import { paintSkyBehind } from "../src/sky-behind.ts"
 import type { Daypart, SkyCondition } from "../src/sky.ts"
 import { DAYPARTS, SKY_CONDITIONS, skyDaypart, skyPalette } from "../src/sky.ts"
 
@@ -24,14 +22,6 @@ function daypartNow(): Daypart {
 
 /** The live sky, while the toolbar asks for it. */
 let stopFollowing: (() => void) | null = null
-
-/**
- * The sky behind the page, painted once and kept while the toolbar asks for
- * it, or while a story asks for it masked to some surfaces with its `sky`
- * parameter.
- */
-let skyBehind: (() => void) | null = null
-let skyKey = ``
 
 /**
  * What an application would put in its own stylesheet to change the typeface:
@@ -85,13 +75,12 @@ const preview: Preview = {
 			},
 		},
 		skyShows: {
-			description: `Where the sky shows: through the surfaces that stand forward, behind the whole page, or nowhere`,
+			description: `Where the sky shows: through the surfaces that stand forward, or nowhere`,
 			toolbar: {
 				title: `Sky shows`,
 				icon: `mirror`,
 				items: [
 					{ value: `windows`, title: `through forward surfaces` },
-					{ value: `page`, title: `behind the whole page` },
 					{ value: `off`, title: `nowhere` },
 				],
 				dynamicTitle: true,
@@ -134,17 +123,9 @@ const preview: Preview = {
 	decorators: [
 		(Story, context) => {
 			const root = document.documentElement
-			const masked = context.parameters[`sky`] as SkyBehindOptions | undefined
-			const shows = masked ? `masked` : String(context.globals[`skyShows`])
-			const sky = shows === `masked` || shows === `page` ? (masked ?? {}) : null
-			const key = JSON.stringify(sky)
-			if (key !== skyKey) {
-				skyBehind?.()
-				skyBehind = sky ? paintSkyBehind(sky) : null
-				skyKey = key
-			}
 			// The windows are on by default, so the toolbar only turns them off.
-			if (shows === `windows`) delete root.dataset[`skyWindows`]
+			if (context.globals[`skyShows`] === `windows`)
+				delete root.dataset[`skyWindows`]
 			else root.dataset[`skyWindows`] = `off`
 			if (context.globals[`grain`] === `off`) root.dataset[`grain`] = `off`
 			else delete root.dataset[`grain`]

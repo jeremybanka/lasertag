@@ -17,10 +17,11 @@ import { tilt } from "./tilt.ts"
  * A picture has no grain and is not a window.
  *
  * `sign` is the name of the person or document the tile is. The sign made
- * from it stands in the upper-right corner: half the tile across on a tile
- * with no picture, where it is the face, and tiny and white over a picture,
- * where it says who this is on any screen that shows only signs. A `count`
- * lies over the corner of the larger one, and does not move it.
+ * from it stands in the upper-right corner, half the tile across, on a tile
+ * with no picture, where it is the face. Over a picture it is tiny and white
+ * and in the upper-left corner, where it says who this is on any screen that
+ * shows only signs. A `count` is always in the upper-right corner: the larger
+ * sign is cut away around it, and does not move.
  *
  * Inside a `data-grain` scope each tile has grain of its own.
  */
@@ -40,6 +41,8 @@ export function StartTile(
 			<button
 				type="button"
 				data-picture={props.image ? `` : undefined}
+				data-counted={props.count && props.sign ? `` : undefined}
+				style={{ "--count-figures": String(props.count ?? 0).length }}
 				onClick={props.onClick}
 				{...tilt}
 			>

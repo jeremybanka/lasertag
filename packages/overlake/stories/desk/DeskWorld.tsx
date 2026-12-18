@@ -299,7 +299,6 @@ export function DeskWorld(props: { start?: `overview` | `rail` }): SpaElement {
 			style={{
 				"--desk-across": getView().space % DESK_ACROSS,
 				"--desk-down": Math.floor(getView().space / DESK_ACROSS),
-				"--desk-asked": getHint().open ? 1 : 0,
 			}}
 			ref={(element) => {
 				if (element === world) return

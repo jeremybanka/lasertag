@@ -32,8 +32,15 @@ text-block.class {
 		font-weight: var(--font-weight-large);
 	}
 
-	/* Barely larger than the text it heads, so it is strong, to lead it. */
+	/*
+	 * Barely larger than the text it heads, so it is strong, to lead it, and
+	 * stands clear of what came before.
+	 */
 	&[data-variant="title-3"] {
+		&:not(:first-child) {
+			margin-top: var(--space-2);
+		}
+
 		font-size: var(--font-size-medium);
 		font-weight: var(--font-strong-medium);
 	}

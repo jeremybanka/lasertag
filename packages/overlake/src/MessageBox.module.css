@@ -11,9 +11,9 @@ message-box.class {
 	display: contents;
 
 	/*
-	 * The box hangs from the top edge and stops short of both sides, so its
-	 * glass meets one edge of the screen; on a wide screen it is a column in
-	 * the middle and no wider than a phone.
+	 * The box stops short of both sides, so its glass meets one edge of the
+	 * screen. On a phone that is the bottom, where the thumb is; on a wide
+	 * screen it hangs from the top, in the middle, no wider than a phone.
 	 */
 	> dialog {
 		position: fixed;
@@ -27,6 +27,10 @@ message-box.class {
 		color: var(--fg-color);
 		transform-origin: center;
 		isolation: isolate;
+
+		@media (pointer: coarse), (width < 41rem) {
+			inset: auto var(--space-1) 0;
+		}
 
 		&::backdrop {
 			background: rgb(0 0 0 / 0.5);

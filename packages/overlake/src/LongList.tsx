@@ -13,6 +13,7 @@ import { layer } from "./foundations/layers.ts"
 import type { Binding } from "./foundations/surface.ts"
 import { GroupHeader } from "./GroupHeader.tsx"
 import css from "./LongList.module.css"
+import { NoiseGrain } from "./NoiseGrain.tsx"
 import { SkyWindow } from "./SkyWindow.tsx"
 import { jumpListOpenAtoms } from "./state/disclosure.ts"
 
@@ -33,8 +34,8 @@ const ACROSS = 4
  * A list in groups. Each group's header stays pinned to the top of the list
  * while its rows scroll beneath it.
  *
- * A touch on a header brings out the jump list: every group at once, over
- * the list, to go straight to one. When the groups are filed by letter it
+ * A touch on a header brings out the jump list: every group at once, in
+ * place of the list, to go straight to one. When the groups are filed by letter it
  * is a grid of the whole alphabet, with the letters that have no group in
  * them set down in grey; otherwise it is the groups' names, one to a line.
  * It is modal while it is out; Escape, the back button or a touch beside
@@ -188,6 +189,7 @@ export function LongList(
 						event.preventDefault()
 					}}
 				>
+					<NoiseGrain />
 					<jump-squares
 						style={{ "--jump-rows": Math.ceil(offered().length / ACROSS) }}
 					>

@@ -12,8 +12,8 @@
  * 3. No white backgrounds. No surface is lighter than `BACKGROUND_MAX_L`
  *    in Oklab lightness: not the page, its tints and shades, the washes,
  *    the text fields or the tiles. White is for text.
- * 4. Quiet surfaces are mildly distinct. The three washes, which are also
- *    the dots of a dithered backdrop, stand `WASH_CONTRAST` from the page:
+ * 4. Quiet surfaces are mildly distinct. The three washes
+ *    stand `WASH_CONTRAST` from the page:
  *    enough to be seen, never enough to compete with text.
  */
 import chromata from "../src/tokens/chromata.json" with { type: "json" }

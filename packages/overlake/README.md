@@ -186,7 +186,7 @@ matching items drop down under it as the letters go in; it matches the start
 of an item, anywhere in it, or the start of any word, as `filter` says.
 
 `DatePicker` is Metro's: a slab that shows the date in words and opens a
-page with three wheels, for the month, the day and the year, each of which
+sheet with three wheels, for the month, the day and the year, each of which
 goes around forever. A tick keeps the date and a cross leaves the old one.
 The wheels drag, and a flicked wheel spins on and slows to rest on an item,
 unless a touch catches it first. They turn
@@ -197,7 +197,7 @@ the month is too short for it. The date is kept in `datePickerAtoms` as
 own and keeps no state, and `dates.ts` has the calendar arithmetic both date
 pickers use (`addDays`, `addMonths`, `isoWeek`, `monthWeeks` and the rest).
 
-`TimePicker` is the same slab and page with a wheel for the hour and one for
+`TimePicker` is the same slab and sheet with a wheel for the hour and one for
 the minute, and on a 12-hour clock a third for AM and PM, which does not go
 around. `clock` is 12 or 24, and the locale's if it is left out; the time is
 kept in `timePickerAtoms` as `18:30` either way.
@@ -206,10 +206,13 @@ kept in `timePickerAtoms` as `18:30` either way.
 and, unless `seconds` is false, the seconds, and keeps it in
 `timeSpanPickerAtoms` as a count of seconds. `RecurringDaysPicker` says the
 days an alarm goes off the way Metro does (`weekdays`, `weekends`,
-`every day`, `only once`, or `Mon, Wed, Fri`) and opens a page with a check
+`every day`, `only once`, or `Mon, Wed, Fri`) and opens a sheet with a check
 box for each day. Every one of these pickers is a `PickerField`, the slab,
-and a `PickerPage`, the page with the tick and the cross, which sets wheels
-side by side or, with `form="list"`, runs its contents down the page.
+and a `PickerPage`, the sheet with the tick and the cross, which sets wheels
+side by side or, with `form="list"`, runs its contents down the sheet. It
+lies over the page and leaves the page in view: on a phone it stands on the
+bottom edge, near the thumb, and on a wider screen in the middle. A touch
+beside it leaves.
 
 `StarRating` is a rating: accent stars up to the rating and grey ones past
 it. A touch or a drag along the row sets it, as do the arrow keys,
@@ -217,9 +220,8 @@ Home and End, while a drag up or down on it still scrolls the page; `half`
 stops on halves, and `readOnly` draws a small picture of a rating.
 
 `ListPicker` unfolds in place with five items or fewer. With more, it opens a
-page of its own, the way Metro picks a ringtone: the items one to a line
-in large light type, the chosen one in the accent color, and a touch on one
-takes it. `mode` overrides the count.
+sheet, the way Metro picks a ringtone: the items one to a line in large light
+type, a bar beside the chosen one, and a touch on one takes it. `mode` overrides the count.
 
 ### Chrome
 
@@ -271,7 +273,7 @@ orange and green are kept for error, warning and success.
 | Feedback     | `ProgressBar`, `MessageBox`, `ToastBanner`, `ContextMenu`                                                                                                                                                                                                                         |
 | Lists        | `ListRow`, `LongList`, `MultiselectList`, `GroupHeader`, `ExpanderView`, `CountBadge`, `ContactAvatar`                                                                                                                                                                            |
 | Data         | `DataTable`, `DataChart`                                                                                                                                                                                                                                                          |
-| Experimental | `NoiseGrain`, `PageGround`, `DitherBackdrop`, `SkyBackdrop`, `SkyWindow`, `SkyLight`, `ContourBackdrop`, `SigilMark`, `CrossMarks`, `FrostedPane`                                                                                                                                 |
+| Experimental | `NoiseGrain`, `PageGround`, `SkyWindow`, `SkyLight`, `ContourBackdrop`, `SigilMark`, `CrossMarks`                                                                                                                                                                                 |
 
 ## Bundle size
 
@@ -285,14 +287,14 @@ Sizes are exact minified and level-9 gzip JavaScript byte counts. Declarations, 
 
 | Import                 | Minified JS |  Gzip JS |
 | ---------------------- | ----------: | -------: |
-| `overlake`             |   158,116 B | 59,915 B |
+| `overlake`             |   153,235 B | 57,878 B |
 | `overlake/foundations` |    20,065 B |  7,508 B |
 
 ### Usage examples
 
 | Recipe       | Entry                       | Minified JS |  Gzip JS |
 | ------------ | --------------------------- | ----------: | -------: |
-| start screen | `examples/start-screen.tsx` |    68,291 B | 27,660 B |
+| start screen | `examples/start-screen.tsx` |    68,058 B | 27,588 B |
 
 Report maintained with [tonnage](https://github.com/jeremybanka/tonnage).
 
@@ -319,7 +321,7 @@ shape.
 | Tabs                        | `PivotView`                                  |                                                        |
 | Carousel                    | `PanoramaView`                               |                                                        |
 | Card                        | `StartTile`, `LiveTile`                      | a tile is always a door, so always a button            |
-| Dialog, Alert Dialog        | `MessageBox`                                 | docked to the top of the screen                        |
+| Dialog, Alert Dialog        | `MessageBox`                                 | docked to the bottom of a phone, the top when wider    |
 | Sonner, Toast, Alert        | `ToastBanner`                                | one toast at a time                                    |
 | Dropdown Menu, Context Menu | `ContextMenu`                                | `trigger="press"` for a dropdown                       |
 | Menubar, Sheet, Drawer      | `AppBar`                                     | four icons and a menu                                  |
@@ -415,12 +417,10 @@ pairs of tokens carry what "accent" used to do alone:
   ink they are the ink laid on the page; away from it they step evenly to
   the lightest surface there is, short of white, or to a little under half
   the page's lightness.
-- `--bg-sky`: the ground of a surface the sky shows through when
-  `paintSkyBehind` is given `within`. It matches `--bg-hard-1` for now, as
+- `--bg-sky`: the ground of a surface the sky shows through. It matches `--bg-hard-1` for now, as
   its own token so it can be tuned apart from the surfaces.
 - `--bg-wash-1` to `--bg-wash-3`: the page color moved toward the tile
-  color, for large quiet surfaces behind content and for the dots of
-  `DitherBackdrop` (experimental). Each stands a mild, fixed contrast from
+  color, for large quiet surfaces behind content. Each stands a mild, fixed contrast from
   the page, 1.15, 1.3 and 1.5 to 1, the same in every palette. A wash steps toward the tile's lightness where it can
   reach that without turning white, and away otherwise. The generator fails
   if second-line text would fall under 4.5 to 1 on the strongest.
@@ -465,8 +465,8 @@ Four rules hold for every color overlake puts on a page:
 - **No white backgrounds.** No surface is lighter than 0.93 in Oklab
   lightness: not the page, its tints and shades, the washes, the text fields
   or the tiles. White is for text.
-- **Quiet surfaces are mildly distinct.** The three washes, which are also
-  the dots of a dithered backdrop, stand 1.15, 1.3 and 1.5 to 1 from the
+- **Quiet surfaces are mildly distinct.** The three washes
+  stand 1.15, 1.3 and 1.5 to 1 from the
   page: enough to see, never enough to compete with text.
 
 They live in `scripts/principles.ts`. `pnpm tokens` checks every palette it
@@ -562,15 +562,16 @@ are exported for building a picker.
 
 #### The sky, moving (experimental)
 
-`SkyBackdrop` draws the weather behind the page: a glow where the sun is,
-stars at night, in the clear and wherever cloud parts, cloud that is solid
-only where it is thick and frays into wisps at its edges, lit from the sun's
-side, with cirrus streaking high above it, rain falling gently beyond the
-glass while water on it gathers into beads and runs down in drops, and snow
-falling in three layers. It reads the sky from the nearest `data-palette`, so on a
-page `followTheSky` keeps it follows along, and it takes the new weather when the palette changes. `condition` and `daypart` pin one instead.
+The weather is drawn with a glow where the sun is, stars at night, in the
+clear and wherever cloud parts, cloud that is solid only where it is thick and
+frays into wisps at its edges, lit from the sun's side, with cirrus streaking
+high above it, rain falling gently beyond the glass while water on it gathers
+into beads and runs down in drops, and snow falling in three layers. It shows
+through windows, the surfaces that stand forward, and never behind a page. It
+reads the sky from the nearest `data-palette`, so on a page `followTheSky`
+keeps it follows along, and it takes the new weather when the palette changes.
 
-The preview, backdrop and windows use one WebGL 2 weather renderer. It
+The preview and every window use one WebGL 2 weather renderer. It
 interpolates cloud layers, simulates water moving on glass and draws snow
 and frost. A final pass maps the completed image into the page's three
 washes when text needs a quiet surface. It draws up to 30 frames a second
@@ -578,39 +579,14 @@ after interaction and drops to 15 for rain or 12 otherwise after five
 seconds. Rain keeps its resolution. Hidden pages and offscreen canvases
 suspend drawing. Reduced motion holds a still frame. Without WebGL 2
 the underlying palette remains visible.
-`paintSky(canvas, { scene })` is the same renderer without the component.
-
-`paintSkyBehind()` puts the sky behind the whole page: one canvas fixed to
-the window, under everything in the body, following the root's
-`data-palette`. The page color is the root's and the body stays clear for
-it, so keep `data-palette` on the root element; anything with a background
-of its own covers the sky, which is how a sheet or a band stays solid. It
-returns a function that takes the sky down again. Storybook draws every
-story over it.
-
-Given `within`, a CSS selector, it shows only through those elements and
-leaves the rest of the page plain: the sky as a mask for one kind of
-surface. It is still one sky, running on unbroken from one surface to the
-next as they move. Within those surfaces it starts from the sky's own
-ground, `--bg-sky`, instead of the page color, so `paintSkyBehind({ within:
-"[data-sky]" })` turns every `data-sky` surface into a `--bg-sky` surface
-with the weather in it. `ground` names another token to start from instead.
-Those surfaces should have no background of
-their own. A story asks Storybook for this with its `sky` parameter.
-
-It also works as a panorama's `backdrop`. Give the panorama `distant` and the
-backdrop is barely wider than the window and barely moves, as something very
-far away should. It also works inside a tile, as a window onto the sky. A tile like that
-wants `--color-tile: var(--bg-color)` and `--color-on-tile: var(--fg-color)`,
-so its text is the ink, which is checked against the strongest wash. Storybook
-shows it under Tiles/Weather Tiles.
+`paintSky(canvas, { scene })` is the same renderer without a window.
 
 #### Windows onto the sky (experimental)
 
 The surfaces that stand forward carry a `SkyWindow`: the tiles (`StartTile`,
 both faces of `LiveTile`, the letters of a `LongList` jump list), the
-`AppBar`, the pages of `DatePicker`, `TimePicker` and `ListPicker`, and the
-`MessageBox`. The weather shows through them and the page
+`AppBar`, the bar at the foot of a picker's sheet, the `MessageBox`, and a
+`PushButton` while a mouse is on it. The weather shows through them and the page
 between them stays plain. `data-sky-windows="off"` on an element, the root
 included, closes the ones inside it. The desktop experiments carry them in the
 same places: the status line and its command list, the head of the calendar, the
@@ -737,21 +713,6 @@ of a band. `pitch={64}` makes a field instead, that many pixels apart, for a
 window onto the sky; give it `look="frosted"`. They are decoration, so spacing
 has to show the same grouping without them.
 
-#### Frosted glass (experimental)
-
-`FrostedPane` sets dense content, a table or a long text, on frosted glass
-over whatever moves behind the page. The glass is three layers of dither,
-each the page color a little clear over a blur of the sky. The outermost
-reaches furthest and is thinnest, and each layer in reaches less far and
-blocks more, so the frost thickens toward the middle of the content and
-breaks into noise at its edges. All three are solid under the content, so
-the dither never crosses it. It is only ever the page color over something
-between the page and the third wash, so text on it keeps its contrast.
-`cell` is a cell's size in reference pixels (12),
-and `bleed` how many cells past the content the frost reaches (6); the frost
-draws outside the pane's box, so leave it that much room. `frostPattern`
-gives the cells on their own.
-
 ## The desk (experimental)
 
 Desktop in Storybook is a prototype of the same language for a
@@ -803,10 +764,10 @@ of the library yet. What it tries:
   - _On a row: the action rail._ A row is a small thing to point at, so its
     hints belong to it and not to the pointer. Rest the pointer on a row,
     right-click it, let the keys rest, or press Tab or the menu key, and the
-    row hangs a rail under itself: a line of type with no ground, lifted off
-    the row beneath by a second copy set off in the ground color. It holds on
-    to its own row by four pixels, which puts its words in the space between
-    two lines of type; it is never wider than its row, and at the bottom of a
+    row hangs a rail under itself: a line of type with no ground, cut out of
+    the rows beneath by a hard line of the page's color round every letter. No
+    row moves or fades for it. It holds on to its own row by four pixels; it
+    is never wider than its row, and at the bottom of a
     list it goes over the row instead. Floating UI places it,
     through `@atom.io/spa/floating`.
 
@@ -914,7 +875,7 @@ of the library yet. What it tries:
 
 ## What the evaluation found
 
-**It works.** The package exports 54 components, one CSS Module
+**It works.** The package exports 51 components, one CSS Module
 each, and `lasertag check` reports no dead CSS.
 
 What Lasertag made easier:

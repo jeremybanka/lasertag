@@ -18,7 +18,7 @@ function ringtone(page: Page): Locator {
 	return page.locator(`list-picker[data-mode="page"]`)
 }
 function option(page: Page, name: string): Locator {
-	return ringtone(page).locator(`list-page li`, { hasText: name })
+	return ringtone(page).locator(`picker-page li`, { hasText: name })
 }
 
 test(`a few items unfold in place, and a touch on one takes it`, async ({
@@ -33,14 +33,14 @@ test(`a few items unfold in place, and a touch on one takes it`, async ({
 	await expect(accent.locator(`li[aria-selected="true"]`)).toHaveText(`lime`)
 })
 
-test(`many items open a page of their own, and a touch on one takes it`, async ({
+test(`many items open a sheet of their own, and a touch on one takes it`, async ({
 	page,
 }) => {
 	const field = ringtone(page).locator(`picker-field > button`)
 	await expect(field).toHaveText(`Afro Funk`)
 	await field.click()
 	await expect(ringtone(page)).toHaveAttribute(`data-open`, ``)
-	await expect(ringtone(page).locator(`list-page > header`)).toHaveText(
+	await expect(ringtone(page).locator(`picker-page header`)).toHaveText(
 		`choose ringtone`,
 	)
 	// The chosen one is in view and has the focus.
@@ -51,7 +51,7 @@ test(`many items open a page of their own, and a touch on one takes it`, async (
 	await expect(field).toBeFocused()
 })
 
-test(`on the page the arrows walk the items, Enter takes one, Escape takes none`, async ({
+test(`on the sheet the arrows walk the items, Enter takes one, Escape takes none`, async ({
 	page,
 }) => {
 	const field = ringtone(page).locator(`picker-field > button`)

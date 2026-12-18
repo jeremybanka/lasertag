@@ -1,14 +1,13 @@
 import { readFile, writeFile } from "node:fs/promises"
 import { fileURLToPath } from "node:url"
 
-import spa from "@atom.io/spa/vite"
 import type { Plugin } from "vite"
 import { defineConfig } from "vite"
 
 const root = fileURLToPath(new URL(`.`, import.meta.url))
 
 /** The rounds still open to judge. A finished round's answers are read-only. */
-const OPEN: number[] = [7]
+const OPEN: number[] = []
 
 /** Keeps a round's answers in `verdicts.json`, beside the cards they are about. */
 const verdicts: Plugin = {
@@ -59,6 +58,13 @@ const verdicts: Plugin = {
 	},
 }
 
+/**
+ * Sinko is all rights reserved and this repository is public, so a page that
+ * is kept here never carries it, even where round four's ignored font files
+ * have been built. Its cards fall back to the next typeface.
+ */
+const SINKO_FACE = /@font-face\s*\{[^}]*font-family:\s*["']?Sinko[^}]*\}/g
+
 /** Builds to one HTML file that opens on its own, with nothing beside it. */
 export const oneFile: Plugin = {
 	name: `moodboard-one-file`,
@@ -69,7 +75,10 @@ export const oneFile: Plugin = {
 		let html = String(page.source)
 		for (const [name, part] of Object.entries(bundle)) {
 			if (part.type === `chunk`) {
-				const code = part.code.replaceAll(`</script`, `<\\/script`)
+				// A page kept whole inside the script must not end or comment it.
+				const code = part.code
+					.replaceAll(`</script`, `<\\/script`)
+					.replaceAll(`<!--`, `<\\!--`)
 				html = html.replace(
 					/<script type="module"[^>]*><\/script>/,
 					() => `<script type="module">${code}</script>`,
@@ -78,11 +87,14 @@ export const oneFile: Plugin = {
 			} else if (name.endsWith(`.css`)) {
 				html = html.replace(
 					/<link rel="stylesheet"[^>]*>/,
-					() => `<style>${String(part.source)}</style>`,
+					() =>
+						`<style>${String(part.source).replaceAll(SINKO_FACE, ``)}</style>`,
 				)
 				delete bundle[name]
 			}
 		}
+		if (/data:font\/ttf/.test(html))
+			throw new Error(`The page still carries a font that must stay local.`)
 		page.source = html
 	},
 }
@@ -90,12 +102,7 @@ export const oneFile: Plugin = {
 export default defineConfig({
 	root,
 	base: `./`,
-	plugins: [
-		// Round seven shows the library's own components, and the stories'.
-		spa({ include: /\/packages\/overlake\/(src|stories|moodboard)\/.*\.tsx$/ }),
-		verdicts,
-		oneFile,
-	],
+	plugins: [verdicts, oneFile],
 	build: {
 		assetsInlineLimit: 10_000_000,
 		cssCodeSplit: false,

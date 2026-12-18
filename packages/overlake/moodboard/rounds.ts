@@ -1,4 +1,5 @@
 import { CARDS as SEVENTH } from "./rounds/7/cards.ts"
+import seventh from "./rounds/7/verdicts.json" with { type: "json" }
 import { CARDS as SIXTH } from "./rounds/6/cards.ts"
 import sixth from "./rounds/6/verdicts.json" with { type: "json" }
 import { CARDS as FIFTH } from "./rounds/5/cards.ts"
@@ -126,6 +127,15 @@ export const ROUNDS: Round[] = [
 		title: "Corrections, and what was left open",
 		date: "18 December 2026",
 		cards: SEVENTH,
+		record: seventh as unknown as Saved,
+		picks: [
+			"rail-cut",
+			"desk-words",
+			"picker-page",
+			"jump-solid",
+			"hover",
+			"faces-cast",
+		],
 	},
 ]
 

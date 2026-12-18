@@ -44,6 +44,66 @@ test(`a picker's page is modal, and gives the focus back when it goes`, async ({
 	).toBe(``)
 })
 
+test(`a picker's sheet stands on a phone's bottom edge with the page in view, and a touch beside it leaves`, async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 390, height: 844 })
+	for (const [story, picker] of [
+		[`controls--date-entry`, `date-picker`],
+		[`controls--alarm-entry`, `recurring-days-picker`],
+		[`controls--choice-set`, `list-picker[data-mode="page"]`],
+	] as const) {
+		await open(page, story)
+		const field = page.locator(`${picker} picker-field > button`).first()
+		const before = await field.textContent()
+		await field.click()
+		const sheet = page.locator(`picker-page[data-open] > picker-sheet`)
+		await expect(sheet).toBeVisible()
+		// Once it has swung flat.
+		await expect
+			.poll(async () => {
+				const box = await sheet.boundingBox()
+				return Math.round((box?.y ?? 0) + (box?.height ?? 0))
+			})
+			.toBe(844)
+		const box = await sheet.boundingBox()
+		if (box === null) throw new Error(`no sheet`)
+		expect(box.x).toBeGreaterThan(4)
+		expect(box.x + box.width).toBeLessThan(386)
+		expect(box.y).toBeGreaterThan(844 * 0.19)
+		// Its one window runs off the bottom and takes no corner.
+		const bar = await sheet.locator(`footer`).boundingBox()
+		expect(bar?.x).toBeGreaterThan(box.x)
+		await page.mouse.click(195, 60)
+		await expect(page.locator(`picker-page[data-open]`)).toHaveCount(0)
+		expect(await field.textContent()).toBe(before)
+		await expect(field).toBeFocused()
+	}
+})
+
+test(`a message box stands on a phone's bottom edge, and hangs from a wide screen's top`, async ({
+	page,
+}) => {
+	for (const [width, height, edge] of [
+		[390, 844, `bottom`],
+		[1200, 900, `top`],
+	] as const) {
+		await page.setViewportSize({ width, height })
+		await open(page, `feedback--message-boxes`)
+		await page
+			.locator(`push-button button`, { hasText: `delete thread` })
+			.click()
+		const dialog = page.locator(`message-box dialog[open]`)
+		await expect
+			.poll(async () => {
+				const box = await dialog.boundingBox()
+				if (box === null) return -1
+				return Math.round(edge === `top` ? box.y : box.y + box.height)
+			})
+			.toBe(edge === `top` ? 0 : height)
+	}
+})
+
 test(`typing on a picker's page goes to the item it begins`, async ({
 	page,
 }) => {
@@ -51,7 +111,7 @@ test(`typing on a picker's page goes to the item it begins`, async ({
 	const picker = page.locator(`list-picker[data-mode="page"]`)
 	await picker.locator(`picker-field > button`).click()
 	const item = (name: string): Locator =>
-		picker.locator(`list-page li`, { hasText: name })
+		picker.locator(`picker-page li`, { hasText: name })
 	await expect(item(`Afro Funk`)).toBeFocused()
 	await page.keyboard.press(`m`)
 	await expect(item(`Marimba`)).toBeFocused()
@@ -64,7 +124,7 @@ test(`typing on a picker's page goes to the item it begins`, async ({
 	await expect(item(`Cymbal Crash`)).toBeFocused()
 })
 
-test(`Enter on a list page's cancel button goes back with nothing changed`, async ({
+test(`Enter on a list sheet's cancel button goes back with nothing changed`, async ({
 	page,
 }) => {
 	await open(page, `controls--choice-set`)
