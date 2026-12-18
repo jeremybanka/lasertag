@@ -13,6 +13,7 @@ import { PageHeader } from "../src/PageHeader.tsx"
 import { multiselectAtoms, setSelecting } from "../src/state/multiselect.ts"
 import { TextBlock } from "../src/TextBlock.tsx"
 import { PageGround } from "../src/PageGround.tsx"
+import { Portrait } from "./people.tsx"
 import { FACES } from "./pictures.ts"
 
 function contact(name: string, detail: string): () => Children {
@@ -20,7 +21,7 @@ function contact(name: string, detail: string): () => Children {
 		<ListRow
 			primary={name}
 			secondary={detail}
-			leading={<ContactAvatar name={name} image={FACES[name]} />}
+			leading={<Portrait name={name} />}
 		/>
 	)
 }
@@ -75,14 +76,35 @@ export function Expanders(): SpaElement {
 				<ListRow
 					primary="Ana Ferreira"
 					secondary="Prints are ready for Thursday"
+					leading={<Portrait name="Ana Ferreira" />}
 				/>
-				<ListRow primary="Kofi Mensah" secondary="Re: type specimens" />
-				<ListRow primary="Lin Wei" secondary="I can bring the loupe" />
-				<ListRow primary="Studio B" secondary="Room booked" />
+				<ListRow
+					primary="Kofi Mensah"
+					secondary="Re: type specimens"
+					leading={<Portrait name="Kofi Mensah" />}
+				/>
+				<ListRow
+					primary="Lin Wei"
+					secondary="I can bring the loupe"
+					leading={<Portrait name="Lin Wei" />}
+				/>
+				<ListRow
+					primary="Studio B"
+					secondary="Room booked"
+					leading={<Portrait name="Studio B" />}
+				/>
 			</ExpanderView>
 			<ExpanderView header="lunch" detail="2 messages">
-				<ListRow primary="Lin Wei" secondary="Lunch?" />
-				<ListRow primary="Ana Ferreira" secondary="Yes. The usual place." />
+				<ListRow
+					primary="Lin Wei"
+					secondary="Lunch?"
+					leading={<Portrait name="Lin Wei" />}
+				/>
+				<ListRow
+					primary="Ana Ferreira"
+					secondary="Yes. The usual place."
+					leading={<Portrait name="Ana Ferreira" />}
+				/>
 			</ExpanderView>
 		</demo-page>
 	)
@@ -141,7 +163,14 @@ export function Selection(): SpaElement {
 			<PageGround />
 			<demo-screen>
 				<PageHeader application="Inbox" title="all" />
-				<MultiselectList label="Inbox" name="demo-inbox" items={INBOX} />
+				<MultiselectList
+					label="Inbox"
+					name="demo-inbox"
+					items={INBOX.map((mail) => ({
+						...mail,
+						leading: <Portrait name={mail.primary} />,
+					}))}
+				/>
 				<TextBlock variant="subtle">
 					{getList().selecting
 						? `${getList().selected.length} checked`

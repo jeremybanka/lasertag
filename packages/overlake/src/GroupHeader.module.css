@@ -11,7 +11,7 @@ group-header.class {
 
 	> b {
 		font-size: calc(48 * var(--rpx));
-		font-weight: var(--font-weight-semilight);
+		font-weight: 280;
 		line-height: 1;
 		text-transform: lowercase;
 		white-space: nowrap;

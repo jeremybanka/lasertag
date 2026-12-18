@@ -12,6 +12,7 @@ disc-timeline.class {
 	row-gap: calc(4 * var(--rpx));
 	color: var(--fg-soft-2);
 	font-size: calc(16 * var(--rpx));
+	font-weight: var(--font-weight-small);
 	line-height: var(--names);
 	white-space: nowrap;
 	cursor: col-resize;

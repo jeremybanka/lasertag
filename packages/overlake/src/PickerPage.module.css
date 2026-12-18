@@ -18,7 +18,7 @@ picker-page.class {
 	> header {
 		padding: calc(40 * var(--rpx)) var(--space-2) var(--space-2);
 		font-size: var(--font-size-normal);
-		font-weight: var(--font-weight-semibold);
+		font-weight: var(--font-strong-normal);
 		text-transform: uppercase;
 	}
 

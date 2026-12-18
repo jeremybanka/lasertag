@@ -26,6 +26,18 @@
 	--color-on-sky-tile: #080d16;
 	--color-fill: #a6635e;
 	--color-on-fill: #ffffff;
+	--cast-flava: #6b6619;
+	--cast-orange: #955505;
+	--cast-red: #cb0416;
+	--cast-pink: #c8064a;
+	--cast-magenta: #c30073;
+	--cast-violet: #8e4e8a;
+	--cast-indigo: #3c42b1;
+	--cast-blue: #0568ac;
+	--cast-cyan: #006b96;
+	--cast-teal: #316f68;
+	--cast-green: #3d704b;
+	--cast-lime: #536d38;
 
 	--bg-color: #d5e4fa;
 	--bg-tint-1: #d6e5fb;
@@ -93,6 +105,18 @@
 	--color-on-sky-tile: #060e15;
 	--color-fill: #4478b1;
 	--color-on-fill: #ffffff;
+	--cast-flava: #6f6902;
+	--cast-orange: #965705;
+	--cast-red: #bd332e;
+	--cast-pink: #bb2e50;
+	--cast-magenta: #ba2a73;
+	--cast-violet: #954891;
+	--cast-indigo: #3d42b2;
+	--cast-blue: #0669ae;
+	--cast-cyan: #046e98;
+	--cast-teal: #05736b;
+	--cast-green: #0f7639;
+	--cast-lime: #4b710a;
 
 	--bg-color: #d2e8f8;
 	--bg-tint-1: #d3e9f9;
@@ -160,6 +184,18 @@
 	--color-on-sky-tile: #ffffff;
 	--color-fill: #9a4f46;
 	--color-on-fill: #ffffff;
+	--cast-flava: #e4e08c;
+	--cast-orange: #eb9336;
+	--cast-red: #f92027;
+	--cast-pink: #fa0c5f;
+	--cast-magenta: #ee2490;
+	--cast-violet: #c64fc1;
+	--cast-indigo: #6675e4;
+	--cast-blue: #4f84b4;
+	--cast-cyan: #6fa8c8;
+	--cast-teal: #6aa099;
+	--cast-green: #669d73;
+	--cast-lime: #9bb87d;
 
 	--bg-color: #1c1128;
 	--bg-tint-1: #362b3e;
@@ -227,6 +263,18 @@
 	--color-on-sky-tile: #f2e5db;
 	--color-fill: #825349;
 	--color-on-fill: #f2e5db;
+	--cast-flava: #dcd9a0;
+	--cast-orange: #dc8a34;
+	--cast-red: #e43734;
+	--cast-pink: #bf5a66;
+	--cast-magenta: #827a74;
+	--cast-violet: #7e7974;
+	--cast-indigo: #7d7973;
+	--cast-blue: #7e7872;
+	--cast-cyan: #9a928b;
+	--cast-teal: #8e867f;
+	--cast-green: #718775;
+	--cast-lime: #98a987;
 
 	--bg-color: #0c0b09;
 	--bg-tint-1: #282522;
@@ -294,6 +342,18 @@
 	--color-on-sky-tile: #070e16;
 	--color-fill: #9c6671;
 	--color-on-fill: #ffffff;
+	--cast-flava: #696524;
+	--cast-orange: #86592b;
+	--cast-red: #c21d20;
+	--cast-pink: #c2114a;
+	--cast-magenta: #c10371;
+	--cast-violet: #91468d;
+	--cast-indigo: #3f489c;
+	--cast-blue: #0b67a9;
+	--cast-cyan: #036a92;
+	--cast-teal: #356c66;
+	--cast-green: #416d4c;
+	--cast-lime: #536a3b;
 
 	--bg-color: #d6e1ef;
 	--bg-tint-1: #d8e3f1;
@@ -361,6 +421,18 @@
 	--color-on-sky-tile: #050f15;
 	--color-fill: #497a9e;
 	--color-on-fill: #ffffff;
+	--cast-flava: #6c6704;
+	--cast-orange: #93560e;
+	--cast-red: #b43a34;
+	--cast-pink: #b43853;
+	--cast-magenta: #b23471;
+	--cast-violet: #904d8d;
+	--cast-indigo: #3f47a4;
+	--cast-blue: #0469ad;
+	--cast-cyan: #006c96;
+	--cast-teal: #007169;
+	--cast-green: #1f743e;
+	--cast-lime: #4b6e1a;
 
 	--bg-color: #d8e5ee;
 	--bg-tint-1: #d9e6ef;
@@ -428,6 +500,18 @@
 	--color-on-sky-tile: #ffffff;
 	--color-fill: #94545d;
 	--color-on-fill: #ffffff;
+	--cast-flava: #e3e094;
+	--cast-orange: #db9c62;
+	--cast-red: #f33735;
+	--cast-pink: #f33064;
+	--cast-magenta: #f02692;
+	--cast-violet: #c258be;
+	--cast-indigo: #6f7cc6;
+	--cast-blue: #6184a6;
+	--cast-cyan: #77a8c4;
+	--cast-teal: #70a09a;
+	--cast-green: #6c9d77;
+	--cast-lime: #9db883;
 
 	--bg-color: #211423;
 	--bg-tint-1: #3a2e3a;
@@ -495,6 +579,18 @@
 	--color-on-sky-tile: #f1e6dc;
 	--color-fill: #775951;
 	--color-on-fill: #f1e6dc;
+	--cast-flava: #dcdaa6;
+	--cast-orange: #da8d40;
+	--cast-red: #dc453f;
+	--cast-pink: #b85f69;
+	--cast-magenta: #827c76;
+	--cast-violet: #7e7a74;
+	--cast-indigo: #7d7a75;
+	--cast-blue: #7f7a74;
+	--cast-cyan: #9b948d;
+	--cast-teal: #8e8881;
+	--cast-green: #748878;
+	--cast-lime: #9aa98b;
 
 	--bg-color: #0e0d0b;
 	--bg-tint-1: #292724;
@@ -562,6 +658,18 @@
 	--color-on-sky-tile: #110b0f;
 	--color-fill: #876e7d;
 	--color-on-fill: #ffffff;
+	--cast-flava: #626030;
+	--cast-orange: #76583d;
+	--cast-red: #9e4039;
+	--cast-pink: #ab314b;
+	--cast-magenta: #ad236a;
+	--cast-violet: #8c4188;
+	--cast-indigo: #474e72;
+	--cast-blue: #496179;
+	--cast-cyan: #416275;
+	--cast-teal: #446560;
+	--cast-green: #44654c;
+	--cast-lime: #526441;
 
 	--bg-color: #e1d5dd;
 	--bg-tint-1: #e5d9e1;
@@ -629,6 +737,18 @@
 	--color-on-sky-tile: #090e11;
 	--color-fill: #677781;
 	--color-on-fill: #ffffff;
+	--cast-flava: #686202;
+	--cast-orange: #865729;
+	--cast-red: #a0453d;
+	--cast-pink: #9f4252;
+	--cast-magenta: #9d4069;
+	--cast-violet: #834f7f;
+	--cast-indigo: #414b8c;
+	--cast-blue: #21659c;
+	--cast-cyan: #036890;
+	--cast-teal: #1b6b64;
+	--cast-green: #326c43;
+	--cast-lime: #4e692e;
 
 	--bg-color: #d6dee3;
 	--bg-tint-1: #d9e1e6;
@@ -696,6 +816,18 @@
 	--color-on-sky-tile: #ffffff;
 	--color-fill: #f0eae5;
 	--color-on-fill: #1c1925;
+	--cast-flava: #e2dfa6;
+	--cast-orange: #c9a585;
+	--cast-red: #b8756d;
+	--cast-pink: #b9737c;
+	--cast-magenta: #c36c8f;
+	--cast-violet: #b268ae;
+	--cast-indigo: #707dcb;
+	--cast-blue: #6086aa;
+	--cast-cyan: #7fa8c0;
+	--cast-teal: #7b9f9a;
+	--cast-green: #769b7e;
+	--cast-lime: #a2b68e;
 
 	--bg-color: #1c1925;
 	--bg-tint-1: #35323c;
@@ -763,6 +895,18 @@
 	--color-on-sky-tile: #eee7dd;
 	--color-fill: #eee7dd;
 	--color-on-fill: #110f0e;
+	--cast-flava: #e0db8a;
+	--cast-orange: #d39255;
+	--cast-red: #b7655d;
+	--cast-pink: #957374;
+	--cast-magenta: #837e78;
+	--cast-violet: #807c77;
+	--cast-indigo: #7f7c77;
+	--cast-blue: #807b77;
+	--cast-cyan: #9a958f;
+	--cast-teal: #8e8983;
+	--cast-green: #78887b;
+	--cast-lime: #9caa8f;
 
 	--bg-color: #110f0e;
 	--bg-tint-1: #2c2927;
@@ -830,6 +974,18 @@
 	--color-on-sky-tile: #050c10;
 	--color-fill: #6a7395;
 	--color-on-fill: #ffffff;
+	--cast-flava: #5f5c24;
+	--cast-orange: #765436;
+	--cast-red: #894842;
+	--cast-pink: #88474f;
+	--cast-magenta: #874460;
+	--cast-violet: #794a77;
+	--cast-indigo: #394294;
+	--cast-blue: #055e9b;
+	--cast-cyan: #046086;
+	--cast-teal: #38625d;
+	--cast-green: #3c6245;
+	--cast-lime: #4e6038;
 
 	--bg-color: #ced2e3;
 	--bg-tint-1: #d4d8ea;
@@ -897,6 +1053,18 @@
 	--color-on-sky-tile: #050d10;
 	--color-fill: #537a8e;
 	--color-on-fill: #ffffff;
+	--cast-flava: #696300;
+	--cast-orange: #88531b;
+	--cast-red: #a63d37;
+	--cast-pink: #a73b50;
+	--cast-magenta: #a3376a;
+	--cast-violet: #854b82;
+	--cast-indigo: #3e4791;
+	--cast-blue: #0364a5;
+	--cast-cyan: #05678f;
+	--cast-teal: #016d65;
+	--cast-green: #206d3b;
+	--cast-lime: #4a6922;
 
 	--bg-color: #cbdfe6;
 	--bg-tint-1: #cfe3ea;
@@ -964,6 +1132,18 @@
 	--color-on-sky-tile: #ffffff;
 	--color-fill: #51648a;
 	--color-on-fill: #ffffff;
+	--cast-flava: #e2df9c;
+	--cast-orange: #c9a27f;
+	--cast-red: #b76f66;
+	--cast-pink: #b86e77;
+	--cast-magenta: #b86e8b;
+	--cast-violet: #9d6f99;
+	--cast-indigo: #6877d4;
+	--cast-blue: #3683c4;
+	--cast-cyan: #45aade;
+	--cast-teal: #729d97;
+	--cast-green: #6e9978;
+	--cast-lime: #9eb587;
 
 	--bg-color: #0b1523;
 	--bg-tint-1: #262f3a;
@@ -1031,6 +1211,18 @@
 	--color-on-sky-tile: #ede7db;
 	--color-fill: #6a5d51;
 	--color-on-fill: #ede7db;
+	--cast-flava: #e0db81;
+	--cast-orange: #d78d45;
+	--cast-red: #bd5c52;
+	--cast-pink: #986f70;
+	--cast-magenta: #7f7b74;
+	--cast-violet: #7b7972;
+	--cast-indigo: #7c7973;
+	--cast-blue: #7c7972;
+	--cast-cyan: #97938b;
+	--cast-teal: #8b877f;
+	--cast-green: #728776;
+	--cast-lime: #99a88a;
 
 	--bg-color: #0c0b09;
 	--bg-tint-1: #272522;
@@ -1098,6 +1290,18 @@
 	--color-on-sky-tile: #0e0c13;
 	--color-fill: #7c6f94;
 	--color-on-fill: #ffffff;
+	--cast-flava: #6b682b;
+	--cast-orange: #825e3d;
+	--cast-red: #98514a;
+	--cast-pink: #9c4e59;
+	--cast-magenta: #a7416f;
+	--cast-violet: #9a4296;
+	--cast-indigo: #404a9f;
+	--cast-blue: #386994;
+	--cast-cyan: #376b87;
+	--cast-teal: #436d68;
+	--cast-green: #466f50;
+	--cast-lime: #566b3f;
 
 	--bg-color: #e8e1f2;
 	--bg-tint-1: #e9e2f3;
@@ -1165,6 +1369,18 @@
 	--color-on-sky-tile: #070f12;
 	--color-fill: #55798f;
 	--color-on-fill: #ffffff;
+	--cast-flava: #6f6803;
+	--cast-orange: #935a1c;
+	--cast-red: #b24139;
+	--cast-pink: #b13d54;
+	--cast-magenta: #b03b72;
+	--cast-violet: #90508c;
+	--cast-indigo: #414b9c;
+	--cast-blue: #076bae;
+	--cast-cyan: #066d97;
+	--cast-teal: #01736b;
+	--cast-green: #287542;
+	--cast-lime: #507125;
 
 	--bg-color: #e0e7ec;
 	--bg-tint-1: #e0e7ec;
@@ -1232,6 +1448,18 @@
 	--color-on-sky-tile: #ffffff;
 	--color-fill: #636592;
 	--color-on-fill: #ffffff;
+	--cast-flava: #e4e09a;
+	--cast-orange: #cea47f;
+	--cast-red: #bf7169;
+	--cast-pink: #c1707a;
+	--cast-magenta: #c36e90;
+	--cast-violet: #b26aae;
+	--cast-indigo: #6c7be5;
+	--cast-blue: #3d88c8;
+	--cast-cyan: #61acd5;
+	--cast-teal: #75a29c;
+	--cast-green: #709e7b;
+	--cast-lime: #a0b987;
 
 	--bg-color: #191a31;
 	--bg-tint-1: #333346;
@@ -1299,6 +1527,18 @@
 	--color-on-sky-tile: #f2eee6;
 	--color-fill: #f2eee6;
 	--color-on-fill: #151312;
+	--cast-flava: #eae26d;
+	--cast-orange: #e0954a;
+	--cast-red: #b56961;
+	--cast-pink: #987a7b;
+	--cast-magenta: #87847f;
+	--cast-violet: #807d79;
+	--cast-indigo: #807d7a;
+	--cast-blue: #807d79;
+	--cast-cyan: #9f9b96;
+	--cast-teal: #938f8a;
+	--cast-green: #7b8f7f;
+	--cast-lime: #9db288;
 
 	--bg-color: #151312;
 	--bg-tint-1: #302d2b;
@@ -1366,6 +1606,18 @@
 	--color-on-sky-tile: #eee7dd;
 	--color-fill: #eee7dd;
 	--color-on-fill: #110f0e;
+	--cast-flava: #e0db8a;
+	--cast-orange: #d39255;
+	--cast-red: #b7655d;
+	--cast-pink: #957374;
+	--cast-magenta: #837e78;
+	--cast-violet: #807c77;
+	--cast-indigo: #7f7c77;
+	--cast-blue: #807b77;
+	--cast-cyan: #9a958f;
+	--cast-teal: #8e8983;
+	--cast-green: #78887b;
+	--cast-lime: #9caa8f;
 
 	--bg-color: #110f0e;
 	--bg-tint-1: #2c2927;
@@ -1433,6 +1685,18 @@
 		--color-on-sky-tile: #090e11;
 		--color-fill: #677781;
 		--color-on-fill: #ffffff;
+		--cast-flava: #686202;
+		--cast-orange: #865729;
+		--cast-red: #a0453d;
+		--cast-pink: #9f4252;
+		--cast-magenta: #9d4069;
+		--cast-violet: #834f7f;
+		--cast-indigo: #414b8c;
+		--cast-blue: #21659c;
+		--cast-cyan: #036890;
+		--cast-teal: #1b6b64;
+		--cast-green: #326c43;
+		--cast-lime: #4e692e;
 
 		--bg-color: #d6dee3;
 		--bg-tint-1: #d9e1e6;
@@ -1555,6 +1819,78 @@
 }
 
 @property --color-on-fill {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: transparent;
+}
+
+@property --cast-flava {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: transparent;
+}
+
+@property --cast-orange {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: transparent;
+}
+
+@property --cast-red {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: transparent;
+}
+
+@property --cast-pink {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: transparent;
+}
+
+@property --cast-magenta {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: transparent;
+}
+
+@property --cast-violet {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: transparent;
+}
+
+@property --cast-indigo {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: transparent;
+}
+
+@property --cast-blue {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: transparent;
+}
+
+@property --cast-cyan {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: transparent;
+}
+
+@property --cast-teal {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: transparent;
+}
+
+@property --cast-green {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: transparent;
+}
+
+@property --cast-lime {
 	syntax: "<color>";
 	inherits: true;
 	initial-value: transparent;
@@ -1809,6 +2145,18 @@
 		--color-on-sky-tile,
 		--color-fill,
 		--color-on-fill,
+		--cast-flava,
+		--cast-orange,
+		--cast-red,
+		--cast-pink,
+		--cast-magenta,
+		--cast-violet,
+		--cast-indigo,
+		--cast-blue,
+		--cast-cyan,
+		--cast-teal,
+		--cast-green,
+		--cast-lime,
 		--bg-color,
 		--bg-tint-1,
 		--bg-tint-2,

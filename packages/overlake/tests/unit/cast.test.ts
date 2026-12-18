@@ -5,6 +5,7 @@ import { COLORCLOCK } from "../../src/colorclock.ts"
 import type { Daypart, SkyCondition } from "../../src/sky.ts"
 import { DAYPARTS, SKIES, SKY_CONDITIONS, skyPalette } from "../../src/sky.ts"
 import chromata from "../../src/tokens/chromata.json" with { type: "json" }
+import { parseHex, toLab } from "../../scripts/color.ts"
 import {
 	allowance,
 	cast,
@@ -12,7 +13,7 @@ import {
 	chromaIn,
 	gradeOf,
 	hueOf,
-} from "../../stories/cast/cast.ts"
+} from "../../scripts/cast.ts"
 
 const ATMOSPHERES = SKY_CONDITIONS.flatMap((condition) =>
 	DAYPARTS.map((daypart): [SkyCondition, Daypart] => [condition, daypart]),
@@ -28,8 +29,13 @@ void describe(`casting a color in an atmosphere`, () => {
 			const grade = gradeOf(condition, daypart)
 			for (const hue of COLORCLOCK) {
 				const mixed = chromata.true[hue].hex
-				const drift = apart(hueOf(cast(mixed, grade)), hueOf(mixed))
-				assert.ok(drift < 4, `${hue} in ${condition} ${daypart}: ${drift}`)
+				const shown = cast(mixed, grade)
+				// A color left with none of its own has no hue to compare.
+				if (chromaIn(shown) < 0.02) continue
+				const drift = apart(hueOf(shown), hueOf(mixed))
+				// At night a color on its way to grey leans to the night's warmth.
+				const most = grade.warm ? 8 : 4
+				assert.ok(drift < most, `${hue} in ${condition} ${daypart}: ${drift}`)
 			}
 		}
 	})
@@ -54,14 +60,19 @@ void describe(`casting a color in an atmosphere`, () => {
 			assert.ok(Math.abs(allowance(grade, own) - grade.gain) < 1e-9)
 			for (let degrees = 0; degrees < 360; degrees += 5) {
 				const share = allowance(grade, degrees)
-				assert.ok(share >= grade.floor - 1e-9 && share <= grade.gain + 1e-9)
+				const least = grade.warm ? 0 : grade.floor
+				assert.ok(share >= least - 1e-9 && share <= grade.gain + 1e-9)
 			}
 		}
 	})
 
-	void test(`there is no blue at night: it keeps far less than red does`, () => {
+	void test(`there is no blue at night: nothing cast leans blue`, () => {
 		for (const condition of SKY_CONDITIONS) {
 			const grade = gradeOf(condition, `night`)
+			for (const hue of COLORCLOCK) {
+				const [, , b] = toLab(parseHex(cast(chromata.true[hue].hex, grade)))
+				assert.ok(b > -0.004, `${hue} in ${condition} night: ${b}`)
+			}
 			const blue = chromaIn(cast(chromata.true.blue.hex, grade))
 			const warm = Math.max(
 				chromaIn(cast(chromata.true.red.hex, grade)),

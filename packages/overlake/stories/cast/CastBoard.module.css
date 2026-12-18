@@ -38,13 +38,14 @@ cast-board.class {
 
 				> strong {
 					font-size: var(--font-size-medium);
-					font-weight: var(--font-weight-normal);
+					font-weight: var(--font-weight-medium);
 					line-height: 1.2;
 				}
 
 				> small {
 					color: var(--fg-soft-2);
 					font-size: var(--font-size-small);
+					font-weight: var(--font-weight-small);
 					line-height: 1.3;
 				}
 			}

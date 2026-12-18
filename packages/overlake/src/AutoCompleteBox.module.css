@@ -15,6 +15,7 @@ auto-complete-box.class {
 		> span {
 			color: var(--fg-soft-2);
 			font-size: var(--font-size-normal);
+			font-weight: var(--font-weight-normal);
 			-webkit-user-select: none;
 			user-select: none;
 		}
@@ -31,6 +32,7 @@ auto-complete-box.class {
 			color: var(--field-ink);
 			caret-color: var(--field-ink);
 			font-size: var(--font-size-medium-large);
+			font-weight: var(--font-weight-medium-large);
 			line-height: 1.2;
 			outline: none;
 
@@ -73,6 +75,7 @@ auto-complete-box.class {
 			padding: 0 calc(10 * var(--rpx));
 			overflow: hidden;
 			font-size: var(--font-size-medium-large);
+			font-weight: var(--font-weight-medium-large);
 			white-space: nowrap;
 			text-overflow: ellipsis;
 			cursor: pointer;

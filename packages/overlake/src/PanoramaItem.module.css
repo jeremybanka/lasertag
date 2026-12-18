@@ -12,7 +12,7 @@ panorama-item.class {
 			calc(10 * var(--rpx));
 		color: var(--fg-color);
 		font-size: var(--font-size-extra-extra-large);
-		font-weight: var(--font-weight-light);
+		font-weight: var(--font-weight-extra-extra-large);
 		line-height: 1.15;
 		text-transform: lowercase;
 		white-space: nowrap;

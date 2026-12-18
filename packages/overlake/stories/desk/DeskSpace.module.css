@@ -24,7 +24,7 @@ desk-space.class {
 		> small {
 			color: var(--fg-color);
 			font-size: var(--font-size-normal);
-			font-weight: var(--font-weight-semibold);
+			font-weight: var(--font-strong-normal);
 			/* No letter-spacing: it would switch off Segnavia's Adaptive Caps. */
 			text-transform: uppercase;
 		}
@@ -33,7 +33,7 @@ desk-space.class {
 			color: var(--color-accent);
 			font: inherit;
 			font-size: var(--font-size-small);
-			font-weight: var(--font-weight-semibold);
+			font-weight: var(--font-strong-small);
 		}
 	}
 
@@ -113,7 +113,7 @@ desk-space.class {
 			color: var(--fg-soft-2);
 			font: inherit;
 			font-size: 4.6cqw;
-			font-weight: var(--font-weight-semibold);
+			font-weight: var(--font-strong-normal);
 			line-height: 1;
 		}
 
@@ -122,7 +122,7 @@ desk-space.class {
 			margin-left: -0.9cqw;
 			color: var(--fg-color);
 			font-size: 15cqw;
-			font-weight: var(--font-weight-light);
+			font-weight: var(--font-weight-extra-extra-large);
 			line-height: 1.1;
 			text-transform: lowercase;
 			white-space: nowrap;
@@ -133,7 +133,7 @@ desk-space.class {
 			color: var(--fg-soft-1);
 			/* Small windows make small panes: never under 13 pixels as it is seen. */
 			font-size: max(5cqw, calc(13px / var(--desk-scale, 1)));
-			font-weight: var(--font-weight-semibold);
+			font-weight: var(--font-strong-normal);
 			line-height: 1.2;
 		}
 
@@ -150,6 +150,7 @@ desk-space.class {
 			margin-top: 1.2cqw;
 			color: var(--fg-soft-1);
 			font-size: var(--news-size);
+			font-weight: var(--font-weight-small);
 			line-height: 1.36;
 			white-space: nowrap;
 			perspective: 120cqw;

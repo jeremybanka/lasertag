@@ -75,7 +75,7 @@ context-menu.class {
 				background: none;
 				color: inherit;
 				font-size: var(--font-size-large);
-				font-weight: var(--font-weight-semilight);
+				font-weight: var(--font-weight-large);
 				line-height: 1.2;
 				text-align: left;
 				text-transform: lowercase;

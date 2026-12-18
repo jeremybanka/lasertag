@@ -27,7 +27,7 @@ form-choice.class {
 		&[aria-checked="true"] {
 			border-bottom-color: var(--fg-soft-3);
 			color: var(--fg-color);
-			font-weight: var(--font-weight-semibold);
+			font-weight: var(--font-strong-normal);
 		}
 	}
 

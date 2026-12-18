@@ -85,6 +85,7 @@ demo-hue > small,
 demo-chip > small {
 	color: var(--fg-soft-2);
 	font-size: calc(13 * var(--rpx));
+	font-weight: var(--font-weight-small);
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
@@ -168,7 +169,7 @@ demo-window {
 demo-temperature {
 	position: relative;
 	font-size: calc(56 * var(--rpx));
-	font-weight: var(--font-weight-light);
+	font-weight: 245;
 }
 
 /* A desktop page of dense content, with room around each block for frost. */
@@ -238,7 +239,7 @@ demo-place h1 {
 	width: fit-content;
 	margin: 0;
 	font-size: clamp(56px, 7.4vw, 150px);
-	font-weight: var(--font-weight-light);
+	font-weight: var(--font-weight-extra-extra-large);
 	line-height: 1;
 	text-wrap: balance;
 }
@@ -247,13 +248,13 @@ demo-place h1 + p {
 	width: fit-content;
 	margin: var(--space-1) 0 0;
 	font-size: var(--font-size-large);
-	font-weight: var(--font-weight-semilight);
+	font-weight: var(--font-weight-large);
 }
 
 demo-place h2 {
 	margin: 0 0 var(--space-1);
 	font-size: var(--font-size-large);
-	font-weight: var(--font-weight-semilight);
+	font-weight: var(--font-weight-large);
 }
 
 demo-prose {
@@ -314,11 +315,11 @@ demo-answer {
 demo-answer h2 {
 	margin: 0 0 var(--space-1);
 	font-size: var(--font-size-extra-large);
-	font-weight: var(--font-weight-light);
+	font-weight: var(--font-weight-extra-large);
 }
 
 /* The disc workbench: a whole window, and windows of other sizes. */
-demo-window {
+demo-bench {
 	display: block;
 	height: 100vh;
 }
@@ -342,6 +343,7 @@ demo-continuum {
 		color: var(--fg-soft-3);
 		font: inherit;
 		font-size: var(--font-size-medium);
+		font-weight: var(--font-weight-medium);
 		cursor: pointer;
 
 		&[aria-pressed="true"] {

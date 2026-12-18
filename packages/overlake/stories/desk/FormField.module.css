@@ -14,6 +14,7 @@ form-field.class {
 		color: var(--field-ink);
 		caret-color: var(--field-ink);
 		font-size: var(--font-size-small);
+		font-weight: var(--font-weight-small);
 		line-height: 1;
 		outline: none;
 

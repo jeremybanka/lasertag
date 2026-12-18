@@ -12,6 +12,7 @@ list-picker.class {
 		margin-bottom: calc(8 * var(--rpx));
 		color: var(--fg-soft-2);
 		font-size: var(--font-size-normal);
+		font-weight: var(--font-weight-normal);
 	}
 
 	> ul {
@@ -41,6 +42,7 @@ list-picker.class {
 			padding: 0 calc(10 * var(--rpx));
 			overflow: hidden;
 			font-size: var(--font-size-medium-large);
+			font-weight: var(--font-weight-medium-large);
 			white-space: nowrap;
 			translate: 0 calc(var(--row) * var(--selected) * -1);
 			transition: translate 200ms var(--ease-in-out-exponential-4);
@@ -92,7 +94,7 @@ list-picker.class {
 		> header {
 			padding: calc(40 * var(--rpx)) var(--space-2) var(--space-2);
 			font-size: var(--font-size-normal);
-			font-weight: var(--font-weight-semibold);
+			font-weight: var(--font-strong-normal);
 			text-transform: uppercase;
 		}
 
@@ -112,7 +114,7 @@ list-picker.class {
 					min-height: var(--touch-target);
 					overflow: hidden;
 					font-size: var(--font-size-extra-large);
-					font-weight: var(--font-weight-semilight);
+					font-weight: var(--font-weight-extra-large);
 					line-height: 1.1;
 					white-space: nowrap;
 					text-overflow: ellipsis;

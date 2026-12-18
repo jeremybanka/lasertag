@@ -21,7 +21,7 @@ disc-words.class {
 			overflow: auto hidden;
 			scrollbar-width: none;
 			font-size: var(--words-heading, calc(32 * var(--rpx)));
-			font-weight: var(--font-weight-semilight);
+			font-weight: var(--font-weight-large);
 			line-height: 1.2;
 			text-transform: lowercase;
 			white-space: nowrap;

@@ -156,17 +156,14 @@ say so once, after the import:
 
 :root {
 	--font-family: "Inter", system-ui, sans-serif;
-	/* Metro's weights, as your typeface has them. */
-	--font-weight-light: 300;
-	--font-weight-semilight: 300;
-	--font-weight-normal: 400;
-	--font-weight-semibold: 600;
 }
 ```
 
-Every component takes its family and weights from these five tokens. Give
-`--font-weight-light` a true light if the typeface has one: the large type is
-most of the look. If you never want Segnavia's files in your bundle, import
+Every component takes its family from this token. Its weight comes with its
+size: `--font-weight-<size>` for plain type and `--font-strong-<size>` for
+type that stands out, solved so that strokes stay about as thick at every
+size. A typeface with fewer weights shows the nearest it has, which is
+usually right; set the sixteen tokens again if it is not. If you never want Segnavia's files in your bundle, import
 `overlake/base.css` instead, which is `globals.css` without them;
 `overlake/segnavia.css` is the typeface by itself. The Storybook toolbar
 has a Typeface switch that does exactly this.
@@ -288,14 +285,14 @@ Sizes are exact minified and level-9 gzip JavaScript byte counts. Declarations, 
 
 | Import                 | Minified JS |  Gzip JS |
 | ---------------------- | ----------: | -------: |
-| `overlake`             |   152,537 B | 57,867 B |
+| `overlake`             |   152,701 B | 57,986 B |
 | `overlake/foundations` |    20,065 B |  7,508 B |
 
 ### Usage examples
 
 | Recipe       | Entry                       | Minified JS |  Gzip JS |
 | ------------ | --------------------------- | ----------: | -------: |
-| start screen | `examples/start-screen.tsx` |    57,191 B | 22,546 B |
+| start screen | `examples/start-screen.tsx` |    66,172 B | 26,711 B |
 
 Report maintained with [tonnage](https://github.com/jeremybanka/tonnage).
 
@@ -705,7 +702,11 @@ is the same in every mirror and no pinwheel can come up. Signs with empty
 corners are passed over, as four flared arms by themselves are somebody
 else's medal, and so are signs closed all the way round.
 
-`look` is `ink` on the page. Over a window start with `ground`: it wipes the
+`look` is `ink` on the page, in the accent color. `hue` gives it one of the
+colorclock's twelve instead: the color a person chose, or one chosen for a
+document. Each sky casts that hue, as `--cast-red` and the rest, so it stays
+legible on every page; at night a blue one goes grey, since there is no blue
+at night. Over a window start with `ground`: it wipes the
 grain off and takes the glass one even step darker, the same on every sky,
 with a fine edge. It softens by itself as it gets bigger, so a large one and
 a small one match. `polished` is cut into the glass and tinted with the page's
@@ -715,7 +716,10 @@ of the window, or a few close together; centered and large is for a screen
 with nothing else on it, such as a lock screen. `arriving` is for waiting:
 the sign fills in from the middle, rests and goes.
 
-`ContactAvatar` uses one for a person without a picture.
+`ContactAvatar` uses one for a person without a picture, and takes their
+`hue`. `StartTile` takes `sign`, a name: with no picture the sign is the
+tile's face, half the tile across in its upper-right corner, and over a
+picture it is tiny and white in the same corner.
 
 #### Crosses (experimental)
 

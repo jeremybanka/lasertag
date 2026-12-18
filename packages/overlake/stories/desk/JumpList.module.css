@@ -24,7 +24,7 @@ jump-list.class {
 	> header {
 		padding: 0 0 calc(10 * var(--rpx)) var(--margin);
 		font-size: calc(32 * var(--rpx));
-		font-weight: var(--font-weight-semilight);
+		font-weight: var(--font-weight-large);
 		line-height: 1.2;
 		text-transform: lowercase;
 		white-space: nowrap;
@@ -36,6 +36,7 @@ jump-list.class {
 		min-height: 0;
 		overflow-y: auto;
 		font-size: var(--font-size-small);
+		font-weight: var(--font-weight-small);
 		line-height: 1.35;
 		scrollbar-width: thin;
 		scrollbar-color: var(--bg-soft-3) transparent;
@@ -60,7 +61,7 @@ jump-list.class {
 				background: none;
 				color: var(--color-accent);
 				font: inherit;
-				font-weight: var(--font-weight-semibold);
+				font-weight: var(--font-strong-small);
 				text-transform: lowercase;
 				cursor: pointer;
 
@@ -155,7 +156,7 @@ jump-list.class {
 				background: var(--sky-window-tile, var(--color-fill));
 				color: var(--sky-window-on-tile, var(--color-on-fill));
 				font-size: var(--font-size-small);
-				font-weight: var(--font-weight-semibold);
+				font-weight: var(--font-strong-small);
 				line-height: 1;
 				cursor: pointer;
 
@@ -168,7 +169,7 @@ jump-list.class {
 					background: var(--bg-soft-3);
 					box-shadow: none;
 					color: var(--fg-faint);
-					font-weight: var(--font-weight-normal);
+					font-weight: var(--font-weight-small);
 					cursor: default;
 				}
 
@@ -189,12 +190,13 @@ jump-list.class {
 			padding-top: calc(8 * var(--rpx));
 			color: var(--fg-soft-3);
 			font-size: calc(15 * var(--rpx));
+			font-weight: var(--font-weight-small);
 
 			> span > kbd {
 				margin-right: var(--space-half);
 				color: var(--fg-soft-1);
 				font: inherit;
-				font-weight: var(--font-weight-semibold);
+				font-weight: var(--font-strong-small);
 			}
 		}
 	}

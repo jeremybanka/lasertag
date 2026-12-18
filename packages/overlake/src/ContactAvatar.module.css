@@ -1,5 +1,6 @@
 contact-avatar.class {
-	--avatar-size: calc(62 * var(--rpx));
+	/* Eleven cells of a sign at four pixels each. */
+	--avatar-size: calc(55 * var(--rpx));
 	display: inline-grid;
 	place-items: center;
 	width: var(--avatar-size);
@@ -14,10 +15,6 @@ contact-avatar.class {
 
 	&[data-size="large"] {
 		--avatar-size: var(--tile-size);
-	}
-
-	&[data-sigil] {
-		color: var(--fg-color);
 	}
 
 	> img {

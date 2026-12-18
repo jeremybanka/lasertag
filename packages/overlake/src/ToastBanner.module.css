@@ -39,6 +39,7 @@ toast-banner.class {
 		background: var(--color-tile);
 		color: var(--color-on-tile);
 		font-size: var(--font-size-normal);
+		font-weight: var(--font-weight-normal);
 		line-height: 1.2;
 		text-align: left;
 		cursor: pointer;
@@ -50,12 +51,13 @@ toast-banner.class {
 			align-self: center;
 			display: block;
 			font-size: calc(26 * var(--rpx));
+			font-weight: var(--font-weight-medium-large);
 			line-height: 0;
 		}
 
 		> strong {
 			flex: none;
-			font-weight: var(--font-weight-semibold);
+			font-weight: var(--font-strong-normal);
 		}
 
 		> span {

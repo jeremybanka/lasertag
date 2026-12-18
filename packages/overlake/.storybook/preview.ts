@@ -35,32 +35,15 @@ let skyKey = ``
 
 /**
  * What an application would put in its own stylesheet to change the typeface:
- * a family, and the weights that family has for Metro's four.
+ * a family. The weights go with the sizes, and a typeface with fewer of them
+ * shows the nearest it has.
  */
 const TYPEFACES: Record<string, Record<string, string>> = {
 	segnavia: {},
-	system: {
-		"--font-family": `system-ui, sans-serif`,
-		"--font-weight-light": `300`,
-		"--font-weight-semilight": `300`,
-		"--font-weight-normal": `400`,
-		"--font-weight-semibold": `600`,
-	},
-	serif: {
-		"--font-family": `Georgia, "Times New Roman", serif`,
-		"--font-weight-light": `400`,
-		"--font-weight-semilight": `400`,
-		"--font-weight-normal": `400`,
-		"--font-weight-semibold": `700`,
-	},
+	system: { "--font-family": `system-ui, sans-serif` },
+	serif: { "--font-family": `Georgia, "Times New Roman", serif` },
 }
-const TYPEFACE_TOKENS = [
-	`--font-family`,
-	`--font-weight-light`,
-	`--font-weight-semilight`,
-	`--font-weight-normal`,
-	`--font-weight-semibold`,
-]
+const TYPEFACE_TOKENS = [`--font-family`]
 
 const preview: Preview = {
 	parameters: {

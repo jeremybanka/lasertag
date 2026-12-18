@@ -20,6 +20,7 @@ import { SigilMark } from "../src/SigilMark.tsx"
 import { StartTile } from "../src/StartTile.tsx"
 import { TextBlock } from "../src/TextBlock.tsx"
 import { TileGrid } from "../src/TileGrid.tsx"
+import { Portrait } from "./people.tsx"
 import { FACES } from "./pictures.ts"
 
 type Trial = {
@@ -167,27 +168,49 @@ export function DitherPanorama(): SpaElement {
 			>
 				<PanoramaItem header="recent">
 					<TileGrid>
-						<StartTile title="Ana" image={FACES[`Ana Ferreira`]} />
-						<StartTile title="Kofi">
-							<demo-corner>
-								<SigilMark look="ground" name="Kofi Mensah" width="44px" />
-							</demo-corner>
-						</StartTile>
-						<StartTile title="Lin" image={FACES[`Lin Wei`]} />
-						<StartTile title="Studio B">
-							<MetroIcon name="people" />
-						</StartTile>
+						<StartTile
+							title="Ana"
+							image={FACES[`Ana Ferreira`]}
+							sign="Ana Ferreira"
+						/>
+						<StartTile title="Kofi" sign="Kofi Mensah" />
+						<StartTile title="Lin" image={FACES[`Lin Wei`]} sign="Lin Wei" />
+						<StartTile title="Studio B" sign="Studio B" />
 					</TileGrid>
 				</PanoramaItem>
 				<PanoramaItem header="all">
-					<ListRow primary="Ana Ferreira" secondary="Mobile" />
-					<ListRow primary="Kofi Mensah" secondary="Work" />
-					<ListRow primary="Lin Wei" secondary="Mobile" />
-					<ListRow primary="Studio B" secondary="Front desk" />
+					<ListRow
+						primary="Ana Ferreira"
+						secondary="Mobile"
+						leading={<Portrait name="Ana Ferreira" />}
+					/>
+					<ListRow
+						primary="Kofi Mensah"
+						secondary="Work"
+						leading={<Portrait name="Kofi Mensah" />}
+					/>
+					<ListRow
+						primary="Lin Wei"
+						secondary="Mobile"
+						leading={<Portrait name="Lin Wei" />}
+					/>
+					<ListRow
+						primary="Studio B"
+						secondary="Front desk"
+						leading={<Portrait name="Studio B" />}
+					/>
 				</PanoramaItem>
 				<PanoramaItem header="what's new">
-					<ListRow primary="Ana Ferreira" secondary="Posted 12 photos" />
-					<ListRow primary="Lin Wei" secondary="Is at the letterpress" />
+					<ListRow
+						primary="Ana Ferreira"
+						secondary="Posted 12 photos"
+						leading={<Portrait name="Ana Ferreira" />}
+					/>
+					<ListRow
+						primary="Lin Wei"
+						secondary="Is at the letterpress"
+						leading={<Portrait name="Lin Wei" />}
+					/>
 				</PanoramaItem>
 			</PanoramaView>
 		</demo-phone>
@@ -411,27 +434,49 @@ export function GrainPanorama(): SpaElement {
 			>
 				<PanoramaItem header="recent">
 					<TileGrid>
-						<StartTile title="Ana" image={FACES[`Ana Ferreira`]} />
-						<StartTile title="Kofi">
-							<demo-corner>
-								<SigilMark look="ground" name="Kofi Mensah" width="44px" />
-							</demo-corner>
-						</StartTile>
-						<StartTile title="Lin" image={FACES[`Lin Wei`]} />
-						<StartTile title="Studio B">
-							<MetroIcon name="people" />
-						</StartTile>
+						<StartTile
+							title="Ana"
+							image={FACES[`Ana Ferreira`]}
+							sign="Ana Ferreira"
+						/>
+						<StartTile title="Kofi" sign="Kofi Mensah" />
+						<StartTile title="Lin" image={FACES[`Lin Wei`]} sign="Lin Wei" />
+						<StartTile title="Studio B" sign="Studio B" />
 					</TileGrid>
 				</PanoramaItem>
 				<PanoramaItem header="all">
-					<ListRow primary="Ana Ferreira" secondary="Mobile" />
-					<ListRow primary="Kofi Mensah" secondary="Work" />
-					<ListRow primary="Lin Wei" secondary="Mobile" />
-					<ListRow primary="Studio B" secondary="Front desk" />
+					<ListRow
+						primary="Ana Ferreira"
+						secondary="Mobile"
+						leading={<Portrait name="Ana Ferreira" />}
+					/>
+					<ListRow
+						primary="Kofi Mensah"
+						secondary="Work"
+						leading={<Portrait name="Kofi Mensah" />}
+					/>
+					<ListRow
+						primary="Lin Wei"
+						secondary="Mobile"
+						leading={<Portrait name="Lin Wei" />}
+					/>
+					<ListRow
+						primary="Studio B"
+						secondary="Front desk"
+						leading={<Portrait name="Studio B" />}
+					/>
 				</PanoramaItem>
 				<PanoramaItem header="what's new">
-					<ListRow primary="Ana Ferreira" secondary="Posted 12 photos" />
-					<ListRow primary="Lin Wei" secondary="Is at the letterpress" />
+					<ListRow
+						primary="Ana Ferreira"
+						secondary="Posted 12 photos"
+						leading={<Portrait name="Ana Ferreira" />}
+					/>
+					<ListRow
+						primary="Lin Wei"
+						secondary="Is at the letterpress"
+						leading={<Portrait name="Lin Wei" />}
+					/>
 				</PanoramaItem>
 			</PanoramaView>
 		</demo-phone>
@@ -599,10 +644,12 @@ export function SkyPanorama(): SpaElement {
 						hour.
 					</TextBlock>
 					<TileGrid>
-						<StartTile title="Ana" image={FACES[`Ana Ferreira`]} />
-						<StartTile title="Studio B">
-							<MetroIcon name="people" />
-						</StartTile>
+						<StartTile
+							title="Ana"
+							image={FACES[`Ana Ferreira`]}
+							sign="Ana Ferreira"
+						/>
+						<StartTile title="Studio B" sign="Studio B" />
 					</TileGrid>
 				</PanoramaItem>
 				<PanoramaItem header="this week">

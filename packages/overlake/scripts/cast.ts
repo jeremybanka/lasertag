@@ -1,14 +1,8 @@
-import type { Lab } from "../../scripts/color.ts"
-import {
-	fromLab,
-	inGamut,
-	parseHex,
-	toHex,
-	toLab,
-} from "../../scripts/color.ts"
-import type { Palette } from "../../src/palettes.ts"
-import type { Daypart, SkyCondition } from "../../src/sky.ts"
-import { SKIES, skyPalette } from "../../src/sky.ts"
+import type { Lab } from "./color.ts"
+import { fromLab, inGamut, parseHex, toHex, toLab } from "./color.ts"
+import type { Palette } from "../src/palettes.ts"
+import type { Daypart, SkyCondition } from "../src/sky.ts"
+import { SKIES, skyPalette } from "../src/sky.ts"
 
 /**
  * A color grade: what an atmosphere does to any color brought into it.
@@ -30,6 +24,12 @@ export type Grade = {
 	light: Lab
 	/** Above 1 the middle tones sit lower, as they do after sunset. */
 	gamma: number
+	/**
+	 * There is no blue at night. A warm grade lets a color that leans blue
+	 * keep none of its color, so it goes to the grey of that night and does
+	 * not turn into another hue.
+	 */
+	warm: boolean
 }
 
 /** Within this many degrees of a key hue, a color keeps all the gain. */
@@ -91,10 +91,17 @@ export function gradeOf(condition: SkyCondition, daypart: Daypart): Grade {
 		dark: light ? ink : page,
 		light: light ? page : ink,
 		gamma: hour.gamma,
+		warm: daypart === `night`,
 	}
 }
 
-/** The share of its chroma a color of this hue keeps, from floor to gain. */
+/** In a warm grade, a hue this many degrees clear of blue keeps its share. */
+const CLEAR = 20
+
+/**
+ * The share of its chroma a color of this hue keeps: from the floor to the
+ * gain, and in a warm grade down to nothing as the hue nears blue.
+ */
 export function allowance(grade: Grade, degrees: number): number {
 	let most = 0
 	for (const key of grade.keys) {
@@ -107,7 +114,16 @@ export function allowance(grade: Grade, degrees: number): number {
 					: 0.5 * (1 + Math.cos((Math.PI * (away - FULL)) / (NONE - FULL)))
 		most = Math.max(most, near * key.weight)
 	}
-	return grade.floor + (grade.gain - grade.floor) * most
+	return (
+		(grade.floor + (grade.gain - grade.floor) * most) * clear(grade, degrees)
+	)
+}
+
+/** How clear of blue a hue is in a warm grade, from 0 to 1. Else always 1. */
+function clear(grade: Grade, degrees: number): number {
+	if (!grade.warm) return 1
+	const turn = Math.PI / 180
+	return clamp(Math.sin(degrees * turn) / Math.sin(CLEAR * turn))
 }
 
 /** A color with this much chroma or more keeps its hue exactly. */
@@ -126,7 +142,9 @@ function castLab(lab: Lab, grade: Grade): Lab {
 	const own = chroma(lab)
 	if (own < 1e-6) return [mix(0), mix(1), mix(2)]
 	const [x, y] = [lab[1] / own, lab[2] / own]
-	const faded = 1 - clamp(own / SURE)
+	// A color that may keep none of its own is a grey, and takes the tint.
+	const sure = clamp(own / SURE) * clear(grade, hue(lab))
+	const faded = 1 - sure
 	const alongHue = Math.max(mix(1) * x + mix(2) * y, 0) * (1 - faded)
 	const kept = own * allowance(grade, hue(lab)) + alongHue
 	return [mix(0), x * kept + mix(1) * faded, y * kept + mix(2) * faded]

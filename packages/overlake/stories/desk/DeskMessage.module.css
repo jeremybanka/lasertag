@@ -68,7 +68,7 @@ desk-message.class {
 			> h2 {
 				margin: 0;
 				font-size: var(--font-size-normal);
-				font-weight: var(--font-weight-semibold);
+				font-weight: var(--font-strong-normal);
 				line-height: 1.35;
 			}
 
@@ -77,6 +77,7 @@ desk-message.class {
 				margin: calc(2 * var(--rpx)) 0 0;
 				color: var(--fg-soft-1);
 				font-size: var(--font-size-small);
+				font-weight: var(--font-weight-small);
 				line-height: 1.35;
 			}
 		}
@@ -86,6 +87,7 @@ desk-message.class {
 			gap: var(--space-1);
 			margin-top: calc(10 * var(--rpx));
 			font-size: var(--font-size-small);
+			font-weight: var(--font-weight-small);
 		}
 	}
 }

@@ -46,21 +46,21 @@ message-box.class {
 				display: block;
 				margin-bottom: calc(2 * var(--rpx));
 				font-size: var(--font-size-normal);
-				font-weight: var(--font-weight-semibold);
+				font-weight: var(--font-strong-normal);
 				text-transform: uppercase;
 			}
 
 			> h2 {
 				margin: 0;
 				font-size: var(--font-size-large);
-				font-weight: var(--font-weight-semibold);
+				font-weight: var(--font-strong-large);
 				line-height: 1.2;
 			}
 
 			> p {
 				margin: calc(11 * var(--rpx)) 0 0;
 				font-size: var(--font-size-medium);
-				font-weight: var(--font-weight-semilight);
+				font-weight: var(--font-weight-medium);
 				line-height: 1.3;
 			}
 		}

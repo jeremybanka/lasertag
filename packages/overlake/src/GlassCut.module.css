@@ -13,8 +13,9 @@ glass-cut.class {
 	height: 100%;
 	clip-path: var(--sigil-cut);
 
+	/* On paper a sign is the accent color, or the one chosen for it. */
 	&[data-look="ink"] {
-		background: currentcolor;
+		background: var(--sigil-color, var(--color-accent));
 		opacity: var(--sigil-strength);
 	}
 

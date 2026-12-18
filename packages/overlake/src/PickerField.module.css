@@ -10,6 +10,7 @@ picker-field.class {
 		margin-bottom: calc(8 * var(--rpx));
 		color: var(--fg-soft-2);
 		font-size: var(--font-size-normal);
+		font-weight: var(--font-weight-normal);
 	}
 
 	> button {
@@ -24,6 +25,7 @@ picker-field.class {
 		background: var(--field-color);
 		color: var(--field-ink);
 		font-size: var(--font-size-medium-large);
+		font-weight: var(--font-weight-medium-large);
 		line-height: 1.2;
 		text-align: left;
 		cursor: pointer;

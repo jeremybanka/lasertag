@@ -7,9 +7,9 @@ import { DiscWorkbench } from "./disc/DiscWorkbench.tsx"
 /** The workbench in the whole window, to be pulled about. */
 export function Bench(): SpaElement {
 	return (
-		<demo-window>
+		<demo-bench>
 			<DiscWorkbench />
-		</demo-window>
+		</demo-bench>
 	)
 }
 

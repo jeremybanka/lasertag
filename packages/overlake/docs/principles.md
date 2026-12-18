@@ -313,7 +313,7 @@ The curves overlake uses are tokens in `src/tokens/easings.css`, as `linear()` a
 
 ## 3 Type
 
-Type comes in four weights: light, semilight, normal and semibold (`--font-weight-light`, `--font-weight-semilight`, `--font-weight-normal`, `--font-weight-semibold`). `--font-family` sets the typeface.
+A weight goes with each size: `--font-weight-<size>` for plain type and `--font-strong-<size>` for type that stands out, from 440 and 645 at `small` to 100 and 185 at `huge`. Text is 400 and a page title 200. `--font-family` sets the typeface.
 
 The ramp, as `--font-size-*`:
 

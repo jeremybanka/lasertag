@@ -19,8 +19,10 @@ import { resolve } from "node:path"
 import type { Palette } from "../src/palettes.ts"
 import { grainSpread } from "../src/grain.ts"
 import { PALETTES } from "../src/palettes.ts"
+import type { Daypart, SkyCondition } from "../src/sky.ts"
 import { SKIES } from "../src/sky.ts"
 import chromata from "../src/tokens/chromata.json" with { type: "json" }
+import { cast, gradeOf } from "./cast.ts"
 import {
 	blend,
 	chromaOf,
@@ -258,6 +260,24 @@ function skyDepths(
  * through when it is a mask: one step away from the ink, as `--bg-hard-1`
  * is for now, but its own token so it can be tuned on its own.
  */
+/**
+ * The twelve hues of the colorclock as this sky casts them, `--cast-red` and
+ * the rest: each hue through the sky's grade, then as near that as stands
+ * clear of the page as text does. They are for a color somebody chose, a
+ * person's or a document's, which has to stay that hue in any weather.
+ */
+function castTokens(name: string, page: string): string[] {
+	const split = name.lastIndexOf(`-`)
+	const grade = gradeOf(
+		name.slice(0, split) as SkyCondition,
+		name.slice(split + 1) as Daypart,
+	)
+	return COLORCLOCK.map(
+		(hue) =>
+			`--cast-${hue}: ${legible(cast(table.true[hue].hex, grade), page, TEXT_CONTRAST)};`,
+	)
+}
+
 function paletteTokens(palette: Palette, name = palette.source): string[] {
 	const { scheme, page, ink, tile, onTile } = palette
 	const neutral = chromaOf(tile) < NEUTRAL_CHROMA
@@ -312,6 +332,7 @@ function paletteTokens(palette: Palette, name = palette.source): string[] {
 		`--color-on-sky-tile: ${scheme === `dark` ? onTile : ink};`,
 		`--color-fill: ${neutral ? ink : tile};`,
 		`--color-on-fill: ${neutral ? page : onTile};`,
+		...castTokens(name, page),
 		``,
 		`--bg-color: ${page};`,
 		...bg(`tint`, tint),
@@ -352,7 +373,7 @@ function paletteTokens(palette: Palette, name = palette.source): string[] {
  * starts transparent, which no page keeps: the root always has a sky.
  */
 function skyFade(): string[] {
-	const colors = paletteTokens(PALETTES[DEFAULT_SKY.dark])
+	const colors = paletteTokens(PALETTES[DEFAULT_SKY.dark], DEFAULT_SKY.dark)
 		.map((token) => /^(--[\w-]+): (.+);$/.exec(token))
 		.filter((match): match is RegExpExecArray => match !== null)
 		.map((match) => match[1] as string)

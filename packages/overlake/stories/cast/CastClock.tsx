@@ -3,8 +3,8 @@ import type { SpaElement } from "@atom.io/spa"
 import type { AccentHue } from "../../src/colorclock.ts"
 import { COLORCLOCK } from "../../src/colorclock.ts"
 import chromata from "../../src/tokens/chromata.json" with { type: "json" }
-import type { Grade } from "./cast.ts"
-import { cast } from "./cast.ts"
+import type { Grade } from "../../scripts/cast.ts"
+import { cast } from "../../scripts/cast.ts"
 import css from "./CastClock.module.css"
 
 /** The clock's rings from the rim in: each hue at its truest, drab, muted. */
