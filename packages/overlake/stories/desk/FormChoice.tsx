@@ -26,9 +26,17 @@ export function FormChoice(props: {
 	name: string
 	label: string
 	options: string[]
+	/** Which is chosen, where the form does not keep it. */
+	value?: string
+	onChange?: (option: string) => void
 }): SpaElement {
-	const getChoice = useGetter(formTextAtoms, props.name)
-	const setChoice = useSetter(formTextAtoms, props.name)
+	const getKept = useGetter(formTextAtoms, props.name)
+	const keep = useSetter(formTextAtoms, props.name)
+	const getChoice = (): string => props.value ?? getKept()
+	const setChoice = (option: string): void => {
+		if (props.onChange) props.onChange(option)
+		else keep(option)
+	}
 	return (
 		<form-choice
 			class={css.class}

@@ -9,24 +9,17 @@ desk-space.class {
 	grid-template-rows: auto minmax(0, 1fr);
 	min-width: 0;
 	min-height: 0;
-	overflow: hidden;
-	background-color: var(--bg-color);
-
 	/*
-	 * The far view's wash and its dithered field. They are one layer of
-	 * their own that only ever fades: the place's ground does not change
-	 * color under its rows, which would paint every row again on every
-	 * frame of a zoom, and the grain blends with nothing outside this.
+	 * A window tall, or from far away as tall as its pane, which is a little
+	 * more or less: the gaps are equal, so panes are not quite the window's shape.
 	 */
-	> space-ground {
-		position: absolute;
-		inset: 0;
-		isolation: isolate;
-		background-color: var(--bg-wash-1);
-		opacity: var(--desk-greek, 0);
-		transition: opacity var(--desk-far-fade, 0s) linear
-			var(--desk-far-wait, 0s);
-	}
+	height: calc(
+		100cqh +
+			var(--desk-greek, 0) * (var(--desk-pane-y) / var(--desk-scale) - 100cqh)
+	);
+	/* Clipped, but for the crosses that mark it, which stand on its corners. */
+	overflow: clip;
+	overflow-clip-margin: calc(10px / var(--desk-scale, 1));
 
 	> header {
 		position: relative;
@@ -34,23 +27,65 @@ desk-space.class {
 		align-items: baseline;
 		gap: var(--space-1);
 		padding: calc(14 * var(--rpx)) var(--space-2) calc(6 * var(--rpx))
-			calc(54 * var(--rpx));
+			calc(var(--desk-side) + var(--desk-inset));
 		opacity: calc(1 - var(--desk-greek, 0));
 		transition: opacity 160ms linear;
 
 		> small {
 			color: var(--fg-color);
 			font-size: var(--font-size-normal);
-			font-weight: var(--font-weight-semibold);
-			/* No letter-spacing: it would switch off Brahmin's Adaptive Caps. */
+			font-weight: var(--font-strong-normal);
+			/* No letter-spacing: it would switch off Segnavia's Adaptive Caps. */
 			text-transform: uppercase;
 		}
 
 		> kbd {
+			display: var(--desk-keys, inline);
 			color: var(--color-accent);
 			font: inherit;
 			font-size: var(--font-size-small);
-			font-weight: var(--font-weight-semibold);
+			font-weight: var(--font-strong-small);
+		}
+
+		/* The columns to turn to. Only a folded place needs them. */
+		> nav {
+			display: none;
+			gap: var(--space-1);
+			min-width: 0;
+			margin-left: var(--space-1);
+			overflow: hidden;
+			font-size: var(--font-size-small);
+			font-weight: var(--font-weight-small);
+			text-transform: lowercase;
+			white-space: nowrap;
+
+			> button {
+				appearance: none;
+				flex: none;
+				margin: 0;
+				padding: 0;
+				border: 0;
+				background: none;
+				color: var(--fg-soft-2);
+				font: inherit;
+				text-transform: inherit;
+				cursor: pointer;
+
+				&:hover {
+					color: var(--fg-color);
+				}
+
+				&[aria-current="true"] {
+					color: var(--fg-color);
+					font-weight: var(--font-strong-small);
+				}
+			}
+		}
+
+		@container (max-width: 60rem) {
+			> nav {
+				display: flex;
+			}
 		}
 	}
 
@@ -58,14 +93,23 @@ desk-space.class {
 		position: relative;
 		display: flex;
 		min-height: 0;
-		padding: 0 var(--space-2);
-		opacity: calc(1 - var(--desk-greek, 0) * 0.35);
-		/* Far away, the columns show only under the name. */
-		mask-image: linear-gradient(
-			to bottom,
-			transparent calc(var(--desk-greek, 0) * 52%),
-			#000 calc(var(--desk-greek, 0) * 62%)
-		);
+		padding: 0 var(--desk-side);
+		/*
+		 * A column is never narrower than it can be read at. Where they do
+		 * not all fit, the place folds: `DeskColumn` shows only the one the
+		 * cursor is in, and the header above lists the rest.
+		 */
+		overflow: hidden;
+		/*
+		 * Far away every row is still there, from the first to the last, and
+		 * all of it as faint as a watermark, so the name over it is read
+		 * first and the shape of the day after.
+		 */
+		opacity: calc(1 - var(--desk-greek, 0) * 0.8);
+		/* The rest of a very wide window is the sky's, which `DeskWorld` opens. */
+		@container (min-width: 118rem) {
+			padding-right: calc(100cqw - 110rem + var(--space-3));
+		}
 
 		/* Drag to trade width between the columns either side. */
 		> desk-gutter {
@@ -90,6 +134,11 @@ desk-space.class {
 			&:active::after {
 				opacity: calc(1 - var(--desk-greek, 0));
 			}
+
+			/* One column at a time has nothing to trade width with. */
+			@container (max-width: 60rem) {
+				display: none;
+			}
 		}
 	}
 
@@ -107,16 +156,17 @@ desk-space.class {
 			position: absolute;
 			top: 4.5cqw;
 			right: 5cqw;
-			display: grid;
+			display: var(--desk-keys, grid);
 			place-items: center;
-			width: 9cqw;
-			height: 9cqw;
+			/* Small windows make small panes: the figure is never under 12 pixels as it is seen. */
+			width: max(9cqw, calc(22px / var(--desk-scale, 1)));
+			height: max(9cqw, calc(22px / var(--desk-scale, 1)));
 			border: calc(var(--stroke) / var(--desk-scale, 1)) solid currentcolor;
 			border-radius: 50%;
-			color: var(--fg-soft-2);
+			color: var(--fg-soft-1);
 			font: inherit;
-			font-size: 4.6cqw;
-			font-weight: var(--font-weight-semibold);
+			font-size: max(4.6cqw, calc(12px / var(--desk-scale, 1)));
+			font-weight: var(--font-strong-normal);
 			line-height: 1;
 		}
 
@@ -125,7 +175,7 @@ desk-space.class {
 			margin-left: -0.9cqw;
 			color: var(--fg-color);
 			font-size: 15cqw;
-			font-weight: var(--font-weight-light);
+			font-weight: var(--font-weight-extra-extra-large);
 			line-height: 1.1;
 			text-transform: lowercase;
 			white-space: nowrap;
@@ -133,9 +183,10 @@ desk-space.class {
 
 		> span {
 			display: block;
-			color: var(--color-accent);
-			font-size: 5cqw;
-			font-weight: var(--font-weight-semibold);
+			color: var(--fg-soft-1);
+			/* Small windows make small panes: never under 13 pixels as it is seen. */
+			font-size: max(5cqw, calc(13px / var(--desk-scale, 1)));
+			font-weight: var(--font-strong-normal);
 			line-height: 1.2;
 		}
 
@@ -145,13 +196,15 @@ desk-space.class {
 		 * once, and only while the desk is zoomed out to look at them.
 		 */
 		> desk-news {
+			--news-size: max(4.4cqw, calc(13px / var(--desk-scale, 1)));
 			position: relative;
 			display: block;
-			height: 6cqw;
+			height: calc(1.36 * var(--news-size));
 			margin-top: 1.2cqw;
 			color: var(--fg-soft-1);
-			font-size: 4.4cqw;
-			line-height: 6cqw;
+			font-size: var(--news-size);
+			font-weight: var(--font-weight-small);
+			line-height: 1.36;
 			white-space: nowrap;
 			perspective: 120cqw;
 
@@ -173,13 +226,33 @@ desk-space.class {
 		}
 	}
 
-	/* Which place the cursor is in, seen from far away. */
+	/*
+	 * Which place the cursor is in, seen from far away: marked as anything
+	 * selected is, by a cross at each corner and a bar down either side, and
+	 * not by a box drawn round it.
+	 */
 	&::after {
+		--line: calc(var(--stroke) / var(--desk-scale, 1));
+		--arm: calc(9px / var(--desk-scale, 1));
+		--mid: calc(var(--arm) - var(--line) / 2);
+		--across: calc(var(--arm) * 2) var(--line);
+		--down: var(--line) calc(var(--arm) * 2);
+		--ink: linear-gradient(var(--fg-color) 0 0);
 		content: "";
 		position: absolute;
-		inset: 0;
-		border: calc(var(--stroke) / var(--desk-scale, 1)) solid
-			var(--color-accent);
+		inset: calc(var(--arm) * -1);
+		background:
+			var(--ink) left top var(--mid) / var(--across),
+			var(--ink) left var(--mid) top / var(--down),
+			var(--ink) right top var(--mid) / var(--across),
+			var(--ink) right var(--mid) top / var(--down),
+			var(--ink) left bottom var(--mid) / var(--across),
+			var(--ink) left var(--mid) bottom / var(--down),
+			var(--ink) right bottom var(--mid) / var(--across),
+			var(--ink) right var(--mid) bottom / var(--down),
+			var(--ink) left var(--mid) top 50% / var(--line) 28%,
+			var(--ink) right var(--mid) top 50% / var(--line) 28%;
+		background-repeat: no-repeat;
 		opacity: 0;
 		pointer-events: none;
 	}

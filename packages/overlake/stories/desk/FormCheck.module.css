@@ -1,12 +1,16 @@
 form-check.class {
 	display: block;
+	/* Its label folds to the room there is, and asks for none. */
+	contain: inline-size;
 
 	> label {
 		position: relative;
 		display: flex;
 		align-items: center;
 		gap: calc(9 * var(--rpx));
-		height: calc(28 * var(--rpx));
+		min-height: calc(28 * var(--rpx));
+		line-height: 1.2;
+		white-space: normal;
 		cursor: pointer;
 		-webkit-user-select: none;
 		user-select: none;
@@ -42,7 +46,7 @@ form-check.class {
 		}
 
 		&:hover > check-mark {
-			background: var(--bg-tint-3);
+			background: var(--bg-soft-3);
 		}
 
 		> input:checked + check-mark::after {
@@ -54,8 +58,21 @@ form-check.class {
 			color: var(--bg-color);
 		}
 
+		/* The phone's ring, set off from the box, so it shows where accent and ink agree. */
 		> input:focus-visible + check-mark {
-			border-color: var(--color-accent);
+			outline: var(--stroke) solid var(--color-accent);
+			outline-offset: var(--stroke);
+		}
+
+		&:has(> input:disabled) {
+			color: var(--fg-faint);
+			cursor: default;
+
+			> check-mark {
+				border-color: var(--fg-faint);
+				background: none;
+				color: var(--fg-faint);
+			}
 		}
 	}
 }

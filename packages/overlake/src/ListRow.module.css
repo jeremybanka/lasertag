@@ -29,6 +29,12 @@ list-row.class {
 			display: block;
 		}
 
+		> row-trail {
+			flex: none;
+			display: block;
+			margin-inline-start: auto;
+		}
+
 		> row-text {
 			display: block;
 			min-width: 0;
@@ -37,7 +43,7 @@ list-row.class {
 				display: block;
 				overflow: hidden;
 				font-size: var(--font-size-extra-large);
-				font-weight: var(--font-weight-semilight);
+				font-weight: var(--font-weight-extra-large);
 				line-height: 1.15;
 				text-overflow: ellipsis;
 				white-space: nowrap;
@@ -48,6 +54,7 @@ list-row.class {
 				overflow: hidden;
 				color: var(--fg-soft-2);
 				font-size: var(--font-size-normal);
+				font-weight: var(--font-weight-normal);
 				line-height: 1.3;
 				text-overflow: ellipsis;
 				white-space: nowrap;

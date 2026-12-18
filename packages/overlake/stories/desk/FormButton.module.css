@@ -9,28 +9,51 @@ form-button.class {
 		height: calc(28 * var(--rpx));
 		min-width: calc(90 * var(--rpx));
 		margin: 0;
-		padding: calc(2 * var(--rpx)) calc(12 * var(--rpx)) 0;
+		padding: 0 calc(12 * var(--rpx));
 		border: var(--stroke) solid var(--fg-color);
 		border-radius: 0;
 		background: transparent;
 		color: var(--fg-color);
 		font: inherit;
-		font-weight: var(--font-weight-semibold);
+		font-weight: var(--font-strong-normal);
 		line-height: 1;
 		text-transform: lowercase;
 		outline: none;
 		cursor: pointer;
 		-webkit-user-select: none;
 		user-select: none;
+		position: relative;
+		isolation: isolate;
 
+		/* The key is told from the word by weight: fading it cost its contrast. */
 		> kbd {
+			display: var(--desk-keys, inline);
 			font: inherit;
 			font-weight: var(--font-weight-normal);
-			opacity: 0.6;
 		}
 
-		&:hover {
-			background: color-mix(in srgb, var(--fg-color) 16%, transparent);
+		/* A window onto the sky, shut until the pointer is on the button. */
+		> button-sky {
+			position: absolute;
+			inset: 0;
+			display: none;
+		}
+
+		@media (hover: hover) {
+			&:hover:not(:disabled, :active) {
+				background: var(--sky-window-ground, var(--bg-soft-3));
+				color: var(--sky-window-ink, var(--fg-color));
+
+				> button-sky {
+					display: block;
+				}
+			}
+		}
+
+		&:disabled {
+			border-color: var(--fg-faint);
+			color: var(--fg-faint);
+			cursor: default;
 		}
 
 		/* A ring set off from the edge, so it shows where accent and ink agree. */
@@ -52,13 +75,21 @@ form-button.class {
 		background: var(--color-fill);
 		color: var(--color-on-fill);
 
-		&:hover {
-			border-color: var(--fg-color);
+		@media (hover: hover) {
+			&:hover:not(:disabled, :active) {
+				border-color: var(--fg-color);
+			}
 		}
 
 		&:focus-visible {
 			border-color: var(--fg-color);
 			outline-color: var(--fg-color);
+		}
+
+		&:disabled {
+			border-color: var(--fg-faint);
+			background: none;
+			color: var(--fg-faint);
 		}
 
 		&:active {

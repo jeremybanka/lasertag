@@ -11,6 +11,7 @@ desk-row.class {
 	grid-template-columns: subgrid;
 	align-items: center;
 	font-size: var(--font-size-small);
+	font-weight: var(--font-weight-small);
 	line-height: 1.35;
 	white-space: nowrap;
 	cursor: default;
@@ -24,6 +25,15 @@ desk-row.class {
 
 	&[data-flagged] > row-mark {
 		background: var(--color-accent);
+	}
+
+	> * {
+		grid-row: 1;
+	}
+
+	> row-seal,
+	> strong {
+		grid-column: 3;
 	}
 
 	> row-lead,
@@ -46,7 +56,7 @@ desk-row.class {
 		);
 		clip-path: inset(calc(var(--desk-greek, 0) * 30%) 0);
 		font-size: inherit;
-		font-weight: var(--font-weight-normal);
+		font-weight: var(--font-weight-small);
 		text-overflow: ellipsis;
 		/*
 		 * No transition. There are thousands of these, and fading each one
@@ -62,6 +72,23 @@ desk-row.class {
 		--ink: var(--fg-soft-1);
 	}
 
+	/*
+	 * The seal lies at the start of the name's own place, and the name stands
+	 * in past it. Two whole pixels to a cell, so that it is sharp.
+	 */
+	> row-seal {
+		--ink: var(--fg-soft-1);
+		display: block;
+		width: 22px;
+		color: var(--ink);
+		opacity: calc(1 - var(--desk-greek, 0));
+
+		+ strong {
+			margin-left: 30px;
+			max-width: calc(100% - 30px);
+		}
+	}
+
 	> span {
 		--ink: var(--fg-soft-2);
 	}
@@ -69,20 +96,79 @@ desk-row.class {
 	> small {
 		--ink: var(--fg-soft-3);
 		justify-self: end;
-		margin-right: var(--space-half);
+		margin-right: var(--desk-outset);
+	}
+
+	&[data-unread] > row-seal {
+		--ink: var(--fg-color);
 	}
 
 	&[data-unread] > strong {
 		--ink: var(--fg-color);
-		font-weight: var(--font-weight-semibold);
+		font-weight: var(--font-strong-small);
+	}
+
+	/*
+	 * What was just done is said on a row's upper edge, at its far end
+	 * (`RowNote`). The figures either side of that edge step out while it is
+	 * said, so the note never lies wedged between two of them. Two names for
+	 * the one animation, so a second note on the same row starts it again.
+	 */
+	&[data-noted="a"] > small,
+	&:has(+ [data-noted="a"]) > small {
+		animation: yield-a 2600ms linear both;
+	}
+
+	&[data-noted="b"] > small,
+	&:has(+ [data-noted="b"]) > small {
+		animation: yield-b 2600ms linear both;
+	}
+
+	/* Folded: who and when on one line, and what about on the next. */
+	@container (max-width: 79rem) {
+		grid-template-rows: 1fr 1fr;
+
+		> row-mark,
+		> row-lead,
+		> strong,
+		> small {
+			align-self: end;
+		}
+
+		/* As tall as the two lines, at three pixels to a cell. */
+		> row-seal {
+			grid-row: 1 / -1;
+			width: 33px;
+
+			~ strong,
+			~ span {
+				margin-left: 42px;
+				max-width: calc(100% - 42px);
+			}
+
+			~ span {
+				max-width: calc(100% - 42px - var(--desk-outset));
+			}
+		}
+
+		> row-mark {
+			margin-bottom: 0.55em;
+		}
+
+		> span {
+			grid-row: 2;
+			grid-column: 3 / -1;
+			align-self: start;
+		}
 	}
 
 	/* The cursor: the pointer's row, or the one the keys have moved to. */
 	&[data-cursor] {
-		background: var(--bg-tint-1);
+		background: var(--bg-soft-1);
 		box-shadow: inset var(--stroke) 0 0 var(--color-accent);
 
 		> row-lead,
+		> row-seal,
 		> strong,
 		> span,
 		> small {
@@ -90,22 +176,44 @@ desk-row.class {
 		}
 	}
 
+	/*
+	 * Selected: a bar of the accent at either side and a wash of it between,
+	 * with the type left in the page's own ink. A slab of the accent under
+	 * white type read at 4.6 to 1 by day, which small type cannot afford.
+	 */
 	&[aria-selected="true"] {
-		background: var(--color-fill);
+		background: color-mix(in oklab, var(--color-accent) 20%, var(--bg-color));
+		box-shadow:
+			inset var(--stroke) 0 0 var(--color-accent),
+			inset calc(var(--stroke) * -1) 0 0 var(--color-accent);
 
 		> row-lead,
+		> row-seal,
 		> strong,
 		> span,
 		> small {
-			--ink: var(--color-on-fill);
+			--ink: var(--fg-color);
 		}
 
-		&[data-flagged] > row-mark {
-			background: var(--color-on-fill);
-		}
-
+		/* The cursor in a selection: its bar is twice as wide, and ink. */
 		&[data-cursor] {
-			box-shadow: inset var(--stroke) 0 0 var(--color-on-fill);
+			box-shadow:
+				inset calc(var(--stroke) * 2) 0 0 var(--fg-color),
+				inset calc(var(--stroke) * -1) 0 0 var(--color-accent);
 		}
+	}
+}
+
+@keyframes yield-a {
+	0%,
+	80% {
+		opacity: 0;
+	}
+}
+
+@keyframes yield-b {
+	0%,
+	80% {
+		opacity: 0;
 	}
 }

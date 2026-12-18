@@ -28,11 +28,11 @@ pivot-view.class {
 
 		> small {
 			display: block;
-			margin: calc(17 * var(--rpx)) 0 calc(-7 * var(--rpx)) var(--space-2);
+			margin: calc(17 * var(--rpx)) 0 calc(-5 * var(--rpx)) var(--space-2);
 			color: var(--fg-color);
 			font-size: var(--font-size-normal);
-			font-weight: var(--font-weight-semibold);
-			/* No letter-spacing: it would switch off Brahmin's Adaptive Caps. */
+			font-weight: var(--font-strong-normal);
+			/* No letter-spacing: it would switch off Segnavia's Adaptive Caps. */
 			text-transform: uppercase;
 		}
 
@@ -43,7 +43,7 @@ pivot-view.class {
 			width: max-content;
 			color: var(--fg-color);
 			font-size: var(--font-size-extra-extra-large);
-			font-weight: var(--font-weight-semilight);
+			font-weight: var(--font-weight-extra-extra-large);
 			line-height: 1.2;
 			text-transform: lowercase;
 			white-space: nowrap;
@@ -104,7 +104,7 @@ pivot-view.class {
 			grid-area: 1 / 1;
 			min-width: 0;
 			min-height: 0;
-			padding: calc(28 * var(--rpx)) var(--space-1) 0;
+			padding: calc(36 * var(--rpx)) var(--space-1) 0;
 			overflow-y: auto;
 			/* Set while a finger drags the item aside. */
 			transform: translateX(var(--pan, 0px));

@@ -5,16 +5,21 @@
  */
 app-bar.class {
 	position: fixed;
-	inset: auto 0 0;
+	/* In line with the page's margins: it runs off the bottom and no side. */
+	inset: auto var(--space-2) 0;
 	z-index: 5;
 	display: block;
-	background: var(--bg-tint-1);
+	background: var(--sky-window-ground, var(--bg-soft-1));
 	color: var(--fg-color);
+	isolation: isolate;
 	-webkit-user-select: none;
 	user-select: none;
 
+	/*
+	 * The header is not positioned, so the sky's window in it fills the
+	 * whole bar, and the more button is placed against the bar's top.
+	 */
 	> header {
-		position: relative;
 		min-height: var(--touch-target);
 
 		> nav {
@@ -78,6 +83,7 @@ app-bar.class {
 				background: none;
 				color: inherit;
 				font-size: var(--font-size-medium-large);
+				font-weight: var(--font-weight-medium-large);
 				line-height: 1.2;
 				text-align: left;
 				text-transform: lowercase;

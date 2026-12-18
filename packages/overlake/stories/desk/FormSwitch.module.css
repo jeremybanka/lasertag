@@ -11,7 +11,7 @@ form-switch.class {
 		display: flex;
 		align-items: center;
 		gap: calc(12 * var(--rpx));
-		height: calc(28 * var(--rpx));
+		height: var(--form-control-height, calc(28 * var(--rpx)));
 		cursor: pointer;
 		-webkit-user-select: none;
 		user-select: none;
@@ -51,7 +51,7 @@ form-switch.class {
 		}
 
 		&:hover > switch-track {
-			background: var(--bg-tint-3);
+			background: var(--bg-soft-3);
 		}
 
 		> input:checked + switch-track {
@@ -62,8 +62,27 @@ form-switch.class {
 			}
 		}
 
+		/* The phone's ring, set off from the track. */
 		> input:focus-visible + switch-track {
-			border-color: var(--color-accent);
+			outline: var(--stroke) solid var(--color-accent);
+			outline-offset: calc(var(--stroke) + 2 * var(--rpx));
+		}
+
+		&:has(> input:disabled) {
+			cursor: default;
+
+			> switch-track {
+				border-color: var(--fg-faint);
+				background: none;
+
+				> switch-thumb {
+					background-color: var(--fg-faint);
+				}
+			}
+
+			> b {
+				color: var(--fg-faint);
+			}
 		}
 
 		> b {

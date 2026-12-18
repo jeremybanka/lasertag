@@ -3,34 +3,37 @@ import "../stories/stage.css"
 
 import type { Preview } from "@storybook/html-vite"
 
-import { COLORCLOCK } from "../src/colorclock.ts"
-import { PALETTE_NAMES } from "../src/palettes.ts"
+import { followTheSky } from "../src/follow-the-sky.ts"
+import type { Daypart, SkyCondition } from "../src/sky.ts"
+import { DAYPARTS, SKY_CONDITIONS, skyDaypart, skyPalette } from "../src/sky.ts"
+
+/**
+ * The part of the day on this computer's clock, in the system's scheme.
+ * Without a location the sun rises at seven and sets at seven.
+ */
+function daypartNow(): Daypart {
+	const now = new Date()
+	const at = (hour: number) => new Date(now).setHours(hour, 0, 0, 0)
+	const scheme = matchMedia(`(prefers-color-scheme: light)`).matches
+		? `light`
+		: `dark`
+	return skyDaypart(scheme, now.getTime(), [{ sunrise: at(7), sunset: at(19) }])
+}
+
+/** The live sky, while the toolbar asks for it. */
+let stopFollowing: (() => void) | null = null
 
 /**
  * What an application would put in its own stylesheet to change the typeface:
- * a family, and the weights that family has for Metro's four.
+ * a family. The weights go with the sizes, and a typeface with fewer of them
+ * shows the nearest it has.
  */
 const TYPEFACES: Record<string, Record<string, string>> = {
-	brahmin: {},
-	system: {
-		"--font-family": `system-ui, sans-serif`,
-		"--font-weight-light": `300`,
-		"--font-weight-semilight": `300`,
-	},
-	serif: {
-		"--font-family": `Georgia, "Times New Roman", serif`,
-		"--font-weight-light": `400`,
-		"--font-weight-semilight": `400`,
-		"--font-weight-semibold": `700`,
-	},
+	segnavia: {},
+	system: { "--font-family": `system-ui, sans-serif` },
+	serif: { "--font-family": `Georgia, "Times New Roman", serif` },
 }
-const TYPEFACE_TOKENS = [
-	`--font-family`,
-	`--font-weight-light`,
-	`--font-weight-semilight`,
-	`--font-weight-normal`,
-	`--font-weight-semibold`,
-]
+const TYPEFACE_TOKENS = [`--font-family`]
 
 const preview: Preview = {
 	parameters: {
@@ -38,21 +41,60 @@ const preview: Preview = {
 		backgrounds: { disable: true },
 	},
 	globalTypes: {
-		accent: {
-			description: `Accent hue on the Colorclock`,
-			toolbar: {
-				title: `Accent`,
-				icon: `paintbrush`,
-				items: [...COLORCLOCK],
-				dynamicTitle: true,
-			},
-		},
 		palette: {
-			description: `Palette: the Colorclock, or a fixed scheme`,
+			description: `Palette: the sky from the toolbar, or the live sky`,
 			toolbar: {
 				title: `Palette`,
 				icon: `contrast`,
-				items: [`colorclock`, ...PALETTE_NAMES],
+				items: [
+					{ value: `sky`, title: `sky` },
+					{ value: `live`, title: `live sky (asks where you are)` },
+				],
+				dynamicTitle: true,
+			},
+		},
+		weather: {
+			description: `The weather, for the sky palette`,
+			toolbar: {
+				title: `Weather`,
+				icon: `cloud`,
+				items: [...SKY_CONDITIONS],
+				dynamicTitle: true,
+			},
+		},
+		daypart: {
+			description: `The part of the day, for the sky palette`,
+			toolbar: {
+				title: `Time`,
+				icon: `time`,
+				items: [
+					{ value: `now`, title: `now` },
+					...DAYPARTS.map((daypart) => ({ value: daypart, title: daypart })),
+				],
+				dynamicTitle: true,
+			},
+		},
+		skyShows: {
+			description: `Where the sky shows: through the surfaces that stand forward, or nowhere`,
+			toolbar: {
+				title: `Sky shows`,
+				icon: `mirror`,
+				items: [
+					{ value: `windows`, title: `through forward surfaces` },
+					{ value: `off`, title: `nowhere` },
+				],
+				dynamicTitle: true,
+			},
+		},
+		grain: {
+			description: `Grain on every surface that carries it, or on none`,
+			toolbar: {
+				title: `Grain`,
+				icon: `grid`,
+				items: [
+					{ value: `on`, title: `grain` },
+					{ value: `off`, title: `no grain` },
+				],
 				dynamicTitle: true,
 			},
 		},
@@ -62,7 +104,7 @@ const preview: Preview = {
 				title: `Typeface`,
 				icon: `paragraph`,
 				items: [
-					{ value: `brahmin`, title: `Brahmin` },
+					{ value: `segnavia`, title: `Segnavia` },
 					{ value: `system`, title: `System sans` },
 					{ value: `serif`, title: `System serif` },
 				],
@@ -71,18 +113,37 @@ const preview: Preview = {
 		},
 	},
 	initialGlobals: {
-		accent: `cyan`,
-		palette: `colorclock`,
-		typeface: `brahmin`,
+		palette: `sky`,
+		weather: `cloudy`,
+		daypart: `now`,
+		skyShows: `windows`,
+		grain: `on`,
+		typeface: `segnavia`,
 	},
 	decorators: [
 		(Story, context) => {
 			const root = document.documentElement
-			root.dataset[`accent`] = String(context.globals[`accent`] ?? `cyan`)
-			// With no palette set, the Colorclock and its accent are in charge.
-			const palette = String(context.globals[`palette`] ?? `colorclock`)
-			if (palette === `colorclock`) delete root.dataset[`palette`]
-			else root.dataset[`palette`] = palette
+			// The windows are on by default, so the toolbar only turns them off.
+			if (context.globals[`skyShows`] === `windows`)
+				delete root.dataset[`skyWindows`]
+			else root.dataset[`skyWindows`] = `off`
+			if (context.globals[`grain`] === `off`) root.dataset[`grain`] = `off`
+			else delete root.dataset[`grain`]
+			// The sky names its palette from the weather and the hour, from the
+			// toolbar or, live, from where this computer is.
+			const palette = String(context.globals[`palette`] ?? `sky`)
+			if (palette === `live`) {
+				stopFollowing ??= followTheSky({ locate: true })
+				return Story()
+			}
+			stopFollowing?.()
+			stopFollowing = null
+			const weather = String(context.globals[`weather`] ?? `cloudy`)
+			const daypart = String(context.globals[`daypart`] ?? `now`)
+			root.dataset[`palette`] = skyPalette(
+				weather as SkyCondition,
+				daypart === `now` ? daypartNow() : (daypart as Daypart),
+			)
 			const typeface = TYPEFACES[String(context.globals[`typeface`])] ?? {}
 			for (const token of TYPEFACE_TOKENS) {
 				const value = typeface[token]

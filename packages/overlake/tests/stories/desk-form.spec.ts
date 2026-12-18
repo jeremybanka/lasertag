@@ -1,7 +1,9 @@
 import type { Locator, Page } from "@playwright/test"
 import { expect, test } from "@playwright/test"
 
-const STORY = `/iframe.html?id=experiments-desktop--control-set&viewMode=story`
+// Timed input, so the sky is off: drawing it without a graphics card takes
+// frames from the gestures. The foundations' tests keep it on.
+const STORY = `/iframe.html?id=desktop--control-set&viewMode=story&globals=skyShows:off;grain:off`
 
 test.use({ viewport: { width: 1440, height: 900 } })
 
@@ -32,8 +34,13 @@ function returning(page: Page): Locator {
 function fare(page: Page): Locator {
 	return page.locator(`form-choice[aria-label="Fare"]`)
 }
+/** A number field: an exact figure is typed or stepped, never slid to. */
 function seats(page: Page): Locator {
 	return page.locator(`input[name="seats"]`)
+}
+/** The one slider, for a quantity nobody needs to the unit. */
+function chime(page: Page): Locator {
+	return page.locator(`input[name="chime"]`)
 }
 /** The review column says back what the form holds: route, out, back, seats. */
 function review(page: Page, row: number): Locator {
@@ -162,7 +169,9 @@ test(`eight digits typed into the date field are the date`, async ({
 	await expect(review(page, 1)).toHaveText(`2027-02-28`)
 })
 
-test(`choice, slider, check and switch answer the keys`, async ({ page }) => {
+test(`choice, number, slider, check and switch answer the keys`, async ({
+	page,
+}) => {
 	const chosen = fare(page).locator(`[aria-checked="true"]`)
 	await fare(page).focus()
 	await page.keyboard.press(`l`)
@@ -179,11 +188,31 @@ test(`choice, slider, check and switch answer the keys`, async ({ page }) => {
 	await page.keyboard.press(`l`)
 	await page.keyboard.press(`l`)
 	await expect(seats(page)).toHaveValue(`4`)
-	await page.keyboard.press(`ArrowRight`)
+	await page.keyboard.press(`ArrowUp`)
 	await expect(seats(page)).toHaveValue(`5`)
 	await page.keyboard.press(`a`)
 	await expect(seats(page)).toHaveValue(`4`)
 	await expect(review(page, 3)).toHaveText(`4 quiet`)
+	// A figure typed is the figure, and one out of range is pulled back in.
+	await seats(page).selectText()
+	await page.keyboard.type(`7`)
+	await page.keyboard.press(`Enter`)
+	await expect(review(page, 3)).toHaveText(`7 quiet`)
+	await page.keyboard.type(`40`)
+	await page.keyboard.press(`Enter`)
+	await expect(seats(page)).toHaveValue(`8`)
+	// The letters that walk the form still walk it from a figure.
+	await page.keyboard.press(`w`)
+	await expect(seats(page)).not.toBeFocused()
+	await expect(seats(page)).toHaveValue(`8`)
+
+	await chime(page).focus()
+	await page.keyboard.press(`l`)
+	await expect(chime(page)).toHaveValue(`7`)
+	await page.keyboard.press(`ArrowRight`)
+	await expect(chime(page)).toHaveValue(`8`)
+	await page.keyboard.press(`a`)
+	await expect(chime(page)).toHaveValue(`7`)
 
 	const flexible = page.locator(`input[name="flexible"]`)
 	await flexible.focus()
@@ -204,13 +233,13 @@ test(`choice, slider, check and switch answer the keys`, async ({ page }) => {
 test(`the wheel steps a slider and turns the calendar's month`, async ({
 	page,
 }) => {
-	await seats(page).hover()
+	await chime(page).hover()
 	await page.mouse.wheel(0, -100)
-	await expect(seats(page)).toHaveValue(`3`)
+	await expect(chime(page)).toHaveValue(`7`)
 	await page.mouse.wheel(0, -100)
-	await expect(seats(page)).toHaveValue(`4`)
+	await expect(chime(page)).toHaveValue(`8`)
 	await page.mouse.wheel(0, 100)
-	await expect(seats(page)).toHaveValue(`3`)
+	await expect(chime(page)).toHaveValue(`7`)
 
 	await returning(page).click()
 	await expect(calendar(page)).toBeVisible()
@@ -251,4 +280,53 @@ test(`the pointer picks a stop, flips a switch, makes a choice and books`, async
 	await page.locator(`form-button button`, { hasText: `discard` }).click()
 	await expect(booking(page)).toHaveText(`discarded`)
 	await expect(to(page)).toHaveValue(`Kyoto`)
+})
+
+test(`a narrow window folds the form to one column, and the keys cross to the next`, async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 390, height: 800 })
+	const columns = page.locator(`form-column`)
+	const names = page.locator(`form-sheet > header > nav > button`)
+	await expect(columns.nth(0)).toBeVisible()
+	await expect(columns.nth(1)).toBeHidden()
+	await expect(names).toHaveCount(3)
+	await expect(names.nth(0)).toHaveAttribute(`aria-current`, `true`)
+	// Nothing is reached by scrolling sideways.
+	expect(
+		await page.evaluate(
+			() => document.documentElement.scrollWidth <= window.innerWidth,
+		),
+	).toBe(true)
+
+	// A press on a column's name turns to it, and its first control has the keys.
+	await names.nth(1).click()
+	await expect(columns.nth(1)).toBeVisible()
+	await expect(columns.nth(0)).toBeHidden()
+	await expect(
+		columns.nth(1).locator(`[data-stop]:not(:disabled)`).first(),
+	).toBeFocused()
+
+	// A step back past the first control is the last one of the column before.
+	await page.keyboard.press(`Shift+Tab`)
+	await expect(columns.nth(0)).toBeVisible()
+	await expect(
+		columns.nth(0).locator(`[data-stop]:not(:disabled)`).last(),
+	).toBeFocused()
+	await page.keyboard.press(`Tab`)
+	await expect(columns.nth(1)).toBeVisible()
+})
+
+test(`a field says what is wrong with it, and what cannot be changed is skipped`, async ({
+	page,
+}) => {
+	const card = page.locator(`input[name="card"]`)
+	await expect(card).toHaveAttribute(`aria-invalid`, `true`)
+	await expect(page.getByRole(`alert`)).toHaveText(`sixteen digits`)
+	await card.fill(`9930 2204 1877 0031`)
+	await expect(card).not.toHaveAttribute(`aria-invalid`, `true`)
+	await expect(page.getByRole(`alert`)).toHaveCount(0)
+	await expect(page.locator(`input[name="coach"]`)).toBeDisabled()
+	await expect(page.locator(`input[name="bicycle"]`)).toBeDisabled()
+	await expect(page.locator(`input[name="strikes"]`)).toBeDisabled()
 })

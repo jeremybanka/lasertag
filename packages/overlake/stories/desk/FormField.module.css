@@ -5,20 +5,21 @@ form-field.class {
 		appearance: none;
 		display: block;
 		width: 100%;
-		height: calc(28 * var(--rpx));
+		height: var(--form-control-height, calc(28 * var(--rpx)));
 		margin: 0;
-		padding: calc(2 * var(--rpx)) calc(8 * var(--rpx)) 0;
+		padding: 0 calc(8 * var(--rpx));
 		border: var(--stroke) solid transparent;
 		border-radius: 0;
 		background: var(--field-color);
 		color: var(--field-ink);
 		caret-color: var(--field-ink);
 		font-size: var(--font-size-small);
+		font-weight: var(--font-weight-small);
 		line-height: 1;
 		outline: none;
 
 		&::placeholder {
-			color: color-mix(in srgb, var(--field-ink) 55%, transparent);
+			color: color-mix(in srgb, var(--field-ink) 72%, transparent);
 		}
 
 		&:hover {
@@ -32,6 +33,21 @@ form-field.class {
 		&:focus {
 			border-color: var(--color-accent);
 			background: var(--field-edit-color);
+		}
+
+		&[aria-invalid="true"] {
+			border-color: var(--color-error);
+		}
+
+		/* As the phone's: an outline with nothing in it, and faint type. */
+		&:disabled {
+			border-color: var(--fg-faint);
+			background: none;
+			color: var(--fg-faint);
+
+			&::placeholder {
+				color: var(--fg-faint);
+			}
 		}
 	}
 }

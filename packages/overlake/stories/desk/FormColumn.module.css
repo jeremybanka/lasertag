@@ -2,11 +2,25 @@ form-column.class {
 	display: block;
 	flex: 1 1 0;
 	min-width: 0;
+	break-inside: avoid;
+
+	/* Folded, the sheet shows one column and names it itself. */
+	@container (max-width: 64rem) {
+		padding-bottom: var(--space-2);
+
+		&:not([data-current]) {
+			display: none;
+		}
+
+		> header {
+			display: none;
+		}
+	}
 
 	> header {
-		padding: 0 0 calc(10 * var(--rpx)) calc(30 * var(--rpx));
+		padding: 0 0 calc(10 * var(--rpx)) var(--desk-inset);
 		font-size: calc(32 * var(--rpx));
-		font-weight: var(--font-weight-semilight);
+		font-weight: var(--font-weight-large);
 		line-height: 1.2;
 		text-transform: lowercase;
 		white-space: nowrap;
@@ -23,8 +37,15 @@ form-column.class {
 			minmax(calc(120 * var(--rpx)), calc(300 * var(--rpx)))
 			minmax(max-content, 1fr);
 		/* One row tall, unless it is a fold with rows of its own inside. */
-		grid-auto-rows: minmax(calc(34 * var(--rpx)), auto);
+		grid-auto-rows: minmax(
+			var(--form-row-height, calc(34 * var(--rpx))),
+			auto
+		);
 		column-gap: calc(15 * var(--rpx));
 		align-content: start;
+
+		@container (max-width: 30rem) {
+			column-gap: calc(10 * var(--rpx));
+		}
 	}
 }

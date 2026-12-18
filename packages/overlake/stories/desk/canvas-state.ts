@@ -36,17 +36,23 @@ export const canvasHintsAtom = atom<boolean>({
 	default: true,
 })
 
-/** The hints sprung from the pointer: where it was, and how they are laid out. */
+/**
+ * The hints sprung from the pointer: where they start, how they are laid
+ * out, and the point they were asked at, which is where their keys act. The
+ * two points differ only in the last pixels of an edge, where the hints
+ * step back to fit.
+ */
 export type CanvasHint = {
 	open: boolean
 	x: number
 	y: number
+	at: { x: number; y: number }
 	layout: HintLayout | undefined
 }
 
 export const canvasHintAtom = atom<CanvasHint>({
 	key: `deskCanvasHint`,
-	default: { open: false, x: 0, y: 0, layout: undefined },
+	default: { open: false, x: 0, y: 0, at: { x: 0, y: 0 }, layout: undefined },
 })
 
 type Snapshot = { marks: readonly CanvasMark[]; grid: boolean }
@@ -127,6 +133,31 @@ export function redoCanvas(): void {
 	if (after === undefined) return
 	history.push(snapshot())
 	restore(after)
+}
+
+/** The farthest of the first marks, and the room its name takes past it. */
+const FARTHEST = { x: 1010, y: 560 }
+const NAME_ROOM = { x: 60, y: 20 }
+
+/**
+ * Bring the first marks onto a sheet too small for them as drawn, each as
+ * far along it as it was, with room for the last one's name. Returns how
+ * much closer they were drawn across, 1 when they were left alone.
+ */
+export function fitCanvas(width: number, height: number): number {
+	const across = Math.min(1, (width - NAME_ROOM.x) / FARTHEST.x)
+	const down = Math.min(1, (height - NAME_ROOM.y) / FARTHEST.y)
+	if (across < 1 || down < 1) {
+		setState(
+			canvasMarksAtom,
+			MARKS.map((mark) => ({
+				...mark,
+				x: Math.round(mark.x * across),
+				y: Math.round(mark.y * down),
+			})),
+		)
+	}
+	return across
 }
 
 /** Put the sheet back as it began. */

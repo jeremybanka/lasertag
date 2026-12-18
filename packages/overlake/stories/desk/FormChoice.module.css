@@ -5,7 +5,7 @@
 form-choice.class {
 	display: flex;
 	gap: calc(15 * var(--rpx));
-	height: calc(28 * var(--rpx));
+	height: var(--form-control-height, calc(28 * var(--rpx)));
 	outline: none;
 
 	> button {
@@ -27,7 +27,7 @@ form-choice.class {
 		&[aria-checked="true"] {
 			border-bottom-color: var(--fg-soft-3);
 			color: var(--fg-color);
-			font-weight: var(--font-weight-semibold);
+			font-weight: var(--font-strong-normal);
 		}
 	}
 

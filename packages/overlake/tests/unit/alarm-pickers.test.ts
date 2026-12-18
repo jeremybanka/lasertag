@@ -36,8 +36,8 @@ void describe(`time span picker`, () => {
 		assert.equal(spokenSpan(3930), `1:05:30`)
 		assert.equal(spokenSpan(330), `5:30`)
 		assert.equal(spokenSpan(0), `0:00`)
-		assert.equal(spokenSpan(540, false), `0:09`)
-		assert.equal(spokenSpan(3930, false), `1:05`)
+		assert.equal(spokenSpan(540, false), `9 min`)
+		assert.equal(spokenSpan(3930, false), `1 h 05 min`)
 	})
 })
 

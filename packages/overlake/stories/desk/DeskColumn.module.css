@@ -3,24 +3,42 @@ desk-column.class {
 	grid-template-rows: auto minmax(0, 1fr);
 	grid-template-columns: minmax(0, 1fr);
 	flex: 1 1 0;
-	min-width: 0;
+	/*
+	 * Room for a name and what it says. Three of them fit a 60rem window. No
+	 * percentage here: the gutter reads this back as a number of pixels.
+	 */
+	min-width: min(calc(360 * var(--rpx)), 100cqw - 2 * var(--desk-side));
 	min-height: 0;
 	/* A page carried sideways goes under the column's edge, not over the next. */
 	overflow: hidden;
 
+	/* Folded, a place is one column: the one its cursor is in. */
+	@container (max-width: 60rem) {
+		&:not([data-shown]) {
+			display: none;
+		}
+	}
+
 	> header {
 		position: relative;
 		overflow: hidden;
-		padding: 0 0 calc(10 * var(--rpx)) calc(30 * var(--rpx));
+		padding: 0 0 calc(10 * var(--rpx)) var(--desk-inset);
 
 		> nav {
 			display: flex;
 			gap: calc(16 * var(--rpx));
 			font-size: calc(32 * var(--rpx));
-			font-weight: var(--font-weight-semilight);
+			font-weight: var(--font-weight-large);
 			line-height: 1.2;
 			text-transform: lowercase;
 			white-space: nowrap;
+			overflow: hidden;
+			/* What there is no room for fades out, where it would be cut. */
+			mask-image: linear-gradient(
+				to left,
+				transparent,
+				#000 calc(60 * var(--rpx))
+			);
 
 			> button {
 				--ink: var(--fg-soft-3);
@@ -99,29 +117,58 @@ desk-column.class {
 		grid-area: 2 / 1;
 		translate: var(--swipe-x, 0px) 0;
 		grid-template-columns:
-			calc(15 * var(--rpx))
+			calc(var(--desk-inset) / 2)
 			max-content
 			fit-content(12em)
 			minmax(0, 1fr)
 			max-content;
 		grid-auto-rows: calc(34 * var(--rpx));
+
+		/* A finger needs taller rows than a mouse does, at any width. */
+		@media (pointer: coarse) {
+			grid-auto-rows: calc(58 * var(--rpx));
+		}
+
 		align-content: start;
-		column-gap: calc(15 * var(--rpx));
+		/* The mark and the gap after it are what the type stands in by. */
+		column-gap: calc(var(--desk-inset) / 2);
 		min-height: 0;
 		overflow-x: hidden;
 		overflow-y: auto;
 		overscroll-behavior: contain;
 		scrollbar-width: thin;
-		scrollbar-color: var(--bg-tint-3) transparent;
+		scrollbar-color: var(--bg-soft-3) transparent;
 		/* cspell:ignore nums */
 		font-variant-numeric: tabular-nums;
 
 		> p {
 			grid-column: 1 / -1;
 			margin: 0;
-			padding: var(--space-half) calc(30 * var(--rpx));
+			padding: var(--space-half) var(--desk-inset);
 			color: var(--fg-soft-3);
 			font-size: var(--font-size-small);
+			font-weight: var(--font-weight-small);
+		}
+	}
+
+	/*
+	 * In a small window every line folds in two before it loses a word: what
+	 * it is about goes under who it is from. All of them fold at once, by the
+	 * window and not by the column, so a list is never half one and half the
+	 * other. `DeskRow` says where each part goes.
+	 */
+	@container (max-width: 79rem) {
+		> desk-list {
+			grid-template-columns:
+				calc(var(--desk-inset) / 2)
+				max-content
+				minmax(0, 1fr)
+				max-content;
+			grid-auto-rows: calc(60 * var(--rpx));
+
+			@media (pointer: coarse) {
+				grid-auto-rows: calc(72 * var(--rpx));
+			}
 		}
 	}
 

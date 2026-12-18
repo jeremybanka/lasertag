@@ -3,7 +3,7 @@ form-slider.class {
 	grid-template-columns: minmax(0, 1fr) max-content calc(20 * var(--rpx));
 	align-items: center;
 	gap: calc(12 * var(--rpx));
-	height: calc(28 * var(--rpx));
+	height: var(--form-control-height, calc(28 * var(--rpx)));
 
 	> input {
 		--track: calc(4 * var(--rpx));
@@ -42,6 +42,12 @@ form-slider.class {
 
 		&:hover {
 			--track: calc(6 * var(--rpx));
+		}
+
+		/* The phone's ring, round the whole track. */
+		&:focus-visible {
+			outline: var(--stroke) solid var(--color-accent);
+			outline-offset: calc(var(--stroke) * -1);
 		}
 
 		&:focus-visible::-webkit-slider-thumb {

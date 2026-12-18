@@ -1,7 +1,9 @@
 import type { SpaElement } from "@atom.io/spa"
 import { useGetter } from "@atom.io/spa"
 import type {} from "@atom.io/spa/floating"
+import type { Middleware } from "@floating-ui/dom"
 import { flip, offset, shift } from "@floating-ui/dom"
+import { getState } from "atom.io"
 
 import { deskNoteAtom, deskViewAtom } from "./desk-state.ts"
 import css from "./RowNote.module.css"
@@ -12,14 +14,31 @@ const HEIGHT = 18
 /**
  * On the row's upper edge, at its far end. The action rail hangs under the
  * row from where it starts, so what was done and what can be done never lie
- * on each other; and the far end of a row holds the least. Under the row
- * only when there is no room above.
+ * on each other; and the far end of a row holds the least: a figure, which
+ * steps out while the note is said. Under the row only when there is no
+ * room above.
  */
+/** The row the last note was said on, so the next note can let it go. */
+let noted: HTMLElement | undefined
+
 const MIDDLEWARE = [
 	offset(-HEIGHT / 2),
 	flip({ fallbackPlacements: [`bottom-end`] }),
 	shift({ padding: 6 }),
-]
+	{
+		// Tells the row, whose figures step out of the note's way (`DeskRow`).
+		name: `noted`,
+		fn: ({ elements }) => {
+			const row = elements.reference
+			if (!(row instanceof HTMLElement)) return {}
+			if (noted !== row) delete noted?.dataset[`noted`]
+			noted = row
+			const turn = getState(deskNoteAtom).serial % 2 === 0 ? `a` : `b`
+			if (row.dataset[`noted`] !== turn) row.dataset[`noted`] = turn
+			return {}
+		},
+	},
+] satisfies Middleware[]
 
 /**
  * What was just done, said on the row it was done to. A desk has no toast

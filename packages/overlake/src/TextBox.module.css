@@ -11,86 +11,115 @@ text-box.class {
 			margin-bottom: var(--space-half);
 			color: var(--fg-soft-2);
 			font-size: var(--font-size-normal);
+			font-weight: var(--font-weight-normal);
 			-webkit-user-select: none;
 			user-select: none;
 		}
 
-		> input,
-		> textarea {
+		/*
+		 * The field is a ground, so it has grain; what is typed on it is not
+		 * grained. The field's color is the ground's, and the box and the
+		 * glyph at its end lie on it.
+		 */
+		> text-field {
 			grid-area: field;
-			appearance: none;
-			width: 100%;
-			min-height: var(--control-height);
-			margin: 0;
-			padding: calc(5 * var(--rpx)) calc(8 * var(--rpx));
-			border: var(--stroke) solid transparent;
-			border-radius: 0;
-			background: var(--field-color);
-			color: var(--field-ink);
-			caret-color: var(--field-ink);
-			font-size: var(--font-size-medium-large);
-			line-height: 1.2;
-			outline: none;
+			position: relative;
+			display: block;
+			/* Over the page's color: grain can only be taken from a solid ground. */
+			background:
+				linear-gradient(var(--field-color), var(--field-color)),
+				var(--bg-color);
+			isolation: isolate;
+			--grain-shown: var(--grain-display, block);
 
-			&::placeholder {
-				color: color-mix(in srgb, var(--field-ink) 55%, transparent);
-			}
-
-			&:focus {
-				border-color: var(--color-accent);
+			&:focus-within {
 				background: var(--field-edit-color);
 			}
 
-			&:disabled {
-				border-color: var(--fg-faint);
-				background: transparent;
-				color: var(--fg-faint);
-			}
-		}
+			> input,
+			> textarea {
+				position: relative;
+				appearance: none;
+				width: 100%;
+				min-height: var(--control-height);
+				margin: 0;
+				padding: calc(4 * var(--rpx)) calc(8 * var(--rpx)) calc(6 * var(--rpx));
+				border: var(--stroke) solid transparent;
+				border-radius: 0;
+				background: none;
+				color: var(--field-ink);
+				caret-color: var(--field-ink);
+				font-size: var(--font-size-medium-large);
+				font-weight: var(--font-weight-medium-large);
+				line-height: 1.2;
+				outline: none;
 
-		> textarea {
-			resize: vertical;
-		}
+				/* The ink at seven tenths stands 4.5 to 1 off the field on every sky. */
+				&::placeholder {
+					color: color-mix(in srgb, var(--field-ink) 70%, transparent);
+				}
 
-		/*
-		 * The phone's action icon: a bare glyph in the field's own colors at
-		 * its end, over the field rather than beside it.
-		 */
-		> button {
-			grid-area: field;
-			justify-self: end;
-			align-self: stretch;
-			appearance: none;
-			display: grid;
-			place-items: center;
-			width: var(--control-height);
-			margin: 0;
-			padding: 0;
-			border: var(--stroke) solid transparent;
-			background: none;
-			color: var(--field-ink);
-			font-size: calc(26 * var(--rpx));
-			cursor: pointer;
-			outline: none;
-			touch-action: manipulation;
+				&:focus {
+					border-color: var(--color-accent);
+				}
 
-			&:focus-visible {
-				outline: var(--stroke) solid var(--color-accent);
-				outline-offset: calc(-2 * var(--stroke));
-			}
+				&:disabled {
+					border-color: var(--fg-faint);
+					color: var(--fg-faint);
+				}
 
-			&:active {
-				color: var(--color-accent-hard);
+				/* The field has its own way to empty it, or none. */
+				&::-webkit-search-cancel-button {
+					display: none;
+				}
 			}
 
-			&:disabled {
-				color: var(--fg-faint);
-				cursor: default;
+			> textarea {
+				display: block;
+				resize: none;
+			}
+
+			/*
+			 * The phone's action icon: a bare glyph in the field's own colors at
+			 * its end, over the field rather than beside it.
+			 */
+			> button {
+				position: absolute;
+				inset-block: 0;
+				inset-inline-end: 0;
+				appearance: none;
+				display: grid;
+				place-items: center;
+				width: var(--control-height);
+				margin: 0;
+				padding: 0;
+				border: var(--stroke) solid transparent;
+				background: none;
+				color: var(--field-ink);
+				font-size: calc(26 * var(--rpx));
+				font-weight: var(--font-weight-medium-large);
+				cursor: pointer;
+				outline: none;
+				touch-action: manipulation;
+
+				&:focus-visible {
+					outline: var(--stroke) solid var(--color-accent);
+					outline-offset: calc(-2 * var(--stroke));
+				}
+
+				&:active {
+					color: var(--color-accent-hard);
+				}
+
+				&:disabled {
+					color: var(--fg-faint);
+					cursor: default;
+				}
 			}
 		}
 	}
 
-	&[data-action] > label > input {
+	&[data-action] > label > text-field > input {
 		padding-right: var(--control-height);
 	}
 
@@ -100,6 +129,7 @@ text-box.class {
 		gap: var(--space-1);
 		margin-top: var(--space-half);
 		font-size: var(--font-size-small);
+		font-weight: var(--font-weight-small);
 
 		> small {
 			flex: 1;
@@ -124,13 +154,18 @@ text-box.class {
 		visibility: visible;
 	}
 
+	&[data-disabled] > label > text-field {
+		background: none;
+		--grain-shown: none;
+	}
+
 	/* A disabled control takes its label with it. */
 	&[data-disabled] > label > span,
 	&[data-disabled] > text-notes > small {
 		color: var(--fg-faint);
 	}
 
-	&[data-invalid] > label {
+	&[data-invalid] > label > text-field {
 		> input,
 		> textarea {
 			border-color: var(--color-error);

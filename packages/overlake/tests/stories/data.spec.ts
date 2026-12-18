@@ -88,8 +88,15 @@ test.describe(`data chart`, () => {
 			page.locator(`data-chart`).nth(0).locator(`chart-legend`),
 		).toHaveCount(0)
 		await expect(
-			page.locator(`data-chart`).nth(1).locator(`chart-legend > span`),
+			page.locator(`data-chart`).nth(1).locator(`text[data-name]`),
 		).toHaveText([`Overlake`, `Night Bus`, `Panorama`])
+		// Names at the lines' ends need no legend; bars have nowhere for them.
+		await expect(
+			page.locator(`data-chart`).nth(1).locator(`chart-legend`),
+		).toHaveCount(0)
+		await expect(
+			page.locator(`data-chart`).nth(2).locator(`chart-legend > span`),
+		).toHaveCount(2)
 	})
 
 	test(`the arrow keys and the pointer read out other categories`, async ({

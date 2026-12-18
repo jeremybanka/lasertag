@@ -1,5 +1,5 @@
 import type { SpaElement } from "@atom.io/spa"
-import { onMount, useGetter } from "@atom.io/spa"
+import { onMount, useGetter, useSetter } from "@atom.io/spa"
 import { getState, setState } from "atom.io"
 
 import { DeskFold } from "./desk/DeskFold.tsx"
@@ -9,10 +9,10 @@ import { formNumberAtoms, formTextAtoms } from "./desk/form-state.ts"
 import { FormButton } from "./desk/FormButton.tsx"
 import { FormChoice } from "./desk/FormChoice.tsx"
 import { FormColumn } from "./desk/FormColumn.tsx"
+import { FormNumber } from "./desk/FormNumber.tsx"
 import { FormRow } from "./desk/FormRow.tsx"
 import type { SheetKey } from "./desk/FormSheet.tsx"
 import { FormSheet } from "./desk/FormSheet.tsx"
-import { FormSlider } from "./desk/FormSlider.tsx"
 import { FormSwitch } from "./desk/FormSwitch.tsx"
 import { JumpList } from "./desk/JumpList.tsx"
 import { jumpListAtoms } from "./desk/list-state.ts"
@@ -139,6 +139,7 @@ function answers(question: NetworkQuestion): DeskAnswer[] {
 /** One line of the network: a fold with its settings filed under it. */
 function LineFold(props: { line: string; open?: boolean }): SpaElement {
 	const getEvery = useGetter(formNumberAtoms, `${props.line}-every`)
+	const setEvery = useSetter(formNumberAtoms, `${props.line}-every`)
 	const getRuns = useGetter(formTextAtoms, `${props.line}-runs`)
 	return (
 		<DeskFold
@@ -155,13 +156,15 @@ function LineFold(props: { line: string; open?: boolean }): SpaElement {
 				/>
 			</FormRow>
 			<FormRow label="every">
-				<FormSlider
+				<FormNumber
 					name={`${props.line}-every`}
 					label={`${props.line} every`}
 					min={4}
 					max={60}
 					step={2}
 					unit="min"
+					value={getEvery()}
+					onChange={setEvery}
 				/>
 			</FormRow>
 			<FormRow label="notices">
@@ -172,6 +175,23 @@ function LineFold(props: { line: string; open?: boolean }): SpaElement {
 			</FormRow>
 		</DeskFold>
 	)
+}
+
+/**
+ * Give the keys to a stop's row. The list comes to rest on a whole row, so
+ * the story never opens with the first one in view cut in half.
+ */
+function goToRow(stop: string): void {
+	const row = document.querySelector<HTMLElement>(
+		`jump-list li[data-row="${stop}"]`,
+	)
+	const scroller = row?.closest<HTMLElement>(`list-scroll`)
+	if (!row || !scroller) return
+	row.focus()
+	const height = row.offsetHeight
+	if (height > 0) {
+		scroller.scrollTop = Math.ceil(scroller.scrollTop / height) * height
+	}
 }
 
 function NetworkSheet(props: { open?: `jump` | `question` }): SpaElement {
@@ -185,15 +205,11 @@ function NetworkSheet(props: { open?: `jump` | `question` }): SpaElement {
 		requestAnimationFrame(() => {
 			if (props.open === `question`) {
 				// The question hangs off whatever has the keys.
-				document
-					.querySelector<HTMLElement>(`jump-list li[data-row="Kyoto Street"]`)
-					?.focus()
+				goToRow(`Kyoto Street`)
 				ask(`close`, `Kyoto Street`)
 				return
 			}
-			document
-				.querySelector<HTMLElement>(`jump-list li[data-row="Harbour East"]`)
-				?.focus()
+			goToRow(`Harbour East`)
 			setState(jumpListAtoms, `stops`, (now) => ({
 				...now,
 				open: true,
@@ -203,7 +219,11 @@ function NetworkSheet(props: { open?: `jump` | `question` }): SpaElement {
 		})
 	})
 	return (
-		<FormSheet title="Network" hue="blue" keys={KEYS}>
+		<FormSheet
+			title="Network"
+			columns={[`stops`, `lines`, `pending`]}
+			keys={KEYS}
+		>
 			<JumpList
 				name="stops"
 				title="stops"

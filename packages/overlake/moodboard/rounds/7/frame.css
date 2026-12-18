@@ -1,0 +1,49 @@
+.live {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	place-items: center;
+	background: var(--bg-shade-2, var(--deck));
+
+	> iframe {
+		display: block;
+		width: 100%;
+		height: 100%;
+		border: 0;
+		opacity: 0;
+	}
+
+	&[data-ready] > iframe {
+		opacity: 1;
+	}
+
+	&.phone > iframe {
+		width: min(390px, 100%);
+		height: min(844px, 100%);
+	}
+}
+
+/* Beside a phone there is room to say which way it is being shown. */
+#stage:has(> .live.phone)::after {
+	left: 16px;
+	translate: 0;
+}
+
+@media (width < 900px) {
+	#stage:has(> .live.phone)::after {
+		top: auto;
+		bottom: 16px;
+	}
+}
+
+.live-sketch {
+	display: block;
+	flex: none;
+	width: 72px;
+	aspect-ratio: 1.8;
+	background: linear-gradient(#f2f2f2 0 0) center / 82% 72% no-repeat;
+
+	&.phone {
+		background-size: 22% 82%;
+	}
+}

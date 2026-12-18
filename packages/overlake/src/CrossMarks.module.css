@@ -1,0 +1,11 @@
+/*
+ * The crosses are one shape, drawn over a box that reaches half a cross past
+ * its ancestor on every side, so the ones on its edges are whole.
+ */
+cross-marks.class {
+	position: absolute;
+	inset: calc(-0.5 * var(--cross-size));
+	pointer-events: none;
+	/* Crosses on paper are the text's color. Only a sign has one of its own. */
+	--sigil-color: currentcolor;
+}

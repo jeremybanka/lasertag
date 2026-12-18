@@ -12,13 +12,22 @@ push-button.class {
 		background: transparent;
 		color: var(--fg-color);
 		font-size: var(--font-size-medium-large);
-		font-weight: var(--font-weight-semibold);
+		font-weight: var(--font-strong-medium-large);
 		line-height: 1.2;
 		text-align: center;
 		cursor: pointer;
 		touch-action: manipulation;
 		-webkit-user-select: none;
 		user-select: none;
+		position: relative;
+		isolation: isolate;
+
+		/* A window onto the sky, shut until a pointer is on the button. */
+		> button-sky {
+			position: absolute;
+			inset: 0;
+			display: none;
+		}
 
 		&:active {
 			background: var(--fg-color);
@@ -64,7 +73,19 @@ push-button.class {
 
 		&:active {
 			background: var(--color-error);
-			color: #fff;
+			color: var(--bg-color);
+		}
+	}
+
+	/* Where there is a pointer to answer, any of them opens onto the sky. */
+	@media (hover: hover) {
+		&[data-variant] > button:hover:not(:disabled, :active) {
+			background: var(--sky-window-ground, var(--bg-soft-2));
+			color: var(--sky-window-ink, var(--fg-color));
+
+			> button-sky {
+				display: block;
+			}
 		}
 	}
 }

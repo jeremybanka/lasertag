@@ -1,0 +1,6 @@
+form-pair.class {
+	display: grid;
+	grid-auto-flow: column;
+	grid-auto-columns: minmax(0, 1fr);
+	gap: calc(6 * var(--rpx));
+}

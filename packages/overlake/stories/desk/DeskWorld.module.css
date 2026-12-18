@@ -1,19 +1,29 @@
 /*
- * The world sets three things for everything inside it:
+ * The world sets these for everything inside it:
  *
  * - `--desk-greek`: 0 zoomed in, 1 zoomed out. Type gives way to bars at 1.
  * - `--desk-move`: how long a move of the plane takes. Keys get the least.
  * - `--desk-scale`: how small the plane is drawn when zoomed out.
+ * - `--desk-gap`: the one gap between places there, and round them.
+ * - `--desk-side`: the clear margin either side of the rows.
+ * - `--desk-inset`: how far in from a row's start its type begins.
+ * - `--desk-outset`: how far in from a row's end its type stops.
  * - `--desk-hints`: 1 while hints are on, 0 while `?` has them off.
- * - `--desk-far-fade` and `--desk-far-wait`: how long the far view's
- *   ground takes to fade in, and how long it waits first. It waits for the
- *   plane to arrive and it leaves at once, so it is never drawn while the
- *   plane is changing size. Drawing nine grounds at full size on the way
- *   was most of what a zoom cost.
+ * - `--desk-keys`: `none` where there is no keyboard to speak of.
  */
 desk-world.class {
 	--desk-greek: 0;
 	--desk-move: 420ms;
+	/* Four gaps and three places fill the width, so this is in hundredths. */
+	--gap-share: 1.2;
+	--desk-gap: calc(var(--gap-share) * 1cqw);
+	--desk-scale: calc((100 - 4 * var(--gap-share)) / 300);
+	/* A place as it is seen from far away: a third of what the gaps leave. */
+	--desk-pane-x: calc((100cqw - 4 * var(--desk-gap)) / 3);
+	--desk-pane-y: calc((100cqh - 4 * var(--desk-gap)) / 3);
+	--desk-side: var(--space-2);
+	--desk-inset: calc(30 * var(--rpx));
+	--desk-outset: var(--space-half);
 	position: relative;
 	display: grid;
 	grid-template-rows: minmax(0, 1fr) auto;
@@ -21,9 +31,24 @@ desk-world.class {
 	min-height: calc(560 * var(--rpx));
 	overflow: hidden;
 	background: var(--bg-color);
+	/* Keeps the page's grain to the page. */
+	isolation: isolate;
 	outline: 0;
 	-webkit-user-select: none;
 	user-select: none;
+
+	/* A phone has no keys, so none is named on one. */
+	@media (pointer: coarse), (width < 41rem) {
+		--desk-keys: none;
+	}
+
+	/* A phone has no width to spare: rows run from side to side. */
+	@media (width < 41rem) {
+		--gap-share: 2;
+		--desk-side: 0px;
+		--desk-inset: var(--space-2);
+		--desk-outset: var(--space-2);
+	}
 
 	&[data-input="keys"] {
 		--desk-move: 200ms;
@@ -36,8 +61,32 @@ desk-world.class {
 	&[data-zoom="out"] {
 		--desk-greek: 1;
 		--desk-news-state: running;
-		--desk-far-fade: 200ms;
-		--desk-far-wait: var(--desk-move);
+	}
+
+	/*
+	 * The far view's ground: one window onto the sky, cut into nine panes
+	 * that lie where the plane's places come to rest. It is there only while
+	 * the desk is zoomed out, and it waits for the plane to arrive, so
+	 * nothing is drawn while the plane is changing size.
+	 */
+	> desk-glass > desk-panes {
+		position: absolute;
+		inset: 0;
+		isolation: isolate;
+		background: var(--sky-window-ground, var(--bg-wash-1));
+		mask-image:
+			repeating-linear-gradient(
+				to right,
+				transparent 0 var(--desk-gap),
+				#000 var(--desk-gap) calc(var(--desk-gap) + var(--desk-pane-x))
+			),
+			repeating-linear-gradient(
+			to bottom,
+			transparent 0 var(--desk-gap),
+			#000 var(--desk-gap) calc(var(--desk-gap) + var(--desk-pane-y))
+		);
+		mask-composite: intersect;
+		animation: open-panes 200ms linear var(--desk-move) both;
 	}
 
 	/* The window. Its size is what `cqw` and `cqh` mean inside it. */
@@ -50,13 +99,19 @@ desk-world.class {
 
 		/*
 		 * Three places across and three down, a window's width and height
-		 * each, with a gap between. Whole pixels, so type stays sharp when
-		 * the plane comes to rest.
+		 * each. The space between them is whatever makes the gaps equal, down
+		 * and across, once the plane is drawn small. Whole pixels, so type
+		 * stays sharp when the plane comes to rest.
 		 */
 		> desk-plane {
-			--gap-x: round(4cqw, 1px);
-			--gap-y: round(4cqh, 1px);
-			--desk-scale: calc(100 / 316);
+			--gap-x: round(var(--desk-gap) / var(--desk-scale), 1px);
+			--gap-y: max(
+				0px,
+				round(
+					(var(--desk-pane-y) + var(--desk-gap)) / var(--desk-scale) - 100cqh,
+					1px
+				)
+			);
 			position: absolute;
 			top: 0;
 			left: 0;
@@ -73,11 +128,34 @@ desk-world.class {
 		}
 	}
 
+	/*
+	 * Past this width longer lines would only be harder to follow across, so
+	 * the columns stop growing and the rest is open sky (`DeskSpace` leaves
+	 * it clear). The places slide by under it. It runs off the top and no
+	 * other edge, since an opening never takes a corner of the window: it
+	 * stands in from the right as far as the status line does, and stops
+	 * short of that line, so the two skies never meet.
+	 */
+	> desk-glass > desk-sky {
+		position: absolute;
+		inset: 0 var(--space-2) var(--space-2) 110rem;
+		display: none;
+		pointer-events: none;
+
+		@container (min-width: 118rem) {
+			display: block;
+		}
+	}
+
 	&[data-zoom="out"] > desk-glass > desk-plane {
-		transform: translate(
-			calc(var(--gap-x) * var(--desk-scale)),
-			calc(var(--gap-y) * var(--desk-scale))
-		) scale(var(--desk-scale));
+		transform: translate(var(--desk-gap), var(--desk-gap))
+			scale(var(--desk-scale));
+	}
+}
+
+@keyframes open-panes {
+	from {
+		opacity: 0;
 	}
 }
 

@@ -8,6 +8,7 @@ import {
 } from "@atom.io/spa"
 
 import css from "./AutoCompleteBox.module.css"
+import { NoiseGrain } from "./NoiseGrain.tsx"
 import type { AutoCompleteFilter } from "./state/auto-complete.ts"
 import { autoCompleteAtoms, suggest } from "./state/auto-complete.ts"
 
@@ -85,64 +86,67 @@ export function AutoCompleteBox(
 		>
 			<label>
 				{props.header ? <span>{props.header}</span> : null}
-				<input
-					type="text"
-					role="combobox"
-					autocomplete="off"
-					spellcheck={false}
-					aria-autocomplete="list"
-					aria-controls={listId}
-					aria-expanded={showing()}
-					aria-activedescendant={
-						showing() && getBox().active !== -1
-							? optionId(getBox().active)
-							: undefined
-					}
-					name={props.name}
-					defaultValue={props.defaultValue}
-					placeholder={props.placeholder}
-					disabled={props.disabled}
-					ref={(element) => {
-						field = element
-					}}
-					onInput={(event) => {
-						const text = event.currentTarget.value
-						setBox({ text, open: true, active: -1 })
-						props.onInput?.(text)
-					}}
-					onBlur={close}
-					onKeyDown={(event) => {
-						const count = offered().length
-						const now = getBox()
-						switch (event.key) {
-							case `ArrowDown`:
-							case `ArrowUp`: {
-								if (count === 0) return
-								const way = event.key === `ArrowDown` ? 1 : -1
-								const from = now.open ? now.active : -1
-								// Past either end, the light goes back to the field.
-								let active = from + way
-								if (active >= count) active = -1
-								if (active < -1) active = count - 1
-								setBox({ ...now, open: true, active })
-								break
-							}
-							case `Enter`: {
-								const item = offered()[now.active]
-								if (!showing() || item === undefined) return
-								take(item)
-								break
-							}
-							case `Escape`:
-								if (!showing()) return
-								close()
-								break
-							default:
-								return
+				<box-field>
+					<NoiseGrain />
+					<input
+						type="text"
+						role="combobox"
+						autocomplete="off"
+						spellcheck={false}
+						aria-autocomplete="list"
+						aria-controls={listId}
+						aria-expanded={showing()}
+						aria-activedescendant={
+							showing() && getBox().active !== -1
+								? optionId(getBox().active)
+								: undefined
 						}
-						event.preventDefault()
-					}}
-				/>
+						name={props.name}
+						defaultValue={props.defaultValue}
+						placeholder={props.placeholder}
+						disabled={props.disabled}
+						ref={(element) => {
+							field = element
+						}}
+						onInput={(event) => {
+							const text = event.currentTarget.value
+							setBox({ text, open: true, active: -1 })
+							props.onInput?.(text)
+						}}
+						onBlur={close}
+						onKeyDown={(event) => {
+							const count = offered().length
+							const now = getBox()
+							switch (event.key) {
+								case `ArrowDown`:
+								case `ArrowUp`: {
+									if (count === 0) return
+									const way = event.key === `ArrowDown` ? 1 : -1
+									const from = now.open ? now.active : -1
+									// Past either end, the light goes back to the field.
+									let active = from + way
+									if (active >= count) active = -1
+									if (active < -1) active = count - 1
+									setBox({ ...now, open: true, active })
+									break
+								}
+								case `Enter`: {
+									const item = offered()[now.active]
+									if (!showing() || item === undefined) return
+									take(item)
+									break
+								}
+								case `Escape`:
+									if (!showing()) return
+									close()
+									break
+								default:
+									return
+							}
+							event.preventDefault()
+						}}
+					/>
+				</box-field>
 			</label>
 			<ul role="listbox" id={listId} aria-label={props.header ?? `Suggestions`}>
 				{offered().map((item, index) => (

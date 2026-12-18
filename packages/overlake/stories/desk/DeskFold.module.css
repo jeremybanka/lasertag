@@ -17,13 +17,14 @@ desk-fold.class {
 		gap: calc(12 * var(--rpx));
 		height: calc(34 * var(--rpx));
 		margin: 0;
-		padding: 0 calc(12 * var(--rpx)) 0 calc(30 * var(--rpx));
+		padding: 0 calc(12 * var(--rpx)) 0 var(--desk-inset);
 		border: 0;
 		border-radius: 0;
 		background: none;
 		color: var(--fg-color);
 		font: inherit;
 		font-size: var(--font-size-small);
+		font-weight: var(--font-weight-small);
 		line-height: calc(34 * var(--rpx));
 		text-align: left;
 		white-space: nowrap;
@@ -33,7 +34,7 @@ desk-fold.class {
 		user-select: none;
 
 		> strong {
-			font-weight: var(--font-weight-semibold);
+			font-weight: var(--font-strong-small);
 			text-transform: lowercase;
 		}
 
@@ -51,15 +52,16 @@ desk-fold.class {
 			opacity: 0;
 
 			> kbd {
+				display: var(--desk-keys, inline);
 				margin-right: var(--space-half);
 				color: var(--fg-soft-1);
 				font: inherit;
-				font-weight: var(--font-weight-semibold);
+				font-weight: var(--font-strong-small);
 			}
 		}
 
 		&:hover {
-			background: color-mix(in srgb, var(--bg-tint-1) 55%, transparent);
+			background: color-mix(in srgb, var(--bg-soft-1) 55%, transparent);
 		}
 
 		&:hover > span,
@@ -69,7 +71,7 @@ desk-fold.class {
 
 		/* The same band and bar as the cursor row of a list. */
 		&:focus-visible {
-			background: var(--bg-tint-1);
+			background: var(--bg-soft-1);
 			box-shadow: inset var(--stroke) 0 0 var(--color-accent);
 		}
 	}

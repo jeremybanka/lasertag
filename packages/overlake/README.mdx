@@ -37,8 +37,11 @@ pnpm --filter overlake storybook
 It runs Storybook's HTML framework, and each story mounts an SPA view with
 SPA's own `stage`, from `@atom.io/spa/storybook` (`stories/SpaStage.ts`); no
 React is involved. The toolbar's
-accent control moves the whole page around the Colorclock, and its palette
-control swaps the Colorclock for one of the fixed palettes below.
+palette control starts on the sky, which its weather and time controls set
+("now" reads this computer's clock and system scheme, with the sun up from
+seven to seven). "live sky" runs the real sky service instead, which asks
+where you are. The control can also swap the sky for one of the fixed
+palettes below.
 
 ```bash
 pnpm --filter overlake run check:types
@@ -65,6 +68,12 @@ pnpm --filter overlake run docs:write
 ```
 
 The first runs the unit tests in `tests/unit` under Node's own test runner.
+They never reach the network. What the sky service asks Open-Meteo is
+recorded with [varmint](https://www.npmjs.com/package/varmint) in
+`tests/.varmint` and replayed; a request with no recording fails, and
+`fetch` itself throws while the tests run. After changing what the service
+asks, `pnpm --filter overlake run test:record` asks the real service and
+records its answers again, for review alongside the change.
 The second drives the stories in `tests/stories` with Playwright, in Chromium:
 it uses a Storybook already running on port 6006, or builds one and serves it.
 It needs a browser, which `pnpm --filter overlake exec playwright install
@@ -125,7 +134,7 @@ const layered = layer(sheet, {
 
 ### Typeface
 
-`globals.css` brings Brahmin with it. To set everything in another typeface,
+`globals.css` brings Segnavia with it, from `@librefonts/segnavia`. To set everything in another typeface,
 say so once, after the import:
 
 ```css
@@ -133,19 +142,16 @@ say so once, after the import:
 
 :root {
 	--font-family: "Inter", system-ui, sans-serif;
-	/* Metro's four weights, as your typeface has them. */
-	--font-weight-light: 300;
-	--font-weight-semilight: 300;
-	--font-weight-normal: 400;
-	--font-weight-semibold: 600;
 }
 ```
 
-Every component takes its family and weights from these five tokens. Give
-`--font-weight-light` a true light if the typeface has one: the large type is
-most of the look. If you never want Brahmin's files in your bundle, import
+Every component takes its family from this token. Its weight comes with its
+size: `--font-weight-<size>` for plain type and `--font-strong-<size>` for
+type that stands out, solved so that strokes stay about as thick at every
+size. A typeface with fewer weights shows the nearest it has, which is
+usually right; set the sixteen tokens again if it is not. If you never want Segnavia's files in your bundle, import
 `overlake/base.css` instead, which is `globals.css` without them;
-`overlake/brahmin.css` is the typeface by itself. The Storybook toolbar
+`overlake/segnavia.css` is the typeface by itself. The Storybook toolbar
 has a Typeface switch that does exactly this.
 
 ### Form controls
@@ -166,7 +172,7 @@ matching items drop down under it as the letters go in; it matches the start
 of an item, anywhere in it, or the start of any word, as `filter` says.
 
 `DatePicker` is Metro's: a slab that shows the date in words and opens a
-page with three wheels, for the month, the day and the year, each of which
+sheet with three wheels, for the month, the day and the year, each of which
 goes around forever. A tick keeps the date and a cross leaves the old one.
 The wheels drag, and a flicked wheel spins on and slows to rest on an item,
 unless a touch catches it first. They turn
@@ -177,7 +183,7 @@ the month is too short for it. The date is kept in `datePickerAtoms` as
 own and keeps no state, and `dates.ts` has the calendar arithmetic both date
 pickers use (`addDays`, `addMonths`, `isoWeek`, `monthWeeks` and the rest).
 
-`TimePicker` is the same slab and page with a wheel for the hour and one for
+`TimePicker` is the same slab and sheet with a wheel for the hour and one for
 the minute, and on a 12-hour clock a third for AM and PM, which does not go
 around. `clock` is 12 or 24, and the locale's if it is left out; the time is
 kept in `timePickerAtoms` as `18:30` either way.
@@ -186,10 +192,13 @@ kept in `timePickerAtoms` as `18:30` either way.
 and, unless `seconds` is false, the seconds, and keeps it in
 `timeSpanPickerAtoms` as a count of seconds. `RecurringDaysPicker` says the
 days an alarm goes off the way Metro does (`weekdays`, `weekends`,
-`every day`, `only once`, or `Mon, Wed, Fri`) and opens a page with a check
+`every day`, `only once`, or `Mon, Wed, Fri`) and opens a sheet with a check
 box for each day. Every one of these pickers is a `PickerField`, the slab,
-and a `PickerPage`, the page with the tick and the cross, which sets wheels
-side by side or, with `form="list"`, runs its contents down the page.
+and a `PickerPage`, the sheet with the tick and the cross, which sets wheels
+side by side or, with `form="list"`, runs its contents down the sheet. It
+lies over the page and leaves the page in view: on a phone it stands on the
+bottom edge, near the thumb, and on a wider screen in the middle. A touch
+beside it leaves.
 
 `StarRating` is a rating: accent stars up to the rating and grey ones past
 it. A touch or a drag along the row sets it, as do the arrow keys,
@@ -197,9 +206,10 @@ Home and End, while a drag up or down on it still scrolls the page; `half`
 stops on halves, and `readOnly` draws a small picture of a rating.
 
 `ListPicker` unfolds in place with five items or fewer. With more, it opens a
-page of its own, the way Metro picks a ringtone: the items one to a line
-in large light type, the chosen one in the accent color, and a touch on one
-takes it. `mode` overrides the count.
+sheet, the way Metro picks a ringtone: the items one to a line in large light
+type, a bar beside the chosen one, and a touch on one takes it. `mode`
+overrides the count. A `LongList`'s jump list opens on the same sheet: letters
+to go to are outlined, as buttons are, and the one the list is at is filled.
 
 ### Chrome
 
@@ -269,13 +279,13 @@ shape.
 | Tabs                        | `PivotView`                                  |                                                        |
 | Carousel                    | `PanoramaView`                               |                                                        |
 | Card                        | `StartTile`, `LiveTile`                      | a tile is always a door, so always a button            |
-| Dialog, Alert Dialog        | `MessageBox`                                 | docked to the top of the screen                        |
+| Dialog, Alert Dialog        | `MessageBox`                                 | docked to the bottom of a phone, the top when wider    |
 | Sonner, Toast, Alert        | `ToastBanner`                                | one toast at a time                                    |
 | Dropdown Menu, Context Menu | `ContextMenu`                                | `trigger="press"` for a dropdown                       |
 | Menubar, Sheet, Drawer      | `AppBar`                                     | four icons and a menu                                  |
 | Accordion, Collapsible      | `ExpanderView`                               |                                                        |
 | Progress, Spinner, Skeleton | `ProgressBar`                                | five dots when the length is unknown                   |
-| Avatar                      | `ContactAvatar`                              | square                                                 |
+| Avatar                      | `ContactAvatar`                              | square; a picture, or the sign for the name            |
 | Badge                       | `CountBadge`                                 |                                                        |
 | Item                        | `ListRow`                                    | a line or two of large type, with art beside it        |
 | Scroll Area                 | `LongList`, `ListRow`                        | pinned headers, and a jump list from any of them       |
@@ -330,63 +340,340 @@ and a wrap panel, which is CSS's `flex-wrap`.
 
 ## Palettes
 
-With nothing set, color comes from the Colorclock and `data-accent` picks the
-hue. Put `data-palette` on any element and everything inside it takes a fixed
-palette instead:
+The palettes are the sky's (see [Skies](#skies)), and they are the default:
+with nothing set, the page is `cloudy-night`, or `cloudy-day` when the system
+prefers light, until the sky service knows the hour and the weather. Put
+`data-palette` on any element and everything inside it takes another palette
+instead:
 
 ```html
-<html data-palette="kim-orange"></html>
+<html data-palette="rain-dusk"></html>
 ```
-
-| Name           | Page      | Tiles     | Ink on tiles | From                               |
-| -------------- | --------- | --------- | ------------ | ---------------------------------- |
-| `metro-blue`   | black     | `#1ba1e2` | white        | Metro's dark theme, blue accent    |
-| `metro-green`  | black     | `#339933` | white        | Metro's dark theme, green accent   |
-| `kim-grey`     | `#bcbcbc` | `#dcdcdc` | black        | Andrew Kim, a brand concept (2012) |
-| `kim-charcoal` | black     | `#262626` | white        | the same                           |
-| `kim-orange`   | black     | `#ff420a` | white        | the same                           |
-| `kim-lime`     | `#bcbcbc` | `#cbff00` | black        | the same                           |
-| `kim-cyan`     | black     | `#7bddea` | white        | the same                           |
-| `kim-navy`     | black     | `#14285b` | white        | the same                           |
 
 A palette is four colors in `src/palettes.ts`: page, ink, tile and ink on
 tile. `pnpm --filter overlake run tokens` works every other token out from
 those four, into `src/tokens/palettes.css`. `PALETTES` and `PALETTE_NAMES` are
 exported for building a picker.
 
-Two palettes are light, so components no longer assume a dark page. Three
+Half of the skies are light, so components do not assume a dark page. These
 pairs of tokens carry what "accent" used to do alone:
 
 - `--color-tile` and `--color-on-tile`: tiles, avatars, group headers, toasts.
+- `--color-sky-tile` and `--color-on-sky-tile`: a tile with the sky in it. On
+  a light page they are the sky's ground and the ink, and on a dark one the
+  same as the pair above.
 - `--color-fill` and `--color-on-fill`: the "on" part of a control, such as a
   switch, a slider, a progress bar or an accent button. It is the tile color,
   or the ink when the tiles are grey.
-- `--bg-wash-1` to `--bg-wash-3`: the page color stepped toward the tile
-  color, for large quiet surfaces behind content such as `DitherBackdrop`
-  (experimental). The step is the same in every palette and under every
-  Colorclock accent, and the generator fails if second-line text would fall
-  under 4.5 to 1 on the strongest.
-- `--grain-blend`, `--grain-opacity` and their `--grain-ground-*` pair: how
-  `NoiseGrain` (experimental) lays its noise on. The blend depends on how
-  light the page is, because soft light does nothing to black or white.
-  Grain belongs to a surface, so each `NoiseGrain` has its own. A `StartTile`
-  carries one that shows only inside an element with `data-grain`.
+- `--bg-tint-1` to `3` are progressively lighter than the page, and
+  `--bg-shade-1` to `3` progressively darker, in either scheme. Hard and soft
+  name the same grounds by the scheme: `--bg-hard-*` steps away from the
+  ink, the tints of a light page and the shades of a dark one, for surfaces
+  that stand forward, such as a menu or the inside of a check box;
+  `--bg-soft-*` steps toward it, the shades of a light page and the tints of
+  a dark one, for bars, pressed states and anything that recedes. Toward the
+  ink they are the ink laid on the page; away from it they step evenly to
+  the lightest surface there is, short of white, or to a little under half
+  the page's lightness.
+- `--bg-sky`: the ground of a surface the sky shows through. It matches `--bg-hard-1` for now, as
+  its own token so it can be tuned apart from the surfaces.
+- `--bg-wash-1` to `--bg-wash-3`: the page color moved toward the tile
+  color, for large quiet surfaces behind content. Each stands a mild, fixed contrast from
+  the page, 1.15, 1.3 and 1.5 to 1, the same in every palette. A wash steps toward the tile's lightness where it can
+  reach that without turning white, and away otherwise. The generator fails
+  if second-line text would fall under 4.5 to 1 on the strongest.
+- `--grain-step`, `--grain-glass-step` and `--grain-tile-step`: how much
+  noise `NoiseGrain` (experimental) puts on the page, on glass and on a tile.
+  It adds one half of the noise and takes away the other, so a surface gets
+  texture and keeps its own color. The generator solves each step for the
+  same spread of Oklab lightness in every palette: 1.8 hundredths on light
+  pages and 2.8 on dark ones, where it is harder to see, 2.6 on glass and 2.2
+  on tiles. Grain belongs to a surface, so each `NoiseGrain` has its own. A
+  `StartTile` carries one, which `data-grain="off"` on any element around it
+  cleans, and which steps aside for the glass's own where the tile is a window.
+  Grounds carry grain and marks do not. A ground is something else lies on:
+  the page, a sheet, glass, a tile, a field, a popup, a bar. A mark is what
+  lies there: type, an icon, a sign, a cross, a picture, the fill of a button
+  or a switch, a selection. So a text field and a context menu are grained,
+  and the words in them are not.
+  The page is the application's, so its grain is asked for: `PageGround`
+  (experimental), first in a page, lies behind everything else there.
+  The noise is drawn once to a picture, which every grain then copies, since
+  a filter is worked out again on each frame where there is no graphics card
+  to do it. A screen too dense for a picture of 1280 pixels keeps the filter.
 - `--color-accent`: text and outlines on the page. It is the tile color when
   that reads on the page at 4.5 to 1, and otherwise the same hue made lighter
   or darker until it does.
 
-A palette is the whole scheme, so inside one the `hue` props and nested
-`data-accent` scopes do nothing. Palettes can nest: a dark panel on a light
-page is `data-palette="kim-charcoal"` on the panel.
+A palette is the whole scheme: every tile is the palette's tile color.
+Palettes can nest: a dark panel on a light page is
+`data-palette="cloudy-night"` on the panel.
 
-Kim's deck gives no values. The colors were sampled from his slide, and the
-rules above for text and controls are this library's, not his. He drew
-`kim-cyan` with white ink on pale cyan, which is about 1.6 to 1; it is kept as
-drawn.
+### Color principles
+
+Four rules hold for every color overlake puts on a page:
+
+- **Contrast is sufficient.** Body text stands 7 to 1 from the page. Every
+  other text, from second lines to the ink on a tile, stands 4.5 to 1 from
+  whatever it sits on. Tiles and the "on" part of a control stand 3 to 1 from
+  the page, so they read as things. Disabled text is exempt, as WCAG exempts
+  it.
+- **No blue at night.** Every color in a night palette, its white included,
+  sits on the warm side of Oklab's blue-yellow axis.
+- **No white backgrounds.** No surface is lighter than 0.93 in Oklab
+  lightness: not the page, its tints and shades, the washes, the text fields
+  or the tiles. White is for text.
+- **Quiet surfaces are mildly distinct.** The three washes
+  stand 1.15, 1.3 and 1.5 to 1 from the
+  page: enough to see, never enough to compete with text.
+
+They live in `scripts/principles.ts`. `pnpm tokens` checks every palette it
+derives against them and refuses to write one that breaks them, and the unit
+tests check the stylesheet it wrote. Some of the derived tokens changed to
+keep them. A text field being edited, and the lightest tint of a light page, are now
+the page's own hue just short of white, not white. Soft text is the ink at
+the phone's opacities, or as much more as it takes to read on the page and
+on the strongest wash.
+
+### Skies
+
+There is a palette for each weather condition at each part of the day,
+so the screen can take on the light outside: `clear`, `partly-cloudy`,
+`cloudy`, `rain` and `snow`, each at `dawn`, `day`, `dusk` and
+`night`, named `rain-dusk` and so on. Dawn and day are light; dusk and night
+are dark. The page carries the sky only as a cast, and the tiles carry the
+rest.
+
+Night has no blue, and no colored sky either: every night page is grey, only
+just on the warm side, and the moving sky is drawn in grey too, lit from below
+by a faint warm pink, the glow of a city's lamps. The night's color is in its
+tiles: the deep red of an observatory when it is clear, warmer greys under
+cloud. Its text is a warm white, never `#ffffff`. Rain by day is cyan and
+blue-grey slate.
+
+Each sky is written as intent in `scripts/solve-skies.node.ts`: the page, the
+ink, and the hue and chroma of the tiles, in Oklch. `pnpm skies` solves each
+tile's lightness so its text and its edge both clear their contrast with a
+margin, taking the tile nearest the page, and keeps only part of the chroma
+asked for, so tiles sit close to the sky rather than standing out from it. It
+writes the table in `src/sky.ts`.
+
+#### Following the sky
+
+`followTheSky()` keeps the page's palette in step with the person, the hour
+and the weather, and returns a function that stops it:
+
+```ts
+import { followTheSky } from "overlake"
+
+const stop = followTheSky({ locate: true })
+```
+
+It decides in this order:
+
+1. **Dark by default.** Knowing nothing, the page is `cloudy-night`.
+2. **The person's preference overrules everything.** It follows
+   `prefers-color-scheme` as it changes. Light gets the light palettes,
+   dawn and day; dark gets dusk and night. The sun never flips the scheme.
+3. **Where they are gives the weather and the sun.** With `locate: true` it
+   asks the browser for the location, once, and the browser asks the person.
+   Open-Meteo, which is free and needs no key, gives the weather and the
+   times of sunrise and sunset. It asks again every half hour.
+4. **The hour picks between the scheme's two palettes.** In dark, dusk while
+   the sun is up and for an hour after it sets, then night until sunrise. In
+   light, dawn from sunset until an hour after sunrise, then day. Without sun
+   times, dark is night and light is day.
+
+When it changes palette, every color fades over `--duration-sky` (1.6
+seconds), or at once under `prefers-reduced-motion`.
+
+It is atom.io state, in `src/state/sky.ts`: four atoms for what can be known,
+and selectors for everything derived from them. A native shell that knows
+the location sets `locationAtom` instead of asking, and a test fixes the hour
+with `skyClockAtom`. Everything below the weather is loadable too, so it is
+pending while the weather is asked for again; `followTheSky` leaves the page
+as it is until it settles, so a refresh never flashes back to cloudy. A
+failed request counts as no report.
+
+| State                  | What it holds                                                         |
+| ---------------------- | --------------------------------------------------------------------- |
+| `schemePreferenceAtom` | `light`, `dark`, or `null` when the system says nothing               |
+| `skySchemeSelector`    | the preference, or dark                                               |
+| `locationAtom`         | latitude and longitude, once known                                    |
+| `skyClockAtom`         | the time the sky is painted for; `followTheSky` ticks it each minute  |
+| `weatherSelector`      | loadable: Open-Meteo's report for the location, or `null` without one |
+| `sunTimesSelector`     | loadable: sunrise and sunset, yesterday through tomorrow, or `null`   |
+| `skyConditionSelector` | loadable: the weather condition, or `null`                            |
+| `isDarkSelector`       | loadable: whether the sun is down, or `null` without sun times        |
+| `skyDaypartSelector`   | loadable: the part of the day to paint, by the rules above            |
+| `skyPaletteSelector`   | loadable: the palette name, as `followTheSky` puts it on the page     |
+
+Every request goes through `openMeteo.request`, which takes a URL and returns
+Open-Meteo's raw answer, its status and body, before anything judges it.
+That is the one place the service touches the network, so it is where a test
+puts a recording, or an application its own proxy.
+
+The rules are also plain functions: `skyDaypart(scheme, now, sunTimes)`,
+`isDarkAt(now, sunTimes)`, `skyConditionOf(weatherCode)` and
+`skyPalette(condition, daypart)`. `SKY_CONDITIONS`, `DAYPARTS` and `SKIES`
+are exported for building a picker.
+
+#### The sky, moving (experimental)
+
+The weather is drawn with a glow where the sun is, stars at night, in the
+clear and wherever cloud parts, cloud that is solid only where it is thick and
+frays into wisps at its edges, lit from the sun's side, with cirrus streaking
+high above it, rain falling gently beyond the glass while water on it gathers
+into beads and runs down in drops, and snow falling in three layers. It shows
+through windows, the surfaces that stand forward, and never behind a page. It
+reads the sky from the nearest `data-palette`, so on a page `followTheSky`
+keeps it follows along, and it takes the new weather when the palette changes.
+
+The preview and every window use one WebGL 2 weather renderer. It
+interpolates cloud layers, simulates water moving on glass and draws snow
+and frost. A final pass maps the completed image into the page's three
+washes when text needs a quiet surface. It draws up to 30 frames a second
+after interaction and drops to 15 for rain or 12 otherwise after five
+seconds. Rain keeps its resolution. Hidden pages and offscreen canvases
+suspend drawing. Reduced motion holds a still frame. Without WebGL 2
+the underlying palette remains visible.
+`paintSky(canvas, { scene })` is the same renderer without a window.
+
+#### Windows onto the sky (experimental)
+
+The surfaces that stand forward carry a `SkyWindow`: the tiles (`StartTile`,
+both faces of `LiveTile`), the
+`AppBar`, a picker's sheet, the `MessageBox`, and a
+`PushButton` while a mouse is on it. The weather shows through them and the page
+between them stays plain. `data-sky-windows="off"` on an element, the root
+included, closes the ones inside it. The desktop experiments carry them in the
+same places: the status line and its command list, the head of the calendar, the
+list popover, the letters of the jump grid, the question and the foot of a
+form.
+
+A surface that should show the sky only in part sets `--sky-window-inset`,
+as the desktop question does to stay clear over the row it is about.
+
+Every window in a palette scope looks onto the same sky, so
+the weather runs on unbroken from a tile to the bar under it. The sky is
+drawn into a canvas the size of the window that is never shown, and each
+window copies the part of it that lies behind it. That reaches surfaces a
+mask on the page cannot, such as a dialog in the top layer, and it is drawn
+only while some window is in view.
+
+It comes in four depths. All of them are the sky in its own colors, and three
+hold its light to where their text can be read: under a ceiling for light
+ink, over a floor for dark, with a soft knee, so a sunset dims and is still a
+sunset. A `SkyWindow` names one with `depth`:
+
+- `quiet`, the default, is for small text. The ink stands 7 to 1 from the
+  brightest or darkest the sky can get there, and second-line text 4.5. The
+  bars, pickers and dialogs use it: until the sky is drawn they show
+  `--bg-sky`, from `--sky-window-ground`, which the scope sets.
+- `type` is for a few large words, such as the time on a lock screen. The ink
+  stands 4.5 to 1.
+- `tile` keeps a tile's own text at 4.5 to 1. On a light page that text is
+  the ink, so the sky stays as bright as it is outside; under white text it
+  would have to be so dark that its clouds were lost. A tile's color comes
+  from `--sky-window-tile` and `--sky-window-on-tile`, which the scope sets.
+  On a dark page the text is the tile's own, and the window also keeps
+  the darkest sky a mild 1.5 to 1 from the page, so a tile is still a tile
+  on a clear night.
+- `deep` is the weather as it is. Keep text off that opening.
+
+Water on the glass is out of focus at every depth, as the sky behind it is.
+
+The grain belongs to the glass, not to the sky: each window has its own,
+which moves with it while the sky beyond stays put. `data-grain="off"` cleans
+it. Storybook's "Sky shows" toolbar picks windows, the sky behind the whole
+page, or neither.
+
+#### Skylights (experimental)
+
+`SkyLight` cuts one plain opening in the flat ground of a screen. `x` and `y`
+are where it starts and ends, in shares of the screen, so
+`<SkyLight x={[0.62, 0.82]} />` is a strip from the top edge to the bottom
+one, and `lean={0.36}` slants it into a parallelogram.
+
+It touches no edge of the screen, or one edge, or two that are opposite, and
+never a corner. Between opposite edges it sits best.
+Keep type off it unless its `depth` is `type`, use one to a screen, and leave it plain: in the moodboard
+that settled this, steps, folds, sashes, louvers and thick walls all lost.
+
+#### Texture for flat ground (experimental)
+
+`ContourBackdrop` draws the contours of land that is nowhere. The same `seed`
+is always the same land. It levels off around anything marked `data-clear`
+(or whatever `clear` selects), so the lines bend round type rather than run
+under it. `relief={reliefToward("corner")}` raises the land only toward the
+far edges, `hill` raises it under the pointer, and `form` draws it as `lines`
+or `ticks`.
+
+It is the ink, faintly, and it belongs on flat ground, not in a window. One
+texture to a screen, with or without a skylight. Skylights in Storybook shows the
+combinations that work.
+
+#### Sigils (experimental)
+
+`SigilMark` draws a square sign from a name: `<SigilMark name="sheet 14" />`
+is always the same one. It is a picture of an id, for telling documents,
+devices, days and people without photos apart at a glance. It means nothing,
+so it is never an application's icon or a button's. A name is drawn one way,
+on eleven cells, at every size and in every component, so that a sign learned
+in a list is known on a page. Two people can still share one, though rarely,
+so it proves nothing either. In a list give it 22 pixels, which is two to a cell.
+
+For a reversible mark, supply `uuid` or binary `bits` to `SigilMark` instead
+of a name. These encode public identifiers. Anyone with the intact grid
+can recover them. Keep the actual identifier and a label for actions.
+The component chooses a grid from the payload and defaults to two CSS
+pixels per cell with a 24 px minimum. Explicit width scales the same art.
+
+For odd side n, let m = (n + 1) / 2. There are m(m + 1) / 2 independent
+cells. Three bits select among eight drawings for visual balance and one
+marks the start of the payload, preserving leading zeroes. `sigilCapacity`
+reports the usable bits and `sigilSize` finds the smallest fitting side.
+For example 32 bits fit 15 × 15, while a complete UUID fits 31 × 31.
+`sigilToken(uuidBits(id))` builds a grid and `readSigilToken(grid)` recovers
+the binary string. The decoder expects intact cells and offers no error
+correction or authentication. A scaled preview may lose details.
+
+Each name-based sign is folded into one eighth of its square, so it
+is the same in every mirror and no pinwheel can come up. Signs with empty
+corners are passed over, as four flared arms by themselves are somebody
+else's medal, and so are signs closed all the way round.
+
+`look` is `ink` on the page, in the accent color. `hue` gives it one of the
+colorclock's twelve instead: the color a person chose, or one chosen for a
+document. Each sky casts that hue, as `--cast-red` and the rest, so it stays
+legible on every page; at night a blue one goes grey, since there is no blue
+at night. Over a window start with `ground`: it wipes the
+grain off and takes the glass one even step darker, the same on every sky,
+with a fine edge. It softens by itself as it gets bigger, so a large one and
+a small one match. `polished` is cut into the glass and tinted with the page's
+own color. `frosted` stands on the glass, soft and grained, with light along
+its top and shadow along its foot; it is for small signs. Keep one small in a corner
+of the window, or a few close together; centered and large is for a screen
+with nothing else on it, such as a lock screen. `arriving` is for waiting:
+the sign fills in from the middle, rests and goes.
+
+`ContactAvatar` uses one for a person without a picture, and takes their
+`hue`. `StartTile` takes `sign`, a name: with no picture the sign is the
+tile's face, half the tile across in its upper-right corner, and over a
+picture it is tiny and white in the same corner.
+
+#### Crosses (experimental)
+
+`CrossMarks` puts small crosses where lines would meet, and leaves the lines
+out. It marks the nearest positioned ancestor: `columns={3} rows={3}` stands
+at the corners of four equal parts, and `columns={2} rows={1}` at the two ends
+of a band. `pitch={64}` makes a field instead, that many pixels apart, for a
+window onto the sky; give it `look="frosted"`. They are decoration, so spacing
+has to show the same grouping without them.
 
 ## The desk (experimental)
 
-Experiments/Desktop in Storybook is a prototype of the same language for a
+Desktop in Storybook is a prototype of the same language for a
 mouse, a keyboard and a trackpad. It lives in `stories/desk` and is not part
 of the library yet. What it tries:
 
@@ -398,7 +685,17 @@ of the library yet. What it tries:
   sketch at once instead of fading there one by one, and the far view's
   ground is drawn after the plane has arrived, so the move keeps its frames.
 - **A timetable.** Rows are 27 pixels tall and set on shared columns. The
-  only structure is type and alignment.
+  only structure is type and alignment. Somebody's name has their sigil
+  before it, the same one in every list.
+- **Any window.** A column is never narrower than it can be read at, 320
+  pixels. When they do not all fit, the window's edge cuts the next one
+  short, which says that there is more; the keys, a press or a sideways drag
+  bring it in. Under 1264 pixels a row folds in two, with what it is about
+  under who it is from, so nothing is dropped to save room. Forms run down
+  and then across in the same way, and keys there is no room for along the
+  bottom are left out, the last first. How tall a row is follows the pointer
+  and not the width: a finger gets taller ones. Past 1888 pixels the columns
+  stop growing, and the room left over opens onto the sky.
 - **Pivots that peek.** A column's views are a pivot at a third of the phone
   surface's size, cut off by the column's edge. The wheel turns them when the pointer is
   on them, and a mark says so. A sideways swipe on a trackpad turns them from
@@ -419,10 +716,10 @@ of the library yet. What it tries:
   - _On a row: the action rail._ A row is a small thing to point at, so its
     hints belong to it and not to the pointer. Rest the pointer on a row,
     right-click it, let the keys rest, or press Tab or the menu key, and the
-    row hangs a rail under itself: a line of type with no ground, lifted off
-    the row beneath by a second copy set off in the ground color. It holds on
-    to its own row by four pixels, which puts its words in the space between
-    two lines of type; it is never wider than its row, and at the bottom of a
+    row hangs a rail under itself: a line of type with no ground, cut out of
+    the rows beneath by a hard line of the page's color round every letter. No
+    row moves or fades for it. It holds on to its own row by four pixels; it
+    is never wider than its row, and at the bottom of a
     list it goes over the row instead. Floating UI places it,
     through `@atom.io/spa/floating`.
 
@@ -472,17 +769,18 @@ of the library yet. What it tries:
   being typed; A and D, H and L and the sideways arrows change the row they
   are on. What each phone-surface control became:
 
-  | Phone                  | Desk         | What changed                                             |
-  | ---------------------- | ------------ | -------------------------------------------------------- |
-  | `TextBox`              | `FormField`  | one row tall; the name sits beside it, not above         |
-  | `ListPicker`           | `FormPicker` | type to narrow; the list floats and never moves the rows |
-  | `RadioButton`          | `FormChoice` | every option in view on one line, like a pivot           |
-  | `CheckBox`             | `FormCheck`  | a 16 pixel box; Space ticks it                           |
-  | `ToggleSwitch`         | `FormSwitch` | small enough for a row; left and right set it            |
-  | `RangeSlider`          | `FormSlider` | a hairline with its figure; the wheel steps it           |
-  | `PushButton`           | `FormButton` | one row tall; it can print its key                       |
-  | `DatePicker`           | `FormDate`   | see below                                                |
-  | `PageHeader`, `AppBar` | `FormSheet`  | a heading above and a line of keys below                 |
+  | Phone                  | Desk         | What changed                                               |
+  | ---------------------- | ------------ | ---------------------------------------------------------- |
+  | `TextBox`              | `FormField`  | one row tall; the name sits beside it, not above           |
+  | `ListPicker`           | `FormPicker` | type to narrow; the list floats and never moves the rows   |
+  | `RadioButton`          | `FormChoice` | every option in view on one line, like a pivot             |
+  | `CheckBox`             | `FormCheck`  | a 16 pixel box; Space ticks it                             |
+  | `ToggleSwitch`         | `FormSwitch` | small enough for a row; left and right set it              |
+  | `RangeSlider`          | `FormSlider` | a hairline with its figure; the wheel steps it             |
+  |                        | `FormNumber` | a figure to type, or a short sum; drag across it to run it |
+  | `PushButton`           | `FormButton` | one row tall; it can print its key                         |
+  | `DatePicker`           | `FormDate`   | see below                                                  |
+  | `PageHeader`, `AppBar` | `FormSheet`  | a heading above and a line of keys below                   |
 
 - **A date you type or walk.** The desk's date field shows `2026-12-04` and
   takes eight digits straight into it, each replacing the figure it stands
@@ -495,7 +793,7 @@ of the library yet. What it tries:
   `JumpList`, the desk's `LongList`. No row is spent on a group heading: each
   group's letter hangs in the margin beside its first row and stays at the top
   while the group passes. `q` and `e` go a group back and a group on. The
-  phone surface's jump list, which fills the screen with every letter, is here a small
+  phone surface's jump list, a sheet with every letter, is here a small
   block of tiles that drops from the letter it was asked from. `g` brings it
   out, or a click on a letter in the margin; then a letter is a place to go
   and not a command, so `g` then `k` is two keystrokes to anything under K.
@@ -557,8 +855,8 @@ Where it pushed back:
   caller might want has to be a prop. `PushButton` grew `stretch` for exactly
   this reason. Expect a component library on Lasertag to carry more props
   than a utility-class one.
-- **Theming sits outside the analysis.** The Colorclock tokens and the
-  `[data-accent]` and `[data-palette]` scopes are global CSS. Lasertag has
+- **Theming sits outside the analysis.** The palette tokens and the
+  `[data-palette]` scopes are global CSS. Lasertag has
   nothing to say about them, for or against.
 
 What SPA made easier or harder:
@@ -601,7 +899,6 @@ What was not evaluated:
 - **Publishing.** `pnpm --filter overlake build` writes `dist` with
   `vp pack`: the components compiled by SPA's own plugin, their types, one
   `components.css` with classes named `overlake-…`, and the global
-  stylesheets, tokens and Brahmin's files as they are. Brahmin ships under
-  the package's license, MPL-2.0. A Vite application that installed the
-  packed tarball rendered a start screen in Brahmin and flipped a switch;
-  nothing else has consumed it yet.
+  stylesheets and tokens as they are. Segnavia is a dependency, which the
+  stylesheet imports by its name, so an application needs a bundler that
+  follows such an import, as Vite does.

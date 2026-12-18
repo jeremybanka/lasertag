@@ -38,6 +38,8 @@ export function DeskColumn(props: {
 	space: number
 	column: number
 	weight: number
+	/** Whether it is the one a folded place shows. */
+	shown: boolean
 }): SpaElement {
 	const key = columnKey(props.space, props.column)
 	const pivots = DESK_SPACES[props.space]?.columns[props.column]?.pivots ?? []
@@ -125,6 +127,7 @@ export function DeskColumn(props: {
 			}}
 			data-space={props.space}
 			data-column={props.column}
+			data-shown={props.shown ? `` : undefined}
 			data-swiping={getSwipe().ghost === undefined ? undefined : ``}
 			data-settling={getSwipe().settling ? `` : undefined}
 		>

@@ -1,0 +1,89 @@
+<!doctype html>
+<!-- cspell:ignore bainbridge -->
+<html lang="en" data-palette="partly-cloudy-dusk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Overlake · Light and material</title>
+<link rel="stylesheet" href="./style.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<header>
+<div id="logo"></div><span>overlake</span>
+<nav aria-label="Studies"><a href="#palette">palette</a><a href="#grain">grain</a><a href="#contrast">contrast</a><a href="#sigils">sigils</a><a href="#tune">tune</a></nav>
+</header>
+<div id="tools"><select id="weather" aria-label="Weather"></select><div id="day" role="group" aria-label="Time of day"></div><button id="motion">pause</button></div>
+<main>
+<section data-view="palette">
+<div id="spread">
+<div class="paper">
+<div class="label">sound transit　 /　 04</div>
+<h1>westbound</h1>
+<div class="route"><span>seattle</span><span>→</span><span>bainbridge</span></div>
+<div class="times"><span id="time">6:40</span><small>next sailing</small></div>
+<div class="ticket"><span id="badge"></span><div>passenger<br><small>June Park</small></div><span class="tile">pier 52</span></div>
+</div>
+<div id="opening"><div class="film"></div></div>
+</div>
+<div id="swatches"></div>
+</section>
+<section data-view="grain" hidden>
+<div id="textures"></div>
+<div class="sub"><label>strength <input type="range" id="intensity" min="0" max="1.6" step="0.05" value="1"><output for="intensity"></output></label>
+<button id="reset">reset</button></div>
+<p>Compare the same noise tile on paper and glass. Switch the time of day to see the paper recipe change. The middle column uses the library settings.</p>
+</section>
+<section data-view="contrast" hidden>
+<div class="sub"><span id="sample">frame</span><label><input id="noise" type="checkbox" checked> include grain</label><button id="next">next frame →</button></div>
+<div id="proof"></div>
+<p>Each column samples the same instant. The ratio compares the label ink with the least favorable background pixel anywhere in the pane. The percentage counts pixels below 4.5 : 1. Large type needs 3 : 1. A sample describes this frame only.</p>
+</section>
+<section data-view="tune" hidden>
+<div class="bench line">
+<div id="surfaces" role="group" aria-label="Surface"></div>
+<div id="compare" role="group" aria-label="Compare treatments">
+<button>library</button><button>winners</button><button>trials</button>
+</div>
+</div>
+<div class="studio">
+<div class="wall">
+<div id="matrix"></div>
+<div class="line playback">
+<label><input type="checkbox" id="bare"> surface only</label>
+<label><input type="checkbox" id="ratios" checked> ratios</label>
+<button id="advance">next frame →</button>
+</div>
+</div>
+<aside id="adjust" aria-label="Selected treatment">
+<div class="line"><strong id="selected"></strong><span id="count"></span></div>
+<div id="reading"></div>
+<div class="line group"><strong>grain</strong><select id="blend" aria-label="Grain blend"></select><label><input type="checkbox" id="mono"> mono</label></div>
+<div id="texture-controls"></div>
+<div class="line group"><strong>contrast</strong><label>tint <select id="tint"></select></label><label>ink <select id="ink"></select></label></div>
+<div id="contrast-controls"></div>
+<div class="line recall">
+<button id="reset-trial">reset trial</button>
+<button id="restore">load winner</button>
+<button id="undo">undo pick</button>
+</div>
+<input id="note" type="text" aria-label="Note for this pick" placeholder="add a note to your pick" maxlength="500">
+<button id="choose">pick trial</button>
+<div id="receipt" role="status"></div>
+</aside>
+</div>
+<div class="line records"><button id="export">download winners ↓</button><span id="sync" role="status"></span></div>
+<p>Select any pane to edit it. Switch between library, winners and trials to compare the whole sheet. Unpicked panes show the library in winners. Adjusting a control returns to trials. Detail changes the contrast of the weather around its average color. Ratios use the weakest pixel in this frame, including grain. Aim for 4.5 ∶ 1 for small text and 3 ∶ 1 for large type.</p>
+</section>
+<section data-view="sigils" hidden>
+<div id="tokens"></div>
+<div class="sub"><label>input <select id="format" aria-label="Identifier format"><option>UUID</option><option>binary</option><option>text</option></select></label><button id="generate">another →</button></div>
+<input id="payload" aria-label="Identifier" spellcheck="false">
+<div id="result" aria-live="polite"></div>
+<p>The grid grows with the payload. Its eight reflections share one triangular set of bits. For side n, let m = (n + 1) / 2. Capacity is m(m + 1) / 2 − 4. One bit marks the length and three choose the drawing. Public identifiers only. The intact grid is reversible and small previews can lose detail.</p>
+</section>
+</main>
+<canvas id="source" aria-hidden="true"></canvas>
+<div id="offline" hidden>WebGL 2 is unavailable. The paper and sigil studies still work.</div>
+<script type="module" src="./main.ts"></script>
+</body></html>

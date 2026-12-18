@@ -1,0 +1,73 @@
+/*
+ * The library's grain as it was through round six: blends of the raw noise,
+ * measured against in that round. The studies keep it, so every sample still
+ * looks the way it did when it was judged.
+ */
+[data-palette="metro-blue"],
+[data-palette="metro-green"],
+[data-palette="kim-charcoal"],
+[data-palette="kim-orange"],
+[data-palette="kim-cyan"],
+[data-palette="kim-navy"],
+[data-palette="clear-night"],
+[data-palette="rain-night"] {
+	--grain-blend: soft-light;
+	--grain-opacity: 0.35;
+	--grain-ground-blend: screen;
+	--grain-ground-opacity: 0.14;
+	--grain-glass-blend: soft-light;
+	--grain-glass-opacity: 0.54;
+	--grain-tile-blend: multiply;
+	--grain-tile-opacity: 0.26;
+}
+
+[data-palette="kim-grey"],
+[data-palette="kim-lime"] {
+	--grain-blend: multiply;
+	--grain-opacity: 0.22;
+	--grain-ground-blend: multiply;
+	--grain-ground-opacity: 0.34;
+	--grain-glass-blend: soft-light;
+	--grain-glass-opacity: 0.54;
+	--grain-tile-blend: screen;
+	--grain-tile-opacity: 0.26;
+}
+
+[data-palette="clear-dawn"],
+[data-palette="clear-day"],
+[data-palette="partly-cloudy-dawn"],
+[data-palette="partly-cloudy-day"],
+[data-palette="cloudy-dawn"],
+[data-palette="cloudy-day"],
+[data-palette="rain-dawn"],
+[data-palette="rain-day"],
+[data-palette="snow-dawn"],
+[data-palette="snow-day"] {
+	--grain-blend: multiply;
+	--grain-opacity: 0.22;
+	--grain-ground-blend: multiply;
+	--grain-ground-opacity: 0.34;
+	--grain-glass-blend: soft-light;
+	--grain-glass-opacity: 0.54;
+	--grain-tile-blend: multiply;
+	--grain-tile-opacity: 0.26;
+}
+
+:root,
+[data-palette="clear-dusk"],
+[data-palette="partly-cloudy-dusk"],
+[data-palette="partly-cloudy-night"],
+[data-palette="cloudy-dusk"],
+[data-palette="cloudy-night"],
+[data-palette="rain-dusk"],
+[data-palette="snow-dusk"],
+[data-palette="snow-night"] {
+	--grain-blend: soft-light;
+	--grain-opacity: 0.35;
+	--grain-ground-blend: soft-light;
+	--grain-ground-opacity: 0.55;
+	--grain-glass-blend: soft-light;
+	--grain-glass-opacity: 0.54;
+	--grain-tile-blend: multiply;
+	--grain-tile-opacity: 0.26;
+}

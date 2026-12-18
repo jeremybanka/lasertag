@@ -6,8 +6,10 @@ form-row.class {
 	grid-template-columns: subgrid;
 	align-items: center;
 	/* A fold sets its rows in from the margin. */
-	padding-left: calc(30 * var(--rpx) + var(--row-indent, 0px));
+	padding-left: calc(var(--desk-inset) + var(--row-indent, 0px));
+	padding-right: var(--desk-outset);
 	font-size: var(--font-size-small);
+	font-weight: var(--font-weight-small);
 	line-height: 1.35;
 	white-space: nowrap;
 
@@ -20,6 +22,8 @@ form-row.class {
 	> row-control {
 		display: block;
 		min-width: 0;
+		/* Nothing for one line; air above and below when it takes two. */
+		padding-block: calc(3 * var(--rpx));
 	}
 
 	> span {
@@ -28,13 +32,17 @@ form-row.class {
 		text-overflow: ellipsis;
 	}
 
+	&[data-wrong] > span {
+		color: var(--color-error);
+	}
+
 	&:hover {
-		background: color-mix(in srgb, var(--bg-tint-1) 55%, transparent);
+		background: color-mix(in srgb, var(--bg-soft-1) 55%, transparent);
 	}
 
 	/* Where the keys are: the same band and bar as the cursor row of a list. */
 	&:focus-within {
-		background: var(--bg-tint-1);
+		background: var(--bg-soft-1);
 		box-shadow: inset var(--stroke) 0 0 var(--color-accent);
 
 		> small {
@@ -43,6 +51,10 @@ form-row.class {
 
 		> span {
 			color: var(--fg-soft-1);
+		}
+
+		&[data-wrong] > span {
+			color: var(--color-error);
 		}
 	}
 }

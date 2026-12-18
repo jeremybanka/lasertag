@@ -191,7 +191,8 @@ export function PivotView(
 							event.preventDefault()
 							const index = turn(event.key === `ArrowRight` ? 1 : -1)
 							const tab = tablist?.children[index]
-							if (tab instanceof HTMLElement) tab.focus()
+							// The headers are moved into place, not scrolled to.
+							if (tab instanceof HTMLElement) tab.focus({ preventScroll: true })
 						}}
 					>
 						{props.items.map((item, index) => (

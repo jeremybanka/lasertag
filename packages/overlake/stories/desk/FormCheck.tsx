@@ -11,6 +11,7 @@ import css from "./FormCheck.module.css"
  */
 export function FormCheck(props: {
 	name: string
+	disabled?: boolean
 	children?: Children
 }): SpaElement {
 	const isChecked = useGetter(formFlagAtoms, props.name)
@@ -22,6 +23,7 @@ export function FormCheck(props: {
 					type="checkbox"
 					data-stop=""
 					name={props.name}
+					disabled={props.disabled}
 					checked={isChecked()}
 					onChange={(event) => {
 						setChecked(event.currentTarget.checked)

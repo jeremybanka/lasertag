@@ -53,14 +53,20 @@ export default {
 				"scripts/*.node.ts",
 				".storybook/{main,preview}.ts",
 				"stories/**/*.stories.ts",
+				// The sky viewer, served by Vite from its two pages.
+				"skybox/*.ts",
 				// Run by Node's own test runner, which no plugin knows to look for.
 				"tests/unit/*.test.ts",
 				// galley.md writes README.md from it, running what it imports.
 				"README.mdx",
 			],
+			ignoreDependencies: [
+				// The typeface, which src/segnavia.css imports.
+				"@librefonts/segnavia",
+			],
 			project: [
 				"*.{ts,mdx}",
-				"{src,stories,scripts,tests,examples,.storybook}/**/*.{ts,tsx}",
+				"{src,stories,skybox,scripts,tests,examples,.storybook}/**/*.{ts,tsx}",
 			],
 		},
 	},

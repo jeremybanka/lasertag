@@ -6,6 +6,7 @@ link-button.class {
 		padding: var(--space-half) 0;
 		color: var(--fg-color);
 		font-size: var(--font-size-medium);
+		font-weight: var(--font-weight-medium);
 		text-decoration: underline;
 		text-decoration-thickness: max(1px, calc(1.5 * var(--rpx)));
 		text-underline-offset: 0.2em;

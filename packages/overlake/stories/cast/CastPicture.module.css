@@ -1,0 +1,9 @@
+cast-picture.class {
+	display: block;
+
+	> canvas {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+}

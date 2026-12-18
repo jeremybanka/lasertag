@@ -1,5 +1,6 @@
 import type { SpaElement } from "@atom.io/spa"
 
+import { SkyWindow } from "../../src/SkyWindow.tsx"
 import type { DeskCommand } from "./desk-state.ts"
 import css from "./HintPlate.module.css"
 
@@ -54,6 +55,9 @@ export function HintPlate(props: {
 				props.onPressed?.()
 			}}
 		>
+			<plate-sky>
+				<SkyWindow depth="type" />
+			</plate-sky>
 			<kbd aria-hidden="true">{props.command.key}</kbd>
 			<span>{props.command.label}</span>
 		</button>

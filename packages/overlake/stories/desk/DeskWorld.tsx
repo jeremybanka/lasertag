@@ -17,6 +17,9 @@ import {
 } from "../../src/foundations/wheel.ts"
 import { DESK_ACROSS, DESK_SPACES } from "./desk-data.ts"
 import { ActionRail } from "./ActionRail.tsx"
+import { NoiseGrain } from "../../src/NoiseGrain.tsx"
+import { SkyLight } from "../../src/SkyLight.tsx"
+import { SkyWindow } from "../../src/SkyWindow.tsx"
 import type { DeskHint } from "./desk-state.ts"
 import {
 	carryPivot,
@@ -206,8 +209,7 @@ export function DeskWorld(props: { start?: `overview` | `rail` }): SpaElement {
 	 * its headers, and fingers on a trackpad carry a column's page. Which of
 	 * the two is heard is the `WheelReader`'s to say.
 	 */
-	const hear = (event: WheelEvent): boolean =>
-		wheel.hear(event, performance.now())
+	const hear = (event: WheelEvent): boolean => wheel.hear(event)
 	const step = (delta: number, act: (way: -1 | 1) => void): void => {
 		wheel.step(delta, act)
 	}
@@ -294,7 +296,6 @@ export function DeskWorld(props: { start?: `overview` | `rail` }): SpaElement {
 			aria-label="Desk"
 			data-zoom={getView().zoom}
 			data-hints={getHints() ? `on` : `off`}
-			data-accent={DESK_SPACES[getView().space]?.hue}
 			style={{
 				"--desk-across": getView().space % DESK_ACROSS,
 				"--desk-down": Math.floor(getView().space / DESK_ACROSS),
@@ -373,6 +374,10 @@ export function DeskWorld(props: { start?: `overview` | `rail` }): SpaElement {
 							? `toggle`
 							: `only`,
 				)
+				// A finger has no rest to ask with: its touch is the asking.
+				if (event instanceof PointerEvent && event.pointerType === `touch`) {
+					showRail(`pointer`)
+				}
 			}}
 			onKeyUp={(event) => {
 				// Alt alone opens the browser's menu on some systems.
@@ -432,12 +437,23 @@ export function DeskWorld(props: { start?: `overview` | `rail` }): SpaElement {
 				event.preventDefault()
 			}}
 		>
+			<NoiseGrain />
 			<desk-glass>
+				{getView().zoom === `out` ? (
+					<desk-panes>
+						<SkyWindow />
+					</desk-panes>
+				) : null}
 				<desk-plane>
 					{DESK_SPACES.map((_, index) => (
 						<DeskSpace key={index} index={index} />
 					))}
 				</desk-plane>
+				{getView().zoom === `in` ? (
+					<desk-sky>
+						<SkyLight x={[0, 1]} />
+					</desk-sky>
+				) : null}
 				<ActionRail />
 				<RowNote />
 			</desk-glass>

@@ -1,0 +1,19 @@
+/*
+ * A window onto the one sky: it fills its surface, under everything else
+ * in it, and shows unless a `data-sky-windows="off"` scope closes it.
+ */
+sky-window.class {
+	position: absolute;
+	inset: var(--sky-window-inset, 0);
+	z-index: -1;
+	display: var(--sky-window-display, none);
+	overflow: hidden;
+	pointer-events: none;
+	--grain-shown: var(--glass-grain-display, block);
+
+	> canvas {
+		display: block;
+		width: 100%;
+		height: 100%;
+	}
+}

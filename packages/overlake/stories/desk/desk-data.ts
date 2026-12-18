@@ -1,5 +1,4 @@
 /* cspell:disable -- invented people, places, songs and stops */
-import type { AccentHue } from "../../src/colorclock.ts"
 
 /** One line of a timetable: a figure, a name, a remark, and a figure. */
 export type DeskRowData = {
@@ -10,6 +9,8 @@ export type DeskRowData = {
 	tail: string
 	flagged: boolean
 	unread: boolean
+	/** Whether `primary` is someone, who then has a seal beside the name. */
+	someone: boolean
 }
 
 /** One view a column can turn to: a list, or the part of one that is marked. */
@@ -21,10 +22,9 @@ export type DeskPivot = {
 
 type DeskColumnPlan = { weight: number; pivots: DeskPivot[] }
 
-/** A place on the desk. Each has its own hour of the Colorclock. */
+/** A place on the desk. */
 export type DeskSpacePlan = {
 	name: string
-	hue: AccentHue
 	count: string
 	news: [front: string, back: string]
 	columns: DeskColumnPlan[]
@@ -278,6 +278,8 @@ function clock(minutes: number): string {
 	return `${hours}:${String(wrapped % 60).padStart(2, `0`)}`
 }
 
+const SOMEONE = new Set<string>([...PEOPLE, ...GROUPS])
+
 type Line = [lead: string, primary: string, secondary: string, tail: string]
 
 function list(
@@ -295,6 +297,7 @@ function list(
 			tail,
 			flagged: index % 7 === 2,
 			unread: index < 3 || index % 6 === 4,
+			someone: SOMEONE.has(primary),
 		}
 	})
 }
@@ -453,7 +456,6 @@ export const DESK_LISTS: Record<string, DeskRowData[]> = {
 export const DESK_SPACES: DeskSpacePlan[] = [
 	{
 		name: `mail`,
-		hue: `cyan`,
 		count: `7 unread`,
 		news: [`Ana Ferreira: Prints for six`, `Kofi Mensah: Invoice 2041`],
 		columns: [
@@ -485,7 +487,6 @@ export const DESK_SPACES: DeskSpacePlan[] = [
 	},
 	{
 		name: `people`,
-		hue: `magenta`,
 		count: `21 people`,
 		news: [`Lin Wei posted 3 photos`, `Priya Raman is at Harbour Street`],
 		columns: [
@@ -515,7 +516,6 @@ export const DESK_SPACES: DeskSpacePlan[] = [
 	},
 	{
 		name: `calendar`,
-		hue: `green`,
 		count: `14 today`,
 		news: [`Design review in 15 minutes`, `Press check, 14:30, Room 4`],
 		columns: [
@@ -543,7 +543,6 @@ export const DESK_SPACES: DeskSpacePlan[] = [
 	},
 	{
 		name: `messages`,
-		hue: `pink`,
 		count: `5 unread`,
 		news: [`Ana: are we still on for six?`, `Kofi: bring the proofs`],
 		columns: [
@@ -573,7 +572,6 @@ export const DESK_SPACES: DeskSpacePlan[] = [
 	},
 	{
 		name: `departures`,
-		hue: `flava`,
 		count: `40 leaving`,
 		news: [`18:01 Northgate, platform 2`, `Line 7: shorter trains this week`],
 		columns: [
@@ -603,7 +601,6 @@ export const DESK_SPACES: DeskSpacePlan[] = [
 	},
 	{
 		name: `music`,
-		hue: `orange`,
 		count: `38 songs`,
 		news: [`Slow Signal · The Wayfinders`, `Next: Paper Lanterns`],
 		columns: [
@@ -633,7 +630,6 @@ export const DESK_SPACES: DeskSpacePlan[] = [
 	},
 	{
 		name: `notes`,
-		hue: `violet`,
 		count: `24 notes`,
 		news: [`Timetable grid, edited today`, `Questions for the printer`],
 		columns: [
@@ -662,7 +658,6 @@ export const DESK_SPACES: DeskSpacePlan[] = [
 	},
 	{
 		name: `files`,
-		hue: `teal`,
 		count: `16 files`,
 		news: [`timetable-v7.pdf, saved 17:40`, `route-map.svg, shared with Lin`],
 		columns: [
@@ -692,7 +687,6 @@ export const DESK_SPACES: DeskSpacePlan[] = [
 	},
 	{
 		name: `trips`,
-		hue: `blue`,
 		count: `2 this week`,
 		news: [`Fri 08:12 to Northgate, Line 7`, `Tue: Airport, platform 4`],
 		columns: [

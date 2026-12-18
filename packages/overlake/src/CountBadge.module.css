@@ -4,7 +4,8 @@ count-badge.class {
 	min-width: calc(37 * var(--rpx));
 	height: calc(37 * var(--rpx));
 	padding: 0 calc(10 * var(--rpx));
-	border-radius: calc(18.5 * var(--rpx));
+	/* A count is round, so that it is never taken for a tile or a sign. */
+	border-radius: 999px;
 	background: var(--color-fill);
 	color: var(--color-on-fill);
 	-webkit-user-select: none;
@@ -12,7 +13,7 @@ count-badge.class {
 
 	> b {
 		font-size: var(--font-size-normal);
-		font-weight: var(--font-weight-semibold);
+		font-weight: var(--font-strong-normal);
 		line-height: 1;
 		white-space: nowrap;
 	}

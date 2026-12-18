@@ -54,7 +54,15 @@ const GROUPS: Readonly<Record<string, readonly string[]>> = {
 		`ContactAvatar`,
 	],
 	Data: [`DataTable`, `DataChart`],
-	Experimental: [`NoiseGrain`, `DitherBackdrop`],
+	Experimental: [
+		`NoiseGrain`,
+		`PageGround`,
+		`SkyWindow`,
+		`SkyLight`,
+		`ContourBackdrop`,
+		`SigilMark`,
+		`CrossMarks`,
+	],
 }
 
 const EXPORT_FROM = /export\s*\{([^}]*)\}\s*from\s*"([^"]+)"/g

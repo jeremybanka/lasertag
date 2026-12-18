@@ -2,7 +2,7 @@ import type { SpaElement } from "@atom.io/spa"
 import { useGetter, useSetter } from "@atom.io/spa"
 
 import { AppBar } from "../src/AppBar.tsx"
-import { ContactAvatar } from "../src/ContactAvatar.tsx"
+import { ContourBackdrop } from "../src/ContourBackdrop.tsx"
 import { FeatherGroup } from "../src/FeatherGroup.tsx"
 import { ListRow } from "../src/ListRow.tsx"
 import { MetroIcon } from "../src/MetroIcon.tsx"
@@ -12,6 +12,7 @@ import { PanoramaView } from "../src/PanoramaView.tsx"
 import { PivotView } from "../src/PivotView.tsx"
 import { PushButton } from "../src/PushButton.tsx"
 import { RadioButton } from "../src/RadioButton.tsx"
+import { SigilMark } from "../src/SigilMark.tsx"
 import { StartTile } from "../src/StartTile.tsx"
 import {
 	turnstileAtoms,
@@ -23,12 +24,90 @@ import { TileGrid } from "../src/TileGrid.tsx"
 import { ToggleSwitch } from "../src/ToggleSwitch.tsx"
 import type { PageTransition } from "../src/TurnstileView.tsx"
 import { TurnstileView } from "../src/TurnstileView.tsx"
-import { art, onLightPage } from "./art.ts"
+import { PageGround } from "../src/PageGround.tsx"
 import {
 	lastActionAtom,
 	pivotLockedAtom,
 	transitionKindAtom,
 } from "./demo-state.ts"
+import { Portrait } from "./people.tsx"
+import { FACES } from "./pictures.ts"
+
+/** Every setting: its row on the first page, and what its own page says. */
+const SETTINGS: {
+	page: string
+	title: string
+	detail: string
+	about: string
+	switch?: string
+}[] = [
+	{
+		page: `sounds`,
+		title: `ringtones + sounds`,
+		detail: `Ringer on, vibrate on`,
+		about: `What the phone plays when someone calls, and whether it shakes.`,
+		switch: `Ringer`,
+	},
+	{
+		page: `theme`,
+		title: `theme`,
+		detail: `Dark, with the accent you chose`,
+		about: `Change your phone's background and accent color to suit your mood today, this week, or all month.`,
+	},
+	{
+		page: `flight`,
+		title: `flight mode`,
+		detail: `Off`,
+		about: `Turns off the phone's radios, every one of them, until you land.`,
+		switch: `Flight mode`,
+	},
+	{
+		page: `wifi`,
+		title: `wi-fi`,
+		detail: `Connected to studio`,
+		about: `The phone joins a network it knows whenever one is in reach.`,
+		switch: `Wi-Fi networking`,
+	},
+	{
+		page: `bluetooth`,
+		title: `bluetooth`,
+		detail: `Off`,
+		about: `While this is on, other devices nearby can find the phone.`,
+		switch: `Bluetooth`,
+	},
+	{
+		page: `lock`,
+		title: `lock + wallpaper`,
+		detail: `Screen times out after 1 minute`,
+		about: `The picture behind the lock screen, and how long the screen waits before it sleeps.`,
+	},
+	{
+		page: `location`,
+		title: `location`,
+		detail: `On`,
+		about: `Applications you have allowed can ask where the phone is.`,
+		switch: `Location services`,
+	},
+	{
+		page: `date`,
+		title: `date + time`,
+		detail: `Set automatically`,
+		about: `The network tells the phone what time it is, and where.`,
+		switch: `Set automatically`,
+	},
+	{
+		page: `keyboard`,
+		title: `keyboard`,
+		detail: `English`,
+		about: `The languages the keyboard can type in, and what it corrects.`,
+	},
+	{
+		page: `about`,
+		title: `about`,
+		detail: `More information`,
+		about: `The phone's name, its software, and the people who made it.`,
+	},
+]
 
 /** The pages of the Settings demo, steering the turnstile called `name`. */
 function settingsPages(name: string): Record<string, () => SpaElement> {
@@ -38,79 +117,48 @@ function settingsPages(name: string): Record<string, () => SpaElement> {
 			<demo-screen>
 				<FeatherGroup>
 					<PageHeader application="Settings" title="system" />
-					<ListRow
-						primary="ringtones + sounds"
-						secondary="Ringer on, vibrate on"
-						onClick={() => {
-							go(turnstileForward(`sounds`))
-						}}
-					/>
-					<ListRow
-						primary="theme"
-						secondary="Dark, with the accent you chose"
-						onClick={() => {
-							go(turnstileForward(`theme`))
-						}}
-					/>
-					<ListRow primary="flight mode" secondary="Off" />
-					<ListRow primary="wi-fi" secondary="Connected to studio" />
-					<ListRow primary="bluetooth" secondary="Off" />
-					<ListRow
-						primary="lock + wallpaper"
-						secondary="Screen times out after 1 minute"
-					/>
-					<ListRow primary="location" secondary="On" />
-					<ListRow primary="date + time" secondary="Set automatically" />
-					<ListRow primary="keyboard" secondary="English" />
-					<ListRow primary="about" secondary="More information" />
+					{SETTINGS.map((setting) => (
+						<ListRow
+							key={setting.page}
+							primary={setting.title}
+							secondary={setting.detail}
+							onClick={() => {
+								go(turnstileForward(setting.page))
+							}}
+						/>
+					))}
 				</FeatherGroup>
 			</demo-screen>
 		)
 	}
-
-	function SoundsPage(): SpaElement {
-		const go = useSetter(turnstileAtoms, name)
-		return (
-			<demo-screen>
-				<FeatherGroup>
-					<PageHeader application="Settings" title="ringtones + sounds" />
-					<ToggleSwitch header="Ringer" defaultChecked />
-					<ToggleSwitch header="Vibrate" />
-					<PushButton
-						onClick={() => {
-							go(turnstileBackward(`home`))
-						}}
-					>
-						back
-					</PushButton>
-				</FeatherGroup>
-			</demo-screen>
-		)
+	const pages: Record<string, () => SpaElement> = { home: SettingsHome }
+	for (const setting of SETTINGS) {
+		pages[setting.page] = function SettingPage(): SpaElement {
+			const go = useSetter(turnstileAtoms, name)
+			return (
+				<demo-screen>
+					<FeatherGroup>
+						<PageHeader application="Settings" title={setting.title} />
+						{setting.switch === undefined ? null : (
+							<ToggleSwitch
+								header={setting.switch}
+								defaultChecked={!/^off$/i.test(setting.detail)}
+							/>
+						)}
+						<TextBlock variant="subtle">{setting.about}</TextBlock>
+						<PushButton
+							onClick={() => {
+								go(turnstileBackward(`home`))
+							}}
+						>
+							back
+						</PushButton>
+					</FeatherGroup>
+				</demo-screen>
+			)
+		}
 	}
-
-	function ThemePage(): SpaElement {
-		const go = useSetter(turnstileAtoms, name)
-		return (
-			<demo-screen>
-				<FeatherGroup>
-					<PageHeader application="Settings" title="theme" />
-					<TextBlock variant="subtle">
-						Change your phone's background and accent color to suit your mood
-						today, this week, or all month.
-					</TextBlock>
-					<PushButton
-						onClick={() => {
-							go(turnstileBackward(`home`))
-						}}
-					>
-						back
-					</PushButton>
-				</FeatherGroup>
-			</demo-screen>
-		)
-	}
-
-	return { home: SettingsHome, sounds: SoundsPage, theme: ThemePage }
+	return pages
 }
 
 const TURNSTILE_PAGES = settingsPages(`demo-settings`)
@@ -119,6 +167,7 @@ const FEATHER_PAGES = settingsPages(`demo-settings-feathered`)
 export function TurnstileDemo(): SpaElement {
 	return (
 		<demo-phone>
+			<PageGround />
 			<TurnstileView
 				name="demo-settings"
 				initial="home"
@@ -131,6 +180,7 @@ export function TurnstileDemo(): SpaElement {
 export function FeatheredTurnstileDemo(): SpaElement {
 	return (
 		<demo-phone>
+			<PageGround />
 			<TurnstileView
 				name="demo-settings-feathered"
 				initial="home"
@@ -142,14 +192,20 @@ export function FeatheredTurnstileDemo(): SpaElement {
 }
 
 function Mail(props: { from: string; subject: string }): SpaElement {
-	return <ListRow primary={props.from} secondary={props.subject} />
+	return (
+		<ListRow
+			primary={props.from}
+			secondary={props.subject}
+			leading={<Portrait name={props.from} />}
+		/>
+	)
 }
 
 function AllMail(): SpaElement {
 	return (
 		<demo-stack>
 			<Mail from="Ana Ferreira" subject="Prints are ready for Thursday" />
-			<Mail from="Studio B" subject="Room booked: design review" />
+			<Mail from="Sana Qureshi" subject="Room booked: design review" />
 			<Mail from="Kofi Mensah" subject="Re: type specimens" />
 			<Mail from="Lin Wei" subject="Lunch?" />
 		</demo-stack>
@@ -180,6 +236,7 @@ function UrgentMail(): SpaElement {
 export function PivotDemo(): SpaElement {
 	return (
 		<demo-phone>
+			<PageGround />
 			<PivotView
 				title="Inbox"
 				items={[
@@ -286,6 +343,7 @@ export function TransitionsDemo(): SpaElement {
 	const getKind = useGetter(transitionKindAtom)
 	return (
 		<demo-phone>
+			<PageGround />
 			<TurnstileView
 				name="demo-transitions"
 				initial="home"
@@ -301,6 +359,7 @@ export function LockedPivotDemo(): SpaElement {
 	const getLocked = useGetter(pivotLockedAtom)
 	return (
 		<demo-phone>
+			<PageGround />
 			<PivotView
 				title="Lockable"
 				locked={getLocked()}
@@ -317,35 +376,53 @@ export function LockedPivotDemo(): SpaElement {
 export function PanoramaDemo(): SpaElement {
 	return (
 		<demo-phone>
-			<PanoramaView
-				title="people"
-				image={art(`indigo`, `teal`, true, onLightPage())}
-			>
+			<PageGround />
+			<PanoramaView title="people" backdrop={<ContourBackdrop seed={7} />}>
 				<PanoramaItem header="recent">
 					<TileGrid>
-						<StartTile title="Ana" hue="magenta">
-							<ContactAvatar name="Ana Ferreira" size="medium" hue="magenta" />
-						</StartTile>
-						<StartTile title="Kofi" hue="orange">
-							<ContactAvatar name="Kofi Mensah" size="medium" hue="orange" />
-						</StartTile>
-						<StartTile title="Lin" hue="green">
-							<ContactAvatar name="Lin Wei" size="medium" hue="green" />
-						</StartTile>
-						<StartTile title="Studio B">
-							<MetroIcon name="people" />
-						</StartTile>
+						<StartTile
+							title="Ana"
+							image={FACES[`Ana Ferreira`]}
+							sign="Ana Ferreira"
+						/>
+						<StartTile title="Kofi" sign="Kofi Mensah" />
+						<StartTile title="Lin" image={FACES[`Lin Wei`]} sign="Lin Wei" />
+						<StartTile title="Sana" sign="Sana Qureshi" />
 					</TileGrid>
 				</PanoramaItem>
 				<PanoramaItem header="all">
-					<ListRow primary="Ana Ferreira" secondary="Mobile" />
-					<ListRow primary="Kofi Mensah" secondary="Work" />
-					<ListRow primary="Lin Wei" secondary="Mobile" />
-					<ListRow primary="Studio B" secondary="Front desk" />
+					<ListRow
+						primary="Ana Ferreira"
+						secondary="Mobile"
+						leading={<Portrait name="Ana Ferreira" />}
+					/>
+					<ListRow
+						primary="Kofi Mensah"
+						secondary="Work"
+						leading={<Portrait name="Kofi Mensah" />}
+					/>
+					<ListRow
+						primary="Lin Wei"
+						secondary="Mobile"
+						leading={<Portrait name="Lin Wei" />}
+					/>
+					<ListRow
+						primary="Sana Qureshi"
+						secondary="Front desk"
+						leading={<Portrait name="Sana Qureshi" />}
+					/>
 				</PanoramaItem>
 				<PanoramaItem header="what's new">
-					<ListRow primary="Ana Ferreira" secondary="Posted 12 photos" />
-					<ListRow primary="Lin Wei" secondary="Is at the letterpress" />
+					<ListRow
+						primary="Ana Ferreira"
+						secondary="Posted 12 photos"
+						leading={<Portrait name="Ana Ferreira" />}
+					/>
+					<ListRow
+						primary="Lin Wei"
+						secondary="Is at the letterpress"
+						leading={<Portrait name="Lin Wei" />}
+					/>
 				</PanoramaItem>
 			</PanoramaView>
 		</demo-phone>
@@ -360,10 +437,11 @@ export function AppBarDemo(): SpaElement {
 	}
 	return (
 		<demo-phone>
+			<PageGround />
 			<demo-screen>
 				<PageHeader application="Inbox" title="all" />
 				<Mail from="Ana Ferreira" subject="Prints are ready for Thursday" />
-				<Mail from="Studio B" subject="Room booked: design review" />
+				<Mail from="Sana Qureshi" subject="Room booked: design review" />
 				<TextBlock variant="subtle">Last action: {getAction()}</TextBlock>
 			</demo-screen>
 			<AppBar

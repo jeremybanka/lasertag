@@ -1,31 +1,68 @@
 /*
  * After atom.io.fyi and the atom.io devtools: one tile of fractal noise,
- * repeated, and blended with what is under it. Which blend and how much come
- * from the palette, because a dark page and a light one need different ones.
+ * repeated. It is split where it crosses its own average. The light half is
+ * added to what is under it and the dark half taken away, so a surface gets
+ * the texture and keeps its color. Multiplying or screening the whole noise,
+ * as the sites do, dulls a page more than it grains it.
+ *
+ * How much comes from the palette, which solves it for the same step in
+ * lightness everywhere.
  *
  * Every grain starts its tile somewhere different (`--grain-x`, `--grain-y`),
- * so each surface has its own grain and no two line up.
+ * so each surface has its own grain and no two line up. The element must not
+ * isolate its halves: they blend with what is under it.
  */
 noise-grain.class {
+	--grain-amount: calc(var(--grain-step) * var(--grain-strength, 1));
+	display: var(--grain-shown, block);
 	position: absolute;
 	inset: 0;
 	pointer-events: none;
-	background-image: var(
-		--grain-image,
-		url("data:image/svg+xml,%3Csvg%20viewBox%3D'0%200%202048%202048'%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%3E%3Cfilter%20id%3D'grain'%3E%3CfeTurbulence%20type%3D'fractalNoise'%20baseFrequency%3D'0.65'%20numOctaves%3D'3'%20stitchTiles%3D'stitch'%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D'100%25'%20height%3D'100%25'%20filter%3D'url(%23grain)'%2F%3E%3C%2Fsvg%3E")
-	);
-	background-position: var(--grain-x, 50%) var(--grain-y, 50%);
-	background-size: var(--grain-size, calc(1280 * var(--rpx)));
-	opacity: calc(var(--grain-opacity) * var(--grain-strength, 1));
-	mix-blend-mode: var(--grain-blend);
 
-	&[data-blend="ground"] {
-		opacity: calc(var(--grain-ground-opacity) * var(--grain-strength, 1));
-		mix-blend-mode: var(--grain-ground-blend);
+	&::before,
+	&::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		background-position: var(--grain-x, 0) var(--grain-y, 0);
+		background-size: var(--grain-size, calc(1280 * var(--rpx)));
+		/* Dims the noise itself. Opacity would not do: it mixes a difference. */
+		filter: brightness(var(--grain-amount));
 	}
 
-	/* Built into a component: there only where a `data-grain` scope asks. */
+	&::before {
+		background-image: var(
+			--grain-light,
+			url("data:image/svg+xml,%3Csvg%20viewBox%3D'0%200%202048%202048'%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%3E%3Cfilter%20id%3D'grain'%3E%3CfeTurbulence%20type%3D'fractalNoise'%20baseFrequency%3D'0.65'%20numOctaves%3D'3'%20stitchTiles%3D'stitch'%2F%3E%3CfeColorMatrix%20color-interpolation-filters%3D'sRGB'%20values%3D'1.8644%200.9509%200.1847%200.0000%20-2.1879%200.4844%202.3309%200.1847%200.0000%20-2.1879%200.4844%200.9509%201.5647%200.0000%20-2.1879%200%200%200%200%201'%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D'100%25'%20height%3D'100%25'%20filter%3D'url(%23grain)'%2F%3E%3C%2Fsvg%3E")
+		);
+		mix-blend-mode: plus-lighter;
+	}
+
+	&::after {
+		background-image: var(
+			--grain-dark,
+			url("data:image/svg+xml,%3Csvg%20viewBox%3D'0%200%202048%202048'%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%3E%3Cfilter%20id%3D'grain'%3E%3CfeTurbulence%20type%3D'fractalNoise'%20baseFrequency%3D'0.65'%20numOctaves%3D'3'%20stitchTiles%3D'stitch'%2F%3E%3CfeColorMatrix%20color-interpolation-filters%3D'sRGB'%20values%3D'-1.8644%20-0.9509%20-0.1847%200.0000%202.1879%20-0.4844%20-2.3309%20-0.1847%200.0000%202.1879%20-0.4844%20-0.9509%20-1.5647%200.0000%202.1879%200%200%200%200%201'%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D'100%25'%20height%3D'100%25'%20filter%3D'url(%23grain)'%2F%3E%3C%2Fsvg%3E")
+		);
+		mix-blend-mode: difference;
+	}
+
+	&[data-blend="glass"] {
+		--grain-amount: calc(var(--grain-glass-step) * var(--grain-strength, 1));
+	}
+
+	&[data-blend="tile"] {
+		--grain-amount: calc(var(--grain-tile-step) * var(--grain-strength, 1));
+	}
+
+	/*
+	 * Built into a component: there unless a `data-grain="off"` scope cleans
+	 * it, and not over a window, whose glass has grain already.
+	 */
 	&[data-scoped] {
-		display: var(--grain-display, none);
+		display: var(--sky-window-grain, var(--grain-display, none));
+	}
+
+	@media (forced-colors: active) {
+		display: none;
 	}
 }

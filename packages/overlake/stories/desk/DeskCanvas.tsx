@@ -9,6 +9,7 @@ import {
 	canvasMarksAtom,
 	closeCanvasHint,
 	eraseCanvas,
+	fitCanvas,
 	markCanvas,
 	redoCanvas,
 	resetCanvas,
@@ -16,9 +17,11 @@ import {
 	undoCanvas,
 } from "./canvas-state.ts"
 import type { DeskCommand } from "./desk-state.ts"
+import { NoiseGrain } from "../../src/NoiseGrain.tsx"
+import { SkyWindow } from "../../src/SkyWindow.tsx"
 import css from "./DeskCanvas.module.css"
 import type { HintPlates } from "./hint-placement.ts"
-import { HINT_PLATE, placeHints } from "./hint-placement.ts"
+import { HINT_PLATE, placeHints, squeezeHints } from "./hint-placement.ts"
 import { KeyFan } from "./KeyFan.tsx"
 
 /** How long the pointer rests on the sheet before its hints spring out. */
@@ -33,6 +36,17 @@ const PLATE: HintPlates = {
 	compact: HINT_PLATE.compact,
 }
 
+/** On a phone a hint is a word to touch, and is never cut down to a key. */
+const TOUCH_PLATE: HintPlates = {
+	full: { width: 88, height: 48 },
+	compact: { width: 88, height: 48 },
+}
+/** Where there are no keys, as the stylesheets have it. */
+const KEYLESS = `(pointer: coarse), (width < 41rem)`
+
+/** How far a mark's name reaches from its point: right, and up or down. */
+const NAME = { reach: 60, rise: 10 }
+
 /** The keys worth knowing before any other, and what each is for. */
 const LEGEND: [keys: string, use: string][] = [
 	[`f r t`, `set down`],
@@ -41,6 +55,13 @@ const LEGEND: [keys: string, use: string][] = [
 	[`z`, `undo`],
 	[`shift z`, `redo`],
 	[`right-click`, `ask`],
+]
+
+/** What a phone has in place of the keys: the same things, to touch. */
+const ACTS: [label: string, act: () => void][] = [
+	[`grid`, toggleCanvasGrid],
+	[`undo`, undoCanvas],
+	[`redo`, redoCanvas],
 ]
 
 /**
@@ -52,12 +73,19 @@ const LEGEND: [keys: string, use: string][] = [
  * enough to hang anything from, and the pointer is the only thing that says
  * which part of it is meant. So the keys act where the pointer is, and the
  * hints for them come out there, below it and to its right, when it rests
- * or on a right-click. `?` turns them off and on.
+ * or on a right-click, or on Tab, which asks for hints everywhere on the
+ * desk. `?` turns them off and on. In the last pixels of the right or the
+ * bottom edge, where nothing would fit, they are cut down to their keys and
+ * step back just far enough to be whole. A mark whose name would be under
+ * them says it on its other side instead.
  *
  * What a key does is said by the mark it leaves, where it leaves it.
  *
  * Undo and redo are about the whole sheet, not the point under the pointer,
  * so they are not among the hints there: their keys are along the bottom.
+ *
+ * On a phone a touch asks for the hints, which are words with no keys, and
+ * what is along the bottom is buttons.
  */
 export function DeskCanvas(props: { start?: `hints` }): SpaElement {
 	const getMarks = useGetter(canvasMarksAtom)
@@ -73,7 +101,7 @@ export function DeskCanvas(props: { start?: `hints` }): SpaElement {
 	/** Where a key acts: where its hints were asked for, or else at the pointer. */
 	const here = (): { x: number; y: number } => {
 		const hint = getState(canvasHintAtom)
-		return hint.open ? { x: hint.x, y: hint.y } : pointer
+		return hint.open ? hint.at : pointer
 	}
 	const commands: DeskCommand[] = [
 		{
@@ -104,24 +132,46 @@ export function DeskCanvas(props: { start?: `hints` }): SpaElement {
 	/** Spring the hints from a point on the sheet, in whatever shape fits. */
 	const spring = (x: number, y: number): void => {
 		if (sheet === null) return
-		const layout = placeHints(
-			commands.length,
-			{
-				right: sheet.clientWidth - x - EDGE,
-				below: sheet.clientHeight - y - EDGE,
-			},
-			PLATE,
-		)
-		if (layout !== undefined) {
-			setState(canvasHintAtom, { open: true, x, y, layout })
+		const room = {
+			right: sheet.clientWidth - x - EDGE,
+			below: sheet.clientHeight - y - EDGE,
 		}
+		const at = { x, y }
+		const plate = matchMedia(KEYLESS).matches ? TOUCH_PLATE : PLATE
+		const layout = placeHints(commands.length, room, plate)
+		if (layout !== undefined) {
+			setState(canvasHintAtom, { open: true, x, y, at, layout })
+			return
+		}
+		const squeezed = squeezeHints(commands.length, room, plate)
+		if (squeezed === undefined) return
+		setState(canvasHintAtom, {
+			open: true,
+			x: Math.max(0, x - squeezed.back.x),
+			y: Math.max(0, y - squeezed.back.y),
+			at,
+			layout: squeezed.layout,
+		})
+	}
+	/** Whether the hints that are out lie over a mark's name. */
+	const under = (mark: { x: number; y: number }): boolean => {
+		const hint = getHint()
+		if (!hint.open || hint.layout === undefined) return false
+		return (
+			mark.x + NAME.reach > hint.x &&
+			mark.x < hint.x + hint.layout.width &&
+			mark.y + NAME.rise > hint.y &&
+			mark.y - NAME.rise < hint.y + hint.layout.height
+		)
 	}
 
 	onMount(() => {
 		resetCanvas()
+		const across =
+			sheet === null ? 1 : fitCanvas(sheet.clientWidth, sheet.clientHeight)
 		canvas?.focus({ preventScroll: true })
 		if (props.start === `hints`) {
-			pointer.x = 520
+			pointer.x = Math.round(520 * across)
 			pointer.y = 330
 			requestAnimationFrame(() => {
 				spring(pointer.x, pointer.y)
@@ -137,7 +187,6 @@ export function DeskCanvas(props: { start?: `hints` }): SpaElement {
 			class={css.class}
 			tabIndex={0}
 			aria-label="Map"
-			data-accent="teal"
 			data-hints={getHints() ? `on` : `off`}
 			ref={(element) => {
 				canvas = element
@@ -175,9 +224,21 @@ export function DeskCanvas(props: { start?: `hints` }): SpaElement {
 			onPointerLeave={() => {
 				clearTimeout(dwell)
 			}}
-			onClick={() => {
+			onClick={(event) => {
 				clearTimeout(dwell)
+				const open = getState(canvasHintAtom).open
 				closeCanvasHint()
+				// A finger asks with a touch: it has no rest, and no other button.
+				const touched =
+					event instanceof PointerEvent && event.pointerType === `touch`
+				const onSheet =
+					event.target instanceof Element && sheet?.contains(event.target)
+				if (sheet === null || open || !touched || !onSheet) return
+				const box = sheet.getBoundingClientRect()
+				spring(
+					Math.round(event.clientX - box.left),
+					Math.round(event.clientY - box.top),
+				)
 			}}
 			onContextMenu={(event) => {
 				// The hints are the menu: there is not another one behind them.
@@ -203,6 +264,10 @@ export function DeskCanvas(props: { start?: `hints` }): SpaElement {
 					closeCanvasHint()
 				} else if (key === `Escape`) {
 					closeCanvasHint()
+				} else if (key === `Tab`) {
+					// Asked for, the hints come at once, where the pointer is.
+					if (getState(canvasHintAtom).open) closeCanvasHint()
+					else spring(pointer.x, pointer.y)
 				} else if (key === `z`) {
 					if (event.shiftKey) redoCanvas()
 					else undoCanvas()
@@ -215,6 +280,7 @@ export function DeskCanvas(props: { start?: `hints` }): SpaElement {
 				event.preventDefault()
 			}}
 		>
+			<NoiseGrain />
 			<header>
 				<small>Map</small>
 			</header>
@@ -224,10 +290,12 @@ export function DeskCanvas(props: { start?: `hints` }): SpaElement {
 					sheet = element
 				}}
 			>
+				<NoiseGrain />
 				{getMarks().map((mark) => (
 					<canvas-mark
 						key={mark.id}
 						data-kind={mark.kind}
+						data-under={under(mark) ? `` : undefined}
 						style={{ left: `${mark.x}px`, top: `${mark.y}px` }}
 					>
 						<b />
@@ -244,16 +312,27 @@ export function DeskCanvas(props: { start?: `hints` }): SpaElement {
 				/>
 			</canvas-sheet>
 			<footer>
-				{LEGEND.map(([keys, use]) => (
-					<span key={keys}>
-						<kbd>{keys}</kbd>
-						{use}
+				<SkyWindow />
+				{/* The key that explains the rest comes first: a narrow bar keeps it. */}
+				<canvas-keys>
+					<span>
+						<kbd>?</kbd>
+						{getHints() ? `hints` : `hints off`}
 					</span>
-				))}
-				<span>
-					<kbd>?</kbd>
-					{getHints() ? `hints` : `hints off`}
-				</span>
+					{LEGEND.map(([keys, use]) => (
+						<span key={keys}>
+							<kbd>{keys}</kbd>
+							{use}
+						</span>
+					))}
+				</canvas-keys>
+				<canvas-acts>
+					{ACTS.map(([label, act]) => (
+						<button key={label} type="button" tabIndex={-1} onClick={act}>
+							{label}
+						</button>
+					))}
+				</canvas-acts>
 			</footer>
 		</desk-canvas>
 	)

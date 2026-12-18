@@ -1,19 +1,13 @@
 import type { SpaElement } from "@atom.io/spa"
 import { onCleanup, useGetter, useSetter } from "@atom.io/spa"
-import { getState } from "atom.io"
 
-import { DitherBackdrop } from "../../src/DitherBackdrop.tsx"
 import type { DragOptions } from "../../src/foundations/press.ts"
 import { drag } from "../../src/foundations/press.ts"
 import type { Binding } from "../../src/foundations/surface.ts"
-import { NoiseGrain } from "../../src/NoiseGrain.tsx"
 import { DESK_SPACES } from "./desk-data.ts"
 import { deskSpaceAtoms, deskViewAtom } from "./desk-state.ts"
 import { DeskColumn } from "./DeskColumn.tsx"
 import css from "./DeskSpace.module.css"
-
-/** No column may be dragged narrower than this share of its place. */
-const NARROWEST = 0.14
 
 /**
  * The bar before column `right` of place `space`. Dragged sideways, it
@@ -23,40 +17,40 @@ function DeskGutter(props: { space: number; right: number }): SpaElement {
 	const setSpace = useSetter(deskSpaceAtoms, props.space)
 	let gutter: HTMLElement | null = null
 	let dragged: Binding<DragOptions> | undefined
-	/**
-	 * The width the columns share by their weights, without the gutters and
-	 * the margins, and their weights, when the drag began.
-	 */
-	let width = 0
+	/** How wide each column was when the drag began, and the least one may be. */
 	let start: number[] = []
+	let least = 0
 
 	const dragging = (): DragOptions => ({
 		surface: `desk`,
 		axis: `x`,
 		onStart: () => {
-			width = 0
-			for (const column of gutter?.parentElement?.querySelectorAll(
-				`:scope > desk-column`,
-			) ?? []) {
-				width += column.getBoundingClientRect().width
-			}
-			start = getState(deskSpaceAtoms, props.space).weights
+			const columns = [
+				...(gutter?.parentElement?.querySelectorAll(`:scope > desk-column`) ??
+					[]),
+			]
+			start = columns.map((column) => column.getBoundingClientRect().width)
+			const [first] = columns
+			least = first ? Number.parseFloat(getComputedStyle(first).minWidth) : 0
 		},
 		onMove: ({ dx }) => {
-			if (width === 0) return
-			const total = start.reduce((sum, weight) => sum + weight, 0)
-			const shift = (dx / width) * total
-			const before = (start[props.right - 1] ?? 0) + shift
-			const after = (start[props.right] ?? 0) - shift
-			if (before < total * NARROWEST || after < total * NARROWEST) return
+			const left = start[props.right - 1]
+			const right = start[props.right]
+			if (left === undefined || right === undefined) return
+			// It stops where either column would be too narrow to read.
+			const shift = Math.max(
+				Math.min(0, least - left),
+				Math.min(dx, Math.max(0, right - least)),
+			)
+			// Widths are weights too, since a weight is only a share.
 			setSpace((now) => ({
 				...now,
-				weights: start.map((weight, index) =>
+				weights: start.map((width, index) =>
 					index === props.right - 1
-						? before
+						? left + shift
 						: index === props.right
-							? after
-							: weight,
+							? right - shift
+							: width,
 				),
 			}))
 		},
@@ -85,39 +79,47 @@ function DeskGutter(props: { space: number; right: number }): SpaElement {
  * all of it. Its sections are columns side by side, and the bars between them
  * drag to make one wider at its neighbor's cost.
  *
+ * In a window too narrow for all of them it shows one column, the one the
+ * cursor is in, and the place's header lists the columns to turn to: nothing
+ * is cut by the window's edge, and nothing scrolls sideways.
+ *
  * A place has two levels of detail and is the same place in both. Zoomed in
- * it is its columns. Zoomed out it is its name, set very large, over a
- * dithered field in its own color, with the columns still there underneath,
- * reduced to bars.
+ * it is its columns. Zoomed out it is its name, set very large, on one pane
+ * of the window that `DeskWorld` opens onto the sky, with the columns still
+ * there underneath, reduced to bars.
  */
 export function DeskSpace(props: { index: number }): SpaElement {
 	const plan = DESK_SPACES[props.index] ?? DESK_SPACES[0]
 	const getSpace = useGetter(deskSpaceAtoms, props.index)
+	const setSpace = useSetter(deskSpaceAtoms, props.index)
 	const getView = useGetter(deskViewAtom)
 
 	return (
 		<desk-space
 			class={css.class}
-			data-accent={plan?.hue}
 			data-space={props.index}
 			style={{ "--space-index": props.index }}
 			data-current={getView().space === props.index ? `` : undefined}
 		>
-			<space-ground aria-hidden="true">
-				<DitherBackdrop
-					level={2}
-					cell={90}
-					rows={4}
-					swell={2}
-					swellPeriod={16}
-					seed={props.index}
-				>
-					<NoiseGrain strength={2} />
-				</DitherBackdrop>
-			</space-ground>
 			<header>
 				<small>{plan?.name}</small>
 				<kbd>{props.index + 1}</kbd>
+				{/* Each column goes by its first view, as a drawer by its first file. */}
+				<nav aria-label="Columns">
+					{plan?.columns.map((column, index) => (
+						<button
+							key={index}
+							type="button"
+							tabIndex={-1}
+							aria-current={getSpace().column === index}
+							onClick={() => {
+								setSpace((now) => ({ ...now, column: index }))
+							}}
+						>
+							{column.pivots[0]?.name}
+						</button>
+					))}
+				</nav>
 			</header>
 			<desk-columns>
 				{plan?.columns.flatMap((_, column) => [
@@ -133,6 +135,7 @@ export function DeskSpace(props: { index: number }): SpaElement {
 						space={props.index}
 						column={column}
 						weight={getSpace().weights[column] ?? 1}
+						shown={getSpace().column === column}
 					/>,
 				])}
 			</desk-columns>

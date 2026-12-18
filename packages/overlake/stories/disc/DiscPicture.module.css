@@ -1,0 +1,241 @@
+/*
+ * One of the disc's pixels is `--px` here too, so words being written stand
+ * exactly where they stand when they are not.
+ */
+disc-picture.class {
+	position: relative;
+	display: block;
+	width: 100%;
+	container-type: inline-size;
+	color: #fff;
+	touch-action: none;
+	-webkit-user-select: none;
+	user-select: none;
+
+	> input,
+	> picture-cue {
+		--px: calc(100cqw / 720);
+	}
+
+	> button {
+		appearance: none;
+		position: absolute;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		background: none;
+		cursor: move;
+		outline: none;
+
+		&:hover:not([aria-pressed="true"]) {
+			outline: 1px solid rgb(255 255 255 / 0.6);
+			outline-offset: -1px;
+			box-shadow: 0 0 0 1px rgb(0 0 0 / 0.4);
+		}
+	}
+
+	> picture-hand {
+		position: absolute;
+		pointer-events: none;
+	}
+
+	> picture-cue {
+		position: absolute;
+		top: calc(var(--cue-y) * var(--px));
+		left: calc(44 * var(--px));
+		right: calc(44 * var(--px));
+		font-size: calc(var(--cue-size) * var(--px));
+		font-weight: 600;
+		line-height: 1.2;
+		pointer-events: none;
+
+		> cue-hand {
+			position: relative;
+			display: inline-block;
+			max-width: 100%;
+			vertical-align: top;
+
+			> button {
+				appearance: none;
+				display: block;
+				margin: 0;
+				padding: 0 calc(10 * var(--px));
+				border: 0;
+				background: none;
+				color: transparent;
+				font: inherit;
+				text-align: inherit;
+				cursor: move;
+				outline: none;
+				pointer-events: auto;
+			}
+		}
+
+		> textarea {
+			display: block;
+			width: 100%;
+			margin: 0;
+			padding: 0 calc(10 * var(--px));
+			border: 0;
+			background: rgb(0 0 0 / calc(var(--cue-ground) / 100));
+			color: #f4f1ea;
+			caret-color: #fff;
+			font: inherit;
+			text-align: inherit;
+			text-shadow: calc(var(--cue-shadow) * var(--px))
+				calc(var(--cue-shadow) * var(--px)) 0 #000;
+			-webkit-text-stroke: calc(var(--cue-outline) * 2 * var(--px)) #000;
+			paint-order: stroke fill;
+			field-sizing: content;
+			resize: none;
+			outline: none;
+			pointer-events: auto;
+		}
+	}
+
+	/* The crosses stand clear of what is in hand, so they are not part of it. */
+	> picture-hand > hand-marks,
+	> picture-cue > cue-hand > hand-marks {
+		position: absolute;
+		inset: -6px;
+		/* Dark under them, so they show on a pale sky. */
+		filter: drop-shadow(0 0 1px #000);
+		pointer-events: none;
+	}
+
+	/*
+	 * A handle is as wide as the pointer wants and lies mostly outside, so a
+	 * small thing still has room in the middle to be moved by.
+	 */
+	> picture-hand > hand-edge,
+	> picture-cue > cue-hand > hand-edge {
+		--wide: var(--grip, calc(24 * var(--rpx)));
+		--out: calc(6 * var(--rpx) - var(--wide));
+		position: absolute;
+		display: grid;
+		place-items: center;
+		width: var(--wide);
+		height: var(--wide);
+		pointer-events: auto;
+
+		&[data-edge*="n"] {
+			top: var(--out);
+		}
+
+		&[data-edge*="s"] {
+			bottom: var(--out);
+		}
+
+		&[data-edge*="w"] {
+			left: var(--out);
+		}
+
+		&[data-edge*="e"] {
+			right: var(--out);
+		}
+
+		/* A side is a handle along its whole length, with a bar in the middle. */
+		&[data-edge="n"],
+		&[data-edge="s"] {
+			left: 0;
+			width: 100%;
+		}
+
+		&[data-edge="e"],
+		&[data-edge="w"] {
+			top: 0;
+			height: 100%;
+		}
+
+		/* The bars stand in line with the crosses, however wide the handle is. */
+		&[data-edge="n"]::after,
+		&[data-edge="s"]::after,
+		&[data-edge="e"]::after,
+		&[data-edge="w"]::after {
+			--in: calc(6 * var(--rpx) + 5px);
+			content: "";
+			width: 14px;
+			height: 2px;
+			background: #fff;
+			box-shadow: 0 0 1px 0.5px rgb(0 0 0 / 0.7);
+		}
+
+		&[data-edge="n"]::after {
+			place-self: end center;
+			margin-bottom: var(--in);
+		}
+
+		&[data-edge="s"]::after {
+			place-self: start center;
+			margin-top: var(--in);
+		}
+
+		&[data-edge="e"]::after,
+		&[data-edge="w"]::after {
+			width: 2px;
+			height: min(14px, 60%);
+		}
+
+		&[data-edge="e"]::after {
+			place-self: center start;
+			margin-left: var(--in);
+		}
+
+		&[data-edge="w"]::after {
+			place-self: center end;
+			margin-right: var(--in);
+		}
+	}
+
+	> picture-hand[data-writing] > hand-edge {
+		display: none;
+	}
+
+	> input {
+		appearance: none;
+		position: absolute;
+		box-sizing: border-box;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		border-radius: 0;
+		background: rgb(10 10 14 / 0.4);
+		color: #f4f1ea;
+		caret-color: #fff;
+		font: inherit;
+		font-size: calc(var(--layer-size) * var(--px));
+		line-height: 1;
+		outline: none;
+
+		&[data-kind="label"] {
+			font-weight: 200;
+		}
+
+		&[data-kind="button"] {
+			padding-left: calc(15 * var(--px));
+			font-weight: var(--font-weight-normal);
+		}
+	}
+
+	> picture-guide {
+		position: absolute;
+		z-index: 1;
+		background: #fff;
+		box-shadow: 0 0 0 1px rgb(0 0 0 / 0.35);
+		pointer-events: none;
+
+		&[data-axis="x"] {
+			top: 0;
+			bottom: 0;
+			width: 1px;
+			margin-left: -0.5px;
+		}
+
+		&[data-axis="y"] {
+			left: 0;
+			right: 0;
+			height: 1px;
+			margin-top: -0.5px;
+		}
+	}
+}

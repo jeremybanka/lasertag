@@ -1,6 +1,7 @@
 import type { SpaElement } from "@atom.io/spa"
 import { useGetter } from "@atom.io/spa"
 import type {} from "@atom.io/spa/floating"
+import type { Middleware } from "@floating-ui/dom"
 import { flip, offset, shift, size } from "@floating-ui/dom"
 
 import css from "./ActionRail.module.css"
@@ -12,14 +13,7 @@ import {
 } from "./desk-state.ts"
 import { HintPlate } from "./HintPlate.tsx"
 
-/** How tall a hint on the rail is, and its key, in CSS pixels. */
-const HEIGHT = 18
-
-/**
- * How much of the rail lies on its own row, in CSS pixels. Enough that its
- * words sit in the space between two lines of type and not on the line
- * beneath; no more, so the row it belongs to stays whole.
- */
+/** How much of the rail lies on its own row, in CSS pixels, so it is tied to it. */
 const HOLD = 4
 
 /**
@@ -37,11 +31,12 @@ const MIDDLEWARE = [
 	}),
 	flip({ fallbackPlacements: [`top-start`] }),
 	shift({ padding: 6 }),
-]
+] satisfies Middleware[]
 
 /**
  * What can be done to the row under the cursor, hung under the row itself:
- * a line of small type with no ground of its own.
+ * a line of small type, cut out of the rows it lies over by a hard line of
+ * the page's color round every letter. No row moves or fades for it.
  *
  * It is how a row's hints are shown however they were asked for: by the
  * pointer resting on the row, by a right-click, by the keys going quiet, or
@@ -70,7 +65,6 @@ export function ActionRail(): SpaElement {
 			role="group"
 			aria-label="Do to this row"
 			data-open={getHint().open ? `` : undefined}
-			style={{ "--hint-height": `${HEIGHT}px`, "--hint-key": `${HEIGHT}px` }}
 			floating:reference={anchor()}
 			floating:placement="bottom-start"
 			floating:middleware={MIDDLEWARE}

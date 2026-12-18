@@ -8,6 +8,8 @@
 :root {
 	--duration-enter: 350ms;
 	--duration-exit: 250ms;
+	/* The sky: one weather or time-of-day palette fading into the next. */
+	--duration-sky: 1600ms;
 
 	/* Turnstile: the page swings on its left edge like a revolving door. */
 	--turnstile-forward-in-angle: -80deg;

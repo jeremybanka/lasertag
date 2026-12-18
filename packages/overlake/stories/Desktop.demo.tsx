@@ -1,5 +1,5 @@
 import type { SpaElement } from "@atom.io/spa"
-import { onMount, useGetter } from "@atom.io/spa"
+import { onMount, useGetter, useSetter } from "@atom.io/spa"
 import { setState } from "atom.io"
 
 import { fromIso } from "../src/dates.ts"
@@ -21,6 +21,7 @@ import { FormChoice } from "./desk/FormChoice.tsx"
 import { FormColumn } from "./desk/FormColumn.tsx"
 import { FormDate } from "./desk/FormDate.tsx"
 import { FormField } from "./desk/FormField.tsx"
+import { FormNumber } from "./desk/FormNumber.tsx"
 import { FormPicker } from "./desk/FormPicker.tsx"
 import { FormRow } from "./desk/FormRow.tsx"
 import { FormSheet } from "./desk/FormSheet.tsx"
@@ -73,6 +74,12 @@ function discard(): void {
 	setState(formNoteAtoms, `book`, `discarded`)
 }
 
+/** A railcard number is sixteen digits, however they are spaced. */
+function cardIsWrong(card: string): boolean {
+	const digits = card.replaceAll(/\s/g, ``)
+	return digits !== `` && !/^\d{16}$/.test(digits)
+}
+
 function TripForm(props: { open?: `date` }): SpaElement {
 	const getFrom = useGetter(formTextAtoms, `from`)
 	const getNote = useGetter(formNoteAtoms, `book`)
@@ -81,6 +88,10 @@ function TripForm(props: { open?: `date` }): SpaElement {
 	const getReturning = useGetter(formTextAtoms, `returning`)
 	const getFare = useGetter(formTextAtoms, `fare`)
 	const getSeats = useGetter(formNumberAtoms, `seats`)
+	const setSeats = useSetter(formNumberAtoms, `seats`)
+	const getNotice = useGetter(formNumberAtoms, `notice`)
+	const setNotice = useSetter(formNumberAtoms, `notice`)
+	const getCard = useGetter(formTextAtoms, `card`)
 	const isFlexible = useGetter(formFlagAtoms, `flexible`)
 	onMount(() => {
 		if (props.open !== `date`) return
@@ -91,7 +102,7 @@ function TripForm(props: { open?: `date` }): SpaElement {
 		})
 	})
 	return (
-		<FormSheet title="New trip" hue="blue">
+		<FormSheet title="New trip" columns={[`journey`, `notices`, `review`]}>
 			<FormColumn title="journey">
 				<FormRow label="from">
 					<FormField name="from" label="From" placeholder="a stop" />
@@ -116,10 +127,42 @@ function TripForm(props: { open?: `date` }): SpaElement {
 					/>
 				</FormRow>
 				<FormRow label="seats">
-					<FormSlider name="seats" label="Seats" min={1} max={8} />
+					<FormNumber
+						name="seats"
+						label="Seats"
+						min={1}
+						max={8}
+						value={getSeats()}
+						onChange={setSeats}
+					/>
 				</FormRow>
 				<FormRow>
 					<FormCheck name="flexible">a day either side is fine</FormCheck>
+				</FormRow>
+				<FormRow
+					label="railcard"
+					wrong={cardIsWrong(getCard())}
+					remark={cardIsWrong(getCard()) ? `sixteen digits` : ``}
+				>
+					<FormField
+						name="card"
+						label="Railcard"
+						placeholder="sixteen digits"
+						invalid={cardIsWrong(getCard())}
+					/>
+				</FormRow>
+				<FormRow label="coach" remark="at the platform">
+					<FormField
+						name="coach"
+						label="Coach"
+						placeholder="not yet"
+						disabled
+					/>
+				</FormRow>
+				<FormRow>
+					<FormCheck name="bicycle" disabled>
+						a bicycle space
+					</FormCheck>
 				</FormRow>
 			</FormColumn>
 			<FormColumn title="notices">
@@ -137,14 +180,23 @@ function TripForm(props: { open?: `date` }): SpaElement {
 					/>
 				</FormRow>
 				<FormRow label="notice">
-					<FormSlider
+					<FormNumber
 						name="notice"
 						label="Notice"
 						min={5}
 						max={120}
 						step={5}
 						unit="min"
+						value={getNotice()}
+						onChange={setNotice}
 					/>
+				</FormRow>
+				<FormRow label="strikes">
+					<FormSwitch name="strikes" label="Strikes" disabled />
+				</FormRow>
+				{/* How loud is not a figure anyone needs to the unit: a slider's work. */}
+				<FormRow label="chime">
+					<FormSlider name="chime" label="Chime" min={0} max={10} />
 				</FormRow>
 				<FormRow>
 					<FormCheck name="quiet">nothing between ten and seven</FormCheck>
@@ -173,6 +225,7 @@ function TripForm(props: { open?: `date` }): SpaElement {
 							book
 						</FormButton>
 						<FormButton onClick={discard}>discard</FormButton>
+						<FormButton disabled>print</FormButton>
 					</demo-row>
 				</FormRow>
 			</FormColumn>

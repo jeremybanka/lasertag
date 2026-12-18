@@ -18,8 +18,8 @@ start-tile.class {
 		padding: 0;
 		border: 0;
 		border-radius: 0;
-		background: var(--color-tile);
-		color: var(--color-on-tile);
+		background: var(--sky-window-tile, var(--color-tile));
+		color: var(--sky-window-on-tile, var(--color-on-tile));
 		text-align: left;
 		cursor: pointer;
 		touch-action: manipulation;
@@ -33,6 +33,28 @@ start-tile.class {
 			outline-offset: var(--stroke);
 		}
 
+		> img {
+			position: absolute;
+			inset: 0;
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+		}
+
+		/*
+		 * White on any picture, lifted off it by a hard shadow and no shade. The
+		 * shadow is all but black and the name is strong, so that it still reads
+		 * where the picture under it is pale.
+		 */
+		&[data-picture] {
+			color: #fff;
+			text-shadow: calc(2 * var(--rpx)) calc(2 * var(--rpx)) 0 rgb(0 0 0 / 0.9);
+
+			> strong {
+				font-weight: var(--font-strong-normal);
+			}
+		}
+
 		> tile-art {
 			position: absolute;
 			inset: 0;
@@ -40,25 +62,103 @@ start-tile.class {
 			place-items: center;
 			padding-bottom: var(--space-1);
 			font-size: calc(72 * var(--rpx));
-			font-weight: var(--font-weight-light);
+			/* A number stands among icons here, and these stems match their strokes. */
+			font-weight: var(--font-weight-figure);
 			line-height: 1;
 		}
+
+		/* A circle, or a pill that is a figure wider for each figure more. */
+		--count-size: var(--space-3);
+		--count-width: calc(
+			var(--count-size) + (var(--count-figures, 1) - 1) * 14 * var(--rpx)
+		);
 
 		> data {
 			position: absolute;
 			top: var(--space-1);
 			right: var(--space-1);
+			z-index: 1;
 			display: grid;
 			place-items: center;
-			min-width: var(--space-3);
-			height: var(--space-3);
-			padding: 0 var(--space-half);
-			border-radius: var(--space-3);
-			background: var(--bg-shade-3);
+			width: var(--count-width);
+			height: var(--count-size);
+			border-radius: 999px;
+			background: var(--bg-hard-3);
 			color: var(--fg-color);
 			font-size: var(--font-size-normal);
-			font-weight: var(--font-weight-semibold);
+			font-weight: var(--font-strong-normal);
 			line-height: 1;
+			/* It has a ground of its own, so it needs no lift off a picture. */
+			text-shadow: none;
+		}
+
+		/*
+		 * The sign for who or what the tile is. Eleven cells across: seven
+		 * pixels to a cell as the tile's face, two over a picture.
+		 */
+		> tile-sign {
+			position: absolute;
+			top: var(--space-1);
+			right: var(--space-1);
+			display: block;
+			width: calc(96.25 * var(--rpx));
+		}
+
+		/* Over a picture it has the other corner, out of a count's way. */
+		&[data-picture] > tile-sign {
+			--sigil-color: #fff;
+			right: auto;
+			left: var(--space-1);
+			width: calc(27.5 * var(--rpx));
+			filter: drop-shadow(
+				calc(1.5 * var(--rpx))
+				calc(1.5 * var(--rpx))
+				0 rgb(0 0 0 / 0.72)
+			);
+		}
+
+		/*
+		 * A count on the sign's corner. Set square with it, the circle would
+		 * only graze the sign's straight edges, so it stands half a space out
+		 * past the corner, and the sign is cut away around it by the width of
+		 * one of its own cells. The sign does not move: it is the same at every
+		 * quarter turn, so the three corners left say all of it.
+		 */
+		&[data-counted]:not([data-picture]) {
+			--count-out: var(--space-half);
+			--cut: calc(var(--count-size) / 2 + 8.75 * var(--rpx));
+			--cut-y: calc(var(--count-size) / 2 - var(--count-out));
+			--cut-right: calc(100% - var(--cut-y));
+			--cut-left: calc(
+				100% + var(--count-out) - var(--count-width) + var(--count-size) / 2
+			);
+
+			> data {
+				top: calc(var(--space-1) - var(--count-out));
+				right: calc(var(--space-1) - var(--count-out));
+			}
+
+			/* All of it, less a pill: a circle at either end and what is between. */
+			> tile-sign {
+				--sigil-mask:
+					linear-gradient(#000 0 0) exclude,
+					radial-gradient(
+					circle at var(--cut-left) var(--cut-y),
+					#000 calc(var(--cut) - 0.5px),
+					transparent var(--cut)
+				) add,
+					radial-gradient(
+					circle at var(--cut-right) var(--cut-y),
+					#000 calc(var(--cut) - 0.5px),
+					transparent var(--cut)
+				) add,
+					linear-gradient(
+					to right,
+					transparent var(--cut-left),
+					#000 var(--cut-left) var(--cut-right),
+					transparent var(--cut-right)
+				) 0 0 / 100% calc(var(--cut-y) + var(--cut)) no-repeat;
+			}
 		}
 
 		> strong {

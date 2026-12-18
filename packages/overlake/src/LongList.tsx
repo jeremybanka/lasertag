@@ -8,12 +8,12 @@ import {
 	useSetter,
 } from "@atom.io/spa"
 
-import type { LayerOptions } from "./foundations/layers.ts"
-import { layer } from "./foundations/layers.ts"
-import type { Binding } from "./foundations/surface.ts"
 import { GroupHeader } from "./GroupHeader.tsx"
+import { JumpLetters } from "./JumpLetters.tsx"
 import css from "./LongList.module.css"
-import { jumpListOpenAtoms } from "./state/disclosure.ts"
+import { PickerOptions } from "./PickerOptions.tsx"
+import { PickerPage } from "./PickerPage.tsx"
+import { jumpListFromAtoms, jumpListOpenAtoms } from "./state/disclosure.ts"
 
 export type LongListGroup = {
 	label: string
@@ -25,20 +25,17 @@ const ALPHABET = `# a b c d e f g h i j k l m n o p q r s t u v w x y z`.split(
 	` `,
 )
 
-/** How many letters a row of the jump list holds. */
-const ACROSS = 4
-
 /**
  * A list in groups. Each group's header stays pinned to the top of the list
  * while its rows scroll beneath it.
  *
- * A touch on a header brings out the jump list: every group at once, over
- * the list, to go straight to one. When the groups are filed by letter it
- * is a grid of the whole alphabet, with the letters that have no group in
- * them set down in grey; otherwise it is the groups' names, one to a line.
- * It is modal while it is out; Escape, the back button or a touch beside
- * the letters puts it away and gives the focus back to the header it came
- * from. `jump={false}` leaves the headers as headers.
+ * A touch on a header brings out the jump list, a `PickerPage` with every
+ * group at once, to go straight to one. When the groups are filed by letter
+ * it is a grid of the whole alphabet: the letters with a group are buttons,
+ * the one it came from is filled, and the rest are set down in grey.
+ * Otherwise it is the groups' names, one to a line. Escape, the back button,
+ * the cross or a touch beside the sheet puts it away and gives the focus back
+ * to the header it came from. `jump={false}` leaves the headers as headers.
  */
 export function LongList(
 	props: ForwardableProps<{
@@ -51,26 +48,16 @@ export function LongList(
 	const key = props.name ?? ownId
 	const getOpen = useGetter(jumpListOpenAtoms, key)
 	const setOpen = useSetter(jumpListOpenAtoms, key)
+	const getFrom = useGetter(jumpListFromAtoms, key)
+	const setFrom = useSetter(jumpListFromAtoms, key)
 	const dispose = useDisposal()
 	if (props.name === undefined) {
 		onCleanup(() => {
 			dispose(jumpListOpenAtoms, key)
+			dispose(jumpListFromAtoms, key)
 		})
 	}
 	let list: HTMLElement | null = null
-	let from = 0
-	let layered: Binding<LayerOptions> | undefined
-	const layering = (): LayerOptions => ({
-		open: getOpen(),
-		surface: `phone`,
-		modal: true,
-		onDismiss: () => {
-			setOpen(false)
-		},
-	})
-	onCleanup(() => {
-		layered?.dispose()
-	})
 
 	const jumps = (): boolean => props.jump ?? props.groups.length > 1
 	const lettered = (): boolean =>
@@ -88,7 +75,7 @@ export function LongList(
 		list?.querySelectorAll<HTMLElement>(`:scope > section > button`)[index]
 
 	const go = (index: number): void => {
-		from = index
+		setFrom(index)
 		setOpen(false)
 		const section = list?.querySelectorAll(`:scope > section`)[index]
 		section?.scrollIntoView({ block: `start` })
@@ -97,16 +84,7 @@ export function LongList(
 	onCommit(
 		() => getOpen(),
 		(open, was) => {
-			// First, so the header is no longer inert when it takes the focus.
-			layered?.update(layering())
-			if (open) {
-				const label = props.groups[from]?.label.toLowerCase() ?? ``
-				list
-					?.querySelector<HTMLElement>(
-						`jump-list [data-label="${CSS.escape(label)}"]`,
-					)
-					?.focus({ preventScroll: true })
-			} else if (was) header(from)?.focus({ preventScroll: true })
+			if (!open && was) header(getFrom())?.focus({ preventScroll: true })
 		},
 	)
 
@@ -126,7 +104,7 @@ export function LongList(
 							aria-haspopup="dialog"
 							aria-label={`${group.label}, jump to another group`}
 							onClick={() => {
-								from = groupIndex
+								setFrom(groupIndex)
 								setOpen(true)
 							}}
 						>
@@ -147,55 +125,35 @@ export function LongList(
 				</section>
 			))}
 			{jumps() ? (
-				<jump-list
-					role="dialog"
-					aria-modal="true"
-					aria-label="Jump to a group"
-					data-form={lettered() ? `grid` : `words`}
-					ref={(element) => {
-						if (element !== null && layered === undefined) {
-							layered = layer(element, layering())
-						}
-					}}
-					onClick={(event) => {
-						if (event.target === event.currentTarget) setOpen(false)
-					}}
-					onKeyDown={(event) => {
-						const items = [
-							...event.currentTarget.querySelectorAll<HTMLButtonElement>(
-								`button`,
-							),
-						]
-						const at = items.findIndex((item) => item.matches(`:focus`))
-						const across = lettered() ? ACROSS : 1
-						const step: Record<string, number> = {
-							ArrowRight: 1,
-							ArrowLeft: -1,
-							ArrowDown: across,
-							ArrowUp: -across,
-						}
-						if (step[event.key] !== undefined) {
-							const next = at + (step[event.key] ?? 0)
-							items[Math.min(Math.max(next, 0), items.length - 1)]?.focus()
-						} else return
-						event.preventDefault()
+				<PickerPage
+					open={getOpen()}
+					heading="jump to"
+					label="Jump to a group"
+					form="list"
+					onLeave={() => {
+						setOpen(false)
 					}}
 				>
-					{offered().map((label) => (
-						<button
-							key={label}
-							type="button"
-							data-label={label}
-							// Not `disabled`: the arrows still walk across an empty letter.
-							aria-disabled={groupOf(label) === -1}
-							onClick={() => {
-								if (groupOf(label) !== -1) go(groupOf(label))
+					{lettered() ? (
+						<JumpLetters
+							letters={offered()}
+							open={getOpen()}
+							chosen={props.groups[getFrom()]?.label.toLowerCase()}
+							has={(letter) => groupOf(letter) !== -1}
+							onTake={(letter) => {
+								go(groupOf(letter))
 							}}
-						>
-							{label}
-						</button>
-					))}
-				</jump-list>
+						/>
+					) : (
+						<PickerOptions
+							items={offered()}
+							label="Groups"
+							open={getOpen()}
+							chosen={getFrom()}
+							onTake={go}
+						/>
+					)}
+				</PickerPage>
 			) : null}
 		</long-list>
 	)

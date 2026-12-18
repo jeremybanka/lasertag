@@ -7,6 +7,7 @@ import { MetroIcon } from "../src/MetroIcon.tsx"
 import { PageHeader } from "../src/PageHeader.tsx"
 import { PushButton } from "../src/PushButton.tsx"
 import { StartTile } from "../src/StartTile.tsx"
+import { StatusBar } from "../src/StatusBar.tsx"
 import {
 	turnstileAtoms,
 	turnstileBackward,
@@ -15,7 +16,8 @@ import {
 import { TextBlock } from "../src/TextBlock.tsx"
 import { TileGrid } from "../src/TileGrid.tsx"
 import { TurnstileView } from "../src/TurnstileView.tsx"
-import { art } from "./art.ts"
+import { PageGround } from "../src/PageGround.tsx"
+import { DAWN, DUSK, FACES, NIGHT } from "./pictures.ts"
 
 const START = `demo-start`
 
@@ -26,6 +28,14 @@ function StartPage(): SpaElement {
 	}
 	return (
 		<demo-screen data-start="">
+			<StatusBar
+				time="09:41"
+				clock={12}
+				signal={4}
+				network="3G"
+				wifi={3}
+				battery={72}
+			/>
 			<TileGrid feather={0}>
 				<StartTile title="People" count={3} onClick={launch}>
 					<MetroIcon name="people" />
@@ -41,23 +51,21 @@ function StartPage(): SpaElement {
 				<LiveTile
 					size="wide"
 					title="Pictures"
-					image={art(`magenta`, `orange`, true)}
-					hue="magenta"
+					image={[DUSK, NIGHT, DAWN]}
 					onClick={launch}
 				/>
-				<StartTile title="Camera" hue="violet" onClick={launch}>
+				<StartTile title="Camera" onClick={launch}>
 					<MetroIcon name="camera" />
 				</StartTile>
 				<LiveTile
 					title="Calendar"
 					notification="10:30"
 					message="Design review. Studio B, bring the type specimens."
-					hue="teal"
 					onClick={launch}
 				>
 					3
 				</LiveTile>
-				<StartTile title="Music" hue="orange" onClick={launch}>
+				<StartTile title="Music" onClick={launch}>
 					<MetroIcon name="play" />
 				</StartTile>
 				<StartTile title="Alarms" count={1} onClick={launch}>
@@ -95,36 +103,70 @@ const START_PAGES = { start: StartPage, application: ApplicationPage }
 export function StartScreen(): SpaElement {
 	return (
 		<demo-phone>
+			<PageGround />
 			<TurnstileView name={START} initial="start" pages={START_PAGES} feather />
 		</demo-phone>
 	)
 }
 
+/** Every kind of tile, each kind in a grid of its own. */
 export function TileSizes(): SpaElement {
 	return (
-		<demo-page>
-			<TileGrid>
-				<StartTile title="Medium">
-					<MetroIcon name="favorite" />
-				</StartTile>
-				<StartTile title="With a count" count={12} hue="green">
-					<MetroIcon name="download" />
-				</StartTile>
-				<StartTile size="wide" title="Wide" hue="red">
-					<MetroIcon name="search" />
-				</StartTile>
-				<LiveTile title="Frozen" frozen hue="indigo">
-					<MetroIcon name="list" />
-				</LiveTile>
-				<LiveTile
-					title="Live"
-					notification="live"
-					message="This one turns over when its turn comes."
-					hue="pink"
-				>
-					<MetroIcon name="edit" />
-				</LiveTile>
-			</TileGrid>
+		<demo-page data-wide>
+			<PageGround />
+			<PageHeader application="Tiles" title="sizes" />
+			<demo-row data-top>
+				<demo-stack>
+					<TextBlock variant="subtle">Medium and wide</TextBlock>
+					<TileGrid>
+						<StartTile title="Medium">
+							<MetroIcon name="favorite" />
+						</StartTile>
+						<StartTile title="With a count" count={12}>
+							<MetroIcon name="download" />
+						</StartTile>
+						<StartTile size="wide" title="Wide">
+							<MetroIcon name="search" />
+						</StartTile>
+						<StartTile title="A name too long for its tile">
+							<MetroIcon name="clock" />
+						</StartTile>
+						<StartTile title="A number">31</StartTile>
+					</TileGrid>
+				</demo-stack>
+				<demo-stack>
+					<TextBlock variant="subtle">People and documents</TextBlock>
+					<TileGrid>
+						<StartTile
+							title="Ana"
+							image={FACES[`Ana Ferreira`]}
+							sign="Ana Ferreira"
+						/>
+						<StartTile title="Kofi" sign="Kofi Mensah" />
+						<StartTile title="Sana" sign="Sana Qureshi" count={2} />
+						<StartTile title="Sheet 14" sign="Sheet 14" />
+					</TileGrid>
+				</demo-stack>
+				<demo-stack>
+					<TextBlock variant="subtle">Live</TextBlock>
+					<TileGrid>
+						<LiveTile title="Frozen" frozen>
+							<MetroIcon name="list" />
+						</LiveTile>
+						<LiveTile
+							title="Live"
+							notification="live"
+							message="This one turns over when its turn comes."
+						>
+							<MetroIcon name="edit" />
+						</LiveTile>
+						<LiveTile title="Messaging" frozen>
+							<MetroIcon name="mail" />
+						</LiveTile>
+						<LiveTile title="Pictures" image={DUSK} frozen />
+					</TileGrid>
+				</demo-stack>
+			</demo-row>
 		</demo-page>
 	)
 }

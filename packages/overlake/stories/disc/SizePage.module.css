@@ -1,0 +1,56 @@
+/* The frames ask it how wide it is, which is the window less its gutters. */
+size-page.class {
+	position: relative;
+	display: block;
+	box-sizing: border-box;
+	min-height: 100vh;
+	padding: var(--space-2);
+	isolation: isolate;
+	container-type: inline-size;
+	background: var(--bg-color);
+	color: var(--fg-color);
+
+	> nav {
+		position: relative;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 var(--space-2);
+		padding-bottom: var(--space-1);
+		font-size: var(--font-size-medium);
+		font-weight: var(--font-weight-medium);
+		line-height: 1.4;
+
+		> button {
+			appearance: none;
+			margin: 0;
+			padding: var(--space-half) 0;
+			border: 0;
+			background: none;
+			color: var(--fg-soft-1);
+			font: inherit;
+			cursor: pointer;
+
+			&:hover {
+				color: var(--fg-color);
+			}
+
+			&[aria-pressed="true"] {
+				color: var(--fg-color);
+				font-weight: var(--font-strong-medium);
+			}
+
+			&:focus-visible {
+				outline: 2px solid var(--color-accent);
+				outline-offset: 2px;
+			}
+		}
+	}
+
+	> page-frames {
+		position: relative;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-start;
+		gap: var(--space-3) var(--space-2);
+	}
+}
