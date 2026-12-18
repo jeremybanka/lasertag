@@ -20,10 +20,16 @@ list-picker.class {
 		margin: 0;
 		padding: 0;
 		border: var(--stroke) solid transparent;
-		background: var(--field-color);
+		/* The list is a ground, so it has grain; its items are not grained. */
+		position: relative;
+		background:
+			linear-gradient(var(--field-color), var(--field-color)),
+			var(--bg-color);
 		color: var(--field-ink);
 		list-style: none;
 		overflow: hidden;
+		isolation: isolate;
+		--grain-shown: var(--grain-display, block);
 		cursor: pointer;
 		outline: none;
 		touch-action: manipulation;
@@ -36,6 +42,7 @@ list-picker.class {
 		}
 
 		> li {
+			position: relative;
 			display: flex;
 			align-items: center;
 			height: var(--row);
@@ -64,6 +71,7 @@ list-picker.class {
 	}
 
 	&[data-disabled] > ul {
+		--grain-shown: none;
 		border-color: var(--fg-faint);
 		background: transparent;
 		color: var(--fg-faint);
@@ -92,10 +100,26 @@ list-picker.class {
 		isolation: isolate;
 
 		> header {
-			padding: calc(40 * var(--rpx)) var(--space-2) var(--space-2);
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			min-height: calc(96 * var(--rpx));
+			padding: calc(16 * var(--rpx)) var(--space-2) 0;
 			font-size: var(--font-size-normal);
 			font-weight: var(--font-strong-normal);
 			text-transform: uppercase;
+
+			/*
+			 * A phone has a back button to leave by. Where there is a mouse
+			 * there may be none, so the page has a way out of its own.
+			 */
+			> page-leave {
+				display: none;
+
+				@media (pointer: fine) {
+					display: block;
+				}
+			}
 		}
 
 		> main {
@@ -123,8 +147,19 @@ list-picker.class {
 					-webkit-user-select: none;
 					user-select: none;
 
+					/*
+					 * The page is glass, where the page's accent can be too
+					 * faint to read, and on a grey sky the accent is the ink.
+					 * So the chosen item is marked as a selection is anywhere:
+					 * a bar at its side, and heavier type.
+					 */
+					margin-inline-start: calc((var(--space-1) + var(--stroke)) * -1);
+					padding-inline-start: var(--space-1);
+					border-inline-start: var(--stroke) solid transparent;
+
 					&[aria-selected="true"] {
-						color: var(--color-accent);
+						border-inline-start-color: currentcolor;
+						font-weight: var(--font-strong-extra-large);
 					}
 
 					&:focus-visible {

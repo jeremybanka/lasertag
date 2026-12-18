@@ -32,9 +32,10 @@ text-block.class {
 		font-weight: var(--font-weight-large);
 	}
 
+	/* Barely larger than the text it heads, so it is strong, to lead it. */
 	&[data-variant="title-3"] {
 		font-size: var(--font-size-medium);
-		font-weight: var(--font-weight-medium);
+		font-weight: var(--font-strong-medium);
 	}
 
 	&[data-variant="extra-large"] {

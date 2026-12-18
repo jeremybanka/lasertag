@@ -29,6 +29,12 @@ list-row.class {
 			display: block;
 		}
 
+		> row-trail {
+			flex: none;
+			display: block;
+			margin-inline-start: auto;
+		}
+
 		> row-text {
 			display: block;
 			min-width: 0;

@@ -1,6 +1,12 @@
+/*
+ * The page's left edge is whatever holds the header: the application's name
+ * starts on it, and so does the page under the header. The title is set three
+ * units further out, which is where its first letter's ink meets that edge.
+ */
 page-header.class {
 	display: block;
-	padding: calc(17 * var(--rpx)) 0 calc(36 * var(--rpx)) var(--space-1);
+	padding: calc(17 * var(--rpx)) 0 calc(36 * var(--rpx));
+	container-type: inline-size;
 
 	> small {
 		display: block;
@@ -20,8 +26,31 @@ page-header.class {
 		color: var(--fg-color);
 		font-size: var(--font-size-extra-extra-large);
 		font-weight: var(--font-weight-extra-extra-large);
-		line-height: 1.15;
+		/* One height whatever the size, so a long title moves nothing under it. */
+		line-height: calc(82.8 * var(--rpx));
 		text-transform: lowercase;
 		white-space: nowrap;
+	}
+
+	/*
+	 * On a phone a title of more than thirteen letters would run off the
+	 * screen, so it steps down a size, and heavier with it so that its strokes
+	 * stay as they were.
+	 */
+	@container (width < 30rem) {
+		> h1[data-length="long"] {
+			font-size: calc(56 * var(--rpx));
+			font-weight: 245;
+		}
+
+		> h1[data-length="longer"] {
+			font-size: calc(48 * var(--rpx));
+			font-weight: 280;
+		}
+
+		> h1[data-length="longest"] {
+			font-size: calc(36 * var(--rpx));
+			font-weight: 320;
+		}
 	}
 }

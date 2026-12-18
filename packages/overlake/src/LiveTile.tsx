@@ -22,6 +22,11 @@ import { tilt } from "./tilt.ts"
  * A tile that surfaces new information by itself. Its title block slides over
  * its artwork, and, when it has a `message`, it turns over to show it.
  *
+ * Its name is always in its lower left corner, as a Start tile's is, except
+ * while the title block has the tile. While the block is half way over, the
+ * artwork draws back into the half it leaves, whole. A title too long for
+ * the block at full size is set smaller, never cut off.
+ *
  * `image` is a photograph, or several: given a list, the tile goes through
  * them, each drifting slowly, before its title comes over.
  *
@@ -72,7 +77,7 @@ export function LiveTile(
 					<tile-front>
 						<SkyWindow depth="tile" />
 						<tile-panel>
-							<tile-title>
+							<tile-title style={{ "--title-length": props.title.length }}>
 								<strong>{props.title}</strong>
 							</tile-title>
 							{getImages().length > 0 ? (
@@ -93,6 +98,9 @@ export function LiveTile(
 							) : (
 								<tile-art>{props.children}</tile-art>
 							)}
+							<small data-picture={getImages().length > 0 ? `` : undefined}>
+								{props.title}
+							</small>
 						</tile-panel>
 					</tile-front>
 					<tile-back>

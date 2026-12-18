@@ -1,7 +1,8 @@
 /*
- * The system tray: 32 pixels high and opaque, in the page's own colors. The
- * clock always shows at the right. The indicators wait above the bar and
- * slide down into it when it is tapped; the progress text gives way to them.
+ * The system tray: 32 pixels high and opaque, in the page's own colors and
+ * grained as the page is. The clock always shows at the right. The indicators
+ * wait above the bar and slide down into it when it is tapped; the progress
+ * text gives way to them.
  */
 status-bar.class {
 	position: relative;
@@ -13,10 +14,26 @@ status-bar.class {
 	overflow: hidden;
 	background: var(--bg-color);
 	color: var(--fg-color);
+	isolation: isolate;
+
+	/* The bar is a ground, so it has grain, under everything it shows. */
+	> tray-ground {
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		/* Grain can only be taken from a solid ground, so the color is here too. */
+		background: var(--bg-color);
+		--grain-shown: var(--grain-display, block);
+	}
 	font-size: var(--font-size-normal);
 	font-weight: var(--font-weight-normal);
 	line-height: 1;
 	cursor: default;
+
+	&:focus-visible {
+		outline: var(--stroke) solid var(--color-accent);
+		outline-offset: calc(var(--stroke) * -1);
+	}
 	-webkit-user-select: none;
 	user-select: none;
 

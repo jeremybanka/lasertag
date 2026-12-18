@@ -389,6 +389,11 @@ pairs of tokens carry what "accent" used to do alone:
   on tiles. Grain belongs to a surface, so each `NoiseGrain` has its own. A
   `StartTile` carries one, which `data-grain="off"` on any element around it
   cleans, and which steps aside for the glass's own where the tile is a window.
+  Grounds carry grain and marks do not. A ground is something else lies on:
+  the page, a sheet, glass, a tile, a field, a popup, a bar. A mark is what
+  lies there: type, an icon, a sign, a cross, a picture, the fill of a button
+  or a switch, a selection. So a text field and a context menu are grained,
+  and the words in them are not.
   The page is the application's, so its grain is asked for: `PageGround`
   (experimental), first in a page, lies behind everything else there.
   The noise is drawn once to a picture, which every grain then copies, since

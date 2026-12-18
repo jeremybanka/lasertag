@@ -285,14 +285,14 @@ Sizes are exact minified and level-9 gzip JavaScript byte counts. Declarations, 
 
 | Import                 | Minified JS |  Gzip JS |
 | ---------------------- | ----------: | -------: |
-| `overlake`             |   154,446 B | 58,723 B |
+| `overlake`             |   158,444 B | 60,103 B |
 | `overlake/foundations` |    20,065 B |  7,508 B |
 
 ### Usage examples
 
 | Recipe       | Entry                       | Minified JS |  Gzip JS |
 | ------------ | --------------------------- | ----------: | -------: |
-| start screen | `examples/start-screen.tsx` |    67,901 B | 27,494 B |
+| start screen | `examples/start-screen.tsx` |    68,273 B | 27,645 B |
 
 Report maintained with [tonnage](https://github.com/jeremybanka/tonnage).
 
@@ -433,6 +433,11 @@ pairs of tokens carry what "accent" used to do alone:
   on tiles. Grain belongs to a surface, so each `NoiseGrain` has its own. A
   `StartTile` carries one, which `data-grain="off"` on any element around it
   cleans, and which steps aside for the glass's own where the tile is a window.
+  Grounds carry grain and marks do not. A ground is something else lies on:
+  the page, a sheet, glass, a tile, a field, a popup, a bar. A mark is what
+  lies there: type, an icon, a sign, a cross, a picture, the fill of a button
+  or a switch, a selection. So a text field and a context menu are grained,
+  and the words in them are not.
   The page is the application's, so its grain is asked for: `PageGround`
   (experimental), first in a page, lies behind everything else there.
   The noise is drawn once to a picture, which every grain then copies, since

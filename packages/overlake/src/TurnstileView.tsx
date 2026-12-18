@@ -44,8 +44,9 @@ export type PageTransition =
  *
  * Navigation lives in `turnstileAtoms` under this view's `name`. Any component
  * can move the view with `turnstileForward` or `turnstileBackward`. If the
- * keys were on the page that left, they go to the first control of the page
- * that arrives, once it has.
+ * keys were on the page that left, they go to the page that arrives, once it
+ * has: to its first control going forward, and going back to the control
+ * that was pressed to leave it.
  */
 export function TurnstileView(
 	props: ForwardableProps<{
@@ -71,6 +72,8 @@ export function TurnstileView(
 	let view: HTMLElement | null = null
 	// The last thing pressed inside the view: going forward, it leaves last.
 	let pressed: Element | null = null
+	// The control each page was left by, to give the keys back to on return.
+	const leftBy = new Map<string, HTMLElement>()
 	onCommit(getNavigation, (navigation, was) => {
 		const cause = pressed
 		pressed = null
@@ -83,23 +86,46 @@ export function TurnstileView(
 		const left =
 			had === document.body ||
 			(had !== null && view.contains(had) && !incoming?.contains(had))
-		if (was !== undefined && incoming !== null && left) {
-			void settled(view).then(() => {
-				if (
-					document.activeElement === document.body ||
-					document.activeElement === had
-				) {
-					focusFirst(incoming)
-				}
-			})
+		const departed = navigation.from || props.initial
+		if (was !== undefined && navigation.direction === `forward`) {
+			const control =
+				cause?.closest<HTMLElement>(`button, a[href], [tabindex]`) ??
+				(had instanceof HTMLElement && had !== document.body ? had : null)
+			if (control !== null && !incoming?.contains(control)) {
+				leftBy.set(departed, control)
+			}
 		}
-		if (!feathered()) return
+		const takeKeys = (): void => {
+			if (incoming === null) return
+			if (
+				document.activeElement !== document.body &&
+				document.activeElement !== had
+			) {
+				return
+			}
+			const before =
+				navigation.direction === `backward`
+					? leftBy.get(navigation.page || props.initial)
+					: undefined
+			if (before?.isConnected === true && incoming.contains(before)) {
+				before.focus({ preventScroll: true })
+				if (document.activeElement === before) return
+			}
+			focusFirst(incoming)
+		}
+		const keys = was !== undefined && incoming !== null && left
+		if (!feathered()) {
+			if (keys) void settled(view).then(takeKeys)
+			return
+		}
+		// A feathered turn is driven frame by frame, so it says when it is over.
 		return featherTurnstile(
 			view,
 			view.querySelector<HTMLElement>(`:scope > section[data-state="out"]`),
-			view.querySelector<HTMLElement>(`:scope > section[data-state="in"]`),
+			incoming,
 			navigation.direction,
 			cause,
+			keys ? takeKeys : undefined,
 		)
 	})
 	return (

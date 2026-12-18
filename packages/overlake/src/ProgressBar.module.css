@@ -1,3 +1,4 @@
+/* cspell:ignore nums */
 /*
  * The indeterminate bar is five 4 by 4 dots on a 4.4 second loop, each starting
  * 200ms after the last. A dot runs to a third of the width in 500ms (an
@@ -5,27 +6,68 @@
  * then leaves in 500ms (the matching ease-in).
  */
 progress-bar.class {
+	--bar-line: var(--color-fill);
 	display: block;
 
+	&[data-stopped="paused"] {
+		--bar-line: var(--fg-soft-2);
+	}
+
+	&[data-stopped="failed"] {
+		--bar-line: var(--color-error);
+	}
+
+	> bar-caption {
+		display: flex;
+		align-items: baseline;
+		gap: var(--space-1);
+		margin-bottom: var(--space-half);
+		font-size: var(--font-size-normal);
+		font-weight: var(--font-weight-normal);
+		line-height: 1.2;
+
+		> span {
+			flex: 1;
+			min-width: 0;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+
+		> em {
+			color: var(--bar-line);
+			font-style: normal;
+		}
+
+		> b {
+			font-weight: var(--font-strong-normal);
+			font-variant-numeric: tabular-nums;
+		}
+	}
+
+	/*
+	 * The track is the ink at a fifth: enough to see where the line is going
+	 * on any sky, and well short of the line itself.
+	 */
 	> progress {
 		appearance: none;
 		display: block;
 		width: 100%;
 		height: calc(4 * var(--rpx));
 		border: 0;
-		background: color-mix(in srgb, var(--color-fill) 20%, transparent);
-		color: var(--color-fill);
+		background: var(--border-soft-2);
+		color: var(--bar-line);
 
 		&::-webkit-progress-bar {
 			background: transparent;
 		}
 
 		&::-webkit-progress-value {
-			background: var(--color-fill);
+			background: var(--bar-line);
 		}
 
 		&::-moz-progress-bar {
-			background: var(--color-fill);
+			background: var(--bar-line);
 		}
 	}
 

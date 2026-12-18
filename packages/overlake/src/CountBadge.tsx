@@ -2,7 +2,7 @@ import type { ForwardableProps, SpaElement } from "@atom.io/spa"
 
 import css from "./CountBadge.module.css"
 
-/** A number, or a very short word, in an accent-colored disc. */
+/** A number, or a very short word, in a small block of the fill color: square, as every corner is. */
 export function CountBadge(
 	props: ForwardableProps<{
 		count: number | string

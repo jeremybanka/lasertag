@@ -17,8 +17,9 @@ context-menu.class {
 	}
 
 	> dialog {
+		--menu-width: min(calc(480 * var(--rpx)), 100vw);
 		position: fixed;
-		width: min(calc(480 * var(--rpx)), 100vw);
+		width: var(--menu-width);
 		max-width: none;
 		max-height: none;
 		margin: 0;
@@ -59,13 +60,18 @@ context-menu.class {
 		> menu {
 			margin: 0;
 			padding: calc(18 * var(--rpx)) 0 calc(28 * var(--rpx));
+			/* The sheet is a ground, so it is grained; its words are not. */
+			position: relative;
 			background: var(--fg-color);
 			list-style: none;
+			isolation: isolate;
+			--grain-shown: var(--grain-display, block);
 			transform-origin: center top;
 			animation: unfold 420ms linear both;
 
 			> li > button {
 				appearance: none;
+				position: relative;
 				display: block;
 				width: 100%;
 				margin: 0;

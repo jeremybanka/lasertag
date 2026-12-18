@@ -34,6 +34,27 @@ void describe(`crosses`, () => {
 		assert.equal((Math.min(...xs) + Math.max(...xs)) / 2, 150)
 		assert.equal(xs[1]! - xs[0]!, 64)
 	})
+	void test(`told where it is, every stroke starts on a whole pixel`, () => {
+		const origin = [91.83, 288.4] as const
+		const path = crossPath({
+			width: 734.72,
+			height: 432.3,
+			columns: 3,
+			rows: 3,
+			size: 28,
+			stroke: 2,
+			origin,
+		})
+		const starts = [...path.matchAll(/M([\d.-]+) ([\d.-]+)/g)]
+		assert.equal(starts.length, 9)
+		for (const [, x = ``, y = ``] of starts) {
+			// A cross starts at the top of its upright stroke.
+			const across = origin[0] + Number(x)
+			const down = origin[1] + Number(y)
+			assert.ok(Math.abs(across - Math.round(across)) < 1e-6, `x ${across}`)
+			assert.ok(Math.abs(down - Math.round(down)) < 1e-6, `y ${down}`)
+		}
+	})
 	void test(`nothing is drawn before there is room`, () => {
 		assert.equal(crossPath({ ...box, width: 0, columns: 2, rows: 2 }), ``)
 	})

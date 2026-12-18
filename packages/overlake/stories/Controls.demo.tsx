@@ -1,5 +1,5 @@
 import type { SpaElement } from "@atom.io/spa"
-import { onMount } from "@atom.io/spa"
+import { onMount, useGetter, useSetter } from "@atom.io/spa"
 import { setState } from "atom.io"
 
 import { AutoCompleteBox } from "../src/AutoCompleteBox.tsx"
@@ -22,8 +22,11 @@ import { TimePicker } from "../src/TimePicker.tsx"
 import { TimeSpanPicker } from "../src/TimeSpanPicker.tsx"
 import { ToggleSwitch } from "../src/ToggleSwitch.tsx"
 import { PageGround } from "../src/PageGround.tsx"
+import { lastActionAtom, pinnedAtom } from "./demo-state.ts"
 
 export function Buttons(): SpaElement {
+	const isPinned = useGetter(pinnedAtom)
+	const setPinned = useSetter(pinnedAtom)
 	return (
 		<demo-page>
 			<PageGround />
@@ -35,10 +38,25 @@ export function Buttons(): SpaElement {
 				<PushButton disabled>disabled</PushButton>
 			</demo-row>
 			<PushButton stretch>sign in</PushButton>
+			<TextBlock variant="subtle">
+				A label longer than its button wraps
+			</TextBlock>
+			<PushButton stretch>
+				turn off wi-fi and bluetooth until tomorrow morning
+			</PushButton>
 			<demo-row>
 				<IconButton icon="add" label="new" />
 				<IconButton icon="search" label="search" />
-				<IconButton icon="favorite" label="pin" showLabel />
+				<IconButton
+					icon="favorite"
+					label={isPinned() ? `pinned` : `pin`}
+					showLabel
+					pressed={isPinned()}
+					onClick={() => {
+						setPinned((pinned) => !pinned)
+					}}
+				/>
+				<IconButton icon="edit" label="edit" showLabel />
 				<IconButton icon="delete" label="delete" showLabel disabled />
 			</demo-row>
 			<LinkButton href="https://jeremybanka.com/sound-and-vision">
@@ -49,6 +67,8 @@ export function Buttons(): SpaElement {
 }
 
 export function Inputs(): SpaElement {
+	const getAction = useGetter(lastActionAtom)
+	const setAction = useSetter(lastActionAtom)
 	return (
 		<demo-page>
 			<PageGround />
@@ -64,7 +84,14 @@ export function Inputs(): SpaElement {
 				header="Search"
 				type="search"
 				placeholder="mail, people, places"
-				action={{ icon: `search`, label: `search`, onClick: () => {} }}
+				description={`Last search: ${getAction()}`}
+				action={{
+					icon: `search`,
+					label: `search`,
+					onClick: (text) => {
+						setAction(text === `` ? `nothing yet` : text)
+					},
+				}}
 			/>
 			<AutoCompleteBox
 				header="To"

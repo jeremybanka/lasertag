@@ -64,7 +64,7 @@ push-button.class {
 
 		&:active {
 			background: var(--color-error);
-			color: #fff;
+			color: var(--bg-color);
 		}
 	}
 }

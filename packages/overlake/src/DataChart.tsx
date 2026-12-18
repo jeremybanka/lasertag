@@ -43,13 +43,12 @@ function textWidth(text: string, font: number): number {
  * The figures for one category are read out above the plot in large light
  * type, values first: the last category's at rest, and whichever one a finger
  * or the pointer is over, or the arrow keys have reached. The numbers button
- * swaps the plot for a `DataTable` of every figure. With two series or more a
- * legend names them, and lines with no more than four also carry their
- * names at their ends where those do not collide.
+ * swaps the plot for a `DataTable` of every figure. Two series or more are
+ * named: lines with no more than four at their own ends, where those do not
+ * collide, and anything else in a legend under the plot. Never both.
  *
  * Up to five series take their own colors, the same five in the same order
- * every time, chosen to stay apart for color-blind readers on dark and light
- * pages; a sixth and after are grey. Red, orange and green are left out, as
+ * every time, each as the sky casts it; a sixth and after are grey. Red, orange and green are left out, as
  * they mean error, warning and success here. `area` washes the space under
  * each line with its color.
  */
@@ -355,10 +354,12 @@ export function DataChart(
 								<path data-line="" d={path(series)} />
 							) : null}
 							{props.kind === `line` && series.values[at()] !== undefined ? (
-								<circle
-									cx={plot().x(at())}
-									cy={plot().y(series.values[at()] ?? 0)}
-									r={4}
+								<rect
+									data-point=""
+									x={plot().x(at()) - 4}
+									y={plot().y(series.values[at()] ?? 0) - 4}
+									width={8}
+									height={8}
 								/>
 							) : null}
 						</g>
@@ -375,7 +376,7 @@ export function DataChart(
 					))}
 				</svg>
 			)}
-			{many() ? (
+			{many() && plot().names.length === 0 ? (
 				<chart-legend>
 					{props.series.map((series, index) => (
 						<span key={index} style={seriesColor(index)}>
