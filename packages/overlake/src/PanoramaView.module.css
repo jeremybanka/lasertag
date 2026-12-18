@@ -104,7 +104,9 @@ panorama-view.class {
 @keyframes backdrop-pan {
 	to {
 		transform: translateX(
-			calc(var(--backdrop-travel, 100% - 80cqw) * var(--pan-fraction) * -1)
+			calc(
+				var(--backdrop-travel, calc(100% - 80cqw)) * var(--pan-fraction) * -1
+			)
 		);
 	}
 }
