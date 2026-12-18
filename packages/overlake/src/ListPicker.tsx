@@ -152,7 +152,9 @@ export function ListPicker(
 					onKeyDown={(event) => {
 						if (event.key !== `Enter` && event.key !== ` `) return
 						const at = options().findIndex((item) => item.matches(`:focus`))
-						if (at !== -1) take(at)
+						// On the cancel button, the key is the button's.
+						if (at === -1) return
+						take(at)
 						event.preventDefault()
 					}}
 				>
