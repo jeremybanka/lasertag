@@ -37,7 +37,7 @@
 	"devDependencies": {
 		"@atom.io/spa": "0.0.17",
 		"@floating-ui/dom": "1.8.0",
-		"@playwright/test": "1.66.0",
+		"@playwright/test": "1.66.1",
 		"@storybook/addon-docs": "11.0.7",
 		"@storybook/html-vite": "11.0.7",
 		"@types/node": "26.6.12",
