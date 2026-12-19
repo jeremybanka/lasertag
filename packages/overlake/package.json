@@ -48,7 +48,7 @@
 		"jiti": "2.7.0",
 		"lasertag": "workspace:*",
 		"storybook": "11.0.7",
-		"tonnage": "0.5.2",
+		"tonnage": "0.5.3",
 		"typescript": "7.1.2",
 		"vite": "catalog:"
 	},
