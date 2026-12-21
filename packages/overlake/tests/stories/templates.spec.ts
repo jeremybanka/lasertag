@@ -361,3 +361,89 @@ test.describe(`goods yard`, () => {
 		expect(await runsOver(page)).toBe(false)
 	})
 })
+
+test.describe(`ridership`, () => {
+	test(`a breakdown's row narrows the whole report, and a second press lets it go`, async ({
+		page,
+	}) => {
+		await open(page, `ridership`, 1440)
+		const journeys = page.locator(`ride-figures > button`).first().locator(`b`)
+		const all = await journeys.textContent()
+		await page
+			.locator(`ride-breakdown button`)
+			.filter({ hasText: `Night mail` })
+			.click()
+		await expect(journeys).not.toHaveText(all ?? ``)
+		await expect(
+			page.getByRole(`button`, { name: `line: Night mail` }),
+		).toBeVisible()
+		const lines = page.locator(`ride-breakdown`).first().locator(`button`)
+		await expect(lines).toHaveCount(1)
+		await lines.first().click()
+		await expect(journeys).toHaveText(all ?? ``)
+		await expect(lines).toHaveCount(7)
+	})
+
+	test(`the figures choose the chart, and the keys read along it`, async ({
+		page,
+	}) => {
+		await open(page, `ridership`, 1440)
+		const said = page.locator(`ride-chart > p`)
+		await page.keyboard.press(`4`)
+		await expect(page.locator(`ride-figures > button`).nth(3)).toHaveAttribute(
+			`aria-pressed`,
+			`true`,
+		)
+		await page.keyboard.press(`h`)
+		await expect(said).toHaveText(/^18 dec: \d+\.\d%, against \d+\.\d%$/)
+		await page.keyboard.press(`h`)
+		await expect(said).toHaveText(/^17 dec:/)
+		await expect(page.locator(`chart-reading`)).toBeVisible()
+		await page.keyboard.press(`Escape`)
+		await expect(page.locator(`chart-reading`)).toHaveCount(0)
+	})
+
+	test(`today is compared with the same hours, and labelled across the whole day`, async ({
+		page,
+	}) => {
+		await open(page, `ridership`, 1440)
+		await page.keyboard.press(`q`)
+		await page.keyboard.press(`q`)
+		await expect(page.locator(`chart-labels > small`).last()).toHaveText(
+			`23:00`,
+		)
+		const change = await page
+			.locator(`ride-figures > button`)
+			.first()
+			.locator(`span`)
+			.textContent()
+		expect(
+			Math.abs(Number.parseInt((change ?? ``).replace(`−`, `-`), 10)),
+		).toBeLessThan(25)
+	})
+
+	test(`the breakdowns are whole columns, three, two or one`, async ({
+		page,
+	}) => {
+		for (const [width, columns] of [
+			[1440, 3],
+			[834, 2],
+			[390, 1],
+		] as const) {
+			await open(page, `ridership`, width)
+			const tops = await page
+				.locator(`ride-breakdown`)
+				.evaluateAll((all) =>
+					all.map((each) => Math.round(each.getBoundingClientRect().top)),
+				)
+			expect(tops.filter((top) => top === tops[0]).length).toBe(columns)
+			// Nothing in the report lies over anything else.
+			const chart = await page.locator(`ride-chart`).boundingBox()
+			const first = await page.locator(`ride-breakdown`).first().boundingBox()
+			expect((chart?.y ?? 0) + (chart?.height ?? 0)).toBeLessThanOrEqual(
+				(first?.y ?? 0) + 1,
+			)
+			expect(await runsOver(page)).toBe(false)
+		}
+	})
+})

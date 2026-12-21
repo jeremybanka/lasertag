@@ -2,6 +2,7 @@ import type { SpaElement } from "@atom.io/spa"
 
 import { Dispatch } from "./templates/dispatch/Dispatch.tsx"
 import { GoodsYard } from "./templates/goods-yard/GoodsYard.tsx"
+import { Ridership } from "./templates/ridership/Ridership.tsx"
 import { SignalBox } from "./templates/signal-box/SignalBox.tsx"
 
 /** Signal box, live: a request arrives every little while. */
@@ -32,4 +33,9 @@ export function GoodsYardOrders(): SpaElement {
 /** Goods yard, at its goods: a good opens in the desk's form rows. */
 export function GoodsYardGoods(): SpaElement {
 	return <GoodsYard view="goods" />
+}
+
+/** Ridership, over the last thirty days. */
+export function RidershipMonth(): SpaElement {
+	return <Ridership />
 }

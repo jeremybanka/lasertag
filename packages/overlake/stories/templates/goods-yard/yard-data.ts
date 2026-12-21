@@ -195,7 +195,7 @@ export function makeYard(seed = 5): Yard {
 			id: `C${String(customers.length + 1).padStart(3, `0`)}`,
 			name,
 			town: PLACES[Math.floor(roll(n, 6) * PLACES.length)] ?? `Saltings`,
-			group: since < 40 ? `new` : roll(n, 7) < 0.3 ? `lapsed` : `regular`,
+			group: since < 40 ? `new` : `regular`,
 			since,
 		})
 	}
@@ -241,6 +241,13 @@ export function makeYard(seed = 5): Yard {
 		})
 	}
 	orders.sort((a, b) => a.ago - b.ago || Number(b.id) - Number(a.id))
+	// Lapsed is a regular who has not ordered for a month and a half.
+	for (const customer of customers) {
+		if (customer.group === `new`) continue
+		const last =
+			orders.find((order) => order.customer === customer.id)?.ago ?? Infinity
+		customer.group = last > 45 ? `lapsed` : `regular`
+	}
 	const reviews: Review[] = []
 	for (let n = 0; n < 72; n++) {
 		const [stars, text] =

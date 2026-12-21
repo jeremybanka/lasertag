@@ -1,0 +1,99 @@
+ride-chart.class {
+	display: grid;
+	grid-template-rows: auto minmax(0, 1fr) auto;
+	min-height: 0;
+	font-size: var(--font-size-small);
+	font-weight: var(--font-weight-small);
+	/* cspell:ignore nums */
+	font-variant-numeric: tabular-nums;
+
+	/* What the chart is of, or what the point being read says. */
+	> p {
+		margin: 0 0 var(--space-half);
+		color: var(--fg-soft-1);
+		font-size: var(--font-size-normal);
+		font-weight: var(--font-weight-normal);
+	}
+
+	> chart-plot {
+		position: relative;
+		display: block;
+		min-height: calc(180 * var(--rpx));
+		/* The line runs right to its ends: the pointer finds the last point. */
+		touch-action: pan-y;
+		cursor: crosshair;
+
+		> small {
+			position: absolute;
+			top: 0;
+			left: 0;
+			color: var(--fg-soft-2);
+			font-size: inherit;
+			line-height: 1;
+		}
+
+		> svg {
+			position: absolute;
+			inset: 0;
+			width: 100%;
+			height: 100%;
+			overflow: visible;
+
+			> path {
+				fill: none;
+				vector-effect: non-scaling-stroke;
+			}
+
+			> path[data-of="area"] {
+				fill: color-mix(in oklab, var(--color-accent) 16%, transparent);
+			}
+
+			> path[data-of="before"] {
+				stroke: var(--fg-soft-2);
+				stroke-dasharray: 4 4;
+				stroke-width: 1.5px;
+			}
+
+			> path[data-of="now"] {
+				stroke: var(--color-accent);
+				stroke-linejoin: round;
+				stroke-width: 2.5px;
+			}
+		}
+
+		/* The point being read: a hairline the height of the chart, and a dot. */
+		> chart-reading {
+			position: absolute;
+			top: 0;
+			bottom: 0;
+			left: calc(var(--x) * 100%);
+			width: 0;
+			border-left: var(--stroke) solid var(--fg-color);
+
+			&::after {
+				content: "";
+				position: absolute;
+				left: calc(-5 * var(--rpx) - var(--stroke) / 2);
+				bottom: calc(var(--y) * 100% - 5 * var(--rpx));
+				width: calc(10 * var(--rpx));
+				height: calc(10 * var(--rpx));
+				background: var(--color-accent);
+				box-shadow: 0 0 0 var(--stroke) var(--bg-color);
+			}
+		}
+	}
+
+	/* The start, the middle and the end of the range, under the chart. */
+	> chart-labels {
+		display: flex;
+		justify-content: space-between;
+		padding-top: var(--space-half);
+		border-top: var(--stroke) solid
+			color-mix(in srgb, var(--fg-color) 22%, transparent);
+		color: var(--fg-soft-2);
+
+		> small {
+			font-size: inherit;
+		}
+	}
+}
