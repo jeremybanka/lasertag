@@ -71,7 +71,7 @@ export function DispatchBoard(): SpaElement {
 				})
 				observer.observe(element)
 			}}
-			onPointerOver={rows.onPointerOver}
+			onPointerMove={rows.onPointerMove}
 			onClick={rows.onClick}
 		>
 			{columns().map((status) => (

@@ -126,8 +126,12 @@ test.describe(`signal box`, () => {
 	}) => {
 		await open(page, `signal-box`, 1440)
 		const list = page.locator(`signal-list > ol`)
-		await list.evaluate((element) => {
+		// As a reader scrolls: the list hears it on the next frame.
+		await list.evaluate(async (element) => {
 			element.scrollTop = 600
+			await new Promise((done) =>
+				requestAnimationFrame(() => requestAnimationFrame(done)),
+			)
 		})
 		const reading = page.locator(`signal-row`).nth(30)
 		const id = await reading.getAttribute(`data-id`)
@@ -260,5 +264,100 @@ test.describe(`dispatch`, () => {
 		await expect(
 			page.locator(`dispatch-row`).nth(0).locator(`i`),
 		).toHaveAttribute(`data-priority`, `urgent`)
+	})
+})
+
+test.describe(`goods yard`, () => {
+	test(`each book keeps its own filters and cursor`, async ({ page }) => {
+		await open(page, `goods-yard`, 1440)
+		await page.getByRole(`button`, { name: `state: any` }).click()
+		await page.getByRole(`menuitem`, { name: `shipped` }).click()
+		// The menu has the keys until it has folded away.
+		await expect(page.locator(`dialog[open]`)).toHaveCount(0)
+		for (const state of await page
+			.locator(`ledger-table li[data-id] > span:nth-child(5)`)
+			.allTextContents()) {
+			expect(state).toBe(`shipped`)
+		}
+		await page.keyboard.press(`j`)
+		const cursor = await page
+			.locator(`ledger-table li[data-cursor]`)
+			.getAttribute(`data-id`)
+		await page.keyboard.press(`e`)
+		await expect(page.getByRole(`button`, { name: `kind: any` })).toBeVisible()
+		await page.keyboard.press(`q`)
+		await expect(
+			page.getByRole(`button`, { name: `state: shipped` }),
+		).toBeVisible()
+		await expect(page.locator(`ledger-table li[data-cursor]`)).toHaveAttribute(
+			`data-id`,
+			cursor ?? ``,
+		)
+	})
+
+	test(`v moves the selected orders on, and s sets their state from the bar`, async ({
+		page,
+	}) => {
+		await open(page, `goods-yard`, 1440)
+		const state = (id: string) =>
+			page.locator(`ledger-table li[data-id="${id}"] > span:nth-child(5)`)
+		const first = await page
+			.locator(`ledger-table li[data-id]`)
+			.nth(0)
+			.getAttribute(`data-id`)
+		const second = await page
+			.locator(`ledger-table li[data-id]`)
+			.nth(1)
+			.getAttribute(`data-id`)
+		await expect(state(first ?? ``)).toHaveText(`ordered`)
+		await page.keyboard.press(`x`)
+		await page.keyboard.press(`j`)
+		await page.keyboard.press(`x`)
+		await page.keyboard.press(`v`)
+		await expect(state(first ?? ``)).toHaveText(`shipped`)
+		await expect(state(second ?? ``)).toHaveText(`shipped`)
+		await page.keyboard.press(`s`)
+		await page
+			.locator(`frame-choice`)
+			.getByRole(`button`, { name: `cancelled` })
+			.click()
+		await expect(state(second ?? ``)).toHaveText(`cancelled`)
+	})
+
+	test(`a good is changed in the desk's form rows, and kept only when kept`, async ({
+		page,
+	}) => {
+		await open(page, `goods-yard-stock`, 1440)
+		await page.keyboard.press(`Enter`)
+		const sheet = page.locator(`record-sheet`)
+		await expect(sheet).toBeVisible()
+		const name = sheet.getByRole(`textbox`, { name: `name` })
+		await name.fill(`Night mail to the north, large print`)
+		const row = page.locator(`ledger-table li[data-id]`).nth(0)
+		await expect(row).toContainText(`Night mail to the north, print`)
+		await sheet.getByRole(`button`, { name: `keep` }).click()
+		await expect(row).toContainText(`Night mail to the north, large print`)
+	})
+
+	test(`reviews are let through and turned away from their sheet`, async ({
+		page,
+	}) => {
+		await open(page, `goods-yard`, 1440)
+		await page
+			.locator(`template-frame > header > nav > button`)
+			.filter({ hasText: `reviews` })
+			.click()
+		await page.getByRole(`button`, { name: `state: any` }).click()
+		await page.getByRole(`menuitem`, { name: `waiting` }).click()
+		const before = await page.locator(`ledger-table li[data-id]`).count()
+		await page.keyboard.press(`Enter`)
+		await page
+			.locator(`record-sheet`)
+			.getByRole(`button`, { name: /turn it away/ })
+			.click()
+		await expect(page.locator(`ledger-table li[data-id]`)).toHaveCount(
+			before - 1,
+		)
+		expect(await runsOver(page)).toBe(false)
 	})
 })

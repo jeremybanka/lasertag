@@ -1,6 +1,7 @@
 import type { SpaElement } from "@atom.io/spa"
 
 import { Dispatch } from "./templates/dispatch/Dispatch.tsx"
+import { GoodsYard } from "./templates/goods-yard/GoodsYard.tsx"
 import { SignalBox } from "./templates/signal-box/SignalBox.tsx"
 
 /** Signal box, live: a request arrives every little while. */
@@ -21,4 +22,14 @@ export function DispatchList(): SpaElement {
 /** Dispatch, as a board: a column for each status. */
 export function DispatchBoard(): SpaElement {
 	return <Dispatch layout="board" />
+}
+
+/** Goods yard, at its orders. */
+export function GoodsYardOrders(): SpaElement {
+	return <GoodsYard />
+}
+
+/** Goods yard, at its goods: a good opens in the desk's form rows. */
+export function GoodsYardGoods(): SpaElement {
+	return <GoodsYard view="goods" />
 }

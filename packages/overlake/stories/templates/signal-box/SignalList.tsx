@@ -1,5 +1,5 @@
 import type { SpaElement } from "@atom.io/spa"
-import { onCommit, useGetter, useSetter } from "@atom.io/spa"
+import { onCleanup, onCommit, useGetter, useSetter } from "@atom.io/spa"
 import { setState } from "atom.io"
 
 import type { Signal } from "./signal-data.ts"
@@ -23,8 +23,9 @@ const FRESH = 1500
  * new requests are counted on a line at the top, and a press on it goes up
  * to them.
  *
- * The pointer moves the cursor as it passes; the keys move it and bring it
- * into view. A press, or Enter, opens a request beside the list.
+ * The pointer moves the cursor as it moves over a row (a row that comes
+ * to lie under a still pointer does not take it); the keys move it and
+ * bring it into view. A press, or Enter, opens a request beside the list.
  */
 export function SignalList(): SpaElement {
 	const getShown = useGetter(shownSignalsSelector)
@@ -33,6 +34,8 @@ export function SignalList(): SpaElement {
 	const getOpen = useGetter(signalOpenAtom)
 	const getSeen = useGetter(signalSeenAtom)
 	let list: HTMLElement | null = null
+	/** The reader's row, while they are away from the top (`noteAnchor`). */
+	let anchor: { id: string; offset: number } | undefined
 
 	const atTop = (): boolean => (list?.scrollTop ?? 0) < 4
 	const newest = (): number => getShown()[0]?.at ?? 0
@@ -45,14 +48,50 @@ export function SignalList(): SpaElement {
 		}
 		return count
 	}
+	// Straight to the top: a glide there would be stopped by what arrives.
 	const goUp = (): void => {
-		list?.scrollTo({ top: 0, behavior: `smooth` })
+		anchor = undefined
+		if (list !== null) list.scrollTop = 0
 		setState(signalSeenAtom, newest())
 	}
 
+	/**
+	 * The row at the top of the view, and how far below the top it was, kept
+	 * as the reader scrolls. When requests arrive above it, the list is moved
+	 * so that row is where it was: the browser's own anchoring cannot be
+	 * relied on to do it every time.
+	 */
+	const noteAnchor = (): void => {
+		if (list === null || atTop()) {
+			anchor = undefined
+			return
+		}
+		const head = list.firstElementChild?.getBoundingClientRect().height ?? 0
+		for (const row of list.querySelectorAll<HTMLElement>(`[data-id]`)) {
+			if (row.offsetTop + row.offsetHeight > list.scrollTop + head) {
+				anchor = {
+					id: row.dataset[`id`] ?? ``,
+					offset: row.offsetTop - list.scrollTop,
+				}
+				return
+			}
+		}
+	}
+
+	// Away from the top, the reader's row stays put as rows go in above it.
+	const keepPlace = (): void => {
+		if (anchor === undefined || list === null) return
+		const row = list.querySelector<HTMLElement>(`[data-id="${anchor.id}"]`)
+		if (row !== null) list.scrollTop = row.offsetTop - anchor.offset
+	}
+	const watcher = new MutationObserver(keepPlace)
+	onCleanup(() => {
+		watcher.disconnect()
+	})
+
 	// At the top, what arrives is seen as it arrives.
 	onCommit(newest, (at) => {
-		if (atTop()) setState(signalSeenAtom, at)
+		if (anchor === undefined && atTop()) setState(signalSeenAtom, at)
 	})
 
 	// The keys can move the cursor out of sight; bring its row back.
@@ -91,11 +130,14 @@ export function SignalList(): SpaElement {
 				}
 				ref={(element) => {
 					list = element
+					watcher.disconnect()
+					if (element !== null) watcher.observe(element, { childList: true })
 				}}
 				onScroll={() => {
+					noteAnchor()
 					if (atTop()) setState(signalSeenAtom, newest())
 				}}
-				onPointerOver={(event) => {
+				onPointerMove={(event) => {
 					const signal = rowOf(event)
 					if (signal !== undefined && signal.id !== getCursor().id) {
 						setCursor({ id: signal.id, by: `pointer` })

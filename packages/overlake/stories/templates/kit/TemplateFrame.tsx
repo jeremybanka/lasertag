@@ -89,6 +89,17 @@ export function TemplateFrame(props: {
 			}
 		},
 	)
+	// Turning to another view takes away what had the focus, as a filter
+	// that view has not got; the keys stay with the frame all the same.
+	onCommit(
+		() => props.view,
+		() => {
+			const at = document.activeElement
+			if (at === null || at === document.body || !at.isConnected) {
+				frame?.focus({ preventScroll: true })
+			}
+		},
+	)
 	return (
 		<template-frame
 			class={css.class}

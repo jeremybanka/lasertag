@@ -42,7 +42,7 @@ export function DispatchList(): SpaElement {
 					getCursor().id === undefined ? undefined : `issue-${getCursor().id}`
 				}
 				ref={rows.attach}
-				onPointerOver={rows.onPointerOver}
+				onPointerMove={rows.onPointerMove}
 				onClick={rows.onClick}
 			>
 				{groups().map(([status, count]) => [

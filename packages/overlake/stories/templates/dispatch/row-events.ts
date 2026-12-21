@@ -18,7 +18,8 @@ function idOf(target: EventTarget | Element | null): string | undefined {
  * What the pointer and a finger do to the rows inside an element, the same
  * in a list and on a board:
  *
- * - passing over a row moves the cursor to it;
+ * - moving over a row moves the cursor to it (a row that comes to lie
+ *   under a still pointer does not take it);
  * - a press opens it beside the list, and a second press closes it;
  * - Shift, Ctrl or Command with the press selects it instead, and so does a
  *   finger held on it, or the mouse's other button.
@@ -28,7 +29,7 @@ function idOf(target: EventTarget | Element | null): string | undefined {
  */
 export function rowEvents(): {
 	attach: (element: HTMLElement | null) => void
-	onPointerOver: (event: PointerEvent) => void
+	onPointerMove: (event: PointerEvent) => void
 	onClick: (event: MouseEvent) => void
 } {
 	const getCursor = useGetter(dispatchCursorAtom)
@@ -58,7 +59,7 @@ export function rowEvents(): {
 				},
 			})
 		},
-		onPointerOver: (event) => {
+		onPointerMove: (event) => {
 			const id = idOf(event.target)
 			if (id !== undefined && id !== getState(dispatchCursorAtom).id) {
 				setState(dispatchCursorAtom, { id, by: `pointer` })
