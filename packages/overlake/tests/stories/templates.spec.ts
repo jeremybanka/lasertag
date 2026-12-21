@@ -144,3 +144,121 @@ test.describe(`signal box`, () => {
 		await expect(counted).toHaveCount(0)
 	})
 })
+
+test.describe(`dispatch`, () => {
+	test(`x selects, and a field set from the bar changes every selected issue`, async ({
+		page,
+	}) => {
+		await open(page, `dispatch`, 1440)
+		const rows = page.locator(`dispatch-row`)
+		await page.keyboard.press(`x`)
+		await page.keyboard.press(`j`)
+		await page.keyboard.press(`j`)
+		await page.keyboard.press(`x`)
+		await expect(
+			page.locator(`dispatch-row[aria-selected="true"]`),
+		).toHaveCount(2)
+		const ids = await page
+			.locator(`dispatch-row[aria-selected="true"]`)
+			.evaluateAll((all) => all.map((row) => row.getAttribute(`data-id`)))
+		await page.keyboard.press(`s`)
+		const choice = page.locator(`frame-choice`)
+		await expect(choice).toBeVisible()
+		await expect(choice.locator(`small`)).toHaveText(/2 issues/i)
+		// The choice stands on the bar, and leaves the rows it is for in view.
+		const bar = await page.locator(`template-frame > footer`).boundingBox()
+		const offered = await choice.boundingBox()
+		expect(
+			Math.abs((offered?.y ?? 0) + (offered?.height ?? 0) - (bar?.y ?? 0)),
+		).toBeLessThan(2)
+		await page.keyboard.press(`5`)
+		await expect(choice).toHaveCount(0)
+		await expect(
+			page.locator(`dispatch-row[aria-selected="true"]`),
+		).toHaveCount(0)
+		// Done issues leave the open view.
+		for (const id of ids) {
+			await expect(page.locator(`dispatch-row[data-id="${id}"]`)).toHaveCount(0)
+		}
+		await page
+			.locator(`template-frame > header > nav > button`)
+			.filter({ hasText: `all` })
+			.click()
+		for (const id of ids) {
+			await expect(page.locator(`dispatch-row[data-id="${id}"]`)).toBeVisible()
+		}
+		expect(await rows.count()).toBeGreaterThan(100)
+	})
+
+	test(`the board shows whole columns, and brings the cursor's column into view`, async ({
+		page,
+	}) => {
+		await open(page, `dispatch-as-board`, 834, 1000)
+		const columns = page.locator(`dispatch-board > section`)
+		await expect(columns).toHaveCount(2)
+		expect(await runsOver(page)).toBe(false)
+		await page.keyboard.press(`l`)
+		await page.keyboard.press(`l`)
+		await expect(columns).toHaveCount(2)
+		await expect(columns.nth(1)).toHaveAttribute(`aria-label`, `todo`)
+		await expect(
+			columns.nth(1).locator(`dispatch-row[data-cursor]`),
+		).toHaveCount(1)
+		await page.setViewportSize({ width: 1440, height: 1000 })
+		await expect(columns).toHaveCount(4)
+		await page.setViewportSize({ width: 390, height: 844 })
+		await expect(columns).toHaveCount(1)
+		await expect(columns.nth(0)).toHaveAttribute(`aria-label`, `todo`)
+		expect(await runsOver(page)).toBe(false)
+	})
+
+	test(`b turns the list into a board and back, keeping the cursor`, async ({
+		page,
+	}) => {
+		await open(page, `dispatch`, 1440)
+		await page.keyboard.press(`j`)
+		await page.keyboard.press(`j`)
+		const id = await page
+			.locator(`dispatch-row[data-cursor]`)
+			.getAttribute(`data-id`)
+		await page.keyboard.press(`b`)
+		await expect(page.locator(`dispatch-board`)).toBeVisible()
+		await expect(page.locator(`dispatch-row[data-cursor]`)).toHaveAttribute(
+			`data-id`,
+			id ?? ``,
+		)
+		await page.keyboard.press(`b`)
+		await expect(page.locator(`dispatch-list`)).toBeVisible()
+	})
+
+	test(`n writes a new issue from the bar`, async ({ page }) => {
+		await open(page, `dispatch`, 1440)
+		await page.keyboard.press(`n`)
+		const title = page.getByRole(`textbox`, { name: `new` })
+		await expect(title).toBeFocused()
+		await title.fill(`Show the platform on the lock screen`)
+		await page.keyboard.press(`Enter`)
+		const made = page.locator(`dispatch-row[data-cursor]`)
+		await expect(made).toContainText(`Show the platform on the lock screen`)
+	})
+
+	test(`on a phone the bar's icons change what is selected, from a choice the width of the bar`, async ({
+		page,
+	}) => {
+		await open(page, `dispatch`, 390, 844)
+		await page
+			.locator(`dispatch-row`)
+			.nth(3)
+			.click({ modifiers: [`Shift`] })
+		await expect(page.locator(`frame-count`)).toBeVisible()
+		await page.getByRole(`button`, { name: `priority`, exact: true }).click()
+		const choice = page.locator(`frame-choice`)
+		const box = await choice.boundingBox()
+		const bar = await page.locator(`template-frame > footer`).boundingBox()
+		expect(Math.round(box?.width ?? 0)).toBe(Math.round(bar?.width ?? 0))
+		await choice.getByRole(`button`, { name: `urgent` }).click()
+		await expect(
+			page.locator(`dispatch-row`).nth(0).locator(`i`),
+		).toHaveAttribute(`data-priority`, `urgent`)
+	})
+})

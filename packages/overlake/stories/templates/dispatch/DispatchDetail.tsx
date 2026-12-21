@@ -1,0 +1,98 @@
+import type { SpaElement } from "@atom.io/spa"
+
+import { SigilMark } from "../../../src/SigilMark.tsx"
+import type { Issue } from "./dispatch-data.ts"
+import { dayOf } from "./dispatch-data.ts"
+import css from "./DispatchDetail.module.css"
+import type { Field } from "./dispatch-state.ts"
+
+function kindOf(issue: Issue): string {
+	return issue.labels.length === 0 ? `none` : issue.labels.join(`, `)
+}
+
+function dueOf(issue: Issue): string {
+	return issue.due === undefined ? `no day` : dayOf(issue.due)
+}
+
+/**
+ * One issue, opened beside the list: what it is, what it is about, where
+ * it stands, and what has happened to it.
+ *
+ * Where it stands is a list of names and values that reads down. Each value
+ * that can be changed is a word to press, and pressing it offers the choices
+ * over the bar, as its key does (s, p and a).
+ */
+export function DispatchDetail(props: {
+	issue: Issue
+	onChange: (field: Field) => void
+}): SpaElement {
+	return (
+		<dispatch-detail class={css.class}>
+			<h2>{props.issue.title}</h2>
+			{props.issue.about === `` ? null : <p>{props.issue.about}</p>}
+			<dl>
+				<dt>status</dt>
+				<dd>
+					<button
+						type="button"
+						aria-keyshortcuts="S"
+						onClick={() => {
+							props.onChange(`status`)
+						}}
+					>
+						{props.issue.status}
+					</button>
+				</dd>
+				<dt>priority</dt>
+				<dd>
+					<button
+						type="button"
+						aria-keyshortcuts="P"
+						onClick={() => {
+							props.onChange(`priority`)
+						}}
+					>
+						{props.issue.priority}
+					</button>
+				</dd>
+				<dt>who</dt>
+				<dd>
+					{props.issue.who === undefined ? null : (
+						<detail-seal>
+							<SigilMark
+								name={props.issue.who}
+								look="ink"
+								width="100%"
+								strength={0.65}
+							/>
+						</detail-seal>
+					)}
+					<button
+						type="button"
+						aria-keyshortcuts="A"
+						onClick={() => {
+							props.onChange(`who`)
+						}}
+					>
+						{props.issue.who ?? `nobody`}
+					</button>
+				</dd>
+				<dt>kind</dt>
+				<dd>{kindOf(props.issue)}</dd>
+				<dt>due</dt>
+				<dd>{dueOf(props.issue)}</dd>
+			</dl>
+			<h3>what happened</h3>
+			<ol>
+				{props.issue.history.map((happening, index) => (
+					<li key={index}>
+						<time>{dayOf(happening.day)}</time>
+						<span>
+							<b>{happening.who}</b> {happening.what}
+						</span>
+					</li>
+				))}
+			</ol>
+		</dispatch-detail>
+	)
+}

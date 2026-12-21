@@ -1,0 +1,51 @@
+/*
+ * The columns share the width equally, with a gutter between them and no
+ * rule: the gutter is enough, as between the columns of the desk.
+ */
+dispatch-board.class {
+	display: flex;
+	gap: var(--space-2);
+	min-height: 0;
+
+	> section {
+		display: grid;
+		grid-template-rows: auto minmax(0, 1fr);
+		flex: 1 1 0;
+		min-width: 0;
+		min-height: 0;
+		container: issues / inline-size;
+
+		> h3 {
+			display: flex;
+			align-items: baseline;
+			gap: var(--space-1);
+			margin: 0;
+			padding: calc(12 * var(--rpx)) 0 calc(6 * var(--rpx)) var(--frame-inset);
+			font-size: calc(24 * var(--rpx));
+			font-weight: var(--font-weight-large);
+			line-height: 1.2;
+			text-transform: lowercase;
+
+			> b {
+				font-weight: inherit;
+			}
+
+			> span {
+				color: var(--fg-soft-2);
+				font-size: var(--font-size-small);
+				font-weight: var(--font-weight-small);
+			}
+		}
+
+		/* Rows keep their own height, however many there are. */
+		> ol {
+			display: grid;
+			grid-auto-rows: max-content;
+			align-content: start;
+			margin: 0;
+			padding: 0 0 var(--space-3);
+			overflow-y: auto;
+			list-style: none;
+		}
+	}
+}

@@ -31,6 +31,19 @@ export type FrameAsk = {
 }
 
 /**
+ * A few things to choose between, offered over the bar: a key and a word
+ * each, near the thumb and with what they are for still in view.
+ */
+export type FrameChoice = {
+	label: string
+	options: readonly string[]
+	/** The option that is chosen now, if one is. */
+	current?: string | undefined
+	onPick: (option: string) => void
+	onLeave: () => void
+}
+
+/**
  * The frame of a template: an application on the desk, from a phone to a
  * wall. It is the desk's own furniture, for any data.
  *
@@ -42,6 +55,8 @@ export type FrameAsk = {
  * - On the bottom edge, one bar that is not content: what is in view, and
  *   the keys worth knowing. It opens into a line to type in (`ask`). On a
  *   phone it is an application bar, with `acts` as icons.
+ * - Over the bar, when there is a choice to make (`choice`), the options,
+ *   numbered: a number key or a press picks one, and Escape leaves it.
  *
  * The frame is the window's height however short it is, keeps clear of a
  * notch and a home bar, and takes the keys: `onKey` hears every key that a
@@ -60,6 +75,7 @@ export function TemplateFrame(props: {
 	keys: FrameKey[]
 	acts: FrameAct[]
 	ask?: FrameAsk | undefined
+	choice?: FrameChoice | undefined
 	onKey?: (event: KeyboardEvent) => void
 }): SpaElement {
 	let input: HTMLInputElement | null = null
@@ -84,6 +100,18 @@ export function TemplateFrame(props: {
 			onKeyDown={(event) => {
 				if (event.defaultPrevented) return
 				if (event.target instanceof HTMLInputElement) return
+				const choice = props.choice
+				if (choice !== undefined) {
+					// While there is a choice to make, the keys make it.
+					const index = Number.parseInt(event.key, 10) - 1
+					const option = choice.options[index]
+					if (option !== undefined) choice.onPick(option)
+					else if (event.key === `Escape`) choice.onLeave()
+					if (!event.metaKey && !event.ctrlKey && event.key !== `Tab`) {
+						event.preventDefault()
+					}
+					return
+				}
 				// An open menu has the keys to itself.
 				if (event.target instanceof Element && event.target.closest(`dialog`)) {
 					return
@@ -116,6 +144,30 @@ export function TemplateFrame(props: {
 			<frame-body>{props.children}</frame-body>
 			<footer data-ask={props.ask === undefined ? undefined : ``}>
 				<SkyWindow />
+				{props.choice === undefined ? null : (
+					<frame-choice role="group" aria-label={props.choice.label}>
+						<SkyWindow />
+						<small>{props.choice.label}</small>
+						{props.choice.options.map((option, index) => (
+							<button
+								key={option}
+								type="button"
+								tabIndex={-1}
+								aria-pressed={props.choice?.current === option}
+								aria-keyshortcuts={index < 9 ? String(index + 1) : undefined}
+								onMouseDown={(event) => {
+									event.preventDefault()
+								}}
+								onClick={() => {
+									props.choice?.onPick(option)
+								}}
+							>
+								<kbd>{index < 9 ? index + 1 : ``}</kbd>
+								{option}
+							</button>
+						))}
+					</frame-choice>
+				)}
 				<frame-said>{props.said}</frame-said>
 				<frame-keys>
 					{props.keys.map(([keys, use]) => (

@@ -1,0 +1,69 @@
+dispatch-list.class {
+	position: relative;
+	display: grid;
+	grid-template-rows: minmax(0, 1fr);
+	min-height: 0;
+	container: issues / inline-size;
+
+	> ol {
+		display: grid;
+		grid-template-columns:
+			[mark] var(--frame-inset)
+			[number] 8ch
+			[title] minmax(0, 1fr)
+			[kind] minmax(0, max-content)
+			[who] calc(36 * var(--rpx))
+			[due] 9ch;
+		grid-auto-rows: max-content;
+		align-content: start;
+		column-gap: var(--space-1);
+		margin: 0;
+		padding: 0 0 var(--space-3);
+		overflow-y: auto;
+		list-style: none;
+		outline: 0;
+
+		@container issues (width < 30rem) {
+			grid-template-columns:
+				[mark] var(--frame-inset)
+				[title] minmax(0, 1fr)
+				[who] calc(30 * var(--rpx))
+				[due] 8ch;
+		}
+
+		/* A group's name and how many it holds, held at the top as it scrolls. */
+		> li {
+			position: sticky;
+			top: 0;
+			z-index: 1;
+			grid-column: 1 / -1;
+			display: flex;
+			align-items: baseline;
+			gap: var(--space-1);
+			padding: calc(12 * var(--rpx)) 0 calc(4 * var(--rpx)) var(--frame-inset);
+			background: var(--bg-color);
+			font-size: calc(24 * var(--rpx));
+			font-weight: var(--font-weight-large);
+			line-height: 1.2;
+			text-transform: lowercase;
+
+			> b {
+				font-weight: inherit;
+			}
+
+			> span {
+				color: var(--fg-soft-2);
+				font-size: var(--font-size-small);
+				font-weight: var(--font-weight-small);
+			}
+		}
+	}
+
+	> p {
+		position: absolute;
+		top: var(--space-2);
+		left: var(--frame-inset);
+		margin: 0;
+		color: var(--fg-soft-2);
+	}
+}
