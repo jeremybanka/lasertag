@@ -17,6 +17,7 @@ import {
 	readHotbar,
 	ROLE_KEYS,
 	slotFor,
+	slotKey,
 	strayKeys,
 	unpin,
 } from "../../src/foundations/commands.ts"
@@ -147,7 +148,16 @@ describe(`findCommands`, () => {
 })
 
 describe(`the hotbar`, () => {
-	test(`the figures, with nothing held`, () => {
+	test(`the figures, with nothing held or with Shift`, () => {
+		const shifted = { ...press(`!`, { shiftKey: true }), code: `Digit1` }
+		assert.equal(slotFor(shifted), 10)
+		// A French keyboard types its figures with Shift.
+		assert.equal(slotFor({ ...press(`&`), code: `Digit1` }), 0)
+		assert.equal(slotFor({ ...press(`1`), code: `Numpad1` }), 0)
+		assert.equal(slotKey(2), `3`)
+		assert.equal(slotKey(19), `shift 0`)
+		assert.equal(slotKey(20), undefined)
+		assert.equal(slotKey(-1), undefined)
 		assert.equal(slotFor(press(`1`)), 0)
 		assert.equal(slotFor(press(`0`)), 9)
 		assert.equal(slotFor(press(`!`, { shiftKey: true })), undefined)
@@ -160,10 +170,13 @@ describe(`the hotbar`, () => {
 		assert.deepEqual(pin(bar, 0, `b`).slice(0, 2), [`b`, `a`])
 		assert.deepEqual(unpin(bar, `a`).slice(0, 2), [null, `b`])
 		assert.equal(freeSlot(bar), 2)
-		assert.equal(pin(bar, 12, `c`), bar)
+		assert.equal(pin(bar, 20, `c`), bar)
+		assert.equal(pin(bar, 10, `a`).indexOf(`a`), 10)
 	})
 	test(`what was kept is read back only if it is a hotbar`, () => {
 		assert.deepEqual(readHotbar(JSON.stringify(EMPTY_HOTBAR)), EMPTY_HOTBAR)
+		const ten = hotbarOf([`a`]).slice(0, 10)
+		assert.deepEqual(readHotbar(JSON.stringify(ten)), hotbarOf([`a`]))
 		assert.equal(readHotbar(`[1,2]`), undefined)
 		assert.equal(readHotbar(`not json`), undefined)
 		assert.equal(readHotbar(null), undefined)

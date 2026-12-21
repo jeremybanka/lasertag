@@ -1,7 +1,7 @@
 /*
- * A tile on a window onto the sky, so it is the sky's own tile color, and
- * reads on it in any weather. Square corners, no edge, and its word along
- * the bottom.
+ * In the pad, a tile on a window onto the sky, so it is the sky's own tile
+ * color, and reads on it in any weather. Square corners, no edge, and its
+ * word along the bottom. On the bar, a segment of the bar (below).
  */
 button.class {
 	appearance: none;
@@ -69,12 +69,50 @@ button.class {
 		}
 	}
 
-	/* On the bar it is as tall as the bar, and twice as wide as that, or near it. */
+	/*
+	 * On the bar it has no ground of its own: it is a length of the bar, cut
+	 * from the next by a line of the page.
+	 */
 	&[data-size="bar"] {
-		width: calc(96 * var(--rpx));
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		min-width: calc(60 * var(--rpx));
 		height: 100%;
+		padding: 0;
+		border: solid var(--bg-color);
+		/* The last one's other side is for what holds it to cut. */
+		border-width: 0 0 0 var(--stroke);
+		background: none;
+		color: var(--sky-window-ink, var(--fg-color));
 		font-size: var(--font-size-small);
 		font-weight: var(--font-weight-small);
+
+		> kbd {
+			position: absolute;
+			bottom: calc(4 * var(--rpx));
+			left: calc(6 * var(--rpx));
+			font-size: calc(12 * var(--rpx));
+			font-weight: 600;
+		}
+
+		> tile-icon {
+			display: grid;
+			font-size: calc(24 * var(--rpx));
+		}
+
+		> span {
+			align-self: center;
+			padding: 0 calc(20 * var(--rpx));
+		}
+
+		/* Pressed, or on: the bar's own colors, turned about. */
+		&:active:not([aria-disabled="true"]),
+		&[aria-pressed="true"] {
+			box-shadow: none;
+			background: var(--sky-window-ink, var(--fg-color));
+			color: var(--bg-color);
+		}
 	}
 
 	/* In the pad there is room for the figure to be the picture. */
@@ -103,6 +141,16 @@ button.class {
 
 		&:hover {
 			box-shadow: inset 0 0 0 var(--stroke) currentcolor;
+		}
+
+		/* On the bar it is a length of the bar, and nothing more. */
+		&[data-size="bar"] {
+			box-shadow: none;
+			cursor: default;
+
+			> kbd {
+				opacity: 0.6;
+			}
 		}
 	}
 

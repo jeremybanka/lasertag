@@ -1,3 +1,4 @@
+import { CARDS as NINTH } from "./rounds/9/cards.ts"
 import { CARDS as EIGHTH } from "./rounds/8/cards.ts"
 import eighth from "./rounds/8/verdicts.json" with { type: "json" }
 import { CARDS as SEVENTH } from "./rounds/7/cards.ts"
@@ -152,6 +153,12 @@ export const ROUNDS: Round[] = [
 			"phone-rises",
 			"keys-chord",
 		],
+	},
+	{
+		id: 9,
+		title: "The tiles on the bar: left or middle",
+		date: "21 December 2026",
+		cards: NINTH,
 	},
 ]
 

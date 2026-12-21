@@ -7,17 +7,22 @@ import css from "./CommandTile.module.css"
 import type { FrameCommand } from "./frame-state.ts"
 
 /**
- * A command pinned to a figure, as a small tile: the figure in one corner,
- * its icon in the other if it has one, and its word along the bottom, as a
- * tile's name is. With nothing pinned, it is the outline of a tile.
+ * A command pinned to a figure, in one of two places.
  *
- * It is one shape in two sizes: along the bar, where a press does the
- * command, and in the pad a command is pinned from, where a press puts it
- * there.
+ * Along the bar, where a press does the command, it is a segment of the bar
+ * and not a tile on it: the same sky, cut off from its neighbors by a line of
+ * the page. Its icon is in the middle and its figure, tiny, at the lower
+ * left. A command with no icon has its word in the middle instead.
+ *
+ * In the pad a command is pinned from, where a press puts it there, it is a
+ * tile: the figure in one corner, its icon in the other, and its word along
+ * the bottom. With nothing pinned, it is the outline of a tile.
  */
 export function CommandTile(props: {
 	/** The key that is the same as pressing it. */
 	figure: string
+	/** Whether it is Shift and that key. */
+	shifted?: boolean | undefined
 	command: FrameCommand | undefined
 	size: `bar` | `pad`
 	/** Said in place of the command's word. */
@@ -39,12 +44,14 @@ export function CommandTile(props: {
 			data-size={props.size}
 			data-empty={props.command === undefined ? `` : undefined}
 			data-marked={props.marked ? `` : undefined}
-			title={props.command?.off ?? props.command?.name}
+			title={props.command?.off ?? props.command?.name ?? props.label}
 			aria-label={props.label ?? props.command?.name}
-			aria-keyshortcuts={keyShortcut(props.figure)}
+			aria-keyshortcuts={keyShortcut(
+				props.shifted ? `shift ${props.figure}` : props.figure,
+			)}
 			aria-pressed={props.command?.on}
 			aria-disabled={props.disabled ? true : undefined}
-			{...tilt}
+			{...(props.size === `pad` ? tilt : {})}
 			onMouseDown={(event) => {
 				// The keys stay with the frame, not the tile.
 				event.preventDefault()
@@ -64,9 +71,11 @@ export function CommandTile(props: {
 					<MetroIcon name={props.command.icon} />
 				</tile-icon>
 			)}
-			<span>
-				{props.say ?? props.command?.brief ?? props.command?.name ?? ``}
-			</span>
+			{props.size === `bar` && props.command?.icon !== undefined ? null : (
+				<span>
+					{props.say ?? props.command?.brief ?? props.command?.name ?? ``}
+				</span>
+			)}
 		</button>
 	)
 }

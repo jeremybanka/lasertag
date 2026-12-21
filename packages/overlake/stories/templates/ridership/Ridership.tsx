@@ -32,6 +32,22 @@ import {
 
 const AGAINST = [`the one before`, `nothing`]
 
+/** What the figures hold to begin with, and then Shift and each. */
+const HOTBAR = [
+	...METRICS.map((metric) => `chart:${metric}`),
+	...Array.from({ length: 6 }, () => null),
+	`shorter`,
+	`longer`,
+	`compare`,
+]
+
+const METRIC_ICONS = {
+	journeys: `train`,
+	riders: `people`,
+	minutes: `clock`,
+	"on time": `check`,
+} as const
+
 /**
  * Ridership: how many ride the network, when, on which lines, from which
  * stations and on which tickets.
@@ -64,6 +80,7 @@ export function Ridership(props: { range?: Range }): SpaElement {
 			id: `chart:${metric}`,
 			name: `chart ${metric}`,
 			brief: metric,
+			icon: METRIC_ICONS[metric],
 			group: `chart`,
 			on: getMetric() === metric,
 			run: () => {
@@ -181,7 +198,7 @@ export function Ridership(props: { range?: Range }): SpaElement {
 				`compare`,
 			]}
 			acts={[`shorter`, `compare`, `longer`]}
-			hotbar={METRICS.map((metric) => `chart:${metric}`)}
+			hotbar={HOTBAR}
 		>
 			<FrameColumn label="Report" front>
 				<RideBoard />

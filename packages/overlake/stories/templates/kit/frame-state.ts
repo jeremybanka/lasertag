@@ -31,10 +31,16 @@ export const framePaletteAtoms = atomFamily<FramePaletteState, string>({
 	default: PALETTE_AWAY,
 })
 
-/** The commands pinned to a frame's figures, by the frame's name. */
+/** The commands pinned to a frame's figures, and to Shift and each, by the frame's name. */
 export const frameHotbarAtoms = atomFamily<Hotbar, string>({
 	key: `frameHotbar`,
 	default: EMPTY_HOTBAR,
+})
+
+/** Whether Shift is held in a frame, by the frame's name. */
+export const frameShiftAtoms = atomFamily<boolean, string>({
+	key: `frameShift`,
+	default: false,
 })
 
 /** Where a frame's hotbar is kept between visits. */

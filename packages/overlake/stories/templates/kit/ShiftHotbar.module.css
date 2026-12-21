@@ -1,0 +1,58 @@
+/*
+ * It stands on the bar's top edge and turns about it. The whole of it is over
+ * in a sixth of a second: it is asked for with a key that is already down.
+ */
+shift-hotbar.class {
+	--turn-in: 110ms;
+	--turn-out: 80ms;
+	--feather: 6ms;
+	position: absolute;
+	bottom: 100%;
+	left: 50%;
+	display: flex;
+	height: var(--bar);
+	translate: -50% 0;
+	perspective: var(--perspective);
+	perspective-origin: 50% 100%;
+	pointer-events: none;
+
+	> shift-slot {
+		position: relative;
+		isolation: isolate;
+		display: grid;
+		/* A line of the page between it and the bar, as between it and the next. */
+		border-bottom: var(--stroke) solid var(--bg-color);
+		background: var(--sky-window-ground, var(--bg-soft-1));
+		transform: rotateX(90deg);
+		transform-origin: 50% 100%;
+		visibility: hidden;
+		transition:
+			transform var(--turn-out) var(--ease-exit)
+			calc(var(--slot) * var(--feather)),
+			visibility 0s linear calc(var(--slot) * var(--feather) + var(--turn-out));
+	}
+
+	&[data-up] {
+		pointer-events: auto;
+
+		> shift-slot {
+			transform: rotateX(0deg);
+			visibility: visible;
+			transition:
+				transform var(--turn-in) var(--ease-enter)
+				calc(var(--slot) * var(--feather)),
+				visibility 0s linear calc(var(--slot) * var(--feather));
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		--turn-in: 1ms;
+		--turn-out: 1ms;
+		--feather: 0ms;
+	}
+
+	/* No keys to hold. */
+	@media (pointer: coarse), (width < 41rem) {
+		display: none;
+	}
+}

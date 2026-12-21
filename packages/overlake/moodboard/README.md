@@ -4,8 +4,15 @@ Run `pnpm moodboard` from `packages/overlake` to open the current survey on
 port 6010. Press **V** for yes, **C** for no, **Enter** for a note, or the
 arrow keys to browse. **H** shows the whole screen. **O** opens the overview
 with the shortlists, original presentations and a way to copy the results.
-**?** shows all the keys. All eight rounds have been judged and accept no
-answers.
+**?** shows all the keys. Rounds one to eight have been judged and accept no
+answers; round nine is open.
+
+## Round nine
+
+Three cards, all of the bar of a template with commands pinned to it: whether
+the tiles stand at its left edge, after what is in view, or in the middle as
+they do now, and where the ten that come with Shift stand over them. Hold
+**Space** to see each the other way.
 
 ## Round eight
 

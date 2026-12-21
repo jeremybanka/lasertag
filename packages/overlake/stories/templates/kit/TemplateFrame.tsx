@@ -29,11 +29,13 @@ import type { FrameCommand } from "./frame-state.ts"
 import {
 	frameHotbarAtoms,
 	framePaletteAtoms,
+	frameShiftAtoms,
 	hotbarKept,
 	MAC_LIKE,
 	PALETTE_AWAY,
 } from "./frame-state.ts"
 import { FramePalette } from "./FramePalette.tsx"
+import { ShiftHotbar } from "./ShiftHotbar.tsx"
 import css from "./TemplateFrame.module.css"
 
 export type { FrameCommand } from "./frame-state.ts"
@@ -81,7 +83,7 @@ export type FrameChoice = {
  * - Then the columns (`FrameColumn`), as many whole ones as there is room
  *   for, measured from the frame's own box.
  * - On the bottom edge, one bar that is not content: what is in view, the
- *   commands pinned to the figures as small tiles, and the keys worth
+ *   commands pinned to the figures as segments of it, and the keys worth
  *   knowing, each a button as well. It opens into a line to type in (`ask`).
  *   On a phone it is an application bar, with a few commands as icons and
  *   the palette after them.
@@ -97,7 +99,8 @@ export type FrameChoice = {
  * `role`, and a template that gives one of them another meaning is not shown
  * at all: it throws.
  *
- * The figures, 1 to 0, are whatever a person pins to them. They are kept
+ * The figures, 1 to 0, are whatever a person pins to them, and so is Shift
+ * and each: while it is held those ten stand on the bar. They are kept
  * between visits; `hotbar` is what they hold until then.
  *
  * The frame is the window's height however short it is, keeps clear of a
@@ -120,12 +123,16 @@ export function TemplateFrame(props: {
 	/** Which commands a phone's bar has as icons: three at most. */
 	acts: readonly string[]
 	/** What the figures hold until a person pins their own: commands' ids. */
-	hotbar?: readonly string[] | undefined
+	hotbar?: readonly (string | null)[] | undefined
 	ask?: FrameAsk | undefined
 	choice?: FrameChoice | undefined
 }): SpaElement {
 	const getPalette = useGetter(framePaletteAtoms, props.title)
 	const getHotbar = useGetter(frameHotbarAtoms, props.title)
+	const getShift = useGetter(frameShiftAtoms, props.title)
+	const holdShift = (held: boolean): void => {
+		setState(frameShiftAtoms, props.title, held)
+	}
 	const setHotbar = (hotbar: Hotbar): void => {
 		setState(frameHotbarAtoms, props.title, hotbar)
 		try {
@@ -135,6 +142,7 @@ export function TemplateFrame(props: {
 		}
 	}
 	setState(framePaletteAtoms, props.title, PALETTE_AWAY)
+	holdShift(false)
 	setState(
 		frameHotbarAtoms,
 		props.title,
@@ -322,6 +330,19 @@ export function TemplateFrame(props: {
 	onCleanup(() => {
 		pivot?.dispose()
 	})
+	// Let go of anywhere, Shift is let go of; and it may be while away.
+	const letGo = (event: Event): void => {
+		if (event instanceof KeyboardEvent && event.key !== `Shift`) return
+		holdShift(false)
+	}
+	onMount(() => {
+		window.addEventListener(`keyup`, letGo)
+		window.addEventListener(`blur`, letGo)
+	})
+	onCleanup(() => {
+		window.removeEventListener(`keyup`, letGo)
+		window.removeEventListener(`blur`, letGo)
+	})
 	onCommit(
 		() => props.view,
 		(view, before) => {
@@ -367,6 +388,10 @@ export function TemplateFrame(props: {
 				if (event.target instanceof Element && event.target.closest(`dialog`)) {
 					return
 				}
+				// Held with another modifier, Shift is part of somebody else's chord.
+				holdShift(
+					event.shiftKey && !event.ctrlKey && !event.metaKey && !event.altKey,
+				)
 				if (opensPalette(event, MAC_LIKE)) {
 					event.preventDefault()
 					openPalette()
@@ -479,6 +504,20 @@ export function TemplateFrame(props: {
 						/>
 					))}
 				</frame-hotbar>
+				<ShiftHotbar
+					up={
+						getShift() &&
+						getPalette().stage !== `open` &&
+						props.ask === undefined &&
+						props.choice === undefined
+					}
+					hotbar={getHotbar()}
+					commands={commands()}
+					onRun={run}
+					onAsk={(command) => {
+						setHotbar(unpin(getHotbar(), command.id))
+					}}
+				/>
 				<frame-keys>
 					<keys-line>{hints().map(barHint)}</keys-line>
 					{[byId(`frame:say`)].map((command) =>

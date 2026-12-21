@@ -212,12 +212,11 @@ template-frame.class {
 		 */
 		> frame-hotbar {
 			display: none;
-			gap: calc(4 * var(--rpx));
 			height: 100%;
+			border-right: var(--stroke) solid var(--bg-color);
 		}
 
 		&[data-pinned] {
-			--bar: calc(68 * var(--rpx));
 			grid-template-columns:
 				minmax(max-content, 1fr) max-content
 				minmax(0, 1fr);

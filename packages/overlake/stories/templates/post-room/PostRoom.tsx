@@ -167,7 +167,6 @@ export function PostRoom(props: { open?: boolean }): SpaElement {
 			brief: `throw out`,
 			group: `letter`,
 			role: `remove`,
-			keys: [`#`],
 			icon: `delete`,
 			words: [`delete`, `trash`],
 			off: writing(),

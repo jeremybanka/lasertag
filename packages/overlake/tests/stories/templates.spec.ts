@@ -604,14 +604,15 @@ test.describe(`commands`, () => {
 		await page.keyboard.press(`3`)
 		await page.keyboard.press(`Escape`)
 		const slot = page.locator(`frame-hotbar button`)
-		await expect(slot).toHaveText(`3star`)
+		await expect(slot).toHaveText(`3`)
+		await expect(slot).toHaveAccessibleName(`star it`)
 		const letter = page.locator(`post-list li[aria-selected="true"]`)
 		await expect(letter).not.toHaveAttribute(`data-starred`, ``)
 		await page.keyboard.press(`3`)
 		await expect(letter).toHaveAttribute(`data-starred`, ``)
 		// Kept between visits; taken off with the other button.
 		await page.reload()
-		await expect(page.locator(`frame-hotbar button`)).toHaveText(`3star`)
+		await expect(page.locator(`frame-hotbar button`)).toHaveText(`3`)
 		await page.locator(`frame-hotbar button`).click({ button: `right` })
 		await expect(page.locator(`frame-hotbar button`)).toHaveCount(0)
 		await page.evaluate(() => {
@@ -748,17 +749,74 @@ test.describe(`commands`, () => {
 		page,
 	}) => {
 		await open(page, `ridership`, 1440)
-		await expect(page.locator(`frame-hotbar button`)).toHaveText([
-			`1journeys`,
-			`2riders`,
-			`3minutes`,
-			`4on time`,
-		])
+		const pins = page.locator(`frame-hotbar button`)
+		await expect(pins).toHaveText([`1`, `2`, `3`, `4`])
+		await expect(pins.nth(0)).toHaveAccessibleName(`chart journeys`)
+		await expect(pins.nth(3)).toHaveAccessibleName(`chart on time`)
+		// They are lengths of the bar, which is no taller for having them.
+		const bar = await page.locator(`template-frame > footer`).boundingBox()
+		const pin = await pins.nth(0).boundingBox()
+		expect(pin?.height).toBe(bar?.height)
+		expect(Math.round(bar?.height ?? 0)).toBe(35)
 		await page.keyboard.press(`2`)
 		await expect(page.locator(`frame-hotbar button`).nth(1)).toHaveAttribute(
 			`aria-pressed`,
 			`true`,
 		)
+	})
+
+	test(`ten more slots stand on the bar while Shift is held`, async ({
+		page,
+	}) => {
+		await open(page, `ridership`, 1440)
+		await page.evaluate(() => {
+			localStorage.clear()
+		})
+		await page.reload()
+		await page.locator(`template-frame`).focus()
+		const row = page.locator(`shift-hotbar`)
+		const slots = row.locator(`button`)
+		const current = page.locator(
+			`template-frame nav button[aria-current="true"]`,
+		)
+		await expect(slots.first()).toBeHidden()
+		await page.keyboard.down(`Shift`)
+		await expect(slots.last()).toBeVisible()
+		await expect(slots).toHaveCount(10)
+		await page.waitForTimeout(250)
+		const bar = await page.locator(`template-frame > footer`).boundingBox()
+		const box = await row.boundingBox()
+		expect(
+			Math.abs((box?.y ?? 0) + (box?.height ?? 0) - (bar?.y ?? 0)),
+		).toBeLessThan(1)
+		const before = (await current.textContent()) ?? ``
+		await page.keyboard.press(`Digit2`)
+		await expect(current).not.toHaveText(before)
+		await page.keyboard.up(`Shift`)
+		await expect(slots.first()).toBeHidden()
+		await expect(slots.last()).toBeHidden()
+		// Typing is not asking for it.
+		await page.keyboard.press(`p`)
+		await page.keyboard.down(`Shift`)
+		await page.waitForTimeout(150)
+		await expect(slots.first()).toBeHidden()
+		// In the pad, Shift is the other ten, and a figure pins to one of them.
+		await page.keyboard.up(`Shift`)
+		await page.keyboard.type(`compar`)
+		await page.keyboard.press(`Control+Enter`)
+		await page.keyboard.down(`Shift`)
+		await expect(
+			page.getByRole(`button`, { name: `shift 1: a shorter range` }),
+		).toBeVisible()
+		await page.keyboard.press(`Digit9`)
+		await page.keyboard.up(`Shift`)
+		await page.keyboard.press(`Escape`)
+		await page.keyboard.down(`Shift`)
+		await expect(slots.nth(8)).toHaveAccessibleName(`stop comparing`)
+		await page.keyboard.up(`Shift`)
+		await page.evaluate(() => {
+			localStorage.clear()
+		})
 	})
 
 	test(`on a phone the last icon on the bar opens the palette`, async ({

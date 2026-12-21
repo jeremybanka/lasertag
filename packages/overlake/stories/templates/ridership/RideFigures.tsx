@@ -1,7 +1,7 @@
 import type { SpaElement } from "@atom.io/spa"
 import { useGetter, useSetter } from "@atom.io/spa"
 
-import { HOTBAR_KEYS } from "../../../src/foundations/index.ts"
+import { keyShortcut, slotKey } from "../../../src/foundations/index.ts"
 import { frameHotbarAtoms } from "../kit/frame-state.ts"
 import type { Metric } from "./ride-data.ts"
 import { figureOf } from "./ride-data.ts"
@@ -37,7 +37,7 @@ export function RideFigures(): SpaElement {
 	const getHotbar = useGetter(frameHotbarAtoms, `ridership`)
 	/** The figure that charts it, for as long as that is what is pinned there. */
 	const figureFor = (metric: Metric): string | undefined =>
-		HOTBAR_KEYS[getHotbar().indexOf(`chart:${metric}`)]
+		slotKey(getHotbar().indexOf(`chart:${metric}`))
 	const getFigures = useGetter(figuresSelector)
 	const getMetric = useGetter(rideMetricAtom)
 	const setMetric = useSetter(rideMetricAtom)
@@ -50,7 +50,9 @@ export function RideFigures(): SpaElement {
 					type="button"
 					tabIndex={-1}
 					aria-pressed={getMetric() === figure.metric}
-					aria-keyshortcuts={figureFor(figure.metric)}
+					aria-keyshortcuts={
+						keyShortcut(figureFor(figure.metric) ?? ``) || undefined
+					}
 					onMouseDown={(event) => {
 						// The keys stay with the report, not the button.
 						event.preventDefault()

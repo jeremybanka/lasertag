@@ -139,6 +139,7 @@ meaning. A template that does will not start.
 | `v`                     | picks it; yes to a question                         |
 | the backtick, or `p`    | opens the palette, which finds any command by name  |
 | the figures, `1` to `0` | whatever a person pins to them                      |
+| Shift and a figure      | ten more, on the bar while Shift is held            |
 
 Every other key is the application's own. The keys worth knowing are named on
 the bar, and each name there is a button. A command that cannot be done now is

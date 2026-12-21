@@ -33,6 +33,7 @@ export const ICON_PATHS = {
 	"skip-back": `M21 5L9 13l12 8zM4 6v14`,
 	"skip-forward": `M5 5l12 8-12 8zM22 6v14`,
 	subtitles: `M3 4.5h20v17H3zM8 11.5h2.5M15 11.5h3M8 16.5h5.5M18 16.5h.01`,
+	train: `M6 3h14v15H6zM6.2 9.5h13.6M10 13.7h.01M16 13.7h.01M8.8 18.2L6 23M17.2 18.2L20 23`,
 	undo: `M5.2 10H16a6 6 0 0 1 0 12H9M10 4.5L4.5 10l5.5 5.5`,
 } as const
 

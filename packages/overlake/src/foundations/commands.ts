@@ -275,17 +275,35 @@ export const HOTBAR_KEYS = [
 	`0`,
 ] as const
 
+/** The hotbar's slots: ten for the figures, and ten more with Shift held. */
 export type Hotbar = readonly (string | null)[]
 
-export const EMPTY_HOTBAR: Hotbar = HOTBAR_KEYS.map(() => null)
+export const EMPTY_HOTBAR: Hotbar = [...HOTBAR_KEYS, ...HOTBAR_KEYS].map(
+	() => null,
+)
 
-/** Which slot a key press is for, if it is a figure and nothing is held. */
-export function slotFor(event: KeyPress): number | undefined {
-	if (event.shiftKey) return undefined
+/** The key of a slot, as commands' keys are written: `3`, or `shift 3`. */
+export function slotKey(index: number): string | undefined {
+	const figure = HOTBAR_KEYS[index % HOTBAR_KEYS.length]
+	if (figure === undefined || index >= EMPTY_HOTBAR.length) return undefined
+	return index < HOTBAR_KEYS.length ? figure : `shift ${figure}`
+}
+
+/**
+ * Which slot a key press is for, if it is a figure, with Shift or nothing
+ * held. The key is known by where it is, since with Shift it types something
+ * else (`!`), and on some keyboards it types a figure only then.
+ */
+export function slotFor(
+	event: KeyPress & { code?: string | undefined },
+): number | undefined {
 	const key = keyOf(event)
 	if (key === undefined) return undefined
-	const index = (HOTBAR_KEYS as readonly string[]).indexOf(key)
-	return index === -1 ? undefined : index
+	const place = /^Digit(\d)$/.exec(event.code ?? ``)?.[1]
+	const figure = place ?? (event.shiftKey ? undefined : key)
+	const index = (HOTBAR_KEYS as readonly (string | undefined)[]).indexOf(figure)
+	if (index === -1) return undefined
+	return event.shiftKey ? index + HOTBAR_KEYS.length : index
 }
 
 /**
@@ -293,7 +311,7 @@ export function slotFor(event: KeyPress): number | undefined {
  * the one it was in; what was in the slot it goes to takes that one's place.
  */
 export function pin(hotbar: Hotbar, index: number, id: string): Hotbar {
-	if (index < 0 || index >= HOTBAR_KEYS.length) return hotbar
+	if (index < 0 || index >= hotbar.length) return hotbar
 	const from = hotbar.indexOf(id)
 	const displaced = hotbar[index] ?? null
 	return hotbar.map((slot, at) => {
@@ -314,12 +332,16 @@ export function freeSlot(hotbar: Hotbar): number | undefined {
 	return index === -1 ? undefined : index
 }
 
-/** A hotbar as it was kept, if what was kept is one; otherwise nothing. */
+/**
+ * A hotbar as it was kept, if what was kept is one; otherwise nothing. One
+ * kept before there were slots for Shift has none in them.
+ */
 export function readHotbar(kept: string | null): Hotbar | undefined {
 	if (kept === null) return undefined
 	try {
 		const value: unknown = JSON.parse(kept)
-		if (!Array.isArray(value) || value.length !== HOTBAR_KEYS.length)
+		if (!Array.isArray(value)) return undefined
+		if (![HOTBAR_KEYS.length, EMPTY_HOTBAR.length].includes(value.length))
 			return undefined
 		if (
 			value.some(
@@ -328,15 +350,15 @@ export function readHotbar(kept: string | null): Hotbar | undefined {
 		) {
 			return undefined
 		}
-		return value as Hotbar
+		return hotbarOf(value as Hotbar)
 	} catch {
 		return undefined
 	}
 }
 
 /** A hotbar's slots, from the ids it is given first: the defaults. */
-export function hotbarOf(ids: readonly string[]): Hotbar {
-	return HOTBAR_KEYS.map((_, index) => ids[index] ?? null)
+export function hotbarOf(ids: readonly (string | null)[]): Hotbar {
+	return EMPTY_HOTBAR.map((_, index) => ids[index] ?? null)
 }
 
 /**

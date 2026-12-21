@@ -29,6 +29,7 @@ export {
 	readHotbar,
 	ROLE_KEYS,
 	slotFor,
+	slotKey,
 	strayKeys,
 	unpin,
 } from "./commands.ts"

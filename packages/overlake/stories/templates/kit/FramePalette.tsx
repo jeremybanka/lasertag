@@ -15,12 +15,18 @@ import {
 	ROLE_KEYS,
 	settled,
 	slotFor,
+	slotKey,
 	unpin,
 } from "../../../src/foundations/index.ts"
 import { SkyWindow } from "../../../src/SkyWindow.tsx"
 import { CommandTile } from "./CommandTile.tsx"
 import type { FrameCommand } from "./frame-state.ts"
-import { framePaletteAtoms, MAC_LIKE, PALETTE_AWAY } from "./frame-state.ts"
+import {
+	framePaletteAtoms,
+	frameShiftAtoms,
+	MAC_LIKE,
+	PALETTE_AWAY,
+} from "./frame-state.ts"
 import css from "./FramePalette.module.css"
 
 const MOD = MAC_LIKE ? `⌘` : `ctrl`
@@ -45,7 +51,7 @@ const FEATHER = 24
  * Command or Control and Enter pins the command to a figure: the list gives
  * way to the ten figures as tiles, laid out as on a number pad, each with
  * what it holds. A figure or a press puts the command there, and `x` takes
- * it off again.
+ * it off again. While Shift is held they are the ten that go with Shift.
  */
 export function FramePalette(props: {
 	title: string
@@ -60,6 +66,14 @@ export function FramePalette(props: {
 	const change = (to: Partial<ReturnType<typeof getPalette>>): void => {
 		setState(framePaletteAtoms, props.title, (now) => ({ ...now, ...to }))
 	}
+	const getShift = useGetter(frameShiftAtoms, props.title)
+	const holdShift = (held: boolean): void => {
+		setState(frameShiftAtoms, props.title, held)
+	}
+	/** The slot a figure of the pad is, with Shift held or without. */
+	const slotOf = (figure: string): number =>
+		(HOTBAR_KEYS as readonly string[]).indexOf(figure) +
+		(getShift() ? HOTBAR_KEYS.length : 0)
 	let panel: HTMLElement | null = null
 	let input: HTMLInputElement | null = null
 	let stopFeathering: (() => void) | undefined
@@ -94,10 +108,9 @@ export function FramePalette(props: {
 		leave()
 		props.onRun(command)
 	}
-	const pinTo = (figure: string): void => {
+	const pinTo = (slot: number): void => {
 		const command = pinning()
 		if (command === undefined) return
-		const slot = (HOTBAR_KEYS as readonly string[]).indexOf(figure)
 		props.onHotbar(pin(props.hotbar, slot, command.id))
 		change({ pinning: undefined })
 	}
@@ -144,8 +157,9 @@ export function FramePalette(props: {
 		if (pinning() !== undefined) {
 			// Pinning: a figure pins, x takes it off, Escape goes back to the list.
 			event.preventDefault()
+			holdShift(event.shiftKey)
 			const slot = slotFor(event)
-			if (slot !== undefined) pinTo(HOTBAR_KEYS[slot] ?? ``)
+			if (slot !== undefined) pinTo(slot)
 			else if (event.key === `Escape`) change({ pinning: undefined })
 			else if (ROLE_KEYS.remove.includes(event.key)) takeOff()
 			return
@@ -184,7 +198,13 @@ export function FramePalette(props: {
 					aria-label="Say what to do"
 					aria-expanded="true"
 					aria-controls="frame-palette-list"
-					placeholder={pinning() === undefined ? `what to do` : `a figure`}
+					placeholder={
+						pinning() === undefined
+							? `what to do`
+							: getShift()
+								? `shift and a figure`
+								: `a figure, or shift and one`
+					}
 					value={pinning() === undefined ? getPalette().query : ``}
 					ref={(element) => {
 						input = element
@@ -236,7 +256,10 @@ export function FramePalette(props: {
 							<span>{command.name}</span>
 							{props.hotbar.includes(command.id) ? (
 								<b title="pinned">
-									{HOTBAR_KEYS[props.hotbar.indexOf(command.id)]}
+									{(slotKey(props.hotbar.indexOf(command.id)) ?? ``).replace(
+										`shift `,
+										`⇧`,
+									)}
 								</b>
 							) : null}
 							<small>{command.off ?? command.group}</small>
@@ -248,21 +271,18 @@ export function FramePalette(props: {
 				<palette-pad role="group" aria-label={`Pin ${pinning()?.name} to`}>
 					{PAD.map((figure) => {
 						const held = (): FrameCommand | undefined =>
-							byId(
-								props.hotbar[
-									(HOTBAR_KEYS as readonly string[]).indexOf(figure)
-								],
-							)
+							byId(props.hotbar[slotOf(figure)])
 						return (
 							<pad-place key={figure} data-figure={figure}>
 								<CommandTile
 									size="pad"
 									figure={figure}
+									shifted={getShift()}
 									command={held()}
-									label={`${figure}: ${held()?.name ?? `nothing`}`}
+									label={`${getShift() ? `shift ` : ``}${figure}: ${held()?.name ?? `nothing`}`}
 									marked={held()?.id === pinning()?.id}
 									onPress={() => {
-										pinTo(figure)
+										pinTo(slotOf(figure))
 									}}
 								/>
 							</pad-place>
