@@ -1,0 +1,173 @@
+import assert from "node:assert/strict"
+import { describe, test } from "node:test"
+
+import type { Command } from "../../src/foundations/commands.ts"
+import {
+	asksToPin,
+	commandFor,
+	EMPTY_HOTBAR,
+	findCommands,
+	freeSlot,
+	hotbarOf,
+	keyShortcut,
+	keyShown,
+	keysLeft,
+	opensPalette,
+	pin,
+	readHotbar,
+	slotFor,
+	unpin,
+} from "../../src/foundations/commands.ts"
+import type { KeyPress } from "../../src/foundations/keys.ts"
+
+function press(key: string, held: Partial<KeyPress> = {}): KeyPress {
+	return {
+		key,
+		altKey: false,
+		ctrlKey: false,
+		metaKey: false,
+		shiftKey: false,
+		isComposing: false,
+		keyCode: 0,
+		...held,
+	}
+}
+
+const ran: string[] = []
+function command(
+	id: string,
+	keys: string[],
+	more: Partial<Command> = {},
+): Command {
+	return {
+		id,
+		name: id.replaceAll(`-`, ` `),
+		keys,
+		run: () => {
+			ran.push(id)
+		},
+		...more,
+	}
+}
+
+const DONE = command(`mark-done`, [`e`], { group: `letter` })
+const NEXT_VIEW = command(`next-view`, [`e`, `]`, `PageDown`], {
+	group: `view`,
+})
+const UNDO = command(`undo`, [`z`])
+const REDO = command(`redo`, [`shift z`])
+const THROW_OUT = command(`throw-out`, [`#`], { words: [`delete`, `trash`] })
+const LIST = [DONE, NEXT_VIEW, UNDO, REDO, THROW_OUT]
+
+describe(`commandFor`, () => {
+	test(`the first command to claim a key has it`, () => {
+		assert.equal(commandFor(press(`e`), LIST), DONE)
+		assert.equal(commandFor(press(`]`), LIST), NEXT_VIEW)
+	})
+	test(`with Shift held, the shifted key first, then the key`, () => {
+		assert.equal(commandFor(press(`Z`, { shiftKey: true }), LIST), REDO)
+		assert.equal(commandFor(press(`#`, { shiftKey: true }), LIST), THROW_OUT)
+	})
+	test(`of two on one key, the one that can be done now`, () => {
+		const close = command(`close`, [`Escape`], { off: `nothing is open` })
+		const letGo = command(`let-go`, [`Escape`])
+		assert.equal(commandFor(press(`Escape`), [close, letGo]), letGo)
+		const both = { ...letGo, off: `nothing is selected` }
+		assert.equal(commandFor(press(`Escape`), [close, both]), close)
+		assert.deepEqual(keysLeft([close, letGo]).get(`let-go`), [`Escape`])
+	})
+	test(`a chord belongs to the browser`, () => {
+		assert.equal(commandFor(press(`z`, { ctrlKey: true }), LIST), undefined)
+	})
+})
+
+describe(`keysLeft`, () => {
+	test(`a hint names only the keys a command still has`, () => {
+		const left = keysLeft(LIST)
+		assert.deepEqual(left.get(`mark-done`), [`e`])
+		assert.deepEqual(left.get(`next-view`), [`]`, `PageDown`])
+	})
+})
+
+describe(`keys as they are shown and said`, () => {
+	test(`short in a hint`, () => {
+		assert.equal(keyShown(`ArrowDown`), `↓`)
+		assert.equal(keyShown(`Escape`), `esc`)
+		assert.equal(keyShown(`shift z`), `shift z`)
+	})
+	test(`as aria-keyshortcuts writes them`, () => {
+		assert.equal(keyShortcut(`shift z`), `Shift+Z`)
+		assert.equal(keyShortcut(`Enter`), `Enter`)
+		assert.equal(keyShortcut(`ctrl Enter`), `Control+Enter`)
+	})
+})
+
+describe(`findCommands`, () => {
+	test(`nothing typed finds them all, as they are`, () => {
+		assert.deepEqual(findCommands(LIST, `  `), LIST)
+	})
+	test(`the letters that begin words count for more`, () => {
+		assert.equal(findCommands(LIST, `md`)[0], DONE)
+	})
+	test(`by group and by the words it is found by`, () => {
+		assert.deepEqual(findCommands(LIST, `trash`), [THROW_OUT])
+		assert.equal(findCommands(LIST, `view`)[0], NEXT_VIEW)
+	})
+	test(`every word must be found`, () => {
+		assert.deepEqual(findCommands(LIST, `undo trash`), [])
+	})
+})
+
+describe(`the hotbar`, () => {
+	test(`the figures, with nothing held`, () => {
+		assert.equal(slotFor(press(`1`)), 0)
+		assert.equal(slotFor(press(`0`)), 9)
+		assert.equal(slotFor(press(`!`, { shiftKey: true })), undefined)
+		assert.equal(slotFor(press(`1`, { altKey: true })), undefined)
+		assert.equal(slotFor(press(`q`)), undefined)
+	})
+	test(`a command is pinned to one slot only, and trades places`, () => {
+		const bar = hotbarOf([`a`, `b`])
+		assert.deepEqual(pin(bar, 2, `c`).slice(0, 3), [`a`, `b`, `c`])
+		assert.deepEqual(pin(bar, 0, `b`).slice(0, 2), [`b`, `a`])
+		assert.deepEqual(unpin(bar, `a`).slice(0, 2), [null, `b`])
+		assert.equal(freeSlot(bar), 2)
+		assert.equal(pin(bar, 12, `c`), bar)
+	})
+	test(`what was kept is read back only if it is a hotbar`, () => {
+		assert.deepEqual(readHotbar(JSON.stringify(EMPTY_HOTBAR)), EMPTY_HOTBAR)
+		assert.equal(readHotbar(`[1,2]`), undefined)
+		assert.equal(readHotbar(`not json`), undefined)
+		assert.equal(readHotbar(null), undefined)
+	})
+})
+
+describe(`the palette's keys`, () => {
+	test(`the backtick, or the chord of other applications`, () => {
+		assert.equal(opensPalette(press(`\``), false), true)
+		assert.equal(
+			opensPalette(press(`P`, { ctrlKey: true, shiftKey: true }), false),
+			true,
+		)
+		assert.equal(
+			opensPalette(press(`P`, { metaKey: true, shiftKey: true }), true),
+			true,
+		)
+		assert.equal(
+			opensPalette(press(`P`, { ctrlKey: true, shiftKey: true }), true),
+			false,
+		)
+		assert.equal(opensPalette(press(`p`), false), false)
+	})
+	test(`Command or Control and Enter pins`, () => {
+		assert.equal(asksToPin(press(`Enter`, { ctrlKey: true }), false), true)
+		assert.equal(asksToPin(press(`Enter`), false), false)
+		assert.equal(asksToPin(press(`Enter`, { metaKey: true }), true), true)
+	})
+})
+
+test(`running a command found by its key`, () => {
+	ran.length = 0
+	commandFor(press(`z`), LIST)?.run()
+	assert.deepEqual(ran, [`undo`])
+})

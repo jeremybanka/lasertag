@@ -2,10 +2,9 @@ import type { SpaElement } from "@atom.io/spa"
 import { useGetter, useSetter } from "@atom.io/spa"
 import { getState, setState } from "atom.io"
 
-import { keyOf, lookup, turn } from "../../../src/foundations/index.ts"
 import { FilterLine } from "../kit/FilterLine.tsx"
 import { FrameColumn } from "../kit/FrameColumn.tsx"
-import type { FrameAct, FrameKey } from "../kit/TemplateFrame.tsx"
+import type { FrameCommand, FrameHint } from "../kit/TemplateFrame.tsx"
 import { TemplateFrame } from "../kit/TemplateFrame.tsx"
 import { ORDER_STATES } from "./yard-data.ts"
 import type { View } from "./yard-state.ts"
@@ -25,7 +24,6 @@ import {
 	shownReviewsSelector,
 	stepCursor,
 	toggleSelected,
-	turnView,
 	viewCursorSelector,
 	viewFiltersSelector,
 	viewOpenSelector,
@@ -127,56 +125,130 @@ export function GoodsYard(props: { view?: View }): SpaElement {
 		setFind((now) => ({ ...now, open: true, typing: now.kept }))
 	}
 
-	const keys = (): FrameKey[] => {
-		const moves: FrameKey[] =
+	const cursor = (): string | undefined => getState(viewCursorSelector).id
+	const only = (...views: View[]): string | undefined =>
+		views.includes(getView())
+			? undefined
+			: `only ${views.join(` and `)} have this`
+	const commands = (): FrameCommand[] => [
+		{
+			id: `find`,
+			name: `find`,
+			group: `book`,
+			keys: [`/`],
+			icon: `search`,
+			run: find,
+		},
+		{
+			id: `next`,
+			name: `next row`,
+			group: `book`,
+			keys: [`j`, `ArrowDown`],
+			run: () => stepCursor(1),
+		},
+		{
+			id: `previous`,
+			name: `row before`,
+			group: `book`,
+			keys: [`k`, `ArrowUp`],
+			run: () => stepCursor(-1),
+		},
+		{
+			id: `open`,
+			name: `open the row`,
+			brief: `open`,
+			group: `book`,
+			keys: [`Enter`],
+			run: () => openRecord(cursor()),
+		},
+		{
+			id: `close`,
+			name: `back to the list`,
+			brief: `close`,
+			group: `book`,
+			keys: [`Escape`],
+			icon: `back`,
+			off: getOpen() === undefined ? `nothing is open` : undefined,
+			run: () => openRecord(undefined),
+		},
+		{
+			id: `let-go`,
+			name: `let go`,
+			group: `book`,
+			keys: [`Escape`],
+			icon: `back`,
+			words: [`deselect`, `unselect`],
+			off: getSelection().length === 0 ? `nothing is selected` : undefined,
+			run: letGo,
+		},
+		{
+			id: `select`,
+			name: `select it`,
+			brief: `select`,
+			group: `book`,
+			keys: [`x`],
+			off: only(`orders`, `reviews`),
+			run: () => {
+				const id = cursor()
+				if (id !== undefined) toggleSelected(id)
+			},
+		},
+		{
+			id: `forward`,
+			name: getView() === `reviews` ? `let it through` : `move it on`,
+			brief: getView() === `reviews` ? `let through` : `move on`,
+			group: getView() === `reviews` ? `review` : `order`,
+			keys: [`v`],
+			icon: getView() === `reviews` ? `check` : `next`,
+			words: [`ship`, `deliver`, `accept`, `approve`],
+			off: only(`orders`, `reviews`),
+			run: forward,
+		},
+		{
+			id: `state`,
+			name: `set its state`,
+			brief: `state`,
+			group: `order`,
+			keys: [`s`],
+			icon: `edit`,
+			off: only(`orders`),
+			run: () => setChoice(actedOn()),
+		},
+		{
+			id: `back`,
+			name: `turn it away`,
+			brief: `turn away`,
+			group: `review`,
+			keys: [`c`],
+			icon: `close`,
+			words: [`reject`],
+			off: only(`reviews`),
+			run: back,
+		},
+	]
+	/** Those the view has not got say nothing: an order cannot be turned away. */
+	const hints = (): FrameHint[] =>
+		getSelection().length > 0
+			? [`forward`, `state`, `back`, `select`, `let-go`]
+			: [
+					`find`,
+					{ of: [`next`, `previous`], say: `move` },
+					`select`,
+					`forward`,
+					`state`,
+					`back`,
+					{ of: [`frame:view-before`, `frame:view-next`], say: `book` },
+				]
+	const acts = (): string[] => {
+		const moves =
 			getView() === `orders`
-				? [
-						[`v`, `move on`],
-						[`s`, `state`],
-					]
+				? [`forward`, `state`]
 				: getView() === `reviews`
-					? [
-							[`v`, `let through`],
-							[`c`, `turn away`],
-						]
+					? [`forward`, `back`]
 					: []
-		if (getSelection().length > 0)
-			return [...moves, [`x`, `select`], [`esc`, `let go`]]
-		return [
-			[`/`, `find`],
-			[`j k`, `move`],
-			...(selects() ? ([[`x`, `select`]] as FrameKey[]) : []),
-			...moves,
-			[`q e`, `book`],
-		]
-	}
-	const acts = (): FrameAct[] => {
-		const moves: FrameAct[] =
-			getView() === `orders`
-				? [
-						{ icon: `next`, label: `move on`, run: forward },
-						{ icon: `edit`, label: `state`, run: () => setChoice(actedOn()) },
-					]
-				: getView() === `reviews`
-					? [
-							{ icon: `check`, label: `let through`, run: forward },
-							{ icon: `close`, label: `turn away`, run: back },
-						]
-					: []
-		if (getSelection().length > 0) {
-			return [...moves, { icon: `back`, label: `let go`, run: letGo }]
-		}
-		if (getOpen() !== undefined) {
-			return [
-				{
-					icon: `back`,
-					label: `back to the list`,
-					run: () => openRecord(undefined),
-				},
-				...moves,
-			]
-		}
-		return [{ icon: `search`, label: `find`, run: find }]
+		if (getSelection().length > 0) return [...moves, `let-go`]
+		if (getOpen() !== undefined) return [`close`, ...moves]
+		return [`find`]
 	}
 
 	const sheet = (): SpaElement | null => {
@@ -241,7 +313,8 @@ export function GoodsYard(props: { view?: View }): SpaElement {
 				</>
 			}
 			count={getSelection().length}
-			keys={keys()}
+			commands={commands()}
+			hints={hints()}
 			acts={acts()}
 			ask={
 				getFind().open
@@ -288,36 +361,6 @@ export function GoodsYard(props: { view?: View }): SpaElement {
 							},
 						}
 			}
-			onKey={(event) => {
-				const key = keyOf(event)
-				if (key === undefined) return
-				const page = turn(key, `desk`)
-				const cursor = getState(viewCursorSelector).id
-				const act = lookup(event, {
-					"/": find,
-					j: () => stepCursor(1),
-					ArrowDown: () => stepCursor(1),
-					k: () => stepCursor(-1),
-					ArrowUp: () => stepCursor(-1),
-					Enter: () => openRecord(cursor),
-					Escape: () => {
-						if (getState(viewOpenSelector) !== undefined) openRecord(undefined)
-						else letGo()
-					},
-					x: () => {
-						if (selects() && cursor !== undefined) toggleSelected(cursor)
-					},
-					v: forward,
-					c: back,
-					s: () => {
-						if (getView() === `orders`) setChoice(actedOn())
-					},
-				})
-				if (act !== undefined) act()
-				else if (page !== undefined) turnView(page)
-				else return
-				event.preventDefault()
-			}}
 		>
 			<FrameColumn
 				label={ONE[getView()][1]}

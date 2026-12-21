@@ -1,4 +1,4 @@
-// cspell:ignore Northfield
+// cspell:ignore Northfield edone eview
 import type { Page } from "@playwright/test"
 import { expect, test } from "@playwright/test"
 
@@ -256,7 +256,7 @@ test.describe(`dispatch`, () => {
 			.nth(3)
 			.click({ modifiers: [`Shift`] })
 		await expect(page.locator(`frame-count`)).toBeVisible()
-		await page.getByRole(`button`, { name: `priority`, exact: true }).click()
+		await page.getByRole(`button`, { name: `change the priority` }).click()
 		const choice = page.locator(`frame-choice`)
 		const box = await choice.boundingBox()
 		const bar = await page.locator(`template-frame > footer`).boundingBox()
@@ -543,5 +543,113 @@ test.describe(`post room`, () => {
 			else await expect(person).toBeHidden()
 			expect(await runsOver(page)).toBe(false)
 		}
+	})
+})
+
+test.describe(`commands`, () => {
+	test(`the palette finds a command by name, says its key, and does it`, async ({
+		page,
+	}) => {
+		await open(page, `post-room`, 1440)
+		await page.keyboard.press(`\``)
+		const said = page.getByRole(`combobox`, { name: `Say what to do` })
+		await expect(said).toBeFocused()
+		await page.keyboard.type(`trash`)
+		const first = page.locator(`frame-palette li`).first()
+		await expect(first).toContainText(`throw it out`)
+		await expect(first.locator(`kbd`)).toHaveText(`#`)
+		await page.keyboard.press(`Enter`)
+		await expect(page.locator(`frame-palette`)).toHaveCount(0)
+		await expect(page.locator(`frame-said`)).toContainText(`thrown out`)
+		await expect(page.locator(`template-frame`)).toBeFocused()
+	})
+
+	test(`what cannot be done now says why, and does nothing`, async ({
+		page,
+	}) => {
+		await open(page, `post-room`, 1440)
+		await page.keyboard.press(`\``)
+		await page.keyboard.type(`open the letter`)
+		const first = page.locator(`frame-palette li`).first()
+		await expect(first).toHaveAttribute(`aria-disabled`, `true`)
+		await expect(first.locator(`small`)).toHaveText(`it is open`)
+		await page.keyboard.press(`Enter`)
+		await expect(page.locator(`frame-palette`)).toBeVisible()
+		await page.keyboard.press(`Escape`)
+		await expect(page.locator(`frame-palette`)).toHaveCount(0)
+	})
+
+	test(`a command pinned to a figure is on the bar, and the figure does it`, async ({
+		page,
+	}) => {
+		await open(page, `post-room`, 1440)
+		await page.evaluate(() => {
+			localStorage.clear()
+		})
+		await page.reload()
+		await page.locator(`template-frame`).focus()
+		await page.keyboard.press(`\``)
+		await page.keyboard.type(`star it`)
+		await page.keyboard.press(`Control+Enter`)
+		await expect(page.locator(`frame-palette li`)).toHaveCount(10)
+		await page.keyboard.press(`3`)
+		await page.keyboard.press(`Escape`)
+		const slot = page.locator(`frame-hotbar button`)
+		await expect(slot).toHaveText(`3star`)
+		const letter = page.locator(`post-list li[aria-selected="true"]`)
+		await expect(letter).not.toHaveAttribute(`data-starred`, ``)
+		await page.keyboard.press(`3`)
+		await expect(letter).toHaveAttribute(`data-starred`, ``)
+		// Kept between visits; taken off with the other button.
+		await page.reload()
+		await expect(page.locator(`frame-hotbar button`)).toHaveText(`3star`)
+		await page.locator(`frame-hotbar button`).click({ button: `right` })
+		await expect(page.locator(`frame-hotbar button`)).toHaveCount(0)
+		await page.evaluate(() => {
+			localStorage.clear()
+		})
+	})
+
+	test(`the frame's keys give way to the template's, and the hints follow`, async ({
+		page,
+	}) => {
+		await open(page, `post-room`, 1440)
+		await page.keyboard.press(`Escape`)
+		const hints = page.locator(`frame-keys`)
+		await expect(hints).toContainText(`edone`)
+		await expect(hints).toContainText(`[ ]turn`)
+		await page.keyboard.press(`]`)
+		await expect(
+			page.locator(`template-frame nav button[aria-current="true"]`),
+		).toHaveText(`other`)
+		await open(page, `signal-box-still`, 1440)
+		await expect(page.locator(`frame-keys`)).toContainText(`q eview`)
+	})
+
+	test(`a template's own figures are pinned until a person pins theirs`, async ({
+		page,
+	}) => {
+		await open(page, `ridership`, 1440)
+		await expect(page.locator(`frame-hotbar button`)).toHaveText([
+			`1journeys`,
+			`2riders`,
+			`3minutes`,
+			`4on time`,
+		])
+		await page.keyboard.press(`2`)
+		await expect(page.locator(`frame-hotbar button`).nth(1)).toHaveAttribute(
+			`aria-pressed`,
+			`true`,
+		)
+	})
+
+	test(`on a phone the last icon on the bar opens the palette`, async ({
+		page,
+	}) => {
+		await open(page, `post-room`, 390, 844)
+		await page.getByRole(`button`, { name: `say what to do` }).click()
+		await expect(page.locator(`frame-palette`)).toBeVisible()
+		await expect(page.locator(`frame-palette li kbd`).first()).toBeHidden()
+		expect(await runsOver(page)).toBe(false)
 	})
 })

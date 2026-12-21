@@ -2,10 +2,9 @@ import type { SpaElement } from "@atom.io/spa"
 import { onCleanup, useGetter, useSetter } from "@atom.io/spa"
 import { getState, setState } from "atom.io"
 
-import { direction, keyOf, turn } from "../../../src/foundations/index.ts"
 import { FilterLine } from "../kit/FilterLine.tsx"
 import { FrameColumn } from "../kit/FrameColumn.tsx"
-import type { FrameAct, FrameKey } from "../kit/TemplateFrame.tsx"
+import type { FrameCommand, FrameHint } from "../kit/TemplateFrame.tsx"
 import { TemplateFrame } from "../kit/TemplateFrame.tsx"
 import { LOG_END } from "./signal-data.ts"
 import { SignalDetail } from "./SignalDetail.tsx"
@@ -25,7 +24,6 @@ import {
 	signalQueryAtom,
 	signalViewAtom,
 	stepCursor,
-	turnView,
 	VIEW_NAMES,
 	viewFiltersSelector,
 } from "./signal-state.ts"
@@ -91,36 +89,77 @@ export function SignalBox(props: { live?: boolean }): SpaElement {
 		if (id !== undefined) setOpen(id)
 	}
 
-	const keys = (): FrameKey[] => [
-		[`/`, `query`],
-		[`j k`, `move`],
-		...(getOpen() === undefined
-			? ([[`enter`, `open`]] as FrameKey[])
-			: ([[`esc`, `close`]] as FrameKey[])),
-		[`q e`, `view`],
-		[`l`, getLive() ? `pause` : `go live`],
+	const shut = (): string | undefined =>
+		getOpen() === undefined ? `no request is open` : undefined
+	const commands = (): FrameCommand[] => [
+		{
+			id: `query`,
+			name: `query the log`,
+			brief: `query`,
+			group: `log`,
+			keys: [`/`],
+			icon: `search`,
+			words: [`find`, `filter`, `search`],
+			run: ask,
+		},
+		{
+			id: `next`,
+			name: `next request`,
+			group: `log`,
+			keys: [`j`, `ArrowDown`, `s`],
+			run: () => stepCursor(1),
+		},
+		{
+			id: `previous`,
+			name: `request before`,
+			group: `log`,
+			keys: [`k`, `ArrowUp`, `w`],
+			run: () => stepCursor(-1),
+		},
+		{
+			id: `open`,
+			name: `open the request`,
+			brief: `open`,
+			group: `request`,
+			keys: [`Enter`],
+			off: getOpen() === undefined ? undefined : `it is open`,
+			run: openCursor,
+		},
+		{
+			id: `close`,
+			name: `back to the log`,
+			brief: `close`,
+			group: `request`,
+			keys: [`Escape`],
+			icon: `back`,
+			off: shut(),
+			run: () => {
+				setOpen(undefined)
+			},
+		},
+		{
+			id: `live`,
+			name: getLive() ? `pause` : `go live`,
+			group: `log`,
+			keys: [`l`],
+			icon: getLive() ? `pause` : `play`,
+			words: [`live`, `follow`, `tail`],
+			on: getLive(),
+			run: () => {
+				setLive((live) => !live)
+			},
+		},
 	]
-	const acts = (): FrameAct[] =>
-		getOpen() === undefined
-			? [
-					{ icon: `search`, label: `query`, run: ask },
-					{
-						icon: getLive() ? `pause` : `play`,
-						label: getLive() ? `pause` : `go live`,
-						run: () => {
-							setLive((live) => !live)
-						},
-					},
-				]
-			: [
-					{
-						icon: `back`,
-						label: `back to the log`,
-						run: () => {
-							setOpen(undefined)
-						},
-					},
-				]
+	const hints = (): FrameHint[] => [
+		`query`,
+		{ of: [`next`, `previous`], say: `move` },
+		`open`,
+		`close`,
+		{ of: [`frame:view-before`, `frame:view-next`], say: `view` },
+		`live`,
+	]
+	const acts = (): string[] =>
+		getOpen() === undefined ? [`query`, `live`] : [`close`]
 
 	const said = (): SpaElement => (
 		<>
@@ -155,7 +194,8 @@ export function SignalBox(props: { live?: boolean }): SpaElement {
 				/>
 			}
 			said={said()}
-			keys={keys()}
+			commands={commands()}
+			hints={hints()}
 			acts={acts()}
 			ask={
 				getQuery().open
@@ -176,21 +216,6 @@ export function SignalBox(props: { live?: boolean }): SpaElement {
 						}
 					: undefined
 			}
-			onKey={(event) => {
-				const key = keyOf(event)
-				if (key === undefined) return
-				const way = direction(key, `desk`)
-				const page = turn(key, `desk`)
-				if (key === `/`) ask()
-				else if (way === `down` || key === `j`) stepCursor(1)
-				else if (way === `up` || key === `k`) stepCursor(-1)
-				else if (key === `Enter`) openCursor()
-				else if (key === `Escape`) setOpen(undefined)
-				else if (page !== undefined) turnView(page)
-				else if (key === `l`) setLive((live) => !live)
-				else return
-				event.preventDefault()
-			}}
 		>
 			<FrameColumn label="Log" front={getOpen() === undefined} weight={3}>
 				<SignalLog />

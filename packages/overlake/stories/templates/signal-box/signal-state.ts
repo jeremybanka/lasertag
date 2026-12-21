@@ -224,13 +224,6 @@ export function stepCursor(step: number): void {
 	}
 }
 
-/** Turn to the next saved view, or the one before. */
-export function turnView(step: number): void {
-	const at = VIEW_NAMES.indexOf(getState(signalViewAtom))
-	const count = VIEW_NAMES.length
-	setState(signalViewAtom, VIEW_NAMES[(at + step + count) % count] ?? `all`)
-}
-
 /** Take every filter off the view in view. */
 export function clearFilters(): void {
 	const view = getState(signalViewAtom)

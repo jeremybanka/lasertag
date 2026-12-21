@@ -2,10 +2,13 @@ import type { SpaElement } from "@atom.io/spa"
 import { useGetter, useSetter } from "@atom.io/spa"
 import { getState, setState } from "atom.io"
 
-import { keyOf, turn } from "../../../src/foundations/index.ts"
 import { FilterLine } from "../kit/FilterLine.tsx"
 import { FrameColumn } from "../kit/FrameColumn.tsx"
-import type { FrameAct, FrameAsk, FrameKey } from "../kit/TemplateFrame.tsx"
+import type {
+	FrameAsk,
+	FrameCommand,
+	FrameHint,
+} from "../kit/TemplateFrame.tsx"
 import { TemplateFrame } from "../kit/TemplateFrame.tsx"
 import { DispatchBoard } from "./DispatchBoard.tsx"
 import { DispatchDetail } from "./DispatchDetail.tsx"
@@ -33,16 +36,10 @@ import {
 	setFacet,
 	shownIssuesSelector,
 	toggleSelected,
-	turnView,
 	VIEW_NAMES,
 	viewFiltersSelector,
 } from "./dispatch-state.ts"
 
-const FIELD_KEYS: Record<string, Field> = {
-	s: `status`,
-	p: `priority`,
-	a: `who`,
-}
 const FIELD_SAID: Record<Field, string> = {
 	status: `status`,
 	priority: `priority`,
@@ -100,56 +97,154 @@ export function Dispatch(props: { layout?: `board` | `list` }): SpaElement {
 		setNew(``)
 	}
 
-	const keys = (): FrameKey[] => {
-		if (getSelection().length > 0) {
-			return [
-				[`s`, `status`],
-				[`p`, `priority`],
-				[`a`, `give to`],
-				[`x`, `select`],
-				[`esc`, `let go`],
-			]
-		}
-		return [
-			[`/`, `find`],
-			[`n`, `new`],
-			[`x`, `select`],
-			[`s p a`, `change`],
-			[`b`, getLayout() === `list` ? `board` : `list`],
-			[`q e`, `view`],
-		]
-	}
-	const acts = (): FrameAct[] => {
-		const change: FrameAct[] = [
-			{ icon: `check`, label: `status`, run: () => offer(`status`) },
-			{ icon: `favorite`, label: `priority`, run: () => offer(`priority`) },
-			{ icon: `people`, label: `give to`, run: () => offer(`who`) },
-		]
-		if (getSelection().length > 0) {
-			return [
-				...change,
-				{ icon: `close`, label: `let go`, run: () => setSelection([]) },
-			]
-		}
-		if (getOpen() !== undefined) {
-			return [
-				{
-					icon: `back`,
-					label: `back to the list`,
-					run: () => setOpen(undefined),
-				},
-				...change,
-			]
-		}
-		return [
-			{ icon: `search`, label: `find`, run: find },
-			{ icon: `add`, label: `new issue`, run: write },
-			{
-				icon: getLayout() === `list` ? `overview` : `list`,
-				label: getLayout() === `list` ? `board` : `list`,
-				run: flip,
+	const cursor = (): string | undefined => getState(dispatchCursorAtom).id
+	const none = (): string | undefined =>
+		getShown().length === 0 ? `there is no issue here` : undefined
+	const change = (
+		field: Field,
+		id: string,
+		name: string,
+		key: string,
+		icon: FrameCommand[`icon`],
+	): FrameCommand => ({
+		id,
+		name,
+		group: `issue`,
+		keys: [key],
+		icon,
+		words: [FIELD_SAID[field], `set`],
+		off: none(),
+		run: () => offer(field),
+	})
+	const commands = (): FrameCommand[] => [
+		{
+			id: `find`,
+			name: `find issues`,
+			brief: `find`,
+			group: `list`,
+			keys: [`/`],
+			icon: `search`,
+			run: find,
+		},
+		{
+			id: `new`,
+			name: `new issue`,
+			brief: `new`,
+			group: `list`,
+			keys: [`n`],
+			icon: `add`,
+			words: [`write`, `add`],
+			run: write,
+		},
+		{
+			id: `down`,
+			name: `next issue`,
+			group: `list`,
+			keys: [`j`, `ArrowDown`],
+			run: () => moveCursor(`down`),
+		},
+		{
+			id: `up`,
+			name: `issue before`,
+			group: `list`,
+			keys: [`k`, `ArrowUp`],
+			run: () => moveCursor(`up`),
+		},
+		{
+			id: `left`,
+			name: `column before`,
+			group: `board`,
+			keys: [`h`, `ArrowLeft`],
+			off: getLayout() === `board` ? undefined : `the list has one column`,
+			run: () => moveCursor(`left`),
+		},
+		{
+			id: `right`,
+			name: `next column`,
+			group: `board`,
+			keys: [`l`, `ArrowRight`],
+			off: getLayout() === `board` ? undefined : `the list has one column`,
+			run: () => moveCursor(`right`),
+		},
+		{
+			id: `select`,
+			name: `select it`,
+			brief: `select`,
+			group: `issue`,
+			keys: [`x`],
+			off: none(),
+			run: () => {
+				const id = cursor()
+				if (id !== undefined) toggleSelected(id)
 			},
-		]
+		},
+		{
+			id: `open`,
+			name: `open the issue`,
+			brief: `open`,
+			group: `issue`,
+			keys: [`Enter`],
+			off: none(),
+			run: () => {
+				const id = cursor()
+				if (id !== undefined) setOpen(id)
+			},
+		},
+		{
+			id: `close`,
+			name: `back to the list`,
+			brief: `close`,
+			group: `issue`,
+			keys: [`Escape`],
+			icon: `back`,
+			off: getOpen() === undefined ? `no issue is open` : undefined,
+			run: () => setOpen(undefined),
+		},
+		{
+			id: `let-go`,
+			name: `let go`,
+			group: `issue`,
+			keys: [`Escape`],
+			icon: `close`,
+			words: [`deselect`, `unselect`],
+			off: getSelection().length === 0 ? `nothing is selected` : undefined,
+			run: () => setSelection([]),
+		},
+		change(`status`, `status`, `change the status`, `s`, `check`),
+		change(`priority`, `priority`, `change the priority`, `p`, `favorite`),
+		change(`who`, `give`, `give it to someone`, `a`, `people`),
+		{
+			id: `layout`,
+			name: getLayout() === `list` ? `show a board` : `show a list`,
+			brief: getLayout() === `list` ? `board` : `list`,
+			group: `list`,
+			keys: [`b`],
+			icon: getLayout() === `list` ? `overview` : `list`,
+			words: [`board`, `list`, `layout`],
+			run: flip,
+		},
+	]
+	const hints = (): FrameHint[] =>
+		getSelection().length > 0
+			? [
+					{ of: [`status`], say: `status` },
+					{ of: [`priority`], say: `priority` },
+					{ of: [`give`], say: `give to` },
+					`select`,
+					`let-go`,
+				]
+			: [
+					`find`,
+					`new`,
+					`select`,
+					{ of: [`status`, `priority`, `give`], say: `change` },
+					`layout`,
+					{ of: [`frame:view-before`, `frame:view-next`], say: `view` },
+				]
+	const acts = (): string[] => {
+		if (getSelection().length > 0) return [`status`, `priority`, `let-go`]
+		if (getOpen() !== undefined) return [`close`, `status`, `priority`]
+		return [`find`, `new`, `layout`]
 	}
 	const ask = (): FrameAsk | undefined => {
 		if (getNew() !== undefined) {
@@ -218,7 +313,8 @@ export function Dispatch(props: { layout?: `board` | `list` }): SpaElement {
 			}
 			said={said()}
 			count={getSelection().length}
-			keys={keys()}
+			commands={commands()}
+			hints={hints()}
 			acts={acts()}
 			ask={ask()}
 			choice={
@@ -247,29 +343,6 @@ export function Dispatch(props: { layout?: `board` | `list` }): SpaElement {
 							},
 						}
 			}
-			onKey={(event) => {
-				const key = keyOf(event)
-				if (key === undefined) return
-				const page = turn(key, `desk`)
-				const cursor = getState(dispatchCursorAtom).id
-				const field = FIELD_KEYS[key]
-				if (key === `/`) find()
-				else if (key === `n`) write()
-				else if (key === `j` || key === `ArrowDown`) moveCursor(`down`)
-				else if (key === `k` || key === `ArrowUp`) moveCursor(`up`)
-				else if (key === `h` || key === `ArrowLeft`) moveCursor(`left`)
-				else if (key === `l` || key === `ArrowRight`) moveCursor(`right`)
-				else if (key === `x` && cursor !== undefined) toggleSelected(cursor)
-				else if (key === `Enter` && cursor !== undefined) setOpen(cursor)
-				else if (key === `Escape`) {
-					if (getOpen() !== undefined) setOpen(undefined)
-					else setSelection([])
-				} else if (field !== undefined) offer(field)
-				else if (key === `b`) flip()
-				else if (page !== undefined) turnView(page)
-				else return
-				event.preventDefault()
-			}}
 		>
 			<FrameColumn label="Issues" front={getOpen() === undefined} weight={3}>
 				{getLayout() === `list` ? <DispatchList /> : <DispatchBoard />}

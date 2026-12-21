@@ -9,6 +9,8 @@
 		".correctly/**"
 	],
 	"words": [
+		"hotbar",
+		"keyshortcuts",
 		"affordances",
 		"ASAR",
 		"combinators",

@@ -298,14 +298,6 @@ export function clearFilters(): void {
 	)
 }
 
-export function turnView(step: number): void {
-	const at = VIEWS.indexOf(getState(yardViewAtom))
-	setState(
-		yardViewAtom,
-		VIEWS[(at + step + VIEWS.length) % VIEWS.length] ?? `orders`,
-	)
-}
-
 export function pointAt(id: string): void {
 	setState(yardCursorAtoms, getState(yardViewAtom), { id, by: `pointer` })
 }

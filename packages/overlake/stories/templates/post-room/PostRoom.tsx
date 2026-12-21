@@ -2,10 +2,9 @@ import type { SpaElement } from "@atom.io/spa"
 import { useGetter, useSetter } from "@atom.io/spa"
 import { getState, setState } from "atom.io"
 
-import { keyOf, lookup } from "../../../src/foundations/index.ts"
 import { FilterLine } from "../kit/FilterLine.tsx"
 import { FrameColumn } from "../kit/FrameColumn.tsx"
-import type { FrameAct, FrameKey } from "../kit/TemplateFrame.tsx"
+import type { FrameCommand, FrameHint } from "../kit/TemplateFrame.tsx"
 import { TemplateFrame } from "../kit/TemplateFrame.tsx"
 import type { View } from "./post-state.ts"
 import {
@@ -28,7 +27,7 @@ import {
 	throwOut,
 	toggleStar,
 	toggleUnread,
-	turnView,
+	showView,
 	undo,
 	unreadSelector,
 	VIEWS,
@@ -55,13 +54,13 @@ import { PostPerson } from "./PostPerson.tsx"
  * - e is done with it, h puts it off, # throws it out, s stars it, u marks
  *   it unread; z undoes the last of these.
  * - r writes an answer in place; Ctrl and Enter sends it.
- * - [ and ] turn the parts of the box: e is for done, here.
+ * - [ and ] turn the parts of the box: e is for done, here, so the
+ *   frame's q and e give way to it.
  */
 export function PostRoom(props: { open?: boolean }): SpaElement {
 	resetPost(props.open)
 
 	const getView = useGetter(postViewAtom)
-	const setView = useSetter(postViewAtom)
 	const getFilters = useGetter(postFiltersAtom)
 	const setFilters = useSetter(postFiltersAtom)
 	const getFind = useGetter(postFindAtom)
@@ -79,44 +78,134 @@ export function PostRoom(props: { open?: boolean }): SpaElement {
 		setFind((now) => ({ ...now, open: true, typing: now.kept }))
 	}
 
-	const keys = (): FrameKey[] =>
+	const writing = (): string | undefined =>
+		getReply() === undefined ? undefined : `an answer is being written`
+	const shut = (): string | undefined =>
+		getOpen() === undefined ? `no letter is open` : undefined
+	const commands = (): FrameCommand[] => [
+		{
+			id: `find`,
+			name: `find letters`,
+			brief: `find`,
+			group: `box`,
+			keys: [`/`],
+			icon: `search`,
+			run: find,
+		},
+		{
+			id: `next`,
+			name: `next letter`,
+			group: `box`,
+			keys: [`j`, `ArrowDown`],
+			run: () => stepCursor(1),
+		},
+		{
+			id: `previous`,
+			name: `letter before`,
+			group: `box`,
+			keys: [`k`, `ArrowUp`],
+			run: () => stepCursor(-1),
+		},
+		{
+			id: `open`,
+			name: `open the letter`,
+			brief: `open`,
+			group: `letter`,
+			keys: [`Enter`],
+			off: getOpen() === undefined ? undefined : `it is open`,
+			run: () => openLetter(getState(postCursorAtom).id),
+		},
+		{
+			id: `close`,
+			name: `back to the box`,
+			brief: `close`,
+			group: `letter`,
+			keys: [`Escape`],
+			icon: `back`,
+			off: shut(),
+			run: () => openLetter(undefined),
+		},
+		{
+			id: `answer`,
+			name: `answer`,
+			group: `letter`,
+			keys: [`r`],
+			words: [`reply`, `write`],
+			off: shut() ?? writing(),
+			run: () => setState(postReplyAtom, ``),
+		},
+		{
+			id: `done`,
+			name: `done with it`,
+			brief: `done`,
+			group: `letter`,
+			keys: [`e`],
+			icon: `check`,
+			words: [`archive`, `mark`],
+			off: writing(),
+			run: markDone,
+		},
+		{
+			id: `later`,
+			name: `put it off`,
+			brief: `later`,
+			group: `letter`,
+			keys: [`h`],
+			icon: `clock`,
+			words: [`later`, `remind`, `snooze`],
+			off: writing(),
+			run: () => setState(postChoosingAtom, true),
+		},
+		{
+			id: `throw-out`,
+			name: `throw it out`,
+			brief: `throw out`,
+			group: `letter`,
+			keys: [`#`],
+			icon: `delete`,
+			words: [`delete`, `trash`],
+			off: writing(),
+			run: throwOut,
+		},
+		{
+			id: `star`,
+			name: `star it`,
+			brief: `star`,
+			group: `letter`,
+			keys: [`s`],
+			words: [`flag`],
+			run: toggleStar,
+		},
+		{
+			id: `unread`,
+			name: `mark it unread`,
+			brief: `unread`,
+			group: `letter`,
+			keys: [`u`],
+			run: toggleUnread,
+		},
+		{
+			id: `undo`,
+			name: `undo`,
+			group: `box`,
+			keys: [`z`],
+			icon: `undo`,
+			run: undo,
+		},
+	]
+	const hints = (): FrameHint[] =>
 		getOpen() === undefined
 			? [
-					[`/`, `find`],
-					[`j k`, `move`],
-					[`↵`, `open`],
-					[`e`, `done`],
-					[`h`, `later`],
-					[`[ ]`, `turn`],
+					`find`,
+					{ of: [`next`, `previous`], say: `move` },
+					`open`,
+					`done`,
+					`later`,
+					{ of: [`frame:view-before`, `frame:view-next`], say: `turn` },
 				]
-			: [
-					[`r`, `answer`],
-					[`e`, `done`],
-					[`h`, `later`],
-					[`#`, `throw out`],
-					[`z`, `undo`],
-					[`esc`, `close`],
-				]
-	const acts = (): FrameAct[] =>
-		getOpen() === undefined
-			? [
-					{ icon: `search`, label: `find`, run: find },
-					{ icon: `undo`, label: `undo`, run: undo },
-				]
-			: [
-					{
-						icon: `back`,
-						label: `back to the box`,
-						run: () => openLetter(undefined),
-					},
-					{ icon: `check`, label: `done`, run: markDone },
-					{
-						icon: `clock`,
-						label: `later`,
-						run: () => setState(postChoosingAtom, true),
-					},
-					{ icon: `delete`, label: `throw out`, run: throwOut },
-				]
+			: [`answer`, `done`, `later`, `throw-out`, `undo`, `close`]
+	const acts = (): string[] =>
+		getOpen() === undefined ? [`find`, `undo`] : [`close`, `done`, `later`]
 
 	return (
 		<TemplateFrame
@@ -124,8 +213,7 @@ export function PostRoom(props: { open?: boolean }): SpaElement {
 			views={[...VIEWS]}
 			view={getView()}
 			onView={(view) => {
-				setView(view as View)
-				setState(postOpenAtom, undefined)
+				showView(view as View)
 			}}
 			filters={
 				<FilterLine
@@ -166,7 +254,8 @@ export function PostRoom(props: { open?: boolean }): SpaElement {
 					{getNote() === undefined ? null : <b>{getNote()}</b>}
 				</>
 			}
-			keys={keys()}
+			commands={commands()}
+			hints={hints()}
 			acts={acts()}
 			ask={
 				getFind().open
@@ -199,36 +288,6 @@ export function PostRoom(props: { open?: boolean }): SpaElement {
 						}
 					: undefined
 			}
-			onKey={(event) => {
-				if (getReply() !== undefined) return
-				const key = keyOf(event)
-				if (key === undefined) return
-				const act = lookup(event, {
-					"/": find,
-					j: () => stepCursor(1),
-					ArrowDown: () => stepCursor(1),
-					k: () => stepCursor(-1),
-					ArrowUp: () => stepCursor(-1),
-					Enter: () => openLetter(getState(postCursorAtom).id),
-					Escape: () => openLetter(undefined),
-					e: markDone,
-					h: () => setState(postChoosingAtom, true),
-					"#": throwOut,
-					"shift #": throwOut,
-					s: toggleStar,
-					u: toggleUnread,
-					z: undo,
-					r: () => {
-						if (getState(postOpenAtom) !== undefined)
-							setState(postReplyAtom, ``)
-					},
-					"[": () => turnView(-1),
-					"]": () => turnView(1),
-				})
-				if (act === undefined) return
-				act()
-				event.preventDefault()
-			}}
 		>
 			<FrameColumn label="Letters" front={getOpen() === undefined} weight={2}>
 				<PostList />

@@ -220,12 +220,6 @@ export function clearFilters(): void {
 	setState(dispatchFiltersAtoms, getState(dispatchViewAtom), { ...ANY })
 }
 
-export function turnView(step: number): void {
-	const at = VIEW_NAMES.indexOf(getState(dispatchViewAtom))
-	const count = VIEW_NAMES.length
-	setState(dispatchViewAtom, VIEW_NAMES[(at + step + count) % count] ?? `open`)
-}
-
 /** The issues in view, in the order the cursor walks them in this layout. */
 function walk(): Issue[][] {
 	const shown = getState(shownIssuesSelector)

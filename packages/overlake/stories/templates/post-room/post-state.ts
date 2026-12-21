@@ -165,12 +165,9 @@ export function stepCursor(step: number): void {
 	else setState(postCursorAtom, { id: next.id, by: `keys` })
 }
 
-export function turnView(step: number): void {
-	const at = VIEWS.indexOf(getState(postViewAtom))
-	setState(
-		postViewAtom,
-		VIEWS[(at + step + VIEWS.length) % VIEWS.length] ?? `important`,
-	)
+/** Show a part of the box, from its first letter, with nothing open. */
+export function showView(view: View): void {
+	setState(postViewAtom, view)
 	setState(postOpenAtom, undefined)
 	setState(postCursorAtom, {
 		id: getState(shownLettersSelector)[0]?.id,

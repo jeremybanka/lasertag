@@ -2,9 +2,9 @@ import type { SpaElement } from "@atom.io/spa"
 import { onCleanup, useGetter, useSetter } from "@atom.io/spa"
 import { setState } from "atom.io"
 
-import { keyOf, turn } from "../../../src/foundations/index.ts"
 import { FilterLine } from "../kit/FilterLine.tsx"
 import { FrameColumn } from "../kit/FrameColumn.tsx"
+import type { FrameCommand } from "../kit/TemplateFrame.tsx"
 import { TemplateFrame } from "../kit/TemplateFrame.tsx"
 import type { Range } from "./ride-data.ts"
 import {
@@ -56,6 +56,70 @@ export function Ridership(props: { range?: Range }): SpaElement {
 	const getSlice = useGetter(rideSliceAtom)
 	const getCompare = useGetter(rideCompareAtom)
 	const setCompare = useSetter(rideCompareAtom)
+	const getMetric = useGetter(rideMetricAtom)
+	const getReading = useGetter(rideReadingAtom)
+
+	const commands = (): FrameCommand[] => [
+		...METRICS.map((metric) => ({
+			id: `chart:${metric}`,
+			name: `chart ${metric}`,
+			brief: metric,
+			group: `chart`,
+			on: getMetric() === metric,
+			run: () => {
+				setState(rideMetricAtom, metric)
+			},
+		})),
+		{
+			id: `read-before`,
+			name: `read the point before`,
+			group: `chart`,
+			keys: [`h`, `ArrowLeft`],
+			run: () => stepReading(-1),
+		},
+		{
+			id: `read-next`,
+			name: `read the next point`,
+			group: `chart`,
+			keys: [`l`, `ArrowRight`],
+			run: () => stepReading(1),
+		},
+		{
+			id: `stop-reading`,
+			name: `stop reading`,
+			group: `chart`,
+			keys: [`Escape`],
+			off: getReading() === undefined ? `nothing is being read` : undefined,
+			run: () => {
+				setState(rideReadingAtom, undefined)
+			},
+		},
+		{
+			id: `compare`,
+			name: getCompare() ? `stop comparing` : `compare with the one before`,
+			brief: getCompare() ? `compare off` : `compare`,
+			group: `chart`,
+			keys: [`p`],
+			icon: `overview`,
+			on: getCompare(),
+			words: [`against`, `before`, `previous`],
+			run: () => setCompare((on) => !on),
+		},
+		{
+			id: `shorter`,
+			name: `a shorter range`,
+			group: `range`,
+			icon: `skip-back`,
+			run: () => turnRange(-1),
+		},
+		{
+			id: `longer`,
+			name: `a longer range`,
+			group: `range`,
+			icon: `skip-forward`,
+			run: () => turnRange(1),
+		},
+	]
 	const getTick = useGetter(rideTickAtom)
 
 	const timer = setInterval(() => {
@@ -110,40 +174,14 @@ export function Ridership(props: { range?: Range }): SpaElement {
 					<span>{ridingNow(getTick()).toLocaleString(`en-GB`)} riding now</span>
 				</>
 			}
-			keys={[
-				[`q e`, `range`],
-				[`1–4`, `chart`],
-				[`h l`, `read`],
-				[`p`, getCompare() ? `compare off` : `compare`],
+			commands={commands()}
+			hints={[
+				{ of: [`frame:view-before`, `frame:view-next`], say: `range` },
+				{ of: [`read-before`, `read-next`], say: `read` },
+				`compare`,
 			]}
-			acts={[
-				{ icon: `skip-back`, label: `shorter range`, run: () => turnRange(-1) },
-				{
-					icon: `overview`,
-					label: getCompare() ? `compare off` : `compare`,
-					pressed: getCompare(),
-					run: () => setCompare((on) => !on),
-				},
-				{
-					icon: `skip-forward`,
-					label: `longer range`,
-					run: () => turnRange(1),
-				},
-			]}
-			onKey={(event) => {
-				const key = keyOf(event)
-				if (key === undefined) return
-				const page = turn(key, `desk`)
-				const metric = METRICS[Number.parseInt(key, 10) - 1]
-				if (page !== undefined) turnRange(page)
-				else if (metric !== undefined) setState(rideMetricAtom, metric)
-				else if (key === `h` || key === `ArrowLeft`) stepReading(-1)
-				else if (key === `l` || key === `ArrowRight`) stepReading(1)
-				else if (key === `Escape`) setState(rideReadingAtom, undefined)
-				else if (key === `p`) setCompare((on) => !on)
-				else return
-				event.preventDefault()
-			}}
+			acts={[`shorter`, `compare`, `longer`]}
+			hotbar={METRICS.map((metric) => `chart:${metric}`)}
 		>
 			<FrameColumn label="Report" front>
 				<RideBoard />
