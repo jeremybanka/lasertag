@@ -1,0 +1,6 @@
+/* The picture keeps its height; the list has the rest, and scrolls in it. */
+signal-log.class {
+	display: grid;
+	grid-template-rows: auto minmax(0, 1fr);
+	min-height: 0;
+}

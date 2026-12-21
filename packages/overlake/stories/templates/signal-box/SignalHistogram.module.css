@@ -1,0 +1,47 @@
+/*
+ * Each column is one element: its gradient stacks the three counts from the
+ * bottom, in a light wash of the page's ink and then the two warning
+ * colors, so only what went wrong is strong. No grid
+ * lines and no axis: the two ends are named under it, and that is all.
+ */
+signal-histogram.class {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	padding: 0 var(--space-1) calc(6 * var(--rpx)) var(--frame-inset);
+	color: var(--fg-soft-2);
+	font-size: var(--font-size-small);
+	font-weight: var(--font-weight-small);
+	/* cspell:ignore nums */
+	font-variant-numeric: tabular-nums;
+	line-height: 1.4;
+
+	> histogram-bars {
+		grid-column: 1 / -1;
+		display: flex;
+		align-items: stretch;
+		gap: calc(2 * var(--rpx));
+		height: calc(48 * var(--rpx));
+
+		> i {
+			--a: calc(var(--info) * 100%);
+			--b: calc((var(--info) + var(--warn)) * 100%);
+			--c: calc((var(--info) + var(--warn) + var(--error)) * 100%);
+			flex: 1;
+			background: linear-gradient(
+				to top,
+				color-mix(in oklab, var(--fg-color) 28%, transparent) 0 var(--a),
+				var(--color-warning) var(--a) var(--b),
+				var(--color-error) var(--b) var(--c),
+				transparent var(--c)
+			);
+		}
+	}
+
+	> small {
+		font-size: inherit;
+
+		&:last-child {
+			text-align: end;
+		}
+	}
+}

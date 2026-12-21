@@ -1,0 +1,25 @@
+filter-line.class {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0 var(--space-2);
+	font-size: var(--font-size-small);
+	font-weight: var(--font-weight-small);
+	line-height: 1.6;
+
+	> button {
+		appearance: none;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		background: none;
+		color: var(--color-accent);
+		font: inherit;
+		font-weight: var(--font-strong-small);
+		cursor: pointer;
+
+		&:hover {
+			text-decoration: underline;
+		}
+	}
+}

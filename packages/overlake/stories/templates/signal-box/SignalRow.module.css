@@ -1,0 +1,137 @@
+/* cspell:ignore nums */
+/*
+ * The list's columns are `SignalList`'s; a row takes them up as a subgrid,
+ * so every figure lines up down the whole log.
+ */
+signal-row.class {
+	--ink: var(--fg-soft-1);
+	display: grid;
+	grid-column: 1 / -1;
+	grid-template-columns: subgrid;
+	align-items: center;
+	height: calc(30 * var(--rpx));
+	padding-right: var(--space-1);
+	color: var(--ink);
+	font-size: var(--font-size-small);
+	font-weight: var(--font-weight-small);
+	font-variant-numeric: tabular-nums;
+	line-height: 1;
+	white-space: nowrap;
+	cursor: default;
+
+	/* A finger needs a taller row than a pointer: that is the device's to say. */
+	@media (pointer: coarse) {
+		height: calc(48 * var(--rpx));
+	}
+
+	> * {
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	> time {
+		padding-left: var(--frame-inset);
+		color: var(--fg-soft-2);
+	}
+
+	> b {
+		font-weight: var(--font-strong-small);
+	}
+
+	> span[data-of="method"],
+	> span[data-of="region"] {
+		color: var(--fg-soft-2);
+		text-transform: lowercase;
+	}
+
+	> span[data-of="region"] {
+		text-align: end;
+	}
+
+	> span[data-of="host"] {
+		color: var(--fg-soft-2);
+	}
+
+	> span[data-of="path"] {
+		color: var(--ink);
+	}
+
+	/* A figure, and under it a hairline as long as the time, to the right. */
+	> span[data-of="latency"] {
+		position: relative;
+		align-self: stretch;
+		display: flex;
+		align-items: center;
+		justify-content: flex-end;
+		overflow: visible;
+
+		&::after {
+			content: "";
+			position: absolute;
+			right: 0;
+			bottom: calc(2 * var(--rpx));
+			width: calc(var(--share) * 100%);
+			height: var(--stroke);
+			background: currentcolor;
+			opacity: 0.55;
+		}
+	}
+
+	&[data-fault="client"] > b,
+	&[data-slow] > span[data-of="latency"] {
+		color: var(--color-warning);
+	}
+
+	&[data-fault="server"] > b {
+		color: var(--color-error);
+	}
+
+	/* A phone's room: the method, the host and the region give way to the path. */
+	@container signals (width < 30rem) {
+		> span[data-of="method"],
+		> span[data-of="host"],
+		> span[data-of="region"] {
+			display: none;
+		}
+	}
+
+	/* Just arrived: it comes in from the top of the list, and once only. */
+	&[data-fresh] {
+		animation: arrive 360ms var(--ease-out-quartic, ease-out);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		&[data-fresh] {
+			animation: none;
+		}
+	}
+
+	&[data-cursor] {
+		--ink: var(--fg-color);
+		background: var(--bg-soft-1);
+		box-shadow: inset var(--stroke) 0 0 var(--color-accent);
+
+		> time,
+		> span[data-of="method"],
+		> span[data-of="host"],
+		> span[data-of="region"] {
+			color: var(--fg-color);
+		}
+	}
+
+	/* Open beside the list: barred and washed with the accent, as a selection. */
+	&[aria-selected="true"] {
+		--ink: var(--fg-color);
+		background: color-mix(in oklab, var(--color-accent) 20%, var(--bg-color));
+		box-shadow:
+			inset calc(var(--stroke) * 2) 0 0 var(--color-accent),
+			inset calc(var(--stroke) * -1) 0 0 var(--color-accent);
+	}
+}
+
+@keyframes arrive {
+	from {
+		opacity: 0;
+		transform: translateY(-40%);
+	}
+}
