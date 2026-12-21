@@ -92,4 +92,16 @@ dispatch-detail.class {
 			}
 		}
 	}
+
+	/* On a phone the parts that can be changed are at the foot, under a thumb. */
+	@media (pointer: coarse), (width < 41rem) {
+		display: flex;
+		flex-direction: column;
+
+		> dl {
+			order: 1;
+			margin-top: auto;
+			padding-top: var(--space-2);
+		}
+	}
 }

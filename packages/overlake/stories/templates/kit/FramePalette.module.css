@@ -1,0 +1,245 @@
+/*
+ * One pane of the sky over the frame. With keys to type on, it hangs near
+ * the top, in the middle: the eyes are already there, and what is being
+ * worked on stays in view below it. On a phone it stands on the bottom edge
+ * over the bar, and is the bar's width.
+ *
+ * It swivels about the edge it is nearest, and leaves the way it came. Where
+ * a command was taken, its rows go first (`featherTurnstile`), and the pane
+ * waits `--rows-leave` for most of them.
+ */
+frame-palette.class {
+	position: absolute;
+	z-index: 6;
+	top: clamp(var(--space-2), 11cqh, calc(140 * var(--rpx)));
+	left: 50%;
+	width: min(35rem, 100% - var(--space-4));
+	margin-left: calc(min(35rem, 100% - var(--space-4)) / -2);
+	display: flex;
+	flex-direction: column;
+	isolation: isolate;
+	background: var(--sky-window-ground, var(--bg-soft-1));
+	color: var(--sky-window-ink, var(--fg-soft-1));
+	font-size: var(--font-size-normal);
+	font-weight: var(--font-weight-normal);
+	transform-origin: 50% 0;
+	--swivel-from: var(--swivel-forward-in-angle);
+	animation: palette-in var(--duration-exit) var(--ease-enter) both;
+
+	&[data-stage="leaving"] {
+		pointer-events: none;
+		animation: palette-out var(--duration-exit) var(--ease-exit)
+			var(--rows-leave, 0ms) both;
+	}
+
+	> label {
+		display: flex;
+		align-items: center;
+		gap: var(--space-1);
+		min-height: calc(60 * var(--rpx));
+		padding: 0 var(--space-2);
+
+		> span {
+			flex: none;
+			color: var(--sky-window-ink, var(--fg-color));
+			font-size: var(--font-size-small);
+			font-weight: var(--font-strong-small);
+			text-transform: uppercase;
+		}
+
+		> input {
+			appearance: none;
+			flex: 1;
+			min-width: 0;
+			margin: 0;
+			padding: 0;
+			border: 0;
+			outline: 0;
+			background: none;
+			color: var(--sky-window-ink, var(--fg-color));
+			caret-color: currentcolor;
+			font: inherit;
+			font-size: var(--font-size-medium);
+
+			/* As soft as small type may be on the sky: 4.5 to 1. */
+			&::placeholder {
+				color: var(--fg-soft-2);
+			}
+		}
+
+		> small {
+			display: var(--frame-keys, inline);
+			flex: none;
+			font-size: var(--font-size-small);
+			font-weight: var(--font-weight-small);
+		}
+	}
+
+	> ol {
+		position: relative;
+		/* Whole rows, ten at the most. */
+		max-height: round(down, min(380 * var(--rpx), 60cqh), 38 * var(--rpx));
+		margin: 0 0 var(--space-1);
+		padding: 0;
+		overflow-x: hidden;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		list-style: none;
+
+		> li {
+			display: grid;
+			grid-template-columns: 2.6em minmax(0, 1fr) auto auto;
+			align-items: center;
+			gap: var(--space-1);
+			height: calc(38 * var(--rpx));
+			padding: 0 var(--space-2);
+			line-height: 1.2;
+			cursor: pointer;
+
+			/* The key is told from its word by weight. */
+			> kbd {
+				color: inherit;
+				font: inherit;
+				font-weight: var(--font-strong-normal);
+				white-space: nowrap;
+			}
+
+			> span {
+				overflow: hidden;
+				color: var(--sky-window-ink, var(--fg-color));
+				text-overflow: ellipsis;
+				white-space: nowrap;
+			}
+
+			/* The figure it is pinned to, on a tile the size of a figure. */
+			> b {
+				min-width: 1.5em;
+				background: var(--sky-window-tile, var(--color-tile));
+				color: var(--sky-window-on-tile, var(--color-on-tile));
+				font-size: var(--font-size-small);
+				font-weight: var(--font-strong-small);
+				line-height: 1.5;
+				text-align: center;
+			}
+
+			> small {
+				font-size: var(--font-size-small);
+				font-weight: var(--font-weight-small);
+			}
+
+			&:hover {
+				box-shadow: inset var(--stroke) 0 0 currentcolor;
+			}
+
+			&[aria-disabled="true"] > span {
+				color: inherit;
+				opacity: 0.7;
+			}
+
+			&[aria-selected="true"] {
+				background: var(--color-fill);
+				color: var(--color-on-fill);
+
+				> span {
+					color: inherit;
+				}
+			}
+
+			&:only-child:not([role]) {
+				display: block;
+				cursor: default;
+			}
+		}
+	}
+
+	/* A number pad: three across, with nought as wide as two of them. */
+	> palette-pad {
+		position: relative;
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: calc(6 * var(--rpx));
+		padding: 0 var(--space-2) var(--space-2);
+
+		> pad-place {
+			display: grid;
+
+			&[data-figure="0"] {
+				grid-column: span 2;
+			}
+		}
+	}
+
+	@media (pointer: coarse), (width < 41rem) {
+		top: auto;
+		bottom: 0;
+		left: var(--space-2);
+		right: var(--space-2);
+		width: auto;
+		margin-left: 0;
+		padding-bottom: env(safe-area-inset-bottom, 0px);
+		flex-direction: column-reverse;
+		transform-origin: 50% 100%;
+		--swivel-from: calc(var(--swivel-forward-in-angle) * -1);
+
+		> label {
+			min-height: var(--touch-target);
+		}
+
+		> ol {
+			/* Never into the top half: what it is for stays in view, and in reach. */
+			max-height: round(
+				down,
+				50cqh - var(--touch-target),
+				60 * var(--rpx)
+			);
+			margin: 0;
+
+			> li {
+				grid-template-columns: minmax(0, 1fr) auto;
+				height: calc(60 * var(--rpx));
+
+				> kbd,
+				> b {
+					display: none;
+				}
+			}
+		}
+
+		> palette-pad {
+			padding: var(--space-2) var(--space-2) 0;
+		}
+	}
+}
+
+@keyframes palette-in {
+	from {
+		opacity: 0;
+		transform: perspective(var(--perspective)) rotateX(var(--swivel-from));
+	}
+
+	25% {
+		opacity: 1;
+	}
+
+	to {
+		opacity: 1;
+		transform: perspective(var(--perspective)) rotateX(0deg);
+	}
+}
+
+@keyframes palette-out {
+	from {
+		opacity: 1;
+		transform: perspective(var(--perspective)) rotateX(0deg);
+	}
+
+	90% {
+		opacity: 1;
+	}
+
+	to {
+		opacity: 0;
+		transform: perspective(var(--perspective))
+			rotateX(calc(var(--swivel-from) * 1.7));
+	}
+}

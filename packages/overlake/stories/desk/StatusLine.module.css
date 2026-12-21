@@ -47,11 +47,31 @@ status-line.class {
 		line-height: 1.2;
 		overflow: hidden;
 
-		> span > kbd {
-			margin-right: var(--space-half);
-			color: var(--fg-color);
-			font: inherit;
-			font-weight: var(--font-strong-small);
+		> span {
+			> button {
+				appearance: none;
+				margin: 0;
+				padding: 0 calc(4 * var(--rpx)) 0 0;
+				border: 0;
+				background: none;
+				color: inherit;
+				font: inherit;
+				line-height: inherit;
+				cursor: pointer;
+
+				&:hover {
+					text-decoration: underline;
+					text-underline-offset: 0.2em;
+				}
+			}
+
+			> kbd,
+			> button > kbd {
+				margin-right: calc(4 * var(--rpx));
+				color: var(--fg-color);
+				font: inherit;
+				font-weight: var(--font-strong-small);
+			}
 		}
 	}
 

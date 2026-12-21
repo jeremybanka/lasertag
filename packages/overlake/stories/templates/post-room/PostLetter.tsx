@@ -86,13 +86,13 @@ export function PostLetter(props: { letter: Letter }): SpaElement {
 						send
 					</FormButton>
 				)}
-				<FormButton hint="e" onClick={markDone}>
+				<FormButton hint="f" onClick={markDone}>
 					{props.letter.place === `done` ? `back to the box` : `done`}
 				</FormButton>
-				<FormButton hint="h" onClick={() => setState(postChoosingAtom, true)}>
+				<FormButton hint="b" onClick={() => setState(postChoosingAtom, true)}>
 					later
 				</FormButton>
-				<FormButton hint="s" onClick={toggleStar}>
+				<FormButton hint="g" onClick={toggleStar}>
 					{props.letter.starred ? `take the star off` : `star`}
 				</FormButton>
 			</footer>

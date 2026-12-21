@@ -1,6 +1,8 @@
 import type { SpaElement } from "@atom.io/spa"
 import { useGetter, useSetter } from "@atom.io/spa"
 
+import { HOTBAR_KEYS } from "../../../src/foundations/index.ts"
+import { frameHotbarAtoms } from "../kit/frame-state.ts"
 import type { Metric } from "./ride-data.ts"
 import { figureOf } from "./ride-data.ts"
 import {
@@ -32,19 +34,23 @@ function changeOf(metric: Metric, now: number, before: number): string {
  * key charts another.
  */
 export function RideFigures(): SpaElement {
+	const getHotbar = useGetter(frameHotbarAtoms, `ridership`)
+	/** The figure that charts it, for as long as that is what is pinned there. */
+	const figureFor = (metric: Metric): string | undefined =>
+		HOTBAR_KEYS[getHotbar().indexOf(`chart:${metric}`)]
 	const getFigures = useGetter(figuresSelector)
 	const getMetric = useGetter(rideMetricAtom)
 	const setMetric = useSetter(rideMetricAtom)
 	const getCompare = useGetter(rideCompareAtom)
 	return (
 		<ride-figures class={css.class} role="group" aria-label="What to chart">
-			{getFigures().map((figure, index) => (
+			{getFigures().map((figure) => (
 				<button
 					key={figure.metric}
 					type="button"
 					tabIndex={-1}
 					aria-pressed={getMetric() === figure.metric}
-					aria-keyshortcuts={String(index + 1)}
+					aria-keyshortcuts={figureFor(figure.metric)}
 					onMouseDown={(event) => {
 						// The keys stay with the report, not the button.
 						event.preventDefault()
@@ -54,7 +60,9 @@ export function RideFigures(): SpaElement {
 					}}
 				>
 					<small>
-						<kbd>{index + 1}</kbd>
+						{figureFor(figure.metric) === undefined ? null : (
+							<kbd>{figureFor(figure.metric)}</kbd>
+						)}
 						{figure.metric}
 					</small>
 					<b>{figureOf(figure.metric, figure.now)}</b>

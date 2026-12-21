@@ -17,6 +17,7 @@ import {
 	undoCanvas,
 } from "./canvas-state.ts"
 import type { DeskCommand } from "./desk-state.ts"
+import { commandKeys } from "../../src/foundations/index.ts"
 import { NoiseGrain } from "../../src/NoiseGrain.tsx"
 import { SkyWindow } from "../../src/SkyWindow.tsx"
 import css from "./DeskCanvas.module.css"
@@ -47,13 +48,17 @@ const KEYLESS = `(pointer: coarse), (width < 41rem)`
 /** How far a mark's name reaches from its point: right, and up or down. */
 const NAME = { reach: 60, rise: 10 }
 
-/** The keys worth knowing before any other, and what each is for. */
-const LEGEND: [keys: string, use: string][] = [
+/**
+ * The keys worth knowing before any other, and what each is for. One with an
+ * `act` is a button for it; the rest act where the pointer is, which cannot
+ * be there and on the button too.
+ */
+const LEGEND: [keys: string, use: string, act?: () => void][] = [
 	[`f r t`, `set down`],
 	[`x`, `take up`],
-	[`g`, `grid`],
-	[`z`, `undo`],
-	[`shift z`, `redo`],
+	[`g`, `grid`, toggleCanvasGrid],
+	[`z`, `undo`, undoCanvas],
+	[`shift z`, `redo`, redoCanvas],
 	[`right-click`, `ask`],
 ]
 
@@ -125,7 +130,7 @@ export function DeskCanvas(props: { start?: `hints` }): SpaElement {
 		{
 			id: `take up`,
 			name: `take up`,
-			keys: [`x`],
+			role: `remove` as const,
 			run: () => eraseCanvas(here().x, here().y),
 		},
 		{ id: `grid`, name: `grid`, keys: [`g`], run: toggleCanvasGrid },
@@ -265,7 +270,7 @@ export function DeskCanvas(props: { start?: `hints` }): SpaElement {
 			onKeyDown={(event) => {
 				if (event.ctrlKey || event.metaKey || event.altKey) return
 				const key = event.key.length === 1 ? event.key.toLowerCase() : event.key
-				const command = commands.find((each) => each.keys?.includes(key))
+				const command = commands.find((each) => commandKeys(each).includes(key))
 				clearTimeout(dwell)
 				if (key === `?`) {
 					setState(canvasHintsAtom, (on) => !on)
@@ -324,13 +329,31 @@ export function DeskCanvas(props: { start?: `hints` }): SpaElement {
 				{/* The key that explains the rest comes first: a narrow bar keeps it. */}
 				<canvas-keys>
 					<span>
-						<kbd>?</kbd>
-						{getHints() ? `hints` : `hints off`}
+						<button
+							type="button"
+							tabIndex={-1}
+							onClick={() => {
+								setState(canvasHintsAtom, (on) => !on)
+								closeCanvasHint()
+							}}
+						>
+							<kbd>?</kbd>
+							{getHints() ? `hints` : `hints off`}
+						</button>
 					</span>
-					{LEGEND.map(([keys, use]) => (
+					{LEGEND.map(([keys, use, act]) => (
 						<span key={keys}>
-							<kbd>{keys}</kbd>
-							{use}
+							{act === undefined ? (
+								<>
+									<kbd>{keys}</kbd>
+									{use}
+								</>
+							) : (
+								<button type="button" tabIndex={-1} onClick={act}>
+									<kbd>{keys}</kbd>
+									{use}
+								</button>
+							)}
 						</span>
 					))}
 				</canvas-keys>

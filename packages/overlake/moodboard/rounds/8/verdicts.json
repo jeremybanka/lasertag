@@ -1,0 +1,163 @@
+{
+	"savedAt": 1797894247295,
+	"current": "keys-hjkl",
+	"swapped": false,
+	"answers": {
+		"palette-wide": {
+			"verdict": "dislike",
+			"note": "Nope. I want it centered, with a max width of like 500–600, and originate it close to the top of the screen, not the bottom",
+			"settings": {
+				"condition": "clear",
+				"daypart": "dusk",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"palette-off": {
+			"verdict": "like",
+			"note": "love it",
+			"settings": {
+				"condition": "clear",
+				"daypart": "day",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"palette-named": {
+			"verdict": "like",
+			"note": "I like it. And I like the convention of using backtick for this",
+			"settings": {
+				"condition": "snow",
+				"daypart": "day",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"pin-list": {
+			"verdict": "dislike",
+			"note": "Figure out how to a tiles idiom for this. Maybe arrange it like a numpad?",
+			"settings": {
+				"condition": "clear",
+				"daypart": "night",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"hotbar-plain": {
+			"verdict": "dislike",
+			"note": "Again, we need to figure out how to do tiles for this without blocking the rest of the UI too badly",
+			"settings": {
+				"condition": "clear",
+				"daypart": "day",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"hotbar-end": {
+			"verdict": "dislike",
+			"note": "",
+			"settings": {
+				"condition": "cloudy",
+				"daypart": "day",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"figures-unnumbered": {
+			"verdict": "dislike",
+			"note": "No holding space. Also it's important to make the action hints for the bottom bar on desktop clickable",
+			"settings": {
+				"condition": "clear",
+				"daypart": "day",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"views-pinned": {
+			"verdict": "dislike",
+			"note": "Not really. This is just complicating and corrupting the idea of a pivot. Pivot functionality appears broken here, btw. This being said, I am maybe okay with the idea of any given view/space being accessible by a corresponding action. But consider that views are also their own thing. (and pivots are our version of a 'tab' or view switcher)",
+			"settings": {
+				"condition": "clear",
+				"daypart": "dusk",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"phone-four": {
+			"verdict": "like",
+			"note": "I like it. Maybe give the palette options a feathered turnstile exit though? The palette itself should get more of a hint of swivel up/swivel down",
+			"settings": {
+				"condition": "partly-cloudy",
+				"daypart": "dusk",
+				"seed": 48,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"phone-rises": {
+			"verdict": "like",
+			"note": "Oh, yeah good point. On mobile we wouldn't want this to be too high. In fact, we should generally try to avoid putting _any_ buttons in the top half. Things like pivot titles are an obvious exception, since pivots are navigable by swiping",
+			"settings": {
+				"condition": "clear",
+				"daypart": "day",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"keys-brackets": {
+			"verdict": "dislike",
+			"note": "No. We treat `e` differently in overlake. It has a special role as the \"right bumper\". Find a different key. Maybe f.",
+			"settings": {
+				"condition": "cloudy",
+				"daypart": "day",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"keys-chord": {
+			"verdict": "like",
+			"note": "Sure. Backtick or simply \"P\" would be fine.",
+			"settings": {
+				"condition": "clear",
+				"daypart": "dusk",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"keys-hjkl": {
+			"verdict": "dislike",
+			"note": "In overlake we use WASD and/or HJKL. That's a rule. Templates don't get to break it.",
+			"settings": {
+				"condition": "partly-cloudy",
+				"daypart": "dusk",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		}
+	}
+}

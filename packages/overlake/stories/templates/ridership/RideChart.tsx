@@ -100,6 +100,10 @@ export function RideChart(): SpaElement {
 		<ride-chart class={css.class}>
 			<p aria-live="polite">{said()}</p>
 			<chart-plot
+				onPointerDown={(event) => {
+					// A finger here reads along the chart, and does not turn the page.
+					event.stopPropagation()
+				}}
 				onPointerMove={(event) => {
 					const box = event.currentTarget.getBoundingClientRect()
 					const share = (event.clientX - box.left) / box.width

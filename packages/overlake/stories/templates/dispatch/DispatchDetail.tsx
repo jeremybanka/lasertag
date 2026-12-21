@@ -20,7 +20,7 @@ function dueOf(issue: Issue): string {
  *
  * Where it stands is a list of names and values that reads down. Each value
  * that can be changed is a word to press, and pressing it offers the choices
- * over the bar, as its key does (s, p and a).
+ * over the bar, as its key does (t, r and g).
  */
 export function DispatchDetail(props: {
 	issue: Issue
@@ -35,7 +35,7 @@ export function DispatchDetail(props: {
 				<dd>
 					<button
 						type="button"
-						aria-keyshortcuts="S"
+						aria-keyshortcuts="T"
 						onClick={() => {
 							props.onChange(`status`)
 						}}
@@ -47,7 +47,7 @@ export function DispatchDetail(props: {
 				<dd>
 					<button
 						type="button"
-						aria-keyshortcuts="P"
+						aria-keyshortcuts="R"
 						onClick={() => {
 							props.onChange(`priority`)
 						}}
@@ -69,7 +69,7 @@ export function DispatchDetail(props: {
 					)}
 					<button
 						type="button"
-						aria-keyshortcuts="A"
+						aria-keyshortcuts="G"
 						onClick={() => {
 							props.onChange(`who`)
 						}}

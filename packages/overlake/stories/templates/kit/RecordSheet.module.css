@@ -67,4 +67,15 @@ record-sheet.class {
 		gap: var(--space-1);
 		margin-top: var(--space-2);
 	}
+
+	/* On a phone what can be done to it is at the foot, however short it is. */
+	@media (pointer: coarse), (width < 41rem) {
+		display: flex;
+		flex-direction: column;
+
+		> footer {
+			margin-top: auto;
+			padding-top: var(--space-2);
+		}
+	}
 }

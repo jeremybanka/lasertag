@@ -1,4 +1,4 @@
-// cspell:ignore Northfield edone eview
+// cspell:ignore Northfield
 import type { Page } from "@playwright/test"
 import { expect, test } from "@playwright/test"
 
@@ -70,7 +70,7 @@ test.describe(`signal box`, () => {
 		page,
 	}) => {
 		await open(page, `signal-box-still`, 1440)
-		const views = page.locator(`template-frame > header > nav > button`)
+		const views = page.locator(`template-frame > header nav > button`)
 		await views.filter({ hasText: `errors` }).click()
 		const codes = page.locator(`signal-row > b`)
 		const count = await codes.count()
@@ -151,22 +151,22 @@ test.describe(`signal box`, () => {
 })
 
 test.describe(`dispatch`, () => {
-	test(`x selects, and a field set from the bar changes every selected issue`, async ({
+	test(`v picks, and a field set from the bar changes every selected issue`, async ({
 		page,
 	}) => {
 		await open(page, `dispatch`, 1440)
 		const rows = page.locator(`dispatch-row`)
-		await page.keyboard.press(`x`)
+		await page.keyboard.press(`v`)
 		await page.keyboard.press(`j`)
 		await page.keyboard.press(`j`)
-		await page.keyboard.press(`x`)
+		await page.keyboard.press(`v`)
 		await expect(
 			page.locator(`dispatch-row[aria-selected="true"]`),
 		).toHaveCount(2)
 		const ids = await page
 			.locator(`dispatch-row[aria-selected="true"]`)
 			.evaluateAll((all) => all.map((row) => row.getAttribute(`data-id`)))
-		await page.keyboard.press(`s`)
+		await page.keyboard.press(`t`)
 		const choice = page.locator(`frame-choice`)
 		await expect(choice).toBeVisible()
 		await expect(choice.locator(`small`)).toHaveText(/2 issues/i)
@@ -186,7 +186,7 @@ test.describe(`dispatch`, () => {
 			await expect(page.locator(`dispatch-row[data-id="${id}"]`)).toHaveCount(0)
 		}
 		await page
-			.locator(`template-frame > header > nav > button`)
+			.locator(`template-frame > header nav > button`)
 			.filter({ hasText: `all` })
 			.click()
 		for (const id of ids) {
@@ -296,7 +296,7 @@ test.describe(`goods yard`, () => {
 		)
 	})
 
-	test(`v moves the selected orders on, and s sets their state from the bar`, async ({
+	test(`f sends the picked orders forward, and t sets their state from the bar`, async ({
 		page,
 	}) => {
 		await open(page, `goods-yard`, 1440)
@@ -311,13 +311,13 @@ test.describe(`goods yard`, () => {
 			.nth(1)
 			.getAttribute(`data-id`)
 		await expect(state(first ?? ``)).toHaveText(`ordered`)
-		await page.keyboard.press(`x`)
-		await page.keyboard.press(`j`)
-		await page.keyboard.press(`x`)
 		await page.keyboard.press(`v`)
+		await page.keyboard.press(`j`)
+		await page.keyboard.press(`v`)
+		await page.keyboard.press(`f`)
 		await expect(state(first ?? ``)).toHaveText(`shipped`)
 		await expect(state(second ?? ``)).toHaveText(`shipped`)
-		await page.keyboard.press(`s`)
+		await page.keyboard.press(`t`)
 		await page
 			.locator(`frame-choice`)
 			.getByRole(`button`, { name: `cancelled` })
@@ -345,7 +345,7 @@ test.describe(`goods yard`, () => {
 	}) => {
 		await open(page, `goods-yard`, 1440)
 		await page
-			.locator(`template-frame > header > nav > button`)
+			.locator(`template-frame > header nav > button`)
 			.filter({ hasText: `reviews` })
 			.click()
 		await page.getByRole(`button`, { name: `state: any` }).click()
@@ -456,13 +456,20 @@ test.describe(`post room`, () => {
 		await open(page, `post-room`, 1440)
 		const heading = page.locator(`post-letter > h2`)
 		await expect(heading).toHaveText(`Winter timetable: the last changes`)
-		await page.keyboard.press(`e`)
+		await page.keyboard.press(`f`)
 		await expect(heading).toHaveText(`Lift at Northfield out again`)
 		await expect(page.locator(`frame-said`)).toContainText(`done`)
 		await expect(page.locator(`post-list li`)).toHaveCount(20)
 		await page.keyboard.press(`z`)
 		await expect(page.locator(`post-list li`)).toHaveCount(21)
-		// The button says its key, too: e done.
+		// With Shift it is done again, and never undone further.
+		await page.keyboard.press(`Shift+Z`)
+		await expect(page.locator(`post-list li`)).toHaveCount(20)
+		await page.keyboard.press(`Shift+Z`)
+		await expect(page.locator(`post-list li`)).toHaveCount(20)
+		await page.keyboard.press(`z`)
+		await expect(page.locator(`post-list li`)).toHaveCount(21)
+		// The button says its key, too: f done.
 		await page
 			.locator(`post-letter footer button`)
 			.filter({ hasText: `done` })
@@ -477,7 +484,7 @@ test.describe(`post room`, () => {
 		page,
 	}) => {
 		await open(page, `post-room`, 1440)
-		await page.keyboard.press(`h`)
+		await page.keyboard.press(`b`)
 		const choice = page.getByRole(`group`, { name: `back in the box` })
 		await expect(choice).toBeVisible()
 		await page.keyboard.press(`2`)
@@ -557,7 +564,7 @@ test.describe(`commands`, () => {
 		await page.keyboard.type(`trash`)
 		const first = page.locator(`frame-palette li`).first()
 		await expect(first).toContainText(`throw it out`)
-		await expect(first.locator(`kbd`)).toHaveText(`#`)
+		await expect(first.locator(`kbd`)).toHaveText(`x`)
 		await page.keyboard.press(`Enter`)
 		await expect(page.locator(`frame-palette`)).toHaveCount(0)
 		await expect(page.locator(`frame-said`)).toContainText(`thrown out`)
@@ -591,7 +598,9 @@ test.describe(`commands`, () => {
 		await page.keyboard.press(`\``)
 		await page.keyboard.type(`star it`)
 		await page.keyboard.press(`Control+Enter`)
-		await expect(page.locator(`frame-palette li`)).toHaveCount(10)
+		await expect(page.locator(`frame-palette palette-pad button`)).toHaveCount(
+			10,
+		)
 		await page.keyboard.press(`3`)
 		await page.keyboard.press(`Escape`)
 		const slot = page.locator(`frame-hotbar button`)
@@ -610,20 +619,129 @@ test.describe(`commands`, () => {
 		})
 	})
 
-	test(`the frame's keys give way to the template's, and the hints follow`, async ({
+	test(`the keys that mean one thing everywhere mean it in every template`, async ({
+		page,
+	}) => {
+		for (const id of [
+			`signal-box-still`,
+			`dispatch`,
+			`goods-yard`,
+			`ridership`,
+			`post-room`,
+		]) {
+			await open(page, id, 1440)
+			const views = page.locator(`template-frame nav button`)
+			const current = page.locator(
+				`template-frame nav button[aria-current="true"]`,
+			)
+			const names = await views.allTextContents()
+			const at = names.indexOf((await current.textContent()) ?? ``)
+			await page.keyboard.press(`e`)
+			await expect(current).toHaveText(names[(at + 1) % names.length] ?? ``)
+			// A list never turns up without its cursor.
+			if (id !== `ridership`)
+				await expect(page.locator(`frame-body [data-cursor]`)).toHaveCount(1)
+			await page.keyboard.press(`q`)
+			await expect(current).toHaveText(names[at] ?? ``)
+			// Plain p opens the palette, and Escape puts it away.
+			await page.keyboard.press(`p`)
+			await expect(page.locator(`frame-palette`)).toBeVisible()
+			await page.keyboard.press(`Escape`)
+			await expect(page.locator(`frame-palette`)).toHaveCount(0)
+		}
+	})
+
+	test(`the view in front is the first header, and past the last is the first`, async ({
 		page,
 	}) => {
 		await open(page, `post-room`, 1440)
-		await page.keyboard.press(`Escape`)
-		const hints = page.locator(`frame-keys`)
-		await expect(hints).toContainText(`edone`)
-		await expect(hints).toContainText(`[ ]turn`)
-		await page.keyboard.press(`]`)
+		const left = async (name: string): Promise<number> =>
+			(
+				await page
+					.locator(`template-frame nav button`)
+					.filter({ hasText: name })
+					.boundingBox()
+			)?.x ?? 0
+		const front = await left(`important`)
+		await page
+			.locator(`template-frame nav button`)
+			.filter({ hasText: `later` })
+			.click()
+		await page.waitForTimeout(700)
+		expect(Math.abs((await left(`later`)) - front)).toBeLessThan(2)
+		expect(await left(`done`)).toBeGreaterThan(front)
+		expect(await left(`important`)).toBeGreaterThan(await left(`done`))
+	})
+
+	test(`on a phone a swipe turns the view`, async ({ page }) => {
+		await open(page, `dispatch`, 390, 844)
+		const current = page.locator(
+			`template-frame nav button[aria-current="true"]`,
+		)
+		await expect(current).toHaveText(`open`)
+		await page.mouse.move(320, 400)
+		await page.mouse.down()
+		await page.mouse.move(240, 404, { steps: 4 })
+		await page.mouse.move(90, 404, { steps: 6 })
+		await page.mouse.up()
+		await expect(current).toHaveText(`mine`)
+	})
+
+	test(`a hint on the bar is a button for what its key does`, async ({
+		page,
+	}) => {
+		await open(page, `dispatch`, 1440)
+		const bar = page.locator(`frame-keys`)
+		await bar.getByRole(`button`, { name: `turn to the next view` }).click()
 		await expect(
 			page.locator(`template-frame nav button[aria-current="true"]`),
-		).toHaveText(`other`)
-		await open(page, `signal-box-still`, 1440)
-		await expect(page.locator(`frame-keys`)).toContainText(`q eview`)
+		).toHaveText(`mine`)
+		await bar.getByRole(`button`, { name: `show a board` }).click()
+		await expect(page.locator(`dispatch-board`)).toBeVisible()
+		await bar.getByRole(`button`, { name: `say what to do` }).click()
+		await expect(page.locator(`frame-palette`)).toBeVisible()
+	})
+
+	test(`the palette hangs in the middle near the top, and on a phone stands at the bottom`, async ({
+		page,
+	}) => {
+		await open(page, `post-room`, 1440)
+		await page.keyboard.press(`\``)
+		await page.waitForTimeout(500)
+		const wide = await page.locator(`frame-palette`).boundingBox()
+		expect(Math.round(wide?.width ?? 0)).toBe(560)
+		expect(
+			Math.abs((wide?.x ?? 0) + (wide?.width ?? 0) / 2 - 720),
+		).toBeLessThan(2)
+		expect(wide?.y ?? 900).toBeLessThan(200)
+		await open(page, `post-room`, 390, 844)
+		await page.getByRole(`button`, { name: `say what to do` }).click()
+		await page.waitForTimeout(500)
+		const phone = await page.locator(`frame-palette`).boundingBox()
+		expect(phone?.y ?? 0).toBeGreaterThanOrEqual(421)
+		expect(Math.round((phone?.y ?? 0) + (phone?.height ?? 0))).toBe(844)
+	})
+
+	test(`on a phone nothing to press is in the top half but the views and the content`, async ({
+		page,
+	}) => {
+		for (const id of [
+			`signal-box-still`,
+			`dispatch`,
+			`goods-yard`,
+			`post-room`,
+			`ridership`,
+		]) {
+			await open(page, id, 390, 844)
+			const high = await page.evaluate(() =>
+				[...document.querySelectorAll(`template-frame button`)]
+					.filter((button) => button.closest(`nav`) === null)
+					.map((button) => button.getBoundingClientRect())
+					.filter((box) => box.width > 0 && box.top < innerHeight / 2)
+					.map((box) => Math.round(box.top)),
+			)
+			expect(high.length).toBe(0)
+		}
 	})
 
 	test(`a template's own figures are pinned until a person pins theirs`, async ({
@@ -649,7 +767,7 @@ test.describe(`commands`, () => {
 		await open(page, `post-room`, 390, 844)
 		await page.getByRole(`button`, { name: `say what to do` }).click()
 		await expect(page.locator(`frame-palette`)).toBeVisible()
-		await expect(page.locator(`frame-palette li kbd`).first()).toBeHidden()
+		await expect(page.locator(`frame-palette li > kbd`).first()).toBeHidden()
 		expect(await runsOver(page)).toBe(false)
 	})
 })

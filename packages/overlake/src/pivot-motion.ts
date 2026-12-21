@@ -40,6 +40,8 @@ export function pivotHeaders(
 	strip: HTMLElement,
 	tablist: HTMLElement,
 	mirror: HTMLElement,
+	/** How long one header takes: a desk's are quicker than a phone's. */
+	pace: () => number = () => STEP,
 ): PivotHeaders {
 	let first = 0
 	let offset = 0
@@ -96,9 +98,9 @@ export function pivotHeaders(
 	}
 	/** A strip already part of the way there takes less than the full time. */
 	const remaining = (width: number): number => {
-		if (width === 0) return STEP
+		if (width === 0) return pace()
 		const share = (width - Math.abs(offset)) / width
-		return STEP / 2 + Math.abs(share === 0 ? 1 : share) * (STEP / 2)
+		return pace() / 2 + Math.abs(share === 0 ? 1 : share) * (pace() / 2)
 	}
 
 	const advance = (): void => {
@@ -169,7 +171,7 @@ export function pivotHeaders(
 						duration:
 							steps.length === 1 || total === 0
 								? null
-								: (step.width / total) * STEP,
+								: (step.width / total) * pace(),
 						eased: position === steps.length - 1,
 					})
 				})

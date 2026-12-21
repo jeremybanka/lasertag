@@ -1,4 +1,5 @@
 import type { Command } from "../../src/foundations/index.ts"
+import { commandKeys } from "../../src/foundations/index.ts"
 import {
 	atom,
 	atomFamily,
@@ -644,19 +645,19 @@ export type DeskCommand = Command
 
 /** The key a command is known by on the desk, or nothing. */
 export function deskKey(command: DeskCommand): string {
-	return command.keys?.[0] ?? ``
+	return commandKeys(command)[0] ?? ``
 }
 
 /** What a row can have done to it, in the order its hints are laid out. */
 export const ROW_COMMANDS: DeskCommand[] = [
-	{ id: `delete`, name: `delete`, keys: [`x`], run: () => act(`delete`) },
+	{ id: `delete`, name: `delete`, role: `remove`, run: () => act(`delete`) },
 	{
 		id: `duplicate`,
 		name: `duplicate`,
-		keys: [`c`],
+		role: `copy`,
 		run: () => act(`duplicate`),
 	},
-	{ id: `select`, name: `select`, keys: [`v`], run: () => act(`select`) },
+	{ id: `select`, name: `select`, role: `pick`, run: () => act(`select`) },
 	{ id: `flag`, name: `flag`, keys: [`f`], run: () => act(`flag`) },
 	{ id: `read`, name: `read`, keys: [`r`], run: () => act(`read`) },
 ]
@@ -667,18 +668,18 @@ export const ROW_COMMANDS: DeskCommand[] = [
  */
 export const DESK_COMMANDS: DeskCommand[] = [
 	...ROW_COMMANDS,
-	{ id: `undo`, name: `undo`, keys: [`z`], run: undo },
-	{ id: `redo`, name: `redo`, keys: [`shift z`], run: redo },
+	{ id: `undo`, name: `undo`, role: `undo`, run: undo },
+	{ id: `redo`, name: `redo`, role: `redo`, run: redo },
 	{
 		id: `turn to the view before`,
 		name: `turn to the view before`,
-		keys: [`q`],
+		role: `before`,
 		run: () => turnPivot(-1),
 	},
 	{
 		id: `turn to the next view`,
 		name: `turn to the next view`,
-		keys: [`e`],
+		role: `after`,
 		run: () => turnPivot(1),
 	},
 	{

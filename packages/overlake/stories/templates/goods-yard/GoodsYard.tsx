@@ -65,12 +65,11 @@ const ONE: Record<View, [string, string]> = {
  * item, its filters a line of words, a record opens in a column beside the
  * list, and a good is changed in the desk's own form rows.
  *
- * - q and e turn from book to book; each keeps its own filters, cursor and
- *   open record.
- * - j and k (or the arrows) move the cursor, Enter opens, Escape closes.
- * - x selects orders and reviews. v moves an order on (ordered to shipped
- *   to delivered) and lets a review through; c turns a review away; s
- *   sets an order's state. Each acts on the selection, or else the cursor.
+ * - Each book keeps its own filters, cursor and open record.
+ * - The keys that move go from row to row, Enter opens, Escape closes.
+ * - v picks orders and reviews. f sends an order forward (ordered to shipped
+ *   to delivered) and lets a review through; x turns a review away; t sets
+ *   an order's state. Each acts on what is picked, or else the cursor.
  * - / finds a record by its words.
  */
 export function GoodsYard(props: { view?: View }): SpaElement {
@@ -143,14 +142,14 @@ export function GoodsYard(props: { view?: View }): SpaElement {
 			id: `next`,
 			name: `next row`,
 			group: `book`,
-			keys: [`j`, `ArrowDown`],
+			role: `down`,
 			run: () => stepCursor(1),
 		},
 		{
 			id: `previous`,
 			name: `row before`,
 			group: `book`,
-			keys: [`k`, `ArrowUp`],
+			role: `up`,
 			run: () => stepCursor(-1),
 		},
 		{
@@ -186,7 +185,7 @@ export function GoodsYard(props: { view?: View }): SpaElement {
 			name: `select it`,
 			brief: `select`,
 			group: `book`,
-			keys: [`x`],
+			role: `pick`,
 			off: only(`orders`, `reviews`),
 			run: () => {
 				const id = cursor()
@@ -198,7 +197,7 @@ export function GoodsYard(props: { view?: View }): SpaElement {
 			name: getView() === `reviews` ? `let it through` : `move it on`,
 			brief: getView() === `reviews` ? `let through` : `move on`,
 			group: getView() === `reviews` ? `review` : `order`,
-			keys: [`v`],
+			keys: [`f`],
 			icon: getView() === `reviews` ? `check` : `next`,
 			words: [`ship`, `deliver`, `accept`, `approve`],
 			off: only(`orders`, `reviews`),
@@ -209,7 +208,7 @@ export function GoodsYard(props: { view?: View }): SpaElement {
 			name: `set its state`,
 			brief: `state`,
 			group: `order`,
-			keys: [`s`],
+			keys: [`t`],
 			icon: `edit`,
 			off: only(`orders`),
 			run: () => setChoice(actedOn()),
@@ -219,7 +218,7 @@ export function GoodsYard(props: { view?: View }): SpaElement {
 			name: `turn it away`,
 			brief: `turn away`,
 			group: `review`,
-			keys: [`c`],
+			role: `remove`,
 			icon: `close`,
 			words: [`reject`],
 			off: only(`reviews`),
@@ -232,7 +231,7 @@ export function GoodsYard(props: { view?: View }): SpaElement {
 			? [`forward`, `state`, `back`, `select`, `let-go`]
 			: [
 					`find`,
-					{ of: [`next`, `previous`], say: `move` },
+					{ of: [`previous`, `next`], say: `move` },
 					`select`,
 					`forward`,
 					`state`,

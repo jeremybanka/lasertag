@@ -15,7 +15,9 @@ import {
 	opensPalette,
 	pin,
 	readHotbar,
+	ROLE_KEYS,
 	slotFor,
+	strayKeys,
 	unpin,
 } from "../../src/foundations/commands.ts"
 import type { KeyPress } from "../../src/foundations/keys.ts"
@@ -50,19 +52,21 @@ function command(
 	}
 }
 
-const DONE = command(`mark-done`, [`e`], { group: `letter` })
-const NEXT_VIEW = command(`next-view`, [`e`, `]`, `PageDown`], {
-	group: `view`,
+const DONE = command(`mark-done`, [`f`], { group: `letter` })
+const FIND = command(`find-more`, [`f`, `/`], { group: `box` })
+const NEXT_VIEW = command(`next-view`, [], { group: `view`, role: `after` })
+const UNDO = command(`undo`, [], { role: `undo` })
+const REDO = command(`redo`, [], { role: `redo` })
+const THROW_OUT = command(`throw-out`, [`#`], {
+	role: `remove`,
+	words: [`delete`, `trash`],
 })
-const UNDO = command(`undo`, [`z`])
-const REDO = command(`redo`, [`shift z`])
-const THROW_OUT = command(`throw-out`, [`#`], { words: [`delete`, `trash`] })
-const LIST = [DONE, NEXT_VIEW, UNDO, REDO, THROW_OUT]
+const LIST = [DONE, FIND, NEXT_VIEW, UNDO, REDO, THROW_OUT]
 
 describe(`commandFor`, () => {
 	test(`the first command to claim a key has it`, () => {
-		assert.equal(commandFor(press(`e`), LIST), DONE)
-		assert.equal(commandFor(press(`]`), LIST), NEXT_VIEW)
+		assert.equal(commandFor(press(`f`), LIST), DONE)
+		assert.equal(commandFor(press(`/`), LIST), FIND)
 	})
 	test(`with Shift held, the shifted key first, then the key`, () => {
 		assert.equal(commandFor(press(`Z`, { shiftKey: true }), LIST), REDO)
@@ -81,11 +85,35 @@ describe(`commandFor`, () => {
 	})
 })
 
+describe(`the roles`, () => {
+	test(`a command with a role has the keys everyone knows it by`, () => {
+		for (const key of [`e`, `]`, `PageDown`])
+			assert.equal(commandFor(press(key), LIST), NEXT_VIEW)
+		assert.equal(commandFor(press(`x`), LIST), THROW_OUT)
+		assert.equal(commandFor(press(`z`), LIST), UNDO)
+		assert.deepEqual([...ROLE_KEYS.up], [`w`, `k`, `ArrowUp`])
+		assert.deepEqual([...ROLE_KEYS.before], [`q`, `[`, `PageUp`])
+	})
+	test(`Shift and z never undoes, even with nothing to redo`, () => {
+		const shifted = press(`Z`, { shiftKey: true })
+		assert.equal(commandFor(shifted, [UNDO]), undefined)
+	})
+	test(`a key of a role is found out in a command without it`, () => {
+		assert.deepEqual(strayKeys(LIST), [])
+		const stray = [command(`star`, [`s`]), command(`done`, [`f`, `e`])]
+		assert.deepEqual(strayKeys(stray), [
+			{ id: `star`, key: `s`, role: `down` },
+			{ id: `done`, key: `e`, role: `after` },
+		])
+	})
+})
+
 describe(`keysLeft`, () => {
 	test(`a hint names only the keys a command still has`, () => {
 		const left = keysLeft(LIST)
-		assert.deepEqual(left.get(`mark-done`), [`e`])
-		assert.deepEqual(left.get(`next-view`), [`]`, `PageDown`])
+		assert.deepEqual(left.get(`mark-done`), [`f`])
+		assert.deepEqual(left.get(`find-more`), [`/`])
+		assert.deepEqual(left.get(`throw-out`), [`x`, `Delete`, `#`])
 	})
 })
 
@@ -143,7 +171,7 @@ describe(`the hotbar`, () => {
 })
 
 describe(`the palette's keys`, () => {
-	test(`the backtick, or the chord of other applications`, () => {
+	test(`the backtick or p, or the chord of other applications`, () => {
 		assert.equal(opensPalette(press(`\``), false), true)
 		assert.equal(
 			opensPalette(press(`P`, { ctrlKey: true, shiftKey: true }), false),
@@ -157,7 +185,7 @@ describe(`the palette's keys`, () => {
 			opensPalette(press(`P`, { ctrlKey: true, shiftKey: true }), true),
 			false,
 		)
-		assert.equal(opensPalette(press(`p`), false), false)
+		assert.equal(opensPalette(press(`p`), false), true)
 	})
 	test(`Command or Control and Enter pins`, () => {
 		assert.equal(asksToPin(press(`Enter`, { ctrlKey: true }), false), true)

@@ -11,10 +11,11 @@
  */
 export type { Binding, Surface } from "./surface.ts"
 
-export type { Command, Hotbar } from "./commands.ts"
+export type { Command, CommandRole, Hotbar } from "./commands.ts"
 export {
 	asksToPin,
 	commandFor,
+	commandKeys,
 	EMPTY_HOTBAR,
 	findCommands,
 	freeSlot,
@@ -26,7 +27,9 @@ export {
 	opensPalette,
 	pin,
 	readHotbar,
+	ROLE_KEYS,
 	slotFor,
+	strayKeys,
 	unpin,
 } from "./commands.ts"
 export type { ContainOptions, KeepKeysOptions } from "./focus.ts"

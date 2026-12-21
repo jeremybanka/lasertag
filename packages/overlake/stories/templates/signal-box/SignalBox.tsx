@@ -17,6 +17,7 @@ import {
 	resetSignals,
 	setFacet,
 	shownSignalsSelector,
+	showView,
 	signalCursorAtom,
 	signalLiveAtom,
 	signalLogAtom,
@@ -41,20 +42,19 @@ const ARRIVAL = 700
  * pivot header, the query is typed in the bar, and an open request is a
  * column of its own beside the log rather than a sheet over it.
  *
- * - Saved views across the top: q and e turn through them.
+ * - Saved views across the top.
  * - The filters under them, each a word to press; the log and the
  *   histogram follow them at once.
  * - `/` opens the query in the bar: `status:5xx host:api latency:>800`.
- * - j and k (or the arrows) move the cursor, Enter opens it beside the
+ * - The keys that move go from request to request; Enter opens one beside the
  *   log, Escape closes it. In a phone's room it takes the log's place.
- * - l pauses the log and starts it again.
+ * - f follows the log as it comes, and pauses it.
  */
 export function SignalBox(props: { live?: boolean }): SpaElement {
 	resetSignals(1500, props.live ? Date.now() : LOG_END)
 	setState(signalLiveAtom, props.live ?? false)
 
 	const getView = useGetter(signalViewAtom)
-	const setView = useSetter(signalViewAtom)
 	const getFilters = useGetter(viewFiltersSelector)
 	const getQuery = useGetter(signalQueryAtom)
 	const setQuery = useSetter(signalQueryAtom)
@@ -106,14 +106,14 @@ export function SignalBox(props: { live?: boolean }): SpaElement {
 			id: `next`,
 			name: `next request`,
 			group: `log`,
-			keys: [`j`, `ArrowDown`, `s`],
+			role: `down`,
 			run: () => stepCursor(1),
 		},
 		{
 			id: `previous`,
 			name: `request before`,
 			group: `log`,
-			keys: [`k`, `ArrowUp`, `w`],
+			role: `up`,
 			run: () => stepCursor(-1),
 		},
 		{
@@ -141,7 +141,7 @@ export function SignalBox(props: { live?: boolean }): SpaElement {
 			id: `live`,
 			name: getLive() ? `pause` : `go live`,
 			group: `log`,
-			keys: [`l`],
+			keys: [`f`],
 			icon: getLive() ? `pause` : `play`,
 			words: [`live`, `follow`, `tail`],
 			on: getLive(),
@@ -152,7 +152,7 @@ export function SignalBox(props: { live?: boolean }): SpaElement {
 	]
 	const hints = (): FrameHint[] => [
 		`query`,
-		{ of: [`next`, `previous`], say: `move` },
+		{ of: [`previous`, `next`], say: `move` },
 		`open`,
 		`close`,
 		{ of: [`frame:view-before`, `frame:view-next`], say: `view` },
@@ -179,7 +179,7 @@ export function SignalBox(props: { live?: boolean }): SpaElement {
 			title="signal box"
 			views={VIEW_NAMES}
 			view={getView()}
-			onView={setView}
+			onView={showView}
 			filters={
 				<FilterLine
 					facets={FACET_NAMES.map((name) => ({

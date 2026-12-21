@@ -9,7 +9,62 @@
  * so it can be tested without a browser.
  */
 import type { KeyPress } from "./keys.ts"
-import { keyOf } from "./keys.ts"
+import { DESK_DIRECTIONS, DESK_TURNS, keyOf } from "./keys.ts"
+
+/** What a command is, where it is one of those every application has. */
+export type CommandRole =
+	| `after`
+	| `before`
+	| `copy`
+	| `down`
+	| `left`
+	| `palette`
+	| `pick`
+	| `redo`
+	| `remove`
+	| `right`
+	| `undo`
+	| `up`
+
+/** The keys a table of keys has for one of its meanings. */
+function keysFor<T>(table: Readonly<Record<string, T>>, meaning: T): string[] {
+	return Object.keys(table).filter((key) => table[key] === meaning)
+}
+
+/**
+ * The keys that mean one thing in every application, by what they mean. A
+ * person's hands know them already, from here or from everywhere else, so no
+ * application may give one of them another meaning.
+ *
+ * - WASD, HJKL and the arrows move.
+ * - `q` and `e` are the bumpers, left and right: they turn the view.
+ * - `z` undoes, and with Shift does it again.
+ * - `x` takes the thing away, as cut does. `c` makes another of it, as copy
+ *   does. `v` picks it: it is what will be acted on.
+ * - The backtick, or `p`, opens the palette.
+ *
+ * In a question `c` and `v` are its answers, no and yes: see `answer`.
+ */
+export const ROLE_KEYS: Readonly<Record<CommandRole, readonly string[]>> = {
+	up: keysFor(DESK_DIRECTIONS, `up`),
+	left: keysFor(DESK_DIRECTIONS, `left`),
+	down: keysFor(DESK_DIRECTIONS, `down`),
+	right: keysFor(DESK_DIRECTIONS, `right`),
+	before: keysFor(DESK_TURNS, -1),
+	after: keysFor(DESK_TURNS, 1),
+	undo: [`z`],
+	redo: [`shift z`],
+	remove: [`x`, `Delete`],
+	copy: [`c`],
+	pick: [`v`],
+	palette: [`\``, `p`],
+}
+
+const ROLES: ReadonlyMap<string, CommandRole> = new Map(
+	(Object.keys(ROLE_KEYS) as CommandRole[]).flatMap((role) =>
+		ROLE_KEYS[role].map((key) => [key, role] as const),
+	),
+)
 
 /** One thing an application can do. */
 export type Command<Icon extends string = string> = {
@@ -25,8 +80,14 @@ export type Command<Icon extends string = string> = {
 	/** What it is about, for the palette: `letter`, `box`, `view`. */
 	group?: string | undefined
 	/**
-	 * Its keys, as `lookup` reads them: `e`, `shift z`, `ArrowDown`. The first
-	 * is the one that is shown; the rest are as good, and only quieter.
+	 * What it is, if it is one of the things every application does: it has
+	 * that role's keys, before any of its own.
+	 */
+	role?: CommandRole | undefined
+	/**
+	 * Its own keys, as `lookup` reads them: `f`, `shift n`, `Enter`. The first
+	 * is the one that is shown; the rest are as good, and only quieter. None
+	 * may be a role's: see `strayKeys`.
 	 */
 	keys?: readonly string[] | undefined
 	/** Its icon, where it is a button on a phone's bar. */
@@ -43,13 +104,36 @@ export type Command<Icon extends string = string> = {
 	run: () => void
 }
 
+/** All of a command's keys: its role's, then its own. */
+export function commandKeys(command: Command): readonly string[] {
+	const own = command.keys ?? []
+	return command.role === undefined ? own : [...ROLE_KEYS[command.role], ...own]
+}
+
+/**
+ * The keys a list gives a meaning they do not have: those of a role, taken
+ * by a command that has not got that role. There should be none.
+ */
+export function strayKeys(
+	commands: readonly Command[],
+): { id: string; key: string; role: CommandRole }[] {
+	return commands.flatMap(({ id, keys = [] }) =>
+		keys.flatMap((key) => {
+			const role = ROLES.get(key)
+			return role === undefined ? [] : [{ id, key, role }]
+		}),
+	)
+}
+
 /**
  * The command whose key this is: the first to claim it that can be done now,
  * or else the first to claim it at all, which takes the key and does nothing.
- * So a list can put an application's own commands before the ones the frame
- * around it offers, and take whichever of the frame's keys it needs; and two
- * commands can share a key that only one of them can use at a time, as
+ * So two commands can share a key that only one of them can use at a time, as
  * Escape closes what is open, or else lets go of what is selected.
+ *
+ * With Shift held it is the shifted key first, and then the key itself, so
+ * that capitals do no harm; except that a role with Shift is never the role
+ * without it. Shift and `z` does not undo where there is nothing to redo.
  */
 export function commandFor<C extends Command>(
 	event: KeyPress,
@@ -57,9 +141,16 @@ export function commandFor<C extends Command>(
 ): C | undefined {
 	const key = keyOf(event)
 	if (key === undefined) return undefined
-	const wanted = event.shiftKey ? [`shift ${key}`, key] : [key]
+	const shifted = `shift ${key}`
+	const wanted = !event.shiftKey
+		? [key]
+		: ROLES.has(shifted)
+			? [shifted]
+			: [shifted, key]
 	for (const each of wanted) {
-		const claiming = commands.filter((command) => command.keys?.includes(each))
+		const claiming = commands.filter((command) =>
+			commandKeys(command).includes(each),
+		)
 		const found =
 			claiming.find((command) => command.off === undefined) ?? claiming[0]
 		if (found !== undefined) return found
@@ -79,7 +170,7 @@ export function keysLeft<C extends Command>(
 	const taken = new Set<string>()
 	const left = new Map<string, readonly string[]>()
 	for (const command of commands) {
-		const mine = (command.keys ?? []).filter((key) => !taken.has(key))
+		const mine = commandKeys(command).filter((key) => !taken.has(key))
 		if (command.off === undefined) for (const key of mine) taken.add(key)
 		left.set(command.id, mine)
 	}
@@ -249,12 +340,13 @@ export function hotbarOf(ids: readonly string[]): Hotbar {
 }
 
 /**
- * Whether the press opens the palette: the backtick, as on the desk, or the
- * chord other applications use for theirs, Command or Control, Shift and P.
+ * Whether the press opens the palette: the backtick or `p`, or the chord
+ * other applications use for theirs, Command or Control, Shift and P.
  */
 export function opensPalette(event: KeyPress, macLike: boolean): boolean {
 	if (event.altKey) return false
-	if (event.key === `\`` && !event.ctrlKey && !event.metaKey) return true
+	const key = keyOf(event)
+	if (key !== undefined && ROLES.get(key) === `palette`) return true
 	const mod = macLike
 		? event.metaKey && !event.ctrlKey
 		: event.ctrlKey && !event.metaKey

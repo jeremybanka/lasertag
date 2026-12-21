@@ -32,8 +32,10 @@ frame-column.class {
 		white-space: nowrap;
 	}
 
+	/* The second row, whether or not there is a heading in the first. */
 	> column-body {
 		display: grid;
+		grid-row: 2;
 		grid-template-rows: minmax(0, 1fr);
 		min-height: 0;
 	}

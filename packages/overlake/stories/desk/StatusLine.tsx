@@ -14,6 +14,7 @@ import {
 	deskSelectionAtom,
 	deskViewAtom,
 	redo,
+	toggleHints,
 	toggleZoom,
 	undo,
 } from "./desk-state.ts"
@@ -24,25 +25,23 @@ import { SkyWindow } from "../../src/SkyWindow.tsx"
 import css from "./StatusLine.module.css"
 
 /** The keys worth knowing before any other, and what each is for. */
-const LEGEND: [keys: string, use: string][] = [
-	[`/`, `say`],
-	[`wasd`, `move`],
-	[`q e`, `turn`],
-	[`space`, `zoom`],
-	[`z`, `undo`],
-	[`shift z`, `redo`],
+const LEGEND: { use: string; ids: string[]; keys?: string }[] = [
+	{ use: `say`, ids: [], keys: `\`` },
+	{ use: `move`, ids: [], keys: `wasd` },
+	{ use: `turn`, ids: [`turn to the view before`, `turn to the next view`] },
+	{ use: `zoom`, ids: [`zoom out or in`] },
+	{ use: `undo`, ids: [`undo`] },
+	{ use: `redo`, ids: [`redo`] },
 ]
+
+function say(): void {
+	closeHint()
+	setState(deskCommandAtom, { open: true, query: ``, index: 0 })
+}
 
 /** What a phone has in place of the keys: the same things, to touch. */
 const ACTS: [icon: IconName, label: string, act: () => void][] = [
-	[
-		`command`,
-		`say`,
-		() => {
-			closeHint()
-			setState(deskCommandAtom, { open: true, query: ``, index: 0 })
-		},
-	],
+	[`command`, `say`, say],
 	[`overview`, `zoom`, toggleZoom],
 	[`undo`, `undo`, undo],
 	[`redo`, `redo`, redo],
@@ -111,15 +110,47 @@ export function StatusLine(): SpaElement {
 			{/* The two that lead to all the rest come first: a narrow bar keeps them. */}
 			<status-keys>
 				<span>
-					<kbd>?</kbd>
-					{getHints() ? `hints` : `hints off`}
+					<button type="button" tabIndex={-1} onClick={toggleHints}>
+						<kbd>?</kbd>
+						{getHints() ? `hints` : `hints off`}
+					</button>
 				</span>
-				{LEGEND.map(([keys, use]) => (
-					<span key={keys}>
-						<kbd>{keys}</kbd>
-						{use}
-					</span>
-				))}
+				{LEGEND.map(({ use, ids, keys }) => {
+					const commands = DESK_COMMANDS.filter(({ id }) => ids.includes(id))
+					// Moving is the pointer's already: it is only named.
+					if (use === `move`) {
+						return (
+							<span key={use}>
+								<kbd>{keys}</kbd>
+								{use}
+							</span>
+						)
+					}
+					return (
+						<span key={use}>
+							{commands.length === 0 ? (
+								<button type="button" tabIndex={-1} onClick={say}>
+									<kbd>{keys}</kbd>
+									{use}
+								</button>
+							) : (
+								commands.map((command) => (
+									<button
+										key={command.id}
+										type="button"
+										tabIndex={-1}
+										aria-label={command.name}
+										onClick={command.run}
+									>
+										<kbd>{deskKey(command)}</kbd>
+										{commands.length === 1 ? use : ``}
+									</button>
+								))
+							)}
+							{commands.length > 1 ? use : null}
+						</span>
+					)
+				})}
 			</status-keys>
 			<status-acts>
 				{ACTS.map(([icon, label, act]) => (

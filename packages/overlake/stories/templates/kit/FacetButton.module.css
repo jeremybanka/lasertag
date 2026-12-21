@@ -16,6 +16,12 @@ button.class {
 	white-space: nowrap;
 	cursor: pointer;
 
+	/* Under a thumb it is as tall as one. */
+	@media (pointer: coarse), (width < 41rem) {
+		align-items: center;
+		min-height: var(--touch-target);
+	}
+
 	> b {
 		color: var(--fg-soft-2);
 		font-weight: inherit;

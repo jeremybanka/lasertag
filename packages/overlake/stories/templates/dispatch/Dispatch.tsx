@@ -35,6 +35,7 @@ import {
 	resetDispatch,
 	setFacet,
 	shownIssuesSelector,
+	showView,
 	toggleSelected,
 	VIEW_NAMES,
 	viewFiltersSelector,
@@ -57,12 +58,12 @@ const FIELD_SAID: Record<Field, string> = {
  * pivot's headers, the filters a line of words, an issue opens in a column
  * beside the list, and a change is chosen over the bar, near the thumb.
  *
- * - j and k (or the arrows) move the cursor; on the board h and l go
- *   across. Enter opens the cursor's issue beside the list.
- * - x selects it; a finger held on a row, or Shift with a press, does too.
- * - s, p and a change the status, the priority and whose it is, of what is
- *   selected or else the cursor's issue; a number picks from what is offered.
- * - b turns the list into a board and back; q and e turn the views.
+ * - The keys that move go from issue to issue, and across the board. Enter
+ *   opens the cursor's issue beside the list.
+ * - v picks it; a finger held on a row, or Shift with a press, does too.
+ * - t is its status, r its rank and g who it is given to, of what is picked
+ *   or else the cursor's issue; a number picks from what is offered.
+ * - b turns the list into a board and back.
  * - / finds an issue by its words; n writes a new one.
  */
 export function Dispatch(props: { layout?: `board` | `list` }): SpaElement {
@@ -70,7 +71,6 @@ export function Dispatch(props: { layout?: `board` | `list` }): SpaElement {
 	if (props.layout !== undefined) setState(dispatchLayoutAtom, props.layout)
 
 	const getView = useGetter(dispatchViewAtom)
-	const setView = useSetter(dispatchViewAtom)
 	const getFilters = useGetter(viewFiltersSelector)
 	const getShown = useGetter(shownIssuesSelector)
 	const getIssues = useGetter(issuesAtom)
@@ -140,21 +140,21 @@ export function Dispatch(props: { layout?: `board` | `list` }): SpaElement {
 			id: `down`,
 			name: `next issue`,
 			group: `list`,
-			keys: [`j`, `ArrowDown`],
+			role: `down`,
 			run: () => moveCursor(`down`),
 		},
 		{
 			id: `up`,
 			name: `issue before`,
 			group: `list`,
-			keys: [`k`, `ArrowUp`],
+			role: `up`,
 			run: () => moveCursor(`up`),
 		},
 		{
 			id: `left`,
 			name: `column before`,
 			group: `board`,
-			keys: [`h`, `ArrowLeft`],
+			role: `left`,
 			off: getLayout() === `board` ? undefined : `the list has one column`,
 			run: () => moveCursor(`left`),
 		},
@@ -162,7 +162,7 @@ export function Dispatch(props: { layout?: `board` | `list` }): SpaElement {
 			id: `right`,
 			name: `next column`,
 			group: `board`,
-			keys: [`l`, `ArrowRight`],
+			role: `right`,
 			off: getLayout() === `board` ? undefined : `the list has one column`,
 			run: () => moveCursor(`right`),
 		},
@@ -171,7 +171,7 @@ export function Dispatch(props: { layout?: `board` | `list` }): SpaElement {
 			name: `select it`,
 			brief: `select`,
 			group: `issue`,
-			keys: [`x`],
+			role: `pick`,
 			off: none(),
 			run: () => {
 				const id = cursor()
@@ -210,9 +210,9 @@ export function Dispatch(props: { layout?: `board` | `list` }): SpaElement {
 			off: getSelection().length === 0 ? `nothing is selected` : undefined,
 			run: () => setSelection([]),
 		},
-		change(`status`, `status`, `change the status`, `s`, `check`),
-		change(`priority`, `priority`, `change the priority`, `p`, `favorite`),
-		change(`who`, `give`, `give it to someone`, `a`, `people`),
+		change(`status`, `status`, `change the status`, `t`, `check`),
+		change(`priority`, `priority`, `change the priority`, `r`, `favorite`),
+		change(`who`, `give`, `give it to someone`, `g`, `people`),
 		{
 			id: `layout`,
 			name: getLayout() === `list` ? `show a board` : `show a list`,
@@ -297,7 +297,7 @@ export function Dispatch(props: { layout?: `board` | `list` }): SpaElement {
 			title="dispatch"
 			views={VIEW_NAMES}
 			view={getView()}
-			onView={setView}
+			onView={showView}
 			filters={
 				<FilterLine
 					facets={FACET_NAMES.map((name) => ({

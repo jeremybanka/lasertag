@@ -7,6 +7,23 @@ filter-line.class {
 	font-weight: var(--font-weight-small);
 	line-height: 1.6;
 
+	/*
+	 * On a phone it is one line over the bar, as tall as a thumb, and what
+	 * there is no room for is a swipe along it, as a pivot's headers are.
+	 */
+	@media (pointer: coarse), (width < 41rem) {
+		flex-wrap: nowrap;
+		overflow-x: auto;
+		overscroll-behavior-x: contain;
+		scrollbar-width: none;
+		padding-right: calc(60 * var(--rpx));
+		mask-image: linear-gradient(
+			to left,
+			transparent,
+			#000 calc(60 * var(--rpx))
+		);
+	}
+
 	> button {
 		appearance: none;
 		margin: 0;
@@ -17,6 +34,10 @@ filter-line.class {
 		font: inherit;
 		font-weight: var(--font-strong-small);
 		cursor: pointer;
+
+		@media (pointer: coarse), (width < 41rem) {
+			min-height: var(--touch-target);
+		}
 
 		&:hover {
 			text-decoration: underline;

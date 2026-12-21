@@ -68,7 +68,22 @@ export const postNoteAtom = atom<string | undefined>({
 	key: `postNote`,
 	default: undefined,
 })
-let undoing: readonly Letter[] | undefined
+/** The box as it was before each thing done to it, and after each undone. */
+export const postPastAtom = atom<(readonly Letter[])[]>({
+	key: `postPast`,
+	default: [],
+})
+export const postFutureAtom = atom<(readonly Letter[])[]>({
+	key: `postFuture`,
+	default: [],
+})
+
+/** Keep the box as it is, to come back to: what was undone is then gone. */
+function remember(): void {
+	const letters = getState(lettersAtom)
+	setState(postPastAtom, (past) => [...past, letters])
+	setState(postFutureAtom, [])
+}
 
 export const shownLettersSelector = selector<Letter[]>({
 	key: `postShown`,
@@ -127,7 +142,8 @@ export function resetPost(open = false): void {
 	setState(postChoosingAtom, false)
 	setState(postReplyAtom, undefined)
 	setState(postNoteAtom, undefined)
-	undoing = undefined
+	setState(postPastAtom, [])
+	setState(postFutureAtom, [])
 	const first = getState(shownLettersSelector)[0]?.id
 	setState(postCursorAtom, { id: first, by: `keys` })
 	setState(postOpenAtom, open ? first : undefined)
@@ -185,7 +201,7 @@ function move(change: (letter: Letter) => Letter, said: string): void {
 	const shown = getState(shownLettersSelector)
 	const at = shown.findIndex((letter) => letter.id === id)
 	const next = shown[at + 1] ?? shown[at - 1]
-	undoing = getState(lettersAtom)
+	remember()
 	setState(lettersAtom, (letters) =>
 		letters.map((letter) => (letter.id === id ? change(letter) : letter)),
 	)
@@ -223,6 +239,7 @@ export function putOff(when: string): void {
 
 export function toggleStar(): void {
 	const id = getState(postOpenAtom) ?? getState(postCursorAtom).id
+	remember()
 	setState(lettersAtom, (letters) =>
 		letters.map((letter) =>
 			letter.id === id ? { ...letter, starred: !letter.starred } : letter,
@@ -232,6 +249,7 @@ export function toggleStar(): void {
 
 export function toggleUnread(): void {
 	const id = getState(postCursorAtom).id
+	remember()
 	setState(lettersAtom, (letters) =>
 		letters.map((letter) =>
 			letter.id === id ? { ...letter, unread: !letter.unread } : letter,
@@ -248,8 +266,22 @@ export function send(): void {
 
 /** Take back what was last done. */
 export function undo(): void {
-	if (undoing === undefined) return
-	setState(lettersAtom, [...undoing])
-	undoing = undefined
+	const before = getState(postPastAtom).at(-1)
+	if (before === undefined) return
+	const now = getState(lettersAtom)
+	setState(postPastAtom, (past) => past.slice(0, -1))
+	setState(postFutureAtom, (future) => [...future, now])
+	setState(lettersAtom, [...before])
 	setState(postNoteAtom, `undone`)
+}
+
+/** Do again what was last taken back. */
+export function redo(): void {
+	const after = getState(postFutureAtom).at(-1)
+	if (after === undefined) return
+	const now = getState(lettersAtom)
+	setState(postFutureAtom, (future) => future.slice(0, -1))
+	setState(postPastAtom, (past) => [...past, now])
+	setState(lettersAtom, [...after])
+	setState(postNoteAtom, `done again`)
 }

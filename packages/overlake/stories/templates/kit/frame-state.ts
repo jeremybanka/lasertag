@@ -1,22 +1,34 @@
 import { atomFamily } from "atom.io"
 
-import type { Hotbar } from "../../../src/foundations/index.ts"
+import type { Command, Hotbar } from "../../../src/foundations/index.ts"
 import { EMPTY_HOTBAR } from "../../../src/foundations/index.ts"
+import type { IconName } from "../../../src/icons.ts"
+
+/** One thing a template can do: see `Command`. */
+export type FrameCommand = Command<IconName>
 
 /**
- * The palette of a frame, while it is open: what is typed, which command is
- * offered first, and, while a command is being pinned, which one.
+ * The palette of a frame: whether it is there, what is typed, which command
+ * is offered first, and, while a command is being pinned, which one. While
+ * it is leaving it has done its work, and only its storyboard is left.
  */
-export type FramePalette = {
-	open: boolean
+export type FramePaletteState = {
+	stage: `away` | `leaving` | `open`
 	query: string
 	index: number
 	pinning: string | undefined
 }
 
-export const framePaletteAtoms = atomFamily<FramePalette, string>({
+export const PALETTE_AWAY: FramePaletteState = {
+	stage: `away`,
+	query: ``,
+	index: 0,
+	pinning: undefined,
+}
+
+export const framePaletteAtoms = atomFamily<FramePaletteState, string>({
 	key: `framePalette`,
-	default: { open: false, query: ``, index: 0, pinning: undefined },
+	default: PALETTE_AWAY,
 })
 
 /** The commands pinned to a frame's figures, by the frame's name. */
@@ -29,3 +41,7 @@ export const frameHotbarAtoms = atomFamily<Hotbar, string>({
 export function hotbarKept(title: string): string {
 	return `overlake:hotbar:${title}`
 }
+
+/** Whether the keyboard's chords are Command's, not Control's. */
+export const MAC_LIKE =
+	typeof navigator !== `undefined` && /Mac|iPhone|iPad/.test(navigator.platform)

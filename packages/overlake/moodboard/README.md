@@ -4,7 +4,7 @@ Run `pnpm moodboard` from `packages/overlake` to open the current survey on
 port 6010. Press **V** for yes, **C** for no, **Enter** for a note, or the
 arrow keys to browse. **H** shows the whole screen. **O** opens the overview
 with the shortlists, original presentations and a way to copy the results.
-**?** shows all the keys. Rounds one to seven have been judged and accept no
+**?** shows all the keys. All eight rounds have been judged and accept no
 answers.
 
 ## Round eight
@@ -16,6 +16,9 @@ itself, solved, in a window of its own, as wide as a phone or as the stage;
 it can be pressed and pointed at, and every key goes to the deck. Hold
 **Space** to see it the other way, where there is one. What a card changes is
 in `rounds/8/cards.ts`, as styles laid over the real thing.
+
+The templates have changed since, so the samples are kept as they were
+judged, built into `rounds/8/sample.html`.
 
 ## Round seven
 
@@ -85,7 +88,7 @@ and instant. Open sky is for decoration. Reading surfaces use a bounded ramp.
 
 ## Presentations and picks
 
-The seven judged rounds are preserved as single HTML files with their original
+The eight judged rounds are preserved as single HTML files with their original
 verdicts and notes. Open any file directly, even offline. The shortlists
 use today's source and the original settings. They are editorial selections
 from the yes votes. All the original votes remain intact.
@@ -128,6 +131,13 @@ from the yes votes. All the original votes remain intact.
   every weather. Notes on five of them changed what was built: the bar has
   icons, a picker is a sheet near the thumb, and a clear day keeps all of
   every color.
+
+- [Round eight](./rounds/8/index.html) has 13 samples, 5 yes and 8 no.
+  [Five picks](http://localhost:6010/?round=8&picks) went on: commands that
+  say why they cannot be done, the palette named on the bar and opened with
+  the backtick, four icons on a phone, and a palette that rises from its bar.
+  The notes on the rest set the keys that mean one thing everywhere, moved
+  the palette to the middle near the top, and made pins and pinning tiles.
 
 ## Round five
 
@@ -188,7 +198,7 @@ by Jeremy Banka. All rights reserved. Keep the fonts and the HTML that
 embeds them local. The source file stays outside the checkout.
 
 The fonts and the full pages for rounds four and six are on a local branch,
-`overlake-sinko`. Here, the pages for rounds four to seven leave the
+`overlake-sinko`. Here, the pages for rounds four to eight leave the
 fonts out, and the Sinko cards appear in another typeface. Git ignores the two
 font files if you build them, and `moodboard:build` takes them out of the page.
 

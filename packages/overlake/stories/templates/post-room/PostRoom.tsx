@@ -17,10 +17,13 @@ import {
 	postFiltersAtom,
 	postFindAtom,
 	postNoteAtom,
+	postFutureAtom,
 	postOpenAtom,
+	postPastAtom,
 	postReplyAtom,
 	postViewAtom,
 	putOff,
+	redo,
 	resetPost,
 	shownLettersSelector,
 	stepCursor,
@@ -50,12 +53,11 @@ import { PostPerson } from "./PostPerson.tsx"
  * Windows Phone had them, the letter is a page of reading type, and who it
  * is from takes a third column where there is room for it.
  *
- * - j and k (or the arrows) go from letter to letter; Enter opens one.
- * - e is done with it, h puts it off, # throws it out, s stars it, u marks
- *   it unread; z undoes the last of these.
+ * - The keys that move go from letter to letter; Enter opens one.
+ * - f finishes with it, b has it back later, x throws it out, g gives it a
+ *   gold star, u marks it unread; z undoes the last of these, and with Shift
+ *   does it again.
  * - r writes an answer in place; Ctrl and Enter sends it.
- * - [ and ] turn the parts of the box: e is for done, here, so the
- *   frame's q and e give way to it.
  */
 export function PostRoom(props: { open?: boolean }): SpaElement {
 	resetPost(props.open)
@@ -72,6 +74,8 @@ export function PostRoom(props: { open?: boolean }): SpaElement {
 	const getChoosing = useGetter(postChoosingAtom)
 	const getNote = useGetter(postNoteAtom)
 	const getReply = useGetter(postReplyAtom)
+	const getPast = useGetter(postPastAtom)
+	const getFuture = useGetter(postFutureAtom)
 
 	const opened = () => getLetters().find((letter) => letter.id === getOpen())
 	const find = (): void => {
@@ -96,14 +100,14 @@ export function PostRoom(props: { open?: boolean }): SpaElement {
 			id: `next`,
 			name: `next letter`,
 			group: `box`,
-			keys: [`j`, `ArrowDown`],
+			role: `down`,
 			run: () => stepCursor(1),
 		},
 		{
 			id: `previous`,
 			name: `letter before`,
 			group: `box`,
-			keys: [`k`, `ArrowUp`],
+			role: `up`,
 			run: () => stepCursor(-1),
 		},
 		{
@@ -130,6 +134,7 @@ export function PostRoom(props: { open?: boolean }): SpaElement {
 			name: `answer`,
 			group: `letter`,
 			keys: [`r`],
+			icon: `edit`,
 			words: [`reply`, `write`],
 			off: shut() ?? writing(),
 			run: () => setState(postReplyAtom, ``),
@@ -139,7 +144,7 @@ export function PostRoom(props: { open?: boolean }): SpaElement {
 			name: `done with it`,
 			brief: `done`,
 			group: `letter`,
-			keys: [`e`],
+			keys: [`f`],
 			icon: `check`,
 			words: [`archive`, `mark`],
 			off: writing(),
@@ -150,9 +155,9 @@ export function PostRoom(props: { open?: boolean }): SpaElement {
 			name: `put it off`,
 			brief: `later`,
 			group: `letter`,
-			keys: [`h`],
+			keys: [`b`],
 			icon: `clock`,
-			words: [`later`, `remind`, `snooze`],
+			words: [`back`, `later`, `remind`, `snooze`],
 			off: writing(),
 			run: () => setState(postChoosingAtom, true),
 		},
@@ -161,6 +166,7 @@ export function PostRoom(props: { open?: boolean }): SpaElement {
 			name: `throw it out`,
 			brief: `throw out`,
 			group: `letter`,
+			role: `remove`,
 			keys: [`#`],
 			icon: `delete`,
 			words: [`delete`, `trash`],
@@ -172,8 +178,9 @@ export function PostRoom(props: { open?: boolean }): SpaElement {
 			name: `star it`,
 			brief: `star`,
 			group: `letter`,
-			keys: [`s`],
-			words: [`flag`],
+			keys: [`g`],
+			icon: `favorite`,
+			words: [`flag`, `gold`],
 			run: toggleStar,
 		},
 		{
@@ -182,22 +189,35 @@ export function PostRoom(props: { open?: boolean }): SpaElement {
 			brief: `unread`,
 			group: `letter`,
 			keys: [`u`],
+			icon: `mail`,
 			run: toggleUnread,
 		},
 		{
 			id: `undo`,
 			name: `undo`,
 			group: `box`,
-			keys: [`z`],
+			role: `undo`,
 			icon: `undo`,
+			off: getPast().length === 0 ? `nothing has been done` : undefined,
 			run: undo,
+		},
+		{
+			id: `redo`,
+			name: `do it again`,
+			brief: `redo`,
+			group: `box`,
+			role: `redo`,
+			icon: `redo`,
+			words: [`redo`],
+			off: getFuture().length === 0 ? `nothing was undone` : undefined,
+			run: redo,
 		},
 	]
 	const hints = (): FrameHint[] =>
 		getOpen() === undefined
 			? [
 					`find`,
-					{ of: [`next`, `previous`], say: `move` },
+					{ of: [`previous`, `next`], say: `move` },
 					`open`,
 					`done`,
 					`later`,

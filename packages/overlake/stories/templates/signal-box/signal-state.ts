@@ -224,10 +224,25 @@ export function stepCursor(step: number): void {
 	}
 }
 
+/** The cursor is on something in view: the first, if its own has gone. */
+function keepCursor(): void {
+	const shown = getState(shownSignalsSelector)
+	const { id } = getState(signalCursorAtom)
+	if (shown.some((each) => each.id === id)) return
+	setState(signalCursorAtom, { id: shown[0]?.id, by: `keys` })
+}
+
+/** Turn to a saved view, which has filters of its own. */
+export function showView(view: string): void {
+	setState(signalViewAtom, view)
+	keepCursor()
+}
+
 /** Take every filter off the view in view. */
 export function clearFilters(): void {
 	const view = getState(signalViewAtom)
 	setState(signalFiltersAtoms, view, { ...ANY })
+	keepCursor()
 }
 
 export function setFacet(name: FacetName, value: string): void {
@@ -235,4 +250,5 @@ export function setFacet(name: FacetName, value: string): void {
 		...now,
 		[name]: value,
 	}))
+	keepCursor()
 }

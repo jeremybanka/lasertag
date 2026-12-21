@@ -105,7 +105,7 @@ export function OrderSheet(props: { order: Order }): SpaElement {
 					{props.order.state === `ordered` ? (
 						<FormButton
 							variant="accent"
-							hint="v"
+							hint="f"
 							onClick={() => {
 								setOrderState([props.order.id], `shipped`)
 							}}
@@ -116,7 +116,7 @@ export function OrderSheet(props: { order: Order }): SpaElement {
 					{props.order.state === `shipped` ? (
 						<FormButton
 							variant="accent"
-							hint="v"
+							hint="f"
 							onClick={() => {
 								setOrderState([props.order.id], `delivered`)
 							}}
@@ -125,7 +125,7 @@ export function OrderSheet(props: { order: Order }): SpaElement {
 						</FormButton>
 					) : null}
 					<FormButton
-						hint="s"
+						hint="t"
 						onClick={() => {
 							setChoice([props.order.id])
 						}}
@@ -349,7 +349,7 @@ export function ReviewSheet(props: { review: Review }): SpaElement {
 				<>
 					<FormButton
 						variant="accent"
-						hint="v"
+						hint="f"
 						disabled={props.review.state === `accepted`}
 						onClick={() => {
 							setReviewState([props.review.id], `accepted`)
@@ -358,7 +358,7 @@ export function ReviewSheet(props: { review: Review }): SpaElement {
 						let it through
 					</FormButton>
 					<FormButton
-						hint="c"
+						hint="x"
 						disabled={props.review.state === `rejected`}
 						onClick={() => {
 							setReviewState([props.review.id], `rejected`)

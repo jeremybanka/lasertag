@@ -323,3 +323,19 @@ test(`Tab asks for the hints where the pointer is, and puts them away`, async ({
 	await page.keyboard.press(`Tab`)
 	await expect(fan(page)).toHaveCount(0)
 })
+
+test(`the keys along the bottom are buttons, where they need no place`, async ({
+	page,
+}) => {
+	const keys = page.locator(`canvas-keys`)
+	const before = await marks(page).count()
+	await page.mouse.move(700, 400)
+	await page.keyboard.press(`f`)
+	await expect(marks(page)).toHaveCount(before + 1)
+	await keys.locator(`button`).filter({ hasText: `undo` }).click()
+	await expect(marks(page)).toHaveCount(before)
+	await keys.locator(`button`).filter({ hasText: `redo` }).click()
+	await expect(marks(page)).toHaveCount(before + 1)
+	await keys.locator(`button`).filter({ hasText: `hints` }).click()
+	await expect(page.locator(`desk-canvas`)).toHaveAttribute(`data-hints`, `off`)
+})

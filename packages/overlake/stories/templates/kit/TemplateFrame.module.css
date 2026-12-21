@@ -12,6 +12,11 @@ template-frame.class {
 	position: relative;
 	display: grid;
 	grid-template-rows: auto auto minmax(0, 1fr) auto;
+	grid-template-areas:
+		"head"
+		"filters"
+		"body"
+		"bar";
 	grid-template-columns: minmax(0, 1fr);
 	height: 100vh;
 	/* The window as it is now, with a phone's bars and keyboard out of it. */
@@ -49,6 +54,7 @@ template-frame.class {
 
 	> header {
 		position: relative;
+		grid-area: head;
 		padding: calc(14 * var(--rpx)) var(--space-2) calc(4 * var(--rpx))
 			calc(var(--frame-side) + var(--frame-inset));
 
@@ -61,38 +67,65 @@ template-frame.class {
 			text-transform: uppercase;
 		}
 
-		/* The saved views, as a pivot's headers: the one in view in full ink. */
-		> nav {
-			display: flex;
-			gap: calc(16 * var(--rpx));
+		/*
+		 * The saved views, as a pivot's headers: the one in view first, in full
+		 * ink, and the rest after it. The strip slides under both ends of its
+		 * window: what there is no room for fades out, where it would be cut.
+		 */
+		> frame-views {
+			--gap: calc(16 * var(--rpx));
+			display: block;
+			/* Out by the gap that begins each header, so the type is in line. */
+			margin-left: calc(var(--gap) * -1);
 			overflow: hidden;
 			font-size: calc(32 * var(--rpx));
 			font-weight: var(--font-weight-large);
 			line-height: 1.2;
 			text-transform: lowercase;
 			white-space: nowrap;
-			/* What there is no room for fades out, where it would be cut. */
+			-webkit-user-select: none;
+			user-select: none;
 			mask-image: linear-gradient(
-				to left,
+				to right,
 				transparent,
-				#000 calc(60 * var(--rpx))
+				#000 var(--gap) calc(100% - 60 * var(--rpx)),
+				transparent
 			);
 
-			> button {
-				appearance: none;
-				flex: none;
-				margin: 0;
-				padding: 0;
-				border: 0;
-				background: none;
-				color: var(--fg-soft-3);
-				font: inherit;
-				text-transform: inherit;
-				cursor: pointer;
+			> views-strip {
+				position: relative;
+				display: block;
+				width: max-content;
 
-				&:hover,
-				&[aria-current="true"] {
-					color: var(--fg-color);
+				/* A copy of the header before the first, waiting off the left edge. */
+				> span {
+					position: absolute;
+					top: 0;
+					right: 100%;
+					padding-left: var(--gap);
+					color: var(--fg-soft-3);
+				}
+
+				> nav {
+					display: flex;
+
+					> button {
+						appearance: none;
+						flex: none;
+						margin: 0;
+						padding: 0 0 0 var(--gap);
+						border: 0;
+						background: none;
+						color: var(--fg-soft-3);
+						font: inherit;
+						text-transform: inherit;
+						cursor: pointer;
+
+						&:hover,
+						&[aria-current="true"] {
+							color: var(--fg-color);
+						}
+					}
 				}
 			}
 		}
@@ -100,6 +133,7 @@ template-frame.class {
 
 	> frame-filters {
 		position: relative;
+		grid-area: filters;
 		display: block;
 		min-width: 0;
 		padding: 0 var(--space-2) calc(8 * var(--rpx))
@@ -109,6 +143,7 @@ template-frame.class {
 	/* The columns, side by side. A column longer than the window scrolls itself. */
 	> frame-body {
 		position: relative;
+		grid-area: body;
 		display: flex;
 		gap: var(--space-2);
 		min-height: 0;
@@ -116,17 +151,41 @@ template-frame.class {
 		overflow: hidden;
 	}
 
+	/*
+	 * On a phone the filters are over the bar, where the thumb is, and what a
+	 * finger carries sideways is the page.
+	 */
+	@media (pointer: coarse), (width < 41rem) {
+		grid-template-rows: auto minmax(0, 1fr) auto auto;
+		grid-template-areas:
+			"head"
+			"body"
+			"filters"
+			"bar";
+
+		> frame-filters {
+			padding-right: 0;
+			padding-bottom: 0;
+		}
+
+		> frame-body {
+			touch-action: pan-y;
+		}
+	}
+
 	> footer {
 		/* A phone's home bar takes the bottom of the screen: the sky runs on under it. */
 		--below: env(safe-area-inset-bottom, 0px);
+		--bar: calc(44 * var(--rpx));
+		grid-area: bar;
 		position: relative;
 		z-index: 3;
 		isolation: isolate;
 		display: grid;
-		grid-template-columns: max-content minmax(0, 1fr) max-content;
+		grid-template-columns: max-content minmax(0, 1fr);
 		align-items: center;
 		gap: var(--space-3);
-		height: calc(44 * var(--rpx) + var(--below));
+		height: calc(var(--bar) + var(--below));
 		/* In line with the rows above it, so it runs off the bottom and no side. */
 		margin: 0 var(--space-2);
 		padding: 0 var(--space-2) var(--below) calc(30 * var(--rpx));
@@ -146,67 +205,78 @@ template-frame.class {
 			font-variant-numeric: tabular-nums;
 		}
 
-		/* The keys there is no room for wrap out of sight, the last of them first. */
-		> frame-keys {
-			display: flex;
-			flex-wrap: wrap;
-			justify-content: flex-end;
-			gap: 1em var(--space-2);
-			height: 1.2em;
-			line-height: 1.2;
-			overflow: hidden;
+		/*
+		 * The figures with a command pinned to them, in the middle of the bar,
+		 * where they are found in the same place whatever else it says. The bar
+		 * is taller for them, and the page shorter: they stand over nothing.
+		 */
+		> frame-hotbar {
+			display: none;
+			gap: calc(4 * var(--rpx));
+			height: 100%;
+		}
 
-			> span > kbd {
-				margin-right: var(--space-half);
-				color: var(--sky-window-ink, var(--fg-color));
-				font: inherit;
-				font-weight: var(--font-strong-small);
+		&[data-pinned] {
+			--bar: calc(68 * var(--rpx));
+			grid-template-columns:
+				minmax(max-content, 1fr) max-content
+				minmax(0, 1fr);
+
+			> frame-hotbar {
+				display: flex;
 			}
 		}
 
-		/*
-		 * The figures with a command pinned to them, at the bar's end, where
-		 * they are found in the same place whatever else the bar says. Each is
-		 * a figure and a word, as a hint is, and pressing one does it.
-		 */
-		> frame-hotbar {
+		/* The keys, each of them to press as well, as tall as the bar is. */
+		> frame-keys {
 			display: flex;
+			justify-content: flex-end;
 			gap: var(--space-2);
+			min-width: 0;
+			height: var(--bar);
+			line-height: var(--bar);
 
-			&:empty {
-				display: none;
+			/* What there is no room for wraps out of sight, the last of it first. */
+			> keys-line {
+				display: flex;
+				flex: 1;
+				flex-wrap: wrap;
+				align-content: flex-start;
+				justify-content: flex-end;
+				gap: 0 var(--space-2);
+				min-width: 0;
+				overflow: hidden;
 			}
 
-			> button {
-				appearance: none;
-				margin: 0;
-				padding: 0;
-				border: 0;
-				background: none;
-				color: inherit;
-				font: inherit;
-				cursor: pointer;
+			span {
+				flex: none;
 
-				> kbd {
-					margin-right: var(--space-half);
-					color: var(--sky-window-ink, var(--fg-color));
+				> button {
+					appearance: none;
+					margin: 0;
+					padding: 0 calc(4 * var(--rpx)) 0 0;
+					border: 0;
+					background: none;
+					color: inherit;
 					font: inherit;
-					font-weight: var(--font-strong-small);
-				}
+					line-height: inherit;
+					cursor: pointer;
 
-				&:hover {
-					text-decoration: underline;
-					text-underline-offset: 0.2em;
-				}
+					> kbd {
+						color: var(--sky-window-ink, var(--fg-color));
+						font: inherit;
+						font-weight: var(--font-strong-small);
+					}
 
-				&[aria-pressed="true"] {
-					color: var(--sky-window-ink, var(--fg-color));
-					font-weight: var(--font-strong-small);
-				}
+					&:only-child > kbd {
+						margin-right: var(--space-half);
+					}
 
-				&[aria-disabled="true"] {
-					opacity: 0.55;
-					cursor: default;
+					&:hover {
+						text-decoration: underline;
+						text-decoration-thickness: calc(2 * var(--rpx));
+						text-underline-offset: 0.3em;
+					}
 				}
 			}
 		}
@@ -214,119 +284,6 @@ template-frame.class {
 		> frame-acts,
 		> frame-count {
 			display: none;
-		}
-
-		/*
-		 * The palette rises from the bar as wide as the bar, so the two are one
-		 * window onto the sky and not a panel standing on it: the desk's
-		 * command line, for any template. Each command is a key, a name, the
-		 * figure it is pinned to, and what it is about.
-		 */
-		> frame-palette {
-			position: absolute;
-			bottom: 100%;
-			left: 0;
-			right: 0;
-			isolation: isolate;
-			display: block;
-			background: var(--sky-window-ground, var(--bg-soft-1));
-			color: var(--sky-window-ink, var(--fg-soft-1));
-
-			> ol {
-				max-height: min(calc(38 * 9 * var(--rpx) + var(--space-1)), 60cqh);
-				margin: 0;
-				padding: var(--space-half) 0;
-				overflow-y: auto;
-				list-style: none;
-
-				> li {
-					display: grid;
-					grid-template-columns: 3.4em minmax(0, 1fr) auto auto;
-					align-items: center;
-					gap: var(--space-1);
-					height: calc(38 * var(--rpx));
-					padding: 0 var(--space-2) 0 calc(30 * var(--rpx));
-					font-size: var(--font-size-normal);
-					font-weight: var(--font-weight-normal);
-					cursor: pointer;
-
-					@media (pointer: coarse) {
-						height: var(--touch-target);
-					}
-
-					/* The key is told from its word by weight. */
-					> kbd {
-						display: var(--frame-keys, inline);
-						color: inherit;
-						font: inherit;
-						font-weight: var(--font-strong-normal);
-					}
-
-					> span {
-						overflow: hidden;
-						color: var(--sky-window-ink, var(--fg-color));
-						text-overflow: ellipsis;
-					}
-
-					/* The figure it is pinned to: a hint's key, boxed, as a slot is. */
-					> b {
-						display: var(--frame-keys, inline-block);
-						min-width: 1.4em;
-						padding: 0 calc(4 * var(--rpx));
-						box-shadow: inset 0 0 0 var(--stroke) currentcolor;
-						font-size: var(--font-size-small);
-						font-weight: var(--font-strong-small);
-						line-height: 1.4;
-						text-align: center;
-					}
-
-					> small {
-						font-size: var(--font-size-small);
-						font-weight: var(--font-weight-small);
-					}
-
-					@media (pointer: coarse), (width < 41rem) {
-						grid-template-columns: minmax(0, 1fr) auto;
-						padding-left: var(--space-2);
-
-						> kbd,
-						> b {
-							display: none;
-						}
-					}
-
-					&:hover {
-						box-shadow: inset var(--stroke) 0 0 currentcolor;
-					}
-
-					&[aria-disabled="true"] > span {
-						color: inherit;
-						opacity: 0.7;
-					}
-
-					&[aria-selected="true"] {
-						background: var(--color-fill);
-						color: var(--color-on-fill);
-
-						> span {
-							color: inherit;
-						}
-					}
-
-					&:only-child:not([role]) {
-						cursor: default;
-					}
-				}
-			}
-
-			/* Pinning: all ten figures at once, and those that hold nothing softer. */
-			&[data-pinning] > ol {
-				max-height: none;
-
-				> li > span[data-empty] {
-					color: inherit;
-				}
-			}
 		}
 
 		/*
@@ -411,13 +368,18 @@ template-frame.class {
 		 * selected is counted at its left end.
 		 */
 		@media (pointer: coarse), (width < 41rem) {
-			grid-template-columns: minmax(0, 1fr);
-			height: calc(var(--touch-target) + var(--below));
+			&,
+			&[data-pinned] {
+				--bar: var(--touch-target);
+				grid-template-columns: minmax(0, 1fr);
+			}
+
 			padding: 0 var(--space-1) var(--below);
 
 			> frame-said,
 			> frame-keys,
-			> frame-hotbar {
+			> frame-hotbar,
+			&[data-pinned] > frame-hotbar {
 				display: none;
 			}
 
@@ -475,12 +437,6 @@ template-frame.class {
 					&::placeholder {
 						color: var(--fg-soft-2);
 					}
-				}
-
-				/* How to pin, at the line's end: there are no keys to name on a phone. */
-				> small {
-					display: var(--frame-keys, inline);
-					font-size: var(--font-size-small);
 				}
 			}
 		}

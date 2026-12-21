@@ -209,15 +209,31 @@ export function resetDispatch(): void {
 	})
 }
 
+/** The cursor is on something in view: the first, if its own has gone. */
+function keepCursor(): void {
+	const shown = getState(shownIssuesSelector)
+	const { id } = getState(dispatchCursorAtom)
+	if (shown.some((each) => each.id === id)) return
+	setState(dispatchCursorAtom, { id: shown[0]?.id, by: `keys` })
+}
+
+/** Turn to a saved view, which has filters of its own. */
+export function showView(view: string): void {
+	setState(dispatchViewAtom, view)
+	keepCursor()
+}
+
 export function setFacet(name: FacetName, value: string): void {
 	setState(dispatchFiltersAtoms, getState(dispatchViewAtom), (now) => ({
 		...now,
 		[name]: value,
 	}))
+	keepCursor()
 }
 
 export function clearFilters(): void {
 	setState(dispatchFiltersAtoms, getState(dispatchViewAtom), { ...ANY })
+	keepCursor()
 }
 
 /** The issues in view, in the order the cursor walks them in this layout. */

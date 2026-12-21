@@ -43,10 +43,10 @@ const AGAINST = [`the one before`, `nothing`]
  * a pivot's headers, what the report is narrowed to is the line of filters,
  * and the breakdowns are whole columns, as many as there is room for.
  *
- * - q and e turn the range; 1 to 4 chart a figure.
- * - h and l (or the arrows) read along the chart; Escape stops reading.
- * - a press on a breakdown's row narrows the report to it; p turns the
- *   comparison with the range before on and off.
+ * - 1 to 4 chart a figure, until a person pins something else there.
+ * - The keys that move left and right read along the chart; Escape stops.
+ * - A press on a breakdown's row narrows the report to it; b compares it
+ *   with the range before, or stops.
  */
 export function Ridership(props: { range?: Range }): SpaElement {
 	resetRidership(props.range)
@@ -74,14 +74,14 @@ export function Ridership(props: { range?: Range }): SpaElement {
 			id: `read-before`,
 			name: `read the point before`,
 			group: `chart`,
-			keys: [`h`, `ArrowLeft`],
+			role: `left`,
 			run: () => stepReading(-1),
 		},
 		{
 			id: `read-next`,
 			name: `read the next point`,
 			group: `chart`,
-			keys: [`l`, `ArrowRight`],
+			role: `right`,
 			run: () => stepReading(1),
 		},
 		{
@@ -99,7 +99,7 @@ export function Ridership(props: { range?: Range }): SpaElement {
 			name: getCompare() ? `stop comparing` : `compare with the one before`,
 			brief: getCompare() ? `compare off` : `compare`,
 			group: `chart`,
-			keys: [`p`],
+			keys: [`b`],
 			icon: `overview`,
 			on: getCompare(),
 			words: [`against`, `before`, `previous`],

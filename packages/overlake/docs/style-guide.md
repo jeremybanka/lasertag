@@ -118,6 +118,32 @@ and keyboard out of it, and no least height that would push its own bar off
 the screen. Its edges keep clear of a notch and a screen's corners, and a bar
 on the bottom edge runs its sky on under a home bar.
 
+On a phone, nothing to press is in the top half of the screen, where a thumb
+does not reach: filters, buttons and a palette are over the bar. A pivot's
+headers are the exception, since a swipe anywhere on the page turns them, and
+so is the content itself.
+
+## Keys
+
+Some keys mean one thing in every application. They are given by a command's
+`role`, in `overlake/foundations`, and no application gives one another
+meaning. A template that does will not start.
+
+| Keys                    | What they do                                        |
+| ----------------------- | --------------------------------------------------- |
+| WASD, HJKL, the arrows  | move                                                |
+| `q` `e`                 | turn the view, left and right                       |
+| `z`, and with Shift     | undo, and do again                                  |
+| `x`                     | takes the thing away, as cut does                   |
+| `c`                     | makes another of it, as copy does; no to a question |
+| `v`                     | picks it; yes to a question                         |
+| the backtick, or `p`    | opens the palette, which finds any command by name  |
+| the figures, `1` to `0` | whatever a person pins to them                      |
+
+Every other key is the application's own. The keys worth knowing are named on
+the bar, and each name there is a button. A command that cannot be done now is
+still in the palette, and says why.
+
 ## Type
 
 The default typeface is Segnavia, a variable font with one axis: weight, from
@@ -380,6 +406,7 @@ millisecond. Nothing is hidden; it just arrives.
 | No visible keyboard focus                                    | an accent outline on `:focus-visible`                                    | there are keyboards                            |
 | The application bar can be translucent (opacity 0, 0.5 or 1) | always opaque                                                            | not built yet                                  |
 | Toast shows the application's icon                           | shows a glyph from the icon set, if given one                            | there is no application icon on the web        |
+| The application bar ends in an ellipsis                      | it ends in the palette, after three icons at the most                    | every command has a name to find it by         |
 | A pivot turns only by touch                                  | also by dragging with a mouse and with the arrow keys                    | there are mice and keyboards                   |
 
 ## What is still open

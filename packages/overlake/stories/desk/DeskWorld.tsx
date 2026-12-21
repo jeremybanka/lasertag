@@ -5,6 +5,7 @@ import { getState, setState } from "atom.io"
 import type { KeepKeysOptions } from "../../src/foundations/focus.ts"
 import { keepKeys } from "../../src/foundations/focus.ts"
 import { direction, keyOf, lookup } from "../../src/foundations/keys.ts"
+import { ROLE_KEYS } from "../../src/foundations/commands.ts"
 import type { DeskInput, InputBinding } from "../../src/foundations/modality.ts"
 import { trackInput } from "../../src/foundations/modality.ts"
 import type { HoldCause, HoldOptions } from "../../src/foundations/press.ts"
@@ -419,7 +420,7 @@ export function DeskWorld(props: { start?: `overview` | `rail` }): SpaElement {
 					if (view.zoom === `out`) return
 					if (hinted) closeHint()
 					else showRail(`keys`)
-				} else if (key === `\`` || key === `/`) {
+				} else if (key === `/` || ROLE_KEYS.palette.includes(key)) {
 					closeHint()
 					setState(deskCommandAtom, { open: true, query: ``, index: 0 })
 				} else if (key === `[` || key === `]`) {
