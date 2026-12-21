@@ -1,3 +1,4 @@
+// cspell:ignore Northfield
 import type { Page } from "@playwright/test"
 import { expect, test } from "@playwright/test"
 
@@ -443,6 +444,103 @@ test.describe(`ridership`, () => {
 			expect((chart?.y ?? 0) + (chart?.height ?? 0)).toBeLessThanOrEqual(
 				(first?.y ?? 0) + 1,
 			)
+			expect(await runsOver(page)).toBe(false)
+		}
+	})
+})
+
+test.describe(`post room`, () => {
+	test(`done with one letter, the next opens; and z takes it back`, async ({
+		page,
+	}) => {
+		await open(page, `post-room`, 1440)
+		const heading = page.locator(`post-letter > h2`)
+		await expect(heading).toHaveText(`Winter timetable: the last changes`)
+		await page.keyboard.press(`e`)
+		await expect(heading).toHaveText(`Lift at Northfield out again`)
+		await expect(page.locator(`frame-said`)).toContainText(`done`)
+		await expect(page.locator(`post-list li`)).toHaveCount(20)
+		await page.keyboard.press(`z`)
+		await expect(page.locator(`post-list li`)).toHaveCount(21)
+		// The button says its key, too: e done.
+		await page
+			.locator(`post-letter footer button`)
+			.filter({ hasText: `done` })
+			.click()
+		await page.keyboard.press(`[`)
+		await expect(page.locator(`post-list li`).first()).toContainText(
+			`Lift at Northfield`,
+		)
+	})
+
+	test(`a letter put off waits in later, with when it comes back`, async ({
+		page,
+	}) => {
+		await open(page, `post-room`, 1440)
+		await page.keyboard.press(`h`)
+		const choice = page.getByRole(`group`, { name: `back in the box` })
+		await expect(choice).toBeVisible()
+		await page.keyboard.press(`2`)
+		await expect(choice).toHaveCount(0)
+		await page.keyboard.press(`]`)
+		await page.keyboard.press(`]`)
+		await expect(
+			page.locator(`template-frame nav button[aria-current="true"]`),
+		).toHaveText(`later`)
+		const first = page.locator(`post-list li`).first()
+		await expect(first).toContainText(`Winter timetable`)
+		await expect(first.locator(`time`)).toHaveText(`tomorrow`)
+	})
+
+	test(`an answer is written under the letter and sent with ctrl and enter`, async ({
+		page,
+	}) => {
+		await open(page, `post-room`, 1440)
+		await page.keyboard.press(`r`)
+		const field = page.getByRole(`textbox`, { name: `answer` })
+		await expect(field).toBeFocused()
+		await page.keyboard.type(`Thursday works.`)
+		// Typing is not taken for keys: the letter is still open, still the same.
+		await expect(page.locator(`post-letter > h2`)).toHaveText(
+			`Winter timetable: the last changes`,
+		)
+		await page.keyboard.press(`Control+Enter`)
+		await expect(page.locator(`frame-said`)).toContainText(`sent`)
+		await expect(page.locator(`post-letter > h2`)).toHaveText(
+			`Lift at Northfield out again`,
+		)
+	})
+
+	test(`find narrows the box to a name or words`, async ({ page }) => {
+		await open(page, `post-room`, 1440)
+		await page.keyboard.press(`Escape`)
+		await page.keyboard.press(`/`)
+		await page.keyboard.type(`lift`)
+		await page.keyboard.press(`Enter`)
+		const rows = page.locator(`post-list li`)
+		await expect(rows.first()).toContainText(`Lift at Northfield`)
+		for (const text of await rows.allTextContents())
+			expect(text.toLowerCase()).toContain(`lift`)
+	})
+
+	test(`on a phone the box and the letter take turns, and nothing runs over`, async ({
+		page,
+	}) => {
+		await open(page, `post-room`, 390, 844)
+		await expect(page.locator(`post-letter`)).toBeVisible()
+		await expect(page.locator(`post-list`)).toBeHidden()
+		await page.getByRole(`button`, { name: `back to the box` }).click()
+		await expect(page.locator(`post-list`)).toBeVisible()
+		await expect(page.locator(`post-letter`)).toHaveCount(0)
+		expect(await runsOver(page)).toBe(false)
+		for (const width of [834, 1440]) {
+			await open(page, `post-room`, width)
+			await expect(page.locator(`post-list`)).toBeVisible()
+			await expect(page.locator(`post-letter`)).toBeVisible()
+			const person = page.locator(`post-person`)
+			// Who it is from takes a column only where there is room for three.
+			if (width === 1440) await expect(person).toBeVisible()
+			else await expect(person).toBeHidden()
 			expect(await runsOver(page)).toBe(false)
 		}
 	})

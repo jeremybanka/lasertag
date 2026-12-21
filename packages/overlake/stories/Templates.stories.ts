@@ -6,6 +6,7 @@ import {
 	DispatchList,
 	GoodsYardGoods,
 	GoodsYardOrders,
+	PostRoomOpen,
 	RidershipMonth,
 	SignalBoxLive,
 	SignalBoxPaused,
@@ -21,3 +22,4 @@ export const DispatchAsBoard = stage(DispatchBoard)
 export const GoodsYard = stage(GoodsYardOrders)
 export const GoodsYardStock = stage(GoodsYardGoods)
 export const Ridership = stage(RidershipMonth)
+export const PostRoom = stage(PostRoomOpen)

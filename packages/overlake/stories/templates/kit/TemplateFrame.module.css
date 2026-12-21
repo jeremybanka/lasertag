@@ -30,6 +30,8 @@ template-frame.class {
 	/* A phone has no keys, so none is named on one: that is the device's to say. */
 	@media (pointer: coarse), (width < 41rem) {
 		--frame-keys: none;
+		/* And the same for the desk's own parts, used in a template. */
+		--desk-keys: none;
 	}
 
 	> header,

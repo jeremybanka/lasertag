@@ -2,6 +2,7 @@ import type { SpaElement } from "@atom.io/spa"
 
 import { Dispatch } from "./templates/dispatch/Dispatch.tsx"
 import { GoodsYard } from "./templates/goods-yard/GoodsYard.tsx"
+import { PostRoom } from "./templates/post-room/PostRoom.tsx"
 import { Ridership } from "./templates/ridership/Ridership.tsx"
 import { SignalBox } from "./templates/signal-box/SignalBox.tsx"
 
@@ -38,4 +39,9 @@ export function GoodsYardGoods(): SpaElement {
 /** Ridership, over the last thirty days. */
 export function RidershipMonth(): SpaElement {
 	return <Ridership />
+}
+
+/** Post room, with the first letter open. */
+export function PostRoomOpen(): SpaElement {
+	return <PostRoom open />
 }
