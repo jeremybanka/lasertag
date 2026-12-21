@@ -1,25 +1,10 @@
 import type { SpaElement } from "@atom.io/spa"
 
 import { SkyWindow } from "../../src/SkyWindow.tsx"
+import { keyShortcut } from "../../src/foundations/index.ts"
 import type { DeskCommand } from "./desk-state.ts"
+import { deskKey } from "./desk-state.ts"
 import css from "./HintPlate.module.css"
-
-/** A command's key as `aria-keyshortcuts` writes it: `shift z` is `Shift+Z`. */
-function shortcut(key: string): string | undefined {
-	if (key === ``) return undefined
-	return key
-		.split(` `)
-		.map((part) =>
-			part === `shift`
-				? `Shift`
-				: part === `space`
-					? `Space`
-					: part.length === 1
-						? part.toUpperCase()
-						: part,
-		)
-		.join(`+`)
-}
 
 /**
  * One hint: a key, and the word for what it does. It is a button as well:
@@ -44,8 +29,12 @@ export function HintPlate(props: {
 			type="button"
 			class={css.class}
 			tabIndex={-1}
-			title={props.command.label}
-			aria-keyshortcuts={shortcut(props.command.key)}
+			title={props.command.name}
+			aria-keyshortcuts={
+				deskKey(props.command) === ``
+					? undefined
+					: keyShortcut(deskKey(props.command))
+			}
 			onMouseDown={(event) => {
 				event.preventDefault()
 			}}
@@ -58,8 +47,8 @@ export function HintPlate(props: {
 			<plate-sky>
 				<SkyWindow depth="type" />
 			</plate-sky>
-			<kbd aria-hidden="true">{props.command.key}</kbd>
-			<span>{props.command.label}</span>
+			<kbd aria-hidden="true">{deskKey(props.command)}</kbd>
+			<span>{props.command.name}</span>
 		</button>
 	)
 }

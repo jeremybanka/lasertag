@@ -70,7 +70,7 @@ export function ActionRail(): SpaElement {
 			floating:middleware={MIDDLEWARE}
 		>
 			{ROW_COMMANDS.map((command) => (
-				<rail-slot key={command.key}>
+				<rail-slot key={command.id}>
 					<HintPlate command={command} onPressed={stay} />
 				</rail-slot>
 			))}

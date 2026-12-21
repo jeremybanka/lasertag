@@ -1,3 +1,4 @@
+import type { Command } from "../../src/foundations/index.ts"
 import {
 	atom,
 	atomFamily,
@@ -637,20 +638,27 @@ export function rowElementId(key: string, id: string): string {
 /**
  * One thing the desk can do. Every command has a name, and most have a key:
  * the pointer, the key and the name are three routes to the same command.
+ * It is the same `Command` the templates' frames take, named by its name.
  */
-export type DeskCommand = {
-	key: string
-	label: string
-	run: () => void
+export type DeskCommand = Command
+
+/** The key a command is known by on the desk, or nothing. */
+export function deskKey(command: DeskCommand): string {
+	return command.keys?.[0] ?? ``
 }
 
 /** What a row can have done to it, in the order its hints are laid out. */
 export const ROW_COMMANDS: DeskCommand[] = [
-	{ key: `x`, label: `delete`, run: () => act(`delete`) },
-	{ key: `c`, label: `duplicate`, run: () => act(`duplicate`) },
-	{ key: `v`, label: `select`, run: () => act(`select`) },
-	{ key: `f`, label: `flag`, run: () => act(`flag`) },
-	{ key: `r`, label: `read`, run: () => act(`read`) },
+	{ id: `delete`, name: `delete`, keys: [`x`], run: () => act(`delete`) },
+	{
+		id: `duplicate`,
+		name: `duplicate`,
+		keys: [`c`],
+		run: () => act(`duplicate`),
+	},
+	{ id: `select`, name: `select`, keys: [`v`], run: () => act(`select`) },
+	{ id: `flag`, name: `flag`, keys: [`f`], run: () => act(`flag`) },
+	{ id: `read`, name: `read`, keys: [`r`], run: () => act(`read`) },
 ]
 
 /**
@@ -659,20 +667,41 @@ export const ROW_COMMANDS: DeskCommand[] = [
  */
 export const DESK_COMMANDS: DeskCommand[] = [
 	...ROW_COMMANDS,
-	{ key: `z`, label: `undo`, run: undo },
-	{ key: `shift z`, label: `redo`, run: redo },
-	{ key: `q`, label: `turn to the view before`, run: () => turnPivot(-1) },
-	{ key: `e`, label: `turn to the next view`, run: () => turnPivot(1) },
-	{ key: `space`, label: `zoom out or in`, run: toggleZoom },
-	{ key: `?`, label: `show or hide hints`, run: toggleHints },
+	{ id: `undo`, name: `undo`, keys: [`z`], run: undo },
+	{ id: `redo`, name: `redo`, keys: [`shift z`], run: redo },
+	{
+		id: `turn to the view before`,
+		name: `turn to the view before`,
+		keys: [`q`],
+		run: () => turnPivot(-1),
+	},
+	{
+		id: `turn to the next view`,
+		name: `turn to the next view`,
+		keys: [`e`],
+		run: () => turnPivot(1),
+	},
+	{
+		id: `zoom out or in`,
+		name: `zoom out or in`,
+		keys: [`space`],
+		run: toggleZoom,
+	},
+	{
+		id: `show or hide hints`,
+		name: `show or hide hints`,
+		keys: [`?`],
+		run: toggleHints,
+	},
 	...DESK_SPACES.map((space, index) => ({
-		key: String(index + 1),
-		label: `go to ${space.name}`,
+		id: `go to ${space.name}`,
+		name: `go to ${space.name}`,
+		keys: [String(index + 1)],
 		run: () => {
 			setZoom(`in`, index)
 		},
 	})),
-	{ key: ``, label: `reset the columns`, run: resetColumns },
+	{ id: `reset the columns`, name: `reset the columns`, run: resetColumns },
 ]
 
 /** Put the desk back as it began, zoomed in or out. */

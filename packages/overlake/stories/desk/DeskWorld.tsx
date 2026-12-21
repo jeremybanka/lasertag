@@ -27,6 +27,7 @@ import {
 	closeHint,
 	cursorRowId,
 	DESK_COMMANDS,
+	deskKey,
 	deskCommandAtom,
 	deskHintAtom,
 	deskHintsAtom,
@@ -52,8 +53,9 @@ import { StatusLine } from "./StatusLine.tsx"
 
 const KEYED = Object.fromEntries(
 	DESK_COMMANDS.filter(
-		(command) => command.key.length === 1 || command.key.startsWith(`shift `),
-	).map((command) => [command.key, command] as const),
+		(command) =>
+			deskKey(command).length === 1 || deskKey(command).startsWith(`shift `),
+	).map((command) => [deskKey(command), command] as const),
 )
 
 function datum(element: Element | null, name: string): number | undefined {

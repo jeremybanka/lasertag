@@ -105,22 +105,30 @@ export function DeskCanvas(props: { start?: `hints` }): SpaElement {
 	}
 	const commands: DeskCommand[] = [
 		{
-			key: `f`,
-			label: `flag`,
+			id: `flag`,
+			name: `flag`,
+			keys: [`f`],
 			run: () => markCanvas(`flag`, here().x, here().y),
 		},
 		{
-			key: `r`,
-			label: `stop`,
+			id: `stop`,
+			name: `stop`,
+			keys: [`r`],
 			run: () => markCanvas(`stop`, here().x, here().y),
 		},
 		{
-			key: `t`,
-			label: `note`,
+			id: `note`,
+			name: `note`,
+			keys: [`t`],
 			run: () => markCanvas(`note`, here().x, here().y),
 		},
-		{ key: `x`, label: `take up`, run: () => eraseCanvas(here().x, here().y) },
-		{ key: `g`, label: `grid`, run: toggleCanvasGrid },
+		{
+			id: `take up`,
+			name: `take up`,
+			keys: [`x`],
+			run: () => eraseCanvas(here().x, here().y),
+		},
+		{ id: `grid`, name: `grid`, keys: [`g`], run: toggleCanvasGrid },
 	].map((command) => ({
 		...command,
 		run: () => {
@@ -257,7 +265,7 @@ export function DeskCanvas(props: { start?: `hints` }): SpaElement {
 			onKeyDown={(event) => {
 				if (event.ctrlKey || event.metaKey || event.altKey) return
 				const key = event.key.length === 1 ? event.key.toLowerCase() : event.key
-				const command = commands.find((each) => each.key === key)
+				const command = commands.find((each) => each.keys?.includes(key))
 				clearTimeout(dwell)
 				if (key === `?`) {
 					setState(canvasHintsAtom, (on) => !on)

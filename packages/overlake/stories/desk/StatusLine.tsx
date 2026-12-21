@@ -2,10 +2,12 @@ import type { SpaElement } from "@atom.io/spa"
 import { onCommit, useGetter, useSetter } from "@atom.io/spa"
 import { setState } from "atom.io"
 
+import { findCommands } from "../../src/foundations/index.ts"
 import type { DeskCommand } from "./desk-state.ts"
 import {
 	closeHint,
 	DESK_COMMANDS,
+	deskKey,
 	deskCommandAtom,
 	deskHintsAtom,
 	deskPlaceSelector,
@@ -50,10 +52,7 @@ const ACTS: [icon: IconName, label: string, act: () => void][] = [
 const OFFERED = 7
 
 function matching(query: string): DeskCommand[] {
-	const words = query.toLowerCase().split(/\s+/).filter(Boolean)
-	return DESK_COMMANDS.filter((command) =>
-		words.every((word) => command.label.includes(word)),
-	).slice(0, OFFERED)
+	return findCommands(DESK_COMMANDS, query).slice(0, OFFERED)
 }
 
 /**
@@ -146,15 +145,15 @@ export function StatusLine(): SpaElement {
 					<SkyWindow />
 					{matching(getCommand().query).map((command, index) => (
 						<li
-							key={command.label}
+							key={command.id}
 							role="option"
 							aria-selected={index === getCommand().index}
 							onClick={() => {
 								run(command)
 							}}
 						>
-							<kbd>{command.key}</kbd>
-							{command.label}
+							<kbd>{deskKey(command)}</kbd>
+							{command.name}
 						</li>
 					))}
 				</ol>

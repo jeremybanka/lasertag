@@ -49,7 +49,7 @@ export function KeyFan(props: {
 		>
 			{props.commands.map((command, index) => (
 				<fan-slot
-					key={command.key}
+					key={command.id}
 					style={{
 						"--x": `${at(index).x}px`,
 						"--y": `${at(index).y}px`,
