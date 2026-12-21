@@ -4,15 +4,24 @@ form-column.class {
 	min-width: 0;
 	break-inside: avoid;
 
-	/* Folded, the sheet shows one column and names it itself. */
-	@container (max-width: 64rem) {
+	/* Folded, the sheet names its columns itself, in a row at the top. */
+	@container (width < 65rem) {
 		padding-bottom: var(--space-2);
 
+		> header {
+			display: none;
+		}
+	}
+
+	/* One column where only one fits, the sheet's pair from 44rem. */
+	@container (width < 44rem) {
 		&:not([data-current]) {
 			display: none;
 		}
+	}
 
-		> header {
+	@container (44rem <= width < 65rem) {
+		&:not([data-paired]) {
 			display: none;
 		}
 	}

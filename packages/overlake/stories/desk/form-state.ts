@@ -96,12 +96,18 @@ export const formNoteAtoms = atomFamily<string, string>({
 })
 
 /**
- * Which column a folded sheet is showing, by the column's title. A window
- * too narrow for a sheet's columns shows one of them and names the rest.
+ * Which column a folded sheet is turned to, by the column's title. A window
+ * too narrow for a sheet's columns shows as many as fit and names the rest.
  */
 export const sheetPivotAtom = atom<string>({
 	key: `deskSheetPivot`,
 	default: ``,
+})
+
+/** Where a sheet has room for two columns, the two it shows. */
+export const sheetPairAtom = atom<string[]>({
+	key: `deskSheetPair`,
+	default: [],
 })
 
 /** Put the form back as it began. */

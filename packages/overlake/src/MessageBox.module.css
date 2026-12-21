@@ -30,6 +30,8 @@ message-box.class {
 
 		@media (pointer: coarse), (width < 41rem) {
 			inset: auto var(--space-1) 0;
+			/* A home bar takes the bottom of the screen: the sky runs on under it. */
+			padding-bottom: env(safe-area-inset-bottom, 0px);
 		}
 
 		&::backdrop {

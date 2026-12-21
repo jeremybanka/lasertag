@@ -5,10 +5,12 @@ status-line.class {
 	grid-template-columns: max-content minmax(0, 1fr);
 	align-items: center;
 	gap: var(--space-3);
-	height: calc(44 * var(--rpx));
+	/* A phone's home bar takes the bottom of the screen: the sky runs on under it. */
+	--below: env(safe-area-inset-bottom, 0px);
+	height: calc(44 * var(--rpx) + var(--below));
 	/* In line with the rows above it, so it runs off the bottom and no side. */
 	margin: 0 var(--space-2);
-	padding: 0 var(--space-2) 0 calc(30 * var(--rpx));
+	padding: 0 var(--space-2) var(--below) calc(30 * var(--rpx));
 	background: var(--sky-window-ground, var(--bg-soft-1));
 	/* Small type on the sky is the sky's own ink: nothing softer reads there. */
 	color: var(--sky-window-ink, var(--fg-soft-1));
@@ -67,9 +69,9 @@ status-line.class {
 	 * named at the top already. What is selected is counted at the left end.
 	 */
 	@media (pointer: coarse), (width < 41rem) {
-		height: var(--touch-target);
+		height: calc(var(--touch-target) + var(--below));
 		grid-template-columns: minmax(0, 1fr);
-		padding: 0 var(--space-1);
+		padding: 0 var(--space-1) var(--below);
 
 		> status-place,
 		> status-keys {

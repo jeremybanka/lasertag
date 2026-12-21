@@ -8,7 +8,11 @@ form-sheet.class {
 	grid-template-columns: minmax(0, 1fr);
 	container-type: inline-size;
 	height: 100vh;
-	min-height: calc(560 * var(--rpx));
+	/* The window as it is now, with a phone's bars and keyboard out of it. */
+	height: 100dvh;
+	/* A notch and a screen's corners: the page runs under them, and nothing on it. */
+	padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) 0
+		env(safe-area-inset-left, 0px);
 	overflow: hidden;
 	background: var(--bg-color);
 	/* Keeps the page's grain to the page. */
@@ -17,16 +21,19 @@ form-sheet.class {
 	--desk-inset: calc(30 * var(--rpx));
 	--desk-outset: 0px;
 
-	/* A phone has no keys, so none is named on one. */
+	/* A phone has no keys, so none is named on one: that is the device's to say. */
 	@media (pointer: coarse), (width < 41rem) {
 		--desk-keys: none;
 	}
 
-	/* A phone has no width to spare: rows run from side to side. */
-	@media (width < 41rem) {
-		--desk-side: 0px;
-		--desk-inset: var(--space-2);
-		--desk-outset: var(--space-2);
+	/* A phone's room has no width to spare: rows run from side to side. */
+	@container (width < 41rem) {
+		> header,
+		> sheet-columns {
+			--desk-side: 0px;
+			--desk-inset: var(--space-2);
+			--desk-outset: var(--space-2);
+		}
 	}
 
 	> header {
@@ -67,7 +74,9 @@ form-sheet.class {
 				text-transform: inherit;
 				cursor: pointer;
 
+				/* The columns in view are in full ink, as the one turned to is. */
 				&[aria-current="true"],
+				&[data-shown],
 				&:hover {
 					color: var(--fg-color);
 				}
@@ -75,20 +84,26 @@ form-sheet.class {
 		}
 	}
 
+	/* Columns longer than the window scroll down together, and never across. */
 	> sheet-columns {
 		display: flex;
 		gap: var(--space-2);
 		min-height: 0;
-		padding: 0 var(--desk-side);
-		overflow: hidden;
+		padding: 0 var(--desk-side) env(safe-area-inset-bottom, 0px);
+		overflow-x: hidden;
+		overflow-y: auto;
+		scrollbar-width: thin;
+		scrollbar-color: var(--bg-soft-3) transparent;
 	}
 
 	/*
-	 * In a small window the sheet folds to one column, which the titles
-	 * above turn (`FormColumn` and `JumpList` put the others away). A column
-	 * longer than the window scrolls down, and never across.
+	 * In a small window the sheet folds to as many columns as fit, which the
+	 * titles above turn (`FormColumn` and `JumpList` put the others away). A
+	 * form's column needs 400 units, where a list's needs 360, for a name, a
+	 * control and its remark side by side: so two from 44rem, and three from
+	 * 65rem.
 	 */
-	@container (max-width: 64rem) {
+	@container (width < 65rem) {
 		> header {
 			padding-bottom: calc(10 * var(--rpx));
 
@@ -96,13 +111,11 @@ form-sheet.class {
 				display: flex;
 			}
 		}
+	}
 
+	@container (width < 44rem) {
 		> sheet-columns {
 			display: block;
-			overflow-x: hidden;
-			overflow-y: auto;
-			scrollbar-width: thin;
-			scrollbar-color: var(--bg-soft-3) transparent;
 		}
 	}
 
@@ -111,10 +124,12 @@ form-sheet.class {
 		isolation: isolate;
 		display: var(--desk-keys, flex);
 		align-items: center;
-		height: calc(44 * var(--rpx));
+		/* A phone's home bar takes the bottom of the screen: the sky runs on under it. */
+		height: calc(44 * var(--rpx) + env(safe-area-inset-bottom, 0px));
 		/* In line with the rows above it, so it runs off the bottom and no side. */
 		margin: 0 var(--space-2);
-		padding: 0 var(--space-2) 0 calc(30 * var(--rpx));
+		padding: 0 var(--space-2) env(safe-area-inset-bottom, 0px)
+			calc(30 * var(--rpx));
 		background: var(--sky-window-ground, var(--bg-soft-1));
 		/* Small type on the sky is the sky's own ink: nothing softer reads there. */
 		color: var(--sky-window-ink, var(--fg-soft-1));

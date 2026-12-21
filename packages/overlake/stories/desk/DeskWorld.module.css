@@ -14,22 +14,22 @@
 desk-world.class {
 	--desk-greek: 0;
 	--desk-move: 420ms;
-	/* Four gaps and three places fill the width, so this is in hundredths. */
-	--gap-share: 1.2;
-	--desk-gap: calc(var(--gap-share) * 1cqw);
-	--desk-scale: calc((100 - 4 * var(--gap-share)) / 300);
-	/* A place as it is seen from far away: a third of what the gaps leave. */
-	--desk-pane-x: calc((100cqw - 4 * var(--desk-gap)) / 3);
-	--desk-pane-y: calc((100cqh - 4 * var(--desk-gap)) / 3);
-	--desk-side: var(--space-2);
-	--desk-inset: calc(30 * var(--rpx));
-	--desk-outset: var(--space-half);
 	position: relative;
 	display: grid;
 	grid-template-rows: minmax(0, 1fr) auto;
 	height: 100vh;
-	min-height: calc(560 * var(--rpx));
+	/* The window as it is now, with a phone's bars and keyboard out of it. */
+	height: 100dvh;
+	/*
+	 * A notch and the corners of a screen take a little of its edges. The
+	 * page runs under them; nothing on it does. The bar runs off the bottom
+	 * and keeps its own room there.
+	 */
+	padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) 0
+		env(safe-area-inset-left, 0px);
 	overflow: hidden;
+	/* The desk's room is its own box, wherever it is put: `desk`. */
+	container: desk / size;
 	background: var(--bg-color);
 	/* Keeps the page's grain to the page. */
 	isolation: isolate;
@@ -37,17 +37,12 @@ desk-world.class {
 	-webkit-user-select: none;
 	user-select: none;
 
-	/* A phone has no keys, so none is named on one. */
+	/*
+	 * A phone has no keys, so none is named on one. That is the device's to
+	 * say and not the desk's room: a narrow desk on a desktop still has keys.
+	 */
 	@media (pointer: coarse), (width < 41rem) {
 		--desk-keys: none;
-	}
-
-	/* A phone has no width to spare: rows run from side to side. */
-	@media (width < 41rem) {
-		--gap-share: 2;
-		--desk-side: 0px;
-		--desk-inset: var(--space-2);
-		--desk-outset: var(--space-2);
 	}
 
 	&[data-input="keys"] {
@@ -91,11 +86,29 @@ desk-world.class {
 
 	/* The window. Its size is what `cqw` and `cqh` mean inside it. */
 	> desk-glass {
+		/* Four gaps and three places fill the width, so this is in hundredths. */
+		--gap-share: 1.2;
+		--desk-gap: calc(var(--gap-share) * 1cqw);
+		--desk-scale: calc((100 - 4 * var(--gap-share)) / 300);
+		/* A place as it is seen from far away: a third of what the gaps leave. */
+		--desk-pane-x: calc((100cqw - 4 * var(--desk-gap)) / 3);
+		--desk-pane-y: calc((100cqh - 4 * var(--desk-gap)) / 3);
+		--desk-side: var(--space-2);
+		--desk-inset: calc(30 * var(--rpx));
+		--desk-outset: var(--space-half);
 		position: relative;
 		display: block;
 		min-height: 0;
 		overflow: hidden;
 		container-type: size;
+
+		/* A phone's room has no width to spare: rows run from side to side. */
+		@container desk (width < 41rem) {
+			--gap-share: 2;
+			--desk-side: 0px;
+			--desk-inset: var(--space-2);
+			--desk-outset: var(--space-2);
+		}
 
 		/*
 		 * Three places across and three down, a window's width and height

@@ -37,7 +37,7 @@ async function runsOver(page: Page): Promise<boolean> {
 	})
 }
 
-for (const width of [390, 600, 900]) {
+for (const width of [390, 600]) {
 	test(`a ${width} pixel window folds to the column the cursor is in`, async ({
 		page,
 	}) => {
@@ -75,6 +75,113 @@ for (const width of [390, 600, 900]) {
 		expect(keys > 0).toBe(!phone)
 	})
 }
+
+for (const width of [700, 834, 900]) {
+	test(`a ${width} pixel window shows two columns, the cursor's and the next`, async ({
+		page,
+	}) => {
+		await open(page, width)
+		await expect(column(page, 0)).toBeVisible()
+		await expect(column(page, 1)).toBeVisible()
+		await expect(column(page, 2)).toBeHidden()
+		for (const index of [0, 1]) {
+			const box = await column(page, index).boundingBox()
+			expect(box?.width).toBeGreaterThanOrEqual(288)
+		}
+		expect(await runsOver(page)).toBe(false)
+		// Every column is still named at the top, for the one out of view.
+		await expect(names(page)).toHaveCount(3)
+		await expect(names(page).nth(0)).toHaveAttribute(`aria-current`, `true`)
+	})
+}
+
+test(`the pair moves only when the cursor leaves it`, async ({ page }) => {
+	await open(page, 834)
+	const shown = (): Promise<string> =>
+		page.evaluate(() =>
+			[...document.querySelectorAll(`desk-column[data-space="0"]`)]
+				.map((one) => (one.getClientRects().length > 0 ? `1` : `0`))
+				.join(``),
+		)
+	const steps: string[] = []
+	for (const key of [`d`, `d`, `a`, `a`]) {
+		await page.keyboard.press(key)
+		steps.push(await shown())
+	}
+	// Into the second column, past it to the third, back to the second, back to the first.
+	expect(steps).toEqual([`110`, `011`, `011`, `110`])
+})
+
+test(`a phone on its side has room for its rows and its bar`, async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 844, height: 390 })
+	await page.goto(STORY)
+	await page.locator(`desk-glass`).waitFor()
+	const bar = await page.locator(`status-line`).boundingBox()
+	expect((bar?.y ?? 0) + (bar?.height ?? 0)).toBeLessThanOrEqual(390)
+	expect(
+		await page.evaluate(
+			() => document.documentElement.scrollHeight <= window.innerHeight,
+		),
+	).toBe(true)
+	const row = await page.locator(`desk-row`).first().boundingBox()
+	expect((row?.y ?? 0) + (row?.height ?? 0)).toBeLessThanOrEqual(bar?.y ?? 0)
+})
+
+test(`a notch and a home bar keep their room, and the bar's sky runs under the home bar`, async ({
+	page,
+}) => {
+	// Chromium can stand in for a phone's screen edges.
+	const cdp = await page.context().newCDPSession(page)
+	await cdp.send(`Emulation.setSafeAreaInsetsOverride`, {
+		insets: { top: 47, bottom: 34, left: 0, right: 0 },
+	})
+	await open(page, 390)
+	const height = page.viewportSize()?.height ?? 0
+	const header = await page
+		.locator(`desk-space[data-space="0"] > header`)
+		.boundingBox()
+	expect(header?.y).toBeGreaterThanOrEqual(47)
+	const bar = page.locator(`status-line`)
+	const box = await bar.boundingBox()
+	// Still on the bottom edge, and taller by the home bar.
+	expect((box?.y ?? 0) + (box?.height ?? 0)).toBe(height)
+	// The bar is as tall as a touch, 57.6 pixels, and the home bar's 34 under that.
+	expect(box?.height).toBeGreaterThanOrEqual(57 + 34)
+	const icons = await bar.locator(`status-acts`).boundingBox()
+	expect((icons?.y ?? 0) + (icons?.height ?? 0)).toBeLessThanOrEqual(
+		height - 34,
+	)
+})
+
+test(`a list keeps the row being read when the window changes`, async ({
+	page,
+}) => {
+	await open(page, 1440)
+	// Short, so that the list scrolls well past the row being read.
+	await page.setViewportSize({ width: 1440, height: 600 })
+	const list = column(page, 0).locator(`desk-list:not([data-ghost])`)
+	/** The first row with any of itself in view. */
+	const top = (): Promise<number> =>
+		list.evaluate((element) => {
+			const edge = element.getBoundingClientRect().top + 1
+			return [...element.querySelectorAll(`desk-row`)].findIndex(
+				(row) => row.getBoundingClientRect().bottom > edge,
+			)
+		})
+	// A little way into the thirteenth row.
+	await list.evaluate((element) => {
+		const row = element.querySelector(`desk-row`)
+		element.scrollTop = (row?.getBoundingClientRect().height ?? 0) * 12.3
+	})
+	await expect.poll(top).toBe(12)
+	// Narrower, rows fold in two and are taller; the same row is still at the top.
+	for (const width of [700, 390, 1440]) {
+		await page.setViewportSize({ width, height: 600 })
+		await expect.poll(top).toBe(12)
+	}
+})
 
 test(`a phone zooms, and opens the command line, by its buttons`, async ({
 	page,

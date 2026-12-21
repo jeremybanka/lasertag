@@ -14,7 +14,9 @@ picker-page.class {
 	display: grid;
 	align-items: end;
 	justify-items: center;
-	padding: 0 var(--space-1);
+	/* A notch or a screen's corner can take more of a side than the margin does. */
+	padding: 0 max(var(--space-1), env(safe-area-inset-right, 0px)) 0
+		max(var(--space-1), env(safe-area-inset-left, 0px));
 	background: rgb(0 0 0 / 0.5);
 	visibility: hidden;
 	/* The screen, or a story's phone: the sheet is laid out by its size. */
@@ -32,9 +34,12 @@ picker-page.class {
 		color: var(--sky-window-ink, var(--fg-color));
 		transform-origin: bottom;
 		isolation: isolate;
+		/* On the bottom edge a home bar takes the last of it: the sky runs on under it. */
+		padding-bottom: env(safe-area-inset-bottom, 0px);
 
 		@container (min-width: 41rem) {
 			align-self: center;
+			padding-bottom: 0;
 			transform-origin: center;
 		}
 

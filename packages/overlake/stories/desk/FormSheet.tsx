@@ -1,8 +1,8 @@
 import type { Children, SpaElement } from "@atom.io/spa"
-import { onMount, useGetter, useSetter } from "@atom.io/spa"
-import { setState } from "atom.io"
+import { onCommit, onMount, useGetter, useSetter } from "@atom.io/spa"
+import { getState, setState } from "atom.io"
 
-import { resetForm, sheetPivotAtom } from "./form-state.ts"
+import { resetForm, sheetPairAtom, sheetPivotAtom } from "./form-state.ts"
 import { NoiseGrain } from "../../src/NoiseGrain.tsx"
 import { SkyWindow } from "../../src/SkyWindow.tsx"
 import css from "./FormSheet.module.css"
@@ -42,11 +42,12 @@ const LEGEND: SheetKey[] = [
  * picker or a date, keeps the keys while it is open: Enter goes in and
  * Escape comes out, as they do for the places.
  *
- * In a window too narrow for its columns the sheet folds: it shows one
- * column, and the titles of all of them stand in a row at the top as a
- * pivot's do. Nothing is cut by the window's edge and nothing scrolls
- * sideways. The keys still walk the whole form: a step past the last
- * control of a column turns to the next column, and so does Tab.
+ * In a window too narrow for its columns the sheet folds: it shows as many
+ * as fit, one in a phone's room and two from 44rem, and the titles of all
+ * of them stand in a row at the top as a pivot's do. Nothing is cut by the
+ * window's edge and nothing scrolls sideways. The keys still walk the
+ * whole form: a step past the last control of the columns in view turns to
+ * the next column, and so does Tab.
  *
  * `columns` is the title of each column, in order. `keys` is the line of
  * keys at the bottom, for a sheet that has its own. A phone has no such line:
@@ -58,10 +59,31 @@ export function FormSheet(props: {
 	keys?: SheetKey[]
 	children?: Children
 }): SpaElement {
+	/**
+	 * Where there is room for two columns, the first of the two. The pair
+	 * moves only when the turned-to column leaves it, so a column in view
+	 * never jumps across to make way.
+	 */
+	let lead = 0
+	const pairFor = (title: string): string[] => {
+		const at = Math.max(0, props.columns.indexOf(title))
+		if (at < lead) lead = at
+		else if (at > lead + 1) lead = at - 1
+		lead = Math.max(0, Math.min(lead, props.columns.length - 2))
+		return props.columns.slice(lead, lead + 2)
+	}
 	// Before the columns are drawn, so a folded sheet arrives showing its first.
 	setState(sheetPivotAtom, props.columns[0] ?? ``)
+	setState(sheetPairAtom, pairFor(props.columns[0] ?? ``))
 	const getPivot = useGetter(sheetPivotAtom)
 	const setPivot = useSetter(sheetPivotAtom)
+	const getPair = useGetter(sheetPairAtom)
+	onCommit(
+		() => getPivot(),
+		(title) => {
+			setState(sheetPairAtom, pairFor(title))
+		},
+	)
 	let sheet: HTMLElement | null = null
 	let nav: HTMLElement | null = null
 	/** The stops that are in view: a shut fold or a folded column has none. */
@@ -75,7 +97,9 @@ export function FormSheet(props: {
 	const turnTo = (title: string, end: `first` | `last` = `first`): void => {
 		setPivot(title)
 		requestAnimationFrame(() => {
+			const column = sheet?.querySelector(`[data-title="${CSS.escape(title)}"]`)
 			stops()
+				.filter((stop) => column?.contains(stop) ?? true)
 				.at(end === `first` ? 0 : -1)
 				?.focus()
 		})
@@ -89,6 +113,18 @@ export function FormSheet(props: {
 			class={css.class}
 			ref={(element) => {
 				sheet = element
+			}}
+			onFocusIn={(event) => {
+				// The column the keys are in is the one turned to, wherever it is.
+				const title =
+					event.target instanceof Element
+						? event.target.closest<HTMLElement>(`[data-title]`)?.dataset[
+								`title`
+							]
+						: undefined
+				if (title !== undefined && title !== getState(sheetPivotAtom)) {
+					setPivot(title)
+				}
 			}}
 			onKeyDown={(event) => {
 				if (event.defaultPrevented) return
@@ -136,6 +172,7 @@ export function FormSheet(props: {
 							type="button"
 							tabIndex={-1}
 							aria-current={getPivot() === title}
+							data-shown={getPair().includes(title) ? `` : undefined}
 							onClick={() => {
 								turnTo(title)
 							}}

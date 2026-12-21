@@ -1,7 +1,7 @@
 import type { Children, SpaElement } from "@atom.io/spa"
 import { useGetter } from "@atom.io/spa"
 
-import { sheetPivotAtom } from "./form-state.ts"
+import { sheetPairAtom, sheetPivotAtom } from "./form-state.ts"
 import css from "./FormColumn.module.css"
 
 /**
@@ -18,12 +18,19 @@ export function FormColumn(props: {
 	children?: Children
 }): SpaElement {
 	const getPivot = useGetter(sheetPivotAtom)
+	const getPair = useGetter(sheetPairAtom)
 	return (
 		<form-column
 			class={css.class}
 			data-current={
 				props.title === undefined || getPivot() === props.title ? `` : undefined
 			}
+			data-paired={
+				props.title === undefined || getPair().includes(props.title)
+					? ``
+					: undefined
+			}
+			data-title={props.title}
 		>
 			{props.title === undefined ? null : <header>{props.title}</header>}
 			<column-rows>{props.children}</column-rows>

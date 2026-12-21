@@ -79,9 +79,10 @@ function DeskGutter(props: { space: number; right: number }): SpaElement {
  * all of it. Its sections are columns side by side, and the bars between them
  * drag to make one wider at its neighbor's cost.
  *
- * In a window too narrow for all of them it shows one column, the one the
- * cursor is in, and the place's header lists the columns to turn to: nothing
- * is cut by the window's edge, and nothing scrolls sideways.
+ * In a window too narrow for all of them it shows as many whole columns as
+ * fit, the one the cursor is in among them, and the place's header lists
+ * the columns to turn to: nothing is cut by the window's edge, and nothing
+ * scrolls sideways.
  *
  * A place has two levels of detail and is the same place in both. Zoomed in
  * it is its columns. Zoomed out it is its name, set very large, on one pane
@@ -93,6 +94,19 @@ export function DeskSpace(props: { index: number }): SpaElement {
 	const getSpace = useGetter(deskSpaceAtoms, props.index)
 	const setSpace = useSetter(deskSpaceAtoms, props.index)
 	const getView = useGetter(deskViewAtom)
+	/**
+	 * Where there is room for two columns, the first of the two. The pair
+	 * moves only when the cursor leaves it, so a column already in view
+	 * never jumps across to make way.
+	 */
+	let lead = 0
+	const paired = (column: number): boolean => {
+		const at = getSpace().column
+		if (at < lead) lead = at
+		else if (at > lead + 1) lead = at - 1
+		lead = Math.max(0, Math.min(lead, (plan?.columns.length ?? 2) - 2))
+		return column === lead || column === lead + 1
+	}
 
 	return (
 		<desk-space
@@ -136,6 +150,7 @@ export function DeskSpace(props: { index: number }): SpaElement {
 						column={column}
 						weight={getSpace().weights[column] ?? 1}
 						shown={getSpace().column === column}
+						paired={paired(column)}
 					/>,
 				])}
 			</desk-columns>

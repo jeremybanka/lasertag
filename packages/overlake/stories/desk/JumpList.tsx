@@ -10,7 +10,7 @@ import type { Binding } from "../../src/foundations/surface.ts"
 import { DESK_JUMP_KEY } from "../../src/foundations/typeahead.ts"
 import { NoiseGrain } from "../../src/NoiseGrain.tsx"
 import { SkyWindow } from "../../src/SkyWindow.tsx"
-import { sheetPivotAtom } from "./form-state.ts"
+import { sheetPairAtom, sheetPivotAtom } from "./form-state.ts"
 import css from "./JumpList.module.css"
 import { jumpListAtoms } from "./list-state.ts"
 
@@ -58,6 +58,7 @@ export function JumpList(props: {
 	const listId = useId()
 	const getList = useGetter(jumpListAtoms, props.name)
 	const getPivot = useGetter(sheetPivotAtom)
+	const getPair = useGetter(sheetPairAtom)
 	const setList = useSetter(jumpListAtoms, props.name)
 	let list: HTMLElement | null = null
 	let scroller: HTMLElement | null = null
@@ -118,6 +119,8 @@ export function JumpList(props: {
 			class={css.class}
 			data-open={getList().open ? `` : undefined}
 			data-current={getPivot() === props.title ? `` : undefined}
+			data-paired={getPair().includes(props.title) ? `` : undefined}
+			data-title={props.title}
 			ref={(element) => {
 				list = element
 			}}

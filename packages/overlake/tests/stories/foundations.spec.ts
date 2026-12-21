@@ -59,14 +59,19 @@ test(`a picker's sheet stands on a phone's bottom edge with the page in view, an
 		await field.click()
 		const sheet = page.locator(`picker-page[data-open] > picker-sheet`)
 		await expect(sheet).toBeVisible()
-		// Once it has swung flat.
+		// Once it has swung flat. It swings from its bottom edge, so that edge is
+		// already down while the rest is still on its way: wait for the swing.
 		await expect
-			.poll(async () => {
-				const box = await sheet.boundingBox()
-				return Math.round((box?.y ?? 0) + (box?.height ?? 0))
-			})
-			.toBe(844)
+			.poll(() =>
+				sheet.evaluate((element) =>
+					element
+						.getAnimations()
+						.every((swing) => swing.playState === `finished`),
+				),
+			)
+			.toBe(true)
 		const box = await sheet.boundingBox()
+		expect(Math.round((box?.y ?? 0) + (box?.height ?? 0))).toBe(844)
 		if (box === null) throw new Error(`no sheet`)
 		expect(box.x).toBeGreaterThan(4)
 		expect(box.x + box.width).toBeLessThan(386)

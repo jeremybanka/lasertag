@@ -317,6 +317,45 @@ test(`a narrow window folds the form to one column, and the keys cross to the ne
 	await expect(columns.nth(1)).toBeVisible()
 })
 
+test(`a window with room for two shows two columns, and the keys slide the pair along`, async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 834, height: 1100 })
+	const columns = page.locator(`form-column`)
+	const names = page.locator(`form-sheet > header > nav > button`)
+	await expect(columns.nth(0)).toBeVisible()
+	await expect(columns.nth(1)).toBeVisible()
+	await expect(columns.nth(2)).toBeHidden()
+	// Both columns in view are named in full ink; the one turned to is marked.
+	await expect(names.nth(1)).toHaveAttribute(`data-shown`, ``)
+	await expect(names.nth(0)).toHaveAttribute(`aria-current`, `true`)
+	for (const index of [0, 1]) {
+		const box = await columns.nth(index).boundingBox()
+		expect(box?.width).toBeGreaterThanOrEqual(320)
+	}
+
+	// The keys go down the first column into the second, which is then the
+	// one turned to, and past the last of it to the third: the pair moves on.
+	await columns.nth(1).locator(`[data-stop]:not(:disabled)`).last().focus()
+	await expect(names.nth(1)).toHaveAttribute(`aria-current`, `true`)
+	await expect(columns.nth(0)).toBeVisible()
+	await page.keyboard.press(`ArrowDown`)
+	await expect(columns.nth(2)).toBeVisible()
+	await expect(columns.nth(1)).toBeVisible()
+	await expect(columns.nth(0)).toBeHidden()
+	await expect(
+		columns.nth(2).locator(`[data-stop]:not(:disabled)`).first(),
+	).toBeFocused()
+
+	// A press on the first column's name brings the pair back.
+	await names.nth(0).click()
+	await expect(columns.nth(0)).toBeVisible()
+	await expect(columns.nth(1)).toBeVisible()
+	await expect(
+		columns.nth(0).locator(`[data-stop]:not(:disabled)`).first(),
+	).toBeFocused()
+})
+
 test(`a field says what is wrong with it, and what cannot be changed is skipped`, async ({
 	page,
 }) => {

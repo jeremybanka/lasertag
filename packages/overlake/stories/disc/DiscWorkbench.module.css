@@ -11,12 +11,17 @@ disc-workbench.class {
 	overflow: hidden;
 	isolation: isolate;
 	container-type: size;
+	/* A notch and a screen's corners: the page runs under them, and nothing on it. */
+	padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) 0
+		env(safe-area-inset-left, 0px);
 	background: var(--bg-color);
 	color: var(--fg-color);
 	outline: none;
 
 	--edge: var(--space-2);
-	--bar: var(--touch-target);
+	/* A home bar takes the bottom of the screen: the bar's sky runs on under it. */
+	--below: env(safe-area-inset-bottom, 0px);
+	--bar: calc(var(--touch-target) + var(--below));
 	/* Air round the picture, for the handles of what fills it. */
 	--air: calc(18 * var(--rpx));
 	--form-row-height: calc(34 * var(--rpx));
@@ -203,6 +208,7 @@ disc-workbench.class {
 			display: flex;
 			align-items: center;
 			margin: 0 var(--edge);
+			padding-bottom: var(--below);
 			background: var(--sky-window-ground, var(--bg-soft-1));
 
 			> bar-said {

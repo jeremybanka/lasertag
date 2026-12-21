@@ -15,15 +15,24 @@ jump-list.class {
 	min-height: 0;
 	break-inside: avoid;
 
-	/* Folded, the sheet shows it only when turned to it, and names it itself. */
-	@container (max-width: 64rem) {
+	/* Folded, the sheet names it itself, in a row at the top. */
+	@container (width < 65rem) {
 		height: 100%;
 
+		> header {
+			display: none;
+		}
+	}
+
+	/* One column where only one fits, the sheet's pair from 44rem. */
+	@container (width < 44rem) {
 		&:not([data-current]) {
 			display: none;
 		}
+	}
 
-		> header {
+	@container (44rem <= width < 65rem) {
+		&:not([data-paired]) {
 			display: none;
 		}
 	}

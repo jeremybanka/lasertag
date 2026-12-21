@@ -96,8 +96,9 @@ desk-space.class {
 		padding: 0 var(--desk-side);
 		/*
 		 * A column is never narrower than it can be read at. Where they do
-		 * not all fit, the place folds: `DeskColumn` shows only the one the
-		 * cursor is in, and the header above lists the rest.
+		 * not all fit, the place folds: `DeskColumn` shows as many as there
+		 * is room for, the cursor's among them, and the header above lists
+		 * every one.
 		 */
 		overflow: hidden;
 		/*
@@ -106,6 +107,12 @@ desk-space.class {
 		 * first and the shape of the day after.
 		 */
 		opacity: calc(1 - var(--desk-greek, 0) * 0.8);
+
+		/* Two columns side by side have no bar to drag: a gap, as wide. */
+		@container (41rem <= width < 60rem) {
+			gap: var(--space-2);
+		}
+
 		/* The rest of a very wide window is the sky's, which `DeskWorld` opens. */
 		@container (min-width: 118rem) {
 			padding-right: calc(100cqw - 110rem + var(--space-3));

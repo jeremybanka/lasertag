@@ -12,9 +12,19 @@ desk-column.class {
 	/* A page carried sideways goes under the column's edge, not over the next. */
 	overflow: hidden;
 
-	/* Folded, a place is one column: the one its cursor is in. */
-	@container (max-width: 60rem) {
+	/*
+	 * As many whole columns as there is room for. In a phone's room that is
+	 * the one the cursor is in; from 41rem it is two, that one and one beside
+	 * it (`DeskSpace` says which); from 60rem, all three.
+	 */
+	@container (width < 41rem) {
 		&:not([data-shown]) {
+			display: none;
+		}
+	}
+
+	@container (41rem <= width < 60rem) {
+		&:not([data-paired]) {
 			display: none;
 		}
 	}
@@ -136,6 +146,8 @@ desk-column.class {
 		overflow-x: hidden;
 		overflow-y: auto;
 		overscroll-behavior: contain;
+		/* `DeskColumn` keeps the reader's row itself when rows change height. */
+		overflow-anchor: none;
 		scrollbar-width: thin;
 		scrollbar-color: var(--bg-soft-3) transparent;
 		/* cspell:ignore nums */

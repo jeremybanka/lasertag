@@ -125,6 +125,18 @@ setState(toastAtom, raiseToast("Messaging", "Ana: are we still on for six?"))
 An application that uses its own atom.io store, rather than the implicit one,
 must install these atoms into it.
 
+On a phone, give the page the whole screen, so that what stands on its edges
+can keep its own room there. The `AppBar`, a picker's sheet and a
+`MessageBox` on the bottom edge let a home bar have the bottom and run their
+sky on under it; the `AppBar` and a picker also stand clear of a notch.
+
+```html
+<meta
+	name="viewport"
+	content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
+/>
+```
+
 ### Behavior on its own
 
 `overlake/foundations` is the behavior under the components, as plain DOM
@@ -733,15 +745,21 @@ of the library yet. What it tries:
   only structure is type and alignment. Somebody's name has their sigil
   before it, the same one in every list.
 
-- **Any window.** A column is never narrower than it can be read at, 320
-  pixels. When they do not all fit, the window's edge cuts the next one
-  short, which says that there is more; the keys, a press or a sideways drag
-  bring it in. Under 1264 pixels a row folds in two, with what it is about
-  under who it is from, so nothing is dropped to save room. Forms run down
-  and then across in the same way, and keys there is no room for along the
-  bottom are left out, the last first. How tall a row is follows the pointer
-  and not the width: a finger gets taller ones. Past 1888 pixels the columns
-  stop growing, and the room left over opens onto the sky.
+- **Any window.** A place shows as many whole columns as it has room for,
+  measured from its own box and not the window's, so a desk in part of a
+  window behaves as one in all of it. A list's column is never narrower than
+  288 pixels: one in a phone's room, two from 656, three from 960. Two are the
+  cursor's column and one beside it, and the pair moves only when the cursor
+  leaves it; the place's header names every column, for the one out of
+  view. A form's column needs 320, so a form has two from 704 and three from
+  1040\. Under 1264 pixels a row folds in two, with what it is about under who
+  it is from, so nothing is dropped to save room, and a list keeps the row
+  being read when its rows change height. The desk is the window's height,
+  however short, and keeps clear of a notch and a home bar. Keys there is no
+  room for along the bottom are left out, the last first. How tall a row is,
+  and whether keys are named at all, follow the device and not the room: a
+  finger gets taller rows and no keys. Past 1888 pixels the columns stop
+  growing, and the room left over opens onto the sky.
 
 - **Pivots that peek.** A column's views are a pivot at a third of the phone
   surface's size, cut off by the column's edge. The wheel turns them when the pointer is

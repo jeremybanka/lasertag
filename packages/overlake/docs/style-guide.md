@@ -92,6 +92,32 @@ reference pixels, rounded to a whole device pixel and never thinner than two.
 | `--tile-size`      | 173              | a medium tile                                       |
 | `--tile-gap`       | 12               | between tiles                                       |
 
+## Room
+
+A layout asks how much room it has, and asks its own box, not the window: a
+container query on the element that holds it. Only the device's own facts are
+asked of the window and the pointer: whether there are keys to name, and
+whether a finger needs taller rows.
+
+Where columns stand side by side, a window shows as many whole ones as fit at
+the least width they read at, and never part of one. The widths follow from
+that rule, so the same few recur:
+
+| Width       | Pixels | What changes                                             |
+| ----------- | ------ | -------------------------------------------------------- |
+| under 30rem | 480    | the very narrow: tighter gaps in a table or a header     |
+| 41rem       | 656    | a phone's room ends: two list columns, margins come back |
+| 44rem       | 704    | two form columns, which need 320 pixels to a list's 288  |
+| 60rem       | 960    | three list columns                                       |
+| 65rem       | 1040   | three form columns                                       |
+| 79rem       | 1264   | a row's two lines go on one                              |
+| 118rem      | 1888   | columns stop growing, and the rest opens onto the sky    |
+
+A layout is the window's height, however short: `100dvh`, with a phone's bars
+and keyboard out of it, and no least height that would push its own bar off
+the screen. Its edges keep clear of a notch and a screen's corners, and a bar
+on the bottom edge runs its sky on under a home bar.
+
 ## Type
 
 The default typeface is Segnavia, a variable font with one axis: weight, from

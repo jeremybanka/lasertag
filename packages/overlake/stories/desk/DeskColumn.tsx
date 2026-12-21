@@ -1,5 +1,5 @@
 import type { SpaElement } from "@atom.io/spa"
-import { onCommit, useGetter } from "@atom.io/spa"
+import { onCleanup, onCommit, useGetter } from "@atom.io/spa"
 import { getState } from "atom.io"
 
 import { tokenEasing } from "../../src/easing.ts"
@@ -40,6 +40,8 @@ export function DeskColumn(props: {
 	weight: number
 	/** Whether it is the one a folded place shows. */
 	shown: boolean
+	/** Whether it is one of the two a place shows where two fit. */
+	paired: boolean
 }): SpaElement {
 	const key = columnKey(props.space, props.column)
 	const pivots = DESK_SPACES[props.space]?.columns[props.column]?.pivots ?? []
@@ -52,6 +54,37 @@ export function DeskColumn(props: {
 	let nav: HTMLElement | null = null
 	let list: HTMLElement | null = null
 	let beside: HTMLElement | null = null
+	let sizes: ResizeObserver | null = null
+	/** How many rows down the list the reader is, and how tall rows were then. */
+	let readAt = 0
+	let rowHeight = 0
+	const heightOfRows = (): number =>
+		list?.querySelector(`desk-row`)?.getBoundingClientRect().height ?? 0
+	const noteReading = (): void => {
+		const height = heightOfRows()
+		if (list === null || height === 0) return
+		// Rows that have changed height are the window's doing, not the
+		// reader's: a list cut short scrolls by itself, and `keepReading` is
+		// about to put the reader back.
+		if (rowHeight !== 0 && height !== rowHeight) return
+		readAt = list.scrollTop / height
+		rowHeight = height
+	}
+	/**
+	 * Rows change height when the window does, and a list kept at the same
+	 * distance down would put the reader among other rows. It is kept at the
+	 * same row instead.
+	 */
+	const keepReading = (): void => {
+		const height = heightOfRows()
+		if (list === null || height === 0 || height === rowHeight) return
+		list.scrollTop = readAt * height
+		rowHeight = height
+	}
+	onCleanup(() => {
+		sizes?.disconnect()
+		list?.removeEventListener(`scroll`, noteReading)
+	})
 
 	const rows = (): ReturnType<typeof shownRows> =>
 		shownRows(getLists(), pivots[getColumn().pivot])
@@ -128,6 +161,7 @@ export function DeskColumn(props: {
 			data-space={props.space}
 			data-column={props.column}
 			data-shown={props.shown ? `` : undefined}
+			data-paired={props.paired ? `` : undefined}
 			data-swiping={getSwipe().ghost === undefined ? undefined : ``}
 			data-settling={getSwipe().settling ? `` : undefined}
 		>
@@ -165,7 +199,14 @@ export function DeskColumn(props: {
 				aria-label={pivots[getColumn().pivot]?.name}
 				aria-multiselectable="true"
 				ref={(element) => {
+					if (element === list) return
+					sizes?.disconnect()
+					list?.removeEventListener(`scroll`, noteReading)
 					list = element
+					if (element === null) return
+					element.addEventListener(`scroll`, noteReading, { passive: true })
+					sizes = new ResizeObserver(keepReading)
+					sizes.observe(element)
 				}}
 			>
 				{rows().map((row, index) => (

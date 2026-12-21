@@ -5,8 +5,14 @@
  */
 app-bar.class {
 	position: fixed;
-	/* In line with the page's margins: it runs off the bottom and no side. */
-	inset: auto var(--space-2) 0;
+	/*
+	 * In line with the page's margins: it runs off the bottom and no side. A
+	 * notch or a screen's corner can take more of a side than the margin
+	 * does, and a home bar takes the bottom: the sky runs on under that.
+	 */
+	inset: auto max(var(--space-2), env(safe-area-inset-right, 0px)) 0
+		max(var(--space-2), env(safe-area-inset-left, 0px));
+	padding-bottom: env(safe-area-inset-bottom, 0px);
 	z-index: 5;
 	display: block;
 	background: var(--sky-window-ground, var(--bg-soft-1));
