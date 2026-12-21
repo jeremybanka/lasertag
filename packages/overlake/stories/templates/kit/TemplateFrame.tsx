@@ -517,7 +517,9 @@ export function TemplateFrame(props: {
 								}
 							}}
 							onBlur={(event) => {
-								// Pressing a command in the list keeps the line; anywhere else, it goes.
+								// Pressing a command in the list keeps the line; anywhere else, it
+								// goes. Leaving the window is not leaving it: it is there to come back to.
+								if (!document.hasFocus()) return
 								const to = event.relatedTarget
 								if (to instanceof Element && to.closest(`frame-palette`)) return
 								if (getState(framePaletteAtoms, props.title).open) {

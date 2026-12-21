@@ -1,3 +1,4 @@
+import { CARDS as EIGHTH } from "./rounds/8/cards.ts"
 import { CARDS as SEVENTH } from "./rounds/7/cards.ts"
 import seventh from "./rounds/7/verdicts.json" with { type: "json" }
 import { CARDS as SIXTH } from "./rounds/6/cards.ts"
@@ -136,6 +137,12 @@ export const ROUNDS: Round[] = [
 			"hover",
 			"faces-cast",
 		],
+	},
+	{
+		id: 8,
+		title: "Commands: the palette and the hotbar",
+		date: "21 December 2026",
+		cards: EIGHTH,
 	},
 ]
 
