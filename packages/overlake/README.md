@@ -445,8 +445,8 @@ pairs of tokens carry what "accent" used to do alone:
   a light page they are the sky's ground and the ink, and on a dark one the
   same as the pair above.
 - `--color-fill` and `--color-on-fill`: the "on" part of a control, such as a
-  switch, a slider, a progress bar or an accent button. It is the tile color,
-  or the ink when the tiles are grey.
+  switch, a slider, a progress bar or an accent button. It is the tile color.
+  What is pressed is the ink, so a press shows on either.
 - `--bg-tint-1` to `3` are progressively lighter than the page, and
   `--bg-shade-1` to `3` progressively darker, in either scheme. Hard and soft
   name the same grounds by the scheme: `--bg-hard-*` steps away from the

@@ -844,8 +844,8 @@
 	--color-on-tile: #ffffff;
 	--color-sky-tile: #696670;
 	--color-on-sky-tile: #ffffff;
-	--color-fill: #f0eae5;
-	--color-on-fill: #1c1925;
+	--color-fill: #696670;
+	--color-on-fill: #ffffff;
 	--cast-flava: #e2dfa6;
 	--cast-orange: #c9a585;
 	--cast-red: #b8756d;
@@ -926,8 +926,8 @@
 	--color-on-tile: #eee7dd;
 	--color-sky-tile: #676059;
 	--color-on-sky-tile: #eee7dd;
-	--color-fill: #eee7dd;
-	--color-on-fill: #110f0e;
+	--color-fill: #676059;
+	--color-on-fill: #eee7dd;
 	--cast-flava: #e0db8a;
 	--cast-orange: #d39255;
 	--cast-red: #b7655d;
@@ -1582,8 +1582,8 @@
 	--color-on-tile: #f2eee6;
 	--color-sky-tile: #6a6257;
 	--color-on-sky-tile: #f2eee6;
-	--color-fill: #f2eee6;
-	--color-on-fill: #151312;
+	--color-fill: #6a6257;
+	--color-on-fill: #f2eee6;
 	--cast-flava: #eae26d;
 	--cast-orange: #e0954a;
 	--cast-red: #b56961;
@@ -1664,8 +1664,8 @@
 	--color-on-tile: #eee7dd;
 	--color-sky-tile: #676059;
 	--color-on-sky-tile: #eee7dd;
-	--color-fill: #eee7dd;
-	--color-on-fill: #110f0e;
+	--color-fill: #676059;
+	--color-on-fill: #eee7dd;
 	--cast-flava: #e0db8a;
 	--cast-orange: #d39255;
 	--cast-red: #b7655d;
