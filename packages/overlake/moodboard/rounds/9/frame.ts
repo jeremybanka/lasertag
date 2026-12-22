@@ -2,6 +2,7 @@ import { skyPalette } from "../../../src/sky.ts"
 import type { Scene, Settings } from "../../scene.ts"
 import { knobValue } from "../../scene.ts"
 import type { Sample } from "./cards.ts"
+import SAMPLE from "./sample.html?raw"
 
 /** What a sample is told, whenever the deck turns something. */
 export type Told = {
@@ -28,7 +29,8 @@ export function mount(
 	screen.className = `live ${card.size}`
 	const frame = document.createElement(`iframe`)
 	frame.title = card.title
-	frame.src = `./rounds/9/sample.html?view=${card.view}`
+	frame.dataset[`view`] = card.view
+	frame.srcdoc = SAMPLE
 	screen.append(frame)
 	parent.append(screen)
 
@@ -44,9 +46,11 @@ export function mount(
 		})
 	}
 	// The deck's keys work wherever the last press was, even on the sample,
-	// and even in the palette's line: the samples are solved, and are only
-	// pressed and pointed at.
+	// until it is given them. Then it has them all but the one that takes
+	// them back.
+	let given = false
 	const pass = (event: KeyboardEvent): void => {
+		if (given && event.key !== `\\`) return
 		if (event.metaKey || event.ctrlKey || event.altKey) return
 		event.preventDefault()
 		event.stopImmediatePropagation()
@@ -79,6 +83,18 @@ export function mount(
 					},
 				}
 			: {}),
+		give(on: boolean) {
+			given = on
+			if (!on) {
+				frame.blur()
+				window.focus()
+				return
+			}
+			frame.contentWindow?.focus()
+			frame.contentDocument
+				?.querySelector<HTMLElement>(`[tabindex="0"]`)
+				?.focus({ preventScroll: true })
+		},
 		// A dial is turned with the arrows wherever a sample says it listens.
 		...(card.knobs ? { watch: () => {} } : {}),
 		dispose() {

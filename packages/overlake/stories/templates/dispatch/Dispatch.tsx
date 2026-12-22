@@ -109,6 +109,7 @@ export function Dispatch(props: { layout?: `board` | `list` }): SpaElement {
 	): FrameCommand => ({
 		id,
 		name,
+		brief: id,
 		group: `issue`,
 		keys: [key],
 		icon,

@@ -242,7 +242,7 @@ export function Selection(): SpaElement {
 							setAction(`nothing yet`)
 						}}
 					>
-						get the mail back
+						restore mail
 					</PushButton>
 				) : null}
 				<TextBlock variant="subtle">{said()}</TextBlock>

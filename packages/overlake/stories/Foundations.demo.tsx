@@ -418,9 +418,9 @@ function PaletteSample(props: { name: string }): SpaElement {
 				</StartTile>
 			</TileGrid>
 			<TextBlock variant="subtle">Bike ride, 2:00 to 4:00.</TextBlock>
-			<LinkButton href="#week">see the whole week</LinkButton>
+			<LinkButton href="#week">whole week</LinkButton>
 			<ToggleSwitch header="Reminders" defaultChecked />
-			<PushButton>add an appointment</PushButton>
+			<PushButton>new appointment</PushButton>
 		</demo-sample>
 	)
 }

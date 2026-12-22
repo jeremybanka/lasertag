@@ -511,6 +511,22 @@ kbd {
 		color: var(--no);
 	}
 }
+/* The sample has the keys: the deck's own are put out, all but the one back. */
+.sample-has-keys {
+	& #tweaks button:not(.hand-over) kbd,
+	& #verdict kbd {
+		opacity: 0.3;
+	}
+	& .hand-over {
+		box-shadow: inset 0 0 0 2px var(--deck-ink);
+	}
+}
+.held {
+	display: inline-flex;
+	align-items: center;
+	margin-right: 8px;
+	font-size: 13px;
+}
 #tweaks {
 	display: grid;
 	gap: 4px;

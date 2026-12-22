@@ -294,8 +294,8 @@ export function FramePalette(props: {
 								size="pad"
 								figure="x"
 								command={undefined}
-								say="take it off"
-								label="take it off"
+								say="unpin"
+								label="unpin"
 								onPress={takeOff}
 							/>
 						</pad-place>

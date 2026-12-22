@@ -38,12 +38,8 @@ export function Buttons(): SpaElement {
 				<PushButton disabled>disabled</PushButton>
 			</demo-row>
 			<PushButton stretch>sign in</PushButton>
-			<TextBlock variant="subtle">
-				A label longer than its button wraps
-			</TextBlock>
-			<PushButton stretch>
-				turn off wi-fi and bluetooth until tomorrow morning
-			</PushButton>
+			<TextBlock variant="subtle">A label is one word or two</TextBlock>
+			<PushButton stretch>turn off</PushButton>
 			<demo-row>
 				<IconButton icon="add" label="new" />
 				<IconButton icon="search" label="search" />
@@ -60,7 +56,7 @@ export function Buttons(): SpaElement {
 				<IconButton icon="delete" label="delete" showLabel disabled />
 			</demo-row>
 			<LinkButton href="https://jeremybanka.com/sound-and-vision">
-				read sound and vision
+				read more
 			</LinkButton>
 		</demo-page>
 	)

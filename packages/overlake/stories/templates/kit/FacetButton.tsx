@@ -2,7 +2,10 @@ import type { SpaElement } from "@atom.io/spa"
 
 import css from "./FacetButton.module.css"
 
-/** A filter's name and what it is set to, as a word to press. */
+/**
+ * A filter's name and what it is set to, in two words to press. Set to
+ * something that is two by itself (`Lin Wei`, `over €50`), it is only that.
+ */
 export function FacetButton(props: {
 	name: string
 	value: string
@@ -15,7 +18,9 @@ export function FacetButton(props: {
 			data-set={props.set ? `` : undefined}
 			aria-label={`${props.name}: ${props.value}`}
 		>
-			<span>{props.name}</span>
+			{props.set && props.value.includes(` `) ? null : (
+				<span>{props.name}</span>
+			)}
 			<b>{props.value}</b>
 		</button>
 	)

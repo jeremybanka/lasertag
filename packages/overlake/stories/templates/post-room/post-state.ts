@@ -19,7 +19,7 @@ export const WHEN = [
 	`later today`,
 	`tomorrow`,
 	`next week`,
-	`when they answer`,
+	`on reply`,
 ] as const
 
 export const lettersAtom = atom<Letter[]>({ key: `postLetters`, default: [] })

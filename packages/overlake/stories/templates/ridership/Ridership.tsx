@@ -30,7 +30,7 @@ import {
 	turnRange,
 } from "./ride-state.ts"
 
-const AGAINST = [`the one before`, `nothing`]
+const AGAINST = [`previous`, `nothing`]
 
 /** What the figures hold to begin with, and then Shift and each. */
 const HOTBAR = [
@@ -90,6 +90,7 @@ export function Ridership(props: { range?: Range }): SpaElement {
 		{
 			id: `read-before`,
 			name: `read the point before`,
+			brief: `point before`,
 			group: `chart`,
 			role: `left`,
 			run: () => stepReading(-1),
@@ -97,6 +98,7 @@ export function Ridership(props: { range?: Range }): SpaElement {
 		{
 			id: `read-next`,
 			name: `read the next point`,
+			brief: `next point`,
 			group: `chart`,
 			role: `right`,
 			run: () => stepReading(1),
@@ -125,6 +127,7 @@ export function Ridership(props: { range?: Range }): SpaElement {
 		{
 			id: `shorter`,
 			name: `a shorter range`,
+			brief: `shorter`,
 			group: `range`,
 			icon: `skip-back`,
 			run: () => turnRange(-1),
@@ -132,6 +135,7 @@ export function Ridership(props: { range?: Range }): SpaElement {
 		{
 			id: `longer`,
 			name: `a longer range`,
+			brief: `longer`,
 			group: `range`,
 			icon: `skip-forward`,
 			run: () => turnRange(1),

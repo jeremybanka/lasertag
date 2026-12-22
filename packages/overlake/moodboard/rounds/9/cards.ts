@@ -1,7 +1,7 @@
 import type { Card, Settings } from "../../scene.ts"
 import { mount, sketch } from "./frame.ts"
 
-/** Which template, in which state, a card shows: see `views.tsx`. */
+/** Which template, in which state, a card shows, of those built into `sample.html`. */
 export type ViewName = `post` | `report`
 
 export type Sample = Card & {

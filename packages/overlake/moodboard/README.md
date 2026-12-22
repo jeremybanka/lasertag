@@ -4,8 +4,8 @@ Run `pnpm moodboard` from `packages/overlake` to open the current survey on
 port 6010. Press **V** for yes, **C** for no, **Enter** for a note, or the
 arrow keys to browse. **H** shows the whole screen. **O** opens the overview
 with the shortlists, original presentations and a way to copy the results.
-**?** shows all the keys. Rounds one to eight have been judged and accept no
-answers; round nine is open.
+**?** shows all the keys. All nine rounds have been judged and accept no
+answers.
 
 ## Round nine
 
@@ -13,6 +13,12 @@ Three cards, all of the bar of a template with commands pinned to it: whether
 the tiles stand at its left edge, after what is in view, or in the middle as
 they do now, and where the ten that come with Shift stand over them. Hold
 **Space** to see each the other way.
+
+Where a sample is the real thing in a window of its own, as in this round,
+the backslash key gives it the keys, and takes them back for the deck: `keys:
+sample` or `keys: deck` on the bar says whose they are, and is the same switch
+to press. The next card, a note and the overview take them back as well. A new
+round's `frame.ts` starts from this one's, which has `give`.
 
 ## Round eight
 
@@ -95,7 +101,7 @@ and instant. Open sky is for decoration. Reading surfaces use a bounded ramp.
 
 ## Presentations and picks
 
-The eight judged rounds are preserved as single HTML files with their original
+The nine judged rounds are preserved as single HTML files with their original
 verdicts and notes. Open any file directly, even offline. The shortlists
 use today's source and the original settings. They are editorial selections
 from the yes votes. All the original votes remain intact.
@@ -145,6 +151,11 @@ from the yes votes. All the original votes remain intact.
   the backtick, four icons on a phone, and a palette that rises from its bar.
   The notes on the rest set the keys that mean one thing everywhere, moved
   the palette to the middle near the top, and made pins and pinning tiles.
+
+- [Round nine](./rounds/9/index.html) has 3 samples, 2 yes and 1 no.
+  [Two picks](http://localhost:6010/?round=9&picks) went on: the tiles come
+  after what is in view, and the ten that come with Shift stand over them
+  from the same edge.
 
 ## Round five
 
@@ -205,7 +216,7 @@ by Jeremy Banka. All rights reserved. Keep the fonts and the HTML that
 embeds them local. The source file stays outside the checkout.
 
 The fonts and the full pages for rounds four and six are on a local branch,
-`overlake-sinko`. Here, the pages for rounds four to eight leave the
+`overlake-sinko`. Here, the pages for rounds four to nine leave the
 fonts out, and the Sinko cards appear in another typeface. Git ignores the two
 font files if you build them, and `moodboard:build` takes them out of the page.
 

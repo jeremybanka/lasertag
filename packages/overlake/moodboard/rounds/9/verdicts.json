@@ -1,0 +1,43 @@
+{
+	"savedAt": 1797897898294,
+	"current": "tiles-shift",
+	"swapped": false,
+	"answers": {
+		"tiles-first": {
+			"verdict": "dislike",
+			"note": "",
+			"settings": {
+				"condition": "clear",
+				"daypart": "dusk",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"tiles-after": {
+			"verdict": "like",
+			"note": "",
+			"settings": {
+				"condition": "clear",
+				"daypart": "day",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"tiles-shift": {
+			"verdict": "like",
+			"note": "Yes but starting after the status summary.\n\nOn another note, we need a way to toggle between the deck/feedback system capturing hotkeys and the example capturing hotkeys.",
+			"settings": {
+				"condition": "partly-cloudy",
+				"daypart": "day",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		}
+	}
+}

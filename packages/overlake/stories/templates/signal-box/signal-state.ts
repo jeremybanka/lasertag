@@ -11,7 +11,7 @@ export const FACETS = {
 	method: [`any`, ...METHODS.map((method) => method.toLowerCase())],
 	host: [`any`, ...HOSTS],
 	region: [`any`, ...REGIONS],
-	latency: [`any`, `over 200 ms`, `over 800 ms`, `over 2 s`],
+	latency: [`any`, `over 200ms`, `over 800ms`, `over 2s`],
 } as const
 
 export type FacetName = keyof typeof FACETS
@@ -33,7 +33,7 @@ const ANY: Filters = {
 const VIEWS: Record<string, Partial<Filters>> = {
 	all: {},
 	errors: { level: `error` },
-	slow: { latency: `over 800 ms` },
+	slow: { latency: `over 800ms` },
 	billing: { host: `billing` },
 }
 export const VIEW_NAMES = Object.keys(VIEWS)
@@ -103,9 +103,9 @@ const KEPT = 3000
 
 const SINCE: Record<string, number> = { "5 min": 5, "15 min": 15 }
 const OVER: Record<string, number> = {
-	"over 200 ms": 200,
-	"over 800 ms": 800,
-	"over 2 s": 2000,
+	"over 200ms": 200,
+	"over 800ms": 800,
+	"over 2s": 2000,
 }
 
 /**

@@ -118,6 +118,8 @@ export type Scene = {
 	compare?: (on: boolean) => void
 	/** What is shown while the key is held, where it is not the library as it is now. */
 	held?: string
+	/** Gives the keys to the sample, or takes them back for the deck. */
+	give?: (on: boolean) => void
 	/** Hears what the sample measures of itself, whenever that changes. */
 	watch?: (listener: (reading: string) => void) => void
 	dispose: () => void

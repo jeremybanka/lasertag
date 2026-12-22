@@ -139,7 +139,7 @@ test.describe(`signal box`, () => {
 		const top = (await reading.boundingBox())?.y ?? 0
 		const counted = page.locator(`signal-list > button`)
 		await expect(counted).toBeVisible({ timeout: 8000 })
-		await expect(counted).toHaveText(/new request/)
+		await expect(counted).toHaveText(/^\d+ new$/)
 		// The row being read has not moved.
 		const still = page.locator(`signal-row[data-id="${id}"]`)
 		expect(Math.abs(((await still.boundingBox())?.y ?? 0) - top)).toBeLessThan(
@@ -354,7 +354,7 @@ test.describe(`goods yard`, () => {
 		await page.keyboard.press(`Enter`)
 		await page
 			.locator(`record-sheet`)
-			.getByRole(`button`, { name: /turn it away/ })
+			.getByRole(`button`, { name: /turn away/ })
 			.click()
 		await expect(page.locator(`ledger-table li[data-id]`)).toHaveCount(
 			before - 1,
@@ -789,6 +789,11 @@ test.describe(`commands`, () => {
 		expect(
 			Math.abs((box?.y ?? 0) + (box?.height ?? 0) - (bar?.y ?? 0)),
 		).toBeLessThan(1)
+		// After what is in view, and from where the tiles under it begin.
+		const said = await page.locator(`frame-said`).boundingBox()
+		const pins = await page.locator(`frame-hotbar`).boundingBox()
+		expect(box?.x).toBe(pins?.x)
+		expect(box?.x ?? 0).toBeGreaterThan((said?.x ?? 0) + (said?.width ?? 0))
 		const before = (await current.textContent()) ?? ``
 		await page.keyboard.press(`Digit2`)
 		await expect(current).not.toHaveText(before)

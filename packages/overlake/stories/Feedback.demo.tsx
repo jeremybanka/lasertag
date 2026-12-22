@@ -156,7 +156,7 @@ export function MessageBoxDemo(): SpaElement {
 						setKind(`terms`)
 					}}
 				>
-					a long one
+					long one
 				</PushButton>
 			</demo-row>
 			<TextBlock variant="subtle">Last answer: {getAction()}</TextBlock>
@@ -232,7 +232,7 @@ export function ToastDemo(): SpaElement {
 						)
 					}}
 				>
-					a long one, no glyph
+					no glyph
 				</PushButton>
 			</demo-screen>
 		</demo-phone>
@@ -254,7 +254,7 @@ export function ContextMenuDemo(): SpaElement {
 			</TextBlock>
 			<ContextMenu
 				items={[
-					{ label: `pin to start`, onSelect: say(`pin Ana`) },
+					{ label: `pin`, onSelect: say(`pin Ana`) },
 					{ label: `edit`, onSelect: say(`edit Ana`) },
 					{ label: `delete`, onSelect: say(`delete Ana`) },
 				]}
@@ -267,7 +267,7 @@ export function ContextMenuDemo(): SpaElement {
 			</ContextMenu>
 			<ContextMenu
 				items={[
-					{ label: `pin to start`, onSelect: say(`pin Kofi`) },
+					{ label: `pin`, onSelect: say(`pin Kofi`) },
 					{ label: `edit`, disabled: true },
 					{ label: `delete`, onSelect: say(`delete Kofi`) },
 				]}

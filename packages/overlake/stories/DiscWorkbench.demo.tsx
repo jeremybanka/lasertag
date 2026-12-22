@@ -20,9 +20,9 @@ type Size = { name: string; width: number; height: number; touch?: boolean }
 /** Sizes in reference pixels: 480 is a phone's width. */
 const SIZES: Size[] = [
 	{ name: `phone`, width: 480, height: 1000, touch: true },
-	{ name: `on its side`, width: 1000, height: 480, touch: true },
+	{ name: `sideways`, width: 1000, height: 480, touch: true },
 	{ name: `tablet`, width: 960, height: 1280, touch: true },
-	{ name: `half a screen`, width: 900, height: 1100 },
+	{ name: `half screen`, width: 900, height: 1100 },
 	{ name: `laptop`, width: 1640, height: 1000 },
 	{ name: `wide`, width: 2500, height: 1200 },
 ]

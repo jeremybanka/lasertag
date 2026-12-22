@@ -66,6 +66,9 @@ overlake is specific about wording, and the components assume you follow it.
 - **Check boxes** keep to one or two lines of text.
 - **Toasts** have a bold title and a plain subtitle; anything longer is cut
   off. They are for things that ask for action, used sparingly.
+- **A button's label** is one word or two, never more: `throw out`, `mark read`.
+  What it does to what is said around it, or in full where a pointer rests.
+  A row or a tile that opens something is content, and not held to it.
 - A disabled control disables its label too.
 
 ## The reference pixel

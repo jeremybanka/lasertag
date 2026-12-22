@@ -83,6 +83,7 @@ function show(
 	next: number,
 	way: `back` | `left` | `none` | `right` | `skip`,
 ): void {
+	giveKeys(false)
 	const leaving = scene
 	index = next
 	if (leaving && !RECORD && location.protocol.startsWith("http")) {
@@ -157,6 +158,7 @@ function skip(): void {
 
 function openComment(): void {
 	if (RECORD) return skip()
+	giveKeys(false)
 	note.value = saved.answers[card().id]?.note ?? ``
 	find(`comment-title`).textContent = card().title
 	comment.hidden = false
@@ -230,6 +232,20 @@ const turns = {
 	},
 }
 
+// Whose keys they are
+
+/** The key that hands the keys over, and back: no sample has a use for it. */
+const HAND_OVER = `\\`
+let sampleHasKeys = false
+
+function giveKeys(on: boolean): void {
+	if (on === sampleHasKeys || (on && scene?.give === undefined)) return
+	sampleHasKeys = on
+	document.body.classList.toggle(`sample-has-keys`, on)
+	scene?.give?.(on)
+	render()
+}
+
 // The bar
 
 function button(
@@ -256,7 +272,7 @@ function heldName(): string {
 }
 
 function holdButton(): HTMLElement {
-	const made = button(`Space`, `hold: ${heldName()}`, () => {})
+	const made = button(`Space`, `compare`, () => {})
 	made.title = `Hold to see it ${heldName()}`
 	made.addEventListener(`pointerdown`, (event) => {
 		made.setPointerCapture(event.pointerId)
@@ -264,13 +280,18 @@ function holdButton(): HTMLElement {
 	})
 	for (const end of [`pointerup`, `pointercancel`] as const)
 		made.addEventListener(end, () => compare(false))
-	return made
+	const holder = document.createElement(`span`)
+	const says = document.createElement(`small`)
+	says.textContent = heldName()
+	holder.className = `held`
+	holder.append(made, says)
+	return holder
 }
 
 const GRAIN_NAMES = {
 	both: `both`,
-	ground: `ground only`,
-	sky: `sky only`,
+	ground: `ground`,
+	sky: `sky`,
 	none: `none`,
 }
 
@@ -340,6 +361,18 @@ function render(): void {
 		...(scene?.compare ? [holdButton()] : []),
 		...(hasSky ? [button(`S`, `sky: ${set.depth}`, turns.s)] : []),
 		button(`Z`, `reset`, turns.z),
+		...(scene?.give
+			? [
+					button(
+						HAND_OVER,
+						sampleHasKeys ? `keys: sample` : `keys: deck`,
+						() => {
+							giveKeys(!sampleHasKeys)
+						},
+						`hand-over`,
+					),
+				]
+			: []),
 		button(`O`, `overview`, openOverview),
 		button(`?`, `keys`, openHelp),
 	)
@@ -461,15 +494,16 @@ function emblem(of: Card): string {
 }
 
 function openOverview(): void {
+	giveKeys(false)
 	scene?.cover?.(true)
 	const count = (verdict: string) =>
 		CARDS.filter((each) => saved.answers[each.id]?.verdict === verdict).length
 	overview.innerHTML = `<header><p>Round ${ROUND.id} · ${ROUND.date} · ${CARDS.length} samples</p><h2>${ROUND.title}${picks ? " · shortlist" : ""}</h2><p>${count(`like`)} yes, ${count(`dislike`)} no${RECORD ? `` : `, ${CARDS.length - count(`like`) - count(`dislike`)} to go`}</p><p class="acts"></p></header>`
 	overview.querySelector(`.acts`)?.append(
-		button(`O`, `back to the deck`, closePanels),
+		button(`O`, `the deck`, closePanels),
 		button(`Y`, `copy results`, copy),
 		...ROUNDS.filter(({ id }) => id !== ROUND.id).map(({ id }) =>
-			button(String(id), `open round ${id}`, () => {
+			button(String(id), `round ${id}`, () => {
 				location.search = `?round=${id}`
 			}),
 		),
@@ -479,12 +513,12 @@ function openOverview(): void {
 	for (const round of ROUNDS.filter((r) => r.picks)) {
 		const pick = document.createElement("a")
 		pick.href = `?round=${round.id}&picks`
-		pick.textContent = `Round ${round.id} shortlist`
+		pick.textContent = `shortlist ${round.id}`
 		presentations.append(pick)
 		if (location.protocol.startsWith("http")) {
 			const archive = document.createElement("a")
 			archive.href = `./rounds/${round.id}/index.html`
-			archive.textContent = `Original presentation ${round.id} ↗`
+			archive.textContent = `original ${round.id} ↗`
 			archive.target = "_blank"
 			presentations.append(archive)
 		}
@@ -540,6 +574,7 @@ function copy(): void {
 }
 
 function openHelp(): void {
+	giveKeys(false)
 	scene?.cover?.(true)
 	const [no, yes] = saved.swapped ? [`V`, `C`] : [`C`, `V`]
 	help.innerHTML = `<div><h2>${CARDS.length} samples, one key each</h2><dl>
@@ -563,6 +598,7 @@ ${
 		: ``
 }
 <dt><kbd>Z</kbd></dt><dd>Reset the sample</dd>
+${scene?.give ? `<dt><kbd>${HAND_OVER}</kbd></dt><dd>Give the keys to the sample, or take them back</dd>` : ``}
 <dt><kbd>H</kbd></dt><dd>Hide this bar, for the whole screen</dd>
 <dt><kbd>O</kbd></dt><dd>Overview, and copy the results</dd></dl>
 <p class="acts"></p>${RECORD ? `` : `<p>Whatever you have changed on a sample is saved with your answer.</p>`}</div>`
@@ -571,7 +607,7 @@ ${
 		...(RECORD
 			? []
 			: [
-					button(`⇄`, `swap C and V`, () => {
+					button(`⇄`, `swap keys`, () => {
 						saved.swapped = !saved.swapped
 						store()
 						render()
@@ -605,6 +641,18 @@ addEventListener(`keydown`, (event) => {
 	if (event.target instanceof HTMLInputElement && event.target.type !== "range")
 		return
 	if (event.metaKey || event.ctrlKey || event.altKey) return
+	if (comment.hidden && help.hidden && overview.hidden) {
+		if (event.key === HAND_OVER && scene?.give) {
+			event.preventDefault()
+			if (!event.repeat) giveKeys(!sampleHasKeys)
+			return
+		}
+		// A press on the bar took the focus from the sample: it goes back.
+		if (sampleHasKeys) {
+			scene?.give?.(true)
+			return
+		}
+	}
 	const dial = { ArrowUp: 1, ArrowDown: -1 }[event.key]
 	if (
 		dial &&

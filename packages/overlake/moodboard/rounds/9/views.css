@@ -1,5 +1,0 @@
-/* The palettes fade into each other, which would be read half way. */
-html,
-html * {
-	transition-property: translate, scale, transform, opacity, visibility;
-}

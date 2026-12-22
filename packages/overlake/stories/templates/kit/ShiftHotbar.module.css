@@ -1,5 +1,6 @@
 /*
- * It stands on the bar's top edge and turns about it. The whole of it is over
+ * It stands on the bar's top edge, over the tiles and from where they begin,
+ * and turns about that edge. The whole of it is over
  * in a sixth of a second: it is asked for with a key that is already down.
  */
 shift-hotbar.class {
@@ -8,10 +9,9 @@ shift-hotbar.class {
 	--feather: 6ms;
 	position: absolute;
 	bottom: 100%;
-	left: 50%;
+	left: 0;
 	display: flex;
 	height: var(--bar);
-	translate: -50% 0;
 	perspective: var(--perspective);
 	perspective-origin: 50% 100%;
 	pointer-events: none;

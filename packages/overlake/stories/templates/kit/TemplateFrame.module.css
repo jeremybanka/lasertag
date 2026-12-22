@@ -182,7 +182,7 @@ template-frame.class {
 		z-index: 3;
 		isolation: isolate;
 		display: grid;
-		grid-template-columns: max-content minmax(0, 1fr);
+		grid-template-columns: max-content max-content minmax(0, 1fr);
 		align-items: center;
 		gap: var(--space-3);
 		height: calc(var(--bar) + var(--below));
@@ -206,24 +206,27 @@ template-frame.class {
 		}
 
 		/*
-		 * The figures with a command pinned to them, in the middle of the bar,
-		 * where they are found in the same place whatever else it says. The bar
-		 * is taller for them, and the page shorter: they stand over nothing.
+		 * The figures with a command pinned to them, after what is in view, and
+		 * over them, from the same edge, the ten that come with Shift. Where
+		 * there is no room for ten from there, those begin at the bar's end.
 		 */
-		> frame-hotbar {
-			display: none;
+		> frame-pins {
+			position: relative;
 			height: 100%;
-			border-right: var(--stroke) solid var(--bg-color);
-		}
 
-		&[data-pinned] {
-			grid-template-columns:
-				minmax(max-content, 1fr) max-content
-				minmax(0, 1fr);
+			@container frame (width < 52rem) {
+				position: static;
+			}
 
 			> frame-hotbar {
-				display: flex;
+				display: none;
+				height: 100%;
+				border-right: var(--stroke) solid var(--bg-color);
 			}
+		}
+
+		&[data-pinned] > frame-pins > frame-hotbar {
+			display: flex;
 		}
 
 		/* The keys, each of them to press as well, as tall as the bar is. */
@@ -245,6 +248,13 @@ template-frame.class {
 				gap: 0 var(--space-2);
 				min-width: 0;
 				overflow: hidden;
+
+				/* Nothing, first on the line: a hint too long for it wraps as well. */
+				&::before {
+					content: "";
+					height: var(--bar);
+					margin-right: calc(var(--space-2) * -1);
+				}
 			}
 
 			span {
@@ -367,18 +377,13 @@ template-frame.class {
 		 * selected is counted at its left end.
 		 */
 		@media (pointer: coarse), (width < 41rem) {
-			&,
-			&[data-pinned] {
-				--bar: var(--touch-target);
-				grid-template-columns: minmax(0, 1fr);
-			}
-
+			--bar: var(--touch-target);
+			grid-template-columns: minmax(0, 1fr);
 			padding: 0 var(--space-1) var(--below);
 
 			> frame-said,
 			> frame-keys,
-			> frame-hotbar,
-			&[data-pinned] > frame-hotbar {
+			> frame-pins {
 				display: none;
 			}
 
@@ -401,7 +406,7 @@ template-frame.class {
 
 			> frame-said,
 			> frame-keys,
-			> frame-hotbar,
+			> frame-pins,
 			> frame-acts,
 			> frame-count {
 				display: none;

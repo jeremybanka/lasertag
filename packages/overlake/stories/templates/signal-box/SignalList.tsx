@@ -173,7 +173,7 @@ export function SignalList(): SpaElement {
 			</ol>
 			{unseen() > 0 ? (
 				<button type="button" onClick={goUp}>
-					{unseen() === 1 ? `1 new request` : `${unseen()} new requests`}
+					{`${unseen()} new`}
 				</button>
 			) : null}
 			{getShown().length === 0 ? (

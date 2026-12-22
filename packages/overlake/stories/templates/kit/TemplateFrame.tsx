@@ -97,7 +97,8 @@ export type FrameChoice = {
  * commands after the template's: turning the views, going to each, and the
  * palette. The keys that mean one thing everywhere are given by a command's
  * `role`, and a template that gives one of them another meaning is not shown
- * at all: it throws.
+ * at all: it throws. So does one whose command has no word for a button, or
+ * more than two.
  *
  * The figures, 1 to 0, are whatever a person pins to them, and so is Shift
  * and each: while it is held those ten stand on the bar. They are kept
@@ -182,6 +183,7 @@ export function TemplateFrame(props: {
 		{
 			id: `frame:view-before`,
 			name: `turn to the view before`,
+			brief: `view before`,
 			group: `view`,
 			role: `before`,
 			run: () => {
@@ -191,6 +193,7 @@ export function TemplateFrame(props: {
 		{
 			id: `frame:view-next`,
 			name: `turn to the next view`,
+			brief: `next view`,
 			group: `view`,
 			role: `after`,
 			run: () => {
@@ -223,6 +226,16 @@ export function TemplateFrame(props: {
 		throw new Error(
 			`${props.title} gives a key a meaning it does not have: ${stray
 				.map(({ id, key, role }) => `${id} has ${key}, which is for ${role}`)
+				.join(`; `)}`,
+		)
+	}
+	const wordy = commands().filter(
+		(command) => shortName(command).split(` `).length > 2,
+	)
+	if (wordy.length > 0) {
+		throw new Error(
+			`${props.title} has more than two words for a button: ${wordy
+				.map((command) => `${command.id} is "${shortName(command)}"`)
 				.join(`; `)}`,
 		)
 	}
@@ -487,37 +500,39 @@ export function TemplateFrame(props: {
 					</frame-choice>
 				)}
 				<frame-said>{props.said}</frame-said>
-				<frame-hotbar role="group" aria-label="Pinned">
-					{pinned().map(({ figure, command }) => (
-						<CommandTile
-							key={figure}
-							size="bar"
-							figure={figure}
-							command={command}
-							disabled={command.off !== undefined}
-							onPress={() => {
-								run(command)
-							}}
-							onAsk={() => {
-								setHotbar(unpin(getHotbar(), command.id))
-							}}
-						/>
-					))}
-				</frame-hotbar>
-				<ShiftHotbar
-					up={
-						getShift() &&
-						getPalette().stage !== `open` &&
-						props.ask === undefined &&
-						props.choice === undefined
-					}
-					hotbar={getHotbar()}
-					commands={commands()}
-					onRun={run}
-					onAsk={(command) => {
-						setHotbar(unpin(getHotbar(), command.id))
-					}}
-				/>
+				<frame-pins>
+					<frame-hotbar role="group" aria-label="Pinned">
+						{pinned().map(({ figure, command }) => (
+							<CommandTile
+								key={figure}
+								size="bar"
+								figure={figure}
+								command={command}
+								disabled={command.off !== undefined}
+								onPress={() => {
+									run(command)
+								}}
+								onAsk={() => {
+									setHotbar(unpin(getHotbar(), command.id))
+								}}
+							/>
+						))}
+					</frame-hotbar>
+					<ShiftHotbar
+						up={
+							getShift() &&
+							getPalette().stage !== `open` &&
+							props.ask === undefined &&
+							props.choice === undefined
+						}
+						hotbar={getHotbar()}
+						commands={commands()}
+						onRun={run}
+						onAsk={(command) => {
+							setHotbar(unpin(getHotbar(), command.id))
+						}}
+					/>
+				</frame-pins>
 				<frame-keys>
 					<keys-line>{hints().map(barHint)}</keys-line>
 					{[byId(`frame:say`)].map((command) =>

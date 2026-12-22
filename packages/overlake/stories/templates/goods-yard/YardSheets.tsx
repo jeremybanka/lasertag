@@ -355,7 +355,7 @@ export function ReviewSheet(props: { review: Review }): SpaElement {
 							setReviewState([props.review.id], `accepted`)
 						}}
 					>
-						let it through
+						let through
 					</FormButton>
 					<FormButton
 						hint="x"
@@ -364,7 +364,7 @@ export function ReviewSheet(props: { review: Review }): SpaElement {
 							setReviewState([props.review.id], `rejected`)
 						}}
 					>
-						turn it away
+						turn away
 					</FormButton>
 				</>
 			}
