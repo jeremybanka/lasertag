@@ -6,21 +6,7 @@ import { Named } from "../kit/Named.tsx"
 import { Stars } from "../kit/Stars.tsx"
 import type { Customer, Good, Order, Review } from "./yard-data.ts"
 import { agoOf, moneyOf } from "./yard-data.ts"
-import {
-	LOW,
-	openRecord,
-	pointAt,
-	shownCustomersSelector,
-	shownGoodsSelector,
-	shownOrdersSelector,
-	shownReviewsSelector,
-	spendingSelector,
-	toggleSelected,
-	viewCursorSelector,
-	viewOpenSelector,
-	viewSelectionSelector,
-	yardAtom,
-} from "./yard-state.ts"
+import { BOOKS, LOW, spendingSelector, yardAtom } from "./yard-state.ts"
 
 /** How long ago, in the largest whole unit that says it. */
 export function sinceOf(days: number): string {
@@ -30,36 +16,16 @@ export function sinceOf(days: number): string {
 	return years === 1 ? `a year` : `${years} years`
 }
 
-function useLedger(): {
-	cursor: () => { id: string | undefined; by: `keys` | `pointer` }
-	open: () => string | undefined
-	selected: () => readonly string[]
-} {
-	return {
-		cursor: useGetter(viewCursorSelector),
-		open: useGetter(viewOpenSelector),
-		selected: useGetter(viewSelectionSelector),
-	}
-}
-
 /** Every order, newest first: when, whose, what state it is in and its total. */
 export function OrdersLedger(): SpaElement {
-	const getOrders = useGetter(shownOrdersSelector)
 	const getYard = useGetter(yardAtom)
-	const ledger = useLedger()
 	const nameOf = (order: Order): string =>
 		getYard().customers.find((each) => each.id === order.customer)?.name ?? ``
 	return (
-		<Ledger<Order>
+		<Ledger
 			label="orders"
-			rows={getOrders()}
-			rowKey={(order) => order.id}
-			cursor={ledger.cursor()}
-			open={ledger.open()}
-			selected={ledger.selected()}
-			onCursor={pointAt}
-			onOpen={openRecord}
-			onSelect={toggleSelected}
+			list={BOOKS.orders}
+			picks
 			columns={[
 				{
 					name: `day`,
@@ -107,17 +73,10 @@ export function OrdersLedger(): SpaElement {
 
 /** Every good: its kind, its price, how many are left and how many sold. */
 export function GoodsLedger(): SpaElement {
-	const getGoods = useGetter(shownGoodsSelector)
-	const ledger = useLedger()
 	return (
-		<Ledger<Good>
+		<Ledger
 			label="goods"
-			rows={getGoods()}
-			rowKey={(good) => good.id}
-			cursor={ledger.cursor()}
-			open={ledger.open()}
-			onCursor={pointAt}
-			onOpen={openRecord}
+			list={BOOKS.goods}
 			columns={[
 				{
 					name: `ref`,
@@ -162,20 +121,13 @@ export function GoodsLedger(): SpaElement {
 
 /** Every customer, those who have spent the most first. */
 export function CustomersLedger(): SpaElement {
-	const getCustomers = useGetter(shownCustomersSelector)
 	const getSpending = useGetter(spendingSelector)
-	const ledger = useLedger()
 	const of = (c: Customer): { spent: number; orders: number } =>
 		getSpending().get(c.id) ?? { spent: 0, orders: 0 }
 	return (
-		<Ledger<Customer>
+		<Ledger
 			label="customers"
-			rows={getCustomers()}
-			rowKey={(customer) => customer.id}
-			cursor={ledger.cursor()}
-			open={ledger.open()}
-			onCursor={pointAt}
-			onOpen={openRecord}
+			list={BOOKS.customers}
 			columns={[
 				{
 					name: `name`,
@@ -215,22 +167,14 @@ export function CustomersLedger(): SpaElement {
 
 /** Every review, newest first, with those waiting to be read in full ink. */
 export function ReviewsLedger(): SpaElement {
-	const getReviews = useGetter(shownReviewsSelector)
 	const getYard = useGetter(yardAtom)
-	const ledger = useLedger()
 	const goodOf = (r: Review): string =>
 		getYard().goods.find((each) => each.id === r.good)?.name ?? ``
 	return (
-		<Ledger<Review>
+		<Ledger
 			label="reviews"
-			rows={getReviews()}
-			rowKey={(review) => review.id}
-			cursor={ledger.cursor()}
-			open={ledger.open()}
-			selected={ledger.selected()}
-			onCursor={pointAt}
-			onOpen={openRecord}
-			onSelect={toggleSelected}
+			list={BOOKS.reviews}
+			picks
 			columns={[
 				{
 					name: `day`,

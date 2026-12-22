@@ -5,7 +5,7 @@ import { setState } from "atom.io"
 import { FilterLine } from "../kit/FilterLine.tsx"
 import { FrameColumn } from "../kit/FrameColumn.tsx"
 import type { FrameCommand } from "../kit/TemplateFrame.tsx"
-import { TemplateFrame } from "../kit/TemplateFrame.tsx"
+import { TemplateFrame, turning } from "../kit/TemplateFrame.tsx"
 import type { Range } from "./ride-data.ts"
 import {
 	LINES,
@@ -78,8 +78,8 @@ export function Ridership(props: { range?: Range }): SpaElement {
 	const commands = (): FrameCommand[] => [
 		...METRICS.map((metric) => ({
 			id: `chart:${metric}`,
-			name: `chart ${metric}`,
-			brief: metric,
+			label: metric,
+			title: `chart ${metric}`,
 			icon: METRIC_ICONS[metric],
 			group: `chart`,
 			on: getMetric() === metric,
@@ -89,34 +89,34 @@ export function Ridership(props: { range?: Range }): SpaElement {
 		})),
 		{
 			id: `read-before`,
-			name: `read the point before`,
-			brief: `point before`,
+			label: `point before`,
+			title: `read the point before`,
 			group: `chart`,
 			role: `left`,
 			run: () => stepReading(-1),
 		},
 		{
 			id: `read-next`,
-			name: `read the next point`,
-			brief: `next point`,
+			label: `next point`,
+			title: `read the next point`,
 			group: `chart`,
 			role: `right`,
 			run: () => stepReading(1),
 		},
 		{
 			id: `stop-reading`,
-			name: `stop reading`,
+			label: `stop reading`,
 			group: `chart`,
 			keys: [`Escape`],
-			off: getReading() === undefined ? `nothing is being read` : undefined,
+			off: getReading() === undefined && `nothing is being read`,
 			run: () => {
 				setState(rideReadingAtom, undefined)
 			},
 		},
 		{
 			id: `compare`,
-			name: getCompare() ? `stop comparing` : `compare with the one before`,
-			brief: getCompare() ? `compare off` : `compare`,
+			label: getCompare() ? `compare off` : `compare`,
+			title: getCompare() ? `stop comparing` : `compare with the one before`,
 			group: `chart`,
 			keys: [`b`],
 			icon: `overview`,
@@ -126,16 +126,16 @@ export function Ridership(props: { range?: Range }): SpaElement {
 		},
 		{
 			id: `shorter`,
-			name: `a shorter range`,
-			brief: `shorter`,
+			label: `shorter`,
+			title: `a shorter range`,
 			group: `range`,
 			icon: `skip-back`,
 			run: () => turnRange(-1),
 		},
 		{
 			id: `longer`,
-			name: `a longer range`,
-			brief: `longer`,
+			label: `longer`,
+			title: `a longer range`,
 			group: `range`,
 			icon: `skip-forward`,
 			run: () => turnRange(1),
@@ -162,10 +162,10 @@ export function Ridership(props: { range?: Range }): SpaElement {
 	return (
 		<TemplateFrame
 			title="ridership"
-			views={[...RANGES]}
+			views={RANGES}
 			view={getRange()}
 			onView={(range) => {
-				setRange(range as Range)
+				setRange(range)
 				setState(rideReadingAtom, undefined)
 			}}
 			filters={
@@ -190,14 +190,11 @@ export function Ridership(props: { range?: Range }): SpaElement {
 				/>
 			}
 			said={
-				<>
-					<b>{getRange()}</b>
-					<span>{ridingNow(getTick()).toLocaleString(`en-GB`)} riding now</span>
-				</>
+				<span>{ridingNow(getTick()).toLocaleString(`en-GB`)} riding now</span>
 			}
 			commands={commands()}
 			hints={[
-				{ of: [`frame:view-before`, `frame:view-next`], say: `range` },
+				turning(`range`),
 				{ of: [`read-before`, `read-next`], say: `read` },
 				`compare`,
 			]}

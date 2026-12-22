@@ -2,14 +2,16 @@ import type { SpaElement } from "@atom.io/spa"
 import { useGetter, useSetter } from "@atom.io/spa"
 import { getState, setState } from "atom.io"
 
-import { FilterLine } from "../kit/FilterLine.tsx"
 import { FrameColumn } from "../kit/FrameColumn.tsx"
+import { useRecords } from "../kit/record-list.ts"
 import type {
 	FrameAsk,
+	FrameChoice,
 	FrameCommand,
 	FrameHint,
 } from "../kit/TemplateFrame.tsx"
-import { TemplateFrame } from "../kit/TemplateFrame.tsx"
+import { countOf, TemplateFrame, turning } from "../kit/TemplateFrame.tsx"
+import { ViewFilters } from "../kit/ViewFilters.tsx"
 import { DispatchBoard } from "./DispatchBoard.tsx"
 import { DispatchDetail } from "./DispatchDetail.tsx"
 import { DispatchList } from "./DispatchList.tsx"
@@ -18,27 +20,16 @@ import {
 	addIssue,
 	CHOICES,
 	choose,
-	clearFilters,
 	dispatchChoiceAtom,
-	dispatchCursorAtom,
-	dispatchFindAtom,
 	dispatchLayoutAtom,
 	dispatchNewAtom,
-	dispatchOpenAtom,
-	dispatchSelectionAtom,
-	dispatchViewAtom,
-	FACET_NAMES,
-	FACETS,
+	dispatchViews,
+	issueFind,
+	issueList,
 	issuesAtom,
 	moveCursor,
 	offer,
 	resetDispatch,
-	setFacet,
-	shownIssuesSelector,
-	showView,
-	toggleSelected,
-	VIEW_NAMES,
-	viewFiltersSelector,
 } from "./dispatch-state.ts"
 
 const FIELD_SAID: Record<Field, string> = {
@@ -70,166 +61,83 @@ export function Dispatch(props: { layout?: `board` | `list` }): SpaElement {
 	resetDispatch()
 	if (props.layout !== undefined) setState(dispatchLayoutAtom, props.layout)
 
-	const getView = useGetter(dispatchViewAtom)
-	const getFilters = useGetter(viewFiltersSelector)
-	const getShown = useGetter(shownIssuesSelector)
+	const getView = useGetter(dispatchViews.view)
+	const issues = useRecords(issueList)
 	const getIssues = useGetter(issuesAtom)
 	const getLayout = useGetter(dispatchLayoutAtom)
 	const setLayout = useSetter(dispatchLayoutAtom)
-	const getSelection = useGetter(dispatchSelectionAtom)
-	const setSelection = useSetter(dispatchSelectionAtom)
-	const getOpen = useGetter(dispatchOpenAtom)
-	const setOpen = useSetter(dispatchOpenAtom)
 	const getChoice = useGetter(dispatchChoiceAtom)
-	const getFind = useGetter(dispatchFindAtom)
-	const setFind = useSetter(dispatchFindAtom)
 	const getNew = useGetter(dispatchNewAtom)
 	const setNew = useSetter(dispatchNewAtom)
 
-	const opened = () => getIssues().find((issue) => issue.id === getOpen())
-	const flip = (): void => {
-		setLayout((now) => (now === `list` ? `board` : `list`))
-	}
-	const find = (): void => {
-		setFind((now) => ({ ...now, open: true, typing: now.kept }))
-	}
-	const write = (): void => {
-		setNew(``)
-	}
-
-	const cursor = (): string | undefined => getState(dispatchCursorAtom).id
-	const none = (): string | undefined =>
-		getShown().length === 0 ? `there is no issue here` : undefined
+	const opened = () =>
+		getIssues().find((issue) => issue.id === issues.getOpen())
 	const change = (
 		field: Field,
-		id: string,
-		name: string,
-		key: string,
-		icon: FrameCommand[`icon`],
+		more: Pick<FrameCommand, `icon` | `id` | `keys` | `title`>,
 	): FrameCommand => ({
-		id,
-		name,
-		brief: id,
+		...more,
+		label: more.id,
 		group: `issue`,
-		keys: [key],
-		icon,
 		words: [FIELD_SAID[field], `set`],
-		off: none(),
+		off: issues.getShown().length === 0 && `there is no issue here`,
 		run: () => offer(field),
+	})
+	const across = (way: `left` | `right`): Omit<FrameCommand, `label`> => ({
+		id: way,
+		group: `board`,
+		role: way,
+		off: getLayout() === `list` && `the list has one column`,
+		run: () => moveCursor(way),
 	})
 	const commands = (): FrameCommand[] => [
 		{
-			id: `find`,
-			name: `find issues`,
-			brief: `find`,
-			group: `list`,
-			keys: [`/`],
-			icon: `search`,
-			run: find,
-		},
-		{
 			id: `new`,
-			name: `new issue`,
-			brief: `new`,
+			label: `new`,
+			title: `new issue`,
 			group: `list`,
 			keys: [`n`],
 			icon: `add`,
 			words: [`write`, `add`],
-			run: write,
+			run: () => setNew(``),
 		},
-		{
-			id: `down`,
-			name: `next issue`,
-			group: `list`,
-			role: `down`,
-			run: () => moveCursor(`down`),
-		},
-		{
-			id: `up`,
-			name: `issue before`,
-			group: `list`,
-			role: `up`,
-			run: () => moveCursor(`up`),
-		},
-		{
-			id: `left`,
-			name: `column before`,
-			group: `board`,
-			role: `left`,
-			off: getLayout() === `board` ? undefined : `the list has one column`,
-			run: () => moveCursor(`left`),
-		},
-		{
-			id: `right`,
-			name: `next column`,
-			group: `board`,
-			role: `right`,
-			off: getLayout() === `board` ? undefined : `the list has one column`,
-			run: () => moveCursor(`right`),
-		},
-		{
-			id: `select`,
-			name: `select it`,
-			brief: `select`,
-			group: `issue`,
-			role: `pick`,
-			off: none(),
-			run: () => {
-				const id = cursor()
-				if (id !== undefined) toggleSelected(id)
-			},
-		},
-		{
-			id: `open`,
-			name: `open the issue`,
-			brief: `open`,
-			group: `issue`,
-			keys: [`Enter`],
-			off: none(),
-			run: () => {
-				const id = cursor()
-				if (id !== undefined) setOpen(id)
-			},
-		},
-		{
-			id: `close`,
-			name: `back to the list`,
-			brief: `close`,
-			group: `issue`,
-			keys: [`Escape`],
-			icon: `back`,
-			off: getOpen() === undefined ? `no issue is open` : undefined,
-			run: () => setOpen(undefined),
-		},
-		{
-			id: `let-go`,
-			name: `let go`,
-			group: `issue`,
-			keys: [`Escape`],
-			icon: `close`,
-			words: [`deselect`, `unselect`],
-			off: getSelection().length === 0 ? `nothing is selected` : undefined,
-			run: () => setSelection([]),
-		},
-		change(`status`, `status`, `change the status`, `t`, `check`),
-		change(`priority`, `priority`, `change the priority`, `r`, `favorite`),
-		change(`who`, `give`, `give it to someone`, `g`, `people`),
+		...issues.commands({ one: `issue`, place: `list`, picks: true }),
+		{ ...across(`left`), label: `column before` },
+		{ ...across(`right`), label: `next column` },
+		change(`status`, {
+			id: `status`,
+			title: `change the status`,
+			keys: [`t`],
+			icon: `check`,
+		}),
+		change(`priority`, {
+			id: `priority`,
+			title: `change the priority`,
+			keys: [`r`],
+			icon: `favorite`,
+		}),
+		change(`who`, {
+			id: `give`,
+			title: `give it to someone`,
+			keys: [`g`],
+			icon: `people`,
+		}),
 		{
 			id: `layout`,
-			name: getLayout() === `list` ? `show a board` : `show a list`,
-			brief: getLayout() === `list` ? `board` : `list`,
+			label: getLayout() === `list` ? `board` : `list`,
+			title: getLayout() === `list` ? `show a board` : `show a list`,
 			group: `list`,
 			keys: [`b`],
 			icon: getLayout() === `list` ? `overview` : `list`,
 			words: [`board`, `list`, `layout`],
-			run: flip,
+			run: () => setLayout((now) => (now === `list` ? `board` : `list`)),
 		},
 	]
 	const hints = (): FrameHint[] =>
-		getSelection().length > 0
+		issues.getPicked().length > 0
 			? [
-					{ of: [`status`], say: `status` },
-					{ of: [`priority`], say: `priority` },
+					`status`,
+					`priority`,
 					{ of: [`give`], say: `give to` },
 					`select`,
 					`let-go`,
@@ -240,112 +148,68 @@ export function Dispatch(props: { layout?: `board` | `list` }): SpaElement {
 					`select`,
 					{ of: [`status`, `priority`, `give`], say: `change` },
 					`layout`,
-					{ of: [`frame:view-before`, `frame:view-next`], say: `view` },
+					turning(`view`),
 				]
 	const acts = (): string[] => {
-		if (getSelection().length > 0) return [`status`, `priority`, `let-go`]
-		if (getOpen() !== undefined) return [`close`, `status`, `priority`]
+		if (issues.getPicked().length > 0) return [`status`, `priority`, `let-go`]
+		if (issues.getOpen() !== undefined) return [`close`, `status`, `priority`]
 		return [`find`, `new`, `layout`]
 	}
 	const ask = (): FrameAsk | undefined => {
-		if (getNew() !== undefined) {
-			return {
-				label: `new`,
-				placeholder: `what is to be done`,
-				value: getNew() ?? ``,
-				onInput: setNew,
-				onEnd: (keep) => {
-					const title = (getState(dispatchNewAtom) ?? ``).trim()
-					setNew(undefined)
-					if (keep && title !== ``) addIssue(title)
-				},
-			}
+		const title = getNew()
+		if (title === undefined) return undefined
+		return {
+			label: `new`,
+			placeholder: `what is to be done`,
+			value: title,
+			onInput: setNew,
+			onEnd: (keep) => {
+				const written = (getState(dispatchNewAtom) ?? ``).trim()
+				setNew(undefined)
+				if (keep && written !== ``) addIssue(written)
+			},
 		}
-		if (getFind().open) {
-			return {
-				label: `find`,
-				placeholder: `words, or an issue's number`,
-				value: getFind().typing,
-				onInput: (typing) => {
-					setFind((now) => ({ ...now, typing }))
-				},
-				onEnd: (keep) => {
-					setFind((now) => ({
-						open: false,
-						typing: ``,
-						kept: keep ? now.typing.trim() : now.kept,
-					}))
-				},
-			}
-		}
-		return undefined
 	}
-	const said = (): SpaElement => (
-		<>
-			<b>{getView()}</b>
-			<span>
-				{getShown().length === 1 ? `1 issue` : `${getShown().length} issues`}
-			</span>
-			{getSelection().length > 0 ? (
-				<b>{getSelection().length} selected</b>
-			) : null}
-			{getFind().kept === `` ? null : <span>“{getFind().kept}”</span>}
-		</>
-	)
+	const choice = (): FrameChoice | undefined => {
+		const offered = getChoice()
+		if (offered === undefined) return undefined
+		const { field, ids } = offered
+		const only =
+			ids.length === 1
+				? getIssues().find((issue) => issue.id === ids[0])
+				: undefined
+		return {
+			label: `${FIELD_SAID[field]}: ${only?.id ?? countOf(ids.length, `issue`)}`,
+			options: CHOICES[field],
+			current: only && (only[field] ?? `nobody`),
+			onPick: choose,
+			onLeave: () => {
+				setState(dispatchChoiceAtom, undefined)
+			},
+		}
+	}
 
 	return (
 		<TemplateFrame
 			title="dispatch"
-			views={VIEW_NAMES}
+			views={dispatchViews.names}
 			view={getView()}
-			onView={showView}
-			filters={
-				<FilterLine
-					facets={FACET_NAMES.map((name) => ({
-						name,
-						value: getFilters()[name],
-						options: [...FACETS[name]],
-						onChoose: (option) => {
-							setFacet(name, option)
-						},
-					}))}
-					onClear={clearFilters}
-				/>
-			}
-			said={said()}
-			count={getSelection().length}
+			onView={dispatchViews.show}
+			filters={<ViewFilters of={dispatchViews} />}
+			said={<span>{countOf(issues.getShown().length, `issue`)}</span>}
+			count={issues.getPicked().length}
 			commands={commands()}
 			hints={hints()}
 			acts={acts()}
+			find={issueFind}
 			ask={ask()}
-			choice={
-				getChoice() === undefined
-					? undefined
-					: {
-							label:
-								getChoice()!.ids.length === 1
-									? `${FIELD_SAID[getChoice()!.field]}: ${getChoice()!.ids[0]}`
-									: `${FIELD_SAID[getChoice()!.field]}: ${getChoice()!.ids.length} issues`,
-							options: CHOICES[getChoice()!.field],
-							current: (() => {
-								const choice = getChoice()!
-								if (choice.ids.length !== 1) return undefined
-								const issue = getIssues().find(
-									(each) => each.id === choice.ids[0],
-								)
-								if (issue === undefined) return undefined
-								return choice.field === `who`
-									? (issue.who ?? `nobody`)
-									: issue[choice.field]
-							})(),
-							onPick: choose,
-							onLeave: () => {
-								setState(dispatchChoiceAtom, undefined)
-							},
-						}
-			}
+			choice={choice()}
 		>
-			<FrameColumn label="Issues" front={getOpen() === undefined} weight={3}>
+			<FrameColumn
+				label="Issues"
+				front={issues.getOpen() === undefined}
+				weight={3}
+			>
 				{getLayout() === `list` ? <DispatchList /> : <DispatchBoard />}
 			</FrameColumn>
 			{opened() === undefined ? null : (
@@ -356,7 +220,7 @@ export function Dispatch(props: { layout?: `board` | `list` }): SpaElement {
 					weight={2}
 					heading={opened()?.id.toLowerCase()}
 				>
-					<DispatchDetail issue={opened()!} onChange={offer} />
+					<DispatchDetail issue={opened()!} />
 				</FrameColumn>
 			)}
 		</TemplateFrame>

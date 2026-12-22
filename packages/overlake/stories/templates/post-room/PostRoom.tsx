@@ -1,39 +1,36 @@
 import type { SpaElement } from "@atom.io/spa"
-import { useGetter, useSetter } from "@atom.io/spa"
-import { getState, setState } from "atom.io"
+import { useGetter } from "@atom.io/spa"
+import { setState } from "atom.io"
 
-import { FilterLine } from "../kit/FilterLine.tsx"
 import { FrameColumn } from "../kit/FrameColumn.tsx"
-import type { FrameCommand, FrameHint } from "../kit/TemplateFrame.tsx"
-import { TemplateFrame } from "../kit/TemplateFrame.tsx"
-import type { View } from "./post-state.ts"
+import { MOVE, useRecords } from "../kit/record-list.ts"
+import type {
+	FrameChoice,
+	FrameCommand,
+	FrameHint,
+} from "../kit/TemplateFrame.tsx"
+import { countOf, TemplateFrame, turning } from "../kit/TemplateFrame.tsx"
+import { ViewFilters } from "../kit/ViewFilters.tsx"
 import {
-	FACETS,
+	letterList,
 	lettersAtom,
 	markDone,
-	openLetter,
 	postChoosingAtom,
-	postCursorAtom,
-	postFiltersAtom,
-	postFindAtom,
-	postNoteAtom,
+	postFind,
 	postFutureAtom,
-	postOpenAtom,
+	postNoteAtom,
 	postPastAtom,
 	postReplyAtom,
-	postViewAtom,
+	postViews,
 	putOff,
 	redo,
 	resetPost,
-	shownLettersSelector,
-	stepCursor,
+	showView,
 	throwOut,
 	toggleStar,
 	toggleUnread,
-	showView,
 	undo,
 	unreadSelector,
-	VIEWS,
 	WHEN,
 } from "./post-state.ts"
 import { PostLetter } from "./PostLetter.tsx"
@@ -62,14 +59,10 @@ import { PostPerson } from "./PostPerson.tsx"
 export function PostRoom(props: { open?: boolean }): SpaElement {
 	resetPost(props.open)
 
-	const getView = useGetter(postViewAtom)
-	const getFilters = useGetter(postFiltersAtom)
-	const setFilters = useSetter(postFiltersAtom)
-	const getFind = useGetter(postFindAtom)
-	const setFind = useSetter(postFindAtom)
-	const getOpen = useGetter(postOpenAtom)
+	const getView = useGetter(postViews.view)
+	const letters = useRecords(letterList)
+	const { getOpen } = letters
 	const getLetters = useGetter(lettersAtom)
-	const getShown = useGetter(shownLettersSelector)
 	const getUnread = useGetter(unreadSelector)
 	const getChoosing = useGetter(postChoosingAtom)
 	const getNote = useGetter(postNoteAtom)
@@ -78,71 +71,24 @@ export function PostRoom(props: { open?: boolean }): SpaElement {
 	const getFuture = useGetter(postFutureAtom)
 
 	const opened = () => getLetters().find((letter) => letter.id === getOpen())
-	const find = (): void => {
-		setFind((now) => ({ ...now, open: true, typing: now.kept }))
-	}
-
-	const writing = (): string | undefined =>
-		getReply() === undefined ? undefined : `an answer is being written`
-	const shut = (): string | undefined =>
-		getOpen() === undefined ? `no letter is open` : undefined
+	const writing = (): string | false =>
+		getReply() !== undefined && `an answer is being written`
 	const commands = (): FrameCommand[] => [
-		{
-			id: `find`,
-			name: `find letters`,
-			brief: `find`,
-			group: `box`,
-			keys: [`/`],
-			icon: `search`,
-			run: find,
-		},
-		{
-			id: `next`,
-			name: `next letter`,
-			group: `box`,
-			role: `down`,
-			run: () => stepCursor(1),
-		},
-		{
-			id: `previous`,
-			name: `letter before`,
-			group: `box`,
-			role: `up`,
-			run: () => stepCursor(-1),
-		},
-		{
-			id: `open`,
-			name: `open the letter`,
-			brief: `open`,
-			group: `letter`,
-			keys: [`Enter`],
-			off: getOpen() === undefined ? undefined : `it is open`,
-			run: () => openLetter(getState(postCursorAtom).id),
-		},
-		{
-			id: `close`,
-			name: `back to the box`,
-			brief: `close`,
-			group: `letter`,
-			keys: [`Escape`],
-			icon: `back`,
-			off: shut(),
-			run: () => openLetter(undefined),
-		},
+		...letters.commands({ one: `letter`, place: `box` }),
 		{
 			id: `answer`,
-			name: `answer`,
+			label: `answer`,
 			group: `letter`,
 			keys: [`r`],
 			icon: `edit`,
 			words: [`reply`, `write`],
-			off: shut() ?? writing(),
+			off: (getOpen() === undefined && `no letter is open`) || writing(),
 			run: () => setState(postReplyAtom, ``),
 		},
 		{
 			id: `done`,
-			name: `done with it`,
-			brief: `done`,
+			label: `done`,
+			title: `done with it`,
 			group: `letter`,
 			keys: [`f`],
 			icon: `check`,
@@ -152,8 +98,8 @@ export function PostRoom(props: { open?: boolean }): SpaElement {
 		},
 		{
 			id: `later`,
-			name: `put it off`,
-			brief: `later`,
+			label: `later`,
+			title: `put it off`,
 			group: `letter`,
 			keys: [`b`],
 			icon: `clock`,
@@ -163,8 +109,8 @@ export function PostRoom(props: { open?: boolean }): SpaElement {
 		},
 		{
 			id: `throw-out`,
-			name: `throw it out`,
-			brief: `throw out`,
+			label: `throw out`,
+			title: `throw it out`,
 			group: `letter`,
 			role: `remove`,
 			icon: `delete`,
@@ -174,8 +120,8 @@ export function PostRoom(props: { open?: boolean }): SpaElement {
 		},
 		{
 			id: `star`,
-			name: `star it`,
-			brief: `star`,
+			label: `star`,
+			title: `star it`,
 			group: `letter`,
 			keys: [`g`],
 			icon: `favorite`,
@@ -184,8 +130,8 @@ export function PostRoom(props: { open?: boolean }): SpaElement {
 		},
 		{
 			id: `unread`,
-			name: `mark it unread`,
-			brief: `unread`,
+			label: `unread`,
+			title: `mark it unread`,
 			group: `letter`,
 			keys: [`u`],
 			icon: `mail`,
@@ -193,80 +139,54 @@ export function PostRoom(props: { open?: boolean }): SpaElement {
 		},
 		{
 			id: `undo`,
-			name: `undo`,
+			label: `undo`,
 			group: `box`,
 			role: `undo`,
 			icon: `undo`,
-			off: getPast().length === 0 ? `nothing has been done` : undefined,
+			off: getPast().length === 0 && `nothing has been done`,
 			run: undo,
 		},
 		{
 			id: `redo`,
-			name: `do it again`,
-			brief: `redo`,
+			label: `redo`,
+			title: `do it again`,
 			group: `box`,
 			role: `redo`,
 			icon: `redo`,
 			words: [`redo`],
-			off: getFuture().length === 0 ? `nothing was undone` : undefined,
+			off: getFuture().length === 0 && `nothing was undone`,
 			run: redo,
 		},
 	]
 	const hints = (): FrameHint[] =>
 		getOpen() === undefined
-			? [
-					`find`,
-					{ of: [`previous`, `next`], say: `move` },
-					`open`,
-					`done`,
-					`later`,
-					{ of: [`frame:view-before`, `frame:view-next`], say: `turn` },
-				]
+			? [`find`, MOVE, `open`, `done`, `later`, turning(`turn`)]
 			: [`answer`, `done`, `later`, `throw-out`, `undo`, `close`]
 	const acts = (): string[] =>
 		getOpen() === undefined ? [`find`, `undo`] : [`close`, `done`, `later`]
 
+	const choice = (): FrameChoice | undefined =>
+		getChoosing()
+			? {
+					label: `back in the box`,
+					options: WHEN,
+					onPick: putOff,
+					onLeave: () => {
+						setState(postChoosingAtom, false)
+					},
+				}
+			: undefined
+
 	return (
 		<TemplateFrame
 			title="post room"
-			views={[...VIEWS]}
+			views={postViews.names}
 			view={getView()}
-			onView={(view) => {
-				showView(view as View)
-			}}
-			filters={
-				<FilterLine
-					facets={[
-						{
-							name: `read`,
-							value: getFilters().read,
-							options: [...FACETS.read],
-							onChoose: (read) => {
-								setFilters((now) => ({ ...now, read }))
-							},
-						},
-						{
-							name: `star`,
-							value: getFilters().star,
-							options: [...FACETS.star],
-							onChoose: (star) => {
-								setFilters((now) => ({ ...now, star }))
-							},
-						},
-					]}
-					onClear={() => {
-						setFilters({ read: `any`, star: `any` })
-					}}
-				/>
-			}
+			onView={showView}
+			filters={<ViewFilters of={postViews} />}
 			said={
 				<>
-					<b>{getView()}</b>
-					<span>
-						{getShown().length === 1
-							? `1 letter`
-							: `${getShown().length} letters`}
-					</span>
+					<span>{countOf(letters.getShown().length, `letter`)}</span>
 					{getUnread()[getView()] > 0 ? (
 						<span>{getUnread()[getView()]} unread</span>
 					) : null}
@@ -276,37 +196,8 @@ export function PostRoom(props: { open?: boolean }): SpaElement {
 			commands={commands()}
 			hints={hints()}
 			acts={acts()}
-			ask={
-				getFind().open
-					? {
-							label: `find`,
-							placeholder: `a name, or words from a letter`,
-							value: getFind().typing,
-							onInput: (typing) => {
-								setFind((now) => ({ ...now, typing }))
-							},
-							onEnd: (keep) => {
-								setFind((now) => ({
-									open: false,
-									typing: ``,
-									kept: keep ? now.typing.trim() : now.kept,
-								}))
-							},
-						}
-					: undefined
-			}
-			choice={
-				getChoosing()
-					? {
-							label: `back in the box`,
-							options: WHEN,
-							onPick: putOff,
-							onLeave: () => {
-								setState(postChoosingAtom, false)
-							},
-						}
-					: undefined
-			}
+			find={postFind}
+			choice={choice()}
 		>
 			<FrameColumn label="Letters" front={getOpen() === undefined} weight={2}>
 				<PostList />

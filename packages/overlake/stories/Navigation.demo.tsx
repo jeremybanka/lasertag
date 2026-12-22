@@ -452,7 +452,7 @@ export function AppBarDemo(): SpaElement {
 					{ icon: `delete`, label: `delete`, disabled: true },
 				]}
 				menu={[
-					{ label: `mark read`, onClick: say(`mark read`) },
+					{ label: `read all`, onClick: say(`read all`) },
 					{ label: `folders`, onClick: say(`folders`) },
 					{ label: `settings`, onClick: say(`settings`) },
 				]}

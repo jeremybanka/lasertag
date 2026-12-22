@@ -1,6 +1,6 @@
 import type { SpaElement } from "@atom.io/spa"
 
-import { keyShortcut } from "../../../src/foundations/index.ts"
+import { keyShortcut, titleOf, whyOff } from "../../../src/foundations/index.ts"
 import { MetroIcon } from "../../../src/MetroIcon.tsx"
 import { tilt } from "../../../src/tilt.ts"
 import css from "./CommandTile.module.css"
@@ -36,6 +36,8 @@ export function CommandTile(props: {
 	/** The other button, or a finger held on it. */
 	onAsk?: (() => void) | undefined
 }): SpaElement {
+	const said = (): string | undefined =>
+		props.command === undefined ? undefined : titleOf(props.command)
 	return (
 		<button
 			class={css.class}
@@ -44,8 +46,12 @@ export function CommandTile(props: {
 			data-size={props.size}
 			data-empty={props.command === undefined ? `` : undefined}
 			data-marked={props.marked ? `` : undefined}
-			title={props.command?.off ?? props.command?.name ?? props.label}
-			aria-label={props.label ?? props.command?.name}
+			title={
+				(props.command === undefined ? undefined : whyOff(props.command)) ??
+				said() ??
+				props.label
+			}
+			aria-label={props.label ?? said()}
 			aria-keyshortcuts={keyShortcut(
 				props.shifted ? `shift ${props.figure}` : props.figure,
 			)}
@@ -72,9 +78,7 @@ export function CommandTile(props: {
 				</tile-icon>
 			)}
 			{props.size === `bar` && props.command?.icon !== undefined ? null : (
-				<span>
-					{props.say ?? props.command?.brief ?? props.command?.name ?? ``}
-				</span>
+				<span>{props.say ?? props.command?.label ?? ``}</span>
 			)}
 		</button>
 	)

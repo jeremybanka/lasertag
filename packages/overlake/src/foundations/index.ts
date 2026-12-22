@@ -14,6 +14,7 @@ export type { Binding, Surface } from "./surface.ts"
 export type { Command, CommandRole, Hotbar } from "./commands.ts"
 export {
 	asksToPin,
+	checkCommands,
 	commandFor,
 	commandKeys,
 	EMPTY_HOTBAR,
@@ -28,10 +29,12 @@ export {
 	pin,
 	readHotbar,
 	ROLE_KEYS,
+	runCommand,
 	slotFor,
 	slotKey,
-	strayKeys,
+	titleOf,
 	unpin,
+	whyOff,
 } from "./commands.ts"
 export type { ContainOptions, KeepKeysOptions } from "./focus.ts"
 export {

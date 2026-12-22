@@ -195,6 +195,21 @@ test.describe(`dispatch`, () => {
 		expect(await rows.count()).toBeGreaterThan(100)
 	})
 
+	test(`a field pressed beside the list is set on the issue it is of, wherever the cursor is`, async ({
+		page,
+	}) => {
+		await open(page, `dispatch`, 1440)
+		const rows = page.locator(`dispatch-row`)
+		await rows.nth(1).click()
+		const id = await rows.nth(1).getAttribute(`data-id`)
+		// On its way to the issue, the pointer goes over another row.
+		await rows.nth(4).hover()
+		await page.locator(`dispatch-detail dd button`).first().click()
+		await expect(page.locator(`frame-choice small`)).toHaveText(
+			new RegExp(`status: ${id}`, `i`),
+		)
+	})
+
 	test(`the board shows whole columns, and brings the cursor's column into view`, async ({
 		page,
 	}) => {
@@ -294,6 +309,25 @@ test.describe(`goods yard`, () => {
 			`data-id`,
 			cursor ?? ``,
 		)
+	})
+
+	test(`the cursor stays on something in view when a filter or words hide its row`, async ({
+		page,
+	}) => {
+		await open(page, `goods-yard`, 1440)
+		const rows = page.locator(`ledger-table li[data-id]`)
+		const cursor = page.locator(`ledger-table li[data-cursor]`)
+		await page.keyboard.press(`j`)
+		await page.getByRole(`button`, { name: `state: any` }).click()
+		await page.getByRole(`menuitem`, { name: `cancelled` }).click()
+		await expect(page.locator(`dialog[open]`)).toHaveCount(0)
+		await expect(cursor).toHaveCount(1)
+		const last = (await rows.last().getAttribute(`data-id`)) ?? ``
+		await page.keyboard.press(`/`)
+		await page.keyboard.type(last)
+		await page.keyboard.press(`Enter`)
+		await expect(cursor).toHaveAttribute(`data-id`, last)
+		await expect(page.locator(`frame-said`)).toContainText(`“${last}”`)
 	})
 
 	test(`f sends the picked orders forward, and t sets their state from the bar`, async ({

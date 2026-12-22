@@ -1,5 +1,10 @@
-import { atom, atomFamily, getState, selector, setState } from "atom.io"
+import { atom, getState, selector, setState } from "atom.io"
 
+import { finder, findLine } from "../kit/find-line.ts"
+import type { RecordList } from "../kit/record-list.ts"
+import { recordList } from "../kit/record-list.ts"
+import type { Facets } from "../kit/saved-views.ts"
+import { savedViews } from "../kit/saved-views.ts"
 import type {
 	Customer,
 	Good,
@@ -17,11 +22,9 @@ import {
 	REVIEW_STATES,
 } from "./yard-data.ts"
 
-/** The shop's four books, each a pivot item with its own filters. */
-export const VIEWS = [`orders`, `goods`, `customers`, `reviews`] as const
-export type View = (typeof VIEWS)[number]
+export type View = `customers` | `goods` | `orders` | `reviews`
 
-export const FACETS: Record<View, Record<string, readonly string[]>> = {
+const FACETS: Record<View, Facets> = {
 	orders: {
 		state: [`any`, ...ORDER_STATES],
 		since: [`any`, `today`, `7 days`, `30 days`],
@@ -41,6 +44,27 @@ export const FACETS: Record<View, Record<string, readonly string[]>> = {
 	},
 }
 
+/** The shop's four books, each a pivot item with its own filters. */
+export const yardViews = savedViews<View, string>({
+	key: `yard`,
+	views: { orders: {}, goods: {}, customers: {}, reviews: {} },
+	facets: (view) => FACETS[view],
+	onChange: () => {
+		bookInView().keep()
+	},
+})
+
+/** Words to find a record by, in whichever book is open. */
+export const yardFind = findLine({
+	key: `yard`,
+	title: `find records`,
+	placeholder: `a name, a number, a word`,
+	group: `book`,
+	onEnd: () => {
+		bookInView().keep()
+	},
+})
+
 /** Fewer than this many left, and a good is running low. */
 export const LOW = 12
 
@@ -49,75 +73,11 @@ export const yardAtom = atom<Yard>({
 	default: { goods: [], customers: [], orders: [], reviews: [] },
 })
 
-export const yardViewAtom = atom<View>({ key: `yardView`, default: `orders` })
-
-const yardFiltersAtoms = atomFamily<Record<string, string>, View>({
-	key: `yardFilters`,
-	default: (view) =>
-		Object.fromEntries(
-			Object.entries(FACETS[view]).map(([name, options]) => [
-				name,
-				options[0] ?? `any`,
-			]),
-		),
-})
-
-export const viewFiltersSelector = selector<Record<string, string>>({
-	key: `yardViewFilters`,
-	get: ({ get }) => get(yardFiltersAtoms, get(yardViewAtom)),
-})
-
-export type Cursor = { id: string | undefined; by: `keys` | `pointer` }
-
-const yardCursorAtoms = atomFamily<Cursor, View>({
-	key: `yardCursor`,
-	default: { id: undefined, by: `keys` },
-})
-const yardOpenAtoms = atomFamily<string | undefined, View>({
-	key: `yardOpen`,
-	default: undefined,
-})
-const yardSelectionAtoms = atomFamily<string[], View>({
-	key: `yardSelection`,
-	default: [],
-})
-
-export const viewCursorSelector = selector<Cursor>({
-	key: `yardViewCursor`,
-	get: ({ get }) => get(yardCursorAtoms, get(yardViewAtom)),
-})
-export const viewOpenSelector = selector<string | undefined>({
-	key: `yardViewOpen`,
-	get: ({ get }) => get(yardOpenAtoms, get(yardViewAtom)),
-})
-export const viewSelectionSelector = selector<readonly string[]>({
-	key: `yardViewSelection`,
-	get: ({ get }) => get(yardSelectionAtoms, get(yardViewAtom)),
-})
-
-/** Words typed in the bar to find a record by, in whichever book is open. */
-export const yardFindAtom = atom<{
-	open: boolean
-	typing: string
-	kept: string
-}>({
-	key: `yardFind`,
-	default: { open: false, typing: ``, kept: `` },
-})
-
 /** What the bar is asking about: an order's state, for some orders. */
 export const yardChoiceAtom = atom<readonly string[] | undefined>({
 	key: `yardChoice`,
 	default: undefined,
 })
-
-function wordsOf(): string[] {
-	const find = getState(yardFindAtom)
-	return (find.open ? find.typing : find.kept)
-		.toLowerCase()
-		.split(/\s+/)
-		.filter(Boolean)
-}
 
 /** How much each customer has spent, in cents, and how many orders. */
 export const spendingSelector = selector<
@@ -146,13 +106,12 @@ const OVER: Record<string, number> = {
 	"over €300": 30_000,
 }
 
-export const shownOrdersSelector = selector<Order[]>({
+const shownOrdersSelector = selector<Order[]>({
 	key: `yardShownOrders`,
 	get: ({ get }) => {
-		const filters = get(yardFiltersAtoms, `orders`)
+		const filters = get(yardViews.filtersOf, `orders`)
 		const yard = get(yardAtom)
-		get(yardFindAtom)
-		const words = wordsOf()
+		const found = finder(get(yardFind.text))
 		return yard.orders.filter((order) => {
 			if (filters[`state`] !== `any` && order.state !== filters[`state`])
 				return false
@@ -162,18 +121,16 @@ export const shownOrdersSelector = selector<Order[]>({
 			if (over !== undefined && order.total <= over) return false
 			const name =
 				yard.customers.find((each) => each.id === order.customer)?.name ?? ``
-			const said = `${order.id} ${name}`.toLowerCase()
-			return words.every((word) => said.includes(word))
+			return found(`${order.id} ${name}`)
 		})
 	},
 })
 
-export const shownGoodsSelector = selector<Good[]>({
+const shownGoodsSelector = selector<Good[]>({
 	key: `yardShownGoods`,
 	get: ({ get }) => {
-		const filters = get(yardFiltersAtoms, `goods`)
-		get(yardFindAtom)
-		const words = wordsOf()
+		const filters = get(yardViews.filtersOf, `goods`)
+		const found = finder(get(yardFind.text))
 		return get(yardAtom).goods.filter((good) => {
 			if (filters[`kind`] !== `any` && good.kind !== filters[`kind`])
 				return false
@@ -184,19 +141,17 @@ export const shownGoodsSelector = selector<Good[]>({
 				return false
 			}
 			if (filters[`stock`] === `none` && good.stock !== 0) return false
-			const said = `${good.id} ${good.name}`.toLowerCase()
-			return words.every((word) => said.includes(word))
+			return found(`${good.id} ${good.name}`)
 		})
 	},
 })
 
-export const shownCustomersSelector = selector<Customer[]>({
+const shownCustomersSelector = selector<Customer[]>({
 	key: `yardShownCustomers`,
 	get: ({ get }) => {
-		const filters = get(yardFiltersAtoms, `customers`)
+		const filters = get(yardViews.filtersOf, `customers`)
 		const spending = get(spendingSelector)
-		get(yardFindAtom)
-		const words = wordsOf()
+		const found = finder(get(yardFind.text))
 		return get(yardAtom)
 			.customers.filter((customer) => {
 				if (filters[`group`] !== `any` && customer.group !== filters[`group`]) {
@@ -209,8 +164,7 @@ export const shownCustomersSelector = selector<Customer[]>({
 				) {
 					return false
 				}
-				const said = `${customer.name} ${customer.town}`.toLowerCase()
-				return words.every((word) => said.includes(word))
+				return found(`${customer.name} ${customer.town}`)
 			})
 			.sort(
 				(a, b) =>
@@ -219,13 +173,12 @@ export const shownCustomersSelector = selector<Customer[]>({
 	},
 })
 
-export const shownReviewsSelector = selector<Review[]>({
+const shownReviewsSelector = selector<Review[]>({
 	key: `yardShownReviews`,
 	get: ({ get }) => {
-		const filters = get(yardFiltersAtoms, `reviews`)
+		const filters = get(yardViews.filtersOf, `reviews`)
 		const yard = get(yardAtom)
-		get(yardFindAtom)
-		const words = wordsOf()
+		const found = finder(get(yardFind.text))
 		return yard.reviews.filter((review) => {
 			if (filters[`state`] !== `any` && review.state !== filters[`state`])
 				return false
@@ -237,106 +190,35 @@ export const shownReviewsSelector = selector<Review[]>({
 			}
 			const good =
 				yard.goods.find((each) => each.id === review.good)?.name ?? ``
-			const said = `${good} ${review.text}`.toLowerCase()
-			return words.every((word) => said.includes(word))
+			return found(`${good} ${review.text}`)
 		})
 	},
 })
 
-/** The ids of the records in view, in the order the cursor walks them. */
-function shownIds(view: View): string[] {
-	switch (view) {
-		case `orders`:
-			return getState(shownOrdersSelector).map((order) => order.id)
-		case `goods`:
-			return getState(shownGoodsSelector).map((good) => good.id)
-		case `customers`:
-			return getState(shownCustomersSelector).map((customer) => customer.id)
-		case `reviews`:
-			return getState(shownReviewsSelector).map((review) => review.id)
-	}
+/** The four books: each keeps its own cursor, open record and selection. */
+export const BOOKS = {
+	orders: recordList<Order>({ key: `yardOrders`, shown: shownOrdersSelector }),
+	goods: recordList<Good>({ key: `yardGoods`, shown: shownGoodsSelector }),
+	customers: recordList<Customer>({
+		key: `yardCustomers`,
+		shown: shownCustomersSelector,
+	}),
+	reviews: recordList<Review>({
+		key: `yardReviews`,
+		shown: shownReviewsSelector,
+	}),
 }
 
-export function resetYard(view: View = `orders`): void {
+function bookInView(): RecordList {
+	return BOOKS[getState(yardViews.view)]
+}
+
+export function resetYard(view?: View): void {
 	setState(yardAtom, makeYard())
-	setState(yardViewAtom, view)
-	for (const each of VIEWS) {
-		setState(
-			yardFiltersAtoms,
-			each,
-			Object.fromEntries(
-				Object.entries(FACETS[each]).map(([name, options]) => [
-					name,
-					options[0] ?? `any`,
-				]),
-			),
-		)
-		setState(yardCursorAtoms, each, { id: shownIds(each)[0], by: `keys` })
-		setState(yardOpenAtoms, each, undefined)
-		setState(yardSelectionAtoms, each, [])
-	}
-	setState(yardFindAtom, { open: false, typing: ``, kept: `` })
+	yardViews.reset(view)
+	yardFind.reset()
+	for (const book of Object.values(BOOKS)) book.reset()
 	setState(yardChoiceAtom, undefined)
-}
-
-export function setFacet(name: string, value: string): void {
-	const view = getState(yardViewAtom)
-	setState(yardFiltersAtoms, view, (now) => ({ ...now, [name]: value }))
-}
-
-export function clearFilters(): void {
-	const view = getState(yardViewAtom)
-	setState(
-		yardFiltersAtoms,
-		view,
-		Object.fromEntries(
-			Object.entries(FACETS[view]).map(([name, options]) => [
-				name,
-				options[0] ?? `any`,
-			]),
-		),
-	)
-}
-
-export function pointAt(id: string): void {
-	setState(yardCursorAtoms, getState(yardViewAtom), { id, by: `pointer` })
-}
-
-export function stepCursor(step: number): void {
-	const view = getState(yardViewAtom)
-	const ids = shownIds(view)
-	if (ids.length === 0) return
-	const at = ids.indexOf(getState(yardCursorAtoms, view).id ?? ``)
-	const id =
-		ids[Math.max(0, Math.min(ids.length - 1, (at === -1 ? 0 : at) + step))]
-	setState(yardCursorAtoms, view, { id, by: `keys` })
-	if (getState(yardOpenAtoms, view) !== undefined)
-		setState(yardOpenAtoms, view, id)
-}
-
-export function openRecord(id: string | undefined): void {
-	setState(yardOpenAtoms, getState(yardViewAtom), (open) =>
-		id === undefined || open === id ? undefined : id,
-	)
-}
-
-export function toggleSelected(id: string): void {
-	setState(yardSelectionAtoms, getState(yardViewAtom), (now) =>
-		now.includes(id) ? now.filter((each) => each !== id) : [...now, id],
-	)
-}
-
-export function letGo(): void {
-	setState(yardSelectionAtoms, getState(yardViewAtom), [])
-}
-
-/** The selection, or else the cursor's record, of the book in view. */
-export function actedOn(): string[] {
-	const view = getState(yardViewAtom)
-	const selected = getState(yardSelectionAtoms, view)
-	if (selected.length > 0) return [...selected]
-	const id = getState(yardCursorAtoms, view).id
-	return id === undefined ? [] : [id]
 }
 
 export function setOrderState(ids: readonly string[], state: OrderState): void {
@@ -346,7 +228,7 @@ export function setOrderState(ids: readonly string[], state: OrderState): void {
 			ids.includes(order.id) ? { ...order, state } : order,
 		),
 	}))
-	setState(yardSelectionAtoms, `orders`, [])
+	BOOKS.orders.letGo()
 }
 
 export function setReviewState(
@@ -359,7 +241,7 @@ export function setReviewState(
 			ids.includes(review.id) ? { ...review, state } : review,
 		),
 	}))
-	setState(yardSelectionAtoms, `reviews`, [])
+	BOOKS.reviews.letGo()
 }
 
 export function saveGood(good: Good): void {

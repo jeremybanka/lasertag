@@ -66,8 +66,9 @@ overlake is specific about wording, and the components assume you follow it.
 - **Check boxes** keep to one or two lines of text.
 - **Toasts** have a bold title and a plain subtitle; anything longer is cut
   off. They are for things that ask for action, used sparingly.
-- **A button's label** is one word or two, never more: `throw out`, `mark read`.
-  What it does to what is said around it, or in full where a pointer rests.
+- **A button's label** is one word or two, never more: `throw out`, `read all`.
+  What it does it to is said around it. A command says the rest in its `title`,
+  which the palette, a resting pointer and a screen reader have in full.
   A row or a tile that opens something is content, and not held to it.
 - A disabled control disables its label too.
 
@@ -130,7 +131,8 @@ so is the content itself.
 
 Some keys mean one thing in every application. They are given by a command's
 `role`, in `overlake/foundations`, and no application gives one another
-meaning. A template that does will not start.
+meaning. A template that does will not start: `checkCommands` finds it, and a
+label of more than two words as well.
 
 | Keys                    | What they do                                        |
 | ----------------------- | --------------------------------------------------- |

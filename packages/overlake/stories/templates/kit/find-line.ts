@@ -1,0 +1,95 @@
+import { atom, getState, selector, setState } from "atom.io"
+
+import type { FrameAsk, FrameCommand } from "./frame-state.ts"
+
+/** Words typed in the bar to find something by, and those that were kept. */
+type FindState = { open: boolean; typing: string; kept: string }
+
+const NOTHING: FindState = { open: false, typing: ``, kept: `` }
+
+/** A line on the bar to find things by: see `findLine`. */
+export type FindLine = ReturnType<typeof findLine>
+
+/**
+ * A line on the bar that narrows what is in view to some words: its state,
+ * and the command that opens it, which is `/`. Give it to the frame, as
+ * `find`, and the frame draws the line, has the command, and says on the bar
+ * what was kept.
+ *
+ * `text` is what to narrow by: what is being typed while the line is open,
+ * so the view follows it, and what was kept once it is not. Escape takes
+ * back what was typed.
+ */
+export function findLine(config: {
+	key: string
+	/** What the button says, and the word before the line: `find`. */
+	label?: string
+	/** The command in full: `find letters`. */
+	title: string
+	placeholder: string
+	/** What the command is about, for the palette. */
+	group: string
+	/** More words to find the command by. */
+	words?: readonly string[]
+	/** What is in view may be something else now. */
+	onEnd?: () => void
+}) {
+	const { key, label = `find`, title, placeholder, group } = config
+	const state = atom<FindState>({ key: `${key}Find`, default: NOTHING })
+	const text = selector<string>({
+		key: `${key}FindText`,
+		get: ({ get }) => {
+			const { open, typing, kept } = get(state)
+			return open ? typing : kept
+		},
+	})
+	const command: FrameCommand = {
+		id: label,
+		label,
+		title,
+		group,
+		keys: [`/`],
+		icon: `search`,
+		words: config.words,
+		run: () => {
+			setState(state, ({ kept }) => ({ open: true, typing: kept, kept }))
+		},
+	}
+	return {
+		state,
+		text,
+		command,
+		/** What the frame asks, while the line is open. */
+		ask: ({ open, typing }: FindState): FrameAsk | undefined =>
+			open
+				? {
+						label,
+						placeholder,
+						value: typing,
+						onInput: (now) => {
+							setState(state, ({ kept }) => ({ open: true, typing: now, kept }))
+						},
+						onEnd: (keep) => {
+							const now = getState(state)
+							setState(state, {
+								...NOTHING,
+								kept: keep ? now.typing.trim() : now.kept,
+							})
+							config.onEnd?.()
+						},
+					}
+				: undefined,
+		reset: (): void => {
+			setState(state, NOTHING)
+		},
+	}
+}
+
+/** Whether something said has every one of the words typed. */
+export function finder(text: string): (said: string) => boolean {
+	const words = text.toLowerCase().split(/\s+/).filter(Boolean)
+	return (said) => {
+		const lower = said.toLowerCase()
+		return words.every((word) => lower.includes(word))
+	}
+}

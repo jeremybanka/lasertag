@@ -1,19 +1,38 @@
 import { atom, getState, selector, setState } from "atom.io"
 
+import { finder, findLine } from "../kit/find-line.ts"
+import { recordList } from "../kit/record-list.ts"
+import { savedViews } from "../kit/saved-views.ts"
 import type { Letter } from "./post-data.ts"
 import { makeLetters } from "./post-data.ts"
 
 /**
  * The split box: what is from people who matter first, the rest after, and
- * then what was put off and what is done with.
+ * then what was put off and what is done with. A letter is in only one of
+ * them, so turning to another closes the one that is open.
  */
-export const VIEWS = [`important`, `other`, `later`, `done`] as const
-export type View = (typeof VIEWS)[number]
+export const postViews = savedViews({
+	key: `post`,
+	views: { important: {}, other: {}, later: {}, done: {} },
+	facets: {
+		read: [`any`, `unread`, `read`],
+		star: [`any`, `starred`],
+	},
+	onChange: () => {
+		letterList.keep()
+	},
+})
+export type View = (typeof postViews.names)[number]
 
-export const FACETS = {
-	read: [`any`, `unread`, `read`],
-	star: [`any`, `starred`],
-} as const
+export const postFind = findLine({
+	key: `post`,
+	title: `find letters`,
+	placeholder: `a name, or words from a letter`,
+	group: `box`,
+	onEnd: () => {
+		letterList.keep()
+	},
+})
 
 export const WHEN = [
 	`later today`,
@@ -23,34 +42,6 @@ export const WHEN = [
 ] as const
 
 export const lettersAtom = atom<Letter[]>({ key: `postLetters`, default: [] })
-export const postViewAtom = atom<View>({
-	key: `postView`,
-	default: `important`,
-})
-export const postFiltersAtom = atom<{ read: string; star: string }>({
-	key: `postFilters`,
-	default: { read: `any`, star: `any` },
-})
-export const postFindAtom = atom<{
-	open: boolean
-	typing: string
-	kept: string
-}>({
-	key: `postFind`,
-	default: { open: false, typing: ``, kept: `` },
-})
-export const postCursorAtom = atom<{
-	id: string | undefined
-	by: `keys` | `pointer`
-}>({
-	key: `postCursor`,
-	default: { id: undefined, by: `keys` },
-})
-export const postOpenAtom = atom<string | undefined>({
-	key: `postOpen`,
-	default: undefined,
-})
-
 /** A remind-me being chosen, over the bar. */
 export const postChoosingAtom = atom<boolean>({
 	key: `postChoosing`,
@@ -85,16 +76,12 @@ function remember(): void {
 	setState(postFutureAtom, [])
 }
 
-export const shownLettersSelector = selector<Letter[]>({
+const shownLettersSelector = selector<Letter[]>({
 	key: `postShown`,
 	get: ({ get }) => {
-		const view = get(postViewAtom)
-		const filters = get(postFiltersAtom)
-		const find = get(postFindAtom)
-		const words = (find.open ? find.typing : find.kept)
-			.toLowerCase()
-			.split(/\s+/)
-			.filter(Boolean)
+		const view = get(postViews.view)
+		const filters = get(postViews.filters)
+		const found = finder(get(postFind.text))
 		return get(lettersAtom).filter((letter) => {
 			if (view === `important` && (letter.place !== `box` || !letter.important))
 				return false
@@ -105,10 +92,18 @@ export const shownLettersSelector = selector<Letter[]>({
 			if (filters.read === `unread` && !letter.unread) return false
 			if (filters.read === `read` && letter.unread) return false
 			if (filters.star === `starred` && !letter.starred) return false
-			const said =
-				`${letter.from} ${letter.subject} ${letter.body.join(` `)}`.toLowerCase()
-			return words.every((word) => said.includes(word))
+			return found(`${letter.from} ${letter.subject} ${letter.body.join(` `)}`)
 		})
+	},
+})
+
+/** Opening a letter reads it; and an answer is only to the one that is open. */
+export const letterList = recordList<Letter>({
+	key: `post`,
+	shown: shownLettersSelector,
+	onOpen: (id) => {
+		setState(postReplyAtom, undefined)
+		if (id !== undefined) markRead(id)
 	},
 })
 
@@ -136,18 +131,15 @@ export const unreadSelector = selector<Record<View, number>>({
 export function resetPost(open = false): void {
 	const letters = makeLetters()
 	setState(lettersAtom, letters)
-	setState(postViewAtom, `important`)
-	setState(postFiltersAtom, { read: `any`, star: `any` })
-	setState(postFindAtom, { open: false, typing: ``, kept: `` })
+	postViews.reset()
+	postFind.reset()
 	setState(postChoosingAtom, false)
 	setState(postReplyAtom, undefined)
 	setState(postNoteAtom, undefined)
 	setState(postPastAtom, [])
 	setState(postFutureAtom, [])
-	const first = getState(shownLettersSelector)[0]?.id
-	setState(postCursorAtom, { id: first, by: `keys` })
-	setState(postOpenAtom, open ? first : undefined)
-	if (open && first !== undefined) markRead(first)
+	letterList.reset()
+	if (open) letterList.open(getState(letterList.cursor).id)
 }
 
 function markRead(id: string): void {
@@ -158,37 +150,15 @@ function markRead(id: string): void {
 	)
 }
 
-/** Open a letter, which reads it; or close the one that is open. */
-export function openLetter(id: string | undefined): void {
-	setState(postReplyAtom, undefined)
-	setState(postOpenAtom, id)
-	if (id !== undefined) {
-		setState(postCursorAtom, { id, by: `keys` })
-		markRead(id)
-	}
-}
-
-export function stepCursor(step: number): void {
-	const shown = getState(shownLettersSelector)
-	if (shown.length === 0) return
-	const at = shown.findIndex(
-		(letter) => letter.id === getState(postCursorAtom).id,
-	)
-	const next =
-		shown[Math.max(0, Math.min(shown.length - 1, (at === -1 ? 0 : at) + step))]
-	if (next === undefined) return
-	if (getState(postOpenAtom) !== undefined) openLetter(next.id)
-	else setState(postCursorAtom, { id: next.id, by: `keys` })
-}
-
-/** Show a part of the box, from its first letter, with nothing open. */
+/** Show a part of the box, with nothing open. */
 export function showView(view: View): void {
-	setState(postViewAtom, view)
-	setState(postOpenAtom, undefined)
-	setState(postCursorAtom, {
-		id: getState(shownLettersSelector)[0]?.id,
-		by: `keys`,
-	})
+	postViews.show(view)
+	letterList.open(undefined)
+}
+
+/** The letter to do something to: the open one, or else the cursor's. */
+function current(): string | undefined {
+	return getState(letterList.opened) ?? getState(letterList.cursor).id
 }
 
 /**
@@ -196,7 +166,7 @@ export function showView(view: View): void {
  * next: the box is worked through from the top, one letter after another.
  */
 function move(change: (letter: Letter) => Letter, said: string): void {
-	const id = getState(postOpenAtom) ?? getState(postCursorAtom).id
+	const id = current()
 	if (id === undefined) return
 	const shown = getState(shownLettersSelector)
 	const at = shown.findIndex((letter) => letter.id === id)
@@ -207,15 +177,8 @@ function move(change: (letter: Letter) => Letter, said: string): void {
 	)
 	setState(postNoteAtom, said)
 	setState(postReplyAtom, undefined)
-	const wasOpen = getState(postOpenAtom) !== undefined
-	if (next === undefined || next.id === id) {
-		setState(postOpenAtom, undefined)
-		setState(postCursorAtom, { id: undefined, by: `keys` })
-	} else if (wasOpen) {
-		openLetter(next.id)
-	} else {
-		setState(postCursorAtom, { id: next.id, by: `keys` })
-	}
+	if (next === undefined) letterList.open(undefined)
+	letterList.put(next?.id)
 }
 
 export function markDone(): void {
@@ -238,7 +201,7 @@ export function putOff(when: string): void {
 }
 
 export function toggleStar(): void {
-	const id = getState(postOpenAtom) ?? getState(postCursorAtom).id
+	const id = current()
 	remember()
 	setState(lettersAtom, (letters) =>
 		letters.map((letter) =>
@@ -248,7 +211,7 @@ export function toggleStar(): void {
 }
 
 export function toggleUnread(): void {
-	const id = getState(postCursorAtom).id
+	const id = current()
 	remember()
 	setState(lettersAtom, (letters) =>
 		letters.map((letter) =>

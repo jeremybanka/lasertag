@@ -4,6 +4,7 @@ import { describe, test } from "node:test"
 import type { Command } from "../../src/foundations/commands.ts"
 import {
 	asksToPin,
+	checkCommands,
 	commandFor,
 	EMPTY_HOTBAR,
 	findCommands,
@@ -17,9 +18,11 @@ import {
 	readHotbar,
 	ROLE_KEYS,
 	slotFor,
+	runCommand,
 	slotKey,
-	strayKeys,
+	titleOf,
 	unpin,
+	whyOff,
 } from "../../src/foundations/commands.ts"
 import type { KeyPress } from "../../src/foundations/keys.ts"
 
@@ -44,7 +47,7 @@ function command(
 ): Command {
 	return {
 		id,
-		name: id.replaceAll(`-`, ` `),
+		label: id.replaceAll(`-`, ` `),
 		keys,
 		run: () => {
 			ran.push(id)
@@ -100,12 +103,39 @@ describe(`the roles`, () => {
 		assert.equal(commandFor(shifted, [UNDO]), undefined)
 	})
 	test(`a key of a role is found out in a command without it`, () => {
-		assert.deepEqual(strayKeys(LIST), [])
+		assert.deepEqual(checkCommands(LIST), [])
 		const stray = [command(`star`, [`s`]), command(`done`, [`f`, `e`])]
-		assert.deepEqual(strayKeys(stray), [
-			{ id: `star`, key: `s`, role: `down` },
-			{ id: `done`, key: `e`, role: `after` },
+		assert.deepEqual(checkCommands(stray), [
+			`star has s, which is for down`,
+			`done has e, which is for after`,
 		])
+	})
+	test(`so are a label of three words, and an id used twice`, () => {
+		assert.deepEqual(
+			checkCommands([DONE, DONE, command(`mark-all-read`, [])]),
+			[
+				`mark-done is the id of two commands`,
+				`mark-all-read has more than two words for a button: mark all read`,
+			],
+		)
+	})
+})
+
+describe(`a command`, () => {
+	test(`is said in full by its title, or else its label`, () => {
+		assert.equal(titleOf(DONE), `mark done`)
+		assert.equal(titleOf({ ...DONE, title: `done with it` }), `done with it`)
+	})
+	test(`is off only for a reason, and then does nothing`, () => {
+		assert.equal(whyOff({ ...DONE, off: false }), undefined)
+		const off = { ...DONE, off: `it is done` }
+		assert.equal(whyOff(off), `it is done`)
+		ran.length = 0
+		runCommand(off)
+		runCommand(undefined)
+		assert.deepEqual(ran, [])
+		runCommand({ ...DONE, off: false })
+		assert.deepEqual(ran, [`mark-done`])
 	})
 })
 
@@ -163,6 +193,14 @@ describe(`the hotbar`, () => {
 		assert.equal(slotFor(press(`!`, { shiftKey: true })), undefined)
 		assert.equal(slotFor(press(`1`, { altKey: true })), undefined)
 		assert.equal(slotFor(press(`q`)), undefined)
+	})
+	test(`a figure is what is pinned to it, before a command's own key`, () => {
+		const go = command(`go`, [`1`])
+		const list = [go, DONE]
+		assert.equal(commandFor(press(`1`), list), go)
+		assert.equal(commandFor(press(`1`), list, hotbarOf([`mark-done`])), DONE)
+		// Pinned, but not something this application can do: its own key again.
+		assert.equal(commandFor(press(`1`), list, hotbarOf([`gone`])), go)
 	})
 	test(`a command is pinned to one slot only, and trades places`, () => {
 		const bar = hotbarOf([`a`, `b`])

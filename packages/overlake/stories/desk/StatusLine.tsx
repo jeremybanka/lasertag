@@ -2,7 +2,7 @@ import type { SpaElement } from "@atom.io/spa"
 import { onCommit, useGetter, useSetter } from "@atom.io/spa"
 import { setState } from "atom.io"
 
-import { findCommands } from "../../src/foundations/index.ts"
+import { findCommands, titleOf } from "../../src/foundations/index.ts"
 import type { DeskCommand } from "./desk-state.ts"
 import {
 	closeHint,
@@ -28,8 +28,8 @@ import css from "./StatusLine.module.css"
 const LEGEND: { use: string; ids: string[]; keys?: string }[] = [
 	{ use: `say`, ids: [], keys: `\`` },
 	{ use: `move`, ids: [], keys: `wasd` },
-	{ use: `turn`, ids: [`turn to the view before`, `turn to the next view`] },
-	{ use: `zoom`, ids: [`zoom out or in`] },
+	{ use: `turn`, ids: [`view-before`, `view-next`] },
+	{ use: `zoom`, ids: [`zoom`] },
 	{ use: `undo`, ids: [`undo`] },
 	{ use: `redo`, ids: [`redo`] },
 ]
@@ -139,7 +139,7 @@ export function StatusLine(): SpaElement {
 										key={command.id}
 										type="button"
 										tabIndex={-1}
-										aria-label={command.name}
+										aria-label={titleOf(command)}
 										onClick={command.run}
 									>
 										<kbd>{deskKey(command)}</kbd>
@@ -184,7 +184,7 @@ export function StatusLine(): SpaElement {
 							}}
 						>
 							<kbd>{deskKey(command)}</kbd>
-							{command.name}
+							{titleOf(command)}
 						</li>
 					))}
 				</ol>

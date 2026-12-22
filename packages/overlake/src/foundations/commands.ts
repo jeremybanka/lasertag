@@ -73,10 +73,14 @@ export type Command<Icon extends string = string> = {
 	 * remembers commands by it, so it is never a word that is shown.
 	 */
 	id: string
-	/** What it does, in lowercase words: `mark done`, `turn to the next view`. */
-	name: string
-	/** The word for it where there is room for only one, as on the hotbar. */
-	brief?: string | undefined
+	/** What every button for it says: one word or two, `throw out`. */
+	label: string
+	/**
+	 * What it does, in full, where there is room to say it: in the palette, to
+	 * a pointer that rests on its button, and to a screen reader. It is the
+	 * label unless it is given.
+	 */
+	title?: string | undefined
 	/** What it is about, for the palette: `letter`, `box`, `view`. */
 	group?: string | undefined
 	/**
@@ -87,7 +91,7 @@ export type Command<Icon extends string = string> = {
 	/**
 	 * Its own keys, as `lookup` reads them: `f`, `shift n`, `Enter`. The first
 	 * is the one that is shown; the rest are as good, and only quieter. None
-	 * may be a role's: see `strayKeys`.
+	 * may be a role's: see `checkCommands`.
 	 */
 	keys?: readonly string[] | undefined
 	/** Its icon, where it is a button on a phone's bar. */
@@ -96,9 +100,11 @@ export type Command<Icon extends string = string> = {
 	words?: readonly string[] | undefined
 	/**
 	 * Why it cannot be done now. While there is a reason it is still offered,
-	 * with the reason, and its key is still taken; but it does nothing.
+	 * with the reason, and its key is still taken; but it does nothing. So
+	 * that it can be written as `empty && "nothing is here"`, `false` is no
+	 * reason.
 	 */
-	off?: string | undefined
+	off?: string | false | undefined
 	/** For a command that turns something on and off: whether it is on. */
 	on?: boolean | undefined
 	run: () => void
@@ -110,19 +116,44 @@ export function commandKeys(command: Command): readonly string[] {
 	return command.role === undefined ? own : [...ROLE_KEYS[command.role], ...own]
 }
 
+/** What a command does, in full: its title, or else its label. */
+export function titleOf(command: Command): string {
+	return command.title ?? command.label
+}
+
+/** Why a command cannot be done now, or nothing if it can. */
+export function whyOff(command: Command): string | undefined {
+	return command.off || undefined
+}
+
+/** Do a command, if there is one and it can be done now. */
+export function runCommand(command: Command | undefined): void {
+	if (command !== undefined && whyOff(command) === undefined) command.run()
+}
+
 /**
- * The keys a list gives a meaning they do not have: those of a role, taken
- * by a command that has not got that role. There should be none.
+ * What is wrong with a list of commands, each said in a line. There should
+ * be nothing:
+ *
+ * - a key of a role, on a command that has not got that role;
+ * - a label of more than two words;
+ * - an id that two commands have, so that a pin could be either.
  */
-export function strayKeys(
-	commands: readonly Command[],
-): { id: string; key: string; role: CommandRole }[] {
-	return commands.flatMap(({ id, keys = [] }) =>
-		keys.flatMap((key) => {
+export function checkCommands(commands: readonly Command[]): string[] {
+	const ids = new Set<string>()
+	return commands.flatMap(({ id, label, keys = [] }) => {
+		const wrong = keys.flatMap((key) => {
 			const role = ROLES.get(key)
-			return role === undefined ? [] : [{ id, key, role }]
-		}),
-	)
+			return role === undefined
+				? []
+				: [`${id} has ${key}, which is for ${role}`]
+		})
+		if (label.trim().split(/\s+/).length > 2)
+			wrong.push(`${id} has more than two words for a button: ${label}`)
+		if (ids.has(id)) wrong.push(`${id} is the id of two commands`)
+		ids.add(id)
+		return wrong
+	})
 }
 
 /**
@@ -134,11 +165,17 @@ export function strayKeys(
  * With Shift held it is the shifted key first, and then the key itself, so
  * that capitals do no harm; except that a role with Shift is never the role
  * without it. Shift and `z` does not undo where there is nothing to redo.
+ *
+ * Given a hotbar, a figure is what is pinned to it before it is anything else.
  */
 export function commandFor<C extends Command>(
-	event: KeyPress,
+	event: KeyPress & { code?: string | undefined },
 	commands: readonly C[],
+	hotbar: Hotbar = [],
 ): C | undefined {
+	const pinned = hotbar[slotFor(event) ?? -1] ?? undefined
+	const held = commands.find((command) => command.id === pinned)
+	if (held !== undefined) return held
 	const key = keyOf(event)
 	if (key === undefined) return undefined
 	const shifted = `shift ${key}`
@@ -152,7 +189,7 @@ export function commandFor<C extends Command>(
 			commandKeys(command).includes(each),
 		)
 		const found =
-			claiming.find((command) => command.off === undefined) ?? claiming[0]
+			claiming.find((command) => whyOff(command) === undefined) ?? claiming[0]
 		if (found !== undefined) return found
 	}
 	return undefined
@@ -171,7 +208,7 @@ export function keysLeft<C extends Command>(
 	const left = new Map<string, readonly string[]>()
 	for (const command of commands) {
 		const mine = commandKeys(command).filter((key) => !taken.has(key))
-		if (command.off === undefined) for (const key of mine) taken.add(key)
+		if (whyOff(command) === undefined) for (const key of mine) taken.add(key)
 		left.set(command.id, mine)
 	}
 	return left
@@ -231,7 +268,7 @@ function score(needle: string, haystack: string): number | undefined {
 }
 
 /**
- * The commands a query finds, best first, by name, group and words, each
+ * The commands a query finds, best first, by title, group and words, each
  * word of the query in turn. With nothing typed, all of them, as they are.
  */
 export function findCommands<C extends Command>(
@@ -242,7 +279,11 @@ export function findCommands<C extends Command>(
 	if (words.length === 0) return [...commands]
 	const found: { command: C; index: number; score: number }[] = []
 	commands.forEach((command, index) => {
-		const said = [command.name, command.group ?? ``, ...(command.words ?? [])]
+		const said = [
+			titleOf(command),
+			command.group ?? ``,
+			...(command.words ?? []),
+		]
 			.join(` `)
 			.toLowerCase()
 		let total = 0

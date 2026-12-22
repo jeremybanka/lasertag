@@ -2,16 +2,11 @@ import type { SpaElement } from "@atom.io/spa"
 import { onCleanup, useGetter } from "@atom.io/spa"
 import { atom, setState } from "atom.io"
 
-import {
-	dispatchCursorAtom,
-	dispatchOpenAtom,
-	dispatchSelectionAtom,
-	groupsShown,
-	shownIssuesSelector,
-} from "./dispatch-state.ts"
+import { useRecords } from "../kit/record-list.ts"
+import { rowEvents } from "../kit/row-events.ts"
+import { groupsShown, issueList } from "./dispatch-state.ts"
 import css from "./DispatchBoard.module.css"
 import { DispatchRow } from "./DispatchRow.tsx"
-import { rowEvents } from "./row-events.ts"
 
 /** How many whole columns the board has room for, from its own width. */
 const boardRoomAtom = atom<number>({ key: `dispatchBoardRoom`, default: 4 })
@@ -29,12 +24,9 @@ const STEPS = [41, 60, 79]
  * the pair of columns on the desk does.
  */
 export function DispatchBoard(): SpaElement {
-	const getShown = useGetter(shownIssuesSelector)
-	const getCursor = useGetter(dispatchCursorAtom)
-	const getOpen = useGetter(dispatchOpenAtom)
-	const getSelection = useGetter(dispatchSelectionAtom)
+	const { getShown, getCursor, getOpen, getPicked } = useRecords(issueList)
 	const getRoom = useGetter(boardRoomAtom)
-	const rows = rowEvents()
+	const rows = rowEvents(issueList, { picks: true })
 	let observer: ResizeObserver | undefined
 	onCleanup(() => {
 		observer?.disconnect()
@@ -92,7 +84,7 @@ export function DispatchBoard(): SpaElement {
 									board
 									cursor={getCursor().id === issue.id}
 									open={getOpen() === issue.id}
-									selected={getSelection().includes(issue.id)}
+									selected={getPicked().includes(issue.id)}
 								/>
 							))}
 					</ol>

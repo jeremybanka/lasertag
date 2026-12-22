@@ -16,7 +16,9 @@ import {
 	settled,
 	slotFor,
 	slotKey,
+	titleOf,
 	unpin,
+	whyOff,
 } from "../../../src/foundations/index.ts"
 import { SkyWindow } from "../../../src/SkyWindow.tsx"
 import { CommandTile } from "./CommandTile.tsx"
@@ -33,6 +35,11 @@ const MOD = MAC_LIKE ? `⌘` : `ctrl`
 
 /** The figures as a number pad has them: nought is as wide as two. */
 const PAD = [`7`, `8`, `9`, `4`, `5`, `6`, `1`, `2`, `3`, `0`]
+
+/** What a command does, in full, or nothing where there is none. */
+function nameOf(command: FrameCommand | undefined): string {
+	return command === undefined ? `` : titleOf(command)
+}
 
 /** How long after one row the next begins to leave. */
 const FEATHER = 24
@@ -95,7 +102,7 @@ export function FramePalette(props: {
 		props.onLeave()
 	}
 	const take = (command: FrameCommand | undefined): void => {
-		if (command === undefined || command.off !== undefined) return
+		if (command === undefined || whyOff(command) !== undefined) return
 		if (panel !== null) {
 			const rows = panel.querySelectorAll(`ol > li`)
 			const pressed = rows[offered().indexOf(command)] ?? null
@@ -188,7 +195,7 @@ export function FramePalette(props: {
 			<SkyWindow />
 			<label>
 				<span>
-					{pinning() === undefined ? `say` : `pin ${pinning()?.name ?? ``} to`}
+					{pinning() === undefined ? `say` : `pin ${nameOf(pinning())} to`}
 				</span>
 				<input
 					type="text"
@@ -237,7 +244,7 @@ export function FramePalette(props: {
 							key={command.id}
 							role="option"
 							aria-selected={index === getPalette().index}
-							aria-disabled={command.off === undefined ? undefined : true}
+							aria-disabled={whyOff(command) === undefined ? undefined : true}
 							aria-keyshortcuts={
 								commandKeys(command).map(keyShortcut).join(` `) || undefined
 							}
@@ -253,7 +260,7 @@ export function FramePalette(props: {
 							}}
 						>
 							<kbd>{keyShown(commandKeys(command)[0] ?? ``)}</kbd>
-							<span>{command.name}</span>
+							<span>{titleOf(command)}</span>
 							{props.hotbar.includes(command.id) ? (
 								<b title="pinned">
 									{(slotKey(props.hotbar.indexOf(command.id)) ?? ``).replace(
@@ -262,13 +269,13 @@ export function FramePalette(props: {
 									)}
 								</b>
 							) : null}
-							<small>{command.off ?? command.group}</small>
+							<small>{whyOff(command) ?? command.group}</small>
 						</li>
 					))}
 					{offered().length === 0 ? <li>nothing by that name</li> : null}
 				</ol>
 			) : (
-				<palette-pad role="group" aria-label={`Pin ${pinning()?.name} to`}>
+				<palette-pad role="group" aria-label={`Pin ${nameOf(pinning())} to`}>
 					{PAD.map((figure) => {
 						const held = (): FrameCommand | undefined =>
 							byId(props.hotbar[slotOf(figure)])
@@ -279,7 +286,7 @@ export function FramePalette(props: {
 									figure={figure}
 									shifted={getShift()}
 									command={held()}
-									label={`${getShift() ? `shift ` : ``}${figure}: ${held()?.name ?? `nothing`}`}
+									label={`${getShift() ? `shift ` : ``}${figure}: ${nameOf(held()) || `nothing`}`}
 									marked={held()?.id === pinning()?.id}
 									onPress={() => {
 										pinTo(slotOf(figure))

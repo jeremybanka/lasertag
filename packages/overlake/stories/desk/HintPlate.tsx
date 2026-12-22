@@ -1,7 +1,7 @@
 import type { SpaElement } from "@atom.io/spa"
 
 import { SkyWindow } from "../../src/SkyWindow.tsx"
-import { keyShortcut } from "../../src/foundations/index.ts"
+import { keyShortcut, titleOf } from "../../src/foundations/index.ts"
 import type { DeskCommand } from "./desk-state.ts"
 import { deskKey } from "./desk-state.ts"
 import css from "./HintPlate.module.css"
@@ -29,7 +29,7 @@ export function HintPlate(props: {
 			type="button"
 			class={css.class}
 			tabIndex={-1}
-			title={props.command.name}
+			title={titleOf(props.command)}
 			aria-keyshortcuts={
 				deskKey(props.command) === ``
 					? undefined
@@ -48,7 +48,7 @@ export function HintPlate(props: {
 				<SkyWindow depth="type" />
 			</plate-sky>
 			<kbd aria-hidden="true">{deskKey(props.command)}</kbd>
-			<span>{props.command.name}</span>
+			<span>{props.command.label}</span>
 		</button>
 	)
 }

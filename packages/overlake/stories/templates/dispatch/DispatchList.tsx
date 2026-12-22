@@ -1,17 +1,11 @@
 import type { SpaElement } from "@atom.io/spa"
-import { useGetter } from "@atom.io/spa"
 
+import { useRecords } from "../kit/record-list.ts"
+import { rowEvents } from "../kit/row-events.ts"
 import type { Status } from "./dispatch-data.ts"
-import {
-	dispatchCursorAtom,
-	dispatchOpenAtom,
-	dispatchSelectionAtom,
-	groupsShown,
-	shownIssuesSelector,
-} from "./dispatch-state.ts"
+import { groupsShown, issueList } from "./dispatch-state.ts"
 import css from "./DispatchList.module.css"
 import { DispatchRow } from "./DispatchRow.tsx"
-import { rowEvents } from "./row-events.ts"
 
 /**
  * The issues in view as one list, grouped by where the work has got to:
@@ -20,11 +14,8 @@ import { rowEvents } from "./row-events.ts"
  * holds, and the heading stays at the top while its group scrolls under it.
  */
 export function DispatchList(): SpaElement {
-	const getShown = useGetter(shownIssuesSelector)
-	const getCursor = useGetter(dispatchCursorAtom)
-	const getOpen = useGetter(dispatchOpenAtom)
-	const getSelection = useGetter(dispatchSelectionAtom)
-	const rows = rowEvents()
+	const { getShown, getCursor, getOpen, getPicked } = useRecords(issueList)
+	const rows = rowEvents(issueList, { picks: true })
 	const groups = (): [Status, number][] => {
 		getShown()
 		return groupsShown().map((status) => [
@@ -58,7 +49,7 @@ export function DispatchList(): SpaElement {
 								issue={issue}
 								cursor={getCursor().id === issue.id}
 								open={getOpen() === issue.id}
-								selected={getSelection().includes(issue.id)}
+								selected={getPicked().includes(issue.id)}
 							/>
 						)),
 				])}

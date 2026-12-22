@@ -23,8 +23,6 @@ import {
 	yardChoiceAtom,
 } from "./yard-state.ts"
 
-const NOBODY = { id: undefined, by: `keys` } as const
-
 /** An order: whose, where to, what was in it and what it came to. */
 export function OrderSheet(props: { order: Order }): SpaElement {
 	const getYard = useGetter(yardAtom)
@@ -66,9 +64,6 @@ export function OrderSheet(props: { order: Order }): SpaElement {
 						<Ledger
 							label="lines"
 							rows={lines()}
-							rowKey={(line) => line.id}
-							cursor={NOBODY}
-							onCursor={() => {}}
 							columns={[
 								{
 									name: `good`,
@@ -290,9 +285,6 @@ export function CustomerSheet(props: { customer: Customer }): SpaElement {
 						<Ledger
 							label="their orders"
 							rows={orders()}
-							rowKey={(order) => order.id}
-							cursor={NOBODY}
-							onCursor={() => {}}
 							empty="Nothing yet."
 							columns={[
 								{

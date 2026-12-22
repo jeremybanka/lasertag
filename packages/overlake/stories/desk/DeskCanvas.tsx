@@ -17,7 +17,7 @@ import {
 	undoCanvas,
 } from "./canvas-state.ts"
 import type { DeskCommand } from "./desk-state.ts"
-import { commandKeys } from "../../src/foundations/index.ts"
+import { commandFor } from "../../src/foundations/index.ts"
 import { NoiseGrain } from "../../src/NoiseGrain.tsx"
 import { SkyWindow } from "../../src/SkyWindow.tsx"
 import css from "./DeskCanvas.module.css"
@@ -108,39 +108,47 @@ export function DeskCanvas(props: { start?: `hints` }): SpaElement {
 		const hint = getState(canvasHintAtom)
 		return hint.open ? hint.at : pointer
 	}
-	const commands: DeskCommand[] = [
-		{
-			id: `flag`,
-			name: `flag`,
-			keys: [`f`],
-			run: () => markCanvas(`flag`, here().x, here().y),
-		},
-		{
-			id: `stop`,
-			name: `stop`,
-			keys: [`r`],
-			run: () => markCanvas(`stop`, here().x, here().y),
-		},
-		{
-			id: `note`,
-			name: `note`,
-			keys: [`t`],
-			run: () => markCanvas(`note`, here().x, here().y),
-		},
-		{
-			id: `take up`,
-			name: `take up`,
-			role: `remove` as const,
-			run: () => eraseCanvas(here().x, here().y),
-		},
-		{ id: `grid`, name: `grid`, keys: [`g`], run: toggleCanvasGrid },
-	].map((command) => ({
+	/** Whatever a key does, the hints it was found by have done their work. */
+	const closing = (command: DeskCommand): DeskCommand => ({
 		...command,
 		run: () => {
 			command.run()
 			closeCanvasHint()
 		},
-	}))
+	})
+	const commands: DeskCommand[] = [
+		{
+			id: `flag`,
+			label: `flag`,
+			keys: [`f`],
+			run: () => markCanvas(`flag`, here().x, here().y),
+		},
+		{
+			id: `stop`,
+			label: `stop`,
+			keys: [`r`],
+			run: () => markCanvas(`stop`, here().x, here().y),
+		},
+		{
+			id: `note`,
+			label: `note`,
+			keys: [`t`],
+			run: () => markCanvas(`note`, here().x, here().y),
+		},
+		{
+			id: `take up`,
+			label: `take up`,
+			role: `remove` as const,
+			run: () => eraseCanvas(here().x, here().y),
+		},
+		{ id: `grid`, label: `grid`, keys: [`g`], run: toggleCanvasGrid },
+	].map(closing)
+	/** Those with a key, but no hint at the pointer: they are not of a place. */
+	const keyed: DeskCommand[] = [
+		...commands,
+		closing({ id: `undo`, label: `undo`, role: `undo`, run: undoCanvas }),
+		closing({ id: `redo`, label: `redo`, role: `redo`, run: redoCanvas }),
+	]
 
 	/** Spring the hints from a point on the sheet, in whatever shape fits. */
 	const spring = (x: number, y: number): void => {
@@ -270,7 +278,7 @@ export function DeskCanvas(props: { start?: `hints` }): SpaElement {
 			onKeyDown={(event) => {
 				if (event.ctrlKey || event.metaKey || event.altKey) return
 				const key = event.key.length === 1 ? event.key.toLowerCase() : event.key
-				const command = commands.find((each) => commandKeys(each).includes(key))
+				const command = commandFor(event, keyed)
 				clearTimeout(dwell)
 				if (key === `?`) {
 					setState(canvasHintsAtom, (on) => !on)
@@ -281,10 +289,6 @@ export function DeskCanvas(props: { start?: `hints` }): SpaElement {
 					// Asked for, the hints come at once, where the pointer is.
 					if (getState(canvasHintAtom).open) closeCanvasHint()
 					else spring(pointer.x, pointer.y)
-				} else if (key === `z`) {
-					if (event.shiftKey) redoCanvas()
-					else undoCanvas()
-					closeCanvasHint()
 				} else if (command !== undefined) {
 					command.run()
 				} else {

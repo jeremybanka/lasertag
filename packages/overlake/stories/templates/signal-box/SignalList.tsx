@@ -1,14 +1,10 @@
 import type { SpaElement } from "@atom.io/spa"
-import { onCleanup, onCommit, useGetter, useSetter } from "@atom.io/spa"
+import { onCleanup, onCommit, useGetter } from "@atom.io/spa"
 import { setState } from "atom.io"
 
-import type { Signal } from "./signal-data.ts"
-import {
-	shownSignalsSelector,
-	signalCursorAtom,
-	signalOpenAtom,
-	signalSeenAtom,
-} from "./signal-state.ts"
+import { useRecords } from "../kit/record-list.ts"
+import { rowEvents } from "../kit/row-events.ts"
+import { signalList, signalSeenAtom } from "./signal-state.ts"
 import css from "./SignalList.module.css"
 import { SignalRow } from "./SignalRow.tsx"
 
@@ -28,10 +24,7 @@ const FRESH = 1500
  * bring it into view. A press, or Enter, opens a request beside the list.
  */
 export function SignalList(): SpaElement {
-	const getShown = useGetter(shownSignalsSelector)
-	const getCursor = useGetter(signalCursorAtom)
-	const setCursor = useSetter(signalCursorAtom)
-	const getOpen = useGetter(signalOpenAtom)
+	const { getShown, getCursor, getOpen } = useRecords(signalList)
 	const getSeen = useGetter(signalSeenAtom)
 	let list: HTMLElement | null = null
 	/** The reader's row, while they are away from the top (`noteAnchor`). */
@@ -94,31 +87,18 @@ export function SignalList(): SpaElement {
 		if (anchor === undefined && atTop()) setState(signalSeenAtom, at)
 	})
 
-	// The keys can move the cursor out of sight; bring its row back.
-	onCommit(
-		() => (getCursor().by === `keys` ? getCursor().id : undefined),
-		(id) => {
-			if (id === undefined || list === null) return
-			const row = list.querySelector<HTMLElement>(`[data-id="${id}"]`)
-			if (row === null) return
-			const head = list.firstElementChild?.getBoundingClientRect().height ?? 0
-			const top = row.offsetTop - head
-			const bottom = row.offsetTop + row.offsetHeight
-			if (top < list.scrollTop) list.scrollTop = top
-			else if (bottom > list.scrollTop + list.clientHeight) {
-				list.scrollTop = bottom - list.clientHeight
-			}
-		},
-	)
-
-	const rowOf = (event: Event): Signal | undefined => {
-		const row =
-			event.target instanceof Element
-				? event.target.closest<HTMLElement>(`[data-id]`)
-				: null
-		const id = row?.dataset[`id`]
-		return getShown().find((signal) => signal.id === id)
+	/** Bring a row the keys moved to into view, clear of the column names. */
+	const reveal = (row: HTMLElement): void => {
+		if (list === null) return
+		const head = list.firstElementChild?.getBoundingClientRect().height ?? 0
+		const top = row.offsetTop - head
+		const bottom = row.offsetTop + row.offsetHeight
+		if (top < list.scrollTop) list.scrollTop = top
+		else if (bottom > list.scrollTop + list.clientHeight) {
+			list.scrollTop = bottom - list.clientHeight
+		}
 	}
+	const rows = rowEvents(signalList, { reveal })
 
 	return (
 		<signal-list class={css.class}>
@@ -130,6 +110,7 @@ export function SignalList(): SpaElement {
 				}
 				ref={(element) => {
 					list = element
+					rows.attach(element)
 					watcher.disconnect()
 					if (element !== null) watcher.observe(element, { childList: true })
 				}}
@@ -137,20 +118,8 @@ export function SignalList(): SpaElement {
 					noteAnchor()
 					if (atTop()) setState(signalSeenAtom, newest())
 				}}
-				onPointerMove={(event) => {
-					const signal = rowOf(event)
-					if (signal !== undefined && signal.id !== getCursor().id) {
-						setCursor({ id: signal.id, by: `pointer` })
-					}
-				}}
-				onClick={(event) => {
-					const signal = rowOf(event)
-					if (signal === undefined) return
-					setCursor({ id: signal.id, by: `pointer` })
-					setState(signalOpenAtom, (open) =>
-						open === signal.id ? undefined : signal.id,
-					)
-				}}
+				onPointerMove={rows.onPointerMove}
+				onClick={rows.onClick}
 			>
 				<li role="presentation" aria-hidden="true">
 					<span>time</span>

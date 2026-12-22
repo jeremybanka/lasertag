@@ -1,38 +1,28 @@
 import type { SpaElement } from "@atom.io/spa"
 import { useGetter, useSetter } from "@atom.io/spa"
-import { getState, setState } from "atom.io"
+import { getState } from "atom.io"
 
-import { FilterLine } from "../kit/FilterLine.tsx"
 import { FrameColumn } from "../kit/FrameColumn.tsx"
-import type { FrameCommand, FrameHint } from "../kit/TemplateFrame.tsx"
-import { TemplateFrame } from "../kit/TemplateFrame.tsx"
+import { MOVE, useRecords } from "../kit/record-list.ts"
+import type {
+	FrameChoice,
+	FrameCommand,
+	FrameHint,
+} from "../kit/TemplateFrame.tsx"
+import { countOf, TemplateFrame, turning } from "../kit/TemplateFrame.tsx"
+import { ViewFilters } from "../kit/ViewFilters.tsx"
+import type { OrderState } from "./yard-data.ts"
 import { ORDER_STATES } from "./yard-data.ts"
 import type { View } from "./yard-state.ts"
 import {
-	actedOn,
-	clearFilters,
-	FACETS,
-	letGo,
-	openRecord,
+	BOOKS,
 	resetYard,
-	setFacet,
 	setOrderState,
 	setReviewState,
-	shownCustomersSelector,
-	shownGoodsSelector,
-	shownOrdersSelector,
-	shownReviewsSelector,
-	stepCursor,
-	toggleSelected,
-	viewCursorSelector,
-	viewFiltersSelector,
-	viewOpenSelector,
-	viewSelectionSelector,
-	VIEWS,
 	yardAtom,
 	yardChoiceAtom,
-	yardFindAtom,
-	yardViewAtom,
+	yardFind,
+	yardViews,
 } from "./yard-state.ts"
 import {
 	CustomersLedger,
@@ -47,12 +37,12 @@ import {
 	ReviewSheet,
 } from "./YardSheets.tsx"
 
-/** What one of each book is called, for the count on the bar. */
-const ONE: Record<View, [string, string]> = {
-	orders: [`order`, `orders`],
-	goods: [`good`, `goods`],
-	customers: [`customer`, `customers`],
-	reviews: [`review`, `reviews`],
+/** What one of each book is called. */
+const ONE: Record<View, string> = {
+	orders: `order`,
+	goods: `good`,
+	customers: `customer`,
+	reviews: `review`,
 }
 
 /**
@@ -75,127 +65,40 @@ const ONE: Record<View, [string, string]> = {
 export function GoodsYard(props: { view?: View }): SpaElement {
 	resetYard(props.view)
 
-	const getView = useGetter(yardViewAtom)
-	const setView = useSetter(yardViewAtom)
-	const getFilters = useGetter(viewFiltersSelector)
+	const getView = useGetter(yardViews.view)
 	const getYard = useGetter(yardAtom)
-	const getOpen = useGetter(viewOpenSelector)
-	const getSelection = useGetter(viewSelectionSelector)
-	const getFind = useGetter(yardFindAtom)
-	const setFind = useSetter(yardFindAtom)
 	const getChoice = useGetter(yardChoiceAtom)
 	const setChoice = useSetter(yardChoiceAtom)
-	const getOrders = useGetter(shownOrdersSelector)
-	const getGoods = useGetter(shownGoodsSelector)
-	const getCustomers = useGetter(shownCustomersSelector)
-	const getReviews = useGetter(shownReviewsSelector)
-	useGetter(viewCursorSelector)
-
-	const shownCount = (): number => {
-		switch (getView()) {
-			case `orders`:
-				return getOrders().length
-			case `goods`:
-				return getGoods().length
-			case `customers`:
-				return getCustomers().length
-			case `reviews`:
-				return getReviews().length
-		}
+	const books = {
+		orders: useRecords(BOOKS.orders),
+		goods: useRecords(BOOKS.goods),
+		customers: useRecords(BOOKS.customers),
+		reviews: useRecords(BOOKS.reviews),
 	}
-	const selects = (): boolean =>
-		getView() === `orders` || getView() === `reviews`
+	const book = () => books[getView()]
+	const picks = (): boolean => getView() === `orders` || getView() === `reviews`
 
 	/** Move an order on to its next state, or let a review through. */
 	const forward = (): void => {
-		const ids = actedOn()
-		if (getView() === `reviews`) setReviewState(ids, `accepted`)
-		if (getView() !== `orders`) return
-		for (const id of ids) {
+		if (getView() === `reviews`) {
+			setReviewState(BOOKS.reviews.acted(), `accepted`)
+			return
+		}
+		for (const id of BOOKS.orders.acted()) {
 			const order = getState(yardAtom).orders.find((each) => each.id === id)
 			if (order?.state === `ordered`) setOrderState([id], `shipped`)
 			else if (order?.state === `shipped`) setOrderState([id], `delivered`)
 		}
 	}
-	const back = (): void => {
-		if (getView() === `reviews`) setReviewState(actedOn(), `rejected`)
-	}
-	const find = (): void => {
-		setFind((now) => ({ ...now, open: true, typing: now.kept }))
-	}
 
-	const cursor = (): string | undefined => getState(viewCursorSelector).id
-	const only = (...views: View[]): string | undefined =>
-		views.includes(getView())
-			? undefined
-			: `only ${views.join(` and `)} have this`
+	const only = (...views: View[]): string | false =>
+		!views.includes(getView()) && `only ${views.join(` and `)} have this`
 	const commands = (): FrameCommand[] => [
-		{
-			id: `find`,
-			name: `find`,
-			group: `book`,
-			keys: [`/`],
-			icon: `search`,
-			run: find,
-		},
-		{
-			id: `next`,
-			name: `next row`,
-			group: `book`,
-			role: `down`,
-			run: () => stepCursor(1),
-		},
-		{
-			id: `previous`,
-			name: `row before`,
-			group: `book`,
-			role: `up`,
-			run: () => stepCursor(-1),
-		},
-		{
-			id: `open`,
-			name: `open the row`,
-			brief: `open`,
-			group: `book`,
-			keys: [`Enter`],
-			run: () => openRecord(cursor()),
-		},
-		{
-			id: `close`,
-			name: `back to the list`,
-			brief: `close`,
-			group: `book`,
-			keys: [`Escape`],
-			icon: `back`,
-			off: getOpen() === undefined ? `nothing is open` : undefined,
-			run: () => openRecord(undefined),
-		},
-		{
-			id: `let-go`,
-			name: `let go`,
-			group: `book`,
-			keys: [`Escape`],
-			icon: `back`,
-			words: [`deselect`, `unselect`],
-			off: getSelection().length === 0 ? `nothing is selected` : undefined,
-			run: letGo,
-		},
-		{
-			id: `select`,
-			name: `select it`,
-			brief: `select`,
-			group: `book`,
-			role: `pick`,
-			off: only(`orders`, `reviews`),
-			run: () => {
-				const id = cursor()
-				if (id !== undefined) toggleSelected(id)
-			},
-		},
+		...book().commands({ one: ONE[getView()], place: `book`, picks: picks() }),
 		{
 			id: `forward`,
-			name: getView() === `reviews` ? `let it through` : `move it on`,
-			brief: getView() === `reviews` ? `let through` : `move on`,
+			label: getView() === `reviews` ? `let through` : `move on`,
+			title: getView() === `reviews` ? `let it through` : `move it on`,
 			group: getView() === `reviews` ? `review` : `order`,
 			keys: [`f`],
 			icon: getView() === `reviews` ? `check` : `next`,
@@ -205,39 +108,31 @@ export function GoodsYard(props: { view?: View }): SpaElement {
 		},
 		{
 			id: `state`,
-			name: `set its state`,
-			brief: `state`,
+			label: `state`,
+			title: `set its state`,
 			group: `order`,
 			keys: [`t`],
 			icon: `edit`,
 			off: only(`orders`),
-			run: () => setChoice(actedOn()),
+			run: () => setChoice(BOOKS.orders.acted()),
 		},
 		{
 			id: `back`,
-			name: `turn it away`,
-			brief: `turn away`,
+			label: `turn away`,
+			title: `turn it away`,
 			group: `review`,
 			role: `remove`,
 			icon: `close`,
 			words: [`reject`],
 			off: only(`reviews`),
-			run: back,
+			run: () => setReviewState(BOOKS.reviews.acted(), `rejected`),
 		},
 	]
 	/** Those the view has not got say nothing: an order cannot be turned away. */
 	const hints = (): FrameHint[] =>
-		getSelection().length > 0
+		book().getPicked().length > 0
 			? [`forward`, `state`, `back`, `select`, `let-go`]
-			: [
-					`find`,
-					{ of: [`previous`, `next`], say: `move` },
-					`select`,
-					`forward`,
-					`state`,
-					`back`,
-					{ of: [`frame:view-before`, `frame:view-next`], say: `book` },
-				]
+			: [`find`, MOVE, `select`, `forward`, `state`, `back`, turning(`book`)]
 	const acts = (): string[] => {
 		const moves =
 			getView() === `orders`
@@ -245,13 +140,13 @@ export function GoodsYard(props: { view?: View }): SpaElement {
 				: getView() === `reviews`
 					? [`forward`, `back`]
 					: []
-		if (getSelection().length > 0) return [...moves, `let-go`]
-		if (getOpen() !== undefined) return [`close`, ...moves]
+		if (book().getPicked().length > 0) return [...moves, `let-go`]
+		if (book().getOpen() !== undefined) return [`close`, ...moves]
 		return [`find`]
 	}
 
 	const sheet = (): SpaElement | null => {
-		const id = getOpen()
+		const id = book().getOpen()
 		if (id === undefined) return null
 		const yard = getYard()
 		switch (getView()) {
@@ -276,94 +171,42 @@ export function GoodsYard(props: { view?: View }): SpaElement {
 		}
 	}
 
+	const choice = (): FrameChoice | undefined => {
+		const ids = getChoice()
+		if (ids === undefined) return undefined
+		const one = ids.length === 1 ? ids[0] : undefined
+		return {
+			label: one === undefined ? countOf(ids.length, `order`) : `order ${one}`,
+			options: ORDER_STATES,
+			current: getYard().orders.find((order) => order.id === one)?.state,
+			onPick: (state) => {
+				setOrderState(ids, state as OrderState)
+				setChoice(undefined)
+			},
+			onLeave: () => {
+				setChoice(undefined)
+			},
+		}
+	}
+
 	return (
 		<TemplateFrame
 			title="goods yard"
-			views={[...VIEWS]}
+			views={yardViews.names}
 			view={getView()}
-			onView={(view) => {
-				setView(view as View)
-			}}
-			filters={
-				<FilterLine
-					facets={Object.entries(FACETS[getView()]).map(([name, options]) => ({
-						name,
-						value: getFilters()[name] ?? `any`,
-						options: [...options],
-						onChoose: (option) => {
-							setFacet(name, option)
-						},
-					}))}
-					onClear={clearFilters}
-				/>
-			}
-			said={
-				<>
-					<b>{getView()}</b>
-					<span>
-						{shownCount() === 1
-							? `1 ${ONE[getView()][0]}`
-							: `${shownCount()} ${ONE[getView()][1]}`}
-					</span>
-					{getSelection().length > 0 ? (
-						<b>{getSelection().length} selected</b>
-					) : null}
-					{getFind().kept === `` ? null : <span>“{getFind().kept}”</span>}
-				</>
-			}
-			count={getSelection().length}
+			onView={yardViews.show}
+			filters={<ViewFilters of={yardViews} />}
+			said={<span>{countOf(book().getShown().length, ONE[getView()])}</span>}
+			count={book().getPicked().length}
 			commands={commands()}
 			hints={hints()}
 			acts={acts()}
-			ask={
-				getFind().open
-					? {
-							label: `find`,
-							placeholder: `a name, a number, a word`,
-							value: getFind().typing,
-							onInput: (typing) => {
-								setFind((now) => ({ ...now, typing }))
-							},
-							onEnd: (keep) => {
-								setFind((now) => ({
-									open: false,
-									typing: ``,
-									kept: keep ? now.typing.trim() : now.kept,
-								}))
-							},
-						}
-					: undefined
-			}
-			choice={
-				getChoice() === undefined
-					? undefined
-					: {
-							label:
-								getChoice()!.length === 1
-									? `order ${getChoice()![0]}`
-									: `${getChoice()!.length} orders`,
-							options: ORDER_STATES,
-							current:
-								getChoice()!.length === 1
-									? getYard().orders.find((each) => each.id === getChoice()![0])
-											?.state
-									: undefined,
-							onPick: (state) => {
-								setOrderState(
-									getChoice() ?? [],
-									state as (typeof ORDER_STATES)[number],
-								)
-								setChoice(undefined)
-							},
-							onLeave: () => {
-								setChoice(undefined)
-							},
-						}
-			}
+			find={yardFind}
+			choice={choice()}
 		>
 			<FrameColumn
-				label={ONE[getView()][1]}
-				front={getOpen() === undefined}
+				label={getView()}
+				front={book().getOpen() === undefined}
 				weight={3}
 			>
 				{getView() === `orders` ? (
@@ -376,8 +219,8 @@ export function GoodsYard(props: { view?: View }): SpaElement {
 					<ReviewsLedger />
 				)}
 			</FrameColumn>
-			{getOpen() === undefined ? null : (
-				<FrameColumn label={ONE[getView()][0]} need={2} front weight={2}>
+			{book().getOpen() === undefined ? null : (
+				<FrameColumn label={ONE[getView()]} need={2} front weight={2}>
 					{sheet()}
 				</FrameColumn>
 			)}

@@ -6,6 +6,7 @@ import { CountBadge } from "../../../src/CountBadge.tsx"
 import type { Hotbar } from "../../../src/foundations/index.ts"
 import {
 	answer,
+	checkCommands,
 	commandFor,
 	commandKeys,
 	HOTBAR_KEYS,
@@ -15,17 +16,24 @@ import {
 	keysLeft,
 	opensPalette,
 	readHotbar,
-	slotFor,
-	strayKeys,
+	runCommand,
+	titleOf,
 	unpin,
+	whyOff,
 } from "../../../src/foundations/index.ts"
 import { IconButton } from "../../../src/IconButton.tsx"
 import { NoiseGrain } from "../../../src/NoiseGrain.tsx"
 import { SkyWindow } from "../../../src/SkyWindow.tsx"
 import { CommandTile } from "./CommandTile.tsx"
+import type { FindLine } from "./find-line.ts"
 import type { FramePivot } from "./frame-pivot.ts"
 import { framePivot } from "./frame-pivot.ts"
-import type { FrameCommand } from "./frame-state.ts"
+import type {
+	FrameAsk,
+	FrameChoice,
+	FrameCommand,
+	FrameHint,
+} from "./frame-state.ts"
 import {
 	frameHotbarAtoms,
 	framePaletteAtoms,
@@ -38,37 +46,13 @@ import { FramePalette } from "./FramePalette.tsx"
 import { ShiftHotbar } from "./ShiftHotbar.tsx"
 import css from "./TemplateFrame.module.css"
 
-export type { FrameCommand } from "./frame-state.ts"
-
-/**
- * A hint on the bar: a command, by its id, said with its key; or a few that
- * go together, said as one, with a key of each: `j k move`.
- */
-export type FrameHint = string | { of: readonly string[]; say: string }
-
-/** The bar's line to type in, while it is open. */
-export type FrameAsk = {
-	/** The word before it, set as the bar's other names are. */
-	label: string
-	placeholder: string
-	value: string
-	onInput: (value: string) => void
-	/** Enter keeps what was typed; Escape takes it back. */
-	onEnd: (keep: boolean) => void
-}
-
-/**
- * A few things to choose between, offered over the bar: a key and a word
- * each, near the thumb and with what they are for still in view.
- */
-export type FrameChoice = {
-	label: string
-	options: readonly string[]
-	/** The option that is chosen now, if one is. */
-	current?: string | undefined
-	onPick: (option: string) => void
-	onLeave: () => void
-}
+export type {
+	FrameAsk,
+	FrameChoice,
+	FrameCommand,
+	FrameHint,
+} from "./frame-state.ts"
+export { countOf, turning } from "./frame-state.ts"
 
 /**
  * The frame of a template: an application on the desk, from a phone to a
@@ -96,9 +80,13 @@ export type FrameChoice = {
  * which finds any of them by name, and the hotbar. The frame adds its own
  * commands after the template's: turning the views, going to each, and the
  * palette. The keys that mean one thing everywhere are given by a command's
- * `role`, and a template that gives one of them another meaning is not shown
- * at all: it throws. So does one whose command has no word for a button, or
- * more than two.
+ * `role`. A template that gives one of them another meaning is not shown at
+ * all, nor is one whose button would have more than two words: it throws,
+ * and says what is wrong (`checkCommands`).
+ *
+ * The bar says which view is in view, then what the template says of it
+ * (`said`), how many are selected (`count`), and the words it was narrowed to
+ * (`find`, a `findLine`, whose line and command are the frame's to draw).
  *
  * The figures, 1 to 0, are whatever a person pins to them, and so is Shift
  * and each: while it is held those ten stand on the bar. They are kept
@@ -107,15 +95,16 @@ export type FrameChoice = {
  * The frame is the window's height however short it is, keeps clear of a
  * notch and a home bar, and takes the keys.
  */
-export function TemplateFrame(props: {
+export function TemplateFrame<View extends string>(props: {
 	title: string
-	views: string[]
-	view: string
-	onView: (view: string) => void
+	views: readonly View[]
+	view: View
+	onView: (view: View) => void
 	filters?: Children
 	children?: Children
-	/** What is in view, said on the bar. */
+	/** What is in view, said on the bar after the view's name. */
 	said?: Children
+	/** How many are selected. */
 	count?: number
 	/** All the template can do, its most particular first. */
 	commands: readonly FrameCommand[]
@@ -125,12 +114,19 @@ export function TemplateFrame(props: {
 	acts: readonly string[]
 	/** What the figures hold until a person pins their own: commands' ids. */
 	hotbar?: readonly (string | null)[] | undefined
+	/** The line that finds things by their words. */
+	find?: FindLine | undefined
+	/** Something else to ask for on the bar. */
 	ask?: FrameAsk | undefined
 	choice?: FrameChoice | undefined
 }): SpaElement {
 	const getPalette = useGetter(framePaletteAtoms, props.title)
 	const getHotbar = useGetter(frameHotbarAtoms, props.title)
 	const getShift = useGetter(frameShiftAtoms, props.title)
+	const { find } = props
+	const getFind = find === undefined ? undefined : useGetter(find.state)
+	const ask = (): FrameAsk | undefined =>
+		props.ask ?? (getFind === undefined ? undefined : find?.ask(getFind()))
 	const holdShift = (held: boolean): void => {
 		setState(frameShiftAtoms, props.title, held)
 	}
@@ -171,19 +167,20 @@ export function TemplateFrame(props: {
 		turning = { way, by }
 		props.onView(next)
 	}
-	const goTo = (view: string): void => {
+	const goTo = (view: View): void => {
 		if (view === props.view) return
 		turning = { way: 1, by: `pointer` }
 		props.onView(view)
 	}
 
-	/** The template's commands, then the frame's own. */
+	/** The line to find by, the template's commands, then the frame's own. */
 	const commands = (): FrameCommand[] => [
+		...(find === undefined ? [] : [find.command]),
 		...props.commands,
 		{
 			id: `frame:view-before`,
-			name: `turn to the view before`,
-			brief: `view before`,
+			label: `view before`,
+			title: `turn to the view before`,
 			group: `view`,
 			role: `before`,
 			run: () => {
@@ -192,8 +189,8 @@ export function TemplateFrame(props: {
 		},
 		{
 			id: `frame:view-next`,
-			name: `turn to the next view`,
-			brief: `next view`,
+			label: `next view`,
+			title: `turn to the next view`,
 			group: `view`,
 			role: `after`,
 			run: () => {
@@ -202,18 +199,18 @@ export function TemplateFrame(props: {
 		},
 		...props.views.map((view) => ({
 			id: `frame:view:${view}`,
-			name: `go to ${view}`,
-			brief: view,
+			label: view,
+			title: `go to ${view}`,
 			group: `view`,
-			off: view === props.view ? `it is in view` : undefined,
+			off: view === props.view && `it is in view`,
 			run: () => {
 				goTo(view)
 			},
 		})),
 		{
 			id: `frame:say`,
-			name: `say what to do`,
-			brief: `say`,
+			label: `say`,
+			title: `say what to do`,
 			group: `frame`,
 			icon: `command`,
 			role: `palette`,
@@ -221,24 +218,8 @@ export function TemplateFrame(props: {
 			run: openPalette,
 		},
 	]
-	const stray = strayKeys(commands())
-	if (stray.length > 0) {
-		throw new Error(
-			`${props.title} gives a key a meaning it does not have: ${stray
-				.map(({ id, key, role }) => `${id} has ${key}, which is for ${role}`)
-				.join(`; `)}`,
-		)
-	}
-	const wordy = commands().filter(
-		(command) => shortName(command).split(` `).length > 2,
-	)
-	if (wordy.length > 0) {
-		throw new Error(
-			`${props.title} has more than two words for a button: ${wordy
-				.map((command) => `${command.id} is "${shortName(command)}"`)
-				.join(`; `)}`,
-		)
-	}
+	const wrong = checkCommands(commands())
+	if (wrong.length > 0) throw new Error(`${props.title}: ${wrong.join(`; `)}`)
 	const byId = (id: string | null | undefined): FrameCommand | undefined =>
 		id === null || id === undefined
 			? undefined
@@ -253,7 +234,10 @@ export function TemplateFrame(props: {
 		return props.hints.flatMap((hint) => {
 			const ids = typeof hint === `string` ? [hint] : hint.of
 			const found = ids.map(byId).filter((each) => each !== undefined)
-			if (found.length === 0 || found.some((each) => each.off !== undefined))
+			if (
+				found.length === 0 ||
+				found.some((each) => whyOff(each) !== undefined)
+			)
 				return []
 			const keys = together(found, left)
 			if (keys.length < found.length) return []
@@ -264,7 +248,7 @@ export function TemplateFrame(props: {
 						command,
 						key: keys[index] ?? ``,
 					})),
-					say: typeof hint === `string` ? shortName(found[0]) : hint.say,
+					say: typeof hint === `string` ? found[0]!.label : hint.say,
 				},
 			]
 		})
@@ -278,14 +262,14 @@ export function TemplateFrame(props: {
 					key={command.id}
 					type="button"
 					tabIndex={-1}
-					title={command.name}
-					aria-label={command.name}
+					title={titleOf(command)}
+					aria-label={titleOf(command)}
 					aria-keyshortcuts={keyShortcut(key)}
 					onMouseDown={(event) => {
 						event.preventDefault()
 					}}
 					onClick={() => {
-						run(command)
+						runCommand(command)
 					}}
 				>
 					<kbd>{keyShown(key)}</kbd>
@@ -308,13 +292,8 @@ export function TemplateFrame(props: {
 	function openPalette(): void {
 		setState(framePaletteAtoms, props.title, { ...PALETTE_AWAY, stage: `open` })
 	}
-	const run = (command: FrameCommand | undefined): void => {
-		if (command === undefined || command.off !== undefined) return
-		command.run()
-	}
-
 	onCommit(
-		() => props.ask !== undefined,
+		() => ask() !== undefined,
 		(open) => {
 			if (open) input?.focus()
 			else if (frame?.contains(document.activeElement) !== true) home()
@@ -410,12 +389,10 @@ export function TemplateFrame(props: {
 					openPalette()
 					return
 				}
-				const slot = slotFor(event)
-				const pinned = slot === undefined ? undefined : byId(getHotbar()[slot])
-				const command = pinned ?? commandFor(event, commands())
+				const command = commandFor(event, commands(), getHotbar())
 				if (command === undefined) return
 				event.preventDefault()
-				run(command)
+				runCommand(command)
 			}}
 		>
 			<NoiseGrain />
@@ -471,7 +448,7 @@ export function TemplateFrame(props: {
 				{props.children}
 			</frame-body>
 			<footer
-				data-ask={props.ask === undefined ? undefined : ``}
+				data-ask={ask() === undefined ? undefined : ``}
 				data-pinned={pinned().length === 0 ? undefined : ``}
 			>
 				<SkyWindow />
@@ -499,7 +476,14 @@ export function TemplateFrame(props: {
 						))}
 					</frame-choice>
 				)}
-				<frame-said>{props.said}</frame-said>
+				<frame-said>
+					<b>{props.view}</b>
+					{props.said}
+					{(props.count ?? 0) > 0 ? <b>{props.count} selected</b> : null}
+					{(getFind?.().kept ?? ``) === `` ? null : (
+						<span>“{getFind?.().kept}”</span>
+					)}
+				</frame-said>
 				<frame-pins>
 					<frame-hotbar role="group" aria-label="Pinned">
 						{pinned().map(({ figure, command }) => (
@@ -508,9 +492,9 @@ export function TemplateFrame(props: {
 								size="bar"
 								figure={figure}
 								command={command}
-								disabled={command.off !== undefined}
+								disabled={whyOff(command) !== undefined}
 								onPress={() => {
-									run(command)
+									runCommand(command)
 								}}
 								onAsk={() => {
 									setHotbar(unpin(getHotbar(), command.id))
@@ -522,12 +506,12 @@ export function TemplateFrame(props: {
 						up={
 							getShift() &&
 							getPalette().stage !== `open` &&
-							props.ask === undefined &&
+							ask() === undefined &&
 							props.choice === undefined
 						}
 						hotbar={getHotbar()}
 						commands={commands()}
-						onRun={run}
+						onRun={runCommand}
 						onAsk={(command) => {
 							setHotbar(unpin(getHotbar(), command.id))
 						}}
@@ -541,52 +525,53 @@ export function TemplateFrame(props: {
 							: barHint({
 									id: command.id,
 									commands: [{ command, key: commandKeys(command)[0] ?? `` }],
-									say: shortName(command),
+									say: command.label,
 								}),
 					)}
 				</frame-keys>
 				<frame-acts>
-					{[...props.acts.slice(0, 3), `frame:say`].map((id) =>
-						byId(id)?.icon === undefined ? null : (
+					{[...props.acts.slice(0, 3), `frame:say`].map((id) => {
+						const command = byId(id)
+						return command?.icon === undefined ? null : (
 							<IconButton
 								key={id}
-								icon={byId(id)!.icon!}
-								label={byId(id)!.name}
-								pressed={byId(id)?.on}
-								disabled={byId(id)?.off !== undefined}
+								icon={command.icon}
+								label={titleOf(command)}
+								pressed={command.on}
+								disabled={whyOff(command) !== undefined}
 								onClick={() => {
-									run(byId(id))
+									runCommand(command)
 								}}
 							/>
-						),
-					)}
+						)
+					})}
 				</frame-acts>
 				{props.count !== undefined && props.count > 0 ? (
 					<frame-count>
 						<CountBadge count={props.count} label={`${props.count} selected`} />
 					</frame-count>
 				) : null}
-				{props.ask === undefined ? null : (
+				{ask() === undefined ? null : (
 					<label>
-						<span>{props.ask.label}</span>
+						<span>{ask()!.label}</span>
 						<input
 							type="text"
 							spellcheck={false}
 							autocomplete="off"
-							aria-label={props.ask.label}
-							placeholder={props.ask.placeholder}
-							value={props.ask.value}
+							aria-label={ask()!.label}
+							placeholder={ask()!.placeholder}
+							value={ask()!.value}
 							ref={(element) => {
 								input = element
 							}}
 							onInput={(event) => {
-								props.ask?.onInput(event.currentTarget.value)
+								ask()?.onInput(event.currentTarget.value)
 							}}
 							onKeyDown={(event) => {
 								if (event.key === `Enter` || event.key === `Escape`) {
 									event.preventDefault()
 									event.stopPropagation()
-									props.ask?.onEnd(event.key === `Enter`)
+									ask()?.onEnd(event.key === `Enter`)
 								}
 							}}
 						/>
@@ -599,7 +584,7 @@ export function TemplateFrame(props: {
 					commands={commands()}
 					hotbar={getHotbar()}
 					onHotbar={setHotbar}
-					onRun={run}
+					onRun={runCommand}
 					onLeave={home}
 				/>
 			)}
@@ -643,9 +628,4 @@ function together(
 		}
 	}
 	return commands.flatMap((each) => left.get(each.id)?.slice(0, 1) ?? [])
-}
-
-/** A pinned command, said as briefly as the bar can. */
-function shortName(command: FrameCommand | undefined): string {
-	return command?.brief ?? command?.name ?? ``
 }

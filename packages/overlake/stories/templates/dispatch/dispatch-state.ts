@@ -1,5 +1,8 @@
-import { atom, atomFamily, getState, selector, setState } from "atom.io"
+import { atom, getState, selector, setState } from "atom.io"
 
+import { finder, findLine } from "../kit/find-line.ts"
+import { recordList } from "../kit/record-list.ts"
+import { savedViews } from "../kit/saved-views.ts"
 import type { Issue, Label, Priority, Status } from "./dispatch-data.ts"
 import {
 	LABELS,
@@ -10,56 +13,42 @@ import {
 	TODAY,
 } from "./dispatch-data.ts"
 
-export const FACETS = {
-	status: [`any`, ...STATUSES],
-	priority: [`any`, ...PRIORITIES],
-	who: [`anyone`, `nobody`, ...PEOPLE],
-	label: [`any`, ...LABELS],
-} as const
-
-export type FacetName = keyof typeof FACETS
-export type Filters = Record<FacetName, string>
-export const FACET_NAMES = Object.keys(FACETS) as FacetName[]
-
-const ANY: Filters = {
-	status: `any`,
-	priority: `any`,
-	who: `anyone`,
-	label: `any`,
-}
-
 /** Whose desk this is: "mine" is theirs. */
 const ME = `Lin Wei`
 
 /**
- * The saved views. `open` leaves out what is done; the others narrow it
- * further. Each keeps its filters as they were last left.
+ * The saved views. `all` has what is done as well; the others leave it out,
+ * unless that is what they are narrowed to.
  */
-const VIEWS: Record<string, Partial<Filters> & { done?: boolean }> = {
-	open: {},
-	mine: { who: ME },
-	urgent: { priority: `urgent` },
-	backlog: { status: `backlog` },
-	all: { done: true },
-}
-export const VIEW_NAMES = Object.keys(VIEWS)
-
-export const dispatchViewAtom = atom<string>({
-	key: `dispatchView`,
-	default: `open`,
-})
-
-const dispatchFiltersAtoms = atomFamily<Filters, string>({
-	key: `dispatchFilters`,
-	default: (view) => {
-		const { done: _, ...filters } = VIEWS[view] ?? {}
-		return { ...ANY, ...filters }
+export const dispatchViews = savedViews({
+	key: `dispatch`,
+	views: {
+		open: {},
+		mine: { who: ME },
+		urgent: { priority: `urgent` },
+		backlog: { status: `backlog` },
+		all: {},
+	},
+	facets: {
+		status: [`any`, ...STATUSES],
+		priority: [`any`, ...PRIORITIES],
+		who: [`anyone`, `nobody`, ...PEOPLE],
+		label: [`any`, ...LABELS],
+	},
+	onChange: () => {
+		issueList.keep()
 	},
 })
+type Filters = Record<`label` | `priority` | `status` | `who`, string>
 
-export const viewFiltersSelector = selector<Filters>({
-	key: `dispatchViewFilters`,
-	get: ({ get }) => get(dispatchFiltersAtoms, get(dispatchViewAtom)),
+export const issueFind = findLine({
+	key: `dispatch`,
+	title: `find issues`,
+	placeholder: `words, or an issue's number`,
+	group: `list`,
+	onEnd: () => {
+		issueList.keep()
+	},
 })
 
 export const issuesAtom = atom<Issue[]>({ key: `dispatchIssues`, default: [] })
@@ -68,34 +57,6 @@ export const issuesAtom = atom<Issue[]>({ key: `dispatchIssues`, default: [] })
 export const dispatchLayoutAtom = atom<`board` | `list`>({
 	key: `dispatchLayout`,
 	default: `list`,
-})
-
-export const dispatchCursorAtom = atom<{
-	id: string | undefined
-	by: `keys` | `pointer`
-}>({
-	key: `dispatchCursor`,
-	default: { id: undefined, by: `keys` },
-})
-
-export const dispatchSelectionAtom = atom<string[]>({
-	key: `dispatchSelection`,
-	default: [],
-})
-
-export const dispatchOpenAtom = atom<string | undefined>({
-	key: `dispatchOpen`,
-	default: undefined,
-})
-
-/** Words typed in the bar to find an issue by, and whether it is open. */
-export const dispatchFindAtom = atom<{
-	open: boolean
-	typing: string
-	kept: string
-}>({
-	key: `dispatchFind`,
-	default: { open: false, typing: ``, kept: `` },
 })
 
 /** A title being written for a new issue, while the bar is asking for one. */
@@ -108,7 +69,7 @@ export type Field = `priority` | `status` | `who`
 
 /** The choice the bar is offering, if any: which field, for which issues. */
 export const dispatchChoiceAtom = atom<
-	{ field: Field; ids: string[] } | undefined
+	{ field: Field; ids: readonly string[] } | undefined
 >({
 	key: `dispatchChoice`,
 	default: undefined,
@@ -121,12 +82,7 @@ export const CHOICES: Record<Field, readonly string[]> = {
 	who: [...PEOPLE, `nobody`],
 }
 
-function passes(
-	issue: Issue,
-	filters: Filters,
-	done: boolean,
-	words: string[],
-): boolean {
+function passes(issue: Issue, filters: Filters, done: boolean): boolean {
 	if (!done && filters.status === `any` && issue.status === `done`) return false
 	if (filters.status !== `any` && issue.status !== filters.status) return false
 	if (filters.priority !== `any` && issue.priority !== filters.priority)
@@ -139,14 +95,9 @@ function passes(
 	) {
 		return false
 	}
-	if (
-		filters.label !== `any` &&
-		!issue.labels.includes(filters.label as Label)
-	) {
-		return false
-	}
-	const said = `${issue.id} ${issue.title}`.toLowerCase()
-	return words.every((word) => said.includes(word))
+	return (
+		filters.label === `any` || issue.labels.includes(filters.label as Label)
+	)
 }
 
 const RANK: Record<Priority, number> = {
@@ -158,19 +109,17 @@ const RANK: Record<Priority, number> = {
 }
 
 /** The issues in view, by status and then by how pressing they are. */
-export const shownIssuesSelector = selector<Issue[]>({
+const shownIssuesSelector = selector<Issue[]>({
 	key: `dispatchShown`,
 	get: ({ get }) => {
-		const view = get(dispatchViewAtom)
-		const filters = get(dispatchFiltersAtoms, view)
-		const find = get(dispatchFindAtom)
-		const words = (find.open ? find.typing : find.kept)
-			.toLowerCase()
-			.split(/\s+/)
-			.filter(Boolean)
-		const done = VIEWS[view]?.done === true
+		const filters = get(dispatchViews.filters)
+		const done = get(dispatchViews.view) === `all`
+		const found = finder(get(issueFind.text))
 		return get(issuesAtom)
-			.filter((issue) => passes(issue, filters, done, words))
+			.filter(
+				(issue) =>
+					passes(issue, filters, done) && found(`${issue.id} ${issue.title}`),
+			)
 			.sort(
 				(a, b) =>
 					STATUSES.indexOf(b.status) - STATUSES.indexOf(a.status) ||
@@ -180,60 +129,27 @@ export const shownIssuesSelector = selector<Issue[]>({
 	},
 })
 
+export const issueList = recordList<Issue>({
+	key: `dispatch`,
+	shown: shownIssuesSelector,
+})
+
 /** The statuses that have a place in view, in the order the work goes. */
 export function groupsShown(): Status[] {
-	const view = getState(dispatchViewAtom)
-	const status = getState(viewFiltersSelector).status
+	const { status } = getState(dispatchViews.filters)
 	if (status !== `any`) return [status as Status]
-	const done = VIEWS[view]?.done === true
+	const done = getState(dispatchViews.view) === `all`
 	return [...STATUSES].reverse().filter((each) => done || each !== `done`)
 }
 
 export function resetDispatch(): void {
-	const issues = makeIssues()
-	setState(issuesAtom, issues)
-	setState(dispatchViewAtom, `open`)
-	for (const view of VIEW_NAMES) {
-		const { done: _, ...filters } = VIEWS[view] ?? {}
-		setState(dispatchFiltersAtoms, view, { ...ANY, ...filters })
-	}
+	setState(issuesAtom, makeIssues())
+	dispatchViews.reset()
+	issueFind.reset()
 	setState(dispatchLayoutAtom, `list`)
-	setState(dispatchSelectionAtom, [])
-	setState(dispatchOpenAtom, undefined)
-	setState(dispatchFindAtom, { open: false, typing: ``, kept: `` })
 	setState(dispatchChoiceAtom, undefined)
 	setState(dispatchNewAtom, undefined)
-	setState(dispatchCursorAtom, {
-		id: getState(shownIssuesSelector)[0]?.id,
-		by: `keys`,
-	})
-}
-
-/** The cursor is on something in view: the first, if its own has gone. */
-function keepCursor(): void {
-	const shown = getState(shownIssuesSelector)
-	const { id } = getState(dispatchCursorAtom)
-	if (shown.some((each) => each.id === id)) return
-	setState(dispatchCursorAtom, { id: shown[0]?.id, by: `keys` })
-}
-
-/** Turn to a saved view, which has filters of its own. */
-export function showView(view: string): void {
-	setState(dispatchViewAtom, view)
-	keepCursor()
-}
-
-export function setFacet(name: FacetName, value: string): void {
-	setState(dispatchFiltersAtoms, getState(dispatchViewAtom), (now) => ({
-		...now,
-		[name]: value,
-	}))
-	keepCursor()
-}
-
-export function clearFilters(): void {
-	setState(dispatchFiltersAtoms, getState(dispatchViewAtom), { ...ANY })
-	keepCursor()
+	issueList.reset()
 }
 
 /** The issues in view, in the order the cursor walks them in this layout. */
@@ -251,7 +167,7 @@ function walk(): Issue[][] {
  */
 export function moveCursor(way: `down` | `left` | `right` | `up`): void {
 	const groups = walk()
-	const id = getState(dispatchCursorAtom).id
+	const id = getState(issueList.cursor).id
 	const board = getState(dispatchLayoutAtom) === `board`
 	let column = groups.findIndex((group) =>
 		group.some((issue) => issue.id === id),
@@ -281,32 +197,20 @@ export function moveCursor(way: `down` | `left` | `right` | `up`): void {
 		const at = flat.findIndex((issue) => issue.id === id)
 		const next =
 			flat[Math.max(0, Math.min(flat.length - 1, at + (way === `up` ? -1 : 1)))]
-		setCursor(next?.id)
+		if (next !== undefined) issueList.put(next.id)
 		return
 	} else {
 		return
 	}
-	setCursor(groups[column]?.[row]?.id)
+	const next = groups[column]?.[row]
+	if (next !== undefined) issueList.put(next.id)
 }
 
-function setCursor(id: string | undefined): void {
-	if (id === undefined) return
-	setState(dispatchCursorAtom, { id, by: `keys` })
-	if (getState(dispatchOpenAtom) !== undefined) setState(dispatchOpenAtom, id)
-}
-
-export function toggleSelected(id: string): void {
-	setState(dispatchSelectionAtom, (now) =>
-		now.includes(id) ? now.filter((each) => each !== id) : [...now, id],
-	)
-}
-
-/** Ask the bar to offer a field's choices, for the selection or the cursor. */
-export function offer(field: Field): void {
-	const selected = getState(dispatchSelectionAtom)
-	const cursor = getState(dispatchCursorAtom).id
-	const ids =
-		selected.length > 0 ? [...selected] : cursor === undefined ? [] : [cursor]
+/**
+ * Ask the bar to offer a field's choices, for some issues: what is selected,
+ * or else the cursor's, unless others are given.
+ */
+export function offer(field: Field, ids = issueList.acted()): void {
 	if (ids.length > 0) setState(dispatchChoiceAtom, { field, ids })
 }
 
@@ -333,7 +237,7 @@ export function choose(value: string): void {
 			}
 		}),
 	)
-	setState(dispatchSelectionAtom, [])
+	issueList.letGo()
 }
 
 let made = 0
@@ -353,5 +257,5 @@ export function addIssue(title: string): void {
 		history: [{ day: TODAY, who: ME, what: `opened it` }],
 	}
 	setState(issuesAtom, (issues) => [issue, ...issues])
-	setState(dispatchCursorAtom, { id, by: `keys` })
+	issueList.put(id)
 }

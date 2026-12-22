@@ -9,7 +9,7 @@ export type Facet = {
 	name: string
 	/** What is chosen now. The first of `options` is "any": no filter. */
 	value: string
-	options: string[]
+	options: readonly string[]
 	onChoose: (option: string) => void
 }
 
@@ -24,7 +24,7 @@ export type Facet = {
  * kept under a name, and this line is how one is changed.
  */
 export function FilterLine(props: {
-	facets: Facet[]
+	facets: readonly Facet[]
 	onClear?: () => void
 }): SpaElement {
 	const narrowed = (): boolean =>

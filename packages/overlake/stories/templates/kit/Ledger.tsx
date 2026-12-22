@@ -1,7 +1,9 @@
 import type { Children, SpaElement } from "@atom.io/spa"
-import { onCommit } from "@atom.io/spa"
 
 import css from "./Ledger.module.css"
+import type { RecordList } from "./record-list.ts"
+import { useRecords } from "./record-list.ts"
+import { rowEvents } from "./row-events.ts"
 
 /** How a cell's figure reads: softer, stronger, or in a warning color. */
 type Tone = `error` | `soft` | `strong` | `warn`
@@ -25,40 +27,29 @@ export type LedgerColumn<Row> = {
  * column names lowercase and soft, held at the top as it scrolls; figures
  * lined up on the right, in figures of one width.
  *
- * The cursor follows the pointer as it moves, and the keys, and the keys
- * bring it into view. A row that comes to lie under a still pointer, as
- * when the rows change, does not take the cursor. A press opens a row (`onOpen`); with Shift, Ctrl or Command it
- * selects it instead (`onSelect`), if the ledger selects at all.
+ * It is a table to read, of `rows`, or one to go through, of a `list`: then
+ * what is in it, its cursor, and what is open and picked are a `recordList`'s,
+ * and a pointer, a finger and the keys do there what they do in any list
+ * (`rowEvents`). Its records are picked only if it `picks`.
  *
  * Where it has under 30rem of room, its `wide` columns give way.
  */
-export function Ledger<Row>(props: {
+export function Ledger<Row extends { id: string }>(props: {
 	label: string
 	columns: LedgerColumn<Row>[]
-	rows: readonly Row[]
-	rowKey: (row: Row) => string
-	cursor: { id: string | undefined; by: `keys` | `pointer` }
-	onCursor: (id: string) => void
-	open?: string | undefined
-	onOpen?: (id: string) => void
-	selected?: readonly string[] | undefined
-	onSelect?: (id: string) => void
+	/** Its records, where they are only to be read. */
+	rows?: readonly Row[]
+	/** Its records, where there is something to do with them. */
+	list?: RecordList<Row>
+	/** Whether the list's records can be picked. */
+	picks?: boolean
 	empty?: string
 }): SpaElement {
-	let list: HTMLElement | null = null
-	onCommit(
-		() => props.cursor,
-		(cursor) => {
-			if (cursor.by !== `keys` || cursor.id === undefined) return
-			list
-				?.querySelector(`[data-id="${CSS.escape(cursor.id)}"]`)
-				?.scrollIntoView({ block: `nearest` })
-		},
-	)
-	const idOf = (event: Event): string | undefined =>
-		event.target instanceof Element
-			? event.target.closest<HTMLElement>(`[data-id]`)?.dataset[`id`]
-			: undefined
+	const list = props.list && useRecords(props.list)
+	const events =
+		props.list && rowEvents(props.list, { picks: props.picks ?? false })
+	const rows = (): readonly Row[] => list?.getShown() ?? props.rows ?? []
+	const cursor = (): string | undefined => list?.getCursor().id
 	const template = (): string =>
 		props.columns.map((column) => column.width).join(` `)
 	const narrow = (): string =>
@@ -72,32 +63,20 @@ export function Ledger<Row>(props: {
 			style={{ "--columns": template(), "--narrow-columns": narrow() }}
 		>
 			<ol
-				role="listbox"
+				role={list === undefined ? undefined : `listbox`}
 				aria-label={props.label}
-				aria-multiselectable={props.onSelect === undefined ? undefined : `true`}
+				aria-multiselectable={props.picks ? `true` : undefined}
 				aria-activedescendant={
-					props.cursor.id === undefined
-						? undefined
-						: `${props.label}-${props.cursor.id}`
+					cursor() === undefined ? undefined : `${props.label}-${cursor()}`
 				}
 				ref={(element) => {
-					list = element
+					events?.attach(element)
 				}}
 				onPointerMove={(event) => {
-					const id = idOf(event)
-					if (id !== undefined && id !== props.cursor.id) props.onCursor(id)
+					events?.onPointerMove(event)
 				}}
 				onClick={(event) => {
-					const id = idOf(event)
-					if (id === undefined) return
-					if (
-						props.onSelect !== undefined &&
-						(event.shiftKey || event.metaKey || event.ctrlKey)
-					) {
-						props.onSelect(id)
-						return
-					}
-					props.onOpen?.(id)
+					events?.onClick(event)
 				}}
 			>
 				<li role="presentation" aria-hidden="true">
@@ -111,17 +90,17 @@ export function Ledger<Row>(props: {
 						</span>
 					))}
 				</li>
-				{props.rows.map((row) => {
-					const id = props.rowKey(row)
+				{rows().map((row) => {
+					const { id } = row
 					return (
 						<li
 							key={id}
 							id={`${props.label}-${id}`}
-							role="option"
-							aria-selected={props.selected?.includes(id) ?? false}
+							role={list === undefined ? undefined : `option`}
+							aria-selected={list?.getPicked().includes(id)}
 							data-id={id}
-							data-cursor={props.cursor.id === id ? `` : undefined}
-							data-open={props.open === id ? `` : undefined}
+							data-cursor={cursor() === id ? `` : undefined}
+							data-open={list?.getOpen() === id ? `` : undefined}
 						>
 							{props.columns.map((column) => (
 								<span
@@ -137,7 +116,7 @@ export function Ledger<Row>(props: {
 					)
 				})}
 			</ol>
-			{props.rows.length === 0 ? (
+			{rows().length === 0 ? (
 				<p>{props.empty ?? `Nothing matches. Take a filter off.`}</p>
 			) : null}
 		</ledger-table>

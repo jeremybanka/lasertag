@@ -1,20 +1,16 @@
 import type { SpaElement } from "@atom.io/spa"
-import { onCommit, useGetter } from "@atom.io/spa"
-import { setState } from "atom.io"
+import { useGetter } from "@atom.io/spa"
 
 import { SigilMark } from "../../../src/SigilMark.tsx"
+import { useRecords } from "../kit/record-list.ts"
+import { rowEvents } from "../kit/row-events.ts"
 import { agoOf } from "./post-data.ts"
-import {
-	openLetter,
-	postCursorAtom,
-	postOpenAtom,
-	postViewAtom,
-	shownLettersSelector,
-} from "./post-state.ts"
+import type { View } from "./post-state.ts"
+import { letterList, postViews } from "./post-state.ts"
 import css from "./PostList.module.css"
 
 /** What to say where a part of the box is empty. */
-const EMPTY: Record<string, string> = {
+const EMPTY: Record<View, string> = {
 	important: `Nothing left. Everything from the people who matter is dealt with.`,
 	other: `Nothing else.`,
 	later: `Nothing put off.`,
@@ -28,39 +24,17 @@ const EMPTY: Record<string, string> = {
  * desk.
  */
 export function PostList(): SpaElement {
-	const getShown = useGetter(shownLettersSelector)
-	const getCursor = useGetter(postCursorAtom)
-	const getOpen = useGetter(postOpenAtom)
-	const getView = useGetter(postViewAtom)
-	let list: HTMLElement | null = null
-	onCommit(getCursor, (cursor) => {
-		if (cursor.by !== `keys` || cursor.id === undefined) return
-		list
-			?.querySelector(`[data-id="${cursor.id}"]`)
-			?.scrollIntoView({ block: `nearest` })
-	})
-	const idOf = (event: Event): string | undefined =>
-		event.target instanceof Element
-			? event.target.closest<HTMLElement>(`[data-id]`)?.dataset[`id`]
-			: undefined
+	const { getShown, getCursor, getOpen } = useRecords(letterList)
+	const getView = useGetter(postViews.view)
+	const rows = rowEvents(letterList)
 	return (
 		<post-list class={css.class}>
 			<ol
 				role="listbox"
 				aria-label="Letters"
-				ref={(element) => {
-					list = element
-				}}
-				onPointerMove={(event) => {
-					const id = idOf(event)
-					if (id !== undefined && id !== getCursor().id) {
-						setState(postCursorAtom, { id, by: `pointer` })
-					}
-				}}
-				onClick={(event) => {
-					const id = idOf(event)
-					if (id !== undefined) openLetter(getOpen() === id ? undefined : id)
-				}}
+				ref={rows.attach}
+				onPointerMove={rows.onPointerMove}
+				onClick={rows.onClick}
 			>
 				{getShown().map((letter) => (
 					<li

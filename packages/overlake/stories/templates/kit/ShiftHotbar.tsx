@@ -1,7 +1,7 @@
 import type { SpaElement } from "@atom.io/spa"
 
 import type { Hotbar } from "../../../src/foundations/index.ts"
-import { HOTBAR_KEYS } from "../../../src/foundations/index.ts"
+import { HOTBAR_KEYS, titleOf, whyOff } from "../../../src/foundations/index.ts"
 import { SkyWindow } from "../../../src/SkyWindow.tsx"
 import { CommandTile } from "./CommandTile.tsx"
 import type { FrameCommand } from "./frame-state.ts"
@@ -35,29 +35,32 @@ export function ShiftHotbar(props: {
 			aria-label="Pinned, with Shift"
 			data-up={props.up ? `` : undefined}
 		>
-			{HOTBAR_KEYS.map((figure, index) => (
-				<shift-slot key={figure} style={{ "--slot": String(index) }}>
-					<SkyWindow />
-					<CommandTile
-						size="bar"
-						figure={figure}
-						shifted
-						command={held(index)}
-						label={held(index)?.name ?? `shift ${figure}: nothing pinned`}
-						disabled={
-							held(index) === undefined || held(index)?.off !== undefined
-						}
-						onPress={() => {
-							const command = held(index)
-							if (command !== undefined) props.onRun(command)
-						}}
-						onAsk={() => {
-							const command = held(index)
-							if (command !== undefined) props.onAsk(command)
-						}}
-					/>
-				</shift-slot>
-			))}
+			{HOTBAR_KEYS.map((figure, index) => {
+				const command = held(index)
+				return (
+					<shift-slot key={figure} style={{ "--slot": String(index) }}>
+						<SkyWindow />
+						<CommandTile
+							size="bar"
+							figure={figure}
+							shifted
+							command={command}
+							label={
+								command === undefined
+									? `shift ${figure}: nothing pinned`
+									: titleOf(command)
+							}
+							disabled={command === undefined || whyOff(command) !== undefined}
+							onPress={() => {
+								if (command !== undefined) props.onRun(command)
+							}}
+							onAsk={() => {
+								if (command !== undefined) props.onAsk(command)
+							}}
+						/>
+					</shift-slot>
+				)
+			})}
 		</shift-hotbar>
 	)
 }

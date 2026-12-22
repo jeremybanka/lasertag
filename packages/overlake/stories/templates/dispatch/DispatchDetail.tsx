@@ -5,6 +5,7 @@ import type { Issue } from "./dispatch-data.ts"
 import { dayOf } from "./dispatch-data.ts"
 import css from "./DispatchDetail.module.css"
 import type { Field } from "./dispatch-state.ts"
+import { offer } from "./dispatch-state.ts"
 
 function kindOf(issue: Issue): string {
 	return issue.labels.length === 0 ? `none` : issue.labels.join(`, `)
@@ -20,12 +21,13 @@ function dueOf(issue: Issue): string {
  *
  * Where it stands is a list of names and values that reads down. Each value
  * that can be changed is a word to press, and pressing it offers the choices
- * over the bar, as its key does (t, r and g).
+ * over the bar, as its key does (t, r and g), but always for this issue,
+ * wherever the cursor is and whatever is selected.
  */
-export function DispatchDetail(props: {
-	issue: Issue
-	onChange: (field: Field) => void
-}): SpaElement {
+export function DispatchDetail(props: { issue: Issue }): SpaElement {
+	const change = (field: Field): void => {
+		offer(field, [props.issue.id])
+	}
 	return (
 		<dispatch-detail class={css.class}>
 			<h2>{props.issue.title}</h2>
@@ -37,7 +39,7 @@ export function DispatchDetail(props: {
 						type="button"
 						aria-keyshortcuts="T"
 						onClick={() => {
-							props.onChange(`status`)
+							change(`status`)
 						}}
 					>
 						{props.issue.status}
@@ -49,7 +51,7 @@ export function DispatchDetail(props: {
 						type="button"
 						aria-keyshortcuts="R"
 						onClick={() => {
-							props.onChange(`priority`)
+							change(`priority`)
 						}}
 					>
 						{props.issue.priority}
@@ -71,7 +73,7 @@ export function DispatchDetail(props: {
 						type="button"
 						aria-keyshortcuts="G"
 						onClick={() => {
-							props.onChange(`who`)
+							change(`who`)
 						}}
 					>
 						{props.issue.who ?? `nobody`}
