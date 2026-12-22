@@ -29,6 +29,7 @@ import {
 	issuesAtom,
 	moveCursor,
 	offer,
+	openIssueSelector,
 	resetDispatch,
 } from "./dispatch-state.ts"
 
@@ -36,6 +37,29 @@ const FIELD_SAID: Record<Field, string> = {
 	status: `status`,
 	priority: `priority`,
 	who: `give to`,
+}
+
+/**
+ * The column of the issue that is open. It reads for itself which one that
+ * is, so that going from one to the next is no news to the list beside it.
+ */
+function DispatchRecord(): SpaElement {
+	const getOpened = useGetter(openIssueSelector)
+	return (
+		<>
+			{getOpened() === undefined ? null : (
+				<FrameColumn
+					label="Issue"
+					need={2}
+					front
+					weight={2}
+					heading={getOpened()?.id.toLowerCase()}
+				>
+					<DispatchDetail issue={getOpened()!} />
+				</FrameColumn>
+			)}
+		</>
+	)
 }
 
 /**
@@ -71,8 +95,7 @@ export function Dispatch(props: { layout?: `board` | `list` }): SpaElement {
 	const getNew = useGetter(dispatchNewAtom)
 	const setNew = useSetter(dispatchNewAtom)
 
-	const opened = () =>
-		getIssues().find((issue) => issue.id === issues.getOpen())
+	const getOpened = useGetter(openIssueSelector)
 	const change = (
 		field: Field,
 		more: Pick<FrameCommand, `icon` | `id` | `keys` | `title`>,
@@ -83,7 +106,7 @@ export function Dispatch(props: { layout?: `board` | `list` }): SpaElement {
 		words: [FIELD_SAID[field], `set`],
 		off:
 			issues.getShown().length === 0 &&
-			opened() === undefined &&
+			getOpened() === undefined &&
 			`there is no issue here`,
 		run: () => offer(field),
 	})
@@ -216,17 +239,7 @@ export function Dispatch(props: { layout?: `board` | `list` }): SpaElement {
 			>
 				{getLayout() === `list` ? <DispatchList /> : <DispatchBoard />}
 			</FrameColumn>
-			{opened() === undefined ? null : (
-				<FrameColumn
-					label="Issue"
-					need={2}
-					front
-					weight={2}
-					heading={opened()?.id.toLowerCase()}
-				>
-					<DispatchDetail issue={opened()!} />
-				</FrameColumn>
-			)}
+			<DispatchRecord />
 		</TemplateFrame>
 	)
 }

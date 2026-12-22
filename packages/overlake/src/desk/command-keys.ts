@@ -131,6 +131,12 @@ export function useCommands(config: {
 		home,
 		say,
 		commands,
+		/**
+		 * The same by their ids, to look up several: `commands` makes the list
+		 * anew each time it is asked for, and `byId` asks for it each time.
+		 */
+		commandsById: (): ReadonlyMap<string, BarCommand> =>
+			new Map(commands().map((command) => [command.id, command])),
 		byId: (id: string | null | undefined): BarCommand | undefined =>
 			commands().find((command) => command.id === id),
 		getPalette,

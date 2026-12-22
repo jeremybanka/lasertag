@@ -18,9 +18,11 @@ import {
 	customerByIdSelector,
 	goodByIdSelector,
 	moveOrdersOn,
+	openIdSelector,
+	openOrderSelector,
+	openReviewSelector,
 	ordersAtom,
 	resetYard,
-	reviewsAtom,
 	setOrderState,
 	setReviewState,
 	yardChoiceAtom,
@@ -49,6 +51,52 @@ const ONE: Record<View, string> = {
 }
 
 /**
+ * The column of the record that is open. It reads for itself which one that
+ * is, so that going from one to the next is no news to the ledger beside it.
+ */
+function YardRecord(): SpaElement {
+	const getView = useGetter(yardViews.view)
+	const getOpen = useGetter(openIdSelector)
+	const getOrder = useGetter(openOrderSelector)
+	const getReview = useGetter(openReviewSelector)
+	const getGoods = useGetter(goodByIdSelector)
+	const getCustomers = useGetter(customerByIdSelector)
+
+	const sheet = (): SpaElement | null => {
+		const id = getOpen() ?? ``
+		switch (getView()) {
+			case `orders`: {
+				const order = getOrder()
+				return order === undefined ? null : <OrderSheet order={order} />
+			}
+			case `goods`: {
+				const good = getGoods().get(id)
+				return good === undefined ? null : <GoodSheet good={good} />
+			}
+			case `customers`: {
+				const customer = getCustomers().get(id)
+				return customer === undefined ? null : (
+					<CustomerSheet customer={customer} />
+				)
+			}
+			case `reviews`: {
+				const review = getReview()
+				return review === undefined ? null : <ReviewSheet review={review} />
+			}
+		}
+	}
+	return (
+		<>
+			{getOpen() === undefined ? null : (
+				<FrameColumn label={ONE[getView()]} need={2} front weight={2}>
+					{sheet()}
+				</FrameColumn>
+			)}
+		</>
+	)
+}
+
+/**
  * Goods yard: the back office of a small shop, with its orders, its goods,
  * its customers and what they say about them.
  *
@@ -71,9 +119,6 @@ export function GoodsYard(props: { view?: View }): SpaElement {
 
 	const getView = useGetter(yardViews.view)
 	const getOrders = useGetter(ordersAtom)
-	const getGoods = useGetter(goodByIdSelector)
-	const getCustomers = useGetter(customerByIdSelector)
-	const getReviews = useGetter(reviewsAtom)
 	const getChoice = useGetter(yardChoiceAtom)
 	const setChoice = useSetter(yardChoiceAtom)
 	const books = {
@@ -146,31 +191,6 @@ export function GoodsYard(props: { view?: View }): SpaElement {
 		return [`find`]
 	}
 
-	const sheet = (): SpaElement | null => {
-		const id = book().getOpen()
-		if (id === undefined) return null
-		switch (getView()) {
-			case `orders`: {
-				const order = getOrders().find((each) => each.id === id)
-				return order === undefined ? null : <OrderSheet order={order} />
-			}
-			case `goods`: {
-				const good = getGoods().get(id)
-				return good === undefined ? null : <GoodSheet good={good} />
-			}
-			case `customers`: {
-				const customer = getCustomers().get(id)
-				return customer === undefined ? null : (
-					<CustomerSheet customer={customer} />
-				)
-			}
-			case `reviews`: {
-				const review = getReviews().find((each) => each.id === id)
-				return review === undefined ? null : <ReviewSheet review={review} />
-			}
-		}
-	}
-
 	const choice = (): FrameChoice | undefined => {
 		const ids = getChoice()
 		if (ids === undefined) return undefined
@@ -218,11 +238,7 @@ export function GoodsYard(props: { view?: View }): SpaElement {
 					<ReviewsLedger />
 				)}
 			</FrameColumn>
-			{book().getOpen() === undefined ? null : (
-				<FrameColumn label={ONE[getView()]} need={2} front weight={2}>
-					{sheet()}
-				</FrameColumn>
-			)}
+			<YardRecord />
 		</TemplateFrame>
 	)
 }

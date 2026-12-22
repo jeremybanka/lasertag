@@ -187,15 +187,17 @@ export function recordList<Row extends { id: string }>(config: {
 		/** Move the cursor so many records on, or back. */
 		step: (by: number): void => {
 			const rows = getState(shown)
+			const { id } = getState(cursor)
 			if (rows.length === 0) return
-			const at = rows.findIndex((row) => row.id === getState(cursor).id)
+			const at = rows.findIndex((row) => row.id === id)
 			const next = Math.max(0, at) + by
 			put(rows[Math.max(0, Math.min(rows.length - 1, next))]?.id)
 		},
 		/** The cursor is on something in view: the first, if its own has gone. */
 		keep: (): void => {
 			const rows = getState(shown)
-			if (rows.some((row) => row.id === getState(cursor).id)) return
+			const { id } = getState(cursor)
+			if (rows.some((row) => row.id === id)) return
 			setState(cursor, { id: rows[0]?.id, by: `keys` })
 		},
 		/**
@@ -289,6 +291,11 @@ export function useRow(
  * drawn again. A record that is the same object keeps its element, frozen,
  * and spa leaves the row of a frozen element as it is; what the row reads for
  * itself, as with `useRow`, still changes it.
+ *
+ * That is so while the change starts in the list. Drawn again from above, all
+ * that is in a component is drawn again, frozen or not. So what holds a list
+ * must not read, beside it, what changes as the list is gone through: which
+ * record is open is for the component that shows that record to read.
  *
  * ```tsx
  * const draw = drawRows(SignalRow, (signal: Signal) => ({ signal }))

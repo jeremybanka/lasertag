@@ -194,6 +194,15 @@ export const signalList = recordList<Signal>({
 	},
 })
 
+/** The request that is open, while the log still has it. */
+export const openSignalSelector = selector<Signal | undefined>({
+	key: `openSignal`,
+	get: ({ get }) => {
+		const id = get(signalList.opened)
+		return get(signalLogAtom).find((signal) => signal.id === id)
+	},
+})
+
 function looked(
 	now: Readonly<Record<string, number>>,
 	signal: Signal,

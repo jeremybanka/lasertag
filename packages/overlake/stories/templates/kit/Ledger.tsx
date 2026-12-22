@@ -36,6 +36,10 @@ export type LedgerColumn<Row> = {
  */
 export function Ledger<Row extends { id: string }>(props: {
 	label: string
+	/**
+	 * Make them once, beside the component's other constants, and not where
+	 * they are given: every cell of every row reads them.
+	 */
 	columns: LedgerColumn<Row>[]
 	/** Its records, where they are only to be read. */
 	rows?: readonly Row[]

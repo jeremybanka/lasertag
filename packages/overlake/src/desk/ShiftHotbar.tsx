@@ -24,9 +24,13 @@ export function ShiftHotbar(props: {
 	onRun: (command: BarCommand) => void
 	onAsk: (command: BarCommand) => void
 }): SpaElement {
-	const held = (index: number): BarCommand | undefined => {
-		const id = props.hotbar[index + HOTBAR_KEYS.length]
-		return props.commands.find((command) => command.id === id)
+	/** What each figure has with Shift. The lists are read once for them all. */
+	const slots = (): (BarCommand | undefined)[] => {
+		const { hotbar, commands } = props
+		return HOTBAR_KEYS.map((_, index) => {
+			const id = hotbar[index + HOTBAR_KEYS.length]
+			return commands.find((command) => command.id === id)
+		})
 	}
 	return (
 		<shift-hotbar
@@ -35,8 +39,8 @@ export function ShiftHotbar(props: {
 			aria-label="Pinned, with Shift"
 			data-up={props.up ? `` : undefined}
 		>
-			{HOTBAR_KEYS.map((figure, index) => {
-				const command = held(index)
+			{slots().map((command, index) => {
+				const figure = HOTBAR_KEYS[index]!
 				return (
 					<shift-slot key={figure} style={{ "--slot": String(index) }}>
 						<SkyWindow />

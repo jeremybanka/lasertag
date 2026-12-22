@@ -41,7 +41,8 @@ export function DispatchBoard(): SpaElement {
 	const columns = (): ReturnType<typeof getGroups> => {
 		const all = getGroups()
 		const room = Math.min(getRoom(), all.length)
-		const cursor = getShown().find((issue) => issue.id === getCursor().id)
+		const { id } = getCursor()
+		const cursor = getShown().find((issue) => issue.id === id)
 		const at =
 			cursor === undefined
 				? lead

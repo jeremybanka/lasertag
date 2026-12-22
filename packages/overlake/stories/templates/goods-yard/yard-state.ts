@@ -221,6 +221,27 @@ export const BOOKS = {
 	}),
 }
 
+/** Which record is open, in the book that is in view. */
+export const openIdSelector = selector<string | undefined>({
+	key: `openId`,
+	get: ({ get }) => get(BOOKS[get(yardViews.view)].opened),
+})
+/** The order that is open among the orders, and the review among the reviews. */
+export const openOrderSelector = selector<Order | undefined>({
+	key: `openOrder`,
+	get: ({ get }) => {
+		const id = get(BOOKS.orders.opened)
+		return get(ordersAtom).find((order) => order.id === id)
+	},
+})
+export const openReviewSelector = selector<Review | undefined>({
+	key: `openReview`,
+	get: ({ get }) => {
+		const id = get(BOOKS.reviews.opened)
+		return get(reviewsAtom).find((review) => review.id === id)
+	},
+})
+
 const resetYardTransaction = transaction<(view?: View) => void>({
 	key: `resetYard`,
 	do: ({ reset, run, set }, view) => {
