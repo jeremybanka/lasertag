@@ -15,13 +15,15 @@ import { readHotbar } from "../foundations/index.ts"
 /**
  * The palette: whether it is there, what is typed, which command is offered
  * first, and, while a command is being pinned, which one. While it is
- * leaving it has done its work, and only its storyboard is left.
+ * leaving it has done its work, and only its storyboard is left: another
+ * one where a command was taken.
  */
 export type PaletteState = {
 	stage: `away` | `leaving` | `open`
 	query: string
 	index: number
 	pinning: string | undefined
+	taken: boolean
 }
 
 export const PALETTE_AWAY: PaletteState = {
@@ -29,6 +31,7 @@ export const PALETTE_AWAY: PaletteState = {
 	query: ``,
 	index: 0,
 	pinning: undefined,
+	taken: false,
 }
 
 export const paletteAtoms = atomFamily<PaletteState, string>({

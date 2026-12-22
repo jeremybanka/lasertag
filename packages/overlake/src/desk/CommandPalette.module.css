@@ -5,8 +5,8 @@
  * over the bar, and is the bar's width.
  *
  * It swivels about the edge it is nearest, and leaves the way it came. Where
- * a command was taken, its rows go first (`featherTurnstile`), and the pane
- * waits `--rows-leave` for most of them.
+ * a command was taken it is gone at once, but for that command's row, which
+ * stays where it is for `--duration-linger`.
  */
 command-palette.class {
 	position: absolute;
@@ -28,8 +28,16 @@ command-palette.class {
 
 	&[data-stage="leaving"] {
 		pointer-events: none;
-		animation: palette-out var(--duration-exit) var(--ease-exit)
-			var(--rows-leave, 0ms) both;
+		animation: palette-out var(--duration-exit) var(--ease-exit) both;
+	}
+
+	&[data-stage="leaving"][data-taken] {
+		visibility: hidden;
+		animation: palette-linger var(--duration-linger) step-end both;
+
+		> ol > li[aria-selected="true"] {
+			visibility: visible;
+		}
 	}
 
 	> label {
@@ -241,5 +249,13 @@ command-palette.class {
 		opacity: 0;
 		transform: perspective(var(--perspective))
 			rotateX(calc(var(--swivel-from) * 1.7));
+	}
+}
+
+/* Nothing moves: it only lasts as long as the taken row is to stay. */
+@keyframes palette-linger {
+	from,
+	to {
+		opacity: 1;
 	}
 }

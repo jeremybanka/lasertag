@@ -1,7 +1,6 @@
 import type { SpaElement } from "@atom.io/spa"
-import { onCleanup, onCommit } from "@atom.io/spa"
+import { onCommit } from "@atom.io/spa"
 
-import { featherTurnstile } from "../feather.ts"
 import type { Hotbar } from "../foundations/index.ts"
 import {
 	asksToPin,
@@ -38,9 +37,6 @@ function nameOf(command: BarCommand | undefined): string {
 	return command === undefined ? `` : titleOf(command)
 }
 
-/** How long after one row the next begins to leave. */
-const FEATHER = 24
-
 /**
  * Everything that can be done, found by name: a line to type in, and under
  * it the commands the words find, each with its key, the figure it is
@@ -49,8 +45,8 @@ const FEATHER = 24
  * With a keyboard it hangs near the top of the page, in the middle, no
  * wider than it is easy to read across. On a phone it stands on the bottom
  * edge, over the bar, with its line to type in lowest, where the thumb is.
- * It swivels in and out about that edge. When a command is taken, the rest
- * turn away one after another and the one taken goes last.
+ * It swivels in and out about that edge. When a command is taken, all the
+ * rest goes at once, and the one taken stays a moment where it is.
  *
  * Command or Control and Enter pins the command to a figure: the list gives
  * way to the ten figures as tiles, laid out as on a number pad, each with
@@ -70,7 +66,6 @@ export function CommandPalette(props: { of: Commands }): SpaElement {
 		(getShift() ? HOTBAR_KEYS.length : 0)
 	let panel: HTMLElement | null = null
 	let input: HTMLInputElement | null = null
-	let stopFeathering: (() => void) | undefined
 
 	/** The list as it was when it was done with: it leaves unchanged. */
 	let leaving: BarCommand[] = []
@@ -88,15 +83,12 @@ export function CommandPalette(props: { of: Commands }): SpaElement {
 	}
 	const take = (command: BarCommand | undefined): void => {
 		if (command === undefined || whyOff(command) !== undefined) return
-		if (panel !== null) {
-			const rows = panel.querySelectorAll(`ol > li`)
-			const pressed = rows[offered().indexOf(command)] ?? null
-			const seen = Math.min(rows.length, 10)
-			panel.style.setProperty(`--feather-exit-delay`, `${FEATHER}ms`)
-			panel.style.setProperty(`--rows-leave`, `${FEATHER * seen + 80}ms`)
-			stopFeathering?.()
-			stopFeathering = featherTurnstile(panel, panel, null, `forward`, pressed)
-		}
+		// The one pressed is the one that stays, wherever the arrows had got to.
+		// Told by its id: commands are made anew each time they are read.
+		change({
+			index: offered().findIndex((each) => each.id === command.id),
+			taken: true,
+		})
 		leave()
 		runCommand(command)
 	}
@@ -117,10 +109,6 @@ export function CommandPalette(props: { of: Commands }): SpaElement {
 		() => getPalette().stage,
 		(stage) => {
 			if (stage === `open`) {
-				// Asked for again before it had gone: every row is put back.
-				stopFeathering?.()
-				stopFeathering = undefined
-				panel?.style.removeProperty(`--rows-leave`)
 				input?.focus({ preventScroll: true })
 			}
 			if (stage !== `leaving` || panel === null) return
@@ -130,9 +118,6 @@ export function CommandPalette(props: { of: Commands }): SpaElement {
 			})
 		},
 	)
-	onCleanup(() => {
-		stopFeathering?.()
-	})
 	// The offered command, kept in sight as the arrows go past the list's end.
 	onCommit(
 		() => getPalette().index,
@@ -173,6 +158,7 @@ export function CommandPalette(props: { of: Commands }): SpaElement {
 		<command-palette
 			class={css.class}
 			data-stage={getPalette().stage}
+			data-taken={getPalette().taken ? true : undefined}
 			ref={(element) => {
 				panel = element
 			}}
@@ -218,12 +204,7 @@ export function CommandPalette(props: { of: Commands }): SpaElement {
 				<small>{pinning() === undefined ? `${MOD} ↵ pin` : `esc back`}</small>
 			</label>
 			{pinning() === undefined ? (
-				<ol
-					id={`${key}-list`}
-					role="listbox"
-					aria-label="Commands"
-					data-feather="0"
-				>
+				<ol id={`${key}-list`} role="listbox" aria-label="Commands">
 					{offered().map((command, index) => (
 						<li
 							key={command.id}

@@ -770,6 +770,58 @@ test.describe(`commands`, () => {
 		await expect(page.locator(`template-frame`)).toBeFocused()
 	})
 
+	test(`what is taken stays a moment where it was, and all the rest goes at once`, async ({
+		page,
+	}) => {
+		for (const by of [`key`, `press`] as const) {
+			await open(page, `post-room`, 1440)
+			await page.keyboard.press(`\``)
+			await page.keyboard.type(`the`)
+			const palette = page.locator(`command-palette`)
+			const taken = palette.locator(`li:not([aria-disabled])`).nth(1)
+			// The pane has arrived, so the row is where it will be taken.
+			await palette.evaluate(async (pane) => {
+				await Promise.all(pane.getAnimations().map((each) => each.finished))
+			})
+			const at = await taken.evaluate((row) =>
+				[...(row.parentElement?.children ?? [])].indexOf(row),
+			)
+			expect(at).toBeGreaterThan(0)
+			// Noted in the page, as soon as it is taken: it is gone too soon to ask.
+			await palette.evaluate((pane, index) => {
+				const row = pane.querySelectorAll(`ol > li`)[index]!
+				const before = row.getBoundingClientRect()
+				const seen = (element: Element): boolean =>
+					getComputedStyle(element).visibility === `visible`
+				new MutationObserver((_, watch) => {
+					if (!pane.hasAttribute(`data-taken`)) return
+					watch.disconnect()
+					const now = row.getBoundingClientRect()
+					const parts = [pane, ...pane.querySelectorAll(`label, ol > li`)]
+					document.body.dataset[`left`] = JSON.stringify({
+						seen: parts.filter(seen).map((each) => each === row),
+						moved: Math.hypot(now.x - before.x, now.y - before.y),
+						lasts: pane
+							.getAnimations()
+							.map((each) => each.effect?.getTiming().duration),
+					})
+				}).observe(pane, { attributes: true })
+			}, at)
+			if (by === `press`) await taken.click()
+			else {
+				for (let step = 0; step < at; step++) {
+					await page.keyboard.press(`ArrowDown`)
+				}
+				await page.keyboard.press(`Enter`)
+			}
+			await expect(palette).toHaveCount(0)
+			// One thing is still seen, the row taken, and it has not moved.
+			expect(
+				await page.evaluate(() => document.body.dataset[`left`] ?? ``),
+			).toBe(JSON.stringify({ seen: [true], moved: 0, lasts: [100] }))
+		}
+	})
+
 	test(`what cannot be done now says why, and does nothing`, async ({
 		page,
 	}) => {
