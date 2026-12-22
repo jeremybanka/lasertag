@@ -6,7 +6,7 @@
  *
  * It swivels about the edge it is nearest, and leaves the way it came. Where
  * a command was taken it is gone at once, but for that command's row, which
- * stays where it is for `--duration-linger`.
+ * stays where it is for `--duration-linger`, in the ink of a thing pressed.
  */
 command-palette.class {
 	position: absolute;
@@ -35,8 +35,11 @@ command-palette.class {
 		visibility: hidden;
 		animation: palette-linger var(--duration-linger) step-end both;
 
+		/* Still pressed, as far as the eye can tell. */
 		> ol > li[aria-selected="true"] {
 			visibility: visible;
+			background: var(--sky-window-ink, var(--fg-color));
+			color: var(--bg-color);
 		}
 	}
 
@@ -147,6 +150,16 @@ command-palette.class {
 			&[aria-selected="true"] {
 				background: var(--color-fill);
 				color: var(--color-on-fill);
+
+				> span {
+					color: inherit;
+				}
+			}
+
+			&[role]:active:not([aria-disabled="true"]) {
+				background: var(--sky-window-ink, var(--fg-color));
+				box-shadow: none;
+				color: var(--bg-color);
 
 				> span {
 					color: inherit;

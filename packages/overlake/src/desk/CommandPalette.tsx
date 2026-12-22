@@ -46,7 +46,7 @@ function nameOf(command: BarCommand | undefined): string {
  * wider than it is easy to read across. On a phone it stands on the bottom
  * edge, over the bar, with its line to type in lowest, where the thumb is.
  * It swivels in and out about that edge. When a command is taken, all the
- * rest goes at once, and the one taken stays a moment where it is.
+ * rest goes at once, and the one taken stays a moment where it is, pressed.
  *
  * Command or Control and Enter pins the command to a figure: the list gives
  * way to the ten figures as tiles, laid out as on a number pad, each with

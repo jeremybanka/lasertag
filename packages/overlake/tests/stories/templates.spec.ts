@@ -801,24 +801,35 @@ test.describe(`commands`, () => {
 					document.body.dataset[`left`] = JSON.stringify({
 						seen: parts.filter(seen).map((each) => each === row),
 						moved: Math.hypot(now.x - before.x, now.y - before.y),
+						ground: getComputedStyle(row).backgroundColor,
 						lasts: pane
 							.getAnimations()
 							.map((each) => each.effect?.getTiming().duration),
 					})
 				}).observe(pane, { attributes: true })
 			}, at)
-			if (by === `press`) await taken.click()
-			else {
+			const ink = await page.evaluate(
+				() => getComputedStyle(document.body).color,
+			)
+			if (by === `press`) {
+				// It is in ink from the press, before it is let go.
+				await taken.hover()
+				await page.mouse.down()
+				await expect(taken).toHaveCSS(`background-color`, ink)
+				await page.mouse.up()
+			} else {
 				for (let step = 0; step < at; step++) {
 					await page.keyboard.press(`ArrowDown`)
 				}
 				await page.keyboard.press(`Enter`)
 			}
 			await expect(palette).toHaveCount(0)
-			// One thing is still seen, the row taken, and it has not moved.
+			// One thing is still seen, the row taken, in ink, and it has not moved.
 			expect(
 				await page.evaluate(() => document.body.dataset[`left`] ?? ``),
-			).toBe(JSON.stringify({ seen: [true], moved: 0, lasts: [100] }))
+			).toBe(
+				JSON.stringify({ seen: [true], moved: 0, ground: ink, lasts: [100] }),
+			)
 		}
 	})
 
