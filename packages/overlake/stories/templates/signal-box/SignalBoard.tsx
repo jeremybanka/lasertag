@@ -43,7 +43,8 @@ function BoardMark(props: {
  * cell rises as requests come in its ten seconds, and stays until the sweep
  * comes round again. While all is well it is in the page's soft ink alone. A
  * server's fault fills its cell in the error color, and is counted after the
- * service's name until somebody has looked at it.
+ * service's name until somebody has looked at it. A service with none to look
+ * at has a grey 0, so the counts are a column whatever is in it.
  *
  * It shows everything, whatever the log is narrowed to. A press on it turns
  * the log to that moment.
@@ -59,11 +60,13 @@ export function SignalBoard(): SpaElement {
 					return (
 						<li key={host}>
 							<span>{host}</span>
-							{unread === 0 ? null : (
-								<b key={unread} title={`${unread} not looked at`}>
-									{unread}
-								</b>
-							)}
+							<b
+								key={unread}
+								title={`${unread} not looked at`}
+								data-none={unread === 0 ? `` : undefined}
+							>
+								{unread}
+							</b>
 						</li>
 					)
 				})}

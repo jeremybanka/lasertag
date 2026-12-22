@@ -33,6 +33,12 @@ signal-board.class {
 				color: var(--color-error);
 				font-weight: var(--font-strong-small);
 				animation: board-count var(--duration-enter) var(--ease-enter);
+
+				&[data-none] {
+					color: var(--fg-faint);
+					font-weight: inherit;
+					animation: none;
+				}
 			}
 		}
 	}

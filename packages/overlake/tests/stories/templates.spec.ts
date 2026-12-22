@@ -268,7 +268,7 @@ test.describe(`signal box`, () => {
 		await expect(unread).toHaveText(`media1`)
 		await media.click()
 		await expect(media).not.toHaveAttribute(`data-unread`)
-		await expect(unread).toHaveText(`media`)
+		await expect(unread).toHaveText(`media0`)
 		// The page is where it was, with the cursor on it.
 		const cursor = page.locator(
 			`signal-page[data-state="in"] signal-row[data-cursor]`,

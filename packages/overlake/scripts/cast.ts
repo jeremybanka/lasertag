@@ -182,6 +182,25 @@ export function cast(hex: string, grade: Grade): string {
 	return toHex(fromLab([lightness, a * low, b * low]))
 }
 
+/**
+ * How much color a signal has, as Oklch chroma: at least this, or a dull sky
+ * would leave an error too faint to be told from the ink or from a warning;
+ * and at most this, or a clear one would let it shout over the page.
+ */
+const SIGNAL = { least: 0.125, most: 0.165 } as const
+
+/**
+ * A color that says how something went, cast. It is in the light of its
+ * atmosphere as every other color is, and is never lost in it nor louder than
+ * it needs to be.
+ */
+export function castSignal(hex: string, grade: Grade): string {
+	const [lightness, a, b] = toLab(parseHex(cast(hex, grade)))
+	const now = Math.hypot(a, b)
+	const held = Math.min(SIGNAL.most, Math.max(SIGNAL.least, now)) / now
+	return toHex(fromLab([lightness, a * held, b * held]))
+}
+
 const DECODE = Float64Array.from({ length: 256 }, (_, byte) => {
 	const value = byte / 255
 	return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4

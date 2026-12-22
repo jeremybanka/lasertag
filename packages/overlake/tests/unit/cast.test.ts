@@ -10,6 +10,7 @@ import {
 	allowance,
 	cast,
 	castPixels,
+	castSignal,
 	chromaIn,
 	gradeOf,
 	hueOf,
@@ -36,6 +37,20 @@ void describe(`casting a color in an atmosphere`, () => {
 				// At night a color on its way to grey leans to the night's warmth.
 				const most = grade.warm ? 8 : 4
 				assert.ok(drift < most, `${hue} in ${condition} ${daypart}: ${drift}`)
+			}
+		}
+	})
+
+	void test(`a signal keeps its hue, and is neither lost nor loud, in all twenty`, () => {
+		for (const [condition, daypart] of ATMOSPHERES) {
+			const grade = gradeOf(condition, daypart)
+			for (const hue of [`red`, `orange`, `green`] as const) {
+				const mixed = chromata.true[hue].hex
+				const shown = castSignal(mixed, grade)
+				const said = `${hue} in ${condition} ${daypart}: ${shown}`
+				assert.ok(apart(hueOf(shown), hueOf(mixed)) < 8, said)
+				assert.ok(chromaIn(shown) > 0.12, said)
+				assert.ok(chromaIn(shown) < 0.17, said)
 			}
 		}
 	})

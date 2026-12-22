@@ -22,7 +22,8 @@ import { PALETTES } from "../src/palettes.ts"
 import type { Daypart, SkyCondition } from "../src/sky.ts"
 import { SKIES } from "../src/sky.ts"
 import chromata from "../src/tokens/chromata.json" with { type: "json" }
-import { cast, gradeOf } from "./cast.ts"
+import type { Grade } from "./cast.ts"
+import { cast, castSignal, gradeOf } from "./cast.ts"
 import {
 	blend,
 	chromaOf,
@@ -260,6 +261,15 @@ function skyDepths(
  * through when it is a mask: one step away from the ink, as `--bg-hard-1`
  * is for now, but its own token so it can be tuned on its own.
  */
+/** The grade of the atmosphere a palette is named for. */
+function gradeNamed(name: string): Grade {
+	const split = name.lastIndexOf(`-`)
+	return gradeOf(
+		name.slice(0, split) as SkyCondition,
+		name.slice(split + 1) as Daypart,
+	)
+}
+
 /**
  * The twelve hues of the colorclock as this sky casts them, `--cast-red` and
  * the rest: each hue through the sky's grade, then as near that as stands
@@ -267,11 +277,7 @@ function skyDepths(
  * person's or a document's, which has to stay that hue in any weather.
  */
 function castTokens(name: string, page: string): string[] {
-	const split = name.lastIndexOf(`-`)
-	const grade = gradeOf(
-		name.slice(0, split) as SkyCondition,
-		name.slice(split + 1) as Daypart,
-	)
+	const grade = gradeNamed(name)
 	return COLORCLOCK.map(
 		(hue) =>
 			`--cast-${hue}: ${legible(cast(table.true[hue].hex, grade), page, TEXT_CONTRAST)};`,
@@ -279,13 +285,14 @@ function castTokens(name: string, page: string): string[] {
 }
 
 /**
- * Error, warning and success, each as near its own red, orange and green as
- * reads on this page as text does. The colors by themselves read on none.
+ * Error, warning and success: red, orange and green in this sky's light (see
+ * `castSignal`), and then as near that as reads on this page as text does.
  */
-function signalTokens(page: string): string[] {
+function signalTokens(name: string, page: string): string[] {
+	const grade = gradeNamed(name)
 	return ([`error`, `warning`, `success`] as const).map((signal, at) => {
 		const hue = ([`red`, `orange`, `green`] as const)[at] ?? `red`
-		return `--color-${signal}: ${legible(table.true[hue].hex, page, TEXT_CONTRAST)};`
+		return `--color-${signal}: ${legible(castSignal(table.true[hue].hex, grade), page, TEXT_CONTRAST)};`
 	})
 }
 
@@ -344,7 +351,7 @@ function paletteTokens(palette: Palette, name = palette.source): string[] {
 		`--color-fill: ${tile};`,
 		`--color-on-fill: ${onTile};`,
 		...castTokens(name, page),
-		...signalTokens(page),
+		...signalTokens(name, page),
 		``,
 		`--bg-color: ${page};`,
 		...bg(`tint`, tint),
