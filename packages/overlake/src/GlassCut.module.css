@@ -1,0 +1,151 @@
+/*
+ * A shape filled with one of the looks, for a seal or a cross. Whatever it
+ * is in gives the shape, as `--sigil-cut`. The shape is a clip path, not a
+ * mask image: an image has to load, and until it does the whole square shows.
+ *
+ * `--sigil-size` runs from 0 for an icon to 1 for a sign that fills a window.
+ * The bigger it is, the less it needs to be seen.
+ */
+glass-cut.class {
+	display: block;
+	position: relative;
+	width: 100%;
+	height: 100%;
+	/* Onto whole pixels, where what it is in knows how far that is. */
+	translate: var(--sigil-shift, 0 0);
+	clip-path: var(--sigil-cut);
+
+	/* On paper a sign is the accent color, or the one chosen for it. */
+	&[data-look="ink"] {
+		background: var(--sigil-color, var(--color-accent));
+		opacity: var(--sigil-strength);
+	}
+
+	/*
+	 * The looks on glass are two layers of one shape, the second a little
+	 * lower. What the first does to the glass the second partly undoes, which
+	 * leaves a thin line of one kind along the upper edges and of the other
+	 * along the lower ones. Dark above and light below is cut into the glass;
+	 * light above and dark below stands on it.
+	 *
+	 * Both are backdrop filters, not blends, so a parent that isolates its
+	 * children, as one with a transform does, changes nothing.
+	 */
+	&:not([data-look="ink"]) {
+		clip-path: none;
+
+		&::before,
+		&::after {
+			content: "";
+			position: absolute;
+			inset: 0;
+			clip-path: var(--sigil-cut);
+			/*
+			 * What lies over the sign cuts it away here (`StartTile`). On
+			 * anything around this, a mask would hide the glass it presses.
+			 */
+			mask: var(--sigil-mask, none);
+		}
+
+		&::after {
+			translate: 0 1.2px;
+		}
+	}
+
+	/*
+	 * Cut and polished: the grain wiped off, and a tint of the paper. By day
+	 * the paper is near the color of the glass, and its tint alone cannot be
+	 * seen, so there the tint is heavier and of paper nearer to white.
+	 */
+	&[data-look="polished"] {
+		--seal-edge: calc(0.07 * var(--sigil-strength));
+
+		&::before {
+			background: light-dark(
+				rgb(
+					from color-mix(in oklab, var(--bg-color), #fff 45%)
+					r g b / calc(0.4 * var(--sigil-strength))
+				),
+				rgb(from var(--bg-color) r g b / calc(0.26 * var(--sigil-strength)))
+			);
+			backdrop-filter: blur(2.5px)
+				brightness(calc(1 / (1 + 2 * var(--seal-edge))))
+				contrast(calc(1 + 2 * var(--seal-edge)));
+		}
+
+		&::after {
+			backdrop-filter: contrast(calc(1 / (1 + 2 * var(--seal-edge))))
+				brightness(calc(1 + 2 * var(--seal-edge)));
+		}
+	}
+
+	/*
+	 * Frost standing on the glass, where the light catches the top. The blur is
+	 * slight enough to leave about half the window's own grain in it. Grain
+	 * added here would blend, and turn black in a parent with a transform.
+	 *
+	 * By day frost is whiter than the paper, as frost is: paper over glass of
+	 * nearly its own color would show nothing but its edge.
+	 */
+	&[data-look="frosted"] {
+		--seal-edge: calc(0.07 * var(--sigil-strength));
+
+		/* The shadow goes first, and lower: light first would clip to yellow. */
+		&::before {
+			translate: 0 1.2px;
+			backdrop-filter: brightness(calc(1 / (1 + 2 * var(--seal-edge))))
+				contrast(calc(1 + 2 * var(--seal-edge)));
+		}
+
+		&::after {
+			translate: none;
+			background: light-dark(
+				rgb(
+					from color-mix(in oklab, var(--bg-color), #fff 70%)
+					r g b / calc(0.36 * var(--sigil-strength))
+				),
+				rgb(from var(--bg-color) r g b / calc(0.19 * var(--sigil-strength)))
+			);
+			backdrop-filter: blur(0.7px) saturate(0.85)
+				contrast(calc(1 / (1 + 2 * var(--seal-edge))))
+				brightness(calc(1 + 2 * var(--seal-edge)));
+		}
+	}
+
+	/*
+	 * One step darker, the same on any sky. Lighter would be lost over white
+	 * cloud. Brightness and contrast undo each other's scale and leave only a
+	 * shift: a brightness of 1/k, then a contrast of k, take (k - 1) / 2 off
+	 * every color. In the other order the contrast would clip bright channels
+	 * first, and a seal on a blue sky would come out green.
+	 */
+	&[data-look="ground"] {
+		--seal-step: calc(
+			(0.105 - 0.035 * var(--sigil-size, 0)) * var(--sigil-strength)
+		);
+		--seal-edge: calc(0.5 * var(--seal-step));
+		--seal-press: calc(1 + 2 * (var(--seal-step) + var(--seal-edge)));
+
+		&::before {
+			backdrop-filter: blur(2.5px) brightness(calc(1 / var(--seal-press)))
+				contrast(var(--seal-press));
+		}
+
+		&::after {
+			backdrop-filter: contrast(calc(1 / (1 + 2 * var(--seal-edge))))
+				brightness(calc(1 + 2 * var(--seal-edge)));
+		}
+	}
+
+	@media (forced-colors: active) {
+		forced-color-adjust: none;
+		clip-path: var(--sigil-cut);
+		backdrop-filter: none;
+		background: CanvasText;
+
+		&::before,
+		&::after {
+			display: none;
+		}
+	}
+}

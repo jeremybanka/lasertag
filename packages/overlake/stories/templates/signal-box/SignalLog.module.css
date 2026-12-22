@@ -1,0 +1,34 @@
+/*
+ * The board keeps its height, and the rest is the page's. The page, the map
+ * and the errors have the same head and foot, so all three begin and end on
+ * the same lines, and one height is one measure of time across them.
+ */
+signal-log.class {
+	display: grid;
+	min-height: 0;
+	container: signals / inline-size;
+
+	> log-parts {
+		--signal-times: calc(var(--frame-inset) + 11.5ch);
+		--signal-head: calc(34 * var(--rpx));
+		--signal-foot: calc(40 * var(--rpx));
+		--signal-map: calc(84 * var(--rpx));
+		/* A page is sent all the way out of view, so it has as long as a slide. */
+		--duration-turn: calc(var(--duration-enter) * 10 / 7);
+		/* A line that comes is there at once: a tenth of a second. */
+		--duration-arrive: calc(var(--duration-enter) * 2 / 7);
+		display: grid;
+		grid-template-rows: auto minmax(0, 1fr);
+		grid-template-columns: minmax(0, 1fr) auto auto;
+		min-height: 0;
+
+		/* A phone's room: the times are to the second, and the map is a strip. */
+		@container signals (width < 41rem) {
+			--signal-map: calc(48 * var(--rpx));
+		}
+
+		@container signals (width < 34rem) {
+			--signal-times: calc(var(--frame-inset) + 7.5ch);
+		}
+	}
+}

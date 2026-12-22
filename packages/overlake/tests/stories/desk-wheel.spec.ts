@@ -1,7 +1,9 @@
 import type { Locator, Page } from "@playwright/test"
 import { expect, test } from "@playwright/test"
 
-const STORY = `/iframe.html?id=experiments-desktop--desk&viewMode=story`
+// Timed input, so the sky is off: drawing it without a graphics card takes
+// frames from the gestures. The foundations' tests keep it on.
+const STORY = `/iframe.html?id=desktop--desk&viewMode=story&globals=skyShows:off;grain:off`
 
 test.use({ viewport: { width: 1440, height: 900 } })
 
@@ -63,8 +65,9 @@ const CADENCE = 12
 /**
  * Fingers on a trackpad: a stream of small events, `CADENCE` apart. A
  * trackpad's stream is told from a wheel's clicks partly by how close
- * together it comes, so it is sent from inside the page, where a busy test
- * machine cannot stretch the gaps the way it stretches each call into it.
+ * together it comes, so it is sent from inside the page, and each event says
+ * when the fingers made it. A busy test machine may hold the events back, as
+ * a slow frame does, but cannot stretch the gaps between them.
  *
  * Returns the furthest the column's page was seen from where it rests, the
  * most rows seen beside it, on the way, and how many events had been sent
@@ -85,15 +88,16 @@ function stream(
 			let furthest = 0
 			let besideIt = 0
 			let turnedAt = 0
+			const start = performance.now()
 			for (let sent = 0; sent < times; sent++) {
-				element.dispatchEvent(
-					new WheelEvent(`wheel`, {
-						deltaX,
-						deltaY,
-						bubbles: true,
-						cancelable: true,
-					}),
-				)
+				const event = new WheelEvent(`wheel`, {
+					deltaX,
+					deltaY,
+					bubbles: true,
+					cancelable: true,
+				})
+				Object.defineProperty(event, `timeStamp`, { value: start + sent * gap })
+				element.dispatchEvent(event)
 				const page = column?.querySelector(`desk-list:not([data-ghost])`)
 				if (page) {
 					const adrift = Number.parseFloat(getComputedStyle(page).translate)
@@ -124,7 +128,7 @@ function swipe(
 test(`one click of the wheel over the headers turns one view`, async ({
 	page,
 }) => {
-	await column(page).locator(`header`).hover()
+	await column(page).locator(`column-views`).hover()
 	await expect(showing(page)).toHaveText(`inbox`)
 	await page.mouse.wheel(0, 100)
 	await expect(showing(page)).toHaveText(`flagged`)
@@ -137,7 +141,7 @@ test(`one click of the wheel over the headers turns one view`, async ({
 test(`a wheel whose clicks are small still turns one view for each`, async ({
 	page,
 }) => {
-	await column(page).locator(`header`).hover()
+	await column(page).locator(`column-views`).hover()
 	await page.mouse.wheel(0, 4)
 	await expect(showing(page)).toHaveText(`flagged`)
 	await page.mouse.wheel(0, 4)
@@ -149,7 +153,7 @@ test(`a wheel whose clicks are small still turns one view for each`, async ({
 test(`a small event that nothing follows is taken for a click`, async ({
 	page,
 }) => {
-	const headers = column(page).locator(`header`)
+	const headers = column(page).locator(`column-views`)
 	await stroke(headers, 0, 4)
 	await expect(showing(page)).toHaveText(`flagged`)
 	await stroke(headers, 0, 4)
@@ -159,7 +163,7 @@ test(`a small event that nothing follows is taken for a click`, async ({
 test(`up and down on a trackpad over the headers turns one view for a swipe`, async ({
 	page,
 }) => {
-	await stream(column(page).locator(`header`), 0, 9, 30)
+	await stream(column(page).locator(`column-views`), 0, 9, 30)
 	await expect(showing(page)).toHaveText(`flagged`)
 	await page.waitForTimeout(300)
 	await expect(showing(page)).toHaveText(`flagged`)

@@ -90,6 +90,12 @@ export function DataTable<Row>(
 		return checked === 0 ? said : `${said}, ${checked} selected`
 	}
 	const span = (): number => props.columns.length + (props.selectable ? 1 : 0)
+	/** The longest thing each column ever says, so no filter moves a header. */
+	const widest = (column: DataColumn<Row>): string =>
+		props.rows.reduce((longest, row) => {
+			const text = column.text(row)
+			return text.length > longest.length ? text : longest
+		}, ``)
 
 	return (
 		<data-table class={css.class}>
@@ -99,6 +105,17 @@ export function DataTable<Row>(
 						header={props.search}
 						type="search"
 						value={getTable().query}
+						action={
+							getTable().query === ``
+								? undefined
+								: {
+										icon: `close`,
+										label: `clear the search`,
+										onClick: () => {
+											setTable((table) => ({ ...table, query: `` }))
+										},
+									}
+						}
 						onInput={(query) => {
 							setTable((table) => ({ ...table, query }))
 						}}
@@ -106,11 +123,11 @@ export function DataTable<Row>(
 				</table-search>
 			)}
 			<table-scroll>
-				<table aria-label={props.label}>
-					<thead>
-						<tr>
+				<table role="table" aria-label={props.label}>
+					<thead role="rowgroup">
+						<tr role="row">
 							{props.selectable ? (
-								<th scope="col" data-select="">
+								<th role="columnheader" scope="col" data-select="">
 									<CheckBox
 										label="Select every row shown"
 										checked={allChecked()}
@@ -122,6 +139,7 @@ export function DataTable<Row>(
 							) : null}
 							{props.columns.map((column) => (
 								<th
+									role="columnheader"
 									key={column.key}
 									scope="col"
 									data-align={column.align ?? `start`}
@@ -135,6 +153,7 @@ export function DataTable<Row>(
 								>
 									<button
 										type="button"
+										data-content=""
 										onClick={() => {
 											setTable((table) => ({
 												...table,
@@ -151,14 +170,15 @@ export function DataTable<Row>(
 							))}
 						</tr>
 					</thead>
-					<tbody>
+					<tbody role="rowgroup">
 						{shown().map((row) => (
 							<tr
+								role="row"
 								key={props.rowKey(row)}
 								aria-selected={props.selectable ? isChecked(row) : undefined}
 							>
 								{props.selectable ? (
-									<td data-select="">
+									<td role="cell" data-select="">
 										<CheckBox
 											label={`Select ${props.columns[0]?.text(row) ?? `this row`}`}
 											checked={isChecked(row)}
@@ -169,18 +189,32 @@ export function DataTable<Row>(
 									</td>
 								) : null}
 								{props.columns.map((column) => (
-									<td key={column.key} data-align={column.align ?? `start`}>
+									<td
+										role="cell"
+										key={column.key}
+										data-align={column.align ?? `start`}
+									>
 										{column.text(row)}
 									</td>
 								))}
 							</tr>
 						))}
 						{shown().length === 0 ? (
-							<tr data-empty="">
-								<td colSpan={span()}>{props.empty ?? `nothing matches`}</td>
+							<tr role="row" data-empty="">
+								<td role="cell" colSpan={span()}>
+									{props.empty ?? `nothing matches`}
+								</td>
 							</tr>
 						) : null}
 					</tbody>
+					<tfoot aria-hidden="true">
+						<tr>
+							{props.selectable ? <td /> : null}
+							{props.columns.map((column) => (
+								<td key={column.key}>{widest(column)}</td>
+							))}
+						</tr>
+					</tfoot>
 				</table>
 			</table-scroll>
 			<small aria-live="polite">{count()}</small>

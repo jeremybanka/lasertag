@@ -1,0 +1,180 @@
+/*
+ * The frame sets these for everything inside it, as the desk's world does:
+ *
+ * - `--frame-side`: the clear margin either side of the columns.
+ * - `--frame-inset`: how far in from a row's start its type begins.
+ * - `--desk-keys`: `none` where there is no keyboard to speak of.
+ *
+ * Its room is its own box, `frame`: the columns ask that, and not the
+ * window, how many of them there is room for.
+ */
+template-frame.class {
+	position: relative;
+	display: grid;
+	grid-template-rows: auto auto minmax(0, 1fr) auto;
+	grid-template-areas:
+		"head"
+		"filters"
+		"body"
+		"bar";
+	grid-template-columns: minmax(0, 1fr);
+	height: 100vh;
+	/* The window as it is now, with a phone's bars and keyboard out of it. */
+	height: 100dvh;
+	/* A notch and a screen's corners: the page runs under them, and nothing on it. */
+	padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) 0
+		env(safe-area-inset-left, 0px);
+	overflow: hidden;
+	container: frame / size;
+	background: var(--bg-color);
+	color: var(--fg-color);
+	/* Keeps the page's grain to the page. */
+	isolation: isolate;
+	outline: 0;
+
+	/* A phone has no keys, so none is named on one: that is the device's to say. */
+	@media (pointer: coarse), (width < 41rem) {
+		--desk-keys: none;
+	}
+
+	> header,
+	> frame-filters,
+	> frame-body {
+		--frame-side: var(--space-2);
+		--frame-inset: calc(30 * var(--rpx));
+
+		/* A phone's room has no width to spare: rows run from side to side. */
+		@container frame (width < 41rem) {
+			--frame-side: 0px;
+			--frame-inset: var(--space-2);
+		}
+	}
+
+	> header {
+		position: relative;
+		grid-area: head;
+		padding: calc(14 * var(--rpx)) var(--space-2) calc(4 * var(--rpx))
+			calc(var(--frame-side) + var(--frame-inset));
+
+		> small {
+			display: block;
+			font-size: var(--font-size-normal);
+			font-weight: var(--font-strong-normal);
+			line-height: 1.3;
+			/* No letter-spacing: it would switch off Segnavia's Adaptive Caps. */
+			text-transform: uppercase;
+		}
+
+		/*
+		 * The saved views, as a pivot's headers: the one in view first, in full
+		 * ink, and the rest after it. The strip slides under both ends of its
+		 * window: what there is no room for fades out, where it would be cut.
+		 */
+		> frame-views {
+			--gap: calc(16 * var(--rpx));
+			display: block;
+			/* Out by the gap that begins each header, so the type is in line. */
+			margin-left: calc(var(--gap) * -1);
+			overflow: hidden;
+			font-size: calc(32 * var(--rpx));
+			font-weight: var(--font-weight-large);
+			line-height: 1.2;
+			text-transform: lowercase;
+			white-space: nowrap;
+			-webkit-user-select: none;
+			user-select: none;
+			mask-image: linear-gradient(
+				to right,
+				transparent,
+				#000 var(--gap) calc(100% - 60 * var(--rpx)),
+				transparent
+			);
+
+			> views-strip {
+				position: relative;
+				display: block;
+				width: max-content;
+
+				/* A copy of the header before the first, waiting off the left edge. */
+				> span {
+					position: absolute;
+					top: 0;
+					right: 100%;
+					padding-left: var(--gap);
+					color: var(--fg-soft-3);
+				}
+
+				> nav {
+					display: flex;
+
+					> button {
+						appearance: none;
+						flex: none;
+						margin: 0;
+						padding: 0 0 0 var(--gap);
+						border: 0;
+						background: none;
+						color: var(--fg-soft-3);
+						font: inherit;
+						text-transform: inherit;
+						cursor: pointer;
+
+						&:hover,
+						&[aria-current="true"] {
+							color: var(--fg-color);
+						}
+					}
+				}
+			}
+		}
+	}
+
+	> frame-filters {
+		position: relative;
+		grid-area: filters;
+		display: block;
+		min-width: 0;
+		padding: 0 var(--space-2) calc(8 * var(--rpx))
+			calc(var(--frame-side) + var(--frame-inset));
+	}
+
+	/* The columns, side by side. A column longer than the window scrolls itself. */
+	> frame-body {
+		position: relative;
+		grid-area: body;
+		display: flex;
+		gap: var(--space-2);
+		min-height: 0;
+		padding: 0 var(--frame-side);
+		overflow: hidden;
+	}
+
+	/*
+	 * On a phone the filters are over the bar, where the thumb is, and what a
+	 * finger carries sideways is the page.
+	 */
+	@media (pointer: coarse), (width < 41rem) {
+		grid-template-rows: auto minmax(0, 1fr) auto auto;
+		grid-template-areas:
+			"head"
+			"body"
+			"filters"
+			"bar";
+
+		> frame-filters {
+			padding-right: 0;
+			padding-bottom: 0;
+		}
+
+		> frame-body {
+			touch-action: pan-y;
+		}
+	}
+
+	> frame-bar {
+		grid-area: bar;
+		position: relative;
+		z-index: 3;
+		display: block;
+	}
+}

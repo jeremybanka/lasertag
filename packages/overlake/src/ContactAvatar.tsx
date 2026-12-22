@@ -2,47 +2,40 @@ import type { ForwardableProps, SpaElement } from "@atom.io/spa"
 
 import type { AccentHue } from "./colorclock.ts"
 import css from "./ContactAvatar.module.css"
-
-const graphemes = new Intl.Segmenter(undefined, { granularity: `grapheme` })
-
-function firstLetter(word: string): string {
-	for (const { segment } of graphemes.segment(word)) return segment
-	return ``
-}
-
-function initials(name: string): string {
-	return name
-		.split(/\s+/u)
-		.filter(Boolean)
-		.slice(0, 2)
-		.map(firstLetter)
-		.join(``)
-}
+import { SigilMark } from "./SigilMark.tsx"
 
 /**
- * A person, as a square. It shows their picture, or their initials on the
- * accent color when there is none. Faces are never cropped to circles here.
+ * A person, as a square. It shows their picture, or the sign made from their
+ * name when there is none: always the same sign for the same name. Faces are
+ * never cropped to circles here, and a name is never cut down to initials.
+ * The sign is the accent color, or the `hue` this person has.
+ *
+ * It is for a row or a page. On a tile a person is their picture edge to
+ * edge: see `StartTile`.
  */
 export function ContactAvatar(
 	props: ForwardableProps<{
 		name: string
-		image?: string
+		image?: string | undefined
+		hue?: AccentHue | undefined
 		size?: `small` | `medium` | `large`
-		hue?: AccentHue
 	}>,
 ): SpaElement {
 	return (
 		<contact-avatar
 			class={css.class}
 			data-size={props.size ?? `small`}
-			data-accent={props.hue}
+			data-sigil={props.image ? undefined : ``}
 		>
 			{props.image ? (
 				<img src={props.image} alt={props.name} />
 			) : (
-				<b role="img" aria-label={props.name}>
-					{initials(props.name)}
-				</b>
+				<SigilMark
+					name={props.name}
+					hue={props.hue}
+					label={props.name}
+					width="100%"
+				/>
 			)}
 		</contact-avatar>
 	)

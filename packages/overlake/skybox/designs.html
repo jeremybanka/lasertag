@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en" data-sky-windows data-grain>
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>Skylights · Overlake</title>
+		<link rel="stylesheet" href="./designs.css">
+	</head>
+	<body>
+		<main></main>
+		<footer>
+			<nav aria-label="Design"></nav>
+			<div>
+				<select id="weather" aria-label="Weather"></select>
+				<select id="time" aria-label="Time of day"></select>
+				<select id="power" aria-label="Rendering">
+					<option value="adaptive">adaptive</option>
+					<option value="still">still</option>
+				</select>
+				<a id="sky">sky only ↗</a>
+				<button id="hide" title="Hide controls · tap to restore" aria-label="Hide controls">
+					<svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>
+				</button>
+			</div>
+		</footer>
+		<script type="module" src="./designs.ts"></script>
+	</body>
+</html>

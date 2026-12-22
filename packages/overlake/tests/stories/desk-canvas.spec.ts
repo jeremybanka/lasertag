@@ -1,7 +1,9 @@
 import type { Locator, Page } from "@playwright/test"
 import { expect, test } from "@playwright/test"
 
-const STORY = `/iframe.html?id=experiments-desktop--pointer-hints&viewMode=story`
+// Timed input, so the sky is off: drawing it without a graphics card takes
+// frames from the gestures. The foundations' tests keep it on.
+const STORY = `/iframe.html?id=desktop--pointer-hints&viewMode=story&globals=skyShows:off;grain:off`
 const VIEW = { width: 1440, height: 900 }
 
 test.use({ viewport: VIEW })
@@ -40,6 +42,10 @@ type Landing = { shape: string; faults: string[] }
  * Where the hints landed for a pointer at `x`, `y`, and everything that is
  * wrong with it. A hint is never above the pointer or to its left, never
  * under the arrow, never past the edge of the sheet, and never on another.
+ *
+ * The one exception is the last pixels of the right and bottom edges, where
+ * nothing fits. There the hints are their keys alone, and they step back
+ * from the edge only as far as it makes them: they end hard against it.
  */
 function landing(page: Page, x: number, y: number): Promise<Landing> {
 	return page.evaluate(
@@ -59,10 +65,28 @@ function landing(page: Page, x: number, y: number): Promise<Landing> {
 			const plates = [...out.querySelectorAll(`button`)].map((plate) =>
 				plate.getBoundingClientRect(),
 			)
+			const left = Math.min(...plates.map((plate) => plate.left))
+			const top = Math.min(...plates.map((plate) => plate.top))
+			const right = Math.max(...plates.map((plate) => plate.right))
+			const bottom = Math.max(...plates.map((plate) => plate.bottom))
+			const back = { x: left < px - 0.5, y: top < py - 0.5 }
+			if (back.x || back.y) {
+				if (out.dataset[`form`] !== `compact`) {
+					faults.push(`stepped back with its words`)
+				}
+				if (back.x && sheet.right - right > 12) {
+					faults.push(`further left than the edge asks`)
+				}
+				if (back.y && sheet.bottom - bottom > 12) {
+					faults.push(`further up than the edge asks`)
+				}
+			}
 			for (const plate of plates) {
-				if (plate.left < px - 0.5) faults.push(`left of the pointer`)
-				if (plate.top < py - 0.5) faults.push(`above the pointer`)
-				if (plate.left < px + 13 && plate.top < py + 19) {
+				if (
+					!(back.x || back.y) &&
+					plate.left < px + 13 &&
+					plate.top < py + 19
+				) {
 					faults.push(`under the arrow`)
 				}
 				if (
@@ -261,4 +285,57 @@ test(`? turns the hints off and on; off, they come only when asked`, async ({
 
 	await page.keyboard.press(`?`)
 	await expect(page.locator(`desk-canvas`)).toHaveAttribute(`data-hints`, `on`)
+})
+
+test(`in the last pixels of an edge the hints are keys, stepped back to fit`, async ({
+	page,
+}) => {
+	for (const [x, y] of [
+		[1436, 400],
+		[700, 860],
+		[1436, 860],
+	] as const) {
+		await page.mouse.move(4, 4)
+		await page.mouse.move(x, y)
+		await page.mouse.click(x, y, { button: `right` })
+		await expect(fan(page)).toHaveCount(1)
+		const got = await landing(page, x, y)
+		expect(got.shape).toMatch(/^compact /)
+		expect(got.faults).toEqual([])
+	}
+	// The key still acts where it was asked, not where the hints stepped back to.
+	await page.keyboard.press(`f`)
+	const made = await point(marks(page).last())
+	expect(Math.abs(made.x - 1436)).toBeLessThanOrEqual(1)
+	expect(Math.abs(made.y - 860)).toBeLessThanOrEqual(1)
+})
+
+test(`Tab asks for the hints where the pointer is, and puts them away`, async ({
+	page,
+}) => {
+	await page.keyboard.press(`?`)
+	await page.mouse.move(694, 398)
+	await page.mouse.move(700, 400)
+	await page.keyboard.press(`Tab`)
+	await expect(fan(page)).toHaveCount(1)
+	expect((await landing(page, 700, 400)).faults).toEqual([])
+	await expect(page.locator(`desk-canvas`)).toBeFocused()
+	await page.keyboard.press(`Tab`)
+	await expect(fan(page)).toHaveCount(0)
+})
+
+test(`the keys along the bottom are buttons, where they need no place`, async ({
+	page,
+}) => {
+	const keys = page.locator(`canvas-keys`)
+	const before = await marks(page).count()
+	await page.mouse.move(700, 400)
+	await page.keyboard.press(`f`)
+	await expect(marks(page)).toHaveCount(before + 1)
+	await keys.locator(`button`).filter({ hasText: `undo` }).click()
+	await expect(marks(page)).toHaveCount(before)
+	await keys.locator(`button`).filter({ hasText: `redo` }).click()
+	await expect(marks(page)).toHaveCount(before + 1)
+	await keys.locator(`button`).filter({ hasText: `hints` }).click()
+	await expect(page.locator(`desk-canvas`)).toHaveAttribute(`data-hints`, `off`)
 })

@@ -21,11 +21,11 @@ test(`a touch on a row's left edge checks it and brings every box out`, async ({
 	page,
 }) => {
 	await expect(list(page)).not.toHaveAttribute(`data-selecting`, ``)
-	const box = await row(page, `Studio B`).boundingBox()
+	const box = await row(page, `Sana Qureshi`).boundingBox()
 	if (box === null) throw new Error(`the row has no box`)
 	await page.mouse.click(box.x + 8, box.y + box.height / 2)
 	await expect(list(page)).toHaveAttribute(`data-selecting`, ``)
-	await expect(row(page, `Studio B`)).toHaveAttribute(`data-checked`, ``)
+	await expect(row(page, `Sana Qureshi`)).toHaveAttribute(`data-checked`, ``)
 	await expect(page.getByText(`1 checked`)).toHaveCount(1)
 
 	// Now a touch anywhere on a row checks it.
@@ -35,7 +35,7 @@ test(`a touch on a row's left edge checks it and brings every box out`, async ({
 
 	// Unchecking the last puts the boxes away.
 	await row(page, `Lin Wei`).click()
-	await row(page, `Studio B`).click()
+	await row(page, `Sana Qureshi`).click()
 	await expect(list(page)).not.toHaveAttribute(`data-selecting`, ``)
 })
 
@@ -58,4 +58,20 @@ test(`with the keys, Space checks a row and Escape puts the boxes away`, async (
 	await page.keyboard.press(`Escape`)
 	await expect(list(page)).not.toHaveAttribute(`data-selecting`, ``)
 	await expect(list(page).locator(`li[data-checked]`)).toHaveCount(0)
+})
+
+test(`a touch on a row opens it, and delete takes the checked rows away`, async ({
+	page,
+}) => {
+	await row(page, `Kofi Mensah`).locator(`button`).click()
+	await expect(page.getByText(/^Opened Kofi Mensah/)).toHaveCount(1)
+
+	await page.locator(`app-bar button[aria-label="select"]`).click()
+	await row(page, `Sana Qureshi`).locator(`input`).check({ force: true })
+	await row(page, `Lin Wei`).locator(`input`).check({ force: true })
+	await page.locator(`app-bar button[aria-label="delete"]`).click()
+	await expect(list(page)).not.toHaveAttribute(`data-selecting`, ``)
+	await expect(list(page).locator(`li`)).toHaveCount(3)
+	await expect(row(page, `Sana Qureshi`)).toHaveCount(0)
+	await expect(page.getByText(`Deleted 2 messages`)).toHaveCount(1)
 })

@@ -12,6 +12,7 @@ import { ProgressBar } from "./ProgressBar.tsx"
 import { REVEAL_MS, statusBarAtoms, trayTime } from "./state/status-bar.ts"
 import type { ClockFace, ClockTime } from "./state/time-picker.ts"
 import { fromClock, localClockFace, toClock } from "./state/time-picker.ts"
+import { NoiseGrain } from "./NoiseGrain.tsx"
 import css from "./StatusBar.module.css"
 
 /** What the status bar's progress indicator shows. */
@@ -90,21 +91,28 @@ export function StatusBar(
 		const now = time()
 		return now === undefined ? `` : toClock(now)
 	}
-	const out = (): boolean => props.pinned === true || getBar().revealed
+	const out = (): boolean => getBar().revealed || props.pinned === true
+	/** A tap brings the indicators out for a while, and so does the focus. */
+	const reveal = (): void => {
+		clearTimeout(hide)
+		setBar((bar) => ({ ...bar, revealed: true }))
+		hide = setTimeout(() => {
+			setBar((bar) => ({ ...bar, revealed: false }))
+		}, REVEAL_MS)
+	}
 	const battery = (): number => Math.min(Math.max(props.battery ?? 0, 0), 100)
 
 	return (
 		<status-bar
 			class={css.class}
 			data-revealed={out() ? `` : undefined}
-			onClick={() => {
-				clearTimeout(hide)
-				setBar((bar) => ({ ...bar, revealed: true }))
-				hide = setTimeout(() => {
-					setBar((bar) => ({ ...bar, revealed: false }))
-				}, REVEAL_MS)
-			}}
+			tabIndex={props.pinned ? undefined : 0}
+			onClick={reveal}
+			onFocus={reveal}
 		>
+			<tray-ground>
+				<NoiseGrain />
+			</tray-ground>
 			{props.progress ? (
 				<tray-progress>
 					<ProgressBar

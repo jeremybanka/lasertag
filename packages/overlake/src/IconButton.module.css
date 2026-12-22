@@ -1,5 +1,8 @@
 icon-button.class {
 	display: inline-block;
+	/* Rings line up along a row whether or not a button has a label under it. */
+	align-self: start;
+	vertical-align: top;
 
 	> button {
 		appearance: none;
@@ -25,22 +28,30 @@ icon-button.class {
 			border: var(--stroke) solid currentcolor;
 			border-radius: 50%;
 			font-size: calc(26 * var(--rpx));
+			font-weight: var(--font-weight-medium-large);
 		}
 
 		> small {
 			max-width: var(--touch-target);
 			overflow: hidden;
-			font-size: calc(14 * var(--rpx));
+			font-size: calc(15 * var(--rpx));
+			font-weight: var(--font-weight-small);
 			line-height: 1.2;
 			text-overflow: ellipsis;
 			text-transform: lowercase;
 			white-space: nowrap;
 		}
 
-		&:active > icon-ring {
+		&:active > icon-ring,
+		&[aria-pressed="true"] > icon-ring {
 			border-color: var(--fg-color);
 			background: var(--fg-color);
 			color: var(--bg-color);
+		}
+
+		/* The ring around the circle is the focus mark; the box gets none. */
+		&:focus-visible {
+			outline: none;
 		}
 
 		&:focus-visible > icon-ring {

@@ -7,13 +7,15 @@ import { tilt } from "./tilt.ts"
 /**
  * One line of a list: a large name, a quieter line under it, and, if you
  * like, a picture in front. There are no dividers between rows. Size and
- * space do that work.
+ * space do that work. `trailing` stands at the row's far end: a count of
+ * what is new, say.
  */
 export function ListRow(
 	props: ForwardableProps<{
 		primary: string
 		secondary?: string
 		leading?: Children
+		trailing?: Children
 		onClick?: () => void
 	}>,
 ): SpaElement {
@@ -21,6 +23,7 @@ export function ListRow(
 		<list-row class={css.class}>
 			<button
 				type="button"
+				data-content=""
 				onClick={() => {
 					props.onClick?.()
 				}}
@@ -33,6 +36,7 @@ export function ListRow(
 						<small {...slideIn(2)}>{props.secondary}</small>
 					) : null}
 				</row-text>
+				{props.trailing ? <row-trail>{props.trailing}</row-trail> : null}
 			</button>
 		</list-row>
 	)

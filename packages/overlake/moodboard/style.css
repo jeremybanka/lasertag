@@ -1,0 +1,873 @@
+@import "../src/globals.css";
+@import "./grain-then.css";
+@import "./rounds/3/study.css";
+@import "./rounds/4/study.css";
+@import "./rounds/5/study.css";
+@import "./rounds/6/study.css";
+@import "./rounds/7/frame.css";
+
+:root {
+	color-scheme: dark;
+	--bar: 104px;
+	--deck: #161616;
+	--deck-2: #262626;
+	--deck-ink: #f2f2f2;
+	--deck-dim: #a8a8a8;
+	--yes: #7ccf8a;
+	--no: #f08b7a;
+}
+html,
+body {
+	height: 100%;
+	overflow: hidden;
+	background: var(--deck);
+	color: var(--deck-ink);
+	font-family: "Segnavia", sans-serif;
+}
+[hidden] {
+	display: none !important;
+}
+
+/* The sample screen */
+#stage {
+	position: fixed;
+	inset: 0 0 var(--bar);
+	overflow: hidden;
+}
+.whole {
+	--bar: 0px;
+	& #deck {
+		display: none;
+	}
+}
+.screen {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	isolation: isolate;
+	background: var(--bg-color);
+	color: var(--fg-color);
+	/* The palettes fade into each other, which would be read half way. */
+	transition: none !important;
+	container-type: size;
+	font-size: clamp(15px, 1.25cqw, 22px);
+}
+.fill {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+}
+.skylight {
+	isolation: isolate;
+	pointer-events: none;
+}
+.far {
+	position: absolute;
+	left: -12px;
+	top: -12px;
+	width: calc(100% + 24px);
+	height: calc(100% + 24px);
+}
+.grain {
+	pointer-events: none;
+	display: none;
+}
+.grain-ground {
+	opacity: calc(var(--grain-ground-opacity) * var(--strength));
+	mix-blend-mode: var(--grain-ground-blend);
+}
+.grain-sky {
+	opacity: calc(var(--grain-glass-opacity) * var(--strength));
+	mix-blend-mode: var(--grain-glass-blend);
+}
+[data-grain="both"] .grain,
+[data-grain="ground"] .grain-ground,
+[data-grain="sky"] .grain-sky {
+	display: block;
+}
+
+/* What is on it */
+.at {
+	position: absolute;
+}
+.on-sky {
+	color: var(--sky-ink);
+}
+.screen h1 {
+	margin: 0 0 0 -0.04em;
+	font-size: clamp(56px, 7.4cqw, 150px);
+	font-weight: 200;
+	line-height: 0.98;
+	text-wrap: balance;
+	width: fit-content;
+}
+.screen .sub {
+	margin: 0.7em 0 0;
+	font-size: 1.35em;
+	font-weight: 300;
+	width: fit-content;
+}
+.screen h2 {
+	margin: 0 0 0.5em;
+	font-size: 1.9em;
+	font-weight: 200;
+	line-height: 1.1;
+}
+.rows {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	& li {
+		display: flex;
+		flex-direction: column;
+		padding: 0.42em 0;
+	}
+	& b {
+		font-weight: 400;
+		font-size: 1.12em;
+	}
+	& span {
+		color: var(--fg-soft-2);
+	}
+	& li:hover b {
+		color: var(--color-accent);
+	}
+}
+.prose {
+	column-gap: 2.4em;
+	line-height: 1.5;
+	& p {
+		margin: 0 0 0.9em;
+		break-inside: avoid;
+	}
+}
+.hours {
+	display: flex;
+	gap: 2.6em;
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	& b {
+		display: block;
+		font-size: 2.3em;
+		font-weight: 200;
+	}
+	& span {
+		color: var(--fg-soft-2);
+	}
+}
+.player {
+	& .track {
+		margin: 0;
+		font-size: 3.2em;
+		font-weight: 200;
+		line-height: 1.05;
+	}
+	& .bar {
+		height: 4px;
+		margin-top: 1.4em;
+		background: var(--border-soft-2);
+		& i {
+			display: block;
+			width: 43%;
+			height: 100%;
+			background: var(--fg-color);
+		}
+	}
+	& .times {
+		display: flex;
+		justify-content: space-between;
+		margin: 0.4em 0 0;
+		color: var(--fg-soft-2);
+	}
+}
+.rail {
+	position: absolute;
+	left: 3%;
+	top: 10%;
+	display: flex;
+	flex-direction: column;
+	gap: 0.7em;
+	font-size: 1.3em;
+	font-weight: 300;
+	color: var(--fg-soft-2);
+	& .on {
+		color: var(--fg-color);
+		font-weight: 500;
+	}
+}
+.scroll {
+	overflow: hidden auto;
+	scrollbar-width: none;
+}
+.tiles {
+	--gap: 0.5em;
+	display: grid;
+	grid-template-columns: repeat(var(--columns), 1fr);
+	grid-auto-flow: dense;
+	gap: var(--gap);
+	list-style: none;
+	margin: 0;
+	padding: 3em 2em;
+	& li {
+		position: relative;
+		aspect-ratio: 1;
+		display: flex;
+		flex-direction: column;
+		justify-content: flex-end;
+		padding: 0.6em 0.75em;
+	}
+	& .wide {
+		grid-column: span 2;
+		aspect-ratio: auto;
+	}
+	& .flat {
+		background: color-mix(in srgb, var(--fg-color) 9%, var(--bg-color));
+	}
+	& .leans {
+		padding-inline: 0.9em 2em;
+		&:not(:last-child) {
+			margin-right: -1.2em;
+		}
+	}
+	& b {
+		position: absolute;
+		right: 0.35em;
+		top: 0.1em;
+		font-size: 2.6em;
+		font-weight: 200;
+	}
+	& p {
+		margin: 0 0 auto;
+		font-size: 1.15em;
+		font-weight: 300;
+		max-width: 80%;
+	}
+	& .leans p {
+		margin-left: 1.4em;
+		max-width: 62%;
+	}
+}
+.dimmed {
+	opacity: 0.34;
+}
+.pop {
+	border: 2px solid var(--fg-color);
+}
+.pop-head {
+	padding: 1em 1.2em;
+	& p {
+		margin: 0;
+		font-size: 1.2em;
+	}
+	& strong {
+		font-size: 4em;
+		font-weight: 200;
+		line-height: 1;
+	}
+}
+.days {
+	display: grid;
+	grid-template-columns: repeat(7, 1fr);
+	list-style: none;
+	margin: 0;
+	padding: 0.8em;
+	background: var(--bg-color);
+	& li {
+		padding: 0.55em 0;
+		text-align: center;
+	}
+	& .on {
+		background: var(--color-tile);
+		color: var(--color-on-tile);
+	}
+	& .dim {
+		color: var(--fg-faint);
+	}
+	& li:hover:not(.on) {
+		background: var(--bg-soft-2);
+	}
+}
+.jump {
+	display: grid;
+	grid-template-columns: repeat(7, 1fr);
+	gap: 0.5em;
+	.content:has(.dimmed) > & {
+		background: var(--bg-soft-1);
+		outline: 1.4em solid var(--bg-soft-1);
+		& span {
+			visibility: hidden;
+		}
+	}
+	& span {
+		aspect-ratio: 1;
+		display: flex;
+		align-items: flex-end;
+		padding: 0.1em 0.3em;
+		font-size: 2em;
+		font-weight: 200;
+	}
+	& .none {
+		background: var(--bg-soft-2);
+		color: var(--fg-soft-2);
+	}
+}
+.dialog {
+	border: 0;
+	height: 34%;
+	background: transparent;
+	& .slot {
+		position: absolute;
+		top: 0;
+		bottom: 0;
+	}
+}
+.slab {
+	background: var(--bg-soft-1);
+}
+.dialog-body {
+	position: absolute;
+	left: 33%;
+	top: 50%;
+	translate: 0 -50%;
+	& h2 {
+		font-size: 2.8em;
+	}
+	& .buttons {
+		display: flex;
+		gap: 0.7em;
+		margin-top: 1.6em;
+	}
+	& button {
+		min-width: 8em;
+		padding: 0.5em 1.2em;
+		border: 2px solid var(--fg-color);
+		background: var(--bg-color);
+		text-align: left;
+	}
+	& .solid {
+		background: var(--fg-color);
+		color: var(--bg-color);
+	}
+}
+.palette {
+	& strong {
+		font-size: 2.6em;
+	}
+	& .rows {
+		background: var(--bg-color);
+		padding: 0.5em 0;
+	}
+	& li {
+		flex-direction: row;
+		justify-content: space-between;
+		padding: 0.6em 1.2em;
+	}
+	& .on {
+		background: var(--bg-soft-2);
+	}
+}
+
+/* The deck */
+#deck {
+	position: fixed;
+	inset: auto 0 0;
+	height: var(--bar);
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+	gap: 28px;
+	align-items: center;
+	padding: 12px 20px 8px;
+	background: var(--deck);
+	font-size: 14px;
+	z-index: 10;
+}
+#deck,
+#comment,
+#overview,
+#help {
+	& p,
+	& h2,
+	& h3 {
+		margin: 0;
+	}
+	& button {
+		display: inline-flex;
+		align-items: center;
+		gap: 7px;
+		border: 0;
+		background: transparent;
+		color: inherit;
+		cursor: pointer;
+		padding: 4px 8px 4px 4px;
+		white-space: nowrap;
+	}
+	& button:hover {
+		background: var(--deck-2);
+	}
+	& button:focus-visible {
+		outline: 2px solid var(--deck-ink);
+	}
+}
+kbd {
+	display: inline-grid;
+	place-items: center;
+	min-width: 22px;
+	height: 22px;
+	padding: 0 6px;
+	background: #3a3a3a;
+	color: #fff;
+	font: 400 12px/1 "Segnavia", sans-serif;
+}
+#ticks {
+	position: absolute;
+	inset: 0 0 auto;
+	display: flex;
+	gap: 2px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	& li {
+		flex: 1;
+		height: 5px;
+		background: #3a3a3a;
+		cursor: pointer;
+		&.first {
+			margin-left: 6px;
+		}
+		&.like {
+			background: var(--yes);
+		}
+		&.dislike {
+			background: var(--no);
+		}
+		&.here {
+			height: 10px;
+			background: #fff;
+		}
+	}
+}
+#about {
+	& #where {
+		color: var(--deck-dim);
+		font-size: 13px;
+	}
+	& h2 {
+		font-size: 21px;
+		font-weight: 400;
+	}
+	& #look {
+		line-height: 1.25;
+		max-width: 62ch;
+	}
+}
+#verdict {
+	display: flex;
+	gap: 4px;
+	align-items: center;
+	font-size: 16px;
+	& .no,
+	& .yes {
+		padding: 12px 20px 12px 12px;
+		background: var(--deck-2);
+		font-size: 20px;
+		& kbd {
+			width: 30px;
+			height: 30px;
+			font-size: 16px;
+			color: #111;
+		}
+	}
+	& .no kbd {
+		background: var(--no);
+	}
+	& .yes kbd {
+		background: var(--yes);
+	}
+	& .no.given {
+		box-shadow: inset 0 -4px var(--no);
+	}
+	& .yes.given {
+		box-shadow: inset 0 -4px var(--yes);
+	}
+	& .noted {
+		box-shadow: inset 0 -3px #fff;
+	}
+}
+.said {
+	width: 46ch;
+	padding: 0 14px;
+	line-height: 1.2;
+	& b {
+		margin-right: 0.5em;
+		font-size: 20px;
+		font-weight: 500;
+	}
+	&.like b {
+		color: var(--yes);
+	}
+	&.dislike b {
+		color: var(--no);
+	}
+}
+/* The sample has the keys: the deck's own are put out, all but the one back. */
+.sample-has-keys {
+	& #tweaks button:not(.hand-over) kbd,
+	& #verdict kbd {
+		opacity: 0.3;
+	}
+	& .hand-over {
+		box-shadow: inset 0 0 0 2px var(--deck-ink);
+	}
+}
+.held {
+	display: inline-flex;
+	align-items: center;
+	margin-right: 8px;
+	font-size: 13px;
+}
+#tweaks {
+	display: grid;
+	gap: 4px;
+	justify-items: end;
+	& #states,
+	& #knobs {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: flex-end;
+	}
+	& #knobs {
+		gap: 4px 14px;
+	}
+	/* Three or more have to share the one line. */
+	& label:nth-last-child(n+3),
+	& label:nth-last-child(n+3) ~ label {
+		gap: 6px;
+		& input {
+			width: 62px;
+			@media (width < 1400px) {
+				width: 36px;
+			}
+		}
+	}
+	& button {
+		font-size: 13px;
+		padding: 2px 5px 2px 2px;
+		gap: 5px;
+	}
+	& label {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		color: var(--deck-dim);
+		font-size: 13px;
+	}
+	& input {
+		width: 104px;
+		height: 18px;
+		accent-color: #fff;
+	}
+}
+#comment {
+	position: fixed;
+	left: 50%;
+	bottom: calc(var(--bar) + 16px);
+	translate: -50% 0;
+	width: min(640px, 90vw);
+	padding: 16px;
+	background: var(--deck);
+	z-index: 11;
+	font-size: 14px;
+	& textarea {
+		display: block;
+		width: 100%;
+		margin: 8px 0;
+		padding: 10px 12px;
+		border: 0;
+		outline: 2px solid #fff;
+		background: #fff;
+		color: #111;
+		font-size: 18px;
+		resize: none;
+	}
+	& p {
+		color: var(--deck-dim);
+	}
+}
+#overview,
+#help {
+	position: fixed;
+	inset: 0;
+	z-index: 20;
+	overflow: auto;
+	padding: 36px 44px;
+	background: var(--deck);
+	& h2 {
+		font-size: 44px;
+		font-weight: 200;
+	}
+	& .acts {
+		display: flex;
+		gap: 12px;
+		margin: 14px 0 0 -4px;
+		font-size: 16px;
+	}
+}
+#overview {
+	& h3 {
+		margin: 30px 0 10px;
+		font-size: 22px;
+		font-weight: 300;
+	}
+	& ul {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+		gap: 10px;
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+	& li button {
+		display: grid;
+		grid-template-columns: 1fr auto;
+		width: 100%;
+		height: 100%;
+		align-content: start;
+		gap: 4px 8px;
+		padding: 8px;
+		background: #1f1f1f;
+		text-align: left;
+		white-space: normal;
+	}
+	& b {
+		font-weight: 400;
+	}
+	& svg {
+		grid-column: 1 / -1;
+		width: 100%;
+		background: #333;
+	}
+	& path {
+		fill: #8d8d8d;
+	}
+	& li button {
+		position: relative;
+	}
+	& .emblem {
+		position: absolute;
+		left: 50%;
+		top: 18px;
+		width: 80px;
+		aspect-ratio: 1;
+		translate: -50% 0;
+		background: #f2f2f2;
+		mask: var(--sign) center / 100% 100% no-repeat;
+		&[data-fir] {
+			width: 56px;
+			aspect-ratio: 0.7;
+		}
+	}
+	& em {
+		grid-column: 1 / -1;
+		font-style: normal;
+		color: var(--deck-dim);
+		font-size: 14px;
+	}
+	& .like span {
+		color: var(--yes);
+	}
+	& .dislike span {
+		color: var(--no);
+	}
+	& .dislike svg {
+		opacity: 0.4;
+	}
+}
+#help {
+	display: grid;
+	place-items: center;
+	background: rgb(0 0 0 / 0.72);
+	& > div {
+		padding: 32px 40px;
+		background: var(--deck);
+		font-size: 17px;
+	}
+	& dl {
+		display: grid;
+		grid-template-columns: auto 1fr;
+		gap: 8px 18px;
+		margin: 22px 0;
+	}
+	& dd {
+		margin: 0;
+	}
+	& .acts {
+		margin: 0 0 16px -4px;
+	}
+	& .yes kbd {
+		background: var(--yes);
+		color: #111;
+	}
+}
+#toast {
+	position: fixed;
+	left: 50%;
+	top: 24px;
+	translate: -50% 0;
+	z-index: 30;
+	padding: 10px 18px;
+	background: var(--deck);
+	opacity: 0;
+	pointer-events: none;
+	&.shown {
+		animation: toast 1.8s;
+	}
+}
+@keyframes toast {
+	0%,
+	70% {
+		opacity: 1;
+	}
+}
+.unsaved #deck::after {
+	content: "Not reaching the server: answers are kept in this browser only";
+	position: absolute;
+	inset: auto 0 100%;
+	padding: 6px 20px;
+	background: var(--no);
+	color: #111;
+}
+
+/* Sigils and decals: one mask, and what is done to whatever is under it. */
+.sign {
+	display: block;
+	width: 100%;
+	aspect-ratio: 1;
+	mask: var(--sign) center / 100% 100% no-repeat;
+	pointer-events: none;
+	&[data-fir] {
+		aspect-ratio: 0.7;
+	}
+}
+.sign[data-look="ink"] {
+	background: currentcolor;
+}
+.sign[data-look="faint"] {
+	background: color-mix(in srgb, var(--fg-color) 18%, var(--bg-color));
+}
+/* Frost: whatever is beyond, blurred, with a little light caught in it. */
+.sign[data-look="frost"] {
+	backdrop-filter: blur(calc(var(--k-blur, 14) * 1px)) saturate(1.15);
+	background: rgb(255 255 255 / var(--k-milk, 0.2));
+}
+/* Polished: the noise is wiped off the glass there, and it darkens a little. */
+.sign[data-look="clear"] {
+	backdrop-filter: blur(2.5px) brightness(var(--k-press, 0.8)) saturate(1.2);
+}
+/* The other way about: clean glass, rough only where the sign is. */
+.sign[data-look="etched"] {
+	background-image: var(--etching);
+	background-size: 1024px;
+	mix-blend-mode: overlay;
+	opacity: var(--k-etch, 0.9);
+}
+/* Flat ground with the sign cut out of it. */
+.sign[data-look="cut"] {
+	background: var(--bg-color);
+}
+.sheet {
+	display: grid;
+	grid-template-columns: repeat(var(--across, 8), 1fr);
+	gap: 5.2cqh 3.2cqw;
+}
+.people {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	& li {
+		display: grid;
+		grid-template-columns: 3.2em 1fr;
+		gap: 1em;
+		align-items: center;
+		padding: 0.42em 0;
+	}
+	& b {
+		display: block;
+		font-weight: 400;
+		font-size: 1.12em;
+	}
+	& span {
+		color: var(--fg-soft-2);
+	}
+}
+.tiles .sign {
+	position: absolute;
+	left: 50%;
+	top: 44%;
+	width: auto;
+	height: 52%;
+	translate: -50% -50%;
+}
+.strip {
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	height: 100%;
+}
+/* A wall on the slant is one plane, so every gap on it is the same gap. */
+.plane {
+	position: absolute;
+	overflow: hidden auto;
+	scrollbar-width: none;
+	transform-origin: 0 0;
+	& .tiles {
+		padding: 0.5em;
+		gap: var(--gap-y, 0.6em) var(--gap-x, 0.6em);
+	}
+	& .upright-words > li > * {
+		transform: skewX(var(--unlean));
+	}
+}
+
+#about #reading {
+	color: var(--deck-dim);
+	font-size: 13px;
+}
+.comparing #stage::after {
+	content: attr(data-held);
+	position: absolute;
+	left: 50%;
+	top: 16px;
+	translate: -50% 0;
+	padding: 6px 14px;
+	background: var(--deck);
+	z-index: 3;
+}
+/* A phone or a narrow window stacks the bar, with the verdict first. */
+@media (width < 900px) {
+	:root {
+		--bar: 284px;
+	}
+	#deck {
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-rows: auto auto 1fr;
+		gap: 8px;
+		padding: 16px 12px 8px;
+	}
+	#verdict {
+		order: -1;
+		justify-content: space-between;
+	}
+	#verdict :is(.no, .yes) {
+		flex: 1;
+		justify-content: center;
+	}
+	#tweaks {
+		justify-items: start;
+		overflow-x: auto;
+	}
+	#tweaks :is(#states, #knobs) {
+		justify-content: flex-start;
+	}
+}

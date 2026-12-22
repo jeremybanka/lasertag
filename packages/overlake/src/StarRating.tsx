@@ -46,8 +46,11 @@ export function StarRating(
 	}
 	const count = (): number => props.count ?? 5
 	const step = (): number => (props.half ? 0.5 : 1)
-	const rating = (): number =>
-		props.value ?? getStored() ?? props.defaultValue ?? 0
+	const rating = (): number => {
+		// Read whether or not it is wanted, so that it is there to put away.
+		const stored = getStored()
+		return props.value ?? stored ?? props.defaultValue ?? 0
+	}
 	const spoken = (): string => `${rating()} of ${count()} stars`
 
 	const rate = (next: number): void => {

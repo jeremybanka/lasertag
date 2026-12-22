@@ -10,20 +10,29 @@ picker-field.class {
 		margin-bottom: calc(8 * var(--rpx));
 		color: var(--fg-soft-2);
 		font-size: var(--font-size-normal);
+		font-weight: var(--font-weight-normal);
 	}
 
+	/* The field is a ground, so it has grain; what it says is not grained. */
 	> button {
 		appearance: none;
+		position: relative;
 		display: block;
+		isolation: isolate;
+		--grain-shown: var(--grain-display, block);
 		width: 100%;
 		min-height: var(--control-height);
 		margin: 0;
-		padding: calc(5 * var(--rpx)) calc(8 * var(--rpx));
+		padding: calc(4 * var(--rpx)) calc(8 * var(--rpx)) calc(6 * var(--rpx));
 		border: var(--stroke) solid transparent;
 		border-radius: 0;
-		background: var(--field-color);
+		/* Over the page's color: grain can only be taken from a solid ground. */
+		background:
+			linear-gradient(var(--field-color), var(--field-color)),
+			var(--bg-color);
 		color: var(--field-ink);
 		font-size: var(--font-size-medium-large);
+		font-weight: var(--font-weight-medium-large);
 		line-height: 1.2;
 		text-align: left;
 		cursor: pointer;
@@ -35,7 +44,12 @@ picker-field.class {
 			background: var(--field-edit-color);
 		}
 
+		> span {
+			position: relative;
+		}
+
 		&:disabled {
+			--grain-shown: none;
 			border-color: var(--fg-faint);
 			background: transparent;
 			color: var(--fg-faint);

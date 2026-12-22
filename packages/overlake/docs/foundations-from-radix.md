@@ -15,7 +15,7 @@ It rests on three pieces of evidence, gathered the same day:
   [sources](#sources); a few marked _inferred_ are readings of what code
   implies rather than what it says.
 - A read-only audit of every interactive component in `src` and
-  `stories/desk`, with file and line references. Three of its findings were
+  the desk (now `src/desk`), with file and line references. Three of its findings were
   checked by hand; the rest are as the audit reported them.
 - The status of the browser features that now do some of Radix's work.
 
@@ -704,7 +704,7 @@ were checked by hand. The last column says what foundations has done about it.
 | `src/PickerField.tsx:34-48`                                    | The header is not part of the button's name.                                                        | open                                                             |
 | `src/StatusBar.tsx:95-105`                                     | Clickable, but has no role and no keyboard access.                                                  | open                                                             |
 | `src/ToastBanner.tsx`                                          | Does not pause on hover or focus, and Escape does not dismiss it.                                   | open                                                             |
-| `stories/desk`                                                 | The hint plates are `menuitem`s that cannot be focused; no `aria-keyshortcuts` beside printed keys. | fixed: buttons with `aria-keyshortcuts`                          |
+| `src/desk`                                                     | The hint plates are `menuitem`s that cannot be focused; no `aria-keyshortcuts` beside printed keys. | fixed: buttons with `aria-keyshortcuts`                          |
 
 ## Sources
 

@@ -3,6 +3,7 @@ import type { SpaElement } from "@atom.io/spa"
 import { DataChart } from "../src/DataChart.tsx"
 import { DataTable } from "../src/DataTable.tsx"
 import { PageHeader } from "../src/PageHeader.tsx"
+import { PageGround } from "../src/PageGround.tsx"
 
 type Track = {
 	id: string
@@ -81,6 +82,7 @@ const PLAYS = new Intl.NumberFormat(`en-US`)
 export function Tables(): SpaElement {
 	return (
 		<demo-page data-wide>
+			<PageGround />
 			<PageHeader application="Data" title="tables" />
 			<DataTable
 				label="Tracks"
@@ -130,54 +132,57 @@ const MONTHS = [
 
 export function Charts(): SpaElement {
 	return (
-		<demo-page>
+		<demo-page data-wide>
+			<PageGround />
 			<PageHeader application="Data" title="charts" />
-			<DataChart
-				title="Plays a month"
-				kind="column"
-				categoryLabel="month"
-				categories={MONTHS}
-				series={[
-					{
-						label: `plays`,
-						values: [
-							820, 760, 910, 1180, 1320, 1240, 1510, 1630, 1420, 1290, 1105,
-							1480,
-						],
-					},
-				]}
-			/>
-			<DataChart
-				title="Listeners by album"
-				kind="line"
-				categoryLabel="month"
-				categories={MONTHS}
-				area
-				series={[
-					{
-						label: `Overlake`,
-						values: [12, 14, 15, 19, 24, 26, 31, 33, 30, 28, 27, 34],
-					},
-					{
-						label: `Night Bus`,
-						values: [20, 19, 18, 17, 17, 16, 18, 20, 22, 21, 19, 18],
-					},
-					{
-						label: `Panorama`,
-						values: [3, 4, 6, 8, 9, 9, 10, 12, 11, 10, 9, 8],
-					},
-				]}
-			/>
-			<DataChart
-				title="Downloads and returns"
-				kind="column"
-				categoryLabel="quarter"
-				categories={[`q1`, `q2`, `q3`, `q4`]}
-				series={[
-					{ label: `downloads`, values: [24_000, 31_500, 28_200, 40_100] },
-					{ label: `returns`, values: [1_200, 2_100, 1_800, 2_600] },
-				]}
-			/>
+			<demo-charts>
+				<DataChart
+					title="Plays a month"
+					kind="column"
+					categoryLabel="month"
+					categories={MONTHS}
+					series={[
+						{
+							label: `plays`,
+							values: [
+								820, 760, 910, 1180, 1320, 1240, 1510, 1630, 1420, 1290, 1105,
+								1480,
+							],
+						},
+					]}
+				/>
+				<DataChart
+					title="Listeners by album"
+					kind="line"
+					categoryLabel="month"
+					categories={MONTHS}
+					area
+					series={[
+						{
+							label: `Overlake`,
+							values: [12, 14, 15, 19, 24, 26, 31, 33, 30, 28, 27, 34],
+						},
+						{
+							label: `Night Bus`,
+							values: [20, 19, 18, 17, 17, 16, 18, 20, 22, 21, 19, 18],
+						},
+						{
+							label: `Panorama`,
+							values: [3, 4, 6, 8, 9, 9, 10, 12, 11, 10, 9, 8],
+						},
+					]}
+				/>
+				<DataChart
+					title="Downloads and returns"
+					kind="column"
+					categoryLabel="quarter"
+					categories={[`q1`, `q2`, `q3`, `q4`]}
+					series={[
+						{ label: `downloads`, values: [24_000, 31_500, 28_200, 40_100] },
+						{ label: `returns`, values: [1_200, 2_100, 1_800, 2_600] },
+					]}
+				/>
+			</demo-charts>
 		</demo-page>
 	)
 }

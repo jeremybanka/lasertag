@@ -1,21 +1,18 @@
 import type { SpaElement } from "@atom.io/spa"
 import { onMount, useGetter } from "@atom.io/spa"
-import { getState, setState } from "atom.io"
+import { getState, runTransaction, setState, transaction } from "atom.io"
 
-import { DeskFold } from "./desk/DeskFold.tsx"
-import type { DeskAnswer } from "./desk/DeskMessage.tsx"
-import { DeskMessage } from "./desk/DeskMessage.tsx"
-import { formNumberAtoms, formTextAtoms } from "./desk/form-state.ts"
-import { FormButton } from "./desk/FormButton.tsx"
-import { FormChoice } from "./desk/FormChoice.tsx"
-import { FormColumn } from "./desk/FormColumn.tsx"
-import { FormRow } from "./desk/FormRow.tsx"
-import type { SheetKey } from "./desk/FormSheet.tsx"
-import { FormSheet } from "./desk/FormSheet.tsx"
-import { FormSlider } from "./desk/FormSlider.tsx"
-import { FormSwitch } from "./desk/FormSwitch.tsx"
-import { JumpList } from "./desk/JumpList.tsx"
-import { jumpListAtoms } from "./desk/list-state.ts"
+import { DeskFold } from "../src/desk/DeskFold.tsx"
+import type { DeskAnswer } from "../src/desk/DeskMessage.tsx"
+import { DeskMessage } from "../src/desk/DeskMessage.tsx"
+import { formNumberAtoms, formTextAtoms, resetForm } from "./desk/form-state.ts"
+import { KeptChoice, KeptNumber, KeptSwitch } from "./desk/kept.tsx"
+import { FormButton } from "../src/desk/FormButton.tsx"
+import { FormColumn } from "../src/desk/FormColumn.tsx"
+import { FormRow } from "../src/desk/FormRow.tsx"
+import type { SheetKey } from "../src/desk/FormSheet.tsx"
+import { FormSheet } from "../src/desk/FormSheet.tsx"
+import { JumpList } from "../src/desk/JumpList.tsx"
 import type { NetworkQuestion } from "./desk/network-state.ts"
 import {
 	closedStopsAtom,
@@ -64,25 +61,32 @@ function strike(stop: string): void {
 	note(stop, `reopened`)
 }
 
+/** What was asked about is done: the stops as they are now, and what to say. */
+const answerTransaction = transaction<
+	(closed: string[], at: string, text: string) => void
+>({
+	key: `answer`,
+	do: ({ set }, closed, at, text) => {
+		set(closedStopsAtom, closed)
+		set(networkQuestionAtom, (now) => ({ ...now, open: false }))
+		set(networkNoteAtom, { at, text })
+	},
+})
+
 function closeStop(): void {
 	const { stop } = getState(networkQuestionAtom)
-	setState(closedStopsAtom, (now) => [...now, stop])
-	dismiss()
-	note(stop, `closed`)
+	const closed = [...getState(closedStopsAtom), stop]
+	runTransaction(answerTransaction)(closed, stop, `closed`)
 }
 
 function publish(): void {
-	const count = getState(closedStopsAtom).length
-	setState(closedStopsAtom, [])
-	dismiss()
-	note(`pending`, `published ${changes(count)}`)
+	const said = `published ${changes(getState(closedStopsAtom).length)}`
+	runTransaction(answerTransaction)([], `pending`, said)
 }
 
 function discard(): void {
-	const count = getState(closedStopsAtom).length
-	setState(closedStopsAtom, [])
-	dismiss()
-	note(`pending`, `discarded ${changes(count)}`)
+	const said = `discarded ${changes(getState(closedStopsAtom).length)}`
+	runTransaction(answerTransaction)([], `pending`, said)
 }
 
 function caption(question: NetworkQuestion, count: number): string {
@@ -142,20 +146,19 @@ function LineFold(props: { line: string; open?: boolean }): SpaElement {
 	const getRuns = useGetter(formTextAtoms, `${props.line}-runs`)
 	return (
 		<DeskFold
-			name={props.line}
 			header={props.line}
 			detail={`${stopsOn(props.line)} stops, every ${getEvery()} min, ${getRuns()}`}
 			open={props.open ?? false}
 		>
 			<FormRow label="runs">
-				<FormChoice
+				<KeptChoice
 					name={`${props.line}-runs`}
 					label={`${props.line} runs`}
 					options={[`all day`, `peaks`, `nights`]}
 				/>
 			</FormRow>
 			<FormRow label="every">
-				<FormSlider
+				<KeptNumber
 					name={`${props.line}-every`}
 					label={`${props.line} every`}
 					min={4}
@@ -165,7 +168,7 @@ function LineFold(props: { line: string; open?: boolean }): SpaElement {
 				/>
 			</FormRow>
 			<FormRow label="notices">
-				<FormSwitch
+				<KeptSwitch
 					name={`${props.line}-notices`}
 					label={`${props.line} notices`}
 				/>
@@ -174,70 +177,109 @@ function LineFold(props: { line: string; open?: boolean }): SpaElement {
 	)
 }
 
+/** What has been closed and not yet published. */
+function Pending(): SpaElement {
+	const getClosed = useGetter(closedStopsAtom)
+	const getNote = useGetter(networkNoteAtom)
+	const askOf = (about: `discard` | `publish`): void => {
+		ask(getClosed().length === 0 ? `nothing` : about)
+	}
+	return (
+		<FormColumn>
+			<FormRow label="closed stops">{getClosed().length}</FormRow>
+			<FormRow label="latest">{getClosed().at(-1) ?? `none`}</FormRow>
+			<FormRow remark={getNote().at === `pending` ? getNote().text : ``}>
+				<demo-row>
+					<FormButton
+						variant="accent"
+						onClick={() => {
+							askOf(`publish`)
+						}}
+					>
+						publish
+					</FormButton>
+					<FormButton
+						onClick={() => {
+							askOf(`discard`)
+						}}
+					>
+						discard
+					</FormButton>
+				</demo-row>
+			</FormRow>
+		</FormColumn>
+	)
+}
+
+/**
+ * Give the keys to a stop's row. The list comes to rest on a whole row, so
+ * the story never opens with the first one in view cut in half.
+ */
+function goToRow(stop: string): void {
+	const row = document.querySelector<HTMLElement>(
+		`jump-list li[data-row="${stop}"]`,
+	)
+	const scroller = row?.closest<HTMLElement>(`list-scroll`)
+	if (!row || !scroller) return
+	row.focus()
+	const height = row.offsetHeight
+	if (height > 0) {
+		scroller.scrollTop = Math.ceil(scroller.scrollTop / height) * height
+	}
+}
+
 function NetworkSheet(props: { open?: `jump` | `question` }): SpaElement {
 	const getClosed = useGetter(closedStopsAtom)
 	const getQuestion = useGetter(networkQuestionAtom)
 	const getNote = useGetter(networkNoteAtom)
+	resetForm()
+	resetNetwork()
 	onMount(() => {
-		resetNetwork()
 		if (props.open === undefined) return
 		// After the sheet has taken the keys to its first row.
 		requestAnimationFrame(() => {
 			if (props.open === `question`) {
 				// The question hangs off whatever has the keys.
-				document
-					.querySelector<HTMLElement>(`jump-list li[data-row="Kyoto Street"]`)
-					?.focus()
+				goToRow(`Kyoto Street`)
 				ask(`close`, `Kyoto Street`)
 				return
 			}
+			goToRow(`Harbour East`)
 			document
-				.querySelector<HTMLElement>(`jump-list li[data-row="Harbour East"]`)
-				?.focus()
-			setState(jumpListAtoms, `stops`, (now) => ({
-				...now,
-				open: true,
-				group: `h`,
-				lit: `h`,
-			}))
+				.querySelector<HTMLElement>(
+					`jump-list section[data-group="h"] > button`,
+				)
+				?.click()
 		})
 	})
 	return (
-		<FormSheet title="Network" hue="blue" keys={KEYS}>
-			<JumpList
-				name="stops"
-				title="stops"
-				groups={stopGroups(getClosed(), getNote())}
-				onStrike={strike}
-			/>
-			<FormColumn title="lines">
-				{NETWORK_LINES.map((line) => (
-					<LineFold key={line} line={line} open={line === `coast`} />
-				))}
-			</FormColumn>
-			<FormColumn title="pending">
-				<FormRow label="closed stops">{getClosed().length}</FormRow>
-				<FormRow label="latest">{getClosed().at(-1) ?? `none`}</FormRow>
-				<FormRow remark={getNote().at === `pending` ? getNote().text : ``}>
-					<demo-row>
-						<FormButton
-							variant="accent"
-							onClick={() => {
-								ask(getClosed().length === 0 ? `nothing` : `publish`)
-							}}
-						>
-							publish
-						</FormButton>
-						<FormButton
-							onClick={() => {
-								ask(getClosed().length === 0 ? `nothing` : `discard`)
-							}}
-						>
-							discard
-						</FormButton>
-					</demo-row>
-				</FormRow>
-			</FormColumn>
+		<FormSheet
+			title="Network"
+			columns={[
+				{
+					title: `stops`,
+					view: () => (
+						<JumpList
+							label="stops"
+							groups={stopGroups(getClosed(), getNote())}
+							onStrike={strike}
+						/>
+					),
+				},
+				{
+					title: `lines`,
+					view: () => (
+						<FormColumn>
+							{NETWORK_LINES.map((line) => (
+								<LineFold key={line} line={line} open={line === `coast`} />
+							))}
+						</FormColumn>
+					),
+				},
+				{ title: `pending`, view: () => <Pending /> },
+			]}
+			keys={KEYS}
+		>
 			<DeskMessage
 				open={getQuestion().open}
 				caption={caption(getQuestion(), getClosed().length)}

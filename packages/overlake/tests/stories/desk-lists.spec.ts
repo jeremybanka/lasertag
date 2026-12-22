@@ -1,7 +1,9 @@
 import type { Locator, Page } from "@playwright/test"
 import { expect, test } from "@playwright/test"
 
-const STORY = `/iframe.html?id=experiments-desktop--lists-and-folds&viewMode=story`
+// Timed input, so the sky is off: drawing it without a graphics card takes
+// frames from the gestures. The foundations' tests keep it on.
+const STORY = `/iframe.html?id=desktop--lists-and-folds&viewMode=story&globals=skyShows:off;grain:off`
 
 test.use({ viewport: { width: 1440, height: 900 } })
 
@@ -23,7 +25,7 @@ function lit(page: Page): Locator {
 	return page.locator(`jump-grid li[aria-current="true"]`)
 }
 function indexOut(page: Page): Locator {
-	return page.locator(`jump-list[data-open]`)
+	return page.locator(`jump-rows[data-open]`)
 }
 /** The letters whose groups are lying against the top of the list. */
 function pinned(page: Page): Promise<string> {
@@ -46,14 +48,17 @@ function question(page: Page): Locator {
 }
 /** The pending column says back what has been done: how many, and the latest. */
 function pending(page: Page, row: number): Locator {
-	return page.locator(`form-column`).last().locator(`row-control`).nth(row)
+	return page.locator(`sheet-column`).last().locator(`row-control`).nth(row)
 }
 function sheetButton(page: Page, name: string): Locator {
-	return page.locator(`form-column`).last().locator(`button`, { hasText: name })
+	return page
+		.locator(`sheet-column`)
+		.last()
+		.locator(`button`, { hasText: name })
 }
 /** What a row has to say for itself, after its name and its control. */
 function remark(page: Page, row: number): Locator {
-	return page.locator(`form-column`).last().locator(`form-row > span`).nth(row)
+	return page.locator(`sheet-column`).last().locator(`form-row > span`).nth(row)
 }
 
 test(`the list is one Tab stop that remembers its row`, async ({ page }) => {

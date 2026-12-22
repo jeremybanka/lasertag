@@ -1,0 +1,76 @@
+/*
+ * The items of a picker's sheet, in large light type, one to a line. Each
+ * swings up into place 30ms after the one before: edge-on until its turn,
+ * then from 45 degrees in 350ms.
+ */
+picker-options.class {
+	display: block;
+
+	> ol {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+
+		> li {
+			display: flex;
+			align-items: center;
+			min-height: var(--touch-target);
+			/* Marked as a selection is anywhere: a bar at its side, and heavier type. */
+			margin-inline-start: calc((var(--space-1) + var(--stroke)) * -1);
+			padding-inline-start: var(--space-1);
+			border-inline-start: var(--stroke) solid transparent;
+			overflow: hidden;
+			font-size: var(--font-size-extra-large);
+			font-weight: var(--font-weight-extra-large);
+			line-height: 1.1;
+			white-space: nowrap;
+			text-overflow: ellipsis;
+			cursor: pointer;
+			outline: none;
+			-webkit-user-select: none;
+			user-select: none;
+
+			&[aria-selected="true"] {
+				/* The accent is too faint against some skies. */
+				border-inline-start-color: var(
+					--sky-window-ink,
+					var(--color-accent)
+				);
+				font-weight: var(--font-strong-extra-large);
+			}
+
+			&:focus-visible {
+				text-decoration: underline;
+				text-decoration-thickness: var(--stroke);
+				text-underline-offset: 0.15em;
+			}
+		}
+	}
+
+	&[data-open] > ol > li {
+		animation: swivel-item 350ms backwards;
+		animation-delay: calc(30ms * var(--order, 0));
+	}
+}
+
+/* Edge-on at 90 degrees until its turn, then from 45 degrees to flat. */
+@keyframes swivel-item {
+	0% {
+		transform: perspective(var(--perspective)) rotateX(90deg);
+	}
+
+	0.1% {
+		transform: perspective(var(--perspective)) rotateX(45deg);
+		animation-timing-function: var(--ease-out-exponential-5);
+	}
+
+	100% {
+		transform: perspective(var(--perspective)) rotateX(0deg);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	picker-options.class[data-open] > ol > li {
+		animation: none;
+	}
+}

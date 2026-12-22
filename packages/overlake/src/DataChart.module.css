@@ -1,27 +1,24 @@
 /*
  * A chart in Metro's terms. The marks are square, as everything here is;
- * lines are 2 pixels, end on a dot with a ring of the page around it, and
- * wash the space under them at a tenth of their color. Guides are hairlines
+ * lines are 2 pixels with square ends, mark the point being read with a
+ * square that has a ring of the page around it, and wash the space under
+ * them at a tenth of their color. Guides are hairlines
  * one step off the page. Words wear the page's text colors, never a series
  * color: the color sits on a key beside them.
  *
- * The five series colors were run through a color-blind separation and
- * contrast check: the first set against the dark pages, the second against
- * the grey light ones. `light-dark()` picks by the palette's color scheme.
+ * The five series colors are the sky's own casts of blue, magenta, lime,
+ * violet and yellow, so a chart is graded as its page is and reads on it as
+ * text does. A sky that lets no blue through turns blue, magenta and violet
+ * grey: there the second series is pink, which that sky keeps, and the
+ * fourth is a lighter grey than the first, so five lines are still five.
  */
 /* cspell:ignore nums */
 data-chart.class {
-	--series-1: light-dark(var(--chroma-blue-loud-k), var(--chroma-cyan-loud-80));
-	--series-2: light-dark(var(--chroma-magenta-loud-k), var(--chroma-magenta));
-	--series-3: light-dark(var(--chroma-lime-loud-k), var(--chroma-lime-loud-60));
-	--series-4: light-dark(
-		var(--chroma-violet-loud-80),
-		var(--chroma-violet-loud-60)
-	);
-	--series-5: light-dark(
-		var(--chroma-flava-loud-80),
-		var(--chroma-flava-loud-60)
-	);
+	--series-1: var(--cast-blue);
+	--series-2: light-dark(var(--cast-magenta), var(--cast-pink));
+	--series-3: var(--cast-lime);
+	--series-4: color-mix(in oklab, var(--cast-violet) 60%, var(--fg-color));
+	--series-5: var(--cast-flava);
 	display: block;
 
 	> chart-head {
@@ -33,6 +30,7 @@ data-chart.class {
 		> span {
 			color: var(--fg-soft-2);
 			font-size: var(--font-size-normal);
+			font-weight: var(--font-weight-normal);
 		}
 
 		> button {
@@ -45,6 +43,7 @@ data-chart.class {
 			color: var(--fg-soft-2);
 			font: inherit;
 			font-size: var(--font-size-normal);
+			font-weight: var(--font-weight-normal);
 			cursor: pointer;
 			touch-action: manipulation;
 
@@ -67,6 +66,7 @@ data-chart.class {
 			display: block;
 			color: var(--fg-soft-2);
 			font-size: var(--font-size-small);
+			font-weight: var(--font-weight-small);
 		}
 
 		> ul {
@@ -92,13 +92,14 @@ data-chart.class {
 
 				> strong {
 					font-size: var(--font-size-extra-large);
-					font-weight: var(--font-weight-light);
+					font-weight: var(--font-weight-extra-large);
 					line-height: 1.2;
 				}
 
 				> span {
 					color: var(--fg-soft-2);
 					font-size: var(--font-size-small);
+					font-weight: var(--font-weight-small);
 				}
 			}
 		}
@@ -110,6 +111,7 @@ data-chart.class {
 		height: calc(220 * var(--rpx));
 		overflow: visible;
 		font-size: var(--font-size-small);
+		font-weight: var(--font-weight-small);
 		outline: none;
 		touch-action: pan-y;
 
@@ -119,7 +121,7 @@ data-chart.class {
 		}
 
 		> rect[data-band] {
-			fill: var(--bg-tint-1);
+			fill: var(--bg-soft-1);
 			visibility: hidden;
 		}
 
@@ -147,14 +149,14 @@ data-chart.class {
 		}
 
 		> text[data-tick] {
-			fill: var(--fg-soft-2);
+			fill: var(--fg-soft-1);
 			font-variant-numeric: tabular-nums;
 			text-anchor: end;
 			dominant-baseline: middle;
 		}
 
 		> text[data-category] {
-			fill: var(--fg-soft-2);
+			fill: var(--fg-soft-1);
 			text-anchor: middle;
 
 			&[data-at] {
@@ -181,11 +183,12 @@ data-chart.class {
 				fill: none;
 				stroke: var(--series);
 				stroke-width: 2;
-				stroke-linecap: round;
-				stroke-linejoin: round;
+				stroke-linecap: square;
+				stroke-linejoin: bevel;
 			}
 
-			> circle {
+			/* The point under the pointer: a square, as every shape here is. */
+			> rect[data-point] {
 				fill: var(--series);
 				stroke: var(--bg-color);
 				stroke-width: 2;
@@ -198,8 +201,9 @@ data-chart.class {
 		flex-wrap: wrap;
 		gap: var(--space-half) var(--space-2);
 		margin-top: var(--space-1);
-		color: var(--fg-soft-2);
+		color: var(--fg-soft-1);
 		font-size: var(--font-size-small);
+		font-weight: var(--font-weight-small);
 
 		> span {
 			display: flex;

@@ -34,8 +34,10 @@ In practice:
 
 - The ground is black. Text is white. One accent color marks what is live or
   chosen.
-- Corners are square. The only circles are application bar buttons and count
-  badges.
+- Corners are square. The only round things are the rings of icon buttons,
+  radio buttons, and counts, which are a circle or a pill. Where a count lies
+  on a sign, the sign is cut away around it, so that no curve grazes a
+  straight edge.
 - Hierarchy comes from the size and weight of type, never from rules or
   boxes.
 - Titles, headers and button labels are lowercase. The application's name,
@@ -50,8 +52,8 @@ In practice:
 
 overlake is specific about wording, and the components assume you follow it.
 
-- **Buttons** never have more than two words. The text is short, and usually
-  a verb. Show one or two buttons at a time.
+- **Commands** never have more than two words, and content has as many as it
+  needs. [Commands and content](#commands-and-content) tells them apart.
 - **Application bar hints** are one short word: "flip", not "flip
   horizontally".
 - **Application bar menu items** run to 14 to 20 characters at most, and
@@ -65,6 +67,44 @@ overlake is specific about wording, and the components assume you follow it.
 - **Toasts** have a bold title and a plain subtitle; anything longer is cut
   off. They are for things that ask for action, used sparingly.
 - A disabled control disables its label too.
+
+## Commands and content
+
+Whatever can be pressed is one of two things. To tell which, ask: **if it
+could not be pressed, would it still be worth reading?**
+
+- **Content** would be. It shows a thing, and a press opens, picks or unfolds
+  that thing: a row, a tile, a field with its value, a toast, a column's
+  heading, an error in a log. Its words come from what it shows, so they are as
+  many as that takes.
+- **A command** would not be. It is there to be pressed, and it names an act:
+  `send`, `throw out`, `read all`. Its words are the application's own, so
+  they are one or two, and usually a verb. Show one or two at a time. What it
+  acts on is said around it, and its `title` has the whole sentence, for the
+  palette, a resting pointer and a screen reader.
+
+| Pressed, it                                | is      | for example                             |
+| ------------------------------------------ | ------- | --------------------------------------- |
+| opens or shows what it describes           | content | `503 media 16:28 service unavailable`   |
+| picks what it describes, or narrows to it  | content | a line in a breakdown, a figure to plot |
+| shows a value, and lets it be changed      | content | `4 December 2026`                       |
+| changes, sends, makes or removes something | command | `read all`                              |
+| takes you on, and shows nothing itself     | command | `next page`                             |
+
+Three things follow.
+
+- Content never acts on what it shows. To throw a message out is a command
+  beside the message, or in its menu, and is not what pressing the message does.
+- A command is not content for being long. If two words will not do, the page
+  around it has not said enough.
+- Content does not look like a command: it has no outline and no ring, which
+  are for `PushButton` and `IconButton`.
+
+A button that is content says so, with `data-content`. overlake's rows, tiles,
+fields and toasts have it already; put it on a `<button>` of your own that is
+content. Any without it is taken for a command, and overlake's tests hold every
+one of those in Storybook to two words. A menu's items are commands with room
+to spare, and have the length given above.
 
 ## The reference pixel
 
@@ -90,19 +130,91 @@ reference pixels, rounded to a whole device pixel and never thinner than two.
 | `--tile-size`      | 173              | a medium tile                                       |
 | `--tile-gap`       | 12               | between tiles                                       |
 
+## Room
+
+A layout asks how much room it has, and asks its own box, not the window: a
+container query on the element that holds it. Only the device's own facts are
+asked of the window and the pointer: whether there are keys to name, and
+whether a finger needs taller rows.
+
+Where columns stand side by side, a window shows as many whole ones as fit at
+the least width they read at, and never part of one. The widths follow from
+that rule, so the same few recur:
+
+| Width       | Pixels | What changes                                             |
+| ----------- | ------ | -------------------------------------------------------- |
+| under 30rem | 480    | the very narrow: tighter gaps in a table or a header     |
+| 41rem       | 656    | a phone's room ends: two list columns, margins come back |
+| 44rem       | 704    | two form columns, which need 320 pixels to a list's 288  |
+| 60rem       | 960    | three list columns                                       |
+| 65rem       | 1040   | three form columns                                       |
+| 79rem       | 1264   | a row's two lines go on one                              |
+| 118rem      | 1888   | columns stop growing, and the rest opens onto the sky    |
+
+A layout is the window's height, however short: `100dvh`, with a phone's bars
+and keyboard out of it, and no least height that would push its own bar off
+the screen. Its edges keep clear of a notch and a screen's corners, and a bar
+on the bottom edge runs its sky on under a home bar.
+
+On a phone, nothing to press is in the top half of the screen, where a thumb
+does not reach: filters, buttons and a palette are over the bar. A pivot's
+headers are the exception, since a swipe anywhere on the page turns them, and
+so is the content itself.
+
+## Keys
+
+Some keys mean one thing in every application. They are given by a command's
+`role`, in `overlake/foundations`, and no application gives one another
+meaning. A template that does will not start: `checkCommands` finds it, and a
+label of more than two words as well, since a label is a command's.
+
+| Keys                    | What they do                                        |
+| ----------------------- | --------------------------------------------------- |
+| WASD, HJKL, the arrows  | move                                                |
+| `q` `e`                 | turn the view, left and right                       |
+| `z`, and with Shift     | undo, and do again                                  |
+| `x`                     | takes the thing away, as cut does                   |
+| `c`                     | makes another of it, as copy does; no to a question |
+| `v`                     | picks it; yes to a question                         |
+| the backtick, or `p`    | opens the palette, which finds any command by name  |
+| the figures, `1` to `0` | whatever a person pins to them                      |
+| Shift and a figure      | ten more, on the bar while Shift is held            |
+
+Every other key is the application's own. The keys worth knowing are named on
+the bar, and each name there is a button. A command that cannot be done now is
+still in the palette, and says why.
+
 ## Type
 
-The default typeface is Brahmin, in eight weights. It is a default, not a
-requirement: `--font-family` and the four weight tokens below change the
-typeface everywhere, and the README shows how. overlake uses four weights,
-and maps them onto Brahmin like this:
+The default typeface is Segnavia, a variable font with one axis: weight, from
+100 to 700. It is a default, not a requirement: `--font-family` changes the
+typeface everywhere, and the README shows how.
 
-| Weight    | Token                     | Brahmin weight |
-| --------- | ------------------------- | -------------- |
-| Light     | `--font-weight-light`     | 200            |
-| SemiLight | `--font-weight-semilight` | 300            |
-| Normal    | `--font-weight-normal`    | 400            |
-| SemiBold  | `--font-weight-semibold`  | 600            |
+Weight is not a style here. It is spent on keeping strokes about as thick as
+the text's own at every size, so a weight goes with each size and has its
+name. Three are given: text is 400, a page's title is 200, and only `huge` is
+100, the lightest the typeface has. Every size between takes the weight that
+puts its stroke on a line between those. Type that stands out, a button or a
+label, is half again as thick as plain type of its size.
+
+| Size                | Plain, `--font-weight-*` | Strong, `--font-strong-*` |
+| ------------------- | ------------------------ | ------------------------- |
+| `small`             | 440                      | 645                       |
+| `normal`            | 400                      | 605                       |
+| `medium`            | 380                      | 560                       |
+| `medium-large`      | 365                      | 525                       |
+| `large`             | 335                      | 435                       |
+| `extra-large`       | 305                      | 365                       |
+| `extra-extra-large` | 200                      | 300                       |
+| `huge`              | 100                      | 185                       |
+
+`scripts/weights.ts` solves these from Segnavia's measured stems, and a test
+keeps the tokens to it. A size between two of these takes a weight between
+theirs, and a size under `small` takes `small`'s.
+
+A number standing where an icon would, like the day on a calendar tile, is
+`--font-weight-figure`, 500. Its stems are then as thick as the strokes of
+the glyphs around it.
 
 The sizes are tokens, as `--font-size-*`:
 
@@ -117,17 +229,16 @@ The sizes are tokens, as `--font-size-*`:
 | `extra-extra-large` | 72      | page titles, pivot headers, panorama section headers |
 | `huge`              | 186.667 | panorama titles                                      |
 
-Large sizes are light; small sizes are regular or semibold. A page title is 72
-and light. A list row's name is 42.667 and semilight, with a 20-pixel line in
-the subtle color under it. Reach for `TextBlock`, `PageHeader` and `ListRow`
+Set a size and its weight together, never one alone. A page title is 72 at
+200. A list row's name is 42.667 at 305, with a 20-pixel line in the subtle
+color under it. Reach for `TextBlock`, `PageHeader` and `ListRow`
 before setting type by hand.
 
-Never letter-space capitals. Brahmin has Adaptive Caps: where capitals stand
-together it swaps in capitals drawn and spaced for that, through rules in its
-`liga` feature. Browsers apply it on their own, but they switch ligature
-features off on any text with `letter-spacing` set, and the capitals go back
-to the ones meant for starting a word. The application name over a page title
-is the place it shows most.
+Keep the font’s native spacing at every size and in every case. Never set
+`letter-spacing` on UI text, including headings, numbers, labels and studies.
+When a line is too wide, adjust the type size or layout. Segnavia’s Adaptive
+Caps use the `liga` feature to draw and space runs of capitals. Tracking can
+disable that feature in browsers.
 
 ## Color
 
@@ -145,71 +256,73 @@ Every one is a token: `--chroma-cyan` is the hue at its truest, and
 `--chroma-cyan-muted-80` is one of its 21 variations. The values were sampled
 from the essay's own figures. `pnpm tokens` regenerates them.
 
-A page uses the essay's **bold** mode: a black ground, one loud color in the
-middle of the darkness scale, and quiet support. The support comes from a
-**trine**, the three hues four steps apart, which is the essay's augmented
-chord:
+These swatches are the raw material. The page itself is a sky (below), so
+loud color is used sparingly, and the tiles carry it. Error, warning and
+success are red, orange and green, and each sky has its own: the swatch
+itself reads on no page, so `--color-error`, `--color-warning` and
+`--color-success` are as near it as reads on that sky's page as text does.
 
-| Role   | Hue              | How it is used                                                |
-| ------ | ---------------- | ------------------------------------------------------------- |
-| accent | the hue you pick | at its truest, for tiles, fills and selection                 |
-| ink    | accent + 4       | muted to K and mixed into black, for the ground and its tints |
-| paper  | accent + 8       | muted to 10, 40 and 60, for the softer text colors            |
+The Colorclock once also drew whole pages: a black ground tinted by a trine
+of the accent's hue, with `data-accent` choosing the hour and a `hue` prop on
+each tile. The skies replaced it, and only the swatches remain.
 
-So with a cyan accent the black is very slightly yellow and the grey text is
-very slightly magenta. Nobody will name those colors, but the page holds
-together because they are a chord. This is the "inky" black: it is never
-`#000` across the whole page, except behind controls (`--bg-shade-*`), which
-stay pure black as they did on the phone's OLED screens.
-
-Set the accent on any element with `data-accent="magenta"`. Everything inside
-takes that hue's whole chord. `StartTile`, `LiveTile` and `ContactAvatar` take
-a `hue` prop that does this for one tile. Yellow, orange and lime are light
-enough that text on them (`--color-on-accent`) turns black. Inside a fixed
-palette (below) neither does anything.
-
-The essay's rule that neighboring colors sit at least 10K apart is why the
-three soft text colors are 10, 40 and 60 rather than three adjacent steps.
-
-overlake reaches the same place from the other side: loud color is used
-sparingly, and where no color has been chosen, the tones are neutral. The
-default is a dark ground with a blue accent.
-
-Semantic colors are fixed hues, not part of the chord: red for error, orange
-for warning, green for success.
-
-### Fixed palettes
-
-The Colorclock is the default, not the only scheme. `data-palette` on any
-element replaces it with one of eight fixed palettes: two from the phone
-(`metro-blue`, `metro-green`: its black page with its blue and green accents), and
-the six themes Andrew Kim drew on the "New palette" slide of his 2012 brand
-concept (`kim-grey`, `kim-charcoal`, `kim-orange`, `kim-lime`, `kim-cyan`,
-`kim-navy`).
-
-Kim's slide does three things the phone did not. Two of his six have no hue
-at all. The ink turns black on the two light ones, page and tiles both. And in
-every one the only full color on the screen is the photographs. So a palette
-here is a whole screen, not an accent: it sets the page, the ink, the tiles
-and the ink on the tiles, and it switches off the per-tile `hue`, because a
-Start screen in one of these is one color.
-
-His deck gives no values; these were sampled from the slide. What he did not
-draw, this library had to decide:
+A palette is a whole screen, not an accent: it sets the page, the ink, the
+tiles and the ink on the tiles. Everything else is worked out from those four:
 
 - **Text in the tile color.** Links, focus outlines and accent text use the
-  tile color only if it reads on the page at 4.5 to 1. Lime on grey and navy
-  on black do not, so the same hue is darkened to `#405300` or lightened to
-  `#5a74ae`. Where the tiles are grey, accent text is simply the ink.
+  tile color only if it reads on the page at 4.5 to 1. Where it does not, the
+  same hue is made lighter or darker until it does.
 - **Controls.** The "on" part of a switch, slider or progress bar is the tile
-  color, as on the phone, or the ink where the tiles are grey.
+  color.
 - **Chrome and soft text.** The ink laid over the page at the phone's own
   opacities: 12, 20 and 30 percent for chrome, 60 percent for subtle text, 40
   for disabled.
 - **Text boxes.** The phone's: 75 percent white on a dark page, 15 percent
-  black on a light one, black text either way.
-- **White on pale cyan.** He drew `kim-cyan` with white ink on its tiles,
-  about 1.6 to 1. It is kept as he drew it.
+  black on a light one, black text either way. While one is edited it turns
+  the page's own hue just short of white, where the phone turned it white.
+
+### Principles
+
+Four rules hold for every color on the page, and the token generator
+refuses to write a palette that breaks one:
+
+1. **Contrast is sufficient.** Body text at 7 to 1 on the page; every other
+   text at 4.5 to 1 on whatever it sits on; tiles and controls at 3 to 1 from
+   the page. Only disabled text is exempt.
+2. **No blue at night.** A night palette has no color on the blue side of
+   Oklab's blue-yellow axis, not even its white. Night is lit the way a room
+   is lit at night: red, amber, olive and warm grey.
+3. **No white backgrounds.** Nothing a page draws on is lighter than 0.93 in
+   Oklab lightness. White is for text.
+4. **Quiet surfaces are mildly distinct.** The washes behind content
+   stand 1.15, 1.3 and 1.5 to 1 from the page in
+   every palette: there to be seen, never loud enough to compete with text.
+
+### Skies
+
+The sky is where every palette comes from: one for each of five weather conditions
+(clear, partly cloudy, cloudy, rain, snow) at dawn, by day, at dusk and
+by night. Dawn and day are light pages, and dusk and night dark ones. The weather sets the hue and how much of it
+there is: a clear sky is powder blue with the sunrise in its tiles, then open blue, then ember under violet, then
+a grey night with observatory-red tiles; cloud takes color away until
+overcast is nearly grey; rain is cyan and blue-grey slate; snow is the
+brightest by day. Every night is a grey page, its sky lit from below by a
+faint warm glow, with the color left to the tiles.
+
+None of it is a picture of weather. The page holds only a cast of the sky,
+little enough that it reads as paper or as dark until it sits beside another,
+and the tiles carry the color, as an accent does. One sky fades into the next
+over 1.6 seconds, because the light outside does not switch.
+
+Light and dark belong to the person, not the sun. Someone who prefers dark
+gets the dark half of the day: dusk while the sun is up and for an hour after
+it sets, then night. Someone who prefers light gets the light half: dawn
+from sunset until an hour after sunrise, then day. So a light page at
+midnight is dawn, quiet and warm, and a dark page at noon is dusk.
+
+Knowing nothing, the page is dark and overcast: a cloudy night, the sky of
+nowhere in particular. `followTheSky` fills in the rest as it learns the
+preference, the place, the weather and the hour.
 
 An image that sits under text, as a panorama's does, has to suit the page it
 is on. The library cannot repaint a photograph, so that choice stays with the
@@ -302,11 +415,17 @@ millisecond. Nothing is hidden; it just arrives.
 - **Pivot** is for several views of the same thing. **Panorama** is for a
   place you wander around in. **Turnstile** is for going deeper.
 - **The application bar** holds at most four icons. Anything else goes in its
-  menu, or does not belong on this page.
-- **A message box** is a band across the top of the screen, never a card in
-  the middle of it.
-- **A list picker** opens in place and pushes the page down. Nothing floats
-  except the context menu, and that is opaque white.
+  menu, or does not belong on this page. It stands in from both sides, in line
+  with the page's margins, and runs off the bottom alone.
+- **Sigils** are reference points. A name has one sign, the same at every size
+  and in every place, so nothing may choose how finely it is drawn.
+- **A modal on a phone** stands on the bottom edge, near the thumb, is no
+  taller than it has to be, and leaves the page in view around it. All of it
+  is one pane of the sky. A picker, a jump list and a message box are alike.
+- **A message box** is a band across that edge, or across the top of a wider
+  screen, never a card in the middle of it.
+- **A list picker** opens in place and pushes the page down. One with more
+  than five items opens a sheet, as the date and time pickers do.
 - **Progress** of unknown length is five dots crossing the top of the page,
   not a spinner.
 - **Chrome is not text.** Anything you press, drag or hold, and the marks and
@@ -317,17 +436,17 @@ millisecond. Nothing is hidden; it just arrives.
 
 | The phone                                                    | Here                                                                     | Why                                            |
 | ------------------------------------------------------------ | ------------------------------------------------------------------------ | ---------------------------------------------- |
-| its own typeface                                             | Brahmin                                                                  | the brief                                      |
-| `#000` ground, grey chrome `#1F1F1F`                         | black and chrome tinted by the ink hue                                   | Sound & Vision                                 |
-| Ten standard accent colors                                   | twelve Colorclock hues                                                   | Sound & Vision                                 |
+| its own typeface                                             | Segnavia                                                                 | the brief                                      |
+| `#000` ground, grey chrome `#1F1F1F`                         | a page tinted by the sky, chrome laid over it                            | the weather outside                            |
+| Ten standard accent colors                                   | one tile color per sky                                                   | the weather outside                            |
 | Wide tile 356 across                                         | 358, two tiles and a gutter                                              | it lines up with the grid; the phone's did not |
 | Flicking a panorama settles on the 800ms curve               | the browser's own scroll snapping; the arrow keys use the original curve | scroll position belongs to the browser         |
 | Context menu shrinks the page behind it to 94%               | the page only dims                                                       | a web page is not a bitmap the control owns    |
 | Context menu opens on tap-and-hold                           | on hold, on right-click, or on press if asked                            | there are mice                                 |
 | No visible keyboard focus                                    | an accent outline on `:focus-visible`                                    | there are keyboards                            |
-| Tile icons are always white                                  | black on yellow, orange and lime                                         | white on those hues is unreadable              |
 | The application bar can be translucent (opacity 0, 0.5 or 1) | always opaque                                                            | not built yet                                  |
 | Toast shows the application's icon                           | shows a glyph from the icon set, if given one                            | there is no application icon on the web        |
+| The application bar ends in an ellipsis                      | it ends in the palette, after three icons at the most                    | every command has a name to find it by         |
 | A pivot turns only by touch                                  | also by dragging with a mouse and with the arrow keys                    | there are mice and keyboards                   |
 
 ## What is still open

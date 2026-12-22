@@ -1,7 +1,9 @@
 import type { Locator, Page } from "@playwright/test"
 import { expect, test } from "@playwright/test"
 
-const STORY = `/iframe.html?id=controls--alarm-entry&viewMode=story`
+// Timed input, so the sky is off: drawing it without a graphics card takes
+// frames from the gestures. The foundations' tests keep it on.
+const STORY = `/iframe.html?id=controls--alarm-entry&viewMode=story&globals=skyShows:off;grain:off`
 
 test.use({ viewport: { width: 480, height: 900 } })
 
@@ -61,7 +63,7 @@ test(`the cross leaves the days as they were`, async ({ page }) => {
 })
 
 test(`a span without seconds has two wheels`, async ({ page }) => {
-	await expect(span(page, 0)).toHaveText(`1:30`)
+	await expect(span(page, 0)).toHaveText(`1 h 30 min`)
 	await span(page, 0).click()
 	const open = page.locator(`time-span-picker[data-open]`)
 	await expect(open.locator(`ol[aria-label]`)).toHaveCount(2)
@@ -69,7 +71,7 @@ test(`a span without seconds has two wheels`, async ({ page }) => {
 	await page.keyboard.press(`ArrowRight`)
 	for (let turn = 0; turn < 6; turn++) await page.keyboard.press(`ArrowDown`)
 	await page.keyboard.press(`Enter`)
-	await expect(span(page, 0)).toHaveText(`1:36`)
+	await expect(span(page, 0)).toHaveText(`1 h 36 min`)
 })
 
 test(`a span with seconds goes around its wheels`, async ({ page }) => {

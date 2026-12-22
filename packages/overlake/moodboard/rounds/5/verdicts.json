@@ -1,0 +1,153 @@
+{
+	"savedAt": 1797530297856,
+	"current": "label",
+	"swapped": false,
+	"answers": {
+		"sound-polish": {
+			"verdict": "like",
+			"note": "",
+			"settings": {
+				"condition": "partly-cloudy",
+				"daypart": "dusk",
+				"seed": 3,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"sound-burn": {
+			"verdict": "like",
+			"note": "",
+			"settings": {
+				"condition": "partly-cloudy",
+				"daypart": "dusk",
+				"seed": 3,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"sound-satin": {
+			"verdict": "dislike",
+			"note": "",
+			"settings": {
+				"condition": "partly-cloudy",
+				"daypart": "dusk",
+				"seed": 3,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"files-polish": {
+			"verdict": "like",
+			"note": "",
+			"settings": {
+				"condition": "rain",
+				"daypart": "day",
+				"seed": 3,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"files-burn": {
+			"verdict": "like",
+			"note": "With the satin treatment, we should put light at the top and shadow at the bottom",
+			"settings": {
+				"condition": "rain",
+				"daypart": "day",
+				"seed": 3,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {},
+				"text": "1"
+			}
+		},
+		"files-satin": {
+			"verdict": "dislike",
+			"note": "",
+			"settings": {
+				"condition": "rain",
+				"daypart": "day",
+				"seed": 3,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"junctions": {
+			"verdict": "like",
+			"note": "",
+			"settings": {
+				"condition": "snow",
+				"daypart": "day",
+				"seed": 3,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"endpoints": {
+			"verdict": "like",
+			"note": "Hmm, I guess 0 edges touching the side of the screen can be generally okay",
+			"settings": {
+				"condition": "rain",
+				"daypart": "day",
+				"seed": 3,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"veil": {
+			"verdict": "like",
+			"note": "",
+			"settings": {
+				"condition": "partly-cloudy",
+				"daypart": "dawn",
+				"seed": 3,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"almanac": {
+			"verdict": "like",
+			"note": "",
+			"settings": {
+				"condition": "partly-cloudy",
+				"daypart": "dawn",
+				"seed": 3,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {},
+				"text": "3"
+			}
+		},
+		"letter": {
+			"verdict": "like",
+			"note": "",
+			"settings": {
+				"condition": "snow",
+				"daypart": "dusk",
+				"seed": 3,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"label": {
+			"verdict": "like",
+			"note": "",
+			"settings": {
+				"condition": "clear",
+				"daypart": "dawn",
+				"seed": 3,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		}
+	}
+}

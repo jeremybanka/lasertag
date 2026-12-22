@@ -1,0 +1,70 @@
+/*
+ * A line of hints under the cursor row, set small. It has no ground: a hard
+ * line of the page's color round each letter and each key cuts it out of the
+ * rows it lies over, which stay where they are.
+ *
+ * Floating UI places it: it owns `position`, `top`, `left` and `translate`
+ * here, so the slots the plates sit in are what move when it opens.
+ */
+action-rail.class {
+	position: absolute;
+	top: 0;
+	left: 0;
+	z-index: 2;
+	--hint-height: 18px;
+	--hint-key: 18px;
+	--hint-type: calc(16 * var(--rpx));
+	--hint-lift:
+		-2px 0 0 var(--bg-color),
+		2px 0 0 var(--bg-color),
+		0 -2px 0 var(--bg-color),
+		0 2px 0 var(--bg-color),
+		-2px -2px 0 var(--bg-color),
+		2px -2px 0 var(--bg-color),
+		-2px 2px 0 var(--bg-color),
+		2px 2px 0 var(--bg-color),
+		-3px 0 0 var(--bg-color),
+		3px 0 0 var(--bg-color);
+	--hint-key-ground: var(--bg-color);
+	--hint-key-lift: 0 0 0 2px var(--bg-color);
+	--hint-padding: 0 calc(12 * var(--rpx)) 0 0;
+	display: flex;
+	flex-wrap: wrap;
+	box-sizing: border-box;
+	width: max-content;
+	/* In from the cursor's bar and the flag's column, to where the row's type starts. */
+	padding-left: var(--desk-inset);
+	visibility: hidden;
+
+	/* Under a finger the hints are buttons and nothing else, as tall as one. */
+	@media (pointer: coarse) {
+		--hint-height: calc(64 * var(--rpx));
+		--hint-type: var(--font-size-normal);
+		--hint-padding: 0 calc(20 * var(--rpx)) 0 0;
+	}
+
+	&[data-open] {
+		visibility: visible;
+
+		> rail-slot {
+			animation: hang 180ms var(--ease-out-exponential-5) both;
+		}
+	}
+
+	> rail-slot {
+		display: block;
+	}
+}
+
+@keyframes hang {
+	from {
+		opacity: 0;
+		transform: translateY(-6px);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	action-rail.class[data-open] > rail-slot {
+		animation: none;
+	}
+}

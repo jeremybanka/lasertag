@@ -12,7 +12,7 @@ import { Markdown } from "galley.md"
  * the package exports, once: writing or checking the README fails otherwise.
  */
 const GROUPS: Readonly<Record<string, readonly string[]>> = {
-	Type: [`TextBlock`, `PageHeader`, `MetroIcon`],
+	Type: [`TextBlock`, `PageHeader`, `MetroIcon`, `PixelIcon`],
 	Tiles: [`StartTile`, `LiveTile`, `TileGrid`],
 	Navigation: [
 		`TurnstileView`,
@@ -54,18 +54,52 @@ const GROUPS: Readonly<Record<string, readonly string[]>> = {
 		`ContactAvatar`,
 	],
 	Data: [`DataTable`, `DataChart`],
-	Experimental: [`NoiseGrain`, `DitherBackdrop`],
+	"Desk (`overlake/desk`)": [
+		`DeskWorld`,
+		`FormSheet`,
+		`FormColumn`,
+		`FormRow`,
+		`FormPair`,
+		`FormButton`,
+		`FormCheck`,
+		`FormChoice`,
+		`FormDate`,
+		`FormField`,
+		`FormNumber`,
+		`FormPicker`,
+		`FormSlider`,
+		`FormSwitch`,
+		`DeskFold`,
+		`DeskMessage`,
+		`JumpList`,
+		`HintPlate`,
+		`KeyFan`,
+	],
+	Experimental: [
+		`NoiseGrain`,
+		`PageGround`,
+		`SkyWindow`,
+		`SkyLight`,
+		`ContourBackdrop`,
+		`SigilMark`,
+		`CrossMarks`,
+	],
 }
 
 const EXPORT_FROM = /export\s*\{([^}]*)\}\s*from\s*"([^"]+)"/g
 
 /**
- * Every component the package exports, in the order `src/index.ts` exports
- * them: each capitalized value it takes from a `.tsx` module. Each one must
+ * Every component the package exports, in the order its two
+ * indexes, `src/index.ts` and `src/desk/index.ts`, export them: each capitalized value it takes from a `.tsx` module. Each one must
  * have its CSS Module beside it, as the README says.
  */
 function exportedComponents(packageDirectory: string): string[] {
-	const source = join(packageDirectory, `src`)
+	return [`src`, `src/desk`].flatMap((directory) =>
+		componentsOf(join(packageDirectory, directory)),
+	)
+}
+
+function componentsOf(source: string): string[] {
 	const index = readFileSync(join(source, `index.ts`), `utf8`)
 	const components: string[] = []
 	for (const [, names = ``, from = ``] of index.matchAll(EXPORT_FROM)) {

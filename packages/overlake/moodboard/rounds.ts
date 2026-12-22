@@ -1,0 +1,172 @@
+import { CARDS as NINTH } from "./rounds/9/cards.ts"
+import ninth from "./rounds/9/verdicts.json" with { type: "json" }
+import { CARDS as EIGHTH } from "./rounds/8/cards.ts"
+import eighth from "./rounds/8/verdicts.json" with { type: "json" }
+import { CARDS as SEVENTH } from "./rounds/7/cards.ts"
+import seventh from "./rounds/7/verdicts.json" with { type: "json" }
+import { CARDS as SIXTH } from "./rounds/6/cards.ts"
+import sixth from "./rounds/6/verdicts.json" with { type: "json" }
+import { CARDS as FIFTH } from "./rounds/5/cards.ts"
+import fifth from "./rounds/5/verdicts.json" with { type: "json" }
+import fourth from "./rounds/4/verdicts.json" with { type: "json" }
+import { CARDS as FOURTH } from "./rounds/4/cards.ts"
+import { CARDS as FIRST } from "./rounds/1/cards.ts"
+import first from "./rounds/1/verdicts.json" with { type: "json" }
+import { CARDS as SECOND } from "./rounds/2/cards.ts"
+import second from "./rounds/2/verdicts.json" with { type: "json" }
+import { CARDS as THIRD } from "./rounds/3/cards.ts"
+import third from "./rounds/3/verdicts.json" with { type: "json" }
+import type { Card } from "./scene.ts"
+import type { Saved } from "./store.ts"
+
+/**
+ * One sitting of the moodboard. A round that has been judged carries its
+ * record, and opens to look through rather than to judge again.
+ */
+export type Round = {
+	id: number
+	title: string
+	date: string
+	cards: Card[]
+	record?: Saved
+	picks?: string[]
+}
+
+export const ROUNDS: Round[] = [
+	{
+		id: 1,
+		title: `Skylights, grain, contours and firs`,
+		date: `15 December 2026`,
+		cards: FIRST,
+		picks: ["column", "horizon", "grain-both", "grain-coarse", "firs-boughs"],
+		record: first as unknown as Saved,
+	},
+	{
+		id: 2,
+		title: `Sigils, oblique walls and decals`,
+		date: `15 December 2026`,
+		cards: SECOND,
+		picks: [
+			"sigil-coarse",
+			"sigil-fine",
+			"glass-clear",
+			"glass-frost",
+			"job-people",
+			"job-lock",
+			"job-question",
+			"decal-fir",
+		],
+		record: second as unknown as Saved,
+	},
+	{
+		id: 3,
+		title: "Recognition, polished glass and Douglas firs",
+		date: "15 December 2026",
+		cards: THIRD,
+		record: third as unknown as Saved,
+		picks: [
+			"compact",
+			"senders",
+			"confirm",
+			"pinned",
+			"polished",
+			"satin",
+			"fine",
+		],
+	},
+	{
+		id: 4,
+		title: "Identity, plus signs and Sinko",
+		date: "16 December 2026",
+		cards: FOURTH,
+		record: fourth as unknown as Saved,
+		picks: [
+			"field-ink",
+			"field-satin",
+			"sinko",
+			"weights",
+			"counter",
+			"alphabet",
+		],
+	},
+	{
+		id: 5,
+		title: "Glass and composition",
+		date: "16 December 2026",
+		cards: FIFTH,
+		record: fifth as unknown as Saved,
+		picks: [
+			"sound-polish",
+			"sound-burn",
+			"files-polish",
+			"junctions",
+			"endpoints",
+			"veil",
+			"almanac",
+			"letter",
+			"label",
+		],
+	},
+	{
+		id: 6,
+		title: "Texture and contrast",
+		date: "17 December 2026",
+		cards: SIXTH,
+		record: sixth as unknown as Saved,
+		picks: [
+			"paper-day",
+			"paper-dusk",
+			"paper-twenty",
+			"glass-twenty",
+			"type-window",
+			"tiles-color",
+			"list-glass",
+			"seals-lift",
+			"whole-dusk",
+			"whole-snow",
+		],
+	},
+	{
+		id: 7,
+		title: "Corrections, and what was left open",
+		date: "18 December 2026",
+		cards: SEVENTH,
+		record: seventh as unknown as Saved,
+		picks: [
+			"rail-cut",
+			"desk-words",
+			"picker-page",
+			"jump-solid",
+			"hover",
+			"faces-cast",
+		],
+	},
+	{
+		id: 8,
+		title: "Commands: the palette and the hotbar",
+		date: "21 December 2026",
+		cards: EIGHTH,
+		record: eighth as unknown as Saved,
+		picks: [
+			"palette-off",
+			"palette-named",
+			"phone-four",
+			"phone-rises",
+			"keys-chord",
+		],
+	},
+	{
+		id: 9,
+		title: "The tiles on the bar: left or middle",
+		date: "21 December 2026",
+		cards: NINTH,
+		record: ninth as unknown as Saved,
+		picks: ["tiles-after", "tiles-shift"],
+	},
+]
+
+const asked = Number(new URLSearchParams(location.search).get(`round`))
+
+/** The round in the address, or the latest. */
+export const ROUND = (ROUNDS.find(({ id }) => id === asked) ??
+	ROUNDS.at(-1)) as Round

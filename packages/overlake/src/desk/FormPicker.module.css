@@ -1,0 +1,4 @@
+/* Only what lets its list hang from it: `PickerInput` is the control itself. */
+form-picker.class {
+	display: contents;
+}

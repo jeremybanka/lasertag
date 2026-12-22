@@ -1,6 +1,7 @@
 import type { ForwardableProps, SpaElement } from "@atom.io/spa"
 import { onCommit } from "@atom.io/spa"
 
+import { NoiseGrain } from "./NoiseGrain.tsx"
 import css from "./PickerField.module.css"
 
 /**
@@ -41,6 +42,7 @@ export function PickerField(
 			{props.header ? <small>{props.header}</small> : null}
 			<button
 				type="button"
+				data-content=""
 				aria-haspopup={props.opens ?? `dialog`}
 				aria-expanded={props.open}
 				disabled={props.disabled}
@@ -51,7 +53,8 @@ export function PickerField(
 					props.onOpen()
 				}}
 			>
-				{props.text}
+				<NoiseGrain />
+				<span>{props.text}</span>
 			</button>
 		</picker-field>
 	)

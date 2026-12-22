@@ -1,0 +1,280 @@
+import type { SpaElement } from "@atom.io/spa"
+import { onCommit } from "@atom.io/spa"
+
+import type { Hotbar } from "../foundations/index.ts"
+import {
+	asksToPin,
+	commandKeys,
+	findCommands,
+	HOTBAR_KEYS,
+	keyShortcut,
+	keyShown,
+	pin,
+	ROLE_KEYS,
+	runCommand,
+	settled,
+	slotFor,
+	slotKey,
+	titleOf,
+	unpin,
+	whyOff,
+} from "../foundations/index.ts"
+import { SkyWindow } from "../SkyWindow.tsx"
+import type { PaletteState } from "../state/desk.ts"
+import { PALETTE_AWAY } from "../state/desk.ts"
+import { CommandTile } from "./CommandTile.tsx"
+import type { BarCommand, Commands } from "./command-keys.ts"
+import { MAC_LIKE } from "./command-keys.ts"
+import css from "./CommandPalette.module.css"
+
+const MOD = MAC_LIKE ? `⌘` : `ctrl`
+
+/** The figures as a number pad has them: nought is as wide as two. */
+const PAD = [`7`, `8`, `9`, `4`, `5`, `6`, `1`, `2`, `3`, `0`]
+
+/** What a command does, in full, or nothing where there is none. */
+function nameOf(command: BarCommand | undefined): string {
+	return command === undefined ? `` : titleOf(command)
+}
+
+/**
+ * Everything that can be done, found by name: a line to type in, and under
+ * it the commands the words find, each with its key, the figure it is
+ * pinned to, and what it is about. One that cannot be done now says why.
+ *
+ * With a keyboard it hangs near the top of the page, in the middle, no
+ * wider than it is easy to read across. On a phone it stands on the bottom
+ * edge, over the bar, with its line to type in lowest, where the thumb is.
+ * It swivels in and out about that edge. When a command is taken, all the
+ * rest goes at once, and the one taken stays a moment where it is, pressed.
+ *
+ * Command or Control and Enter pins the command to a figure: the list gives
+ * way to the ten figures as tiles, laid out as on a number pad, each with
+ * what it holds. A figure or a press puts the command there, and `x` takes
+ * it off again. While Shift is held they are the ten that go with Shift.
+ */
+export function CommandPalette(props: { of: Commands }): SpaElement {
+	const { of } = props
+	const { key, getPalette, setPalette, getHotbar, getShift, holdShift, byId } =
+		of
+	const change = (to: Partial<PaletteState>): void => {
+		setPalette((now) => ({ ...now, ...to }))
+	}
+	/** The slot a figure of the pad is, with Shift held or without. */
+	const slotOf = (figure: string): number =>
+		(HOTBAR_KEYS as readonly string[]).indexOf(figure) +
+		(getShift() ? HOTBAR_KEYS.length : 0)
+	let panel: HTMLElement | null = null
+	let input: HTMLInputElement | null = null
+
+	/** The list as it was when it was done with: it leaves unchanged. */
+	let leaving: BarCommand[] = []
+	const offered = (): BarCommand[] =>
+		getPalette().stage === `leaving`
+			? leaving
+			: findCommands(of.commands(), getPalette().query)
+	const pinning = (): BarCommand | undefined => byId(getPalette().pinning)
+
+	const leave = (): void => {
+		if (getPalette().stage !== `open`) return
+		leaving = offered()
+		change({ stage: `leaving` })
+		of.home()
+	}
+	const take = (command: BarCommand | undefined): void => {
+		if (command === undefined || whyOff(command) !== undefined) return
+		// The one pressed is the one that stays, wherever the arrows had got to.
+		// Told by its id: commands are made anew each time they are read.
+		change({
+			index: offered().findIndex((each) => each.id === command.id),
+			taken: true,
+		})
+		leave()
+		runCommand(command)
+	}
+	const pinTo = (slot: number): void => {
+		const command = pinning()
+		if (command === undefined) return
+		of.setHotbar(pin(getHotbar(), slot, command.id))
+		change({ pinning: undefined })
+	}
+	const takeOff = (): void => {
+		const command = pinning()
+		if (command === undefined) return
+		of.setHotbar(unpin(getHotbar(), command.id))
+		change({ pinning: undefined })
+	}
+
+	onCommit(
+		() => getPalette().stage,
+		(stage) => {
+			if (stage === `open`) {
+				input?.focus({ preventScroll: true })
+			}
+			if (stage !== `leaving` || panel === null) return
+			void settled(panel, { subtree: false }).then(() => {
+				if (getPalette().stage !== `leaving`) return
+				setPalette(PALETTE_AWAY)
+			})
+		},
+	)
+	// The offered command, kept in sight as the arrows go past the list's end.
+	onCommit(
+		() => getPalette().index,
+		(index) => {
+			panel
+				?.querySelector(`ol > li:nth-child(${index + 1})`)
+				?.scrollIntoView({ block: `nearest` })
+		},
+	)
+
+	const onKeyDown = (event: KeyboardEvent): void => {
+		event.stopPropagation()
+		if (event.key === `Tab`) return
+		if (pinning() !== undefined) {
+			// Pinning: a figure pins, x takes it off, Escape goes back to the list.
+			event.preventDefault()
+			holdShift(event.shiftKey)
+			const slot = slotFor(event)
+			if (slot !== undefined) pinTo(slot)
+			else if (event.key === `Escape`) change({ pinning: undefined })
+			else if (ROLE_KEYS.remove.includes(event.key)) takeOff()
+			return
+		}
+		const list = offered()
+		const at = getPalette().index
+		if (event.key === `Escape`) leave()
+		else if (asksToPin(event, MAC_LIKE)) change({ pinning: list[at]?.id })
+		else if (event.key === `Enter`) take(list[at])
+		else if (event.key === `ArrowDown` || event.key === `ArrowUp`) {
+			const step = event.key === `ArrowDown` ? 1 : -1
+			const count = Math.max(list.length, 1)
+			change({ index: (at + step + count) % count })
+		} else return
+		event.preventDefault()
+	}
+
+	return (
+		<command-palette
+			class={css.class}
+			data-stage={getPalette().stage}
+			data-taken={getPalette().taken ? true : undefined}
+			ref={(element) => {
+				panel = element
+			}}
+		>
+			<SkyWindow />
+			<label>
+				<span>
+					{pinning() === undefined ? `say` : `pin ${nameOf(pinning())} to`}
+				</span>
+				<input
+					type="text"
+					spellcheck={false}
+					autocomplete="off"
+					role="combobox"
+					aria-label="Say what to do"
+					aria-expanded="true"
+					aria-controls={`${key}-list`}
+					placeholder={
+						pinning() === undefined
+							? `what to do`
+							: getShift()
+								? `shift and a figure`
+								: `a figure, or shift and one`
+					}
+					value={pinning() === undefined ? getPalette().query : ``}
+					ref={(element) => {
+						input = element
+					}}
+					onInput={(event) => {
+						if (pinning() !== undefined) return
+						change({ query: event.currentTarget.value, index: 0 })
+					}}
+					onKeyDown={onKeyDown}
+					onBlur={(event) => {
+						// Pressing a command keeps the line; anywhere else, it goes. Leaving
+						// the window is not leaving it: it is there to come back to.
+						if (!document.hasFocus()) return
+						const to = event.relatedTarget
+						if (to instanceof Element && to.closest(`command-palette`)) return
+						leave()
+					}}
+				/>
+				<small>{pinning() === undefined ? `${MOD} ↵ pin` : `esc back`}</small>
+			</label>
+			{pinning() === undefined ? (
+				<ol id={`${key}-list`} role="listbox" aria-label="Commands">
+					{offered().map((command, index) => (
+						<li
+							key={command.id}
+							role="option"
+							aria-selected={index === getPalette().index}
+							aria-disabled={whyOff(command) === undefined ? undefined : true}
+							aria-keyshortcuts={
+								commandKeys(command).map(keyShortcut).join(` `) || undefined
+							}
+							onMouseDown={(event) => {
+								event.preventDefault()
+							}}
+							onClick={() => {
+								take(command)
+							}}
+							onContextMenu={(event) => {
+								event.preventDefault()
+								change({ pinning: command.id })
+							}}
+						>
+							<kbd>{keyShown(commandKeys(command)[0] ?? ``)}</kbd>
+							<span>{titleOf(command)}</span>
+							{getHotbar().includes(command.id) ? (
+								<b title="pinned">
+									{(slotKey(getHotbar().indexOf(command.id)) ?? ``).replace(
+										`shift `,
+										`⇧`,
+									)}
+								</b>
+							) : null}
+							<small>{whyOff(command) ?? command.group}</small>
+						</li>
+					))}
+					{offered().length === 0 ? <li>nothing by that name</li> : null}
+				</ol>
+			) : (
+				<palette-pad role="group" aria-label={`Pin ${nameOf(pinning())} to`}>
+					{PAD.map((figure) => {
+						const held = (): BarCommand | undefined =>
+							byId(getHotbar()[slotOf(figure)])
+						return (
+							<pad-place key={figure} data-figure={figure}>
+								<CommandTile
+									size="pad"
+									figure={figure}
+									shifted={getShift()}
+									command={held()}
+									label={`${getShift() ? `shift ` : ``}${figure}: ${nameOf(held()) || `nothing`}`}
+									marked={held()?.id === pinning()?.id}
+									onPress={() => {
+										pinTo(slotOf(figure))
+									}}
+								/>
+							</pad-place>
+						)
+					})}
+					{getHotbar().includes(getPalette().pinning ?? ``) ? (
+						<pad-place>
+							<CommandTile
+								size="pad"
+								figure="x"
+								command={undefined}
+								say="unpin"
+								label="unpin"
+								onPress={takeOff}
+							/>
+						</pad-place>
+					) : null}
+				</palette-pad>
+			)}
+		</command-palette>
+	)
+}

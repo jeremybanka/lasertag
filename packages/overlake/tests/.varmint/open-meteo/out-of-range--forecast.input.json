@@ -1,0 +1,3 @@
+[
+	"https://api.open-meteo.com/v1/forecast?latitude=999.00&longitude=0.00&current=weather_code&daily=sunrise,sunset&timezone=auto&timeformat=unixtime&past_days=1&forecast_days=2"
+]

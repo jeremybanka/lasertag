@@ -1,0 +1,178 @@
+@import "../src/globals.css";
+@import "../stories/stage.css";
+
+body {
+	height: 100dvh;
+	display: flex;
+	flex-direction: column;
+}
+main {
+	flex: 1;
+	min-height: 0;
+	overflow: auto;
+}
+main[data-unavailable]::before {
+	content: "These skies need WebGL 2.";
+}
+demo-light {
+	height: 100%;
+	min-height: 560px;
+}
+demo-place h1 {
+	font-size: clamp(48px, min(7.4vw, 13vh), 150px);
+}
+demo-place:has(demo-stack) {
+	width: 51% !important;
+}
+demo-prose {
+	font-size: clamp(16px, 1.45vw, 22px);
+}
+tile-grid {
+	position: relative;
+	isolation: isolate;
+	--tile-size: min(22vw, 23vh);
+}
+footer:not([hidden]), footer div, nav {
+	display: flex;
+	align-items: center;
+}
+footer {
+	justify-content: space-between;
+	padding: 0 3vw;
+	border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+}
+nav, footer div {
+	gap: clamp(10px, 1.8vw, 32px);
+}
+footer a, select, footer button {
+	padding: 14px 0;
+	color: inherit;
+	background: none;
+	border: 0;
+	cursor: pointer;
+	font-weight: 350;
+	font-size: 16px;
+	text-decoration: none;
+}
+footer a {
+	white-space: nowrap;
+}
+nav a {
+	font-size: clamp(20px, 2vw, 32px);
+	font-weight: 300;
+	opacity: 0.72;
+}
+nav a[aria-current], nav a:hover {
+	opacity: 1;
+	font-weight: 400;
+}
+select {
+	field-sizing: content;
+}
+option {
+	background: var(--bg-color);
+}
+footer svg {
+	display: block;
+	width: 20px;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.5;
+}
+@media (max-width: 920px) {
+	footer {
+		flex-direction: column;
+	}
+	footer div, nav {
+		width: 100%;
+		justify-content: space-between;
+	}
+	footer a, select, footer button {
+		font-size: clamp(13px, 3.6vw, 16px);
+		padding: 9px 0;
+	}
+	nav a {
+		font-size: min(5vw, 24px);
+	}
+}
+
+/* Keep the paper cut, titles and reading column separate on portrait screens. */
+@media (max-width: 940px), (max-aspect-ratio: 1/1) {
+	[data-design="today"] demo-corner {
+		flex-direction: column;
+		right: calc(14% + 2.5vw) !important;
+	}
+	[data-design="today"] sigil-mark {
+		width: min(14vw, 56px) !important;
+	}
+	[data-design="reading"] light-opening[data-lean] {
+		--light-lean: 0.085 !important;
+		--light-left: 0.71 !important;
+		--light-right: 0.82 !important;
+	}
+	[data-design="reading"] demo-place:has(demo-prose) {
+		width: 56% !important;
+		top: 34% !important;
+	}
+	[data-design="reading"] demo-place:has(h1) {
+		width: 60% !important;
+		top: 7% !important;
+	}
+	[data-design="horizon"] demo-place:has(demo-prose) {
+		width: 85% !important;
+		top: 52% !important;
+	}
+}
+@media (max-width: 700px) {
+	demo-place h1 {
+		font-size: 11.4vw;
+	}
+	demo-place h1 + p, demo-place h2 {
+		font-size: clamp(18px, 4.6vw, 24px);
+	}
+	[data-design="lock"] h1 {
+		font-size: 15vw;
+	}
+	[data-design="today"] demo-place:has(demo-stack) {
+		top: 31% !important;
+	}
+	main[data-design="today"] list-row > button > row-text > strong {
+		white-space: normal;
+		font-size: clamp(20px, 5.6vw, 30px);
+	}
+	main[data-design="today"] list-row > button {
+		min-height: 66px;
+	}
+	[data-design="reading"] demo-light {
+		min-height: 745px;
+	}
+	[data-design="horizon"] demo-light {
+		min-height: 660px;
+	}
+	[data-design="reading"] demo-place:has(demo-prose) {
+		top: 30% !important;
+	}
+	[data-design="start"] demo-place:has(tile-grid) {
+		top: 23% !important;
+		left: 6% !important;
+	}
+	tile-grid {
+		--tile-size: min(41vw, 20vh);
+	}
+}
+@media (max-width: 370px) {
+	[data-design="reading"] demo-light {
+		min-height: 885px;
+	}
+	[data-design="horizon"] demo-light {
+		min-height: 760px;
+	}
+	footer div, nav {
+		gap: 4px;
+	}
+}
+
+/* The rain shader already supplies fine grain and glass texture. */
+[data-palette^="rain-"] {
+	--glass-grain-display: none;
+}

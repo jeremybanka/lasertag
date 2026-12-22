@@ -26,6 +26,7 @@ toggle-switch.class {
 			grid-area: header;
 			color: var(--fg-soft-2);
 			font-size: var(--font-size-normal);
+			font-weight: var(--font-weight-normal);
 		}
 
 		> input {
@@ -41,7 +42,7 @@ toggle-switch.class {
 		> b {
 			grid-area: value;
 			font-size: var(--font-size-large);
-			font-weight: var(--font-weight-light);
+			font-weight: var(--font-weight-large);
 		}
 
 		> b[data-when="on"] {

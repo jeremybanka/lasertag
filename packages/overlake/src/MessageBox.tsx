@@ -7,6 +7,7 @@ import type { PresenceOptions } from "./foundations/presence.ts"
 import { presence } from "./foundations/presence.ts"
 import type { Binding } from "./foundations/surface.ts"
 import css from "./MessageBox.module.css"
+import { SkyWindow } from "./SkyWindow.tsx"
 import { PushButton } from "./PushButton.tsx"
 
 export type MessageBoxAction = {
@@ -17,8 +18,9 @@ export type MessageBoxAction = {
 
 /**
  * A question that must be answered before anything else. It is not a floating
- * card: it is a band docked to the top of the screen, as wide as the screen,
- * that swivels down into place. It takes one or two buttons.
+ * card: it is a band docked to an edge of the screen, the bottom one on a
+ * phone and the top one on anything wider, that swivels into place. It takes
+ * one or two buttons.
  *
  * `open` is yours to hold. `onDismiss` fires when the user backs out with
  * Escape or the back button; a touch beside the box does nothing, since it
@@ -63,7 +65,15 @@ export function MessageBox(
 	onCommit(
 		() => props.open,
 		(open) => {
-			if (open && dialog !== null && !dialog.open) dialog.showModal()
+			if (open && dialog !== null && !dialog.open) {
+				dialog.showModal()
+				// Enter should never be the dangerous answer.
+				dialog
+					.querySelector<HTMLElement>(
+						`:scope > footer > :not([data-variant="danger"]) > button`,
+					)
+					?.focus()
+			}
 			layered?.update(layering())
 			leaving?.update(following())
 		},
@@ -80,6 +90,7 @@ export function MessageBox(
 				data-state={props.open ? `open` : `closed`}
 			>
 				<header>
+					<SkyWindow />
 					{props.title ? <small>{props.title}</small> : null}
 					<h2>{props.caption}</h2>
 					{props.message ? <p>{props.message}</p> : null}

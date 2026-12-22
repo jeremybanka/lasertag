@@ -1,0 +1,142 @@
+/*
+ * The columns of the log. Each row takes them up as a subgrid; under 30rem
+ * of room the method, the host, the region and the milliseconds give way to the
+ * path.
+ */
+signal-list.class {
+	--columns: [time] var(--signal-times) [status] 4.5ch [method] 6ch [host] 8ch
+		[path] minmax(0, 1fr) [latency] 10ch [region] 5ch;
+	display: grid;
+	grid-template-rows: var(--signal-head) minmax(0, 1fr) var(--signal-foot);
+	min-width: 0;
+	min-height: 0;
+	container: page / inline-size;
+	color: var(--fg-soft-2);
+	font-size: var(--font-size-small);
+	font-weight: var(--font-weight-small);
+	/* cspell:ignore nums */
+	font-variant-numeric: tabular-nums;
+
+	> page-names,
+	> page-view > signal-page {
+		display: grid;
+		grid-template-columns: var(--columns);
+		column-gap: var(--space-1);
+
+		@container page (width < 30rem) {
+			--columns: [time] var(--signal-times) [status] 4.5ch [path] minmax(0, 1fr)
+				[latency] 7ch;
+		}
+	}
+
+	> page-names {
+		align-items: end;
+		padding-right: var(--space-1);
+		line-height: 1.6;
+		text-transform: lowercase;
+
+		> span:first-child {
+			padding-left: var(--frame-inset);
+		}
+
+		> span[data-of="latency"],
+		> span[data-of="region"] {
+			text-align: end;
+		}
+
+		@container page (width < 30rem) {
+			> span[data-of="method"],
+			> span[data-of="host"],
+			> span[data-of="region"] {
+				display: none;
+			}
+		}
+	}
+
+	/*
+	 * One page, or two while one is turned: they go together, like two sheets
+	 * of one strip. A finger carries the page by `--carried`.
+	 */
+	> page-view {
+		--carried: 0px;
+		position: relative;
+		overflow: hidden;
+		/* A finger up or down turns the page, and across turns the view. */
+		touch-action: none;
+
+		> signal-page {
+			position: absolute;
+			inset: 0;
+			grid-auto-rows: max-content;
+			align-content: start;
+			translate: 0 var(--carried);
+		}
+
+		&[data-way="1"] {
+			--way: 1;
+		}
+
+		&[data-way="-1"] {
+			--way: -1;
+		}
+
+		&:not([data-way="0"]) > signal-page {
+			animation: var(--duration-turn) var(--ease-out-quartic) both;
+
+			&[data-state="in"] {
+				animation-name: page-in;
+			}
+
+			&[data-state="out"] {
+				animation-name: page-out;
+			}
+		}
+
+		> p {
+			margin: calc(18 * var(--rpx)) var(--frame-inset);
+			font-size: var(--font-size-normal);
+		}
+	}
+
+	/* When the page is, and what has come since. */
+	> page-foot {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 0 var(--space-1) 0 var(--frame-inset);
+		white-space: nowrap;
+
+		> button {
+			appearance: none;
+			align-self: stretch;
+			margin: calc(5 * var(--rpx)) 0;
+			padding: 0 var(--space-1);
+			border: 0;
+			background: var(--color-fill);
+			color: var(--color-on-fill);
+			font: inherit;
+			font-weight: var(--font-strong-small);
+			cursor: pointer;
+		}
+	}
+}
+
+@keyframes page-in {
+	from {
+		translate: 0 calc(var(--way) * 100% + var(--carried));
+	}
+
+	to {
+		translate: 0 0;
+	}
+}
+
+@keyframes page-out {
+	from {
+		translate: 0 var(--carried);
+	}
+
+	to {
+		translate: 0 calc(var(--way) * -100%);
+	}
+}

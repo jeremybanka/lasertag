@@ -44,6 +44,73 @@ test(`a picker's page is modal, and gives the focus back when it goes`, async ({
 	).toBe(``)
 })
 
+test(`a picker's sheet stands on a phone's bottom edge with the page in view, and a touch beside it leaves`, async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 390, height: 844 })
+	for (const [story, picker] of [
+		[`controls--date-entry`, `date-picker`],
+		[`controls--alarm-entry`, `recurring-days-picker`],
+		[`controls--choice-set`, `list-picker[data-mode="page"]`],
+	] as const) {
+		await open(page, story)
+		const field = page.locator(`${picker} picker-field > button`).first()
+		const before = await field.textContent()
+		await field.click()
+		const sheet = page.locator(`picker-page[data-open] > picker-sheet`)
+		await expect(sheet).toBeVisible()
+		// Once it has swung flat. It swings from its bottom edge, so that edge is
+		// already down while the rest is still on its way: wait for the swing.
+		await expect
+			.poll(() =>
+				sheet.evaluate((element) =>
+					element
+						.getAnimations()
+						.every((swing) => swing.playState === `finished`),
+				),
+			)
+			.toBe(true)
+		const box = await sheet.boundingBox()
+		expect(Math.round((box?.y ?? 0) + (box?.height ?? 0))).toBe(844)
+		if (box === null) throw new Error(`no sheet`)
+		expect(box.x).toBeGreaterThan(4)
+		expect(box.x + box.width).toBeLessThan(386)
+		expect(box.y).toBeGreaterThan(844 * 0.19)
+		// All of it is one window onto the sky.
+		await expect(sheet.locator(`sky-window`)).toHaveCount(1)
+		const sky = await sheet.locator(`sky-window`).boundingBox()
+		expect(Math.round(sky?.width ?? 0)).toBe(Math.round(box.width))
+		expect(Math.round(sky?.height ?? 0)).toBe(Math.round(box.height))
+		await page.mouse.click(195, 60)
+		await expect(page.locator(`picker-page[data-open]`)).toHaveCount(0)
+		expect(await field.textContent()).toBe(before)
+		await expect(field).toBeFocused()
+	}
+})
+
+test(`a message box stands on a phone's bottom edge, and hangs from a wide screen's top`, async ({
+	page,
+}) => {
+	for (const [width, height, edge] of [
+		[390, 844, `bottom`],
+		[1200, 900, `top`],
+	] as const) {
+		await page.setViewportSize({ width, height })
+		await open(page, `feedback--message-boxes`)
+		await page
+			.locator(`push-button button`, { hasText: `delete thread` })
+			.click()
+		const dialog = page.locator(`message-box dialog[open]`)
+		await expect
+			.poll(async () => {
+				const box = await dialog.boundingBox()
+				if (box === null) return -1
+				return Math.round(edge === `top` ? box.y : box.y + box.height)
+			})
+			.toBe(edge === `top` ? 0 : height)
+	}
+})
+
 test(`typing on a picker's page goes to the item it begins`, async ({
 	page,
 }) => {
@@ -51,17 +118,32 @@ test(`typing on a picker's page goes to the item it begins`, async ({
 	const picker = page.locator(`list-picker[data-mode="page"]`)
 	await picker.locator(`picker-field > button`).click()
 	const item = (name: string): Locator =>
-		picker.locator(`list-page li`, { hasText: name })
+		picker.locator(`picker-page li`, { hasText: name })
 	await expect(item(`Afro Funk`)).toBeFocused()
 	await page.keyboard.press(`m`)
 	await expect(item(`Marimba`)).toBeFocused()
-	// The same letter again goes on to the next that begins with it.
-	await page.keyboard.press(`c`)
+	// After a pause a letter begins a new search.
 	await page.waitForTimeout(1100)
 	await page.keyboard.press(`c`)
 	await expect(item(`Clock Tower`)).toBeFocused()
+	// The same letter again goes on to the next that begins with it.
 	await page.keyboard.press(`c`)
 	await expect(item(`Cymbal Crash`)).toBeFocused()
+})
+
+test(`Enter on a list sheet's cancel button goes back with nothing changed`, async ({
+	page,
+}) => {
+	await open(page, `controls--choice-set`)
+	const picker = page.locator(`list-picker[data-mode="page"]`)
+	const field = picker.locator(`picker-field > button`)
+	const before = await field.textContent()
+	await field.click()
+	await expect(picker).toHaveAttribute(`data-open`, ``)
+	await picker.getByRole(`button`, { name: `cancel` }).focus()
+	await page.keyboard.press(`Enter`)
+	await expect(picker).not.toHaveAttribute(`data-open`, ``)
+	expect(await field.textContent()).toBe(before)
 })
 
 test(`Enter on the page's cancel button cancels`, async ({ page }) => {
@@ -99,6 +181,21 @@ test(`Escape lowers the application bar and the focus goes back to the ellipsis`
 	await expect(bar).not.toHaveAttribute(`data-open`, ``)
 })
 
+test(`the application bar runs off the bottom and stands in from the sides`, async ({
+	page,
+}) => {
+	await open(page, `navigation--application-bar`)
+	// The story frames a phone, and the bar is fixed to that.
+	const phone = await page.locator(`demo-phone`).boundingBox()
+	const bar = await page.locator(`app-bar`).boundingBox()
+	if (phone === null || bar === null) throw new Error(`Nothing to measure`)
+	const left = bar.x - phone.x
+	const right = phone.x + phone.width - (bar.x + bar.width)
+	expect(left).toBeGreaterThan(8)
+	expect(right).toBeCloseTo(left, 0)
+	expect(bar.y + bar.height).toBeCloseTo(phone.y + phone.height, 0)
+})
+
 test(`the context menu is a menu: the arrows walk it and come round`, async ({
 	page,
 }) => {
@@ -109,16 +206,24 @@ test(`the context menu is a menu: the arrows walk it and come round`, async ({
 	await expect(menu).toHaveCount(1)
 	const item = (name: string): Locator =>
 		menu.locator(`[role="menuitem"]`, { hasText: name })
-	await expect(item(`pin to start`)).toBeFocused()
+	await expect(item(`pin`)).toBeFocused()
+	// It lines up with what it is for, and leaves it in view.
+	const row = await target.boundingBox()
+	const sheet = await page.locator(`context-menu dialog[open]`).boundingBox()
+	expect(Math.abs((sheet?.x ?? 0) - (row?.x ?? 99))).toBeLessThanOrEqual(1)
+	expect(
+		(sheet?.y ?? 0) >= (row?.y ?? 0) + (row?.height ?? 0) - 1 ||
+			(sheet?.y ?? 0) + (sheet?.height ?? 0) <= (row?.y ?? 0) + 1,
+	).toBe(true)
 	// `edit` is disabled here, so the cursor passes over it.
 	await page.keyboard.press(`ArrowDown`)
 	await expect(item(`delete`)).toBeFocused()
 	await page.keyboard.press(`ArrowDown`)
-	await expect(item(`pin to start`)).toBeFocused()
+	await expect(item(`pin`)).toBeFocused()
 	await page.keyboard.press(`End`)
 	await expect(item(`delete`)).toBeFocused()
 	await page.keyboard.press(`p`)
-	await expect(item(`pin to start`)).toBeFocused()
+	await expect(item(`pin`)).toBeFocused()
 	await page.keyboard.press(`Escape`)
 	await expect(page.locator(`context-menu dialog[open]`)).toHaveCount(0)
 	// A press beside the menu folds it as well.
@@ -131,7 +236,7 @@ test(`the context menu is a menu: the arrows walk it and come round`, async ({
 test(`the message box closes once it has swivelled away`, async ({ page }) => {
 	await open(page, `feedback--message-boxes`)
 	await page.locator(`push-button button`, { hasText: `delete thread` }).click()
-	const dialog = page.locator(`message-box dialog`)
+	const dialog = page.locator(`message-box dialog`).first()
 	await expect(dialog).toHaveAttribute(`data-state`, `open`)
 	await page.keyboard.press(`Escape`)
 	await expect(dialog).toHaveAttribute(`data-state`, `closed`)
@@ -189,17 +294,17 @@ test(`the desk's picker announces the item it has lit, and the pointer lights it
 	page,
 }) => {
 	await page.setViewportSize({ width: 1280, height: 900 })
-	await open(page, `experiments-desktop--control-set`)
+	await open(page, `desktop--control-set`)
 	const field = page.locator(`form-picker input`).first()
 	await field.click()
 	await page.keyboard.type(`har`)
 	await page.keyboard.press(`ArrowDown`)
-	const lit = page.locator(`form-picker[data-open] li[aria-selected="true"]`)
+	const lit = page.locator(`picker-input[data-open] li[aria-selected="true"]`)
 	await expect(lit).toHaveText(`Harbour West`)
 	const id = await lit.getAttribute(`id`)
 	expect(id).toBeTruthy()
 	await expect(field).toHaveAttribute(`aria-activedescendant`, id ?? ``)
-	const first = page.locator(`form-picker[data-open] li`).first()
+	const first = page.locator(`picker-input[data-open] li`).first()
 	const box = await first.boundingBox()
 	if (box === null) throw new Error(`no list`)
 	await page.mouse.move(box.x + 10, box.y + box.height / 2)
@@ -213,7 +318,7 @@ test(`a desk gutter dragged sideways widens one column at its neighbor's cost`, 
 	page,
 }) => {
 	await page.setViewportSize({ width: 1440, height: 900 })
-	await open(page, `experiments-desktop--desk`)
+	await open(page, `desktop--desk`)
 	await page.locator(`desk-row`).first().hover({ trial: true })
 	const columns = page.locator(`desk-space[data-current] desk-column`)
 	const widths = (): Promise<number[]> =>
@@ -228,15 +333,20 @@ test(`a desk gutter dragged sideways widens one column at its neighbor's cost`, 
 	const y = box.y + box.height / 2
 	await page.mouse.move(x, y)
 	await page.mouse.down()
-	await page.mouse.move(x + 60, y, { steps: 6 })
-	await page.mouse.up()
+	await page.mouse.move(x + 40, y, { steps: 6 })
 	const after = await widths()
-	// The first column took the sixty pixels from the second; the rest kept theirs.
-	expect(Math.abs((after[0] ?? 0) - (before[0] ?? 0) - 60)).toBeLessThanOrEqual(
+	// The first column took the forty pixels from the second; the rest kept theirs.
+	expect(Math.abs((after[0] ?? 0) - (before[0] ?? 0) - 40)).toBeLessThanOrEqual(
 		2,
 	)
-	expect(Math.abs((before[1] ?? 0) - (after[1] ?? 0) - 60)).toBeLessThanOrEqual(
+	expect(Math.abs((before[1] ?? 0) - (after[1] ?? 0) - 40)).toBeLessThanOrEqual(
 		2,
 	)
 	expect(after.slice(2)).toEqual(before.slice(2))
+	// Pulled much further it stops, while the second can still be read.
+	await page.mouse.move(x + 300, y, { steps: 6 })
+	await page.mouse.up()
+	const last = await widths()
+	expect(last[1]).toBe(288)
+	expect(last.slice(2)).toEqual(before.slice(2))
 })

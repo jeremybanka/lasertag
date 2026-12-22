@@ -1,0 +1,7 @@
+/* The square a sign is drawn in. `GlassCut` fills the sign itself. */
+sigil-mark.class {
+	display: block;
+	width: calc(62 * var(--rpx));
+	aspect-ratio: 1;
+	pointer-events: none;
+}

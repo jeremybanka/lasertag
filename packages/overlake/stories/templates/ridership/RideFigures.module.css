@@ -1,0 +1,72 @@
+/* cspell:ignore nums */
+/*
+ * Four figures across, two by two where there is not room for four. The
+ * charted one is in full ink and the rest soft, as a pivot's headers are.
+ */
+ride-figures.class {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: var(--space-1) var(--space-2);
+	container-type: inline-size;
+
+	/* On a phone they are under the chart: they are to press, and it is not. */
+	@media (pointer: coarse), (width < 41rem) {
+		order: 1;
+	}
+
+	@container (width < 30rem) {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	> button {
+		appearance: none;
+		display: grid;
+		justify-items: start;
+		gap: calc(2 * var(--rpx));
+		margin: 0;
+		padding: 0;
+		border: 0;
+		background: none;
+		color: var(--fg-soft-2);
+		font: inherit;
+		font-variant-numeric: tabular-nums;
+		text-align: start;
+		cursor: pointer;
+
+		> small {
+			display: flex;
+			gap: var(--space-half);
+			font-size: var(--font-size-small);
+			font-weight: var(--font-weight-small);
+			text-transform: lowercase;
+
+			> kbd {
+				display: var(--desk-keys, inline);
+				font: inherit;
+				font-weight: var(--font-strong-small);
+			}
+		}
+
+		> b {
+			font-size: calc(40 * var(--rpx));
+			font-weight: var(--font-weight-large);
+			line-height: 1.1;
+			white-space: nowrap;
+		}
+
+		> span {
+			min-height: 1.3em;
+			font-size: var(--font-size-small);
+			font-weight: var(--font-weight-small);
+		}
+
+		&:hover,
+		&[aria-pressed="true"] {
+			color: var(--fg-color);
+		}
+
+		&[aria-pressed="true"] > b {
+			color: var(--color-accent);
+		}
+	}
+}

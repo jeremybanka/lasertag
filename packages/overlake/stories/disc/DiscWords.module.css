@@ -1,0 +1,147 @@
+/*
+ * One pivot, two, or two over each other, by the room there is. The box
+ * around this one is the container that is asked.
+ */
+disc-words.class {
+	/* Parts scroll downward alone, so a form needs no room past its side. */
+	--form-tail: 0px;
+	/* What the desk's rows ask of whatever holds them. */
+	--desk-inset: calc(30 * var(--rpx));
+	--desk-outset: 0px;
+	--heading: calc(32 * var(--rpx));
+	display: grid;
+	grid-template: auto minmax(0, 1fr) / minmax(0, max-content) minmax(0, 1fr);
+	column-gap: calc(16 * var(--rpx));
+	height: 100%;
+
+	> words-side {
+		display: contents;
+
+		> nav {
+			display: flex;
+			gap: calc(16 * var(--rpx));
+			min-width: 0;
+			padding: 0 0 calc(8 * var(--rpx));
+			overflow: auto hidden;
+			scrollbar-width: none;
+			/* The bench may ask for a size; else it goes by the room. */
+			font-size: var(--words-heading, var(--heading));
+			font-weight: var(--font-weight-large);
+			line-height: 1.2;
+			text-transform: lowercase;
+			white-space: nowrap;
+
+			> button {
+				appearance: none;
+				flex: none;
+				margin: 0;
+				padding: 0;
+				border: 0;
+				background: none;
+				color: var(--fg-soft-3);
+				font: inherit;
+				text-transform: inherit;
+				cursor: pointer;
+
+				&:hover {
+					color: var(--fg-color);
+				}
+
+				&:focus-visible {
+					outline: var(--stroke) solid var(--color-accent);
+					outline-offset: calc(-1 * var(--stroke));
+				}
+			}
+		}
+
+		&[data-side="what"] > nav {
+			padding-left: calc(30 * var(--rpx));
+		}
+
+		/* What there is no room for fades out, where it would be cut. */
+		&[data-side="hand"] > nav {
+			padding-right: calc(30 * var(--rpx));
+			mask-image: linear-gradient(
+				to left,
+				transparent,
+				#000 calc(30 * var(--rpx))
+			);
+		}
+
+		&[data-front] > nav > button[aria-current] {
+			color: var(--fg-color);
+		}
+
+		> words-part {
+			display: none;
+			grid-row: 2;
+			grid-column: 1 / -1;
+			min-height: 0;
+			padding-bottom: var(--space-1);
+			overflow: hidden auto;
+			scrollbar-width: none;
+			/* What runs on below fades out, where it would be cut. */
+			mask-image: linear-gradient(to top, transparent, #000 var(--space-2));
+		}
+
+		&[data-front] > words-part {
+			display: block;
+		}
+	}
+
+	@container (max-width: 22rem) {
+		--heading: calc(28 * var(--rpx));
+	}
+
+	/* Beside each other. */
+	@container (min-width: 35rem) {
+		grid-template: minmax(0, 1fr) / repeat(2, minmax(0, 1fr));
+		column-gap: var(--space-2);
+
+		> words-side,
+		> words-side[data-front] {
+			display: grid;
+			grid-template-rows: auto minmax(0, 1fr);
+			grid-template-columns: minmax(0, 1fr);
+			min-height: 0;
+
+			> nav {
+				padding-left: calc(30 * var(--rpx));
+
+				> button[aria-current] {
+					color: var(--fg-color);
+				}
+			}
+
+			> words-part {
+				display: block;
+			}
+		}
+	}
+
+	/* Or one over the other, where the room is all downward. */
+	@container (max-width: 34.99rem) and (min-height: 24rem) {
+		grid-template: fit-content(54%) minmax(0, 1fr) / minmax(0, 1fr);
+		row-gap: var(--space-1);
+
+		> words-side,
+		> words-side[data-front] {
+			display: grid;
+			grid-template-rows: auto minmax(0, 1fr);
+			grid-template-columns: minmax(0, 1fr);
+			min-height: 0;
+
+			> nav {
+				padding-left: calc(30 * var(--rpx));
+
+				> button[aria-current] {
+					color: var(--fg-color);
+				}
+			}
+
+			> words-part {
+				display: block;
+			}
+		}
+	}
+}

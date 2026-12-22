@@ -1,8 +1,7 @@
 /* cspell:disable -- invented stops */
 import { atom, resetState } from "atom.io"
 
-import type { JumpGroup } from "./JumpList.tsx"
-import { deskFoldAtoms, jumpListAtoms } from "./list-state.ts"
+import type { JumpGroup } from "../../src/desk/JumpList.tsx"
 
 /** The lines of the network, and how often each runs to begin with. */
 export const NETWORK_LINES = [`coast`, `hill`, `ring`, `night`]
@@ -121,7 +120,7 @@ export function stopGroups(
 
 /** The stops that have been closed and not yet published. */
 export const closedStopsAtom = atom<string[]>({
-	key: `deskNetworkClosed`,
+	key: `closedStops`,
 	default: [],
 })
 
@@ -133,7 +132,7 @@ export const closedStopsAtom = atom<string[]>({
 export type NetworkNote = { at: string; text: string }
 
 export const networkNoteAtom = atom<NetworkNote>({
-	key: `deskNetworkNote`,
+	key: `networkNote`,
 	default: { at: ``, text: `` },
 })
 
@@ -145,7 +144,7 @@ export type NetworkQuestion = {
 }
 
 export const networkQuestionAtom = atom<NetworkQuestion>({
-	key: `deskNetworkQuestion`,
+	key: `networkQuestion`,
 	default: { open: false, about: `nothing`, stop: `` },
 })
 
@@ -154,6 +153,4 @@ export function resetNetwork(): void {
 	resetState(closedStopsAtom)
 	resetState(networkQuestionAtom)
 	resetState(networkNoteAtom)
-	resetState(jumpListAtoms, `stops`)
-	for (const line of NETWORK_LINES) resetState(deskFoldAtoms, line)
 }

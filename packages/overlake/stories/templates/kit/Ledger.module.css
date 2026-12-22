@@ -1,0 +1,138 @@
+/* cspell:ignore nums */
+/*
+ * The columns come from the ledger's props as `--columns`, and as
+ * `--narrow-columns` without the wide ones. Every row takes them up as a
+ * subgrid, so each figure lines up down the whole ledger.
+ */
+ledger-table.class {
+	position: relative;
+	display: grid;
+	grid-template-rows: minmax(0, 1fr);
+	min-height: 0;
+	container: ledger / inline-size;
+
+	> ol {
+		display: grid;
+		grid-template-columns: var(--columns);
+		grid-auto-rows: max-content;
+		align-content: start;
+		column-gap: var(--space-1);
+		margin: 0;
+		padding: 0 0 var(--space-3);
+		overflow-y: auto;
+		list-style: none;
+		outline: 0;
+		font-size: var(--font-size-small);
+		font-weight: var(--font-weight-small);
+		font-variant-numeric: tabular-nums;
+		line-height: 1.2;
+
+		@container ledger (width < 30rem) {
+			grid-template-columns: var(--narrow-columns);
+		}
+
+		> li {
+			--ink: var(--fg-soft-1);
+			display: grid;
+			grid-column: 1 / -1;
+			grid-template-columns: subgrid;
+			align-items: center;
+			min-height: calc(32 * var(--rpx));
+			padding-right: var(--space-1);
+			color: var(--ink);
+			white-space: nowrap;
+			cursor: default;
+			user-select: none;
+			scroll-margin-top: calc(32 * var(--rpx));
+
+			/* A finger needs a taller row than a pointer: that is the device's to say. */
+			@media (pointer: coarse) {
+				min-height: calc(52 * var(--rpx));
+			}
+
+			> span {
+				min-width: 0;
+				overflow: hidden;
+				text-overflow: ellipsis;
+
+				&:first-child {
+					padding-left: var(--frame-inset);
+				}
+
+				&[data-align="end"] {
+					text-align: end;
+				}
+
+				&[data-tone="soft"] {
+					color: var(--fg-soft-2);
+				}
+
+				&[data-tone="strong"] {
+					color: var(--fg-color);
+					font-weight: var(--font-strong-small);
+				}
+
+				&[data-tone="warn"] {
+					color: var(--color-warning);
+					font-weight: var(--font-strong-small);
+				}
+
+				&[data-tone="error"] {
+					color: var(--color-error);
+					font-weight: var(--font-strong-small);
+				}
+
+				@container ledger (width < 30rem) {
+					&[data-wide] {
+						display: none;
+					}
+				}
+			}
+
+			/* The column names: lowercase and soft, held at the top as it scrolls. */
+			&:first-child {
+				position: sticky;
+				top: 0;
+				z-index: 1;
+				align-items: end;
+				min-height: calc(30 * var(--rpx));
+				background: var(--bg-color);
+				color: var(--fg-soft-2);
+				line-height: 1.6;
+				text-transform: lowercase;
+			}
+
+			&[data-cursor] {
+				--ink: var(--fg-color);
+				background: var(--bg-soft-1);
+				box-shadow: inset var(--stroke) 0 0 var(--color-accent);
+			}
+
+			&[data-open] {
+				--ink: var(--fg-color);
+				box-shadow: inset calc(var(--stroke) * 2) 0 0 var(--fg-color);
+			}
+
+			&[aria-selected="true"] {
+				--ink: var(--fg-color);
+				background: color-mix(
+					in oklab,
+					var(--color-accent) 20%,
+					var(--bg-color)
+				);
+				box-shadow:
+					inset var(--stroke) 0 0 var(--color-accent),
+					inset calc(var(--stroke) * -1) 0 0 var(--color-accent);
+			}
+		}
+	}
+
+	> p {
+		position: absolute;
+		top: calc(48 * var(--rpx));
+		left: var(--frame-inset);
+		margin: 0;
+		color: var(--fg-soft-2);
+		font-size: var(--font-size-normal);
+	}
+}

@@ -1,0 +1,17 @@
+/* Whole pixels to a cell, or a thing that is all edges has none. */
+pixel-icon.class {
+	--cell: var(--pixel, max(1px, round(var(--rpx), 1px)));
+	display: inline-block;
+	width: calc(7 * var(--cell));
+	height: calc(7 * var(--cell));
+
+	> svg {
+		display: block;
+		width: 100%;
+		height: 100%;
+
+		> path {
+			fill: currentcolor;
+		}
+	}
+}

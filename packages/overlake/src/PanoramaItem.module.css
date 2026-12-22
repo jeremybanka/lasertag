@@ -2,16 +2,19 @@ panorama-item.class {
 	display: block;
 	flex: 0 0 calc(100cqw - 48 * var(--rpx));
 	min-width: 0;
-	padding-left: var(--space-1);
+	/* The page's left edge: the section's header and what is under it share it. */
+	padding-left: var(--space-2);
 	overflow-y: auto;
 	scroll-snap-align: start;
 	scrollbar-width: none;
 
 	> header > h2 {
-		margin: calc(-2 * var(--rpx)) 0 calc(26 * var(--rpx)) calc(10 * var(--rpx));
+		/* Three units out, where the first letter's ink meets the edge. */
+		margin: calc(-10 * var(--rpx)) 0 calc(34 * var(--rpx))
+			calc(-3 * var(--rpx));
 		color: var(--fg-color);
 		font-size: var(--font-size-extra-extra-large);
-		font-weight: var(--font-weight-light);
+		font-weight: var(--font-weight-extra-extra-large);
 		line-height: 1.15;
 		text-transform: lowercase;
 		white-space: nowrap;

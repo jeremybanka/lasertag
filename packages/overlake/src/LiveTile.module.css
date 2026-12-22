@@ -1,16 +1,23 @@
 /*
  * A live tile. Every state change takes 850ms on a cubic ease-out. The title
  * panel is two tiles tall: the title block above, the artwork below. It rests
- * at 0, -0.4566 or -1 tile heights.
+ * at 0, -0.4566 or -1 tile heights. The tile's name is in the lower left
+ * corner of the artwork, so it shows whenever the artwork has the tile.
  */
 live-tile.class {
 	display: block;
 	width: var(--tile-size);
 	height: var(--tile-size);
+	/*
+	 * How many units of the title's size its letters may share: the tile's
+	 * width inside its margins, over 0.56 of an em a letter.
+	 */
+	--title-room: 273;
 
 	&[data-size="wide"] {
 		grid-column: span 2;
 		width: calc(var(--tile-size) * 2 + var(--tile-gap));
+		--title-room: 603;
 	}
 
 	> button {
@@ -23,7 +30,7 @@ live-tile.class {
 		border: 0;
 		border-radius: 0;
 		background: none;
-		color: var(--color-on-tile);
+		color: var(--sky-window-on-tile, var(--color-on-tile));
 		text-align: left;
 		cursor: pointer;
 		perspective: var(--perspective);
@@ -49,11 +56,13 @@ live-tile.class {
 				position: absolute;
 				inset: 0;
 				overflow: hidden;
-				background: var(--color-tile);
+				background: var(--sky-window-tile, var(--color-tile));
 				backface-visibility: hidden;
+				isolation: isolate;
 			}
 
 			> tile-front > tile-panel {
+				position: relative;
 				display: grid;
 				grid-template-columns: minmax(0, 1fr);
 				grid-template-rows: 1fr 1fr;
@@ -67,9 +76,24 @@ live-tile.class {
 					min-height: 0;
 					padding: 0 calc(10 * var(--rpx)) var(--space-half);
 
+					/*
+					 * As large as the title block allows, and no larger than
+					 * `extra-large`. A smaller title is heavier by as much as
+					 * keeps its strokes: 2.9 of weight for each unit of size.
+					 */
 					> strong {
-						font-size: calc(41 * var(--rpx));
-						font-weight: var(--font-weight-semilight);
+						font-size: min(
+							var(--font-size-extra-large),
+							calc(var(--title-room) / var(--title-length, 1) * var(--rpx))
+						);
+						font-weight: clamp(
+							305,
+							calc(
+								305 +
+									2.9 * (42.667 - var(--title-room) / var(--title-length, 1))
+							),
+							400
+						);
 						line-height: calc(39 * var(--rpx));
 						white-space: nowrap;
 					}
@@ -79,16 +103,64 @@ live-tile.class {
 					display: grid;
 					place-items: center;
 					min-height: 0;
+					padding-bottom: var(--space-1);
 					font-size: calc(72 * var(--rpx));
-					font-weight: var(--font-weight-light);
+					/* A number stands among icons here, and these stems match their strokes. */
+					font-weight: var(--font-weight-figure);
 					line-height: 1;
+					transition: transform 850ms var(--ease-out-cubic);
 				}
 
-				> img {
-					width: 100%;
-					height: 100%;
+				/* The tile's name, where a Start tile has its title. */
+				> small {
+					position: absolute;
+					left: var(--space-1);
+					right: var(--space-1);
+					bottom: var(--space-half);
+					overflow: hidden;
+					font-size: var(--font-size-normal);
+					font-weight: var(--font-weight-normal);
+					line-height: 1.2;
+					text-overflow: ellipsis;
+					white-space: nowrap;
+
+					/* White on any picture, lifted off it by a hard shadow. */
+					&[data-picture] {
+						color: #fff;
+						font-weight: var(--font-strong-normal);
+						text-shadow: calc(2 * var(--rpx)) calc(2 * var(--rpx)) 0
+							rgb(0 0 0 / 0.9);
+					}
+				}
+
+				> tile-pictures {
+					position: relative;
+					display: block;
 					min-height: 0;
-					object-fit: cover;
+					overflow: hidden;
+
+					/*
+					 * Each picture drifts, slowly and always, and they fade from one to
+					 * the next. The sharpest edge in the tile is the tile's own.
+					 */
+					> img {
+						position: absolute;
+						inset: 0;
+						width: 100%;
+						height: 100%;
+						object-fit: cover;
+						opacity: 0;
+						transition: opacity 1600ms ease-in-out;
+						animation: drift 24s ease-in-out infinite alternate;
+
+						&:nth-child(even) {
+							animation-direction: alternate-reverse;
+						}
+
+						&[data-showing] {
+							opacity: 1;
+						}
+					}
 				}
 			}
 
@@ -100,7 +172,7 @@ live-tile.class {
 				> b {
 					margin: calc(8 * var(--rpx)) calc(8 * var(--rpx)) 0;
 					font-size: var(--font-size-large);
-					font-weight: var(--font-weight-semilight);
+					font-weight: var(--font-weight-large);
 					line-height: 1;
 				}
 
@@ -108,13 +180,16 @@ live-tile.class {
 					margin: calc(10 * var(--rpx)) calc(10 * var(--rpx)) 0;
 					overflow: hidden;
 					font-size: var(--font-size-normal);
+					font-weight: var(--font-weight-normal);
 					line-height: calc(23.333 * var(--rpx));
 				}
 
+				/* The name, in the weight it has on the front. */
 				> strong {
-					margin: 0 calc(10 * var(--rpx)) var(--space-half);
+					margin: 0 var(--space-1) var(--space-half);
 					font-size: var(--font-size-normal);
-					font-weight: var(--font-weight-semibold);
+					font-weight: var(--font-weight-normal);
+					line-height: 1.2;
 					white-space: nowrap;
 				}
 			}
@@ -124,6 +199,14 @@ live-tile.class {
 	&[data-state="semiexpanded"]
 		> button > tile-flipper > tile-front > tile-panel {
 		transform: translateY(-22.83%);
+
+		/*
+		 * The block leaves 45.66% of the tile, at the bottom. The artwork draws
+		 * back into it whole, instead of being cut by the tile's edge.
+		 */
+		> tile-art {
+			transform: translateY(-23.7%) scale(0.72);
+		}
 	}
 
 	&[data-state="collapsed"] > button > tile-flipper > tile-front > tile-panel {
@@ -137,6 +220,15 @@ live-tile.class {
 
 	&[data-previous="flipped"][data-state="expanded"] > button > tile-flipper {
 		animation: flip-back 850ms var(--ease-out-cubic) both;
+	}
+}
+
+@keyframes drift {
+	from {
+		transform: scale(1.16) translate(-3.5%, 2%);
+	}
+	to {
+		transform: scale(1.04) translate(1.5%, -1%);
 	}
 }
 
@@ -164,6 +256,15 @@ live-tile.class {
 
 		> tile-front > tile-panel {
 			transition-duration: 1ms;
+
+			> tile-art {
+				transition-duration: 1ms;
+			}
+
+			> tile-pictures > img {
+				transition-duration: 1ms;
+				animation: none;
+			}
 		}
 	}
 }

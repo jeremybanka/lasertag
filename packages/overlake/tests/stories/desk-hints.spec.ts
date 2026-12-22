@@ -2,7 +2,9 @@
 import type { Locator, Page } from "@playwright/test"
 import { expect, test } from "@playwright/test"
 
-const STORY = `/iframe.html?id=experiments-desktop--desk&viewMode=story`
+// Timed input, so the sky is off: drawing it without a graphics card takes
+// frames from the gestures. The foundations' tests keep it on.
+const STORY = `/iframe.html?id=desktop--desk&viewMode=story&globals=skyShows:off;grain:off`
 const VIEW = { width: 1440, height: 900 }
 
 test.use({ viewport: VIEW })
@@ -78,6 +80,7 @@ test(`resting the pointer on a row hangs its hints under the row, not at the poi
 	const row = page.locator(`desk-row`).nth(3)
 	const box = await row.boundingBox()
 	if (box === null) throw new Error(`the row has no box`)
+	const nextBefore = await page.locator(`desk-row`).nth(4).boundingBox()
 	const x = Math.round(box.x + 120)
 	const y = Math.round(box.y + box.height / 2)
 	// The desk does not heed the pointer until its place has stopped moving,
@@ -102,6 +105,17 @@ test(`resting the pointer on a row hangs its hints under the row, not at the poi
 	expect(box.y + box.height - hung.y).toBeLessThanOrEqual(5)
 	expect(box.y + box.height - hung.y).toBeGreaterThanOrEqual(0)
 
+	// It is cut out of the rows beneath, which neither move nor dim for it.
+	const next = page.locator(`desk-row`).nth(4)
+	expect(Math.round((await next.boundingBox())?.y ?? 0)).toBe(
+		Math.round(nextBefore?.y ?? -1),
+	)
+	expect(
+		await next
+			.locator(`strong`)
+			.evaluate((name) => getComputedStyle(name).opacity),
+	).toBe(`1`)
+
 	// It holds while the pointer goes down to the last of its hints.
 	const last = await rail(page).locator(`button`).last().boundingBox()
 	if (last === null) throw new Error(`the last hint has no box`)
@@ -122,6 +136,8 @@ test(`resting the pointer on a row hangs its hints under the row, not at the poi
 test(`a right-click asks at once, and the rail is always against its row`, async ({
 	page,
 }) => {
+	// Every row across the desk is asked, at some seventy points.
+	test.slow()
 	const faults: string[] = []
 	const ways = new Set<string>()
 	let rails = 0
@@ -209,9 +225,7 @@ test(`each hint is a button too, even on a rail the keys put out`, async ({
 test(`the action rail's own story can be pressed from the pointer`, async ({
 	page,
 }) => {
-	await page.goto(
-		`/iframe.html?id=experiments-desktop--action-rail&viewMode=story`,
-	)
+	await page.goto(`/iframe.html?id=desktop--action-rail&viewMode=story`)
 	await expect(rail(page)).toHaveCount(1)
 	const read = rail(page).getByRole(`button`, { name: `read` })
 	await expect(read).toHaveAttribute(`aria-keyshortcuts`, `R`)
@@ -300,5 +314,25 @@ test(`what is done to a row is said on that row, and nowhere else`, async ({
 	await expect(note).toHaveText(`nothing to redo`)
 
 	// The line at the bottom says where the cursor is, and carries no news.
-	await expect(page.locator(`status-line output`)).toHaveCount(0)
+	await expect(page.locator(`command-bar output`)).toHaveCount(0)
+})
+
+test(`every key of a role works, not only the one that is shown`, async ({
+	page,
+}) => {
+	const place = page.locator(`bar-said`)
+	await expect(place).toContainText(`1 of 36`)
+	await page.keyboard.press(`Delete`)
+	await expect(place).toContainText(`1 of 35`)
+	await expect(page.locator(`row-note[data-open]`)).toHaveText(`deleted`)
+	for (const [on, back] of [
+		[`PageDown`, `PageUp`],
+		[`]`, `[`],
+		[`e`, `q`],
+	] as const) {
+		await page.keyboard.press(on)
+		await expect(place).toContainText(`flagged`)
+		await page.keyboard.press(back)
+		await expect(place).toContainText(`inbox`)
+	}
 })

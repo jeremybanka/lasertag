@@ -31,22 +31,47 @@
 	--control-height: calc(48 * var(--rpx));
 
 	/*
-	 * Typography. Set `--font-family` to change the typeface everywhere. The
-	 * four weights are light, semilight, normal and semibold; point them at
-	 * the weights your typeface has. Metro wants a true light: 200 or 300,
-	 * not 400.
+	 * Typography. Set `--font-family` to change the typeface everywhere.
+	 *
+	 * A weight goes with each size, and its name is the size's. Strokes stay
+	 * about as thick as the text's own at any size, so large type is light
+	 * because it is large: text is 400, a page's title is 200, and only
+	 * `huge` is the lightest the typeface has. `--font-strong-*` is the same for type that stands
+	 * out, a button or a label, half again as thick. A size between two of
+	 * these takes a weight between theirs.
+	 *
+	 * The numbers are solved for Segnavia by `scripts/weights.ts`, from its
+	 * measured stems. For another typeface set them again, or leave them and
+	 * take the nearest weights it has.
 	 */
 	--font-family:
-		"Brahmin",
+		"Segnavia",
 		"Segoe WP",
 		"Segoe UI",
 		system-ui,
 		-apple-system,
 		sans-serif;
-	--font-weight-light: 200;
-	--font-weight-semilight: 300;
+
+	--font-weight-small: 440;
 	--font-weight-normal: 400;
-	--font-weight-semibold: 600;
+	--font-weight-medium: 380;
+	--font-weight-medium-large: 365;
+	--font-weight-large: 335;
+	--font-weight-extra-large: 305;
+	--font-weight-extra-extra-large: 200;
+	--font-weight-huge: 100;
+
+	--font-strong-small: 645;
+	--font-strong-normal: 605;
+	--font-strong-medium: 560;
+	--font-strong-medium-large: 525;
+	--font-strong-large: 435;
+	--font-strong-extra-large: 365;
+	--font-strong-extra-extra-large: 300;
+	--font-strong-huge: 185;
+
+	/* A number standing where an icon would: its stems match their strokes. */
+	--font-weight-figure: 500;
 
 	--font-size-small: calc(18.667 * var(--rpx));
 	--font-size-normal: calc(20 * var(--rpx));

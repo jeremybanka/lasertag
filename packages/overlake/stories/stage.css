@@ -1,4 +1,6 @@
 /* Layout for story demos only. Component styling lives in CSS Modules. */
+@import "./skylights.css";
+@import "./backdrops.css";
 /* The host SPA's `stage` mounts each story in. */
 atom-io-spa-story {
 	display: block;
@@ -28,6 +30,17 @@ demo-stack {
 	display: block;
 }
 
+/* Groups side by side, each as tall as it is, with its caption above it. */
+demo-row[data-top] {
+	align-items: flex-start;
+	gap: var(--space-3);
+}
+
+demo-row[data-top] > demo-stack {
+	display: grid;
+	gap: var(--space-1);
+}
+
 /* Pivot and panorama content sits 12 pixels inside its item. */
 pivot-view demo-stack {
 	padding: 0 var(--space-1);
@@ -38,11 +51,13 @@ demo-phone {
 	display: block;
 	position: relative;
 	width: calc(480 * var(--rpx));
+	max-width: 100%;
 	height: calc(800 * var(--rpx));
 	max-height: 100vh;
 	overflow: hidden;
+	box-shadow: 0 0 0 1px var(--bg-soft-2);
+	/* Containing its paint isolates it, so grain needs a ground in here. */
 	background: var(--bg-color);
-	box-shadow: 0 0 0 1px var(--bg-tint-2);
 	/* Makes the phone the containing block for the fixed bars inside it. */
 	contain: layout paint;
 }
@@ -57,65 +72,83 @@ demo-screen {
 	scrollbar-width: none;
 }
 
-/* Start leaves room above its tiles for a status bar. */
-demo-screen[data-start] {
+/* Start has the status bar above its tiles, from edge to edge of the phone. */
+demo-screen[data-start] > status-bar {
+	flex: none;
+	margin: 0 calc(var(--space-2) * -1) calc(28 * var(--rpx));
+}
+
+/* Without one, the same room is left above them. */
+demo-screen[data-start]:not(:has(> status-bar)) {
 	padding-top: calc(72 * var(--rpx));
 }
 
-demo-weight {
-	display: block;
-	font-size: var(--font-size-large);
-	line-height: 1.2;
-	white-space: nowrap;
+/* On a phone the demo phone is the phone: the whole screen, with no frame. */
+@media (width < 30rem) {
+	atom-io-spa-story > demo-phone {
+		width: 100%;
+		height: 100dvh;
+		box-shadow: none;
+	}
 }
 
-demo-clock {
+/*
+ * A type specimen: each step is a sample with its caption. On a wide page the
+ * captions stand in a column of their own at the right; on a narrow one each
+ * goes under its sample. Nothing here is wider than the page.
+ */
+demo-specimen {
 	display: grid;
-	grid-template-columns: repeat(12, minmax(0, 1fr));
-	gap: var(--space-quarter);
+	gap: var(--space-2);
 }
 
-demo-hue {
+demo-step {
 	display: grid;
-	gap: var(--space-quarter);
+	grid-template-columns: minmax(0, 1fr) minmax(0, calc(360 * var(--rpx)));
+	align-items: last baseline;
+	gap: var(--space-quarter) var(--space-3);
 }
 
-demo-hue > small,
-demo-chip > small {
+demo-step > small {
 	color: var(--fg-soft-2);
-	font-size: calc(13 * var(--rpx));
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
+	font-size: var(--font-size-small);
+	font-weight: var(--font-weight-small);
+	line-height: 1.2;
 }
 
-demo-scale {
-	display: grid;
-}
-
-demo-swatch {
+demo-type {
 	display: block;
-	height: calc(14 * var(--rpx));
+	min-width: 0;
+	line-height: 1.1;
+	overflow-wrap: break-word;
 }
 
-demo-swatch[data-true] {
-	height: calc(56 * var(--rpx));
+@media (width < 50rem) {
+	demo-step {
+		grid-template-columns: minmax(0, 1fr);
+	}
 }
 
-demo-palette {
+/* Every glyph, bare, with its name under it. */
+demo-glyphs {
 	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(calc(110 * var(--rpx)), 1fr));
-	gap: var(--space-1);
+	grid-template-columns: repeat(auto-fill, minmax(calc(104 * var(--rpx)), 1fr));
+	gap: var(--space-2) var(--space-1);
 }
 
-demo-chip {
+demo-glyph {
 	display: grid;
-	gap: var(--space-quarter);
+	justify-items: start;
+	gap: var(--space-half);
+	font-size: calc(52 * var(--rpx));
+	line-height: 1;
 }
 
-demo-chip > demo-swatch {
-	height: calc(56 * var(--rpx));
-	box-shadow: 0 0 0 1px var(--bg-tint-2);
+demo-glyph > small {
+	color: var(--fg-soft-2);
+	font-size: var(--font-size-small);
+	font-weight: var(--font-weight-small);
+	line-height: 1.2;
 }
 
 /* One sample screen per palette, side by side. */
@@ -131,17 +164,44 @@ demo-sample {
 	gap: var(--space-1);
 	width: calc(406 * var(--rpx));
 	padding: var(--space-2);
-	box-shadow: 0 0 0 1px var(--bg-tint-2);
+	box-shadow: 0 0 0 1px var(--bg-soft-2);
 }
 
-/* One backdrop experiment: a labelled window with room for the fade. */
+/*
+ * A board of four: all four across where a page has the room, two and two
+ * where it has not, and one under another on a phone. Never three and one.
+ */
+demo-board[data-four] {
+	display: grid;
+	grid-template-columns: repeat(4, max-content);
+	gap: calc(16 * var(--rpx));
+}
+
+demo-board[data-four] > demo-sample {
+	width: calc(382 * var(--rpx));
+	padding: var(--space-1);
+}
+
+@media (width < 81.5rem) {
+	demo-board[data-four] {
+		grid-template-columns: repeat(2, max-content);
+	}
+}
+
+@media (width < 41rem) {
+	demo-board[data-four] {
+		grid-template-columns: minmax(0, max-content);
+	}
+}
+
+/* One treatment of a ground: a labelled window. */
 demo-plate {
 	display: block;
 	position: relative;
 	width: calc(480 * var(--rpx));
 	height: calc(520 * var(--rpx));
 	overflow: hidden;
-	box-shadow: 0 0 0 1px var(--bg-tint-2);
+	box-shadow: 0 0 0 1px var(--bg-soft-2);
 }
 
 demo-plate > demo-caption {
@@ -153,4 +213,52 @@ demo-plate > demo-caption {
 /* Content over a backdrop has to be positioned to paint above it. */
 demo-phone > demo-screen[data-over] {
 	position: relative;
+}
+
+/* A weather tile: a window onto the sky, in the page color with ink text. */
+demo-window {
+	display: contents;
+	--color-tile: var(--bg-color);
+	--color-on-tile: var(--fg-color);
+	--color-sky-tile: var(--bg-color);
+	--color-on-sky-tile: var(--fg-color);
+}
+
+demo-temperature {
+	position: relative;
+	font-size: calc(56 * var(--rpx));
+	font-weight: 245;
+}
+
+/* A desktop page: panes side by side, with room around them. */
+demo-desk {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2);
+	padding: calc(48 * var(--rpx)) calc(72 * var(--rpx));
+}
+
+/* The disc workbench: a whole window, and windows of other sizes. */
+demo-bench {
+	display: block;
+	height: 100vh;
+}
+
+/* Charts side by side where there is room, each no narrower than a phone. */
+demo-charts {
+	display: grid;
+	grid-template-columns:
+		repeat(auto-fit, minmax(min(100%, calc(420 * var(--rpx))), 1fr));
+	gap: var(--space-4) var(--space-4);
+	max-width: calc(1500 * var(--rpx));
+}
+
+/* The line in capitals by itself, as `PageHeader` and the pivot set it. */
+demo-capitals {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-1);
+	font-size: var(--font-size-normal);
+	font-weight: var(--font-strong-normal);
+	text-transform: uppercase;
 }

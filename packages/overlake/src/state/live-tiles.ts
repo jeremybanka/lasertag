@@ -14,30 +14,44 @@ export type LiveTileState =
 	| `collapsed`
 	| `flipped`
 
-export type LiveTileFace = { state: LiveTileState; previous: LiveTileState }
+export type LiveTileFace = {
+	state: LiveTileState
+	previous: LiveTileState
+	/** How many pictures have been shown before this one. */
+	picture: number
+}
 
 export const liveTileAtoms = atomFamily<LiveTileFace, string>({
 	key: `overlakeLiveTile`,
-	default: { state: `expanded`, previous: `expanded` },
+	default: { state: `expanded`, previous: `expanded`, picture: 0 },
 })
 
-/** The live tiles' state machine: one step of a tile's cycle. */
+/**
+ * The live tiles' state machine: one step of a tile's cycle. A tile with
+ * several `pictures` shows each of them before its title comes over.
+ */
 export function nextLiveTileFace(
 	face: LiveTileFace,
 	canFlip: boolean,
+	pictures = 1,
 ): LiveTileFace {
 	const previous = face.state
+	const { picture } = face
 	switch (face.state) {
 		case `expanded`:
+			if ((picture + 1) % pictures !== 0) {
+				return { state: `expanded`, previous, picture: picture + 1 }
+			}
 			return {
 				state: canFlip && Math.random() < 0.5 ? `flipped` : `semiexpanded`,
 				previous,
+				picture,
 			}
 		case `semiexpanded`:
-			return { state: `collapsed`, previous }
+			return { state: `collapsed`, previous, picture }
 		case `collapsed`:
 		case `flipped`:
-			return { state: `expanded`, previous }
+			return { state: `expanded`, previous, picture: picture + 1 }
 	}
 }
 

@@ -5,9 +5,10 @@ import { setState } from "atom.io"
 import { fromIso } from "../src/dates.ts"
 import { ProgressBar } from "../src/ProgressBar.tsx"
 import { DeskCanvas } from "./desk/DeskCanvas.tsx"
-import { DeskWorld } from "./desk/DeskWorld.tsx"
+import { DeskWorld } from "../src/desk/DeskWorld.tsx"
+import { mail, resetMail } from "./desk/mail.ts"
+import { music, resetMusic } from "./desk/music.ts"
 import {
-	formDateAtoms,
 	formFlagAtoms,
 	formNumberAtoms,
 	formNoteAtoms,
@@ -15,31 +16,50 @@ import {
 	resetForm,
 	STOPS,
 } from "./desk/form-state.ts"
-import { FormButton } from "./desk/FormButton.tsx"
-import { FormCheck } from "./desk/FormCheck.tsx"
-import { FormChoice } from "./desk/FormChoice.tsx"
-import { FormColumn } from "./desk/FormColumn.tsx"
-import { FormDate } from "./desk/FormDate.tsx"
-import { FormField } from "./desk/FormField.tsx"
-import { FormPicker } from "./desk/FormPicker.tsx"
-import { FormRow } from "./desk/FormRow.tsx"
-import { FormSheet } from "./desk/FormSheet.tsx"
-import { FormSlider } from "./desk/FormSlider.tsx"
-import { FormSwitch } from "./desk/FormSwitch.tsx"
+import {
+	KeptCheck,
+	KeptChoice,
+	KeptDate,
+	KeptField,
+	KeptNumber,
+	KeptPicker,
+	KeptSwitch,
+} from "./desk/kept.tsx"
+import { FormButton } from "../src/desk/FormButton.tsx"
+import { FormColumn } from "../src/desk/FormColumn.tsx"
+import { FormRow } from "../src/desk/FormRow.tsx"
+import { FormSheet } from "../src/desk/FormSheet.tsx"
 
 /** The desk, looking at its first place. */
 export function Workbench(): SpaElement {
-	return <DeskWorld />
+	resetMail()
+	return <DeskWorld of={mail} />
 }
 
 /** The desk pulled back: every place at once, each reduced to a sketch. */
 export function Overview(): SpaElement {
-	return <DeskWorld start="overview" />
+	resetMail(`out`)
+	return <DeskWorld of={mail} />
 }
 
 /** The desk with the cursor row's hints hung under the row. */
 export function Rail(): SpaElement {
-	return <DeskWorld start="rail" />
+	resetMail()
+	mail.pointAt(0, 0, `inbox-5`)
+	mail.noteInput(`keys`)
+	onMount(() => {
+		requestAnimationFrame(() => mail.askHint(`keys`))
+	})
+	return <DeskWorld of={mail} />
+}
+
+/**
+ * Another app's desk: two places, its own records, and its own commands.
+ * All there is to it is in `desk/music.ts`.
+ */
+export function Music(): SpaElement {
+	resetMusic()
+	return <DeskWorld of={music} />
 }
 
 /**
@@ -73,110 +93,170 @@ function discard(): void {
 	setState(formNoteAtoms, `book`, `discarded`)
 }
 
-function TripForm(props: { open?: `date` }): SpaElement {
+/** A railcard number is sixteen digits, however they are spaced. */
+function cardIsWrong(card: string): boolean {
+	const digits = card.replaceAll(/\s/g, ``)
+	return digits !== `` && !/^\d{16}$/.test(digits)
+}
+
+function Journey(): SpaElement {
+	const getLeaving = useGetter(formTextAtoms, `leaving`)
+	const getReturning = useGetter(formTextAtoms, `returning`)
+	const getCard = useGetter(formTextAtoms, `card`)
+	return (
+		<FormColumn>
+			<FormRow label="from">
+				<KeptField name="from" label="From" placeholder="a stop" />
+			</FormRow>
+			<FormRow label="to" remark="type to narrow">
+				<KeptPicker name="to" label="To" items={STOPS} />
+			</FormRow>
+			<FormRow label="leaving">
+				<KeptDate name="leaving" label="Leaving" />
+			</FormRow>
+			<FormRow
+				label="returning"
+				remark={nightsBetween(getLeaving(), getReturning())}
+			>
+				<KeptDate name="returning" label="Returning" />
+			</FormRow>
+			<FormRow label="fare">
+				<KeptChoice
+					name="fare"
+					label="Fare"
+					options={[`standard`, `quiet`, `first`]}
+				/>
+			</FormRow>
+			<FormRow label="seats">
+				<KeptNumber name="seats" label="Seats" min={1} max={8} />
+			</FormRow>
+			<FormRow>
+				<KeptCheck name="flexible">a day either side is fine</KeptCheck>
+			</FormRow>
+			<FormRow
+				label="railcard"
+				wrong={cardIsWrong(getCard())}
+				remark={cardIsWrong(getCard()) ? `sixteen digits` : ``}
+			>
+				<KeptField
+					name="card"
+					label="Railcard"
+					placeholder="sixteen digits"
+					invalid={cardIsWrong(getCard())}
+				/>
+			</FormRow>
+			<FormRow label="coach" remark="at the platform">
+				<KeptField name="coach" label="Coach" placeholder="not yet" disabled />
+			</FormRow>
+			<FormRow>
+				<KeptCheck name="bicycle" disabled>
+					a bicycle space
+				</KeptCheck>
+			</FormRow>
+		</FormColumn>
+	)
+}
+
+function Notices(): SpaElement {
+	return (
+		<FormColumn>
+			<FormRow label="delays">
+				<KeptSwitch name="delays" label="Delays" />
+			</FormRow>
+			<FormRow label="platform changes">
+				<KeptSwitch name="platforms" label="Platform changes" />
+			</FormRow>
+			<FormRow label="send by">
+				<KeptChoice
+					name="by"
+					label="Send by"
+					options={[`mail`, `message`, `both`]}
+				/>
+			</FormRow>
+			<FormRow label="notice">
+				<KeptNumber
+					name="notice"
+					label="Notice"
+					min={5}
+					max={120}
+					step={5}
+					unit="min"
+				/>
+			</FormRow>
+			<FormRow label="strikes">
+				<KeptSwitch name="strikes" label="Strikes" disabled />
+			</FormRow>
+			{/* How loud is not a figure anyone needs to the unit: a slider's work. */}
+			<FormRow label="chime">
+				<KeptNumber name="chime" label="Chime" min={0} max={10} slides />
+			</FormRow>
+			<FormRow>
+				<KeptCheck name="quiet">nothing between ten and seven</KeptCheck>
+			</FormRow>
+			<FormRow label="note">
+				<KeptField name="note" label="Note" placeholder="for the conductor" />
+			</FormRow>
+		</FormColumn>
+	)
+}
+
+function Review(): SpaElement {
 	const getFrom = useGetter(formTextAtoms, `from`)
-	const getNote = useGetter(formNoteAtoms, `book`)
 	const getTo = useGetter(formTextAtoms, `to`)
 	const getLeaving = useGetter(formTextAtoms, `leaving`)
 	const getReturning = useGetter(formTextAtoms, `returning`)
 	const getFare = useGetter(formTextAtoms, `fare`)
 	const getSeats = useGetter(formNumberAtoms, `seats`)
 	const isFlexible = useGetter(formFlagAtoms, `flexible`)
+	const getNote = useGetter(formNoteAtoms, `book`)
+	return (
+		<FormColumn>
+			<FormRow label="route">
+				{getFrom()} to {getTo()}
+			</FormRow>
+			<FormRow label="out">{getLeaving()}</FormRow>
+			<FormRow label="back" remark={isFlexible() ? `give or take a day` : ``}>
+				{getReturning()}
+			</FormRow>
+			<FormRow label="seats">
+				{getSeats()} {getFare()}
+			</FormRow>
+			<FormRow label="finding seats">
+				<ProgressBar label="Finding seats" />
+			</FormRow>
+			<FormRow remark={getNote()}>
+				<demo-row>
+					<FormButton variant="accent" onClick={book}>
+						book
+					</FormButton>
+					<FormButton onClick={discard}>discard</FormButton>
+					<FormButton disabled>print</FormButton>
+				</demo-row>
+			</FormRow>
+		</FormColumn>
+	)
+}
+
+function TripForm(props: { open?: `date` }): SpaElement {
+	resetForm()
 	onMount(() => {
 		if (props.open !== `date`) return
-		// After the sheet has put the form back as it began.
+		// After the sheet has given the keys to its first control.
 		requestAnimationFrame(() => {
-			document.querySelector<HTMLElement>(`form-date > date-field`)?.focus()
-			setState(formDateAtoms, `leaving`, { open: true, typed: `` })
+			const field = document.querySelector<HTMLElement>(`form-date date-field`)
+			field?.focus()
+			field?.click()
 		})
 	})
 	return (
-		<FormSheet title="New trip" hue="blue">
-			<FormColumn title="journey">
-				<FormRow label="from">
-					<FormField name="from" label="From" placeholder="a stop" />
-				</FormRow>
-				<FormRow label="to" remark="type to narrow">
-					<FormPicker name="to" label="To" items={STOPS} />
-				</FormRow>
-				<FormRow label="leaving">
-					<FormDate name="leaving" label="Leaving" />
-				</FormRow>
-				<FormRow
-					label="returning"
-					remark={nightsBetween(getLeaving(), getReturning())}
-				>
-					<FormDate name="returning" label="Returning" />
-				</FormRow>
-				<FormRow label="fare">
-					<FormChoice
-						name="fare"
-						label="Fare"
-						options={[`standard`, `quiet`, `first`]}
-					/>
-				</FormRow>
-				<FormRow label="seats">
-					<FormSlider name="seats" label="Seats" min={1} max={8} />
-				</FormRow>
-				<FormRow>
-					<FormCheck name="flexible">a day either side is fine</FormCheck>
-				</FormRow>
-			</FormColumn>
-			<FormColumn title="notices">
-				<FormRow label="delays">
-					<FormSwitch name="delays" label="Delays" />
-				</FormRow>
-				<FormRow label="platform changes">
-					<FormSwitch name="platforms" label="Platform changes" />
-				</FormRow>
-				<FormRow label="send by">
-					<FormChoice
-						name="by"
-						label="Send by"
-						options={[`mail`, `message`, `both`]}
-					/>
-				</FormRow>
-				<FormRow label="notice">
-					<FormSlider
-						name="notice"
-						label="Notice"
-						min={5}
-						max={120}
-						step={5}
-						unit="min"
-					/>
-				</FormRow>
-				<FormRow>
-					<FormCheck name="quiet">nothing between ten and seven</FormCheck>
-				</FormRow>
-				<FormRow label="note">
-					<FormField name="note" label="Note" placeholder="for the conductor" />
-				</FormRow>
-			</FormColumn>
-			<FormColumn title="review">
-				<FormRow label="route">
-					{getFrom()} to {getTo()}
-				</FormRow>
-				<FormRow label="out">{getLeaving()}</FormRow>
-				<FormRow label="back" remark={isFlexible() ? `give or take a day` : ``}>
-					{getReturning()}
-				</FormRow>
-				<FormRow label="seats">
-					{getSeats()} {getFare()}
-				</FormRow>
-				<FormRow label="finding seats">
-					<ProgressBar label="Finding seats" />
-				</FormRow>
-				<FormRow remark={getNote()}>
-					<demo-row>
-						<FormButton variant="accent" onClick={book}>
-							book
-						</FormButton>
-						<FormButton onClick={discard}>discard</FormButton>
-					</demo-row>
-				</FormRow>
-			</FormColumn>
-		</FormSheet>
+		<FormSheet
+			title="New trip"
+			columns={[
+				{ title: `journey`, view: () => <Journey /> },
+				{ title: `notices`, view: () => <Notices /> },
+				{ title: `review`, view: () => <Review /> },
+			]}
+		/>
 	)
 }
 

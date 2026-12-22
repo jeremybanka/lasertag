@@ -23,8 +23,7 @@ const typescriptExecutable = path.join(
  * alone, so an application cannot compile these components itself: they
  * ship compiled. Their stylesheets are gathered into `components.css`,
  * which the JavaScript does not import, so the package loads under SSR too.
- * The page's own stylesheets, their tokens and Brahmin's files are copied as
- * they are.
+ * The page's own stylesheets, and their tokens are copied as they are.
  */
 export default defineConfig({
 	pack: [
@@ -38,10 +37,9 @@ export default defineConfig({
 			clean: true,
 			copy: [
 				"src/base.css",
-				"src/brahmin.css",
 				"src/globals.css",
+				"src/segnavia.css",
 				"src/tokens",
-				"src/fonts",
 			],
 			css: {
 				fileName: "components.css",
@@ -56,6 +54,7 @@ export default defineConfig({
 			},
 			entry: {
 				index: "src/index.ts",
+				"desk/index": "src/desk/index.ts",
 				"foundations/index": "src/foundations/index.ts",
 			},
 			format: "esm",

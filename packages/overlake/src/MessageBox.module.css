@@ -10,17 +10,29 @@
 message-box.class {
 	display: contents;
 
+	/*
+	 * The box stops short of both sides, so its glass meets one edge of the
+	 * screen. On a phone that is the bottom, where the thumb is; on a wide
+	 * screen it hangs from the top, in the middle, no wider than a phone.
+	 */
 	> dialog {
 		position: fixed;
-		inset: 0 0 auto;
-		width: 100%;
-		max-width: none;
-		margin: 0;
+		inset: 0 var(--space-1) auto;
+		width: auto;
+		max-width: calc(560 * var(--rpx));
+		margin: 0 auto;
 		padding: 0;
 		border: 0;
-		background: var(--bg-tint-1);
+		background: var(--sky-window-ground, var(--bg-soft-1));
 		color: var(--fg-color);
 		transform-origin: center;
+		isolation: isolate;
+
+		@media (pointer: coarse), (width < 41rem) {
+			inset: auto var(--space-1) 0;
+			/* A home bar takes the bottom of the screen: the sky runs on under it. */
+			padding-bottom: env(safe-area-inset-bottom, 0px);
+		}
 
 		&::backdrop {
 			background: rgb(0 0 0 / 0.5);
@@ -45,21 +57,21 @@ message-box.class {
 				display: block;
 				margin-bottom: calc(2 * var(--rpx));
 				font-size: var(--font-size-normal);
-				font-weight: var(--font-weight-semibold);
+				font-weight: var(--font-strong-normal);
 				text-transform: uppercase;
 			}
 
 			> h2 {
 				margin: 0;
 				font-size: var(--font-size-large);
-				font-weight: var(--font-weight-semibold);
+				font-weight: var(--font-strong-large);
 				line-height: 1.2;
 			}
 
 			> p {
 				margin: calc(11 * var(--rpx)) 0 0;
 				font-size: var(--font-size-medium);
-				font-weight: var(--font-weight-semilight);
+				font-weight: var(--font-weight-medium);
 				line-height: 1.3;
 			}
 		}
@@ -72,7 +84,7 @@ message-box.class {
 			display: grid;
 			grid-template-columns: 1fr 1fr;
 			gap: var(--space-1);
-			padding: var(--space-2) var(--space-1) var(--space-1);
+			padding: var(--space-2) var(--space-2) var(--space-2);
 		}
 	}
 }
