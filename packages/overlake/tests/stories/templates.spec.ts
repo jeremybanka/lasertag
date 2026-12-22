@@ -1,3 +1,4 @@
+// cspell:ignore posinset setsize
 // cspell:ignore Northfield
 import type { Page } from "@playwright/test"
 import { expect, test } from "@playwright/test"
@@ -549,6 +550,109 @@ test.describe(`dispatch`, () => {
 		await expect(
 			page.locator(`dispatch-row`).nth(0).locator(`i`),
 		).toHaveAttribute(`data-priority`, `urgent`)
+	})
+})
+
+test.describe(`the open record`, () => {
+	for (const [template, columns] of [
+		[`goods-yard`, 2],
+		[`post-room`, 3],
+		[`dispatch`, 2],
+		[`signal-box-still`, 2],
+	] as const) {
+		test(`${template}: a record opens, gives way to the next, and closes, and the list is still there`, async ({
+			page,
+		}) => {
+			const thrown: string[] = []
+			page.on(`pageerror`, (error) => thrown.push(error.message))
+			await open(page, template, 1440)
+			const shown = page.locator(`template-frame frame-column`)
+			// The post room opens with a letter out.
+			if ((await shown.count()) > 1) await page.keyboard.press(`Escape`)
+			for (let time = 0; time < 2; time++) {
+				await expect(shown).toHaveCount(1)
+				await page.keyboard.press(`Enter`)
+				await expect(shown).toHaveCount(columns)
+				await page.keyboard.press(`j`)
+				await expect(shown).toHaveCount(columns)
+				await page.keyboard.press(`Escape`)
+			}
+			await expect(shown).toHaveCount(1)
+			await expect(page.locator(`[data-cursor]`).first()).toBeVisible()
+			expect(thrown).toEqual([])
+		})
+	}
+})
+
+test.describe(`a long list`, () => {
+	// Each row of these works out its text with a call that nothing else there
+	// makes for every row, so the calls say how many rows were drawn again.
+	for (const { template, list, counts } of [
+		{ template: `goods-yard`, list: `ledger-table`, counts: `money` },
+		{ template: `dispatch`, list: `dispatch-list`, counts: `labels` },
+	] as const) {
+		test(`${template}: going from one open record to the next draws only the rows concerned`, async ({
+			page,
+		}) => {
+			await page.addInitScript((what) => {
+				const counted = window as unknown as { rowsDrawn: number }
+				counted.rowsDrawn = 0
+				/* eslint-disable @typescript-eslint/unbound-method */
+				const { toFixed } = Number.prototype
+				const { join } = Array.prototype
+				/* eslint-enable @typescript-eslint/unbound-method */
+				Number.prototype.toFixed = function (digits) {
+					if (what === `money`) counted.rowsDrawn++
+					return toFixed.call(this, digits)
+				}
+				Array.prototype.join = function (between) {
+					if (what === `labels` && between === ` · `) counted.rowsDrawn++
+					return join.call(this, between)
+				}
+			}, counts)
+			await open(page, template, 1440)
+			const cursor = page.locator(`${list} [data-cursor]`)
+			await page.keyboard.press(`Enter`)
+			await expect(page.locator(`${list} [data-open]`)).toHaveCount(1)
+			const was = (await cursor.getAttribute(`data-id`)) ?? ``
+			const drawn = () =>
+				page.evaluate(
+					() => (window as unknown as { rowsDrawn: number }).rowsDrawn,
+				)
+			const before = await drawn()
+			await page.keyboard.press(`j`)
+			await expect(cursor).not.toHaveAttribute(`data-id`, was)
+			await expect(page.locator(`${list} [data-open]`)).toHaveAttribute(
+				`data-id`,
+				(await cursor.getAttribute(`data-id`)) ?? ``,
+			)
+			expect((await drawn()) - before).toBeLessThan(40)
+		})
+	}
+
+	test(`a ledger draws the rows near the view, and the keys and the wheel reach the rest`, async ({
+		page,
+	}) => {
+		await open(page, `goods-yard`, 1440)
+		const rows = page.locator(`ledger-table li[data-id]`)
+		const all = Number(await rows.first().getAttribute(`aria-setsize`))
+		expect(all).toBeGreaterThan(200)
+		expect(await rows.count()).toBeLessThan(100)
+		for (let press = 0; press < 90; press++) await page.keyboard.press(`j`)
+		const cursor = page.locator(`ledger-table li[data-cursor]`)
+		await expect(cursor).toHaveAttribute(`aria-posinset`, `91`)
+		const inView = () =>
+			cursor.evaluate((row) => {
+				const box = row.getBoundingClientRect()
+				const list = row.parentElement!.getBoundingClientRect()
+				return box.top >= list.top && box.bottom <= list.bottom + 1
+			})
+		await expect.poll(inView).toBe(true)
+		await page.locator(`ledger-table > ol`).evaluate((list) => {
+			list.scrollTop = list.scrollHeight
+		})
+		await expect(rows.last()).toHaveAttribute(`aria-posinset`, String(all))
+		expect(await rows.count()).toBeLessThan(100)
 	})
 })
 

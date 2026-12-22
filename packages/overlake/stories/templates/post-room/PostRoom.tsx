@@ -42,18 +42,28 @@ import { PostPerson } from "./PostPerson.tsx"
  */
 function PostRecord(): SpaElement {
 	const getOpened = useGetter(openLetterSelector)
+	// They are given the letter itself. If they looked it up as they drew, they
+	// would look once more as they closed, when there is none.
+	const letterColumn = (): SpaElement | null => {
+		const letter = getOpened()
+		return letter === undefined ? null : (
+			<FrameColumn label="Letter" need={2} front weight={3}>
+				<PostLetter letter={letter} />
+			</FrameColumn>
+		)
+	}
+	const writerColumn = (): SpaElement | null => {
+		const letter = getOpened()
+		return letter === undefined ? null : (
+			<FrameColumn label="From" need={3} weight={1.4}>
+				<PostPerson name={letter.from} />
+			</FrameColumn>
+		)
+	}
 	return (
 		<>
-			{getOpened() === undefined ? null : (
-				<FrameColumn label="Letter" need={2} front weight={3}>
-					<PostLetter letter={getOpened()!} />
-				</FrameColumn>
-			)}
-			{getOpened() === undefined ? null : (
-				<FrameColumn label="From" need={3} weight={1.4}>
-					<PostPerson name={getOpened()?.from ?? ``} />
-				</FrameColumn>
-			)}
+			{letterColumn()}
+			{writerColumn()}
 		</>
 	)
 }

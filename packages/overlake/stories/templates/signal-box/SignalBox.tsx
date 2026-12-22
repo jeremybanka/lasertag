@@ -40,25 +40,23 @@ function SignalRecord(): SpaElement {
 	const getOpened = useGetter(openSignalSelector)
 	/** The one that is open, still, if the log has since let it go. */
 	let kept: Signal | undefined
-	const opened = (): Signal | undefined => {
-		kept = getOpened() ?? kept
-		return kept
+	// It is given the request itself. If it looked it up as it drew, it would
+	// look once more as it closed, when there is none.
+	const record = (): SpaElement | null => {
+		kept = getOpen() === undefined ? undefined : (getOpened() ?? kept)
+		return kept === undefined ? null : (
+			<FrameColumn
+				label="Request"
+				need={2}
+				front
+				weight={1.5}
+				heading={`${kept.method.toLowerCase()} ${kept.path}`}
+			>
+				<SignalDetail signal={kept} onNarrow={signalViews.set} />
+			</FrameColumn>
+		)
 	}
-	return (
-		<>
-			{getOpen() === undefined ? null : (
-				<FrameColumn
-					label="Request"
-					need={2}
-					front
-					weight={1.5}
-					heading={`${opened()?.method.toLowerCase()} ${opened()?.path}`}
-				>
-					<SignalDetail signal={opened()!} onNarrow={signalViews.set} />
-				</FrameColumn>
-			)}
-		</>
-	)
+	return <>{record()}</>
 }
 
 /**

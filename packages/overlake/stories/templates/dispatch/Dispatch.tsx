@@ -45,21 +45,23 @@ const FIELD_SAID: Record<Field, string> = {
  */
 function DispatchRecord(): SpaElement {
 	const getOpened = useGetter(openIssueSelector)
-	return (
-		<>
-			{getOpened() === undefined ? null : (
-				<FrameColumn
-					label="Issue"
-					need={2}
-					front
-					weight={2}
-					heading={getOpened()?.id.toLowerCase()}
-				>
-					<DispatchDetail issue={getOpened()!} />
-				</FrameColumn>
-			)}
-		</>
-	)
+	// It is given the issue itself. If it looked it up as it drew, it would look
+	// once more as it closed, when there is none.
+	const record = (): SpaElement | null => {
+		const issue = getOpened()
+		return issue === undefined ? null : (
+			<FrameColumn
+				label="Issue"
+				need={2}
+				front
+				weight={2}
+				heading={issue.id.toLowerCase()}
+			>
+				<DispatchDetail issue={issue} />
+			</FrameColumn>
+		)
+	}
+	return <>{record()}</>
 }
 
 /**
