@@ -1,4 +1,4 @@
-// cspell:ignore Northfield posinset
+// cspell:ignore Northfield
 import type { Page } from "@playwright/test"
 import { expect, test } from "@playwright/test"
 
@@ -99,12 +99,16 @@ test.describe(`signal box`, () => {
 		const rows = page.locator(`signal-row`)
 		// Only the rows in view are drawn, so the bar is asked how many there are.
 		const said = page.locator(`bar-said`)
-		await expect(said).toContainText(`1500 requests`)
+		await expect(said).toContainText(/\d+ requests/)
+		const count = Number.parseInt(
+			/(\d+) requests/.exec((await said.textContent()) ?? ``)?.[1] ?? ``,
+			10,
+		)
 		await page.keyboard.press(`/`)
 		const query = page.getByRole(`textbox`, { name: `query` })
 		await expect(query).toBeFocused()
 		await query.fill(`host:billing status:2xx`)
-		await expect(said).toContainText(/\d+ of 1500/)
+		await expect(said).toContainText(new RegExp(`\\d+ of ${count}`))
 		expect(await rows.count()).toBeGreaterThan(0)
 		for (const host of await page
 			.locator(`signal-row > span[data-of="host"]`)
@@ -112,7 +116,7 @@ test.describe(`signal box`, () => {
 			expect(host).toBe(`billing`)
 		}
 		await page.keyboard.press(`Escape`)
-		await expect(said).toContainText(`1500 requests`)
+		await expect(said).toContainText(`${count} requests`)
 		await page.keyboard.press(`/`)
 		await query.fill(`refunds`)
 		await page.keyboard.press(`Enter`)
@@ -124,81 +128,194 @@ test.describe(`signal box`, () => {
 		}
 	})
 
-	test(`of a long log only the rows in view are drawn, wherever the reader is`, async ({
+	/** Where each request on the page in view is, by its id. */
+	const places = (page: Page): Promise<Record<string, number>> =>
+		page
+			.locator(`signal-page[data-state="in"] signal-row`)
+			.evaluateAll((rows) =>
+				Object.fromEntries(
+					rows.map((row) => [
+						row.getAttribute(`data-id`),
+						Math.round(row.getBoundingClientRect().top),
+					]),
+				),
+			)
+
+	test(`nothing on the page moves as requests come: they wait, or fill its empty lines`, async ({
+		page,
+	}) => {
+		await open(page, `signal-box`, 1440)
+		const before = await places(page)
+		const news = page.getByRole(`button`, { name: /^\d+ new$/ })
+		await expect(news).toBeVisible()
+		expect(await places(page)).toEqual(before)
+		// Turned, the page has what is new, and room under it.
+		await page.keyboard.press(`d`)
+		await expect(news).toHaveCount(0)
+		await expect(page.locator(`signal-page`)).toHaveCount(1)
+		const turned = await places(page)
+		expect(Object.keys(turned).length).toBeLessThan(10)
+		expect(Object.keys(turned).filter((id) => id in before)).toEqual([])
+		// More come, and those that were there are where they were.
+		await expect
+			.poll(async () => Object.keys(await places(page)).length)
+			.toBeGreaterThan(Object.keys(turned).length + 1)
+		const filled = await places(page)
+		expect(
+			Object.entries(turned).filter(([id, top]) => filled[id] !== top),
+		).toEqual([])
+	})
+
+	test(`a page that is turned goes all the way out of view, and is gone`, async ({
 		page,
 	}) => {
 		await open(page, `signal-box-still`, 1440)
-		const list = page.locator(`signal-list > ol`)
-		const rows = page.locator(`signal-row`)
-		/** The places of the first and last rows in view, and how many are drawn. */
-		const view = (): Promise<{ first: number; last: number; drawn: number }> =>
-			list.evaluate((element) => {
-				const box = element.getBoundingClientRect()
-				const all = [...element.querySelectorAll(`signal-row`)]
-				const seen = all
-					.filter((row) => {
-						const at = row.getBoundingClientRect()
-						return at.bottom > box.top + 30 && at.top < box.bottom - 1
-					})
-					.map((row) => Number(row.getAttribute(`aria-posinset`)))
-				return {
-					first: seen[0] ?? 0,
-					last: seen.at(-1) ?? 0,
-					drawn: all.length,
-				}
-			})
-		const scroll = (top: number): Promise<void> =>
-			list.evaluate(async (element, to) => {
-				element.scrollTop = to
-				await new Promise((done) =>
-					requestAnimationFrame(() => requestAnimationFrame(done)),
+		const before = await places(page)
+		// What each page does is noted in the page, for the turn is a short one.
+		await page.evaluate(() => {
+			const noted: string[] = []
+			Object.assign(window, { noted })
+			document.addEventListener(`animationstart`, (event) => {
+				const { target } = event
+				if (!(target instanceof Element) || target.localName !== `signal-page`)
+					return
+				const [animation] = target.getAnimations()
+				animation?.finish()
+				const view = target.parentElement!.getBoundingClientRect()
+				const box = target.getBoundingClientRect()
+				noted.push(
+					`${target.getAttribute(`data-state`)} ${
+						box.top >= view.bottom - 1
+							? `under`
+							: box.bottom <= view.top + 1
+								? `over`
+								: `in view`
+					}`,
 				)
-			}, top)
-		expect((await view()).first).toBe(1)
-		await scroll(12_000)
-		const middle = await view()
-		expect(middle.first).toBeGreaterThan(300)
-		// No gap in the middle of what is in view.
-		expect(middle.last - middle.first).toBeGreaterThan(20)
-		expect(middle.drawn).toBeLessThan(120)
-		await scroll(1_000_000)
-		expect((await view()).last).toBe(1500)
-		// The keys come back to the cursor, though its row was not drawn.
-		await page.keyboard.press(`j`)
-		await expect(page.locator(`signal-row[data-cursor]`)).toHaveAttribute(
-			`aria-posinset`,
-			`2`,
+			})
+		})
+		await page.keyboard.press(`a`)
+		await expect(page.locator(`signal-page`)).toHaveCount(1)
+		// Going back is going up the log, so the old page goes down and out.
+		expect(
+			await page.evaluate(() =>
+				(window as unknown as { noted: string[] }).noted.toSorted(),
+			),
+		).toEqual([`in in view`, `out under`])
+		const older = await places(page)
+		expect(Object.keys(older).filter((id) => id in before)).toEqual([])
+		// The cursor turns the page too, going past its end.
+		const rows = page.locator(`signal-page[data-state="in"] signal-row`)
+		const count = await rows.count()
+		for (let n = 0; n < count; n++) await page.keyboard.press(`s`)
+		await expect(rows.first()).toHaveAttribute(`data-cursor`, ``)
+		await expect(page.locator(`signal-page`)).toHaveCount(1)
+		expect(await places(page)).toEqual(before)
+	})
+
+	test(`followed, a full page turns by itself`, async ({ page }) => {
+		await open(page, `signal-box`, 1440)
+		const before = await places(page)
+		await page.keyboard.press(`f`)
+		await expect(page.locator(`bar-said`)).toContainText(`following`)
+		await expect
+			.poll(async () => Object.keys(await places(page)).length)
+			.toBeLessThan(Object.keys(before).length)
+		// To go back is to stop following.
+		await page.keyboard.press(`a`)
+		await expect(page.locator(`bar-said`)).not.toContainText(`following`)
+	})
+
+	test(`the map's window is the page: a press or a drag on it goes there`, async ({
+		page,
+	}) => {
+		await open(page, `signal-box-still`, 1440)
+		const map = page.locator(`map-lanes`)
+		const window = page.locator(`map-window`)
+		const at = await map.boundingBox()
+		const x = at!.x + at!.width / 2
+		const middle = async (): Promise<number> => {
+			const box = await window.boundingBox()
+			return (box!.y + box!.height / 2 - at!.y) / at!.height
+		}
+		const first = page
+			.locator(`signal-page[data-state="in"] signal-row > time`)
+			.first()
+		await page.mouse.click(x, at!.y + at!.height * 0.5)
+		// The map is forty minutes from 16:20, so half way down it is 16:40.
+		await expect(first).toContainText(/16:(39|40)/)
+		await expect.poll(middle).toBeCloseTo(0.5, 1)
+		await page.mouse.move(x, at!.y + at!.height * 0.5)
+		await page.mouse.down()
+		await page.mouse.move(x, at!.y + at!.height * 0.3, { steps: 4 })
+		await expect(first).toContainText(/16:3[12]/)
+		// Carried, a page is simply there: none is sent away.
+		await expect(page.locator(`signal-page`)).toHaveCount(1)
+		await page.mouse.up()
+		await expect(first).toContainText(/16:3[12]/)
+	})
+
+	test(`an error is marked until it is looked at, and its lines go home to the map`, async ({
+		page,
+	}) => {
+		await open(page, `signal-box-still`, 1440)
+		const errors = page.locator(`signal-errors li > button`)
+		const lines = page.locator(`signal-errors path`)
+		await expect(lines).toHaveCount(await errors.count())
+		const media = errors.filter({ hasText: `502 media` })
+		const unread = page.locator(`signal-board li`, { hasText: `media` })
+		await expect(media).toHaveAttribute(`data-unread`, ``)
+		await expect(unread).toHaveText(`media1`)
+		await media.click()
+		await expect(media).not.toHaveAttribute(`data-unread`)
+		await expect(unread).toHaveText(`media`)
+		// The page is where it was, with the cursor on it.
+		const cursor = page.locator(
+			`signal-page[data-state="in"] signal-row[data-cursor]`,
 		)
-		expect((await view()).first).toBe(2)
-		// A shorter list is drawn from its start, not from where the longer was.
-		await scroll(1_000_000)
-		await page
-			.locator(`template-frame > header nav > button`)
-			.filter({ hasText: `errors` })
-			.click()
-		await expect(rows.last()).toBeVisible()
-		expect((await view()).last).toBeGreaterThan(5)
+		await expect(cursor).toContainText(`502`)
+		await expect(cursor).toContainText(`16:41`)
+		// Lit, it has a line to each of the times it happened.
+		await expect(media).toContainText(`×2`)
+		await expect(page.locator(`signal-errors path[data-lit]`)).toHaveCount(2)
+		// The keys are still the frame's, and `n` goes to one not looked at.
+		await page.keyboard.press(`n`)
+		await expect(cursor).not.toContainText(`media`)
+		await expect(cursor.locator(`b`)).toHaveText(/^5/)
+	})
+
+	test(`a press on the board turns the log to that moment`, async ({
+		page,
+	}) => {
+		await open(page, `signal-box-still`, 1440)
+		const board = await page.locator(`board-cells`).boundingBox()
+		// Six cells to a minute, and the sixth minute across is 16:45.
+		await page.mouse.click(
+			board!.x + (board!.width * 33.5) / 60,
+			board!.y + board!.height / 2,
+		)
+		const times = page.locator(`signal-page[data-state="in"] signal-row > time`)
+		await expect(times.nth(11)).toContainText(/16:45:[34]/)
 	})
 
 	test(`moving the cursor changes the row it leaves and the row it goes to, and no other`, async ({
 		page,
 	}) => {
 		await open(page, `signal-box-still`, 1440)
+		const rows = page.locator(`signal-row`)
+		const list = page.locator(`signal-page`)
 		await page.keyboard.press(`j`)
-		await expect(page.locator(`signal-row[data-cursor]`)).toHaveAttribute(
-			`aria-posinset`,
-			`2`,
-		)
+		await expect(rows.nth(1)).toHaveAttribute(`data-cursor`, ``)
 		// Whatever is changed in the list from here on, until it is asked.
-		await page.locator(`signal-list > ol`).evaluate((list) => {
+		await list.evaluate((view) => {
 			const changed = new Set<Node>()
 			new MutationObserver((changes) => {
 				for (const { target } of changes)
-					if (target !== list) changed.add(target)
+					if (target !== view) changed.add(target)
 				const count = String(changed.size)
-				if (list.getAttribute(`data-changed`) !== count)
-					list.setAttribute(`data-changed`, count)
-			}).observe(list, {
+				if (view.getAttribute(`data-changed`) !== count)
+					view.setAttribute(`data-changed`, count)
+			}).observe(view, {
 				subtree: true,
 				childList: true,
 				characterData: true,
@@ -206,41 +323,8 @@ test.describe(`signal box`, () => {
 			})
 		})
 		await page.keyboard.press(`j`)
-		await expect(page.locator(`signal-row[data-cursor]`)).toHaveAttribute(
-			`aria-posinset`,
-			`3`,
-		)
-		await expect(page.locator(`signal-list > ol`)).toHaveAttribute(
-			`data-changed`,
-			`2`,
-		)
-	})
-
-	test(`live, what arrives while the reader is scrolled away is counted, not pushed in front of them`, async ({
-		page,
-	}) => {
-		await open(page, `signal-box`, 1440)
-		const list = page.locator(`signal-list > ol`)
-		// As a reader scrolls: the list hears it on the next frame.
-		await list.evaluate(async (element) => {
-			element.scrollTop = 600
-			await new Promise((done) =>
-				requestAnimationFrame(() => requestAnimationFrame(done)),
-			)
-		})
-		const reading = page.locator(`signal-row`).nth(30)
-		const id = await reading.getAttribute(`data-id`)
-		const top = (await reading.boundingBox())?.y ?? 0
-		const counted = page.locator(`signal-list > button`)
-		await expect(counted).toBeVisible({ timeout: 8000 })
-		await expect(counted).toHaveText(/^\d+ new$/)
-		// The row being read has not moved.
-		const still = page.locator(`signal-row[data-id="${id}"]`)
-		expect(Math.abs(((await still.boundingBox())?.y ?? 0) - top)).toBeLessThan(
-			2,
-		)
-		await counted.click()
-		await expect(counted).toHaveCount(0)
+		await expect(rows.nth(2)).toHaveAttribute(`data-cursor`, ``)
+		await expect(list).toHaveAttribute(`data-changed`, `2`)
 	})
 })
 

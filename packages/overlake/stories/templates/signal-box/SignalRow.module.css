@@ -1,6 +1,6 @@
 /* cspell:ignore nums */
 /*
- * The list's columns are `SignalList`'s; a row takes them up as a subgrid,
+ * The list's columns are `SignalPage`'s; a row takes them up as a subgrid,
  * so every figure lines up down the whole log.
  */
 signal-row.class {
@@ -32,6 +32,10 @@ signal-row.class {
 	> time {
 		padding-left: var(--frame-inset);
 		color: var(--fg-soft-2);
+
+		> i {
+			font-style: normal;
+		}
 	}
 
 	> b {
@@ -86,8 +90,9 @@ signal-row.class {
 		color: var(--color-error);
 	}
 
-	/* A phone's room: the method, the host and the region give way to the path. */
-	@container signals (width < 30rem) {
+	/* A phone's room: all but the path give way to it. */
+	@container page (width < 30rem) {
+		> time > i,
 		> span[data-of="method"],
 		> span[data-of="host"],
 		> span[data-of="region"] {
@@ -95,15 +100,10 @@ signal-row.class {
 		}
 	}
 
-	/* Just arrived: it comes in from the top of the list, and once only. */
+	/* Just arrived: it swings on to its line, once, and no other moves. */
 	&[data-fresh] {
-		animation: arrive 360ms var(--ease-out-quartic, ease-out);
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		&[data-fresh] {
-			animation: none;
-		}
+		transform-origin: 0 50%;
+		animation: signal-in var(--duration-enter) var(--ease-enter);
 	}
 
 	&[data-cursor] {
@@ -129,9 +129,10 @@ signal-row.class {
 	}
 }
 
-@keyframes arrive {
+@keyframes signal-in {
 	from {
 		opacity: 0;
-		transform: translateY(-40%);
+		transform: perspective(var(--perspective))
+			rotateY(calc(var(--turnstile-forward-in-angle) * -1));
 	}
 }

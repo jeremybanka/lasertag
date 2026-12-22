@@ -1,7 +1,7 @@
 import { hash } from "../../../src/random.ts"
 
 /** How a request went, by the worst of its status and its time. */
-export type Level = `error` | `info` | `warn`
+type Level = `error` | `info` | `warn`
 
 /** The parts of a request's time, in milliseconds, in the order they happen. */
 export type Phases = {
@@ -144,7 +144,7 @@ export function makeSignal(n: number, at: number, seed: number): Signal {
 export const LOG_END = Date.UTC(2026, 11, 18, 16, 52, 4, 120)
 
 /**
- * The log before it went live: `count` requests, newest first, each up to
+ * The log before it went live: `count` requests, oldest first, each up to
  * three seconds before the one after it.
  */
 export function makeLog(count: number, end = LOG_END, seed = 7): Signal[] {
@@ -154,5 +154,5 @@ export function makeLog(count: number, end = LOG_END, seed = 7): Signal[] {
 		log.push(makeSignal(n, at, seed))
 		at -= Math.round(200 + hash(n, 0, seed) * 2800)
 	}
-	return log
+	return log.reverse()
 }

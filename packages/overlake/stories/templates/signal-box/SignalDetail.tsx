@@ -3,8 +3,8 @@ import type { SpaElement } from "@atom.io/spa"
 import type { FacetName } from "./signal-state.ts"
 import type { Phases, Signal } from "./signal-data.ts"
 import { reasonOf } from "./signal-data.ts"
+import { clockOf, spanOf } from "./signal-time.ts"
 import css from "./SignalDetail.module.css"
-import { clockOf, spanOf } from "./SignalRow.tsx"
 
 const PHASE_NAMES: [keyof Phases, string][] = [
 	[`dns`, `look up`],
