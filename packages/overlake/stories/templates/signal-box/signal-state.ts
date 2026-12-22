@@ -3,7 +3,7 @@ import { atom, selector, setState } from "atom.io"
 import { finder, findLine } from "../kit/find-line.ts"
 import { recordList } from "../kit/record-list.ts"
 import { savedViews } from "../kit/saved-views.ts"
-import type { Signal } from "./signal-data.ts"
+import type { Level, Signal } from "./signal-data.ts"
 import { HOSTS, makeLog, makeSignal, METHODS, REGIONS } from "./signal-data.ts"
 
 /** What the list can be narrowed by, and the first option of each is "any". */
@@ -113,40 +113,76 @@ function statusMatches(status: number, wanted: string): boolean {
 	return String(status) === wanted
 }
 
-/** Whether a request is one the filters and the query let through. */
-function passes(
-	signal: Signal,
+/** A test of whether the filters and the query let a request through. */
+function passing(
 	filters: Filters,
 	query: string,
 	now: number,
-): boolean {
+): (signal: Signal) => boolean {
 	const asked = readQuery(query)
 	const all = { ...filters, ...asked.filters }
 	const minutes = SINCE[all.since]
-	if (minutes !== undefined && signal.at < now - minutes * 60_000) return false
-	if (all.level !== `any` && signal.level !== all.level) return false
-	if (all.status !== `any` && !statusMatches(signal.status, all.status)) {
-		return false
-	}
-	if (all.method !== `any` && signal.method.toLowerCase() !== all.method) {
-		return false
-	}
-	if (all.host !== `any` && signal.host !== all.host) return false
-	if (all.region !== `any` && signal.region !== all.region) return false
 	const over = asked.over ?? OVER[all.latency]
-	if (over !== undefined && signal.latency <= over) return false
-	return finder(asked.words)(`${signal.host} ${signal.path} ${signal.agent}`)
+	const found = finder(asked.words)
+	return (signal) => {
+		if (minutes !== undefined && signal.at < now - minutes * 60_000)
+			return false
+		if (all.level !== `any` && signal.level !== all.level) return false
+		if (all.status !== `any` && !statusMatches(signal.status, all.status))
+			return false
+		if (all.method !== `any` && signal.method.toLowerCase() !== all.method)
+			return false
+		if (all.host !== `any` && signal.host !== all.host) return false
+		if (all.region !== `any` && signal.region !== all.region) return false
+		if (over !== undefined && signal.latency <= over) return false
+		return found(`${signal.host} ${signal.path} ${signal.agent}`)
+	}
 }
 
 /** The requests in view: the view's filters and the kept query, newest first. */
-export const shownSignalsSelector = selector<Signal[]>({
+const shownSignalsSelector = selector<Signal[]>({
 	key: `shownSignals`,
 	get: ({ get }) => {
 		const log = get(signalLogAtom)
-		const filters = get(signalViews.filters)
-		const query = get(signalQuery.text)
-		const now = log[0]?.at ?? 0
-		return log.filter((signal) => passes(signal, filters, query, now))
+		return log.filter(
+			passing(get(signalViews.filters), get(signalQuery.text), log[0]?.at ?? 0),
+		)
+	},
+})
+
+/** How far back the histogram looks, and how many columns that is cut into. */
+export const HISTOGRAM_SPAN = 30 * 60_000
+const BARS = 60
+
+/**
+ * How many of the requests in view there were in each half minute of the
+ * last half hour, by how they went; when that ends; and the most in any one.
+ */
+export const histogramSelector = selector<{
+	bars: Record<Level, number>[]
+	end: number
+	most: number
+}>({
+	key: `signalHistogram`,
+	get: ({ get }) => {
+		const shown = get(shownSignalsSelector)
+		const end = shown[0]?.at ?? 0
+		const bars = Array.from({ length: BARS }, () => ({
+			info: 0,
+			warn: 0,
+			error: 0,
+		}))
+		for (const signal of shown) {
+			const back = end - signal.at
+			if (back >= HISTOGRAM_SPAN) break
+			const bar = bars[BARS - 1 - Math.floor((back / HISTOGRAM_SPAN) * BARS)]
+			if (bar !== undefined) bar[signal.level]++
+		}
+		const most = Math.max(
+			1,
+			...bars.map((bar) => bar.info + bar.warn + bar.error),
+		)
+		return { bars, end, most }
 	},
 })
 

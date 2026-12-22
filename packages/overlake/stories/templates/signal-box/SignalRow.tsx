@@ -43,6 +43,9 @@ const SLOW = 2000
  */
 export function SignalRow(props: {
 	signal: Signal
+	/** Its place in the whole log, from 1, of which only a part is drawn. */
+	place: number
+	of: number
 	cursor: boolean
 	open: boolean
 	fresh: boolean
@@ -54,6 +57,8 @@ export function SignalRow(props: {
 			role="option"
 			id={`signal-${props.signal.id}`}
 			aria-selected={props.open}
+			aria-posinset={props.place}
+			aria-setsize={props.of}
 			data-id={props.signal.id}
 			data-fault={
 				props.signal.status >= 500

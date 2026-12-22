@@ -40,6 +40,12 @@ signal-list.class {
 				[latency] 10ch;
 		}
 
+		/* The room of the rows that are not drawn. */
+		> list-gap {
+			display: block;
+			grid-column: 1 / -1;
+		}
+
 		/* The column names: lowercase and soft, held at the top as it scrolls. */
 		> li {
 			position: sticky;

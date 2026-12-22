@@ -1,4 +1,4 @@
-// cspell:ignore Northfield
+// cspell:ignore Northfield posinset
 import type { Page } from "@playwright/test"
 import { expect, test } from "@playwright/test"
 
@@ -97,20 +97,22 @@ test.describe(`signal box`, () => {
 	}) => {
 		await open(page, `signal-box-still`, 1440)
 		const rows = page.locator(`signal-row`)
-		const before = await rows.count()
+		// Only the rows in view are drawn, so the bar is asked how many there are.
+		const said = page.locator(`frame-said`)
+		await expect(said).toContainText(`1500 requests`)
 		await page.keyboard.press(`/`)
 		const query = page.getByRole(`textbox`, { name: `query` })
 		await expect(query).toBeFocused()
 		await query.fill(`host:billing status:2xx`)
-		const narrowed = await rows.count()
-		expect(narrowed).toBeLessThan(before)
+		await expect(said).toContainText(/\d+ of 1500/)
+		expect(await rows.count()).toBeGreaterThan(0)
 		for (const host of await page
 			.locator(`signal-row > span[data-of="host"]`)
 			.allTextContents()) {
 			expect(host).toBe(`billing`)
 		}
 		await page.keyboard.press(`Escape`)
-		await expect(rows).toHaveCount(before)
+		await expect(said).toContainText(`1500 requests`)
 		await page.keyboard.press(`/`)
 		await query.fill(`refunds`)
 		await page.keyboard.press(`Enter`)
@@ -120,6 +122,62 @@ test.describe(`signal box`, () => {
 			.allTextContents()) {
 			expect(path).toContain(`refunds`)
 		}
+	})
+
+	test(`of a long log only the rows in view are drawn, wherever the reader is`, async ({
+		page,
+	}) => {
+		await open(page, `signal-box-still`, 1440)
+		const list = page.locator(`signal-list > ol`)
+		const rows = page.locator(`signal-row`)
+		/** The places of the first and last rows in view, and how many are drawn. */
+		const view = (): Promise<{ first: number; last: number; drawn: number }> =>
+			list.evaluate((element) => {
+				const box = element.getBoundingClientRect()
+				const all = [...element.querySelectorAll(`signal-row`)]
+				const seen = all
+					.filter((row) => {
+						const at = row.getBoundingClientRect()
+						return at.bottom > box.top + 30 && at.top < box.bottom - 1
+					})
+					.map((row) => Number(row.getAttribute(`aria-posinset`)))
+				return {
+					first: seen[0] ?? 0,
+					last: seen.at(-1) ?? 0,
+					drawn: all.length,
+				}
+			})
+		const scroll = (top: number): Promise<void> =>
+			list.evaluate(async (element, to) => {
+				element.scrollTop = to
+				await new Promise((done) =>
+					requestAnimationFrame(() => requestAnimationFrame(done)),
+				)
+			}, top)
+		expect((await view()).first).toBe(1)
+		await scroll(12_000)
+		const middle = await view()
+		expect(middle.first).toBeGreaterThan(300)
+		// No gap in the middle of what is in view.
+		expect(middle.last - middle.first).toBeGreaterThan(20)
+		expect(middle.drawn).toBeLessThan(120)
+		await scroll(1_000_000)
+		expect((await view()).last).toBe(1500)
+		// The keys come back to the cursor, though its row was not drawn.
+		await page.keyboard.press(`j`)
+		await expect(page.locator(`signal-row[data-cursor]`)).toHaveAttribute(
+			`aria-posinset`,
+			`2`,
+		)
+		expect((await view()).first).toBe(2)
+		// A shorter list is drawn from its start, not from where the longer was.
+		await scroll(1_000_000)
+		await page
+			.locator(`template-frame > header nav > button`)
+			.filter({ hasText: `errors` })
+			.click()
+		await expect(rows.last()).toBeVisible()
+		expect((await view()).last).toBeGreaterThan(5)
 	})
 
 	test(`live, what arrives while the reader is scrolled away is counted, not pushed in front of them`, async ({

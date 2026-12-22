@@ -27,7 +27,7 @@ function idOf(target: EventTarget | null): string | undefined {
  */
 export function rowEvents(
 	list: RecordList,
-	options: { picks?: boolean; reveal?: (row: HTMLElement) => void } = {},
+	options: { picks?: boolean; reveal?: (id: string) => void } = {},
 ): {
 	attach: (element: HTMLElement | null) => void
 	onPointerMove: (event: PointerEvent) => void
@@ -36,8 +36,10 @@ export function rowEvents(
 	const { picks = false } = options
 	const reveal =
 		options.reveal ??
-		((row: HTMLElement): void => {
-			row.scrollIntoView({ block: `nearest` })
+		((id: string): void => {
+			within
+				?.querySelector(`[data-id="${CSS.escape(id)}"]`)
+				?.scrollIntoView({ block: `nearest` })
 		})
 	const getCursor = useGetter(list.cursor)
 	const getShown = useGetter(list.shown)
@@ -47,11 +49,7 @@ export function rowEvents(
 		held?.dispose()
 	})
 	onCommit(getCursor, ({ id, by }) => {
-		if (by !== `keys` || id === undefined) return
-		const row = within?.querySelector<HTMLElement>(
-			`[data-id="${CSS.escape(id)}"]`,
-		)
-		if (row !== null && row !== undefined) reveal(row)
+		if (by === `keys` && id !== undefined) reveal(id)
 	})
 	onCommit(getShown, (_, before) => {
 		if (before !== undefined) list.closeUp(before)
