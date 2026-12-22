@@ -4,6 +4,7 @@
  * so every figure lines up down the whole log.
  */
 signal-row.class {
+	position: relative;
 	--ink: var(--fg-soft-1);
 	display: grid;
 	grid-column: 1 / -1;
@@ -22,6 +23,24 @@ signal-row.class {
 	/* A finger needs a taller row than a pointer: that is the device's to say. */
 	@media (pointer: coarse) {
 		height: calc(48 * var(--rpx));
+	}
+
+	/* In the margin, in the middle of it. The figures keep their places. */
+	> row-mark {
+		position: absolute;
+		inset: 0 auto 0 0;
+		display: grid;
+		place-items: center;
+		width: var(--frame-inset);
+
+		&[data-of="error"] {
+			color: var(--color-error);
+		}
+
+		/* Not to be read: that it is there is all it says. */
+		&[data-of="warn"] {
+			color: color-mix(in oklab, var(--color-warning) 38%, transparent);
+		}
 	}
 
 	> * {

@@ -303,7 +303,7 @@ orange and green are kept for error, warning and success.
 
 | Group                  | Components                                                                                                                                                                                                                                                                        |
 | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Type                   | `TextBlock`, `PageHeader`, `MetroIcon`                                                                                                                                                                                                                                            |
+| Type                   | `TextBlock`, `PageHeader`, `MetroIcon`, `PixelIcon`                                                                                                                                                                                                                               |
 | Tiles                  | `StartTile`, `LiveTile`, `TileGrid`                                                                                                                                                                                                                                               |
 | Navigation             | `TurnstileView`, `FeatherGroup`, `PivotView`, `PanoramaView`, `PanoramaItem`, `AppBar`, `StatusBar`                                                                                                                                                                               |
 | Controls               | `PushButton`, `IconButton`, `LinkButton`, `TextBox`, `AutoCompleteBox`, `CheckBox`, `RadioButton`, `ToggleSwitch`, `RangeSlider`, `StarRating`, `ListPicker`, `DatePicker`, `TimePicker`, `TimeSpanPicker`, `RecurringDaysPicker`, `LoopingSelector`, `PickerField`, `PickerPage` |
@@ -325,7 +325,7 @@ Sizes are exact minified and level-9 gzip JavaScript byte counts. Declarations, 
 
 | Import                 | Minified JS |  Gzip JS |
 | ---------------------- | ----------: | -------: |
-| `overlake`             |   154,245 B | 58,284 B |
+| `overlake`             |   155,125 B | 58,621 B |
 | `overlake/desk`        |   143,246 B | 55,815 B |
 | `overlake/foundations` |    24,129 B |  9,132 B |
 
@@ -333,7 +333,7 @@ Sizes are exact minified and level-9 gzip JavaScript byte counts. Declarations, 
 
 | Recipe       | Entry                       | Minified JS |  Gzip JS |
 | ------------ | --------------------------- | ----------: | -------: |
-| start screen | `examples/start-screen.tsx` |    68,472 B | 27,653 B |
+| start screen | `examples/start-screen.tsx` |    69,070 B | 27,869 B |
 | a desk       | `examples/music-desk.tsx`   |   112,583 B | 45,372 B |
 
 Report maintained with [tonnage](https://github.com/jeremybanka/tonnage).
@@ -696,6 +696,14 @@ It is the ink, faintly, and it belongs on flat ground, not in a window. One
 texture to a screen, with or without a skylight. Skylights in Storybook shows the
 combinations that work.
 
+#### Pixel icons
+
+`PixelIcon` is for a mark in a margin or beside a word, where a `MetroIcon`
+would be a blur: seven cells by seven, melted together at the corners as a
+sigil is. There is an `error`, a `warning`, a `success` and a `presence`. It
+takes the color of the text around it, and a cell is two pixels of a desk's
+screen, or whatever `--pixel` says.
+
 #### Sigils (experimental)
 
 `SigilMark` draws a square sign from a name: `<SigilMark name="sheet 14" />`
@@ -1000,7 +1008,7 @@ How it behaves:
 
 ## What the evaluation found
 
-**It works.** The package exports 70 components, one CSS Module
+**It works.** The package exports 71 components, one CSS Module
 each, and `lasertag check` reports no dead CSS.
 
 What Lasertag made easier:

@@ -12,7 +12,7 @@ import { Markdown } from "galley.md"
  * the package exports, once: writing or checking the README fails otherwise.
  */
 const GROUPS: Readonly<Record<string, readonly string[]>> = {
-	Type: [`TextBlock`, `PageHeader`, `MetroIcon`],
+	Type: [`TextBlock`, `PageHeader`, `MetroIcon`, `PixelIcon`],
 	Tiles: [`StartTile`, `LiveTile`, `TileGrid`],
 	Navigation: [
 		`TurnstileView`,

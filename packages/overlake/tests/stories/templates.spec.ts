@@ -284,6 +284,43 @@ test.describe(`signal box`, () => {
 		await expect(cursor.locator(`b`)).toHaveText(/^5/)
 	})
 
+	test(`every line with an error or a warning has a mark in its margin, and no other has`, async ({
+		page,
+	}) => {
+		await open(page, `signal-box-still`, 1440)
+		await page
+			.locator(`signal-errors li > button`, { hasText: `502 media` })
+			.click()
+		await expect(page.locator(`signal-page`)).toHaveCount(1)
+		const rows = await page.locator(`signal-row`).evaluateAll((all) =>
+			all.map((row) => {
+				const mark = row.querySelector(`row-mark`)
+				const time = row.querySelector(`time`)!
+				const start =
+					time.getBoundingClientRect().left +
+					Number.parseFloat(getComputedStyle(time).paddingLeft)
+				return {
+					wrong:
+						row.hasAttribute(`data-fault`) || row.hasAttribute(`data-slow`),
+					server: row.getAttribute(`data-fault`) === `server`,
+					mark: mark?.getAttribute(`data-of`),
+					clear:
+						mark === null ||
+						mark.firstElementChild!.getBoundingClientRect().right <= start,
+				}
+			}),
+		)
+		expect(rows.some(({ server }) => server)).toBe(true)
+		expect(rows.some(({ mark }) => mark === `warn`)).toBe(true)
+		expect(
+			rows.filter(
+				({ wrong, server, mark }) =>
+					mark !== (server ? `error` : wrong ? `warn` : undefined),
+			),
+		).toEqual([])
+		expect(rows.filter(({ clear }) => !clear)).toEqual([])
+	})
+
 	test(`a press on the board turns the log to that moment`, async ({
 		page,
 	}) => {

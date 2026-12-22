@@ -6,6 +6,8 @@ import { IconButton } from "../src/IconButton.tsx"
 import { LinkButton } from "../src/LinkButton.tsx"
 import { MetroIcon } from "../src/MetroIcon.tsx"
 import { PageHeader } from "../src/PageHeader.tsx"
+import { PixelIcon } from "../src/PixelIcon.tsx"
+import { PIXEL_ICON_NAMES } from "../src/pixels.ts"
 import { PushButton } from "../src/PushButton.tsx"
 import { DAYPARTS, SKY_CONDITIONS, skyPalette } from "../src/sky.ts"
 import { StartTile } from "../src/StartTile.tsx"
@@ -473,6 +475,18 @@ export function Icons(): SpaElement {
 					</demo-glyph>
 				))}
 			</demo-glyphs>
+			<TextBlock variant="group-header">pixel icons</TextBlock>
+			<TextBlock variant="subtle">
+				For a margin, or beside a word: as small as an icon can be, and melted
+				at the corners as a sigil is.
+			</TextBlock>
+			{([undefined, `4px`, `10px`] as const).map((pixel) => (
+				<demo-row key={pixel ?? `own`} style={{ "--pixel": pixel }}>
+					{PIXEL_ICON_NAMES.map((name) => (
+						<PixelIcon key={name} name={name} label={name} />
+					))}
+				</demo-row>
+			))}
 			<TextBlock variant="group-header">in the ring</TextBlock>
 			<demo-row>
 				{ICON_NAMES.map((name) => (

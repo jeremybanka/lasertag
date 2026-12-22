@@ -1,6 +1,7 @@
 import type { SpaElement } from "@atom.io/spa"
 
 import { useRow } from "../../../src/desk/record-list.ts"
+import { PixelIcon } from "../../../src/PixelIcon.tsx"
 import type { Signal } from "./signal-data.ts"
 import { signalList } from "./signal-state.ts"
 import { clockOf, isFresh, secondOf, spanOf } from "./signal-time.ts"
@@ -21,6 +22,10 @@ const SLOW = 2000
  * one is seen down the column before any figure is read; past two seconds
  * it is in the warning color too. Those are the only colors a row of the
  * log is ever given.
+ *
+ * In the margin before it, a server's fault has a cross, which is found by
+ * running an eye down the edge of the page. A warning has its sign there too,
+ * too faint to be read: it is only to be noticed that there is one.
  *
  * The cursor and the open request are drawn as on the desk. One that comes
  * while it is watched swings in on its left edge, as a page of a phone does,
@@ -48,6 +53,13 @@ export function SignalRow(props: { signal: Signal }): SpaElement {
 			data-cursor={isCursor() ? `` : undefined}
 			data-fresh={fresh ? `` : undefined}
 		>
+			{props.signal.level === `info` ? null : (
+				<row-mark data-of={props.signal.level}>
+					<PixelIcon
+						name={props.signal.level === `error` ? `error` : `warning`}
+					/>
+				</row-mark>
+			)}
 			<time>
 				{secondOf(props.signal.at)}
 				<i>{clockOf(props.signal.at).slice(8)}</i>
