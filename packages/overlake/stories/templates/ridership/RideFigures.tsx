@@ -54,6 +54,7 @@ export function RideFigures(): SpaElement {
 				<button
 					key={figure.metric}
 					type="button"
+					data-content=""
 					tabIndex={-1}
 					aria-pressed={getMetric() === figure.metric}
 					aria-keyshortcuts={

@@ -153,6 +153,7 @@ export function DataTable<Row>(
 								>
 									<button
 										type="button"
+										data-content=""
 										onClick={() => {
 											setTable((table) => ({
 												...table,

@@ -136,7 +136,8 @@ export function runCommand(command: Command | undefined): void {
  * be nothing:
  *
  * - a key of a role, on a command that has not got that role;
- * - a label of more than two words;
+ * - a label of more than two words, which only content can have (the style
+ *   guide tells the two apart);
  * - an id that two commands have, so that a pin could be either.
  */
 export function checkCommands(commands: readonly Command[]): string[] {

@@ -165,6 +165,7 @@ export function SignalErrors(): SpaElement {
 					<li key={each.kind}>
 						<button
 							type="button"
+							data-content=""
 							tabIndex={-1}
 							data-unread={each.unread > 0 ? `` : undefined}
 							data-lit={isLit(each) ? `` : undefined}

@@ -42,6 +42,7 @@ export function DispatchDetail(props: { issue: Issue }): SpaElement {
 				<dd>
 					<button
 						type="button"
+						data-content=""
 						aria-keyshortcuts={key(`T`)}
 						onClick={() => {
 							change(`status`)
@@ -54,6 +55,7 @@ export function DispatchDetail(props: { issue: Issue }): SpaElement {
 				<dd>
 					<button
 						type="button"
+						data-content=""
 						aria-keyshortcuts={key(`R`)}
 						onClick={() => {
 							change(`priority`)
@@ -76,6 +78,7 @@ export function DispatchDetail(props: { issue: Issue }): SpaElement {
 					)}
 					<button
 						type="button"
+						data-content=""
 						aria-keyshortcuts={key(`G`)}
 						onClick={() => {
 							change(`who`)

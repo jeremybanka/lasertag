@@ -1,29 +1,20 @@
 import { expect, test } from "@playwright/test"
 
 /**
- * What a press opens or picks, and not what it is told to do: a row, a tile,
- * a field with its value. They hold what they hold.
+ * A press on content opens or picks what it shows, and its words are that
+ * thing's. A press on a command does what it says, in two words at most. The
+ * style guide tells them apart; a button that is content has this.
  */
-const CONTENT = [
-	`list-row`,
-	`multiselect-list`,
-	`picker-field`,
-	`live-tile`,
-	`start-tile`,
-	`toast-banner`,
-	`desk-fold`,
-	`time-cues`,
-	`disc-list`,
-	`ride-breakdown`,
-	`ride-figures`,
-	`signal-errors`,
-].join(`, `)
+const CONTENT = `[data-content]`
+
+/** What is only ever a command, whatever it is given to hold. */
+const COMMANDS = `push-button, link-button, icon-button, form-button, app-bar`
 
 /** The stories are looked over in shares, so no test has too many. */
 const SHARES = [0, 1, 2, 3, 4, 5]
 
 for (const share of SHARES) {
-	test(`no button has more than two words (${share + 1} of ${SHARES.length})`, async ({
+	test(`no command has more than two words (${share + 1} of ${SHARES.length})`, async ({
 		page,
 	}) => {
 		test.slow()
@@ -45,7 +36,7 @@ for (const share of SHARES) {
 			const found = await page.evaluate(
 				(content) =>
 					[...document.querySelectorAll(`button, link-button a`)]
-						.filter((each) => each.closest(content) === null)
+						.filter((each) => !each.matches(content))
 						.map((each) => {
 							const copy = each.cloneNode(true) as Element
 							for (const key of copy.querySelectorAll(`kbd, svg`)) key.remove()
@@ -60,6 +51,10 @@ for (const share of SHARES) {
 				CONTENT,
 			)
 			wordy.push(...found.map((words) => `${id}: ${words}`))
+			// Nor is a command let off by being called content.
+			await expect(page.locator(`:is(${COMMANDS}) ${CONTENT}`), id).toHaveCount(
+				0,
+			)
 		}
 		expect(wordy).toEqual([])
 	})

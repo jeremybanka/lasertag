@@ -42,6 +42,7 @@ export function PickerField(
 			{props.header ? <small>{props.header}</small> : null}
 			<button
 				type="button"
+				data-content=""
 				aria-haspopup={props.opens ?? `dialog`}
 				aria-expanded={props.open}
 				disabled={props.disabled}

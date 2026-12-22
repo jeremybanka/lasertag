@@ -52,8 +52,8 @@ In practice:
 
 overlake is specific about wording, and the components assume you follow it.
 
-- **Buttons** never have more than two words. The text is short, and usually
-  a verb. Show one or two buttons at a time.
+- **Commands** never have more than two words, and content has as many as it
+  needs. [Commands and content](#commands-and-content) tells them apart.
 - **Application bar hints** are one short word: "flip", not "flip
   horizontally".
 - **Application bar menu items** run to 14 to 20 characters at most, and
@@ -66,11 +66,45 @@ overlake is specific about wording, and the components assume you follow it.
 - **Check boxes** keep to one or two lines of text.
 - **Toasts** have a bold title and a plain subtitle; anything longer is cut
   off. They are for things that ask for action, used sparingly.
-- **A button's label** is one word or two, never more: `throw out`, `read all`.
-  What it does it to is said around it. A command says the rest in its `title`,
-  which the palette, a resting pointer and a screen reader have in full.
-  A row or a tile that opens something is content, and not held to it.
 - A disabled control disables its label too.
+
+## Commands and content
+
+Whatever can be pressed is one of two things. To tell which, ask: **if it
+could not be pressed, would it still be worth reading?**
+
+- **Content** would be. It shows a thing, and a press opens, picks or unfolds
+  that thing: a row, a tile, a field with its value, a toast, a column's
+  heading, an error in a log. Its words come from what it shows, so they are as
+  many as that takes.
+- **A command** would not be. It is there to be pressed, and it names an act:
+  `send`, `throw out`, `read all`. Its words are the application's own, so
+  they are one or two, and usually a verb. Show one or two at a time. What it
+  acts on is said around it, and its `title` has the whole sentence, for the
+  palette, a resting pointer and a screen reader.
+
+| Pressed, it                                | is      | for example                             |
+| ------------------------------------------ | ------- | --------------------------------------- |
+| opens or shows what it describes           | content | `503 media 16:28 service unavailable`   |
+| picks what it describes, or narrows to it  | content | a line in a breakdown, a figure to plot |
+| shows a value, and lets it be changed      | content | `4 December 2026`                       |
+| changes, sends, makes or removes something | command | `read all`                              |
+| takes you on, and shows nothing itself     | command | `next page`                             |
+
+Three things follow.
+
+- Content never acts on what it shows. To throw a message out is a command
+  beside the message, or in its menu, and is not what pressing the message does.
+- A command is not content for being long. If two words will not do, the page
+  around it has not said enough.
+- Content does not look like a command: it has no outline and no ring, which
+  are for `PushButton` and `IconButton`.
+
+A button that is content says so, with `data-content`. overlake's rows, tiles,
+fields and toasts have it already; put it on a `<button>` of your own that is
+content. Any without it is taken for a command, and overlake's tests hold every
+one of those in Storybook to two words. A menu's items are commands with room
+to spare, and have the length given above.
 
 ## The reference pixel
 
@@ -132,7 +166,7 @@ so is the content itself.
 Some keys mean one thing in every application. They are given by a command's
 `role`, in `overlake/foundations`, and no application gives one another
 meaning. A template that does will not start: `checkCommands` finds it, and a
-label of more than two words as well.
+label of more than two words as well, since a label is a command's.
 
 | Keys                    | What they do                                        |
 | ----------------------- | --------------------------------------------------- |

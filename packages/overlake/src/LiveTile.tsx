@@ -72,7 +72,7 @@ export function LiveTile(
 			data-state={getFace().state}
 			data-previous={getFace().previous}
 		>
-			<button type="button" onClick={props.onClick} {...tilt}>
+			<button type="button" data-content="" onClick={props.onClick} {...tilt}>
 				<tile-flipper>
 					<tile-front>
 						<SkyWindow depth="tile" />

@@ -40,6 +40,7 @@ export function StartTile(
 		<start-tile class={css.class} data-size={props.size ?? `medium`}>
 			<button
 				type="button"
+				data-content=""
 				data-picture={props.image ? `` : undefined}
 				data-counted={props.count && props.sign ? `` : undefined}
 				style={{ "--count-figures": String(props.count ?? 0).length }}

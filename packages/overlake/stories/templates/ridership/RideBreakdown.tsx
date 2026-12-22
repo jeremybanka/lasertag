@@ -26,6 +26,7 @@ export function RideBreakdown(props: {
 					<li key={row.name}>
 						<button
 							type="button"
+							data-content=""
 							tabIndex={-1}
 							aria-pressed={props.chosen === row.name}
 							title={

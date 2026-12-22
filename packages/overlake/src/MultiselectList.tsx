@@ -85,6 +85,7 @@ export function MultiselectList(
 						<check-mark />
 						<button
 							type="button"
+							data-content=""
 							tabIndex={getList().selecting ? -1 : 0}
 							onClick={() => {
 								if (getList().selecting) toggle(item.id)

@@ -41,6 +41,7 @@ export function SignalDetail(props: {
 	): SpaElement => (
 		<button
 			type="button"
+			data-content=""
 			title={`only ${said}`}
 			onClick={() => {
 				props.onNarrow(name, value)

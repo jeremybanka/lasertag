@@ -29,6 +29,7 @@ export function DiscList(props: { lines: DiscLine[] }): SpaElement {
 					<li key={line.id}>
 						<button
 							type="button"
+							data-content=""
 							disabled={line.onClick === undefined}
 							aria-current={line.current ? `true` : undefined}
 							onClick={line.onClick}

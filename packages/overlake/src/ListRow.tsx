@@ -23,6 +23,7 @@ export function ListRow(
 		<list-row class={css.class}>
 			<button
 				type="button"
+				data-content=""
 				onClick={() => {
 					props.onClick?.()
 				}}

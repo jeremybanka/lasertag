@@ -331,6 +331,7 @@ export function DiscPicture(): SpaElement {
 				<button
 					key={layer.id}
 					type="button"
+					data-content=""
 					data-layer={layer.id}
 					aria-label={layer.words}
 					aria-pressed={layer.id === getLayer()}
@@ -440,6 +441,7 @@ export function DiscPicture(): SpaElement {
 						<cue-hand>
 							<button
 								type="button"
+								data-content=""
 								aria-label={`Subtitle: ${cue()?.words}`}
 								aria-pressed="true"
 								onClick={() => {

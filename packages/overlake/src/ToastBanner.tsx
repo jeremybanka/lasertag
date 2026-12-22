@@ -40,6 +40,7 @@ export function ToastBanner(
 		>
 			<button
 				type="button"
+				data-content=""
 				tabIndex={getToast().open ? 0 : -1}
 				onClick={() => {
 					setToast(dismissToast)

@@ -41,6 +41,7 @@ export function DeskFold(
 		<desk-fold class={css.class} data-open={isOpen() ? `` : undefined}>
 			<button
 				type="button"
+				data-content=""
 				data-stop=""
 				aria-expanded={isOpen()}
 				aria-controls={bodyId}

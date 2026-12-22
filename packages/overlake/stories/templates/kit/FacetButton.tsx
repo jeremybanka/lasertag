@@ -14,6 +14,7 @@ export function FacetButton(props: {
 	return (
 		<button
 			type="button"
+			data-content=""
 			class={css.class}
 			data-set={props.set ? `` : undefined}
 			aria-label={`${props.name}: ${props.value}`}

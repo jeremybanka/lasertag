@@ -292,6 +292,7 @@ export function DiscTimeline(): SpaElement {
 					<button
 						key={cue.id}
 						type="button"
+						data-content=""
 						data-cue={cue.id}
 						aria-pressed={current() === cue.id}
 						aria-label={`${clock(cue.from)} to ${clock(cue.to)}: ${cue.words}`}
