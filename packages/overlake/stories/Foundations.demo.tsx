@@ -480,7 +480,7 @@ export function Icons(): SpaElement {
 				For a margin, or beside a word: as small as an icon can be, and melted
 				at the corners as a sigil is.
 			</TextBlock>
-			{([undefined, `4px`, `10px`] as const).map((pixel) => (
+			{([undefined, `2px`, `10px`] as const).map((pixel) => (
 				<demo-row key={pixel ?? `own`} style={{ "--pixel": pixel }}>
 					{PIXEL_ICON_NAMES.map((name) => (
 						<PixelIcon key={name} name={name} label={name} />

@@ -128,23 +128,27 @@ test.describe(`signal box`, () => {
 		}
 	})
 
-	/** Where each request on the page in view is, by its id. */
+	/**
+	 * Where each request on the page in view stands, by its id: its line, not
+	 * its own box, which is a hair smaller while it fades in on that line.
+	 */
 	const places = (page: Page): Promise<Record<string, number>> =>
-		page
-			.locator(`signal-page[data-state="in"] signal-row`)
-			.evaluateAll((rows) =>
-				Object.fromEntries(
-					rows.map((row) => [
-						row.getAttribute(`data-id`),
-						Math.round(row.getBoundingClientRect().top),
-					]),
-				),
+		page.locator(`signal-page[data-state="in"]`).evaluate((sheet) => {
+			const { top } = sheet.getBoundingClientRect()
+			return Object.fromEntries(
+				[...sheet.querySelectorAll<HTMLElement>(`signal-row`)].map((row) => [
+					row.dataset[`id`],
+					Math.round(top + row.offsetTop),
+				]),
 			)
+		})
 
 	test(`nothing on the page moves as requests come: they wait, or fill its empty lines`, async ({
 		page,
 	}) => {
 		await open(page, `signal-box`, 1440)
+		// Nothing that was there when it opened arrives.
+		await expect(page.locator(`signal-row[data-fresh]`)).toHaveCount(0)
 		const before = await places(page)
 		const news = page.getByRole(`button`, { name: /^\d+ new$/ })
 		await expect(news).toBeVisible()

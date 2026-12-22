@@ -11,6 +11,7 @@ import { LOG_END } from "./signal-data.ts"
 import { SignalDetail } from "./SignalDetail.tsx"
 import { nextError } from "./SignalErrors.tsx"
 import { SignalLog } from "./SignalLog.tsx"
+import { FRESH } from "./signal-time.ts"
 import { errorsSelector } from "./signal-picture.ts"
 import {
 	arrive,
@@ -60,7 +61,8 @@ const ARRIVAL = 700
  */
 export function SignalBox(props: { live?: boolean }): SpaElement {
 	const live = props.live ?? false
-	resetSignals(1500, live ? Date.now() : LOG_END)
+	// What is there when it is opened did not come just now, and does not arrive.
+	resetSignals(1500, live ? Date.now() - FRESH : LOG_END)
 
 	const getView = useGetter(signalViews.view)
 	const requests = useRecords(signalList)

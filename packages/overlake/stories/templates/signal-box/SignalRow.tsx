@@ -28,8 +28,8 @@ const SLOW = 2000
  * too faint to be read: it is only to be noticed that there is one.
  *
  * The cursor and the open request are drawn as on the desk. One that comes
- * while it is watched swings in on its left edge, as a page of a phone does,
- * on to the line where it stays.
+ * while it is watched fades in and settles outward from its left edge, on to
+ * the line where it stays.
  */
 export function SignalRow(props: { signal: Signal }): SpaElement {
 	const fresh = isFresh(props.signal.at)

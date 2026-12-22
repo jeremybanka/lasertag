@@ -701,8 +701,8 @@ combinations that work.
 `PixelIcon` is for a mark in a margin or beside a word, where a `MetroIcon`
 would be a blur: seven cells by seven, melted together at the corners as a
 sigil is. There is an `error`, a `warning`, a `success` and a `presence`. It
-takes the color of the text around it, and a cell is two pixels of a desk's
-screen, or whatever `--pixel` says.
+takes the color of the text around it, and is seven pixels square: a cell is one
+pixel, or whatever `--pixel` says.
 
 #### Sigils (experimental)
 

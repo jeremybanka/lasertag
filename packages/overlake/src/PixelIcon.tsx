@@ -13,8 +13,8 @@ import css from "./PixelIcon.module.css"
  * It says how something is, and does nothing: `error`, `warning`, `success`,
  * and `presence`, which says only that somebody or something is there.
  *
- * Its color is the color of the text around it. A cell is a whole number of
- * the screen's pixels, two of them on a desk; set `--pixel` for another. With
+ * Its color is the color of the text around it. A cell is one pixel, so it is
+ * seven pixels square; set `--pixel` for a bigger one, in whole pixels. With
  * a `label` it is an image of that, and without one it is decoration.
  */
 export function PixelIcon(props: {

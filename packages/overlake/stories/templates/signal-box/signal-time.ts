@@ -29,7 +29,7 @@ export function spanOf(ms: number): string {
 }
 
 /** How long something counts as just arrived, for drawing it coming in. */
-const FRESH = 1500
+export const FRESH = 1500
 
 /**
  * Whether something came just now. Asked as it is first drawn, so that a line

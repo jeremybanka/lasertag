@@ -119,10 +119,10 @@ signal-row.class {
 		}
 	}
 
-	/* Just arrived: it swings on to its line, once, and no other moves. */
+	/* Just arrived: it settles on to its line, at once, and no other moves. */
 	&[data-fresh] {
 		transform-origin: 0 50%;
-		animation: signal-in var(--duration-enter) var(--ease-enter);
+		animation: signal-in var(--duration-arrive) var(--ease-out-quartic);
 	}
 
 	&[data-cursor] {
@@ -151,7 +151,6 @@ signal-row.class {
 @keyframes signal-in {
 	from {
 		opacity: 0;
-		transform: perspective(var(--perspective))
-			rotateY(calc(var(--turnstile-forward-in-angle) * -1));
+		scale: 0.95;
 	}
 }
