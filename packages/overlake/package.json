@@ -40,7 +40,7 @@
 		"tokens": "node scripts/generate-tokens.node.ts"
 	},
 	"dependencies": {
-		"@librefonts/segnavia": "0.2.1"
+		"@librefonts/segnavia": "0.2.3"
 	},
 	"devDependencies": {
 		"@atom.io/eslint-plugin": "0.2.0",

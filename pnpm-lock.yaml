@@ -342,8 +342,8 @@ importers:
   packages/overlake:
     dependencies:
       '@librefonts/segnavia':
-        specifier: 0.2.1
-        version: 0.2.1
+        specifier: 0.2.3
+        version: 0.2.3
     devDependencies:
       '@atom.io/eslint-plugin':
         specifier: 0.2.0
@@ -1357,8 +1357,8 @@ packages:
   '@kwsites/promise-deferred@1.1.1':
     resolution: {integrity: sha512-GaHYm+c0O9MjZRu0ongGBRbinu8gVAMd2UZjji6jVmqKtZluZnptXGWhz1E8j8D2HJ3f/yMxKAUC0b+57wncIw==}
 
-  '@librefonts/segnavia@0.2.1':
-    resolution: {integrity: sha512-9VqEwCV/J2GDrz0ObhYPj+t3+izryMam4ubxIIsQGYaK8ewI7VN3yG34PiRUkdQaRSzKlXjELpamyDsGjsa79g==}
+  '@librefonts/segnavia@0.2.3':
+    resolution: {integrity: sha512-pjvxAdinIMrq2ZgaUOYpfRCRjrTxpne/vwDyshVGgb7iYNLcp4WKvkeOvLZn3ni7HAuI1hsVfO7z39LRQ2Yc6A==}
 
   '@manypkg/find-root@3.1.0':
     resolution: {integrity: sha512-BcSqCyKhBVZ5YkSzOiheMCV41kqAFptW6xGqYSTjkVTl9XQpr+pqHhwgGCOHQtjDCv7Is6EFyA14Sm5GVbVABA==}
@@ -5978,7 +5978,7 @@ snapshots:
 
   '@kwsites/promise-deferred@1.1.1': {}
 
-  '@librefonts/segnavia@0.2.1': {}
+  '@librefonts/segnavia@0.2.3': {}
 
   '@manypkg/find-root@3.1.0':
     dependencies:
