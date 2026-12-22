@@ -7,6 +7,7 @@ import {
 	useSetter,
 } from "@atom.io/spa"
 
+import { sideways } from "../../src/foundations/keys.ts"
 import type { DragOptions } from "../../src/foundations/press.ts"
 import { drag } from "../../src/foundations/press.ts"
 import type { Binding } from "../../src/foundations/surface.ts"
@@ -14,8 +15,13 @@ import { formDraftAtoms } from "./form-state.ts"
 import css from "./FormNumber.module.css"
 import { reckon } from "./reckon.ts"
 
-/** Down to the left and up to the right, under either hand. */
-const TURNS: Record<string, -1 | 1> = { h: -1, a: -1, l: 1, d: 1 }
+/**
+ * Down to the left and up to the right, under either hand. The arrows to the
+ * sides are not among them: they go through the figure as it is typed.
+ */
+function turnOf(event: KeyboardEvent): -1 | 1 | undefined {
+	return event.key.length === 1 ? sideways(event, `desk`) : undefined
+}
 
 /** The most and the least pixels a pointer goes for one step. */
 const FAR = 6
@@ -146,6 +152,7 @@ export function FormNumber(props: {
 					props.onSettle?.()
 				}}
 				onKeyDown={(event) => {
+					const turn = turnOf(event)
 					if (event.key === `Enter`) {
 						const value = reckon(event.currentTarget.value)
 						if (value !== undefined) change(value)
@@ -161,15 +168,14 @@ export function FormNumber(props: {
 						const way = event.key === `ArrowUp` ? 1 : -1
 						setDraft(undefined)
 						change(props.value + way * step() * (event.shiftKey ? 10 : 1))
-					} else if (event.key.toLowerCase() in TURNS) {
+					} else if (turn !== undefined) {
 						event.preventDefault()
-						const way = TURNS[event.key.toLowerCase()] ?? 1
 						setDraft(undefined)
-						change(props.value + way * step() * (event.shiftKey ? 10 : 1))
+						change(props.value + turn * step() * (event.shiftKey ? 10 : 1))
 					}
 				}}
 				onKeyUp={(event) => {
-					if (event.key.startsWith(`Arrow`) || event.key.toLowerCase() in TURNS)
+					if (event.key.startsWith(`Arrow`) || turnOf(event) !== undefined)
 						props.onSettle?.()
 				}}
 			/>

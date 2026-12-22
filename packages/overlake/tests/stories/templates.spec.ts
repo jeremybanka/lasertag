@@ -210,6 +210,56 @@ test.describe(`dispatch`, () => {
 		)
 	})
 
+	test(`the seals stand in one line down a list, and down each column of a board`, async ({
+		page,
+	}) => {
+		for (const [id, width] of [
+			[`dispatch`, 1440],
+			[`dispatch`, 390],
+			[`dispatch-as-board`, 1440],
+			[`dispatch-as-board`, 834],
+			[`dispatch-as-board`, 390],
+		] as const) {
+			await open(page, id, width)
+			const lines = await page
+				.locator(`dispatch-row`)
+				.first()
+				.locator(`xpath=ancestor::template-frame`)
+				.evaluate((frame) =>
+					[...frame.querySelectorAll(`dispatch-row`)].reduce<
+						Record<string, number[]>
+					>((found, row) => {
+						const list = row.closest(`section`)?.ariaLabel ?? `list`
+						const at = row.querySelector(`row-seal`)?.getBoundingClientRect()
+						found[list] = [
+							...new Set([...(found[list] ?? []), Math.round(at?.x ?? -1)]),
+						]
+						return found
+					}, {}),
+				)
+			for (const [list, places] of Object.entries(lines)) {
+				expect(places.length, `${id} at ${width}, ${list}`).toBe(1)
+			}
+		}
+	})
+
+	test(`when the cursor's issue leaves the view, the cursor is on the one that takes its place`, async ({
+		page,
+	}) => {
+		await open(page, `dispatch`, 1440)
+		const rows = page.locator(`dispatch-row`)
+		for (let down = 0; down < 6; down++) await page.keyboard.press(`j`)
+		const gone = await rows.nth(6).getAttribute(`data-id`)
+		const after = await rows.nth(7).getAttribute(`data-id`)
+		await page.keyboard.press(`t`)
+		await page.keyboard.press(`5`)
+		await expect(page.locator(`dispatch-row[data-id="${gone}"]`)).toHaveCount(0)
+		await expect(rows.nth(6)).toHaveAttribute(`data-id`, after ?? ``)
+		await expect(rows.nth(6)).toHaveAttribute(`data-cursor`, ``)
+		await page.keyboard.press(`j`)
+		await expect(rows.nth(7)).toHaveAttribute(`data-cursor`, ``)
+	})
+
 	test(`the board shows whole columns, and brings the cursor's column into view`, async ({
 		page,
 	}) => {
@@ -284,6 +334,27 @@ test.describe(`dispatch`, () => {
 })
 
 test.describe(`goods yard`, () => {
+	test(`a key said on an open order is done to that order, and is not said while it would be done to others`, async ({
+		page,
+	}) => {
+		await open(page, `goods-yard`, 1440)
+		const rows = page.locator(`ledger-table [data-id]`)
+		const ship = page.locator(`record-sheet button`).first()
+		await rows.nth(0).click()
+		await expect(ship).toHaveText(/f\s*ship it/)
+		// The pointer wanders over another order, and the key is still this one's.
+		await rows.nth(2).hover()
+		await page.keyboard.press(`f`)
+		await expect(rows.nth(0)).toContainText(`shipped`)
+		await expect(rows.nth(2)).toContainText(`ordered`)
+		await rows.nth(2).click({ modifiers: [`Shift`] })
+		await expect(ship.locator(`kbd`)).toHaveCount(0)
+		await page.keyboard.press(`f`)
+		await expect(rows.nth(2)).toContainText(`shipped`)
+		await expect(rows.nth(0)).toContainText(`shipped`)
+		await expect(ship.locator(`kbd`)).toHaveText(`f`)
+	})
+
 	test(`each book keeps its own filters and cursor`, async ({ page }) => {
 		await open(page, `goods-yard`, 1440)
 		await page.getByRole(`button`, { name: `state: any` }).click()

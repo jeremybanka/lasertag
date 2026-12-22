@@ -4,8 +4,12 @@ import { getState, setState } from "atom.io"
 
 import type { KeepKeysOptions } from "../../src/foundations/focus.ts"
 import { keepKeys } from "../../src/foundations/focus.ts"
-import { direction, keyOf, lookup } from "../../src/foundations/keys.ts"
-import { ROLE_KEYS } from "../../src/foundations/commands.ts"
+import { direction, keyOf } from "../../src/foundations/keys.ts"
+import {
+	commandFor,
+	ROLE_KEYS,
+	runCommand,
+} from "../../src/foundations/commands.ts"
 import type { DeskInput, InputBinding } from "../../src/foundations/modality.ts"
 import { trackInput } from "../../src/foundations/modality.ts"
 import type { HoldCause, HoldOptions } from "../../src/foundations/press.ts"
@@ -28,7 +32,6 @@ import {
 	closeHint,
 	cursorRowId,
 	DESK_COMMANDS,
-	deskKey,
 	deskCommandAtom,
 	deskHintAtom,
 	deskHintsAtom,
@@ -51,13 +54,6 @@ import { DeskSpace } from "./DeskSpace.tsx"
 import css from "./DeskWorld.module.css"
 import { RowNote } from "./RowNote.tsx"
 import { StatusLine } from "./StatusLine.tsx"
-
-const KEYED = Object.fromEntries(
-	DESK_COMMANDS.filter(
-		(command) =>
-			deskKey(command).length === 1 || deskKey(command).startsWith(`shift `),
-	).map((command) => [deskKey(command), command] as const),
-)
 
 function datum(element: Element | null, name: string): number | undefined {
 	const value =
@@ -394,7 +390,7 @@ export function DeskWorld(props: { start?: `overview` | `rail` }): SpaElement {
 				const key = keyOf(event)
 				if (key === undefined) return
 				const way = direction(key, `desk`)
-				const command = lookup(event, KEYED)
+				const command = commandFor(event, DESK_COMMANDS)
 				const view = getState(deskViewAtom)
 				const hinted = getState(deskHintAtom).open
 				clearTimeout(rest)
@@ -423,13 +419,10 @@ export function DeskWorld(props: { start?: `overview` | `rail` }): SpaElement {
 				} else if (key === `/` || ROLE_KEYS.palette.includes(key)) {
 					closeHint()
 					setState(deskCommandAtom, { open: true, query: ``, index: 0 })
-				} else if (key === `[` || key === `]`) {
-					turnPivot(key === `]` ? 1 : -1)
-					settle()
 				} else if (command !== undefined) {
 					// Far away there is no row to act on: only the places answer.
-					if (view.zoom === `out` && !/^\d$/.test(key)) return
-					command.run()
+					if (view.zoom === `out` && !command.id.startsWith(`go:`)) return
+					runCommand(command)
 					// A rail that was out stays with the cursor through the act.
 					const stays =
 						hinted && ROW_COMMANDS.includes(command) && showRail(`keys`)

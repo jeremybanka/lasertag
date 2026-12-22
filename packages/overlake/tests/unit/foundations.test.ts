@@ -8,6 +8,7 @@ import {
 	edge,
 	isTyping,
 	keyOf,
+	sideways,
 	lookup,
 	turn,
 } from "../../src/foundations/keys.ts"
@@ -52,6 +53,16 @@ function element(selector: string): { matches: (wanted: string) => boolean } {
 }
 
 void describe(`keys`, () => {
+	void test(`to the sides is a step back or on, and a chord is neither`, () => {
+		assert.equal(sideways(press(`a`), `desk`), -1)
+		assert.equal(sideways(press(`L`, { shiftKey: true }), `desk`), 1)
+		assert.equal(sideways(press(`ArrowRight`), `phone`), 1)
+		assert.equal(sideways(press(`a`), `phone`), undefined)
+		assert.equal(sideways(press(`w`), `desk`), undefined)
+		assert.equal(sideways(press(`a`, { ctrlKey: true }), `desk`), undefined)
+		assert.equal(sideways(press(`d`, { metaKey: true }), `desk`), undefined)
+	})
+
 	void test(`a key is read in lower case, and not at all under Ctrl, Alt or Meta`, () => {
 		assert.equal(keyOf(press(`Z`, { shiftKey: true })), `z`)
 		assert.equal(keyOf(press(`ArrowUp`)), `ArrowUp`)
@@ -336,6 +347,32 @@ void describe(`wheel`, () => {
 		}
 		assert.deepEqual(steps, [1])
 		reader.reset()
+	})
+
+	void test(`a trackpad carries something as far as it goes, and a click is one step`, () => {
+		mock.timers.enable({ apis: [`setTimeout`] })
+		try {
+			const reader = new WheelReader(DESK_WHEEL)
+			let at = 0
+			const carry = (delta: number, timeStamp: number): void => {
+				reader.hear(wheel({ deltaY: delta, timeStamp }))
+				reader.carry(delta, 24, (steps) => (at += steps))
+			}
+			for (let sent = 0; sent < 20; sent++) carry(4, sent * 16)
+			// Eighty pixels, at 24 to a step; what is left over is not a click.
+			mock.timers.tick(200)
+			assert.equal(at, 3)
+			for (let sent = 0; sent < 20; sent++) carry(-4, 1000 + sent * 16)
+			assert.equal(at, 0)
+			carry(100, 2000)
+			assert.equal(at, 1)
+			// Alone, a small event is the click of a wheel nothing else tells of.
+			carry(8, 3000)
+			mock.timers.tick(DESK_WHEEL.lone)
+			assert.equal(at, 2)
+		} finally {
+			mock.timers.reset()
+		}
 	})
 
 	void test(`a small event that nothing follows was a click after all`, () => {

@@ -22,7 +22,8 @@ function idOf(target: EventTarget | null): string | undefined {
  *   button.
  *
  * And what the keys do there: a row they move the cursor to is brought into
- * view, by `reveal` if the list has its own way.
+ * view, by `reveal` if the list has its own way. When the cursor's row leaves
+ * the list, the cursor is on the one that takes its place.
  */
 export function rowEvents(
 	list: RecordList,
@@ -39,6 +40,7 @@ export function rowEvents(
 			row.scrollIntoView({ block: `nearest` })
 		})
 	const getCursor = useGetter(list.cursor)
+	const getShown = useGetter(list.shown)
 	let held: Binding<HoldOptions> | undefined
 	let within: HTMLElement | null = null
 	onCleanup(() => {
@@ -50,6 +52,9 @@ export function rowEvents(
 			`[data-id="${CSS.escape(id)}"]`,
 		)
 		if (row !== null && row !== undefined) reveal(row)
+	})
+	onCommit(getShown, (_, before) => {
+		if (before !== undefined) list.closeUp(before)
 	})
 	return {
 		attach: (element) => {
@@ -67,6 +72,7 @@ export function rowEvents(
 			})
 		},
 		onPointerMove: (event) => {
+			if (event.movementX === 0 && event.movementY === 0) return
 			const id = idOf(event.target)
 			if (id !== undefined) list.point(id)
 		},

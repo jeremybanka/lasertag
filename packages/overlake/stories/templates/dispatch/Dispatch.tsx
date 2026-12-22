@@ -52,8 +52,9 @@ const FIELD_SAID: Record<Field, string> = {
  * - The keys that move go from issue to issue, and across the board. Enter
  *   opens the cursor's issue beside the list.
  * - v picks it; a finger held on a row, or Shift with a press, does too.
- * - t is its status, r its rank and g who it is given to, of what is picked
- *   or else the cursor's issue; a number picks from what is offered.
+ * - t is its status, r its rank and g who it is given to, of what is picked,
+ *   or else the open issue or the cursor's; a number picks from what is
+ *   offered.
  * - b turns the list into a board and back.
  * - / finds an issue by its words; n writes a new one.
  */
@@ -80,7 +81,10 @@ export function Dispatch(props: { layout?: `board` | `list` }): SpaElement {
 		label: more.id,
 		group: `issue`,
 		words: [FIELD_SAID[field], `set`],
-		off: issues.getShown().length === 0 && `there is no issue here`,
+		off:
+			issues.getShown().length === 0 &&
+			opened() === undefined &&
+			`there is no issue here`,
 		run: () => offer(field),
 	})
 	const across = (way: `left` | `right`): Omit<FrameCommand, `label`> => ({

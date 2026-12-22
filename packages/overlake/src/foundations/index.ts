@@ -61,6 +61,7 @@ export {
 	lookup,
 	PHONE_DIRECTIONS,
 	PHONE_TURNS,
+	sideways,
 	turn,
 } from "./keys.ts"
 export type { DismissReason, LayerOptions } from "./layers.ts"

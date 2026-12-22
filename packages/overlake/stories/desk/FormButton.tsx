@@ -12,7 +12,7 @@ import css from "./FormButton.module.css"
  */
 export function FormButton(props: {
 	children?: Children
-	hint?: string
+	hint?: string | undefined
 	variant?: `accent` | `outline`
 	disabled?: boolean
 	onClick?: () => void

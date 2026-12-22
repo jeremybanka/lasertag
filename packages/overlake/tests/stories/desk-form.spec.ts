@@ -230,6 +230,46 @@ test(`choice, number, slider, check and switch answer the keys`, async ({
 	await expect(delays).toBeChecked()
 })
 
+test(`a chord is the browser's, and changes nothing on the form`, async ({
+	page,
+}) => {
+	const delays = page.locator(`input[name="delays"]`)
+	const chosen = fare(page).locator(`[aria-checked="true"]`)
+	for (const chord of [`Control+a`, `Control+d`, `Meta+a`]) {
+		await seats(page).focus()
+		await page.keyboard.press(chord)
+		await expect(seats(page)).toHaveValue(`2`)
+		await fare(page).focus()
+		await page.keyboard.press(chord)
+		await expect(chosen).toHaveText(`standard`)
+		await delays.focus()
+		await page.keyboard.press(chord)
+		await expect(delays).toBeChecked()
+		await chime(page).focus()
+		await page.keyboard.press(chord)
+		await expect(chime(page)).toHaveValue(`6`)
+	}
+})
+
+test(`fingers on a trackpad carry a slider as far as they go`, async ({
+	page,
+}) => {
+	const swipe = (deltaY: number): Promise<void> =>
+		page.locator(`form-slider`).evaluate((slider, by) => {
+			for (let sent = 0; sent < 20; sent++) {
+				slider.dispatchEvent(
+					new WheelEvent(`wheel`, { deltaY: by, cancelable: true }),
+				)
+			}
+		}, deltaY)
+	// Eighty pixels, a third of the way along a slider of ten.
+	await swipe(4)
+	await expect(chime(page)).toHaveValue(`3`)
+	await page.waitForTimeout(200)
+	await swipe(-4)
+	await expect(chime(page)).toHaveValue(`6`)
+})
+
 test(`the wheel steps a slider and turns the calendar's month`, async ({
 	page,
 }) => {

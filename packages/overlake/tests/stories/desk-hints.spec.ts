@@ -316,3 +316,23 @@ test(`what is done to a row is said on that row, and nowhere else`, async ({
 	// The line at the bottom says where the cursor is, and carries no news.
 	await expect(page.locator(`status-line output`)).toHaveCount(0)
 })
+
+test(`every key of a role works, not only the one that is shown`, async ({
+	page,
+}) => {
+	const place = page.locator(`status-place`)
+	await expect(place).toContainText(`1 of 36`)
+	await page.keyboard.press(`Delete`)
+	await expect(place).toContainText(`1 of 35`)
+	await expect(page.locator(`row-note[data-open]`)).toHaveText(`deleted`)
+	for (const [on, back] of [
+		[`PageDown`, `PageUp`],
+		[`]`, `[`],
+		[`e`, `q`],
+	] as const) {
+		await page.keyboard.press(on)
+		await expect(place).toContainText(`flagged`)
+		await page.keyboard.press(back)
+		await expect(place).toContainText(`inbox`)
+	}
+})

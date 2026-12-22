@@ -207,8 +207,8 @@ export function moveCursor(way: `down` | `left` | `right` | `up`): void {
 }
 
 /**
- * Ask the bar to offer a field's choices, for some issues: what is selected,
- * or else the cursor's, unless others are given.
+ * Ask the bar to offer a field's choices, for some issues: those a command is
+ * done to, unless others are given.
  */
 export function offer(field: Field, ids = issueList.acted()): void {
 	if (ids.length > 0) setState(dispatchChoiceAtom, { field, ids })

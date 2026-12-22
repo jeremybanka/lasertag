@@ -9,12 +9,14 @@ import { FormNumber } from "../../desk/FormNumber.tsx"
 import { FormRow } from "../../desk/FormRow.tsx"
 import { Ledger } from "../kit/Ledger.tsx"
 import { Named } from "../kit/Named.tsx"
+import { useRecords } from "../kit/record-list.ts"
 import { RecordSheet } from "../kit/RecordSheet.tsx"
 import { Stars } from "../kit/Stars.tsx"
 import type { Customer, Good, Kind, Order, Review } from "./yard-data.ts"
 import { agoOf, DELIVERY, FREE_FROM, KINDS, moneyOf } from "./yard-data.ts"
 import { sinceOf } from "./YardLedgers.tsx"
 import {
+	BOOKS,
 	saveGood,
 	setOrderState,
 	setReviewState,
@@ -27,6 +29,10 @@ import {
 export function OrderSheet(props: { order: Order }): SpaElement {
 	const getYard = useGetter(yardAtom)
 	const setChoice = useSetter(yardChoiceAtom)
+	const { isActed } = useRecords(BOOKS.orders)
+	// While other orders are selected, the keys are done to those.
+	const key = (name: string): string | undefined =>
+		isActed(props.order.id) ? name : undefined
 	const customer = (): Customer | undefined =>
 		getYard().customers.find((each) => each.id === props.order.customer)
 	const lines = (): {
@@ -100,7 +106,7 @@ export function OrderSheet(props: { order: Order }): SpaElement {
 					{props.order.state === `ordered` ? (
 						<FormButton
 							variant="accent"
-							hint="f"
+							hint={key(`f`)}
 							onClick={() => {
 								setOrderState([props.order.id], `shipped`)
 							}}
@@ -111,7 +117,7 @@ export function OrderSheet(props: { order: Order }): SpaElement {
 					{props.order.state === `shipped` ? (
 						<FormButton
 							variant="accent"
-							hint="f"
+							hint={key(`f`)}
 							onClick={() => {
 								setOrderState([props.order.id], `delivered`)
 							}}
@@ -120,7 +126,7 @@ export function OrderSheet(props: { order: Order }): SpaElement {
 						</FormButton>
 					) : null}
 					<FormButton
-						hint="t"
+						hint={key(`t`)}
 						onClick={() => {
 							setChoice([props.order.id])
 						}}
@@ -322,6 +328,9 @@ export function CustomerSheet(props: { customer: Customer }): SpaElement {
 /** A review, to read in full and let through or turn away. */
 export function ReviewSheet(props: { review: Review }): SpaElement {
 	const getYard = useGetter(yardAtom)
+	const { isActed } = useRecords(BOOKS.reviews)
+	const key = (name: string): string | undefined =>
+		isActed(props.review.id) ? name : undefined
 	const good = (): string =>
 		getYard().goods.find((each) => each.id === props.review.good)?.name ?? ``
 	const by = (): string =>
@@ -341,7 +350,7 @@ export function ReviewSheet(props: { review: Review }): SpaElement {
 				<>
 					<FormButton
 						variant="accent"
-						hint="f"
+						hint={key(`f`)}
 						disabled={props.review.state === `accepted`}
 						onClick={() => {
 							setReviewState([props.review.id], `accepted`)
@@ -350,7 +359,7 @@ export function ReviewSheet(props: { review: Review }): SpaElement {
 						let through
 					</FormButton>
 					<FormButton
-						hint="x"
+						hint={key(`x`)}
 						disabled={props.review.state === `rejected`}
 						onClick={() => {
 							setReviewState([props.review.id], `rejected`)

@@ -1,18 +1,20 @@
 import type { SpaElement } from "@atom.io/spa"
 import { onCleanup, useGetter, useSetter } from "@atom.io/spa"
 
+import { sideways } from "../../src/foundations/keys.ts"
+import { WheelReader, wheelTravel } from "../../src/foundations/wheel.ts"
 import { formNumberAtoms } from "./form-state.ts"
 import css from "./FormSlider.module.css"
 
-/** Down to the left and up to the right, under either hand. */
-const TURNS: Record<string, -1 | 1> = { h: -1, a: -1, l: 1, d: 1 }
+/** How far fingers go on a trackpad to carry it from end to end. */
+const TRAVEL = 240
 
 /**
  * The slider at a desk: the same track that fills with the accent color,
  * thin, with its value printed beside it as a figure. A pointer can be more
  * exact than a thumb, and the wheel more exact again: over the slider one
- * notch is one step, and a mark says so. Left and right step it from the
- * keys.
+ * notch is one step, and a mark says so. Fingers on a trackpad carry it, as
+ * far as they go. Left and right step it from the keys.
  */
 export function FormSlider(props: {
 	name: string
@@ -36,19 +38,21 @@ export function FormSlider(props: {
 	const max = props.max ?? 100
 	const step = props.step ?? 1
 	let slider: HTMLElement | null = null
+	const wheel = new WheelReader()
 
 	const nudge = (steps: number): void => {
 		setValue(Math.min(Math.max(getValue() + steps * step, min), max))
 	}
 	const onWheel = (event: WheelEvent): void => {
 		event.preventDefault()
-		const travel =
-			Math.abs(event.deltaX) > Math.abs(event.deltaY)
-				? event.deltaX
-				: -event.deltaY
-		if (travel !== 0) nudge(travel > 0 ? 1 : -1)
+		const { delta, sideways: across } = wheelTravel(event)
+		if (delta === 0) return
+		wheel.hear(event)
+		// Up is more, though the wheel counts it as less.
+		wheel.carry(across ? delta : -delta, (TRAVEL * step) / (max - min), nudge)
 	}
 	onCleanup(() => {
+		wheel.reset()
 		slider?.removeEventListener(`wheel`, onWheel)
 	})
 
@@ -78,7 +82,7 @@ export function FormSlider(props: {
 					setValue(event.currentTarget.valueAsNumber)
 				}}
 				onKeyDown={(event) => {
-					const turn = TURNS[event.key.toLowerCase()]
+					const turn = sideways(event, `desk`)
 					if (turn === undefined) return
 					event.preventDefault()
 					nudge(turn)

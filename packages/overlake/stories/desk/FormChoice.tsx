@@ -1,18 +1,9 @@
 import type { SpaElement } from "@atom.io/spa"
 import { useGetter, useSetter } from "@atom.io/spa"
 
+import { sideways } from "../../src/foundations/keys.ts"
 import { formTextAtoms } from "./form-state.ts"
 import css from "./FormChoice.module.css"
-
-/** Left and right, under either hand or on the arrows. */
-const TURNS: Record<string, -1 | 1> = {
-	ArrowLeft: -1,
-	h: -1,
-	a: -1,
-	ArrowRight: 1,
-	l: 1,
-	d: 1,
-}
 
 /**
  * A choice of one from a few, with every option in view. On a phone a short
@@ -45,8 +36,7 @@ export function FormChoice(props: {
 			data-stop=""
 			aria-label={props.label}
 			onKeyDown={(event) => {
-				const key = event.key.length === 1 ? event.key.toLowerCase() : event.key
-				const turn = TURNS[key]
+				const turn = sideways(event, `desk`)
 				if (turn === undefined) return
 				event.preventDefault()
 				const at = props.options.indexOf(getChoice())

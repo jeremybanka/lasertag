@@ -1,18 +1,9 @@
 import type { SpaElement } from "@atom.io/spa"
 import { useGetter, useSetter } from "@atom.io/spa"
 
+import { sideways } from "../../src/foundations/keys.ts"
 import { formFlagAtoms } from "./form-state.ts"
 import css from "./FormSwitch.module.css"
-
-/** Off to the left and on to the right, under either hand or on the arrows. */
-const SETS: Record<string, boolean> = {
-	ArrowLeft: false,
-	h: false,
-	a: false,
-	ArrowRight: true,
-	l: true,
-	d: true,
-}
 
 /**
  * The toggle switch at a desk: the same track and thumb at half the size,
@@ -41,12 +32,11 @@ export function FormSwitch(props: {
 						setOn(event.currentTarget.checked)
 					}}
 					onKeyDown={(event) => {
-						const key =
-							event.key.length === 1 ? event.key.toLowerCase() : event.key
-						const set = SETS[key]
-						if (set === undefined) return
+						// Off to the left and on to the right.
+						const way = sideways(event, `desk`)
+						if (way === undefined) return
 						event.preventDefault()
-						setOn(set)
+						setOn(way === 1)
 					}}
 				/>
 				<switch-track>

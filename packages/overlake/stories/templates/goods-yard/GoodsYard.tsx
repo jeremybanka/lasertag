@@ -59,7 +59,8 @@ const ONE: Record<View, string> = {
  * - The keys that move go from row to row, Enter opens, Escape closes.
  * - v picks orders and reviews. f sends an order forward (ordered to shipped
  *   to delivered) and lets a review through; x turns a review away; t sets
- *   an order's state. Each acts on what is picked, or else the cursor.
+ *   an order's state. Each acts on what is picked, or else on
+ *   what is open, or the cursor's.
  * - / finds a record by its words.
  */
 export function GoodsYard(props: { view?: View }): SpaElement {

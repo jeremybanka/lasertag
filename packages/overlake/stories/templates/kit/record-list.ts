@@ -79,6 +79,23 @@ export function recordList<Row extends { id: string }>(config: {
 			if (rows.some((row) => row.id === getState(cursor).id)) return
 			setState(cursor, { id: rows[0]?.id, by: `keys` })
 		},
+		/**
+		 * The rows in view were `before` and have changed. If the cursor's has
+		 * gone, as one that is done with does, the cursor is on the one that has
+		 * taken its place: the next that is left, or the last. It is where the
+		 * reader is looking already, so nothing is scrolled to it.
+		 */
+		closeUp: (before: readonly { id: string }[]): void => {
+			const { id } = getState(cursor)
+			const left = new Set(getState(shown).map((row) => row.id))
+			if (id !== undefined && left.has(id)) return
+			const at = before.findIndex((row) => row.id === id)
+			if (at === -1) return
+			const next =
+				before.slice(at).find((row) => left.has(row.id)) ??
+				before.slice(0, at).findLast((row) => left.has(row.id))
+			setState(cursor, { id: next?.id, by: `pointer` })
+		},
 		/** Open a record, or close it if it is the one that is open. */
 		toggle: (id: string): void => {
 			open(getState(opened) === id ? undefined : id)
@@ -89,12 +106,13 @@ export function recordList<Row extends { id: string }>(config: {
 				now.includes(id) ? now.filter((each) => each !== id) : [...now, id],
 			)
 		},
-		/** What a command is done to: what is picked, or else the cursor's. */
-		acted: (): readonly string[] => {
-			const ids = getState(picked)
-			const { id } = getState(cursor)
-			return ids.length > 0 ? ids : id === undefined ? [] : [id]
-		},
+		/**
+		 * What a command is done to: what is picked, or else the one that is
+		 * open, or else the cursor's. The pointer can wander from what is open
+		 * without anything being done to what it wanders over.
+		 */
+		acted: (): readonly string[] =>
+			actedOf(getState(picked), getState(opened), getState(cursor).id),
 		/** Nothing open or picked, and the cursor on the first. */
 		reset: (): void => {
 			letGo()
@@ -102,6 +120,16 @@ export function recordList<Row extends { id: string }>(config: {
 			setState(cursor, { id: getState(shown)[0]?.id, by: `keys` })
 		},
 	}
+}
+
+function actedOf(
+	picked: readonly string[],
+	opened: string | undefined,
+	cursor: string | undefined,
+): readonly string[] {
+	if (picked.length > 0) return picked
+	const id = opened ?? cursor
+	return id === undefined ? [] : [id]
 }
 
 /** The hint for moving through a list: `w s move`. */
@@ -115,6 +143,11 @@ export function useRecords<Row extends { id: string }>(
 	getCursor: () => Cursor
 	getOpen: () => string | undefined
 	getPicked: () => readonly string[]
+	/**
+	 * Whether commands are done to this record and no other. Only then may a
+	 * button that is about this one name the key of a command.
+	 */
+	isActed: (id: string) => boolean
 	/**
 	 * The commands every list has: `next`, `previous`, `open` and `close`, and
 	 * where records are picked, `select` and `let-go`.
@@ -137,6 +170,10 @@ export function useRecords<Row extends { id: string }>(
 		getCursor,
 		getOpen,
 		getPicked,
+		isActed: (id) => {
+			const ids = actedOf(getPicked(), getOpen(), getCursor().id)
+			return ids.length === 1 && ids[0] === id
+		},
 		commands: ({ one, place, picks = false }) => {
 			const { id } = getCursor()
 			const none = id === undefined && `there is no ${one} here`

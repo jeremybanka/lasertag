@@ -163,6 +163,35 @@ export class WheelReader {
 		}, this.tuning.lone)
 	}
 
+	/**
+	 * Turn the travel of the event just heard into steps, for what is carried
+	 * along rather than turned, as a slider is. Every click of a wheel is a
+	 * step. Fingers on a trackpad make one for each `per` pixels they go, so
+	 * a long swipe goes far and a short one a little way.
+	 */
+	carry(delta: number, per: number, act: (steps: number) => void): void {
+		if (this.clicking) {
+			act((delta > 0 ? 1 : -1) * this.clicks)
+			return
+		}
+		const first = this.swept === 0
+		this.swept += delta
+		const steps = Math.trunc(this.swept / per)
+		if (steps !== 0) {
+			this.swept -= steps * per
+			act(steps)
+			return
+		}
+		// What nothing follows was a click of a wheel this could not recognize.
+		if (!first) return
+		this.lone = setTimeout(() => {
+			const { swept } = this
+			if (Math.abs(swept) < this.tuning.meant) return
+			this.swept = 0
+			act(swept > 0 ? 1 : -1)
+		}, this.tuning.lone)
+	}
+
 	/** Forget the turn in progress. */
 	reset(): void {
 		clearTimeout(this.lone)

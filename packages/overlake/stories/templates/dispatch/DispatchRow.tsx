@@ -15,7 +15,7 @@ import css from "./DispatchRow.module.css"
  * a selection. Whose it is, is their seal, the same one in every list.
  *
  * On a board, where a column is narrow, the line breaks in two: what it
- * is on the first, and the rest under it.
+ * is on the first, and the rest under it, with the seal at the end.
  */
 export function DispatchRow(props: {
 	issue: Issue

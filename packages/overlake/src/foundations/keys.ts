@@ -110,6 +110,19 @@ export function direction(
 	return Object.hasOwn(table, key) ? table[key] : undefined
 }
 
+/**
+ * A press to the left or the right, as a step back or on, for whatever has
+ * only those two ways to go: a choice, a switch, a slider, a fold. A chord is
+ * neither: Control and A selects what is typed, and turns nothing.
+ */
+export function sideways(
+	event: KeyPress,
+	surface: Surface,
+): -1 | 1 | undefined {
+	const way = direction(keyOf(event) ?? ``, surface)
+	return way === `left` ? -1 : way === `right` ? 1 : undefined
+}
+
 /** A page back or a page on: a pivot, a month, a group of a list. */
 export const PHONE_TURNS: Readonly<Record<string, -1 | 1>> = {
 	PageUp: -1,
