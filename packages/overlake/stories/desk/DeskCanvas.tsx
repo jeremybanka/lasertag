@@ -16,9 +16,9 @@ import {
 	toggleCanvasGrid,
 	undoCanvas,
 } from "./canvas-state.ts"
-import type { DeskCommand } from "./desk-state.ts"
 import { commandFor } from "../../src/foundations/index.ts"
 import { NoiseGrain } from "../../src/NoiseGrain.tsx"
+import type { Command } from "../../src/foundations/index.ts"
 import { SkyWindow } from "../../src/SkyWindow.tsx"
 import css from "./DeskCanvas.module.css"
 import type { HintPlates } from "./hint-placement.ts"
@@ -109,14 +109,14 @@ export function DeskCanvas(props: { start?: `hints` }): SpaElement {
 		return hint.open ? hint.at : pointer
 	}
 	/** Whatever a key does, the hints it was found by have done their work. */
-	const closing = (command: DeskCommand): DeskCommand => ({
+	const closing = (command: Command): Command => ({
 		...command,
 		run: () => {
 			command.run()
 			closeCanvasHint()
 		},
 	})
-	const commands: DeskCommand[] = [
+	const commands: Command[] = [
 		{
 			id: `flag`,
 			label: `flag`,
@@ -144,7 +144,7 @@ export function DeskCanvas(props: { start?: `hints` }): SpaElement {
 		{ id: `grid`, label: `grid`, keys: [`g`], run: toggleCanvasGrid },
 	].map(closing)
 	/** Those with a key, but no hint at the pointer: they are not of a place. */
-	const keyed: DeskCommand[] = [
+	const keyed: Command[] = [
 		...commands,
 		closing({ id: `undo`, label: `undo`, role: `undo`, run: undoCanvas }),
 		closing({ id: `redo`, label: `redo`, role: `redo`, run: redoCanvas }),

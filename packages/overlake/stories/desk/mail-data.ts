@@ -1,7 +1,7 @@
 /* cspell:disable -- invented people, places, songs and stops */
 
 /** One line of a timetable: a figure, a name, a remark, and a figure. */
-export type DeskRowData = {
+export type MailRow = {
 	id: string
 	lead: string
 	primary: string
@@ -11,23 +11,6 @@ export type DeskRowData = {
 	unread: boolean
 	/** Whether `primary` is someone, who then has a seal beside the name. */
 	someone: boolean
-}
-
-/** One view a column can turn to: a list, or the part of one that is marked. */
-export type DeskPivot = {
-	name: string
-	list: string
-	only?: `flagged` | `unread`
-}
-
-type DeskColumnPlan = { weight: number; pivots: DeskPivot[] }
-
-/** A place on the desk. */
-export type DeskSpacePlan = {
-	name: string
-	count: string
-	news: [front: string, back: string]
-	columns: DeskColumnPlan[]
 }
 
 const PEOPLE = [
@@ -286,7 +269,7 @@ function list(
 	name: string,
 	count: number,
 	line: (index: number) => Line,
-): DeskRowData[] {
+): MailRow[] {
 	return Array.from({ length: count }, (_, index) => {
 		const [lead, primary, secondary, tail] = line(index)
 		return {
@@ -303,7 +286,7 @@ function list(
 }
 
 /** Every list on the desk, by name. */
-export const DESK_LISTS: Record<string, DeskRowData[]> = {
+export const MAIL_LISTS = {
 	inbox: list(`inbox`, 36, (i) => [
 		clock(17 * 60 + 52 - i * 23),
 		pick(PEOPLE, i, 5),
@@ -451,270 +434,3 @@ export const DESK_LISTS: Record<string, DeskRowData[]> = {
 		`${1 + ((i * 7) % 40)} MB`,
 	]),
 }
-
-/** The desk: nine places, three across and three down. */
-export const DESK_SPACES: DeskSpacePlan[] = [
-	{
-		name: `mail`,
-		count: `7 unread`,
-		news: [`Ana Ferreira: Prints for six`, `Kofi Mensah: Invoice 2041`],
-		columns: [
-			{
-				weight: 5,
-				pivots: [
-					{ name: `inbox`, list: `inbox` },
-					{ name: `flagged`, list: `inbox`, only: `flagged` },
-					{ name: `unread`, list: `inbox`, only: `unread` },
-					{ name: `sent`, list: `sent` },
-					{ name: `drafts`, list: `drafts` },
-				],
-			},
-			{
-				weight: 3,
-				pivots: [
-					{ name: `attachments`, list: `attachments` },
-					{ name: `flagged`, list: `attachments`, only: `flagged` },
-				],
-			},
-			{
-				weight: 3,
-				pivots: [
-					{ name: `senders`, list: `senders` },
-					{ name: `groups`, list: `groups` },
-				],
-			},
-		],
-	},
-	{
-		name: `people`,
-		count: `21 people`,
-		news: [`Lin Wei posted 3 photos`, `Priya Raman is at Harbour Street`],
-		columns: [
-			{
-				weight: 4,
-				pivots: [
-					{ name: `all`, list: `people` },
-					{ name: `flagged`, list: `people`, only: `flagged` },
-					{ name: `groups`, list: `groups` },
-				],
-			},
-			{
-				weight: 4,
-				pivots: [
-					{ name: `what's new`, list: `news` },
-					{ name: `unread`, list: `news`, only: `unread` },
-				],
-			},
-			{
-				weight: 3,
-				pivots: [
-					{ name: `invitations`, list: `invitations` },
-					{ name: `today`, list: `today` },
-				],
-			},
-		],
-	},
-	{
-		name: `calendar`,
-		count: `14 today`,
-		news: [`Design review in 15 minutes`, `Press check, 14:30, Room 4`],
-		columns: [
-			{
-				weight: 4,
-				pivots: [
-					{ name: `today`, list: `today` },
-					{ name: `week`, list: `week` },
-					{ name: `flagged`, list: `week`, only: `flagged` },
-				],
-			},
-			{
-				weight: 4,
-				pivots: [
-					{ name: `tasks`, list: `tasks` },
-					{ name: `flagged`, list: `tasks`, only: `flagged` },
-					{ name: `done`, list: `done` },
-				],
-			},
-			{
-				weight: 3,
-				pivots: [{ name: `invitations`, list: `invitations` }],
-			},
-		],
-	},
-	{
-		name: `messages`,
-		count: `5 unread`,
-		news: [`Ana: are we still on for six?`, `Kofi: bring the proofs`],
-		columns: [
-			{
-				weight: 5,
-				pivots: [
-					{ name: `threads`, list: `news` },
-					{ name: `unread`, list: `news`, only: `unread` },
-					{ name: `flagged`, list: `news`, only: `flagged` },
-				],
-			},
-			{
-				weight: 3,
-				pivots: [
-					{ name: `people`, list: `people` },
-					{ name: `groups`, list: `groups` },
-				],
-			},
-			{
-				weight: 3,
-				pivots: [
-					{ name: `shared`, list: `attachments` },
-					{ name: `files`, list: `files` },
-				],
-			},
-		],
-	},
-	{
-		name: `departures`,
-		count: `40 leaving`,
-		news: [`18:01 Northgate, platform 2`, `Line 7: shorter trains this week`],
-		columns: [
-			{
-				weight: 5,
-				pivots: [
-					{ name: `departures`, list: `departures` },
-					{ name: `arrivals`, list: `arrivals` },
-					{ name: `watched`, list: `departures`, only: `flagged` },
-				],
-			},
-			{
-				weight: 4,
-				pivots: [
-					{ name: `lines`, list: `lines` },
-					{ name: `stops`, list: `stops` },
-				],
-			},
-			{
-				weight: 3,
-				pivots: [
-					{ name: `alerts`, list: `alerts` },
-					{ name: `unread`, list: `alerts`, only: `unread` },
-				],
-			},
-		],
-	},
-	{
-		name: `music`,
-		count: `38 songs`,
-		news: [`Slow Signal · The Wayfinders`, `Next: Paper Lanterns`],
-		columns: [
-			{
-				weight: 5,
-				pivots: [
-					{ name: `songs`, list: `songs` },
-					{ name: `albums`, list: `albums` },
-					{ name: `loved`, list: `songs`, only: `flagged` },
-				],
-			},
-			{
-				weight: 3,
-				pivots: [
-					{ name: `queue`, list: `queue` },
-					{ name: `playlists`, list: `playlists` },
-				],
-			},
-			{
-				weight: 3,
-				pivots: [
-					{ name: `playlists`, list: `playlists` },
-					{ name: `albums`, list: `albums` },
-				],
-			},
-		],
-	},
-	{
-		name: `notes`,
-		count: `24 notes`,
-		news: [`Timetable grid, edited today`, `Questions for the printer`],
-		columns: [
-			{
-				weight: 5,
-				pivots: [
-					{ name: `notes`, list: `notes` },
-					{ name: `flagged`, list: `notes`, only: `flagged` },
-				],
-			},
-			{
-				weight: 3,
-				pivots: [
-					{ name: `tasks`, list: `tasks` },
-					{ name: `done`, list: `done` },
-				],
-			},
-			{
-				weight: 3,
-				pivots: [
-					{ name: `files`, list: `files` },
-					{ name: `attachments`, list: `attachments` },
-				],
-			},
-		],
-	},
-	{
-		name: `files`,
-		count: `16 files`,
-		news: [`timetable-v7.pdf, saved 17:40`, `route-map.svg, shared with Lin`],
-		columns: [
-			{
-				weight: 5,
-				pivots: [
-					{ name: `recent`, list: `files` },
-					{ name: `attachments`, list: `attachments` },
-					{ name: `flagged`, list: `files`, only: `flagged` },
-				],
-			},
-			{
-				weight: 3,
-				pivots: [
-					{ name: `projects`, list: `tasks` },
-					{ name: `done`, list: `done` },
-				],
-			},
-			{
-				weight: 3,
-				pivots: [
-					{ name: `shared with`, list: `senders` },
-					{ name: `groups`, list: `groups` },
-				],
-			},
-		],
-	},
-	{
-		name: `trips`,
-		count: `2 this week`,
-		news: [`Fri 08:12 to Northgate, Line 7`, `Tue: Airport, platform 4`],
-		columns: [
-			{
-				weight: 5,
-				pivots: [
-					{ name: `arrivals`, list: `arrivals` },
-					{ name: `watched`, list: `arrivals`, only: `flagged` },
-					{ name: `departures`, list: `departures` },
-				],
-			},
-			{
-				weight: 3,
-				pivots: [
-					{ name: `stops`, list: `stops` },
-					{ name: `lines`, list: `lines` },
-				],
-			},
-			{
-				weight: 3,
-				pivots: [
-					{ name: `alerts`, list: `alerts` },
-					{ name: `this week`, list: `week` },
-				],
-			},
-		],
-	},
-]
-
-/** Places across the desk; the rest follows from how many there are. */
-export const DESK_ACROSS = 3

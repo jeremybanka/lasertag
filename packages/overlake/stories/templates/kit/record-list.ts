@@ -1,6 +1,7 @@
-import { useGetter } from "@atom.io/spa"
+import type { SpaElement } from "@atom.io/spa"
+import { onCleanup, useDisposal, useGetter } from "@atom.io/spa"
 import type { ReadableToken } from "atom.io"
-import { atom, getState, setState } from "atom.io"
+import { atom, atomFamily, getState, setState } from "atom.io"
 
 import type { FrameCommand, FrameHint } from "./frame-state.ts"
 
@@ -34,12 +35,65 @@ export function recordList<Row extends { id: string }>(config: {
 	const cursor = atom<Cursor>({
 		key: `${key}Cursor`,
 		default: { id: undefined, by: `keys` },
+		effects: [
+			({ onSet }) => {
+				onSet(({ oldValue, newValue }) => {
+					move(isCursor, oldValue?.id, newValue.id)
+				})
+			},
+		],
 	})
 	const opened = atom<string | undefined>({
 		key: `${key}Open`,
 		default: undefined,
+		effects: [
+			({ onSet }) => {
+				onSet(({ oldValue, newValue }) => {
+					move(isOpen, oldValue, newValue)
+				})
+			},
+		],
 	})
-	const picked = atom<string[]>({ key: `${key}Picked`, default: [] })
+	const picked = atom<string[]>({
+		key: `${key}Picked`,
+		default: [],
+		effects: [
+			({ onSet }) => {
+				onSet(({ oldValue = [], newValue }) => {
+					const now = new Set(newValue)
+					for (const id of oldValue)
+						if (!now.has(id)) setState(isPicked, id, false)
+					for (const id of now) setState(isPicked, id, true)
+				})
+			},
+		],
+	})
+	/**
+	 * The same three, as each record has them: for its row to read, by
+	 * `useRow`. They follow the three above, whoever sets those, so a move of
+	 * the cursor is news to two rows and not to the whole list.
+	 */
+	const isCursor = atomFamily<boolean, string>({
+		key: `${key}IsCursor`,
+		default: (id) => getState(cursor).id === id,
+	})
+	const isOpen = atomFamily<boolean, string>({
+		key: `${key}IsOpen`,
+		default: (id) => getState(opened) === id,
+	})
+	const isPicked = atomFamily<boolean, string>({
+		key: `${key}IsPicked`,
+		default: (id) => getState(picked).includes(id),
+	})
+	const move = (
+		flag: typeof isCursor,
+		from: string | undefined,
+		to: string | undefined,
+	): void => {
+		if (from === to) return
+		if (from !== undefined) setState(flag, from, false)
+		if (to !== undefined) setState(flag, to, true)
+	}
 
 	const open = (id: string | undefined): void => {
 		setState(opened, id)
@@ -58,6 +112,11 @@ export function recordList<Row extends { id: string }>(config: {
 		cursor,
 		opened,
 		picked,
+		isCursor,
+		isOpen,
+		isPicked,
+		/** How many rows are reading each record's: `useRow` counts them. */
+		readers: new Map<string, number>(),
 		open,
 		put,
 		letGo,
@@ -130,6 +189,70 @@ function actedOf(
 	if (picked.length > 0) return picked
 	const id = opened ?? cursor
 	return id === undefined ? [] : [id]
+}
+
+/**
+ * What a row needs to know of the list it is in, and no more: whether the
+ * cursor is on it, and whether it is open or picked. A row that reads these is
+ * drawn again when its own change, and not when another's do.
+ */
+export function useRow(
+	list: RecordList,
+	id: string,
+): {
+	isCursor: () => boolean
+	isOpen: () => boolean
+	isPicked: () => boolean
+} {
+	const dispose = useDisposal()
+	// A record that changes places has two rows for a moment, so the last of
+	// them to go puts its states away.
+	list.readers.set(id, (list.readers.get(id) ?? 0) + 1)
+	onCleanup(() => {
+		const left = (list.readers.get(id) ?? 1) - 1
+		if (left > 0) {
+			list.readers.set(id, left)
+			return
+		}
+		list.readers.delete(id)
+		for (const flag of [list.isCursor, list.isOpen, list.isPicked])
+			dispose(flag, id)
+	})
+	return {
+		isCursor: useGetter(list.isCursor, id),
+		isOpen: useGetter(list.isOpen, id),
+		isPicked: useGetter(list.isPicked, id),
+	}
+}
+
+/**
+ * Draws the rows of a list so that only those whose records have changed are
+ * drawn again. A record that is the same object keeps its element, frozen,
+ * and spa leaves the row of a frozen element as it is; what the row reads for
+ * itself, as with `useRow`, still changes it.
+ *
+ * ```tsx
+ * const draw = drawRows(SignalRow, (signal: Signal) => ({ signal }))
+ * // …
+ * {getShown().map(draw)}
+ * ```
+ */
+export function drawRows<Row extends { id: string }, Props extends object>(
+	Component: (props: Props) => SpaElement,
+	propsOf: (row: Row) => Props,
+): (row: Row) => SpaElement {
+	const drawn = new WeakMap<Row, SpaElement>()
+	return (row) => {
+		const known = drawn.get(row)
+		if (known !== undefined) return known
+		// Not written as JSX, whose `key` makes props that cannot be frozen.
+		const element: SpaElement = Object.freeze({
+			type: Component as SpaElement[`type`],
+			props: Object.freeze({ ...propsOf(row), key: row.id }),
+		})
+		drawn.set(row, element)
+		return element
+	}
 }
 
 /** The hint for moving through a list: `w s move`. */

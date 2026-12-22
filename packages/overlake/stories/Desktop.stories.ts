@@ -4,6 +4,7 @@ import {
 	Canvas,
 	Controls,
 	DateField,
+	Music,
 	Overview,
 	Rail,
 	Workbench,
@@ -16,6 +17,7 @@ export default meta
 
 export const Desk = stage(Workbench)
 export const ZoomedOut = stage(Overview)
+export const AnotherDesk = stage(Music)
 export const ActionRail = stage(Rail)
 export const PointerHints = stage(Canvas)
 export const ControlSet = stage(Controls)

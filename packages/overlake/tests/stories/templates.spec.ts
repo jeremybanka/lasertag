@@ -180,6 +180,42 @@ test.describe(`signal box`, () => {
 		expect((await view()).last).toBeGreaterThan(5)
 	})
 
+	test(`moving the cursor changes the row it leaves and the row it goes to, and no other`, async ({
+		page,
+	}) => {
+		await open(page, `signal-box-still`, 1440)
+		await page.keyboard.press(`j`)
+		await expect(page.locator(`signal-row[data-cursor]`)).toHaveAttribute(
+			`aria-posinset`,
+			`2`,
+		)
+		// Whatever is changed in the list from here on, until it is asked.
+		await page.locator(`signal-list > ol`).evaluate((list) => {
+			const changed = new Set<Node>()
+			new MutationObserver((changes) => {
+				for (const { target } of changes)
+					if (target !== list) changed.add(target)
+				const count = String(changed.size)
+				if (list.getAttribute(`data-changed`) !== count)
+					list.setAttribute(`data-changed`, count)
+			}).observe(list, {
+				subtree: true,
+				childList: true,
+				characterData: true,
+				attributes: true,
+			})
+		})
+		await page.keyboard.press(`j`)
+		await expect(page.locator(`signal-row[data-cursor]`)).toHaveAttribute(
+			`aria-posinset`,
+			`3`,
+		)
+		await expect(page.locator(`signal-list > ol`)).toHaveAttribute(
+			`data-changed`,
+			`2`,
+		)
+	})
+
 	test(`live, what arrives while the reader is scrolled away is counted, not pushed in front of them`, async ({
 		page,
 	}) => {

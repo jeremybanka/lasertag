@@ -1,8 +1,9 @@
 import type { SpaElement } from "@atom.io/spa"
 
 import { SigilMark } from "../../src/SigilMark.tsx"
-import type { DeskRowData } from "./desk-data.ts"
-import { columnKey, rowElementId } from "./desk-state.ts"
+import { useRow } from "../templates/kit/record-list.ts"
+import type { DeskColumnState } from "./desk.ts"
+import type { DeskRowLine } from "./desk-list.ts"
 import css from "./DeskRow.module.css"
 
 /**
@@ -24,30 +25,23 @@ import css from "./DeskRow.module.css"
  * has no id for anything to find it by.
  */
 export function DeskRow(props: {
-	row: DeskRowData
-	space: number
-	column: number
-	index: number
-	cursor: boolean
-	selected: boolean
-	ghost?: boolean
+	row: DeskRowLine
+	/** The column it is in; a ghost, which is only to be looked at, has none. */
+	in?: { state: DeskColumnState; isFocused: () => boolean }
+	/** Whether a ghost is selected. A row knows for itself. */
+	selected?: boolean
 }): SpaElement {
+	const state = props.in?.state
+	const own = state && useRow(state.records, props.row.id)
 	return (
 		<desk-row
 			class={css.class}
 			role="option"
-			id={
-				props.ghost
-					? undefined
-					: rowElementId(columnKey(props.space, props.column), props.row.id)
-			}
-			aria-selected={props.selected}
-			data-cursor={props.cursor ? `` : undefined}
+			id={state?.rowId(props.row.id)}
+			aria-selected={own?.isPicked() ?? props.selected ?? false}
+			data-cursor={own?.isCursor() && props.in?.isFocused() ? `` : undefined}
 			data-flagged={props.row.flagged ? `` : undefined}
 			data-unread={props.row.unread ? `` : undefined}
-			data-space={props.space}
-			data-column={props.column}
-			data-index={props.index}
 			data-id={props.row.id}
 		>
 			<row-mark />

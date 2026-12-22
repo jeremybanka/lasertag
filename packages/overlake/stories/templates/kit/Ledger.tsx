@@ -2,7 +2,7 @@ import type { Children, SpaElement } from "@atom.io/spa"
 
 import css from "./Ledger.module.css"
 import type { RecordList } from "./record-list.ts"
-import { useRecords } from "./record-list.ts"
+import { drawRows, useRecords, useRow } from "./record-list.ts"
 import { rowEvents } from "./row-events.ts"
 
 /** How a cell's figure reads: softer, stronger, or in a warning color. */
@@ -57,6 +57,32 @@ export function Ledger<Row extends { id: string }>(props: {
 			.filter((column) => column.wide !== true)
 			.map((column) => column.width)
 			.join(` `)
+	/** One record. What it is shown as is its columns' to say. */
+	const LedgerRow = (own: { row: Row }): SpaElement => {
+		const state = props.list && useRow(props.list, own.row.id)
+		return (
+			<li
+				id={`${props.label}-${own.row.id}`}
+				role={state === undefined ? undefined : `option`}
+				aria-selected={state?.isPicked()}
+				data-id={own.row.id}
+				data-cursor={state?.isCursor() ? `` : undefined}
+				data-open={state?.isOpen() ? `` : undefined}
+			>
+				{props.columns.map((column) => (
+					<span
+						key={column.name}
+						data-align={column.align}
+						data-wide={column.wide ? `` : undefined}
+						data-tone={column.tone?.(own.row)}
+					>
+						{column.cell(own.row)}
+					</span>
+				))}
+			</li>
+		)
+	}
+	const draw = drawRows(LedgerRow, (row: Row) => ({ row }))
 	return (
 		<ledger-table
 			class={css.class}
@@ -90,31 +116,7 @@ export function Ledger<Row extends { id: string }>(props: {
 						</span>
 					))}
 				</li>
-				{rows().map((row) => {
-					const { id } = row
-					return (
-						<li
-							key={id}
-							id={`${props.label}-${id}`}
-							role={list === undefined ? undefined : `option`}
-							aria-selected={list?.getPicked().includes(id)}
-							data-id={id}
-							data-cursor={cursor() === id ? `` : undefined}
-							data-open={list?.getOpen() === id ? `` : undefined}
-						>
-							{props.columns.map((column) => (
-								<span
-									key={column.name}
-									data-align={column.align}
-									data-wide={column.wide ? `` : undefined}
-									data-tone={column.tone?.(row)}
-								>
-									{column.cell(row)}
-								</span>
-							))}
-						</li>
-					)
-				})}
+				{rows().map(draw)}
 			</ol>
 			{rows().length === 0 ? (
 				<p>{props.empty ?? `Nothing matches. Take a filter off.`}</p>

@@ -1,6 +1,8 @@
 import type { SpaElement } from "@atom.io/spa"
 
+import { useRow } from "../kit/record-list.ts"
 import type { Signal } from "./signal-data.ts"
+import { signalList } from "./signal-state.ts"
 import css from "./SignalRow.module.css"
 
 const CLOCK = new Intl.DateTimeFormat(`en-GB`, {
@@ -44,21 +46,20 @@ const SLOW = 2000
 export function SignalRow(props: {
 	signal: Signal
 	/** Its place in the whole log, from 1, of which only a part is drawn. */
-	place: number
-	of: number
-	cursor: boolean
-	open: boolean
+	getPlace: () => number
+	getCount: () => number
 	fresh: boolean
 }): SpaElement {
+	const { isCursor, isOpen } = useRow(signalList, props.signal.id)
 	const share = Math.min(1, props.signal.latency / LONGEST)
 	return (
 		<signal-row
 			class={css.class}
 			role="option"
 			id={`signal-${props.signal.id}`}
-			aria-selected={props.open}
-			aria-posinset={props.place}
-			aria-setsize={props.of}
+			aria-selected={isOpen()}
+			aria-posinset={props.getPlace()}
+			aria-setsize={props.getCount()}
 			data-id={props.signal.id}
 			data-fault={
 				props.signal.status >= 500
@@ -68,7 +69,7 @@ export function SignalRow(props: {
 						: undefined
 			}
 			data-slow={props.signal.latency >= SLOW ? `` : undefined}
-			data-cursor={props.cursor ? `` : undefined}
+			data-cursor={isCursor() ? `` : undefined}
 			data-fresh={props.fresh ? `` : undefined}
 		>
 			<time>{clockOf(props.signal.at)}</time>

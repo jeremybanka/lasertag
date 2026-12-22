@@ -31,7 +31,7 @@ const AT_TOP = 4
  * does, however often it changes.
  *
  * Its rows are all one height, whatever that is: they are measured. If its
- * first child is not a row, it is the list's heading, held at the top.
+ * first child is not a row or a gap, it is the list's heading, held at the top.
  *
  * The reader keeps their place. Away from the top, the row they have reached
  * stays where it is when others go in above it, and when rows change height
@@ -43,8 +43,10 @@ export function rowWindow<Row extends { id: string }>(
 	attach: (element: HTMLElement | null) => void
 	/** For the list's own `onScroll`. */
 	onScroll: () => void
-	/** The rows to draw, each with its place in the whole list, from 0. */
-	drawn: () => { row: Row; index: number }[]
+	/** The rows to draw. */
+	drawn: () => Row[]
+	/** Where one of those is in the whole list, from 1. */
+	placeOf: (id: string) => number
 	/** How tall the space for the rows before and after those is. */
 	before: () => string
 	after: () => string
@@ -74,7 +76,9 @@ export function rowWindow<Row extends { id: string }>(
 		list?.querySelector(`[data-id]`)?.getBoundingClientRect().height ?? 0
 	const heightOfHead = (): number => {
 		const head = list?.firstElementChild
-		return head instanceof HTMLElement && head.dataset[`id`] === undefined
+		return head instanceof HTMLElement &&
+			head.dataset[`id`] === undefined &&
+			head.localName !== `list-gap`
 			? head.getBoundingClientRect().height
 			: 0
 	}
@@ -95,6 +99,14 @@ export function rowWindow<Row extends { id: string }>(
 		)
 	}
 	const onScroll = (): void => {
+		const known = getDrawn().height
+		const measured = heightOfRow()
+		// Rows that have changed height are the window's doing, not the reader's:
+		// a list cut short scrolls by itself, and the reader is put back.
+		if (known > 0 && measured > 0 && measured !== known) {
+			keepPlace()
+			return
+		}
 		draw()
 		const { height } = getDrawn()
 		if (list === null || height === 0 || atTop()) {
@@ -135,9 +147,14 @@ export function rowWindow<Row extends { id: string }>(
 		onScroll,
 		drawn: () => {
 			const { from, to } = range()
-			return getRows()
-				.slice(from, to)
-				.map((row, index) => ({ row, index: from + index }))
+			return getRows().slice(from, to)
+		},
+		placeOf: (id) => {
+			const { from, to } = range()
+			const rows = getRows()
+			let at = from
+			while (at < to && rows[at]?.id !== id) at++
+			return at + 1
 		},
 		before: () => `${range().from * range().height}px`,
 		after: () => `${(getRows().length - range().to) * range().height}px`,

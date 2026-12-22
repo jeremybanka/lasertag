@@ -2,9 +2,10 @@ import type { SpaElement } from "@atom.io/spa"
 import { onCommit, useGetter } from "@atom.io/spa"
 import { setState } from "atom.io"
 
-import { useRecords } from "../kit/record-list.ts"
+import { drawRows, useRecords } from "../kit/record-list.ts"
 import { rowEvents } from "../kit/row-events.ts"
 import { rowWindow } from "../kit/row-window.ts"
+import type { Signal } from "./signal-data.ts"
 import { signalList, signalSeenAtom } from "./signal-state.ts"
 import css from "./SignalList.module.css"
 import { SignalRow } from "./SignalRow.tsx"
@@ -26,9 +27,15 @@ const FRESH = 1500
  * bring it into view. A press, or Enter, opens a request beside the list.
  */
 export function SignalList(): SpaElement {
-	const { getShown, getCursor, getOpen } = useRecords(signalList)
+	const { getShown, getCursor } = useRecords(signalList)
 	const getSeen = useGetter(signalSeenAtom)
 	const rows = rowWindow(getShown)
+	const draw = drawRows(SignalRow, (signal: Signal) => ({
+		signal,
+		getPlace: () => rows.placeOf(signal.id),
+		getCount: () => getShown().length,
+		fresh: Date.now() - signal.at < FRESH,
+	}))
 	const events = rowEvents(signalList, { reveal: rows.reveal })
 
 	const newest = (): number => getShown()[0]?.at ?? 0
@@ -81,17 +88,7 @@ export function SignalList(): SpaElement {
 					<span data-of="region">at</span>
 				</li>
 				<list-gap style={{ height: rows.before() }} />
-				{rows.drawn().map(({ row: signal, index }) => (
-					<SignalRow
-						key={signal.id}
-						signal={signal}
-						place={index + 1}
-						of={getShown().length}
-						cursor={getCursor().id === signal.id}
-						open={getOpen() === signal.id}
-						fresh={Date.now() - signal.at < FRESH}
-					/>
-				))}
+				{rows.drawn().map(draw)}
 				<list-gap style={{ height: rows.after() }} />
 			</ol>
 			{unseen() > 0 ? (

@@ -2,11 +2,14 @@ import type { SpaElement } from "@atom.io/spa"
 import { onCleanup, useGetter } from "@atom.io/spa"
 import { atom, setState } from "atom.io"
 
-import { useRecords } from "../kit/record-list.ts"
+import { drawRows, useRecords } from "../kit/record-list.ts"
 import { rowEvents } from "../kit/row-events.ts"
+import type { Issue } from "./dispatch-data.ts"
 import { groupsShown, issueList } from "./dispatch-state.ts"
 import css from "./DispatchBoard.module.css"
 import { DispatchRow } from "./DispatchRow.tsx"
+
+const draw = drawRows(DispatchRow, (issue: Issue) => ({ issue, board: true }))
 
 /** How many whole columns the board has room for, from its own width. */
 const boardRoomAtom = atom<number>({ key: `dispatchBoardRoom`, default: 4 })
@@ -24,7 +27,7 @@ const STEPS = [41, 60, 79]
  * the pair of columns on the desk does.
  */
 export function DispatchBoard(): SpaElement {
-	const { getShown, getCursor, getOpen, getPicked } = useRecords(issueList)
+	const { getShown, getCursor } = useRecords(issueList)
 	const getRoom = useGetter(boardRoomAtom)
 	const rows = rowEvents(issueList, { picks: true })
 	let observer: ResizeObserver | undefined
@@ -77,16 +80,7 @@ export function DispatchBoard(): SpaElement {
 					<ol role="listbox" aria-label={status} aria-multiselectable="true">
 						{getShown()
 							.filter((issue) => issue.status === status)
-							.map((issue) => (
-								<DispatchRow
-									key={issue.id}
-									issue={issue}
-									board
-									cursor={getCursor().id === issue.id}
-									open={getOpen() === issue.id}
-									selected={getPicked().includes(issue.id)}
-								/>
-							))}
+							.map(draw)}
 					</ol>
 				</section>
 			))}

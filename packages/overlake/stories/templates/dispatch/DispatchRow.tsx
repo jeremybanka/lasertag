@@ -1,8 +1,10 @@
 import type { SpaElement } from "@atom.io/spa"
 
 import { SigilMark } from "../../../src/SigilMark.tsx"
+import { useRow } from "../kit/record-list.ts"
 import type { Issue } from "./dispatch-data.ts"
 import { dayOf, TODAY } from "./dispatch-data.ts"
+import { issueList } from "./dispatch-state.ts"
 import css from "./DispatchRow.module.css"
 
 /**
@@ -19,11 +21,9 @@ import css from "./DispatchRow.module.css"
  */
 export function DispatchRow(props: {
 	issue: Issue
-	cursor: boolean
-	selected: boolean
-	open: boolean
 	board?: boolean
 }): SpaElement {
+	const { isCursor, isOpen, isPicked } = useRow(issueList, props.issue.id)
 	const late = (): boolean =>
 		props.issue.due !== undefined &&
 		props.issue.due < TODAY &&
@@ -33,11 +33,11 @@ export function DispatchRow(props: {
 			class={css.class}
 			role="option"
 			id={`issue-${props.issue.id}`}
-			aria-selected={props.selected}
+			aria-selected={isPicked()}
 			data-id={props.issue.id}
 			data-board={props.board ? `` : undefined}
-			data-open={props.open ? `` : undefined}
-			data-cursor={props.cursor ? `` : undefined}
+			data-open={isOpen() ? `` : undefined}
+			data-cursor={isCursor() ? `` : undefined}
 			data-done={props.issue.status === `done` ? `` : undefined}
 		>
 			<i

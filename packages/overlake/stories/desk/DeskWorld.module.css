@@ -3,6 +3,7 @@
  *
  * - `--desk-greek`: 0 zoomed in, 1 zoomed out. Type gives way to bars at 1.
  * - `--desk-move`: how long a move of the plane takes. Keys get the least.
+ * - `--desk-wide`, `--desk-deep`: how many places lie across, and down.
  * - `--desk-scale`: how small the plane is drawn when zoomed out.
  * - `--desk-gap`: the one gap between places there, and round them.
  * - `--desk-side`: the clear margin either side of the rows.
@@ -59,7 +60,7 @@ desk-world.class {
 	}
 
 	/*
-	 * The far view's ground: one window onto the sky, cut into nine panes
+	 * The far view's ground: one window onto the sky, cut into panes
 	 * that lie where the plane's places come to rest. It is there only while
 	 * the desk is zoomed out, and it waits for the plane to arrive, so
 	 * nothing is drawn while the plane is changing size.
@@ -86,13 +87,24 @@ desk-world.class {
 
 	/* The window. Its size is what `cqw` and `cqh` mean inside it. */
 	> desk-glass {
-		/* Four gaps and three places fill the width, so this is in hundredths. */
+		/* The places and the gaps round them fill the width: this is in hundredths. */
 		--gap-share: 1.2;
 		--desk-gap: calc(var(--gap-share) * 1cqw);
-		--desk-scale: calc((100 - 4 * var(--gap-share)) / 300);
-		/* A place as it is seen from far away: a third of what the gaps leave. */
-		--desk-pane-x: calc((100cqw - 4 * var(--desk-gap)) / 3);
-		--desk-pane-y: calc((100cqh - 4 * var(--desk-gap)) / 3);
+		--desk-scale: calc(
+			(
+				100 - (var(--desk-wide) + 1) * var(--gap-share)
+			) /
+				(
+				100 * var(--desk-wide)
+			)
+		);
+		/* A place as it is seen from far away: its share of what the gaps leave. */
+		--desk-pane-x: calc(
+			(100cqw - (var(--desk-wide) + 1) * var(--desk-gap)) / var(--desk-wide)
+		);
+		--desk-pane-y: calc(
+			(100cqh - (var(--desk-deep) + 1) * var(--desk-gap)) / var(--desk-deep)
+		);
 		--desk-side: var(--space-2);
 		--desk-inset: calc(30 * var(--rpx));
 		--desk-outset: var(--space-half);
@@ -111,8 +123,8 @@ desk-world.class {
 		}
 
 		/*
-		 * Three places across and three down, a window's width and height
-		 * each. The space between them is whatever makes the gaps equal, down
+		 * As many places across as down, or one more, a window's width and
+		 * height each. The space between them is whatever makes the gaps equal, down
 		 * and across, once the plane is drawn small. Whole pixels, so type
 		 * stays sharp when the plane comes to rest.
 		 */
@@ -129,7 +141,7 @@ desk-world.class {
 			top: 0;
 			left: 0;
 			display: grid;
-			grid-template-columns: repeat(3, 100cqw);
+			grid-template-columns: repeat(var(--desk-wide), 100cqw);
 			grid-auto-rows: 100cqh;
 			gap: var(--gap-y) var(--gap-x);
 			transform-origin: 0 0;

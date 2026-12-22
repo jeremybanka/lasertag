@@ -2,8 +2,9 @@ import type { SpaElement } from "@atom.io/spa"
 import { useGetter } from "@atom.io/spa"
 
 import { SigilMark } from "../../../src/SigilMark.tsx"
-import { useRecords } from "../kit/record-list.ts"
+import { drawRows, useRecords, useRow } from "../kit/record-list.ts"
 import { rowEvents } from "../kit/row-events.ts"
+import type { Letter } from "./post-data.ts"
 import { agoOf } from "./post-data.ts"
 import type { View } from "./post-state.ts"
 import { letterList, postViews } from "./post-state.ts"
@@ -17,6 +18,36 @@ const EMPTY: Record<View, string> = {
 	done: `Nothing done yet.`,
 }
 
+/** One letter of the list. */
+function PostRow(props: { letter: Letter }): SpaElement {
+	const { isCursor, isOpen } = useRow(letterList, props.letter.id)
+	return (
+		<li
+			role="option"
+			aria-selected={isOpen()}
+			data-id={props.letter.id}
+			data-cursor={isCursor() ? `` : undefined}
+			data-unread={props.letter.unread ? `` : undefined}
+			data-starred={props.letter.starred ? `` : undefined}
+		>
+			<post-seal>
+				<SigilMark
+					name={props.letter.from}
+					look="ink"
+					width="100%"
+					strength={0.65}
+				/>
+			</post-seal>
+			<strong>{props.letter.from}</strong>
+			<time>{props.letter.back ?? agoOf(props.letter.ago)}</time>
+			<span>{props.letter.subject}</span>
+			<small>{props.letter.body[0]}</small>
+		</li>
+	)
+}
+
+const draw = drawRows(PostRow, (letter: Letter) => ({ letter }))
+
 /**
  * The letters, newest first, three lines each: who from and when, what
  * about, and how it begins. Unread is heavier and has the writer's seal in
@@ -24,7 +55,7 @@ const EMPTY: Record<View, string> = {
  * desk.
  */
 export function PostList(): SpaElement {
-	const { getShown, getCursor, getOpen } = useRecords(letterList)
+	const { getShown } = useRecords(letterList)
 	const getView = useGetter(postViews.view)
 	const rows = rowEvents(letterList)
 	return (
@@ -36,30 +67,7 @@ export function PostList(): SpaElement {
 				onPointerMove={rows.onPointerMove}
 				onClick={rows.onClick}
 			>
-				{getShown().map((letter) => (
-					<li
-						key={letter.id}
-						role="option"
-						aria-selected={getOpen() === letter.id}
-						data-id={letter.id}
-						data-cursor={getCursor().id === letter.id ? `` : undefined}
-						data-unread={letter.unread ? `` : undefined}
-						data-starred={letter.starred ? `` : undefined}
-					>
-						<post-seal>
-							<SigilMark
-								name={letter.from}
-								look="ink"
-								width="100%"
-								strength={0.65}
-							/>
-						</post-seal>
-						<strong>{letter.from}</strong>
-						<time>{letter.back ?? agoOf(letter.ago)}</time>
-						<span>{letter.subject}</span>
-						<small>{letter.body[0]}</small>
-					</li>
-				))}
+				{getShown().map(draw)}
 			</ol>
 			{getShown().length === 0 ? <p>{EMPTY[getView()]}</p> : null}
 		</post-list>

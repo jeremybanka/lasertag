@@ -5,40 +5,11 @@ import type { Middleware } from "@floating-ui/dom"
 import { flip, offset, shift } from "@floating-ui/dom"
 import { getState } from "atom.io"
 
-import { deskNoteAtom, deskViewAtom } from "./desk-state.ts"
+import type { Desk } from "./desk.ts"
 import css from "./RowNote.module.css"
 
 /** How tall the note is, in CSS pixels. Less than the space between lines. */
 const HEIGHT = 18
-
-/**
- * On the row's upper edge, at its far end. The action rail hangs under the
- * row from where it starts, so what was done and what can be done never lie
- * on each other; and the far end of a row holds the least: a figure, which
- * steps out while the note is said. Under the row only when there is no
- * room above.
- */
-/** The row the last note was said on, so the next note can let it go. */
-let noted: HTMLElement | undefined
-
-const MIDDLEWARE = [
-	offset(-HEIGHT / 2),
-	flip({ fallbackPlacements: [`bottom-end`] }),
-	shift({ padding: 6 }),
-	{
-		// Tells the row, whose figures step out of the note's way (`DeskRow`).
-		name: `noted`,
-		fn: ({ elements }) => {
-			const row = elements.reference
-			if (!(row instanceof HTMLElement)) return {}
-			if (noted !== row) delete noted?.dataset[`noted`]
-			noted = row
-			const turn = getState(deskNoteAtom).serial % 2 === 0 ? `a` : `b`
-			if (row.dataset[`noted`] !== turn) row.dataset[`noted`] = turn
-			return {}
-		},
-	},
-] satisfies Middleware[]
 
 /**
  * What was just done, said on the row it was done to. A desk has no toast
@@ -50,9 +21,39 @@ const MIDDLEWARE = [
  * by itself after a moment. Each note is a new element, so the same news
  * twice is said twice.
  */
-export function RowNote(): SpaElement {
-	const getNote = useGetter(deskNoteAtom)
-	const getView = useGetter(deskViewAtom)
+export function RowNote(props: { of: Desk }): SpaElement {
+	const { of } = props
+	const getNote = useGetter(of.note)
+	const getView = useGetter(of.looking)
+	/** The row the last note was said on, so the next note can let it go. */
+	let noted: HTMLElement | undefined
+
+	/**
+	 * On the row's upper edge, at its far end. The action rail hangs under the
+	 * row from where it starts, so what was done and what can be done never lie
+	 * on each other; and the far end of a row holds the least: a figure, which
+	 * steps out while the note is said. Under the row only when there is no
+	 * room above.
+	 */
+	const middleware = [
+		offset(-HEIGHT / 2),
+		flip({ fallbackPlacements: [`bottom-end`] }),
+		shift({ padding: 6 }),
+		{
+			// Tells the row, whose figures step out of the note's way (`DeskRow`).
+			name: `noted`,
+			fn: ({ elements }) => {
+				const row = elements.reference
+				if (!(row instanceof HTMLElement)) return {}
+				if (noted !== row) delete noted?.dataset[`noted`]
+				noted = row
+				const turn = getState(of.note).serial % 2 === 0 ? `a` : `b`
+				if (row.dataset[`noted`] !== turn) row.dataset[`noted`] = turn
+				return {}
+			},
+		},
+	] satisfies Middleware[]
+
 	const anchor = (): HTMLElement | null =>
 		getNote().text !== `` && getView().zoom === `in`
 			? document.getElementById(getNote().anchor)
@@ -65,7 +66,7 @@ export function RowNote(): SpaElement {
 			style={{ "--note-height": `${HEIGHT}px` }}
 			floating:reference={anchor()}
 			floating:placement="top-end"
-			floating:middleware={MIDDLEWARE}
+			floating:middleware={middleware}
 		>
 			{[getNote().serial].map((serial) => (
 				<span key={serial}>{getNote().text}</span>

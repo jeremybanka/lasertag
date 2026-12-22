@@ -132,11 +132,19 @@ desk-column.class {
 			fit-content(12em)
 			minmax(0, 1fr)
 			max-content;
-		grid-auto-rows: calc(34 * var(--rpx));
+		/* Every row is as tall as this, so a list can tell where each one is. */
+		--row-height: calc(34 * var(--rpx));
+		grid-auto-rows: max-content;
 
 		/* A finger needs taller rows than a mouse does, at any width. */
 		@media (pointer: coarse) {
-			grid-auto-rows: calc(58 * var(--rpx));
+			--row-height: calc(58 * var(--rpx));
+		}
+
+		/* The room of the rows that are not drawn. */
+		> list-gap {
+			display: block;
+			grid-column: 1 / -1;
 		}
 
 		align-content: start;
@@ -146,7 +154,7 @@ desk-column.class {
 		overflow-x: hidden;
 		overflow-y: auto;
 		overscroll-behavior: contain;
-		/* `DeskColumn` keeps the reader's row itself when rows change height. */
+		/* `rowWindow` keeps the reader's row itself when rows change height. */
 		overflow-anchor: none;
 		scrollbar-width: thin;
 		scrollbar-color: var(--bg-soft-3) transparent;
@@ -176,10 +184,10 @@ desk-column.class {
 				max-content
 				minmax(0, 1fr)
 				max-content;
-			grid-auto-rows: calc(60 * var(--rpx));
+			--row-height: calc(60 * var(--rpx));
 
 			@media (pointer: coarse) {
-				grid-auto-rows: calc(72 * var(--rpx));
+				--row-height: calc(72 * var(--rpx));
 			}
 		}
 	}

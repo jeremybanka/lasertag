@@ -1,9 +1,9 @@
 import type { SpaElement } from "@atom.io/spa"
 
-import type { DeskCommand } from "./desk-state.ts"
 import type { HintLayout } from "./hint-placement.ts"
 import { HINT_PLATE } from "./hint-placement.ts"
 import { HintPlate } from "./HintPlate.tsx"
+import type { Command } from "../../src/foundations/index.ts"
 import css from "./KeyFan.module.css"
 
 /**
@@ -24,7 +24,7 @@ export function KeyFan(props: {
 	x: number
 	y: number
 	layout: HintLayout | undefined
-	commands: DeskCommand[]
+	commands: Command[]
 	label: string
 }): SpaElement {
 	const form = (): `compact` | `full` => props.layout?.form ?? `full`

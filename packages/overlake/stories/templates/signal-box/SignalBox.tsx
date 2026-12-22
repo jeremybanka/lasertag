@@ -7,6 +7,7 @@ import { MOVE, useRecords } from "../kit/record-list.ts"
 import type { FrameCommand, FrameHint } from "../kit/TemplateFrame.tsx"
 import { TemplateFrame, turning } from "../kit/TemplateFrame.tsx"
 import { ViewFilters } from "../kit/ViewFilters.tsx"
+import type { Signal } from "./signal-data.ts"
 import { LOG_END } from "./signal-data.ts"
 import { SignalDetail } from "./SignalDetail.tsx"
 import { SignalLog } from "./SignalLog.tsx"
@@ -67,7 +68,12 @@ export function SignalBox(props: { live?: boolean }): SpaElement {
 		clearTimeout(timer)
 	})
 
-	const opened = () => getShown().find((signal) => signal.id === getOpen())
+	/** The one that is open, still, if the log has since let it go. */
+	let kept: Signal | undefined
+	const opened = (): Signal | undefined => {
+		kept = getLog().find((signal) => signal.id === getOpen()) ?? kept
+		return kept
+	}
 	const commands = (): FrameCommand[] => [
 		...requests.commands({ one: `request`, place: `log` }),
 		{
@@ -115,7 +121,9 @@ export function SignalBox(props: { live?: boolean }): SpaElement {
 			<FrameColumn label="Log" front={getOpen() === undefined} weight={3}>
 				<SignalLog />
 			</FrameColumn>
-			{opened() === undefined ? null : (
+			{/* It asks whether one is open, not which: that would be news to the
+			    whole frame each time a request arrives. */}
+			{getOpen() === undefined ? null : (
 				<FrameColumn
 					label="Request"
 					need={2}

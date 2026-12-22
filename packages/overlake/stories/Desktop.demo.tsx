@@ -6,6 +6,8 @@ import { fromIso } from "../src/dates.ts"
 import { ProgressBar } from "../src/ProgressBar.tsx"
 import { DeskCanvas } from "./desk/DeskCanvas.tsx"
 import { DeskWorld } from "./desk/DeskWorld.tsx"
+import { mail, resetMail } from "./desk/mail.ts"
+import { music, resetMusic } from "./desk/music.ts"
 import {
 	formDateAtoms,
 	formFlagAtoms,
@@ -30,17 +32,34 @@ import { FormSwitch } from "./desk/FormSwitch.tsx"
 
 /** The desk, looking at its first place. */
 export function Workbench(): SpaElement {
-	return <DeskWorld />
+	resetMail()
+	return <DeskWorld of={mail} />
 }
 
 /** The desk pulled back: every place at once, each reduced to a sketch. */
 export function Overview(): SpaElement {
-	return <DeskWorld start="overview" />
+	resetMail(`out`)
+	return <DeskWorld of={mail} />
 }
 
 /** The desk with the cursor row's hints hung under the row. */
 export function Rail(): SpaElement {
-	return <DeskWorld start="rail" />
+	resetMail()
+	mail.pointAt(0, 0, `inbox-5`)
+	mail.noteInput(`keys`)
+	onMount(() => {
+		requestAnimationFrame(() => mail.askHint(`keys`))
+	})
+	return <DeskWorld of={mail} />
+}
+
+/**
+ * Another app's desk: two places, its own records, and its own commands.
+ * All there is to it is in `desk/music.ts`.
+ */
+export function Music(): SpaElement {
+	resetMusic()
+	return <DeskWorld of={music} />
 }
 
 /**

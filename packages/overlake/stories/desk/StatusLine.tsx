@@ -2,22 +2,14 @@ import type { SpaElement } from "@atom.io/spa"
 import { onCommit, useGetter, useSetter } from "@atom.io/spa"
 import { setState } from "atom.io"
 
-import { findCommands, titleOf } from "../../src/foundations/index.ts"
-import type { DeskCommand } from "./desk-state.ts"
+import type { Command } from "../../src/foundations/index.ts"
 import {
-	closeHint,
-	DESK_COMMANDS,
-	deskKey,
-	deskCommandAtom,
-	deskHintsAtom,
-	deskPlaceSelector,
-	deskSelectionAtom,
-	deskViewAtom,
-	redo,
-	toggleHints,
-	toggleZoom,
-	undo,
-} from "./desk-state.ts"
+	findCommands,
+	runCommand,
+	titleOf,
+} from "../../src/foundations/index.ts"
+import type { Desk } from "./desk.ts"
+import { deskKey } from "./desk.ts"
 import { CountBadge } from "../../src/CountBadge.tsx"
 import { IconButton } from "../../src/IconButton.tsx"
 import type { IconName } from "../../src/icons.ts"
@@ -34,25 +26,8 @@ const LEGEND: { use: string; ids: string[]; keys?: string }[] = [
 	{ use: `redo`, ids: [`redo`] },
 ]
 
-function say(): void {
-	closeHint()
-	setState(deskCommandAtom, { open: true, query: ``, index: 0 })
-}
-
-/** What a phone has in place of the keys: the same things, to touch. */
-const ACTS: [icon: IconName, label: string, act: () => void][] = [
-	[`command`, `say`, say],
-	[`overview`, `zoom`, toggleZoom],
-	[`undo`, `undo`, undo],
-	[`redo`, `redo`, redo],
-]
-
 /** How many commands the line offers at once. */
 const OFFERED = 7
-
-function matching(query: string): DeskCommand[] {
-	return findCommands(DESK_COMMANDS, query).slice(0, OFFERED)
-}
 
 /**
  * The one line of the desk that is not content. It says where the cursor is
@@ -68,22 +43,36 @@ function matching(query: string): DeskCommand[] {
  * line. The place is named at the top of the window already, so the bar does
  * not say it again; it only counts what is selected.
  */
-export function StatusLine(): SpaElement {
-	const getSelection = useGetter(deskSelectionAtom)
-	const getCommand = useGetter(deskCommandAtom)
-	const setCommand = useSetter(deskCommandAtom)
-	const getPlace = useGetter(deskPlaceSelector)
-	const getHints = useGetter(deskHintsAtom)
-	const getView = useGetter(deskViewAtom)
+export function StatusLine(props: { of: Desk }): SpaElement {
+	const { of } = props
+	const getCommand = useGetter(of.line)
+	const setCommand = useSetter(of.line)
+	const getPlace = useGetter(of.place)
+	const getHints = useGetter(of.hints)
+	const getView = useGetter(of.looking)
+	const commands = (): Command[] => of.commands(getPlace().set)
+	const matching = (query: string): Command[] =>
+		findCommands(commands(), query).slice(0, OFFERED)
+	const say = (): void => {
+		of.closeHint()
+		setState(of.line, { open: true, query: ``, index: 0 })
+	}
+	/** What a phone has in place of the keys: the same things, to touch. */
+	const acts: [icon: IconName, label: string, act: () => void][] = [
+		[`command`, `say`, say],
+		[`overview`, `zoom`, of.toggleZoom],
+		[`undo`, `undo`, of.undo],
+		[`redo`, `redo`, of.redo],
+	]
 	let input: HTMLInputElement | null = null
 
 	const close = (): void => {
 		setCommand({ open: false, query: ``, index: 0 })
 		input?.closest<HTMLElement>(`desk-world`)?.focus()
 	}
-	const run = (command: DeskCommand | undefined): void => {
+	const run = (command: Command | undefined): void => {
 		close()
-		command?.run()
+		runCommand(command)
 	}
 
 	onCommit(
@@ -103,20 +92,18 @@ export function StatusLine(): SpaElement {
 				<small>{getPlace().space}</small>
 				<span>{getPlace().view}</span>
 				<span>{getPlace().position}</span>
-				{getSelection().length > 0 ? (
-					<b>{getSelection().length} selected</b>
-				) : null}
+				{getPlace().selected > 0 ? <b>{getPlace().selected} selected</b> : null}
 			</status-place>
 			{/* The two that lead to all the rest come first: a narrow bar keeps them. */}
 			<status-keys>
 				<span>
-					<button type="button" tabIndex={-1} onClick={toggleHints}>
+					<button type="button" tabIndex={-1} onClick={of.toggleHints}>
 						<kbd>?</kbd>
 						{getHints() ? `hints` : `hints off`}
 					</button>
 				</span>
 				{LEGEND.map(({ use, ids, keys }) => {
-					const commands = DESK_COMMANDS.filter(({ id }) => ids.includes(id))
+					const named = commands().filter(({ id }) => ids.includes(id))
 					// Moving is the pointer's already: it is only named.
 					if (use === `move`) {
 						return (
@@ -128,13 +115,13 @@ export function StatusLine(): SpaElement {
 					}
 					return (
 						<span key={use}>
-							{commands.length === 0 ? (
+							{named.length === 0 ? (
 								<button type="button" tabIndex={-1} onClick={say}>
 									<kbd>{keys}</kbd>
 									{use}
 								</button>
 							) : (
-								commands.map((command) => (
+								named.map((command) => (
 									<button
 										key={command.id}
 										type="button"
@@ -143,17 +130,17 @@ export function StatusLine(): SpaElement {
 										onClick={command.run}
 									>
 										<kbd>{deskKey(command)}</kbd>
-										{commands.length === 1 ? use : ``}
+										{named.length === 1 ? use : ``}
 									</button>
 								))
 							)}
-							{commands.length > 1 ? use : null}
+							{named.length > 1 ? use : null}
 						</span>
 					)
 				})}
 			</status-keys>
 			<status-acts>
-				{ACTS.map(([icon, label, act]) => (
+				{acts.map(([icon, label, act]) => (
 					<IconButton
 						key={label}
 						icon={icon}
@@ -163,11 +150,11 @@ export function StatusLine(): SpaElement {
 					/>
 				))}
 			</status-acts>
-			{getSelection().length > 0 ? (
+			{getPlace().selected > 0 ? (
 				<status-count>
 					<CountBadge
-						count={getSelection().length}
-						label={`${getSelection().length} selected`}
+						count={getPlace().selected}
+						label={`${getPlace().selected} selected`}
 					/>
 				</status-count>
 			) : null}

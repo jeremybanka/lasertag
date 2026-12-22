@@ -1,9 +1,9 @@
 import type { SpaElement } from "@atom.io/spa"
 
+import type { Command } from "../../src/foundations/index.ts"
 import { SkyWindow } from "../../src/SkyWindow.tsx"
 import { keyShortcut, titleOf } from "../../src/foundations/index.ts"
-import type { DeskCommand } from "./desk-state.ts"
-import { deskKey } from "./desk-state.ts"
+import { deskKey } from "./desk.ts"
 import css from "./HintPlate.module.css"
 
 /**
@@ -21,7 +21,7 @@ import css from "./HintPlate.module.css"
  * once the command has run.
  */
 export function HintPlate(props: {
-	command: DeskCommand
+	command: Command
 	onPressed?: () => void
 }): SpaElement {
 	return (

@@ -5,6 +5,7 @@
  */
 desk-row.class {
 	position: relative;
+	height: var(--row-height);
 	display: grid;
 	/* The list's columns, so a column lines up down the whole list. */
 	grid-column: 1 / -1;

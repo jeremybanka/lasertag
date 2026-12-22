@@ -5,12 +5,7 @@ import type { Middleware } from "@floating-ui/dom"
 import { flip, offset, shift, size } from "@floating-ui/dom"
 
 import css from "./ActionRail.module.css"
-import {
-	cursorRowId,
-	deskHintAtom,
-	openRail,
-	ROW_COMMANDS,
-} from "./desk-state.ts"
+import type { Desk } from "./desk.ts"
 import { HintPlate } from "./HintPlate.tsx"
 
 /** How much of the rail lies on its own row, in CSS pixels, so it is tied to it. */
@@ -49,15 +44,14 @@ const MIDDLEWARE = [
  * out stays while the pointer heads for it (`DeskWorld`). A pressed hint
  * leaves the rail out, now under the cursor row, as its key does.
  */
-export function ActionRail(): SpaElement {
-	const getHint = useGetter(deskHintAtom)
+export function ActionRail(props: { of: Desk }): SpaElement {
+	const { of } = props
+	const getHint = useGetter(of.hint)
+	const getPlace = useGetter(of.place)
 	const anchor = (): HTMLElement | null =>
 		getHint().open ? document.getElementById(getHint().anchor) : null
 	const stay = (): void => {
-		const id = cursorRowId()
-		if (id !== undefined && document.getElementById(id) !== null) {
-			openRail(id, getHint().by)
-		}
+		of.askHint(getHint().by)
 	}
 	return (
 		<action-rail
@@ -69,7 +63,7 @@ export function ActionRail(): SpaElement {
 			floating:placement="bottom-start"
 			floating:middleware={MIDDLEWARE}
 		>
-			{ROW_COMMANDS.map((command) => (
+			{of.rowCommands(getPlace().set).map((command) => (
 				<rail-slot key={command.id}>
 					<HintPlate command={command} onPressed={stay} />
 				</rail-slot>

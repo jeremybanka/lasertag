@@ -20,36 +20,11 @@ import {
 	WheelReader,
 	wheelTravel,
 } from "../../src/foundations/wheel.ts"
-import { DESK_ACROSS, DESK_SPACES } from "./desk-data.ts"
 import { ActionRail } from "./ActionRail.tsx"
 import { NoiseGrain } from "../../src/NoiseGrain.tsx"
 import { SkyLight } from "../../src/SkyLight.tsx"
 import { SkyWindow } from "../../src/SkyWindow.tsx"
-import type { DeskHint } from "./desk-state.ts"
-import {
-	carryPivot,
-	clickRow,
-	closeHint,
-	cursorRowId,
-	DESK_COMMANDS,
-	deskCommandAtom,
-	deskHintAtom,
-	deskHintsAtom,
-	deskSelectionAtom,
-	deskViewAtom,
-	goToSpace,
-	moveCursor,
-	noteInput,
-	openRail,
-	panSpace,
-	pointAt,
-	resetDesk,
-	ROW_COMMANDS,
-	setZoom,
-	toggleHints,
-	toggleZoom,
-	turnPivot,
-} from "./desk-state.ts"
+import type { Desk } from "./desk.ts"
 import { DeskSpace } from "./DeskSpace.tsx"
 import css from "./DeskWorld.module.css"
 import { RowNote } from "./RowNote.tsx"
@@ -71,7 +46,8 @@ function distance(box: DOMRect, x: number, y: number): number {
 
 /**
  * A desk: the Metro idea re-derived for a mouse, a keyboard and a trackpad.
- * Experimental, and a prototype: it lives with the stories.
+ * Experimental, and a prototype: it lives with the stories. What is on it is
+ * the app's, as `desk` takes it.
  *
  * - The places are laid out on one plane, and the window looks at one of
  *   them. Alt and one notch of the wheel, a pinch, or Space pulls back to see
@@ -94,10 +70,11 @@ function distance(box: DOMRect, x: number, y: number): number {
  * The input, the pointer's rest and the keys' ownership of the desk are
  * `overlake/foundations`': `trackInput`, `hold` and `keepKeys`.
  */
-export function DeskWorld(props: { start?: `overview` | `rail` }): SpaElement {
-	const getView = useGetter(deskViewAtom)
-	const getHints = useGetter(deskHintsAtom)
-	const getHint = useGetter(deskHintAtom)
+export function DeskWorld(props: { of: Desk }): SpaElement {
+	const { of } = props
+	const getView = useGetter(of.looking)
+	const getHints = useGetter(of.hints)
+	const getHint = useGetter(of.hint)
 	let world: HTMLElement | null = null
 	let tracked: InputBinding | undefined
 	let held: Binding<HoldOptions> | undefined
@@ -117,47 +94,40 @@ export function DeskWorld(props: { start?: `overview` | `rail` }): SpaElement {
 		target instanceof Element
 			? datum(target.closest(`desk-space`), `space`)
 			: undefined
+	const columnAt = (
+		target: EventTarget | null,
+	): { space: number; index: number; element: HTMLElement } | undefined => {
+		if (!(target instanceof Element)) return undefined
+		const element = target.closest<HTMLElement>(`desk-column`)
+		const space = datum(element, `space`)
+		const index = datum(element, `column`)
+		return element === null || space === undefined || index === undefined
+			? undefined
+			: { space, index, element }
+	}
 	const rowAt = (
 		target: EventTarget | null,
-	):
-		| { space: number; column: number; index: number; id: string }
-		| undefined => {
-		if (!(target instanceof Element)) return undefined
-		const row = target.closest<HTMLElement>(`desk-row`)
-		const space = datum(row, `space`)
-		const column = datum(row, `column`)
-		const index = datum(row, `index`)
-		const id = row?.dataset[`id`]
-		if (
-			space === undefined ||
-			column === undefined ||
-			index === undefined ||
-			id === undefined
-		) {
-			return undefined
-		}
-		return { space, column, index, id }
+	): { space: number; column: number; id: string } | undefined => {
+		const column = columnAt(target)
+		if (column === undefined || !(target instanceof Element)) return undefined
+		const id = target.closest<HTMLElement>(`desk-row`)?.dataset[`id`]
+		return id === undefined
+			? undefined
+			: { space: column.space, column: column.index, id }
 	}
 
-	/** Hang the hints off the row under the cursor, if it is there to hold them. */
-	const showRail = (by: DeskHint[`by`]): boolean => {
-		const id = cursorRowId()
-		if (id === undefined || document.getElementById(id) === null) return false
-		openRail(id, by)
-		return true
-	}
 	/** Once the keys go quiet, the cursor row says what can be done to it. */
 	const settle = (): void => {
 		clearTimeout(rest)
 		rest = setTimeout(() => {
-			const view = getState(deskViewAtom)
+			const view = getState(of.looking)
 			if (
-				getState(deskHintsAtom) &&
+				getState(of.hints) &&
 				view.zoom === `in` &&
 				view.input === `keys` &&
-				!getState(deskCommandAtom).open
+				!getState(of.line).open
 			) {
-				showRail(`keys`)
+				of.askHint(`keys`)
 			}
 		}, DESK_KEYS_REST)
 	}
@@ -184,10 +154,10 @@ export function DeskWorld(props: { start?: `overview` | `rail` }): SpaElement {
 		cause: HoldCause,
 		at: { x: number; y: number } | undefined,
 	): void => {
-		const view = getState(deskViewAtom)
-		if (view.zoom === `out` || getState(deskCommandAtom).open) return
+		const view = getState(of.looking)
+		if (view.zoom === `out` || getState(of.line).open) return
 		if (cause === `keys`) {
-			showRail(`keys`)
+			of.askHint(`keys`)
 			return
 		}
 		if (at === undefined) return
@@ -197,10 +167,10 @@ export function DeskWorld(props: { start?: `overview` | `rail` }): SpaElement {
 			// Only a pointer at rest, on a desk that has stopped moving, asks;
 			// and only while hints are on, and none are out already.
 			if (tracked?.input !== `pointer` || performance.now() < steadyAt) return
-			if (!getState(deskHintsAtom) || getState(deskHintAtom).open) return
+			if (!getState(of.hints) || getState(of.hint).open) return
 		}
-		pointAt(row.space, row.column, row.index)
-		showRail(`pointer`)
+		of.pointAt(row.space, row.column, row.id)
+		of.askHint(`pointer`)
 	}
 
 	/**
@@ -215,10 +185,10 @@ export function DeskWorld(props: { start?: `overview` | `rail` }): SpaElement {
 
 	const onWheel = (event: WheelEvent): void => {
 		const { dx, delta, sideways } = wheelTravel(event)
-		const view = getState(deskViewAtom)
+		const view = getState(of.looking)
 		// Whatever the wheel does, the rows are about to move under the hints.
 		clearTimeout(rest)
-		closeHint()
+		of.closeHint()
 		// Alt and the wheel zooms. So does a pinch, which arrives as Ctrl.
 		if (event.altKey || event.ctrlKey) {
 			event.preventDefault()
@@ -228,42 +198,35 @@ export function DeskWorld(props: { start?: `overview` | `rail` }): SpaElement {
 			hear(event)
 			step(delta, (way) => {
 				note(input)
-				if (way > 0) setZoom(`out`)
-				else setZoom(`in`, space)
+				if (way > 0) of.setZoom(`out`)
+				else of.setZoom(`in`, space)
 			})
 			return
 		}
 		if (view.zoom === `out` || !(event.target instanceof Element)) return
-		const column = event.target.closest<HTMLElement>(`desk-column`)
+		const at = columnAt(event.target)
 		const onHeaders = event.target.closest(`desk-column > header`) !== null
 		// Up and down over a list scrolls it, as everywhere.
-		if (column === null || (!onHeaders && !sideways)) return
+		if (at === undefined || (!onHeaders && !sideways)) return
 		event.preventDefault()
-		const space = datum(column, `space`)
-		const index = datum(column, `column`)
+		const column = of.columns[at.space]?.[at.index]
 		// Fingers going sideways carry the page with them, as on the phone.
 		// A wheel sent sideways with Shift still turns it a click at a time.
 		const fingers = !hear(event) && !event.shiftKey
-		if (sideways && fingers && space !== undefined && index !== undefined) {
+		if (sideways && fingers) {
 			note(`gesture`)
-			const page = column.querySelector(`desk-list`)?.clientWidth ?? 0
-			carryPivot(space, index, dx, page)
+			const page = at.element.querySelector(`desk-list`)?.clientWidth ?? 0
+			of.carry(column, dx, page)
 			return
 		}
 		step(delta, (way) => {
 			note(sideways ? `gesture` : `pointer`)
-			turnPivot(way, space, index)
+			of.turn(way, column)
 		})
 	}
 
 	onMount(() => {
-		resetDesk(props.start === `overview` ? `out` : `in`)
 		world?.focus({ preventScroll: true })
-		if (props.start === `rail`) {
-			pointAt(0, 0, 5)
-			note(`keys`)
-			requestAnimationFrame(() => showRail(`keys`))
-		}
 	})
 	onCleanup(() => {
 		clearTimeout(rest)
@@ -296,8 +259,10 @@ export function DeskWorld(props: { start?: `overview` | `rail` }): SpaElement {
 			data-zoom={getView().zoom}
 			data-hints={getHints() ? `on` : `off`}
 			style={{
-				"--desk-across": getView().space % DESK_ACROSS,
-				"--desk-down": Math.floor(getView().space / DESK_ACROSS),
+				"--desk-across": getView().space % of.across,
+				"--desk-down": Math.floor(getView().space / of.across),
+				"--desk-wide": of.across,
+				"--desk-deep": of.down,
 			}}
 			ref={(element) => {
 				if (element === world) return
@@ -321,7 +286,7 @@ export function DeskWorld(props: { start?: `overview` | `rail` }): SpaElement {
 							input === `pointer` ||
 							input === `gesture`
 						) {
-							noteInput(input)
+							of.noteInput(input)
 						}
 					},
 				})
@@ -336,36 +301,36 @@ export function DeskWorld(props: { start?: `overview` | `rail` }): SpaElement {
 				// The rail is somewhere to click. Being on it changes nothing.
 				if (target?.closest(`action-rail`)) return
 				clearTimeout(rest)
-				const hint = getState(deskHintAtom)
+				const hint = getState(of.hint)
 				if (hint.open) {
 					// A rail the pointer asked for holds while it stays on the row.
 					const onRow = target?.closest(`desk-row`)?.id === hint.anchor
 					if (hint.by === `pointer` && onRow) return
 					if (hint.by === `keys` && approaching(event)) return
-					closeHint()
+					of.closeHint()
 				}
-				if (getState(deskViewAtom).zoom === `out`) {
+				if (getState(of.looking).zoom === `out`) {
 					const space = spaceAt(event.target)
-					if (space !== undefined) goToSpace(space)
+					if (space !== undefined) of.goToSpace(space)
 					return
 				}
 				const row = rowAt(event.target)
 				if (row === undefined || performance.now() < steadyAt) return
-				pointAt(row.space, row.column, row.index)
+				of.pointAt(row.space, row.column, row.id)
 			}}
 			onClick={(event) => {
-				if (getState(deskViewAtom).zoom === `out`) {
+				if (getState(of.looking).zoom === `out`) {
 					const space = spaceAt(event.target)
 					if (space === undefined) return
 					note(`pointer`)
-					setZoom(`in`, space)
+					of.setZoom(`in`, space)
 					return
 				}
-				closeHint()
+				of.closeHint()
 				const row = rowAt(event.target)
 				if (row === undefined) return
-				pointAt(row.space, row.column, row.index)
-				clickRow(
+				of.pointAt(row.space, row.column, row.id)
+				of.clickRow(
 					row.id,
 					event.shiftKey
 						? `range`
@@ -375,7 +340,7 @@ export function DeskWorld(props: { start?: `overview` | `rail` }): SpaElement {
 				)
 				// A finger has no rest to ask with: its touch is the asking.
 				if (event instanceof PointerEvent && event.pointerType === `touch`) {
-					showRail(`pointer`)
+					of.askHint(`pointer`)
 				}
 			}}
 			onKeyUp={(event) => {
@@ -390,42 +355,43 @@ export function DeskWorld(props: { start?: `overview` | `rail` }): SpaElement {
 				const key = keyOf(event)
 				if (key === undefined) return
 				const way = direction(key, `desk`)
-				const command = commandFor(event, DESK_COMMANDS)
-				const view = getState(deskViewAtom)
-				const hinted = getState(deskHintAtom).open
+				const { set } = getState(of.place)
+				const command = commandFor(event, of.commands(set))
+				const view = getState(of.looking)
+				const hinted = getState(of.hint).open
 				clearTimeout(rest)
 				if (key === `?`) {
-					if (toggleHints() && view.zoom === `in`) showRail(`keys`)
+					if (of.toggleHints() && view.zoom === `in`) of.askHint(`keys`)
 				} else if (way !== undefined) {
-					if (event.shiftKey) panSpace(way)
-					else moveCursor(way)
+					if (event.shiftKey) of.panSpace(way)
+					else of.moveCursor(way)
 					settle()
 				} else if (key === ` `) {
-					toggleZoom()
+					of.toggleZoom()
 					settle()
 				} else if (key === `Enter`) {
-					setZoom(`in`)
+					of.setZoom(`in`)
 					settle()
 				} else if (key === `Escape`) {
-					if (hinted) closeHint()
-					else if (getState(deskSelectionAtom).length > 0) {
-						setState(deskSelectionAtom, [])
-					} else setZoom(`out`)
+					if (hinted) of.closeHint()
+					else if (!of.letGo()) of.setZoom(`out`)
 				} else if (key === `Tab`) {
 					// Asked for, the rail comes at once, hints on or off.
 					if (view.zoom === `out`) return
-					if (hinted) closeHint()
-					else showRail(`keys`)
+					if (hinted) of.closeHint()
+					else of.askHint(`keys`)
 				} else if (key === `/` || ROLE_KEYS.palette.includes(key)) {
-					closeHint()
-					setState(deskCommandAtom, { open: true, query: ``, index: 0 })
+					of.closeHint()
+					setState(of.line, { open: true, query: ``, index: 0 })
 				} else if (command !== undefined) {
 					// Far away there is no row to act on: only the places answer.
 					if (view.zoom === `out` && !command.id.startsWith(`go:`)) return
 					runCommand(command)
 					// A rail that was out stays with the cursor through the act.
 					const stays =
-						hinted && ROW_COMMANDS.includes(command) && showRail(`keys`)
+						hinted &&
+						of.rowCommands(set).includes(command) &&
+						of.askHint(`keys`)
 					if (!stays) settle()
 				} else {
 					return
@@ -441,8 +407,8 @@ export function DeskWorld(props: { start?: `overview` | `rail` }): SpaElement {
 					</desk-panes>
 				) : null}
 				<desk-plane>
-					{DESK_SPACES.map((_, index) => (
-						<DeskSpace key={index} index={index} />
+					{of.places.map((_, index) => (
+						<DeskSpace key={index} of={of} index={index} />
 					))}
 				</desk-plane>
 				{getView().zoom === `in` ? (
@@ -450,10 +416,10 @@ export function DeskWorld(props: { start?: `overview` | `rail` }): SpaElement {
 						<SkyLight x={[0, 1]} />
 					</desk-sky>
 				) : null}
-				<ActionRail />
-				<RowNote />
+				<ActionRail of={of} />
+				<RowNote of={of} />
 			</desk-glass>
-			<StatusLine />
+			<StatusLine of={of} />
 		</desk-world>
 	)
 }
