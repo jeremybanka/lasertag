@@ -3,6 +3,7 @@ import type { Children, SpaElement } from "@atom.io/spa"
 import css from "./Ledger.module.css"
 import type { RecordList } from "../../../src/desk/record-list.ts"
 import { drawRows, useRecords, useRow } from "../../../src/desk/record-list.ts"
+import { rowWindow } from "../../../src/desk/row-window.ts"
 import { rowEvents } from "./row-events.ts"
 
 /** How a cell's figure reads: softer, stronger, or in a warning color. */
@@ -30,7 +31,10 @@ export type LedgerColumn<Row> = {
  * It is a table to read, of `rows`, or one to go through, of a `list`: then
  * what is in it, its cursor, and what is open and picked are a `recordList`'s,
  * and a pointer, a finger and the keys do there what they do in any list
- * (`rowEvents`). Its records are picked only if it `picks`.
+ * (`rowEvents`). Its records are picked only if it `picks`. Only the rows
+ * near what is in view are drawn (`rowWindow`), so a ledger of thousands
+ * costs what one of sixty does; its columns are then of set widths, not
+ * `max-content`, which would change as other rows are drawn.
  *
  * Where it has under 30rem of room, its `wide` columns give way.
  */
@@ -50,10 +54,20 @@ export function Ledger<Row extends { id: string }>(props: {
 	empty?: string
 }): SpaElement {
 	const list = props.list && useRecords(props.list)
+	const view = list && rowWindow(list.getShown)
 	const events =
-		props.list && rowEvents(props.list, { picks: props.picks ?? false })
+		props.list &&
+		rowEvents(props.list, {
+			picks: props.picks ?? false,
+			...(view && { reveal: view.reveal }),
+		})
 	const rows = (): readonly Row[] => list?.getShown() ?? props.rows ?? []
-	const cursor = (): string | undefined => list?.getCursor().id
+	const drawn = (): readonly Row[] => view?.drawn() ?? rows()
+	/** The cursor's row, while it is one of those that are drawn. */
+	const cursor = (): string | undefined => {
+		const id = list?.getCursor().id
+		return drawn().some((row) => row.id === id) ? id : undefined
+	}
 	const template = (): string =>
 		props.columns.map((column) => column.width).join(` `)
 	const narrow = (): string =>
@@ -69,6 +83,8 @@ export function Ledger<Row extends { id: string }>(props: {
 				id={`${props.label}-${own.row.id}`}
 				role={state === undefined ? undefined : `option`}
 				aria-selected={state?.isPicked()}
+				aria-posinset={view?.placeOf(own.row.id)}
+				aria-setsize={view && rows().length}
 				data-id={own.row.id}
 				data-cursor={state?.isCursor() ? `` : undefined}
 				data-open={state?.isOpen() ? `` : undefined}
@@ -101,6 +117,10 @@ export function Ledger<Row extends { id: string }>(props: {
 				}
 				ref={(element) => {
 					events?.attach(element)
+					view?.attach(element)
+				}}
+				onScroll={() => {
+					view?.onScroll()
 				}}
 				onPointerMove={(event) => {
 					events?.onPointerMove(event)
@@ -120,7 +140,21 @@ export function Ledger<Row extends { id: string }>(props: {
 						</span>
 					))}
 				</li>
-				{rows().map(draw)}
+				{view === undefined ? null : (
+					<li
+						role="presentation"
+						data-gap=""
+						style={{ height: view.before() }}
+					/>
+				)}
+				{drawn().map(draw)}
+				{view === undefined ? null : (
+					<li
+						role="presentation"
+						data-gap=""
+						style={{ height: view.after() }}
+					/>
+				)}
 			</ol>
 			{rows().length === 0 ? (
 				<p>{props.empty ?? `Nothing matches. Take a filter off.`}</p>
