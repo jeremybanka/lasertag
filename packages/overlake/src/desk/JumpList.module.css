@@ -1,0 +1,4 @@
+/* Only what lets its list hang from it: `JumpRows` is the control itself. */
+jump-list.class {
+	display: contents;
+}

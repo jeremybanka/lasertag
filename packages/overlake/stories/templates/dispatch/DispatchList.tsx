@@ -1,6 +1,6 @@
 import type { SpaElement } from "@atom.io/spa"
 
-import { drawRows, useRecords } from "../kit/record-list.ts"
+import { drawRows, useRecords } from "../../../src/desk/record-list.ts"
 import { rowEvents } from "../kit/row-events.ts"
 import type { Issue, Status } from "./dispatch-data.ts"
 import { groupsShown, issueList } from "./dispatch-state.ts"

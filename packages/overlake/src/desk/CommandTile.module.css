@@ -1,0 +1,165 @@
+/*
+ * In the pad, a tile on a window onto the sky, so it is the sky's own tile
+ * color, and reads on it in any weather. Square corners, no edge, and its
+ * word along the bottom. On the bar, a segment of the bar (below).
+ */
+command-tile.class {
+	/* It is its button, and no box of its own round it. */
+	display: contents;
+
+	> button {
+		appearance: none;
+		position: relative;
+		display: grid;
+		grid-template-columns: 1fr auto;
+		grid-template-rows: auto 1fr;
+		min-width: 0;
+		margin: 0;
+		padding: calc(6 * var(--rpx)) calc(8 * var(--rpx));
+		border: 0;
+		border-radius: 0;
+		background: var(--sky-window-tile, var(--color-tile));
+		color: var(--sky-window-on-tile, var(--color-on-tile));
+		font: inherit;
+		line-height: 1;
+		text-align: start;
+		cursor: pointer;
+		touch-action: manipulation;
+		-webkit-user-select: none;
+		user-select: none;
+
+		> kbd {
+			font: inherit;
+			font-weight: var(--font-strong-small);
+		}
+
+		> tile-icon {
+			display: block;
+			font-size: calc(18 * var(--rpx));
+		}
+
+		> span {
+			grid-column: 1 / -1;
+			align-self: end;
+			overflow: hidden;
+			line-height: 1.15;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+
+		&:hover {
+			box-shadow: inset 0 0 0 var(--stroke) currentcolor;
+		}
+
+		/* On: a hard line under its word, as the pivot item in view is in full ink. */
+		&[aria-pressed="true"] {
+			box-shadow: inset 0 calc(var(--stroke) * -1.5) 0 currentcolor;
+
+			> span {
+				font-weight: var(--font-strong-small);
+			}
+		}
+
+		&[aria-disabled="true"] {
+			cursor: default;
+
+			> tile-icon,
+			> span {
+				opacity: 0.6;
+			}
+
+			&:hover {
+				box-shadow: none;
+			}
+		}
+
+		/*
+		 * On the bar it has no ground of its own: it is a length of the bar, cut
+		 * from the next by a line of the page.
+		 */
+		&[data-size="bar"] {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			min-width: calc(60 * var(--rpx));
+			height: 100%;
+			padding: 0;
+			border: solid var(--bg-color);
+			/* The last one's other side is for what holds it to cut. */
+			border-width: 0 0 0 var(--stroke);
+			background: none;
+			color: var(--sky-window-ink, var(--fg-color));
+			font-size: var(--font-size-small);
+			font-weight: var(--font-weight-small);
+
+			> kbd {
+				position: absolute;
+				bottom: calc(4 * var(--rpx));
+				left: calc(6 * var(--rpx));
+				font-size: calc(12 * var(--rpx));
+				font-weight: 600;
+			}
+
+			> tile-icon {
+				display: grid;
+				font-size: calc(24 * var(--rpx));
+			}
+
+			> span {
+				align-self: center;
+				padding: 0 calc(20 * var(--rpx));
+			}
+
+			/* Pressed, or on: the bar's own colors, turned about. */
+			&:active:not([aria-disabled="true"]),
+			&[aria-pressed="true"] {
+				box-shadow: none;
+				background: var(--sky-window-ink, var(--fg-color));
+				color: var(--bg-color);
+			}
+		}
+
+		/* In the pad there is room for the figure to be the picture. */
+		&[data-size="pad"] {
+			height: calc(96 * var(--rpx));
+			padding: calc(8 * var(--rpx)) calc(12 * var(--rpx)) calc(10 * var(--rpx));
+			font-size: var(--font-size-small);
+			font-weight: var(--font-weight-small);
+
+			> kbd {
+				font-size: var(--font-size-large);
+				font-weight: var(--font-weight-large);
+			}
+
+			> tile-icon {
+				font-size: calc(24 * var(--rpx));
+			}
+		}
+
+		/* The outline of a tile: somewhere to put one. */
+		&[data-empty] {
+			background: none;
+			box-shadow: inset 0 0 0 1px
+				color-mix(in srgb, currentcolor 45%, transparent);
+			color: var(--sky-window-ink, var(--fg-soft-1));
+
+			&:hover {
+				box-shadow: inset 0 0 0 var(--stroke) currentcolor;
+			}
+
+			/* On the bar it is a length of the bar, and nothing more. */
+			&[data-size="bar"] {
+				box-shadow: none;
+				cursor: default;
+
+				> kbd {
+					opacity: 0.6;
+				}
+			}
+		}
+
+		&[data-marked] {
+			box-shadow: inset 0 0 0 calc(var(--stroke) * 1.5) currentcolor;
+		}
+	}
+}

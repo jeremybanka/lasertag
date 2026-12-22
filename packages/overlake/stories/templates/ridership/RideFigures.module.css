@@ -41,7 +41,7 @@ ride-figures.class {
 			text-transform: lowercase;
 
 			> kbd {
-				display: var(--frame-keys, inline);
+				display: var(--desk-keys, inline);
 				font: inherit;
 				font-weight: var(--font-strong-small);
 			}

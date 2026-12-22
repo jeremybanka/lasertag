@@ -6,7 +6,7 @@
  *   back button closes what is on top; keys are a courtesy, and the arrows are
  *   all of them.
  * - `desk`: the same language re-derived for a mouse, a keyboard and a
- *   trackpad (`stories/desk`). The pointer and the keys move one cursor;
+ *   trackpad (`overlake/desk`). The pointer and the keys move one cursor;
  *   single keys under the left hand act with no mode to enter; a wheel clicks
  *   and a trackpad carries; motion is sized to the input; a question is asked
  *   where you are looking and the keys go back there afterwards.

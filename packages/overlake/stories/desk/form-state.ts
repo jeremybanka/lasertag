@@ -70,22 +70,6 @@ export const formNumberAtoms = atomFamily<number, string>({
 	default: (name) => NUMBERS[name] ?? 0,
 })
 
-/** A picker's list: whether it is out, what has been typed, which is lit. */
-export type FormPickerState = { open: boolean; query: string; index: number }
-
-export const formPickerAtoms = atomFamily<FormPickerState, string>({
-	key: `deskFormPicker`,
-	default: { open: false, query: ``, index: 0 },
-})
-
-/** A date field: whether its calendar is out, and the digits typed so far. */
-export type FormDateState = { open: boolean; typed: string }
-
-export const formDateAtoms = atomFamily<FormDateState, string>({
-	key: `deskFormDate`,
-	default: { open: false, typed: `` },
-})
-
 /**
  * What was last done at a row, by the row's name. The row says it in its
  * own remark: a desk has no line somewhere else for news.
@@ -95,35 +79,10 @@ export const formNoteAtoms = atomFamily<string, string>({
 	default: ``,
 })
 
-/**
- * Which column a folded sheet is turned to, by the column's title. A window
- * too narrow for a sheet's columns shows as many as fit and names the rest.
- */
-export const sheetPivotAtom = atom<string>({
-	key: `deskSheetPivot`,
-	default: ``,
-})
-
-/** Where a sheet has room for two columns, the two it shows. */
-export const sheetPairAtom = atom<string[]>({
-	key: `deskSheetPair`,
-	default: [],
-})
-
 /** Put the form back as it began. */
 export function resetForm(): void {
-	for (const name of Object.keys(TEXT)) {
-		resetState(formTextAtoms, name)
-		resetState(formPickerAtoms, name)
-		resetState(formDateAtoms, name)
-	}
+	for (const name of Object.keys(TEXT)) resetState(formTextAtoms, name)
 	for (const name of Object.keys(FLAGS)) resetState(formFlagAtoms, name)
 	for (const name of Object.keys(NUMBERS)) resetState(formNumberAtoms, name)
 	resetState(formNoteAtoms, `book`)
 }
-
-/** What is being typed into a number, until it is done with. */
-export const formDraftAtoms = atomFamily<string | undefined, string>({
-	key: `formDraft`,
-	default: undefined,
-})

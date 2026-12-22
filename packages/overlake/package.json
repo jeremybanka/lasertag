@@ -14,6 +14,7 @@
 		"./base.css": "./src/base.css",
 		"./segnavia.css": "./src/segnavia.css",
 		"./components.css": "./src/components.css",
+		"./desk": "./src/desk/index.ts",
 		"./foundations": "./src/foundations/index.ts",
 		"./globals.css": "./src/globals.css"
 	},
@@ -62,7 +63,13 @@
 	},
 	"peerDependencies": {
 		"@atom.io/spa": "^0.0.16 || ^0.0.17",
+		"@floating-ui/dom": "^1.8.0",
 		"atom.io": "^0.54.13"
+	},
+	"peerDependenciesMeta": {
+		"@floating-ui/dom": {
+			"optional": true
+		}
 	},
 	"publishConfig": {
 		"exports": {
@@ -74,6 +81,10 @@
 			"./base.css": "./dist/base.css",
 			"./segnavia.css": "./dist/segnavia.css",
 			"./components.css": "./dist/components.css",
+			"./desk": {
+				"types": "./dist/desk/index.d.ts",
+				"import": "./dist/desk/index.js"
+			},
 			"./foundations": {
 				"types": "./dist/foundations/index.d.ts",
 				"import": "./dist/foundations/index.js"

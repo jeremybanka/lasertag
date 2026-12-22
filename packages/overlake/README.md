@@ -278,16 +278,17 @@ orange and green are kept for error, warning and success.
 
 ## What is in it
 
-| Group        | Components                                                                                                                                                                                                                                                                        |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Type         | `TextBlock`, `PageHeader`, `MetroIcon`                                                                                                                                                                                                                                            |
-| Tiles        | `StartTile`, `LiveTile`, `TileGrid`                                                                                                                                                                                                                                               |
-| Navigation   | `TurnstileView`, `FeatherGroup`, `PivotView`, `PanoramaView`, `PanoramaItem`, `AppBar`, `StatusBar`                                                                                                                                                                               |
-| Controls     | `PushButton`, `IconButton`, `LinkButton`, `TextBox`, `AutoCompleteBox`, `CheckBox`, `RadioButton`, `ToggleSwitch`, `RangeSlider`, `StarRating`, `ListPicker`, `DatePicker`, `TimePicker`, `TimeSpanPicker`, `RecurringDaysPicker`, `LoopingSelector`, `PickerField`, `PickerPage` |
-| Feedback     | `ProgressBar`, `MessageBox`, `ToastBanner`, `ContextMenu`                                                                                                                                                                                                                         |
-| Lists        | `ListRow`, `LongList`, `MultiselectList`, `GroupHeader`, `ExpanderView`, `CountBadge`, `ContactAvatar`                                                                                                                                                                            |
-| Data         | `DataTable`, `DataChart`                                                                                                                                                                                                                                                          |
-| Experimental | `NoiseGrain`, `PageGround`, `SkyWindow`, `SkyLight`, `ContourBackdrop`, `SigilMark`, `CrossMarks`                                                                                                                                                                                 |
+| Group                  | Components                                                                                                                                                                                                                                                                        |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Type                   | `TextBlock`, `PageHeader`, `MetroIcon`                                                                                                                                                                                                                                            |
+| Tiles                  | `StartTile`, `LiveTile`, `TileGrid`                                                                                                                                                                                                                                               |
+| Navigation             | `TurnstileView`, `FeatherGroup`, `PivotView`, `PanoramaView`, `PanoramaItem`, `AppBar`, `StatusBar`                                                                                                                                                                               |
+| Controls               | `PushButton`, `IconButton`, `LinkButton`, `TextBox`, `AutoCompleteBox`, `CheckBox`, `RadioButton`, `ToggleSwitch`, `RangeSlider`, `StarRating`, `ListPicker`, `DatePicker`, `TimePicker`, `TimeSpanPicker`, `RecurringDaysPicker`, `LoopingSelector`, `PickerField`, `PickerPage` |
+| Feedback               | `ProgressBar`, `MessageBox`, `ToastBanner`, `ContextMenu`                                                                                                                                                                                                                         |
+| Lists                  | `ListRow`, `LongList`, `MultiselectList`, `GroupHeader`, `ExpanderView`, `CountBadge`, `ContactAvatar`                                                                                                                                                                            |
+| Data                   | `DataTable`, `DataChart`                                                                                                                                                                                                                                                          |
+| Desk (`overlake/desk`) | `DeskWorld`, `FormSheet`, `FormColumn`, `FormRow`, `FormPair`, `FormButton`, `FormCheck`, `FormChoice`, `FormDate`, `FormField`, `FormNumber`, `FormPicker`, `FormSlider`, `FormSwitch`, `DeskFold`, `DeskMessage`, `JumpList`, `HintPlate`, `KeyFan`                             |
+| Experimental           | `NoiseGrain`, `PageGround`, `SkyWindow`, `SkyLight`, `ContourBackdrop`, `SigilMark`, `CrossMarks`                                                                                                                                                                                 |
 
 ## Bundle size
 
@@ -302,6 +303,7 @@ Sizes are exact minified and level-9 gzip JavaScript byte counts. Declarations, 
 | Import                 | Minified JS |  Gzip JS |
 | ---------------------- | ----------: | -------: |
 | `overlake`             |   153,670 B | 58,023 B |
+| `overlake/desk`        |   146,400 B | 56,627 B |
 | `overlake/foundations` |    24,129 B |  9,132 B |
 
 ### Usage examples
@@ -309,6 +311,7 @@ Sizes are exact minified and level-9 gzip JavaScript byte counts. Declarations, 
 | Recipe       | Entry                       | Minified JS |  Gzip JS |
 | ------------ | --------------------------- | ----------: | -------: |
 | start screen | `examples/start-screen.tsx` |    68,193 B | 27,615 B |
+| a desk       | `examples/music-desk.tsx`   |   115,813 B | 46,310 B |
 
 Report maintained with [tonnage](https://github.com/jeremybanka/tonnage).
 
@@ -602,8 +605,8 @@ both faces of `LiveTile`), the
 `AppBar`, a picker's sheet, the `MessageBox`, and a
 `PushButton` while a mouse is on it. The weather shows through them and the page
 between them stays plain. `data-sky-windows="off"` on an element, the root
-included, closes the ones inside it. The desktop experiments carry them in the
-same places: the status line and its command list, the head of the calendar, the
+included, closes the ones inside it. The desk carries them in the
+same places: the bar and the palette, the head of the calendar, the
 list popover, the letters of the jump grid, the question and the foot of a
 form.
 
@@ -727,11 +730,80 @@ of a band. `pitch={64}` makes a field instead, that many pixels apart, for a
 window onto the sky; give it `look="frosted"`. They are decoration, so spacing
 has to show the same grouping without them.
 
-## The desk (experimental)
+## The desk
 
-Desktop in Storybook is a prototype of the same language for a
-mouse, a keyboard and a trackpad. It lives in `stories/desk` and is not part
-of the library yet. What it tries:
+`overlake/desk` is the same language for a mouse, a keyboard and a trackpad:
+Desktop in Storybook. It needs one more package, Floating UI, which places
+what hangs from a row or a field. There is nothing to register for it.
+
+```bash
+pnpm add @floating-ui/dom
+```
+
+```tsx
+import "overlake/globals.css"
+import "overlake/components.css"
+
+import { render } from "@atom.io/spa"
+import { atom } from "atom.io"
+import { desk, deskList, DeskWorld, mark, remove } from "overlake/desk"
+
+type Song = { id: string; title: string; artist: string; loved: boolean }
+
+const songsAtom = atom<Song[]>({
+	key: `songs`,
+	default: [
+		{ id: `1`, title: `Night Bus`, artist: `The Platforms`, loved: true },
+		{ id: `2`, title: `Slow Signal`, artist: `Quiet Cars`, loved: false },
+	],
+})
+
+const songs = deskList({
+	rows: songsAtom,
+	line: (song) => ({
+		primary: song.title,
+		secondary: song.artist,
+		flagged: song.loved,
+	}),
+	commands: [
+		remove(songsAtom),
+		mark(songsAtom, {
+			id: `love`,
+			label: `love`,
+			keys: [`t`],
+			field: `loved`,
+			said: [`loved`, `not loved`],
+		}),
+	],
+})
+
+const music = desk({
+	key: `music`,
+	places: [
+		{
+			name: `library`,
+			columns: [{ views: { songs, loved: songs.only((song) => song.loved) } }],
+		},
+	],
+})
+
+render(() => <DeskWorld of={music} />, document.body)
+```
+
+- **The records are the application's own.** `deskList` takes the atom they
+  are in, how to write one as a line, and what can be done to them. `only`
+  narrows a list to another view of it. `desk` sets lists out in places, and
+  `DeskWorld` shows them. The desk keeps nothing but what the reader is doing.
+- **A command is given records and changes the atom.** It is given the
+  selected ones that are in view, or the cursor's when none are, and returns
+  what to say on the row. `remove`, `duplicate` and `mark` are the usual ones.
+  Whatever a command changes in the lists on the desk can be undone, with
+  nothing more to write.
+- **A form keeps no values.** Every control takes `value` and `onChange`.
+  `FormSheet` takes its `columns`, each a title and a view, as `PivotView`
+  takes its items.
+
+How it behaves:
 
 - **One plane of places.** Each place is a panorama with the window opened
   wide enough to see all of it: its sections are columns, and the bars
@@ -741,7 +813,8 @@ of the library yet. What it tries:
   sketch at once instead of fading there one by one, and the far view's
   ground is drawn after the plane has arrived, so the move keeps its frames.
 
-- **A timetable.** Rows are 27 pixels tall and set on shared columns. The
+- **A timetable.** Rows are 34 units tall, 27 pixels at a mouse's
+  density, and set on shared columns. The
   only structure is type and alignment. Somebody's name has their sigil
   before it, the same one in every list.
 
@@ -768,7 +841,8 @@ of the library yet. What it tries:
 
 - **One cursor.** The pointer and the keys move the same cursor. WASD, HJKL
   and the arrows all move it; with Shift they slide the window to the next
-  place, and 1 to 9 go straight to one.
+  place, and 1 to 9 go straight to one, unless something else is pinned to
+  that figure.
 
 - **Keys under the left hand.** `x` deletes, `c` duplicates, `v` selects, `f`
   flags, `r` marks read, `z` undoes and Shift+`z` redoes, `q` and `e` turn
@@ -824,9 +898,14 @@ of the library yet. What it tries:
 - **Nothing is said from the edge of the window.** A desk has no toasts and
   no line of news. Whatever is done to a row is said on that row: `RowNote`
   sets a word on its upper edge, which goes by itself after a moment, and a
-  form's row says it in its own remark. The line at the bottom only says
-  where the cursor is and which keys to start with. `/` or the backtick
-  turns it into a command line that prints each command's key.
+  form's row says it in its own remark. The bar at the bottom only says
+  where the cursor is and which keys to start with.
+
+- **Everything by name.** The backtick, `/` or `p` opens a palette of all that
+  can be done, found by typing, with each command's key beside it. From
+  there a command can be pinned to a figure, or to Shift and a figure: it is
+  then a segment of the bar, and that key does it. Holding Shift shows the
+  ten pinned to Shift. On a phone the bar is undo, redo, zoom and the palette.
 
 - **Two keys back and on, two keys no and yes.** `q` and `e` go back and
   on wherever there is a before and an after: a pivot, a month, a group of a
@@ -861,7 +940,7 @@ of the library yet. What it tries:
   columns of days and one of week numbers, under a heading set like a pivot's
   with the months to come beside it. The cursor keys walk the days, a week at
   a time up and down; `q` and `e` turn the month, with Shift the year; `t` is
-  today; the wheel turns the month. Floating UI places it.
+  today; one click of the wheel or one swipe turns the month. Floating UI places it.
 
 - **A long list with its letters in the margin.** Lists and Folds has
   `JumpList`, the desk's `LongList`. No row is spent on a group heading: each
@@ -895,7 +974,7 @@ of the library yet. What it tries:
 
 ## What the evaluation found
 
-**It works.** The package exports 51 components, one CSS Module
+**It works.** The package exports 70 components, one CSS Module
 each, and `lasertag check` reports no dead CSS.
 
 What Lasertag made easier:

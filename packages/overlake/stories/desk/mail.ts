@@ -1,8 +1,8 @@
 import { atom, resetState } from "atom.io"
 
-import { desk } from "./desk.ts"
-import type { DeskList } from "./desk-list.ts"
-import { deskList, duplicate, mark, remove } from "./desk-list.ts"
+import { desk } from "../../src/desk/desk.ts"
+import type { DeskList } from "../../src/desk/desk-list.ts"
+import { deskList, duplicate, mark, remove } from "../../src/desk/desk-list.ts"
 import type { MailRow } from "./mail-data.ts"
 import { MAIL_LISTS } from "./mail-data.ts"
 

@@ -1,0 +1,28 @@
+/*
+ * A name, a control and a remark. Rows take these tracks as their own.
+ * The remark is never cut short: the control gives way to it instead.
+ */
+form-column.class {
+	display: grid;
+	grid-template-columns:
+		max-content
+		minmax(calc(120 * var(--rpx)), calc(300 * var(--rpx)))
+		minmax(max-content, 1fr);
+	/* One row tall, unless it is a fold with rows of its own inside. */
+	grid-auto-rows: minmax(
+		var(--form-row-height, calc(34 * var(--rpx))),
+		auto
+	);
+	column-gap: calc(15 * var(--rpx));
+	align-content: start;
+	/* As tall as its rows, so that the last of them can stand clear below. */
+	align-self: start;
+
+	@container (width < 65rem) {
+		padding-bottom: var(--space-2);
+	}
+
+	@container (max-width: 30rem) {
+		column-gap: calc(10 * var(--rpx));
+	}
+}

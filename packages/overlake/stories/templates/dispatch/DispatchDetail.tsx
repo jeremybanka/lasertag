@@ -1,7 +1,7 @@
 import type { SpaElement } from "@atom.io/spa"
 
 import { SigilMark } from "../../../src/SigilMark.tsx"
-import { useRecords } from "../kit/record-list.ts"
+import { useRecords } from "../../../src/desk/record-list.ts"
 import type { Issue } from "./dispatch-data.ts"
 import { dayOf } from "./dispatch-data.ts"
 import css from "./DispatchDetail.module.css"

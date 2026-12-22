@@ -2,7 +2,7 @@ import type { SpaElement } from "@atom.io/spa"
 import { onCleanup, useGetter } from "@atom.io/spa"
 import { atom, setState } from "atom.io"
 
-import { drawRows, useRecords } from "../kit/record-list.ts"
+import { drawRows, useRecords } from "../../../src/desk/record-list.ts"
 import { rowEvents } from "../kit/row-events.ts"
 import type { Issue } from "./dispatch-data.ts"
 import { groupsShown, issueList } from "./dispatch-state.ts"

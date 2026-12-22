@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { describe, test } from "node:test"
 
-import { reckon } from "../../stories/desk/reckon.ts"
+import { reckon } from "../../src/desk/reckon.ts"
 import {
 	levelsOf,
 	moveBox,

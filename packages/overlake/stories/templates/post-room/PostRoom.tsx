@@ -3,7 +3,7 @@ import { useGetter } from "@atom.io/spa"
 import { setState } from "atom.io"
 
 import { FrameColumn } from "../kit/FrameColumn.tsx"
-import { MOVE, useRecords } from "../kit/record-list.ts"
+import { MOVE, useRecords } from "../../../src/desk/record-list.ts"
 import type {
 	FrameChoice,
 	FrameCommand,

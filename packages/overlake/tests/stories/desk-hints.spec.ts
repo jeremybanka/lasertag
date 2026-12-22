@@ -314,13 +314,13 @@ test(`what is done to a row is said on that row, and nowhere else`, async ({
 	await expect(note).toHaveText(`nothing to redo`)
 
 	// The line at the bottom says where the cursor is, and carries no news.
-	await expect(page.locator(`status-line output`)).toHaveCount(0)
+	await expect(page.locator(`command-bar output`)).toHaveCount(0)
 })
 
 test(`every key of a role works, not only the one that is shown`, async ({
 	page,
 }) => {
-	const place = page.locator(`status-place`)
+	const place = page.locator(`bar-said`)
 	await expect(place).toContainText(`1 of 36`)
 	await page.keyboard.press(`Delete`)
 	await expect(place).toContainText(`1 of 35`)

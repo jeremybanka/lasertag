@@ -98,7 +98,7 @@ test.describe(`signal box`, () => {
 		await open(page, `signal-box-still`, 1440)
 		const rows = page.locator(`signal-row`)
 		// Only the rows in view are drawn, so the bar is asked how many there are.
-		const said = page.locator(`frame-said`)
+		const said = page.locator(`bar-said`)
 		await expect(said).toContainText(`1500 requests`)
 		await page.keyboard.press(`/`)
 		const query = page.getByRole(`textbox`, { name: `query` })
@@ -261,11 +261,11 @@ test.describe(`dispatch`, () => {
 			.locator(`dispatch-row[aria-selected="true"]`)
 			.evaluateAll((all) => all.map((row) => row.getAttribute(`data-id`)))
 		await page.keyboard.press(`t`)
-		const choice = page.locator(`frame-choice`)
+		const choice = page.locator(`bar-choice`)
 		await expect(choice).toBeVisible()
 		await expect(choice.locator(`small`)).toHaveText(/2 issues/i)
 		// The choice stands on the bar, and leaves the rows it is for in view.
-		const bar = await page.locator(`template-frame > footer`).boundingBox()
+		const bar = await page.locator(`command-bar`).boundingBox()
 		const offered = await choice.boundingBox()
 		expect(
 			Math.abs((offered?.y ?? 0) + (offered?.height ?? 0) - (bar?.y ?? 0)),
@@ -299,7 +299,7 @@ test.describe(`dispatch`, () => {
 		// On its way to the issue, the pointer goes over another row.
 		await rows.nth(4).hover()
 		await page.locator(`dispatch-detail dd button`).first().click()
-		await expect(page.locator(`frame-choice small`)).toHaveText(
+		await expect(page.locator(`bar-choice small`)).toHaveText(
 			new RegExp(`status: ${id}`, `i`),
 		)
 	})
@@ -414,11 +414,11 @@ test.describe(`dispatch`, () => {
 			.locator(`dispatch-row`)
 			.nth(3)
 			.click({ modifiers: [`Shift`] })
-		await expect(page.locator(`frame-count`)).toBeVisible()
+		await expect(page.locator(`bar-count`)).toBeVisible()
 		await page.getByRole(`button`, { name: `change the priority` }).click()
-		const choice = page.locator(`frame-choice`)
+		const choice = page.locator(`bar-choice`)
 		const box = await choice.boundingBox()
-		const bar = await page.locator(`template-frame > footer`).boundingBox()
+		const bar = await page.locator(`command-bar`).boundingBox()
 		expect(Math.round(box?.width ?? 0)).toBe(Math.round(bar?.width ?? 0))
 		await choice.getByRole(`button`, { name: `urgent` }).click()
 		await expect(
@@ -492,7 +492,7 @@ test.describe(`goods yard`, () => {
 		await page.keyboard.type(last)
 		await page.keyboard.press(`Enter`)
 		await expect(cursor).toHaveAttribute(`data-id`, last)
-		await expect(page.locator(`frame-said`)).toContainText(`“${last}”`)
+		await expect(page.locator(`bar-said`)).toContainText(`“${last}”`)
 	})
 
 	test(`f sends the picked orders forward, and t sets their state from the bar`, async ({
@@ -518,7 +518,7 @@ test.describe(`goods yard`, () => {
 		await expect(state(second ?? ``)).toHaveText(`shipped`)
 		await page.keyboard.press(`t`)
 		await page
-			.locator(`frame-choice`)
+			.locator(`bar-choice`)
 			.getByRole(`button`, { name: `cancelled` })
 			.click()
 		await expect(state(second ?? ``)).toHaveText(`cancelled`)
@@ -657,7 +657,7 @@ test.describe(`post room`, () => {
 		await expect(heading).toHaveText(`Winter timetable: the last changes`)
 		await page.keyboard.press(`f`)
 		await expect(heading).toHaveText(`Lift at Northfield out again`)
-		await expect(page.locator(`frame-said`)).toContainText(`done`)
+		await expect(page.locator(`bar-said`)).toContainText(`done`)
 		await expect(page.locator(`post-list li`)).toHaveCount(20)
 		await page.keyboard.press(`z`)
 		await expect(page.locator(`post-list li`)).toHaveCount(21)
@@ -711,7 +711,7 @@ test.describe(`post room`, () => {
 			`Winter timetable: the last changes`,
 		)
 		await page.keyboard.press(`Control+Enter`)
-		await expect(page.locator(`frame-said`)).toContainText(`sent`)
+		await expect(page.locator(`bar-said`)).toContainText(`sent`)
 		await expect(page.locator(`post-letter > h2`)).toHaveText(
 			`Lift at Northfield out again`,
 		)
@@ -761,12 +761,12 @@ test.describe(`commands`, () => {
 		const said = page.getByRole(`combobox`, { name: `Say what to do` })
 		await expect(said).toBeFocused()
 		await page.keyboard.type(`trash`)
-		const first = page.locator(`frame-palette li`).first()
+		const first = page.locator(`command-palette li`).first()
 		await expect(first).toContainText(`throw it out`)
 		await expect(first.locator(`kbd`)).toHaveText(`x`)
 		await page.keyboard.press(`Enter`)
-		await expect(page.locator(`frame-palette`)).toHaveCount(0)
-		await expect(page.locator(`frame-said`)).toContainText(`thrown out`)
+		await expect(page.locator(`command-palette`)).toHaveCount(0)
+		await expect(page.locator(`bar-said`)).toContainText(`thrown out`)
 		await expect(page.locator(`template-frame`)).toBeFocused()
 	})
 
@@ -776,13 +776,13 @@ test.describe(`commands`, () => {
 		await open(page, `post-room`, 1440)
 		await page.keyboard.press(`\``)
 		await page.keyboard.type(`open the letter`)
-		const first = page.locator(`frame-palette li`).first()
+		const first = page.locator(`command-palette li`).first()
 		await expect(first).toHaveAttribute(`aria-disabled`, `true`)
 		await expect(first.locator(`small`)).toHaveText(`it is open`)
 		await page.keyboard.press(`Enter`)
-		await expect(page.locator(`frame-palette`)).toBeVisible()
+		await expect(page.locator(`command-palette`)).toBeVisible()
 		await page.keyboard.press(`Escape`)
-		await expect(page.locator(`frame-palette`)).toHaveCount(0)
+		await expect(page.locator(`command-palette`)).toHaveCount(0)
 	})
 
 	test(`a command pinned to a figure is on the bar, and the figure does it`, async ({
@@ -797,12 +797,12 @@ test.describe(`commands`, () => {
 		await page.keyboard.press(`\``)
 		await page.keyboard.type(`star it`)
 		await page.keyboard.press(`Control+Enter`)
-		await expect(page.locator(`frame-palette palette-pad button`)).toHaveCount(
-			10,
-		)
+		await expect(
+			page.locator(`command-palette palette-pad button`),
+		).toHaveCount(10)
 		await page.keyboard.press(`3`)
 		await page.keyboard.press(`Escape`)
-		const slot = page.locator(`frame-hotbar button`)
+		const slot = page.locator(`bar-hotbar button`)
 		await expect(slot).toHaveText(`3`)
 		await expect(slot).toHaveAccessibleName(`star it`)
 		const letter = page.locator(`post-list li[aria-selected="true"]`)
@@ -811,9 +811,9 @@ test.describe(`commands`, () => {
 		await expect(letter).toHaveAttribute(`data-starred`, ``)
 		// Kept between visits; taken off with the other button.
 		await page.reload()
-		await expect(page.locator(`frame-hotbar button`)).toHaveText(`3`)
-		await page.locator(`frame-hotbar button`).click({ button: `right` })
-		await expect(page.locator(`frame-hotbar button`)).toHaveCount(0)
+		await expect(page.locator(`bar-hotbar button`)).toHaveText(`3`)
+		await page.locator(`bar-hotbar button`).click({ button: `right` })
+		await expect(page.locator(`bar-hotbar button`)).toHaveCount(0)
 		await page.evaluate(() => {
 			localStorage.clear()
 		})
@@ -845,9 +845,9 @@ test.describe(`commands`, () => {
 			await expect(current).toHaveText(names[at] ?? ``)
 			// Plain p opens the palette, and Escape puts it away.
 			await page.keyboard.press(`p`)
-			await expect(page.locator(`frame-palette`)).toBeVisible()
+			await expect(page.locator(`command-palette`)).toBeVisible()
 			await page.keyboard.press(`Escape`)
-			await expect(page.locator(`frame-palette`)).toHaveCount(0)
+			await expect(page.locator(`command-palette`)).toHaveCount(0)
 		}
 	})
 
@@ -891,7 +891,7 @@ test.describe(`commands`, () => {
 		page,
 	}) => {
 		await open(page, `dispatch`, 1440)
-		const bar = page.locator(`frame-keys`)
+		const bar = page.locator(`bar-keys`)
 		await bar.getByRole(`button`, { name: `turn to the next view` }).click()
 		await expect(
 			page.locator(`template-frame nav button[aria-current="true"]`),
@@ -899,7 +899,7 @@ test.describe(`commands`, () => {
 		await bar.getByRole(`button`, { name: `show a board` }).click()
 		await expect(page.locator(`dispatch-board`)).toBeVisible()
 		await bar.getByRole(`button`, { name: `say what to do` }).click()
-		await expect(page.locator(`frame-palette`)).toBeVisible()
+		await expect(page.locator(`command-palette`)).toBeVisible()
 	})
 
 	test(`the palette hangs in the middle near the top, and on a phone stands at the bottom`, async ({
@@ -908,7 +908,7 @@ test.describe(`commands`, () => {
 		await open(page, `post-room`, 1440)
 		await page.keyboard.press(`\``)
 		await page.waitForTimeout(500)
-		const wide = await page.locator(`frame-palette`).boundingBox()
+		const wide = await page.locator(`command-palette`).boundingBox()
 		expect(Math.round(wide?.width ?? 0)).toBe(560)
 		expect(
 			Math.abs((wide?.x ?? 0) + (wide?.width ?? 0) / 2 - 720),
@@ -917,7 +917,7 @@ test.describe(`commands`, () => {
 		await open(page, `post-room`, 390, 844)
 		await page.getByRole(`button`, { name: `say what to do` }).click()
 		await page.waitForTimeout(500)
-		const phone = await page.locator(`frame-palette`).boundingBox()
+		const phone = await page.locator(`command-palette`).boundingBox()
 		expect(phone?.y ?? 0).toBeGreaterThanOrEqual(421)
 		expect(Math.round((phone?.y ?? 0) + (phone?.height ?? 0))).toBe(844)
 	})
@@ -948,17 +948,17 @@ test.describe(`commands`, () => {
 		page,
 	}) => {
 		await open(page, `ridership`, 1440)
-		const pins = page.locator(`frame-hotbar button`)
+		const pins = page.locator(`bar-hotbar button`)
 		await expect(pins).toHaveText([`1`, `2`, `3`, `4`])
 		await expect(pins.nth(0)).toHaveAccessibleName(`chart journeys`)
 		await expect(pins.nth(3)).toHaveAccessibleName(`chart on time`)
 		// They are lengths of the bar, which is no taller for having them.
-		const bar = await page.locator(`template-frame > footer`).boundingBox()
+		const bar = await page.locator(`command-bar`).boundingBox()
 		const pin = await pins.nth(0).boundingBox()
 		expect(pin?.height).toBe(bar?.height)
 		expect(Math.round(bar?.height ?? 0)).toBe(35)
 		await page.keyboard.press(`2`)
-		await expect(page.locator(`frame-hotbar button`).nth(1)).toHaveAttribute(
+		await expect(page.locator(`bar-hotbar button`).nth(1)).toHaveAttribute(
 			`aria-pressed`,
 			`true`,
 		)
@@ -983,14 +983,14 @@ test.describe(`commands`, () => {
 		await expect(slots.last()).toBeVisible()
 		await expect(slots).toHaveCount(10)
 		await page.waitForTimeout(250)
-		const bar = await page.locator(`template-frame > footer`).boundingBox()
+		const bar = await page.locator(`command-bar`).boundingBox()
 		const box = await row.boundingBox()
 		expect(
 			Math.abs((box?.y ?? 0) + (box?.height ?? 0) - (bar?.y ?? 0)),
 		).toBeLessThan(1)
 		// After what is in view, and from where the tiles under it begin.
-		const said = await page.locator(`frame-said`).boundingBox()
-		const pins = await page.locator(`frame-hotbar`).boundingBox()
+		const said = await page.locator(`bar-said`).boundingBox()
+		const pins = await page.locator(`bar-hotbar`).boundingBox()
 		expect(box?.x).toBe(pins?.x)
 		expect(box?.x ?? 0).toBeGreaterThan((said?.x ?? 0) + (said?.width ?? 0))
 		const before = (await current.textContent()) ?? ``
@@ -1028,8 +1028,8 @@ test.describe(`commands`, () => {
 	}) => {
 		await open(page, `post-room`, 390, 844)
 		await page.getByRole(`button`, { name: `say what to do` }).click()
-		await expect(page.locator(`frame-palette`)).toBeVisible()
-		await expect(page.locator(`frame-palette li > kbd`).first()).toBeHidden()
+		await expect(page.locator(`command-palette`)).toBeVisible()
+		await expect(page.locator(`command-palette li > kbd`).first()).toBeHidden()
 		expect(await runsOver(page)).toBe(false)
 	})
 })

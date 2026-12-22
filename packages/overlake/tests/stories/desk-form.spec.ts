@@ -44,17 +44,17 @@ function chime(page: Page): Locator {
 }
 /** The review column says back what the form holds: route, out, back, seats. */
 function review(page: Page, row: number): Locator {
-	return page.locator(`form-column`).nth(2).locator(`row-control`).nth(row)
+	return page.locator(`sheet-column`).nth(2).locator(`row-control`).nth(row)
 }
 function stops(page: Page): Locator {
-	return page.locator(`form-picker[data-open] li`)
+	return page.locator(`picker-input[data-open] li`)
 }
 function calendar(page: Page): Locator {
-	return page.locator(`form-date[data-open] date-grid`)
+	return page.locator(`date-input[data-open] date-grid`)
 }
 /** What the row with the buttons has to say about what they did. */
 function booking(page: Page): Locator {
-	return page.locator(`form-column`).nth(2).locator(`form-row > span`).last()
+	return page.locator(`sheet-column`).nth(2).locator(`form-row > span`).last()
 }
 
 test(`W and S, J and K and the arrows walk the controls`, async ({ page }) => {
@@ -93,7 +93,7 @@ test(`typing narrows the picker, the arrows walk it and Enter takes a stop`, asy
 	await page.keyboard.press(`Enter`)
 	await expect(to(page)).toHaveValue(`Lisbon`)
 	await expect(review(page, 0)).toHaveText(`Harbour East to Lisbon`)
-	await expect(page.locator(`form-picker[data-open]`)).toHaveCount(0)
+	await expect(page.locator(`picker-input[data-open]`)).toHaveCount(0)
 
 	// Typing over what is there starts the list again.
 	await to(page).selectText()
@@ -140,7 +140,7 @@ test(`the calendar is walked, turned and sent to today from the keys`, async ({
 
 	// Escape comes out, and the keys are the form's again.
 	await page.keyboard.press(`Escape`)
-	await expect(page.locator(`form-date[data-open]`)).toHaveCount(0)
+	await expect(page.locator(`date-input[data-open]`)).toHaveCount(0)
 	await expect(leaving(page)).toBeFocused()
 	await page.keyboard.press(`j`)
 	await expect(returning(page)).toBeFocused()
@@ -164,7 +164,7 @@ test(`eight digits typed into the date field are the date`, async ({
 	// A digit opens the field by itself, and a day that does not exist is
 	// pulled back to one that does.
 	await page.keyboard.press(`Escape`)
-	await expect(page.locator(`form-date[data-open]`)).toHaveCount(0)
+	await expect(page.locator(`date-input[data-open]`)).toHaveCount(0)
 	await page.keyboard.type(`20270231`)
 	await expect(review(page, 1)).toHaveText(`2027-02-28`)
 })
@@ -290,7 +290,7 @@ test(`the wheel steps a slider and turns the calendar's month`, async ({
 	// A click on a day takes it and puts the calendar away.
 	await calendar(page).locator(`li[aria-label="2027-01-20"]`).click()
 	await expect(review(page, 2)).toHaveText(`2027-01-20`)
-	await expect(page.locator(`form-date[data-open]`)).toHaveCount(0)
+	await expect(page.locator(`date-input[data-open]`)).toHaveCount(0)
 })
 
 test(`the pointer picks a stop, flips a switch, makes a choice and books`, async ({
@@ -301,7 +301,7 @@ test(`the pointer picks a stop, flips a switch, makes a choice and books`, async
 	const third = (await stops(page).nth(2).textContent()) ?? ``
 	await stops(page).nth(2).click()
 	await expect(to(page)).toHaveValue(third)
-	await expect(page.locator(`form-picker[data-open]`)).toHaveCount(0)
+	await expect(page.locator(`picker-input[data-open]`)).toHaveCount(0)
 
 	const platforms = page.locator(`input[name="platforms"]`)
 	await expect(platforms).not.toBeChecked()
@@ -326,8 +326,8 @@ test(`a narrow window folds the form to one column, and the keys cross to the ne
 	page,
 }) => {
 	await page.setViewportSize({ width: 390, height: 800 })
-	const columns = page.locator(`form-column`)
-	const names = page.locator(`form-sheet > header > nav > button`)
+	const columns = page.locator(`sheet-column`)
+	const names = page.locator(`form-sheet > sheet-head > nav > button`)
 	await expect(columns.nth(0)).toBeVisible()
 	await expect(columns.nth(1)).toBeHidden()
 	await expect(names).toHaveCount(3)
@@ -361,8 +361,8 @@ test(`a window with room for two shows two columns, and the keys slide the pair 
 	page,
 }) => {
 	await page.setViewportSize({ width: 834, height: 1100 })
-	const columns = page.locator(`form-column`)
-	const names = page.locator(`form-sheet > header > nav > button`)
+	const columns = page.locator(`sheet-column`)
+	const names = page.locator(`form-sheet > sheet-head > nav > button`)
 	await expect(columns.nth(0)).toBeVisible()
 	await expect(columns.nth(1)).toBeVisible()
 	await expect(columns.nth(2)).toBeHidden()
@@ -408,4 +408,31 @@ test(`a field says what is wrong with it, and what cannot be changed is skipped`
 	await expect(page.locator(`input[name="coach"]`)).toBeDisabled()
 	await expect(page.locator(`input[name="bicycle"]`)).toBeDisabled()
 	await expect(page.locator(`input[name="strikes"]`)).toBeDisabled()
+})
+
+test(`one swipe over the calendar turns one month, however long it coasts`, async ({
+	page,
+}) => {
+	await leaving(page).focus()
+	await page.keyboard.press(`Enter`)
+	await expect(calendar(page)).toBeVisible()
+	await calendar(page).evaluate(async (grid) => {
+		for (let at = 0; at < 30; at++) {
+			grid.dispatchEvent(
+				new WheelEvent(`wheel`, {
+					deltaY: Math.max(1, 14 - at / 2),
+					bubbles: true,
+					cancelable: true,
+				}),
+			)
+			await new Promise((resolve) => requestAnimationFrame(resolve))
+		}
+	})
+	await expect(review(page, 1)).toHaveText(`2027-01-04`)
+	// It is over once the fingers are still, and a click of a wheel is another.
+	await page.waitForTimeout(400)
+	await expect(review(page, 1)).toHaveText(`2027-01-04`)
+	await calendar(page).hover()
+	await page.mouse.wheel(0, 100)
+	await expect(review(page, 1)).toHaveText(`2027-02-04`)
 })

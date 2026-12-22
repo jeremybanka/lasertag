@@ -3,7 +3,7 @@ import { onCleanup, useGetter, useSetter } from "@atom.io/spa"
 import { getState, setState } from "atom.io"
 
 import { FrameColumn } from "../kit/FrameColumn.tsx"
-import { MOVE, useRecords } from "../kit/record-list.ts"
+import { MOVE, useRecords } from "../../../src/desk/record-list.ts"
 import type { FrameCommand, FrameHint } from "../kit/TemplateFrame.tsx"
 import { TemplateFrame, turning } from "../kit/TemplateFrame.tsx"
 import { ViewFilters } from "../kit/ViewFilters.tsx"

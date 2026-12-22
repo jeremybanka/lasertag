@@ -2,7 +2,7 @@ import type { SpaElement } from "@atom.io/spa"
 import { onCommit, useGetter, useSetter } from "@atom.io/spa"
 import { setState } from "atom.io"
 
-import { FormButton } from "../../desk/FormButton.tsx"
+import { FormButton } from "../../../src/desk/FormButton.tsx"
 import { Named } from "../kit/Named.tsx"
 import type { Letter } from "./post-data.ts"
 import { agoOf, WRITERS } from "./post-data.ts"

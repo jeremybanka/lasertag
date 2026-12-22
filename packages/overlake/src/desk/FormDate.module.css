@@ -1,0 +1,4 @@
+/* Only what lets its list hang from it: `DateInput` is the control itself. */
+form-date.class {
+	display: contents;
+}

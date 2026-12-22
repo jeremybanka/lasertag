@@ -2,7 +2,7 @@ import type { SpaElement } from "@atom.io/spa"
 import { useGetter } from "@atom.io/spa"
 
 import { SigilMark } from "../../../src/SigilMark.tsx"
-import { drawRows, useRecords, useRow } from "../kit/record-list.ts"
+import { drawRows, useRecords, useRow } from "../../../src/desk/record-list.ts"
 import { rowEvents } from "../kit/row-events.ts"
 import type { Letter } from "./post-data.ts"
 import { agoOf } from "./post-data.ts"

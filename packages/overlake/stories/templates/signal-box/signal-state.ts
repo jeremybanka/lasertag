@@ -1,7 +1,7 @@
 import { atom, selector, setState } from "atom.io"
 
 import { finder, findLine } from "../kit/find-line.ts"
-import { recordList } from "../kit/record-list.ts"
+import { recordList } from "../../../src/desk/record-list.ts"
 import { savedViews } from "../kit/saved-views.ts"
 import type { Level, Signal } from "./signal-data.ts"
 import { HOSTS, makeLog, makeSignal, METHODS, REGIONS } from "./signal-data.ts"

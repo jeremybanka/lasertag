@@ -21,9 +21,13 @@ import { NoiseGrain } from "../../src/NoiseGrain.tsx"
 import type { Command } from "../../src/foundations/index.ts"
 import { SkyWindow } from "../../src/SkyWindow.tsx"
 import css from "./DeskCanvas.module.css"
-import type { HintPlates } from "./hint-placement.ts"
-import { HINT_PLATE, placeHints, squeezeHints } from "./hint-placement.ts"
-import { KeyFan } from "./KeyFan.tsx"
+import type { HintPlates } from "../../src/desk/hint-placement.ts"
+import {
+	HINT_PLATE,
+	placeHints,
+	squeezeHints,
+} from "../../src/desk/hint-placement.ts"
+import { KeyFan } from "../../src/desk/KeyFan.tsx"
 
 /** How long the pointer rests on the sheet before its hints spring out. */
 const DWELL = 650

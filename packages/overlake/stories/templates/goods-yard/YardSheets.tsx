@@ -2,14 +2,14 @@ import type { SpaElement } from "@atom.io/spa"
 import { useGetter, useSetter } from "@atom.io/spa"
 import { atom } from "atom.io"
 
-import { FormButton } from "../../desk/FormButton.tsx"
-import { FormChoice } from "../../desk/FormChoice.tsx"
-import { FormField } from "../../desk/FormField.tsx"
-import { FormNumber } from "../../desk/FormNumber.tsx"
-import { FormRow } from "../../desk/FormRow.tsx"
+import { FormButton } from "../../../src/desk/FormButton.tsx"
+import { FormChoice } from "../../../src/desk/FormChoice.tsx"
+import { FormField } from "../../../src/desk/FormField.tsx"
+import { FormNumber } from "../../../src/desk/FormNumber.tsx"
+import { FormRow } from "../../../src/desk/FormRow.tsx"
 import { Ledger } from "../kit/Ledger.tsx"
 import { Named } from "../kit/Named.tsx"
-import { useRecords } from "../kit/record-list.ts"
+import { useRecords } from "../../../src/desk/record-list.ts"
 import { RecordSheet } from "../kit/RecordSheet.tsx"
 import { Stars } from "../kit/Stars.tsx"
 import type { Customer, Good, Kind, Order, Review } from "./yard-data.ts"
@@ -222,12 +222,11 @@ export function GoodSheet(props: { good: Good }): SpaElement {
 							</FormRow>
 							<FormRow label="kind">
 								<FormChoice
-									name={`good-kind-${props.good.id}`}
 									label="kind"
-									options={[...KINDS]}
+									options={KINDS}
 									value={draft().kind}
 									onChange={(kind) => {
-										change({ kind: kind as Kind })
+										change({ kind })
 									}}
 								/>
 							</FormRow>

@@ -1,8 +1,8 @@
 import { atom, getState, resetState, selector, setState } from "atom.io"
 
-import { desk } from "./desk.ts"
-import type { RowCommand } from "./desk-list.ts"
-import { deskList, duplicate, mark, remove } from "./desk-list.ts"
+import { desk } from "../../src/desk/desk.ts"
+import type { RowCommand } from "../../src/desk/desk-list.ts"
+import { deskList, duplicate, mark, remove } from "../../src/desk/desk-list.ts"
 
 /* cspell:disable -- invented songs, artists and halls */
 

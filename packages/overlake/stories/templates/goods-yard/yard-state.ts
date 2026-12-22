@@ -1,8 +1,8 @@
 import { atom, getState, selector, setState } from "atom.io"
 
 import { finder, findLine } from "../kit/find-line.ts"
-import type { RecordList } from "../kit/record-list.ts"
-import { recordList } from "../kit/record-list.ts"
+import type { RecordList } from "../../../src/desk/record-list.ts"
+import { recordList } from "../../../src/desk/record-list.ts"
 import type { Facets } from "../kit/saved-views.ts"
 import { savedViews } from "../kit/saved-views.ts"
 import type {

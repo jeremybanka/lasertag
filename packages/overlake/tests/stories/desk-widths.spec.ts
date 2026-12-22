@@ -21,7 +21,7 @@ function column(page: Page, index: number): Locator {
 
 /** The names of the first place's columns, which stand in its header when it is folded. */
 function names(page: Page): Locator {
-	return page.locator(`desk-space[data-space="0"] > header > nav > button`)
+	return page.locator(`desk-space[data-space="0"] > space-head > nav > button`)
 }
 
 /** Nothing on the desk is reached by scrolling sideways. */
@@ -58,11 +58,11 @@ for (const width of [390, 600]) {
 		// has icons there and nothing else: the place is named at the top.
 		const phone = width < 656
 		if (phone) {
-			await expect(page.locator(`status-place`)).toBeHidden()
-			await expect(page.locator(`status-acts button`)).toHaveCount(4)
+			await expect(page.locator(`bar-said`)).toBeHidden()
+			await expect(page.locator(`bar-acts button`)).toHaveCount(4)
 		} else {
-			const place = await page.locator(`status-place`).boundingBox()
-			const keysBox = await page.locator(`status-keys`).boundingBox()
+			const place = await page.locator(`bar-said`).boundingBox()
+			const keysBox = await page.locator(`bar-keys`).boundingBox()
 			expect((place?.x ?? 0) + (place?.width ?? 0)).toBeLessThanOrEqual(
 				keysBox?.x ?? 0,
 			)
@@ -118,7 +118,7 @@ test(`a phone on its side has room for its rows and its bar`, async ({
 	await page.setViewportSize({ width: 844, height: 390 })
 	await page.goto(STORY)
 	await page.locator(`desk-glass`).waitFor()
-	const bar = await page.locator(`status-line`).boundingBox()
+	const bar = await page.locator(`command-bar`).boundingBox()
 	expect((bar?.y ?? 0) + (bar?.height ?? 0)).toBeLessThanOrEqual(390)
 	expect(
 		await page.evaluate(
@@ -140,16 +140,16 @@ test(`a notch and a home bar keep their room, and the bar's sky runs under the h
 	await open(page, 390)
 	const height = page.viewportSize()?.height ?? 0
 	const header = await page
-		.locator(`desk-space[data-space="0"] > header`)
+		.locator(`desk-space[data-space="0"] > space-head`)
 		.boundingBox()
 	expect(header?.y).toBeGreaterThanOrEqual(47)
-	const bar = page.locator(`status-line`)
+	const bar = page.locator(`command-bar`)
 	const box = await bar.boundingBox()
 	// Still on the bottom edge, and taller by the home bar.
 	expect((box?.y ?? 0) + (box?.height ?? 0)).toBe(height)
 	// The bar is as tall as a touch, 57.6 pixels, and the home bar's 34 under that.
 	expect(box?.height).toBeGreaterThanOrEqual(57 + 34)
-	const icons = await bar.locator(`status-acts`).boundingBox()
+	const icons = await bar.locator(`bar-acts`).boundingBox()
 	expect((icons?.y ?? 0) + (icons?.height ?? 0)).toBeLessThanOrEqual(
 		height - 34,
 	)
@@ -183,12 +183,14 @@ test(`a list keeps the row being read when the window changes`, async ({
 	}
 })
 
-test(`a phone zooms, and opens the command line, by its buttons`, async ({
+test(`a phone zooms, and opens the palette, by its buttons`, async ({
 	page,
 }) => {
 	await open(page, 390)
 	const world = page.locator(`desk-world`)
-	await page.getByRole(`button`, { name: `zoom`, exact: true }).click()
+	await page
+		.getByRole(`button`, { name: `zoom out or in`, exact: true })
+		.click()
 	await expect(world).toHaveAttribute(`data-zoom`, `out`)
 	// The rows are faint while they are far away, and whole again on the way in.
 	const strength = (): Promise<string> =>
@@ -196,11 +198,15 @@ test(`a phone zooms, and opens the command line, by its buttons`, async ({
 			.locator(`desk-space[data-space="0"] > desk-columns`)
 			.evaluate((columns) => getComputedStyle(columns).opacity)
 	expect(Number(await strength())).toBeLessThan(0.3)
-	await page.getByRole(`button`, { name: `zoom`, exact: true }).click()
+	await page
+		.getByRole(`button`, { name: `zoom out or in`, exact: true })
+		.click()
 	await expect(world).toHaveAttribute(`data-zoom`, `in`)
 	expect(await strength()).toBe(`1`)
-	await page.getByRole(`button`, { name: `say`, exact: true }).click()
-	await expect(page.getByLabel(`Command`, { exact: true })).toBeFocused()
+	await page
+		.getByRole(`button`, { name: `say what to do`, exact: true })
+		.click()
+	await expect(page.getByLabel(`Say what to do`, { exact: true })).toBeFocused()
 })
 
 test(`a 1440 pixel window has every column, wide enough to read`, async ({
@@ -253,7 +259,7 @@ test(`a phone's rows run from side to side, with their type on the page's margin
 	// 24 reference pixels, as on every other page for a phone.
 	expect(await left(row.locator(`row-lead`))).toBe(19)
 	expect(
-		await left(column(page, 0).locator(`header > nav > button`).first()),
+		await left(column(page, 0).locator(`column-views > nav > button`).first()),
 	).toBe(19)
 })
 

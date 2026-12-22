@@ -128,7 +128,7 @@ function swipe(
 test(`one click of the wheel over the headers turns one view`, async ({
 	page,
 }) => {
-	await column(page).locator(`header`).hover()
+	await column(page).locator(`column-views`).hover()
 	await expect(showing(page)).toHaveText(`inbox`)
 	await page.mouse.wheel(0, 100)
 	await expect(showing(page)).toHaveText(`flagged`)
@@ -141,7 +141,7 @@ test(`one click of the wheel over the headers turns one view`, async ({
 test(`a wheel whose clicks are small still turns one view for each`, async ({
 	page,
 }) => {
-	await column(page).locator(`header`).hover()
+	await column(page).locator(`column-views`).hover()
 	await page.mouse.wheel(0, 4)
 	await expect(showing(page)).toHaveText(`flagged`)
 	await page.mouse.wheel(0, 4)
@@ -153,7 +153,7 @@ test(`a wheel whose clicks are small still turns one view for each`, async ({
 test(`a small event that nothing follows is taken for a click`, async ({
 	page,
 }) => {
-	const headers = column(page).locator(`header`)
+	const headers = column(page).locator(`column-views`)
 	await stroke(headers, 0, 4)
 	await expect(showing(page)).toHaveText(`flagged`)
 	await stroke(headers, 0, 4)
@@ -163,7 +163,7 @@ test(`a small event that nothing follows is taken for a click`, async ({
 test(`up and down on a trackpad over the headers turns one view for a swipe`, async ({
 	page,
 }) => {
-	await stream(column(page).locator(`header`), 0, 9, 30)
+	await stream(column(page).locator(`column-views`), 0, 9, 30)
 	await expect(showing(page)).toHaveText(`flagged`)
 	await page.waitForTimeout(300)
 	await expect(showing(page)).toHaveText(`flagged`)

@@ -9,8 +9,8 @@ import {
 	mark,
 	reapply,
 	remove,
-} from "../../stories/desk/desk-list.ts"
-import { recordList } from "../../stories/templates/kit/record-list.ts"
+} from "../../src/desk/desk-list.ts"
+import { recordList } from "../../src/desk/record-list.ts"
 
 type Item = { id: string; name: string; loved: boolean }
 const item = (id: string, name = id): Item => ({ id, name, loved: false })

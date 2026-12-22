@@ -1,0 +1,73 @@
+import type { SpaElement } from "@atom.io/spa"
+import { useGetter } from "@atom.io/spa"
+import type {} from "@atom.io/spa/floating"
+import type { Middleware } from "@floating-ui/dom"
+import { flip, offset, shift, size } from "@floating-ui/dom"
+
+import css from "./ActionRail.module.css"
+import type { Desk } from "./desk.ts"
+import { HintPlate } from "./HintPlate.tsx"
+
+/** How much of the rail lies on its own row, in CSS pixels, so it is tied to it. */
+const HOLD = 4
+
+/**
+ * Under the row, from where the row starts, holding on to it by a few
+ * pixels. It is never wider than its row, so on a narrow one the hints go
+ * to a second line. Over the row above only when there is no room below,
+ * and slid along to stay inside the window.
+ */
+const MIDDLEWARE = [
+	offset(-HOLD),
+	size({
+		apply({ rects, elements }) {
+			elements.floating.style.maxWidth = `${rects.reference.width}px`
+		},
+	}),
+	flip({ fallbackPlacements: [`top-start`] }),
+	shift({ padding: 6 }),
+] satisfies Middleware[]
+
+/**
+ * What can be done to the row under the cursor, hung under the row itself:
+ * a line of small type, cut out of the rows it lies over by a hard line of
+ * the page's color round every letter. No row moves or fades for it.
+ *
+ * It is how a row's hints are shown however they were asked for: by the
+ * pointer resting on the row, by a right-click, by the keys going quiet, or
+ * by Tab or the menu key. Hints sprung from the pointer are for a target big
+ * enough to be inside of, and a row is not one. Floating UI keeps the rail
+ * against the row.
+ *
+ * Each hint is a button, so the rail is a group of them. However the rail
+ * was asked for, the pointer can go to it and press one: one the keys put
+ * out stays while the pointer heads for it (`DeskWorld`). A pressed hint
+ * leaves the rail out, now under the cursor row, as its key does.
+ */
+export function ActionRail(props: { of: Desk }): SpaElement {
+	const { of } = props
+	const getHint = useGetter(of.hint)
+	const getPlace = useGetter(of.place)
+	const anchor = (): HTMLElement | null =>
+		getHint().open ? document.getElementById(getHint().anchor) : null
+	const stay = (): void => {
+		of.askHint(getHint().by)
+	}
+	return (
+		<action-rail
+			class={css.class}
+			role="group"
+			aria-label="Do to this row"
+			data-open={getHint().open ? `` : undefined}
+			floating:reference={anchor()}
+			floating:placement="bottom-start"
+			floating:middleware={MIDDLEWARE}
+		>
+			{of.rowCommands(getPlace().set).map((command) => (
+				<rail-slot key={command.id}>
+					<HintPlate command={command} onPressed={stay} />
+				</rail-slot>
+			))}
+		</action-rail>
+	)
+}

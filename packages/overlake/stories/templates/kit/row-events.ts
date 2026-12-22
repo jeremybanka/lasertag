@@ -3,7 +3,7 @@ import { getState } from "atom.io"
 
 import type { Binding, HoldOptions } from "../../../src/foundations/index.ts"
 import { hold } from "../../../src/foundations/index.ts"
-import type { RecordList } from "./record-list.ts"
+import type { RecordList } from "../../../src/desk/record-list.ts"
 
 function idOf(target: EventTarget | null): string | undefined {
 	if (!(target instanceof Element)) return undefined

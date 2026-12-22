@@ -2,12 +2,12 @@ import type { SpaElement } from "@atom.io/spa"
 import { useGetter } from "@atom.io/spa"
 import { setState } from "atom.io"
 
-import { FormChoice } from "../desk/FormChoice.tsx"
-import { FormColumn } from "../desk/FormColumn.tsx"
-import { FormField } from "../desk/FormField.tsx"
-import { FormNumber } from "../desk/FormNumber.tsx"
-import { FormPair } from "../desk/FormPair.tsx"
-import { FormRow } from "../desk/FormRow.tsx"
+import { FormChoice } from "../../src/desk/FormChoice.tsx"
+import { FormColumn } from "../../src/desk/FormColumn.tsx"
+import { FormField } from "../../src/desk/FormField.tsx"
+import { FormNumber } from "../../src/desk/FormNumber.tsx"
+import { FormPair } from "../../src/desk/FormPair.tsx"
+import { FormRow } from "../../src/desk/FormRow.tsx"
 import type { Cue, Goal, Layer } from "./disc-data.ts"
 import {
 	chapterEnd,
@@ -304,14 +304,11 @@ function LookNumbers(): SpaElement {
 		<FormColumn>
 			<FormRow label="set">
 				<FormChoice
-					name="cue-align"
 					label="Where the words are set"
 					options={[`left`, `center`, `right`]}
 					value={getDisc().look.align}
 					onChange={(align) => {
-						editLook(`set the subtitles`, {
-							align: align as `center` | `left` | `right`,
-						})
+						editLook(`set the subtitles`, { align })
 						letGo()
 					}}
 				/>

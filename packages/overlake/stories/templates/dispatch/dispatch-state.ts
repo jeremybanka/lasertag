@@ -1,7 +1,7 @@
 import { atom, getState, selector, setState } from "atom.io"
 
 import { finder, findLine } from "../kit/find-line.ts"
-import { recordList } from "../kit/record-list.ts"
+import { recordList } from "../../../src/desk/record-list.ts"
 import { savedViews } from "../kit/saved-views.ts"
 import type { Issue, Label, Priority, Status } from "./dispatch-data.ts"
 import {

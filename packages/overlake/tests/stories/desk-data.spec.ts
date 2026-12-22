@@ -12,7 +12,7 @@ test.beforeEach(async ({ page }) => {
 })
 
 function place(page: Page): Locator {
-	return page.locator(`status-place`)
+	return page.locator(`bar-said`)
 }
 function note(page: Page): Locator {
 	return page.locator(`row-note[data-open]`)
@@ -91,4 +91,42 @@ test(`a deleted row's place is taken by the next, and undo puts it back`, async 
 	await page.keyboard.press(`z`)
 	await expect(cursor).toHaveText(`Second Platform`)
 	await expect(place(page)).toContainText(`2 of 5`)
+})
+
+test(`a command is found by name, and pinned to a figure it takes from a place`, async ({
+	page,
+}) => {
+	// Until something is pinned to it, a figure goes to its place.
+	await page.keyboard.press(`2`)
+	await expect(place(page)).toContainText(`shows`)
+	await page.keyboard.press(`1`)
+	await expect(place(page)).toContainText(`library`)
+
+	await page.keyboard.press(`\``)
+	await page.keyboard.type(`queue`)
+	const palette = page.locator(`command-palette`)
+	await expect(palette.locator(`li[aria-selected="true"]`)).toContainText(
+		`queue`,
+	)
+	await page.keyboard.press(`Control+Enter`)
+	await page.keyboard.press(`2`)
+	await page.keyboard.press(`Escape`)
+	await expect(palette).toHaveCount(0)
+	await expect(page.locator(`desk-world`)).toBeFocused()
+
+	await expect(page.locator(`bar-hotbar button`)).toHaveCount(1)
+	await page.keyboard.press(`2`)
+	await expect(place(page)).toContainText(`library`)
+	await expect(note(page)).toHaveText(`queued`)
+	await expect(rows(page, 1)).toHaveCount(6)
+
+	// From far away there is no row to act on, so it does nothing.
+	await page.keyboard.press(`Space`)
+	await expect(page.locator(`desk-world`)).toHaveAttribute(`data-zoom`, `out`)
+	await page.keyboard.press(`2`)
+	await page.keyboard.press(`Space`)
+	await expect(rows(page, 1)).toHaveCount(6)
+	await page.evaluate(() => {
+		localStorage.clear()
+	})
 })

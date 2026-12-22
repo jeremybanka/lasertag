@@ -1,6 +1,6 @@
 import { atom, getState, resetState, setState } from "atom.io"
 
-import type { HintLayout } from "./hint-placement.ts"
+import type { HintLayout } from "../../src/desk/hint-placement.ts"
 
 /** Something set down on the sheet, at a point measured from its corner. */
 export type CanvasMark = {

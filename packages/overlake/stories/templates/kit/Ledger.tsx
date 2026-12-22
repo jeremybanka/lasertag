@@ -1,8 +1,8 @@
 import type { Children, SpaElement } from "@atom.io/spa"
 
 import css from "./Ledger.module.css"
-import type { RecordList } from "./record-list.ts"
-import { drawRows, useRecords, useRow } from "./record-list.ts"
+import type { RecordList } from "../../../src/desk/record-list.ts"
+import { drawRows, useRecords, useRow } from "../../../src/desk/record-list.ts"
 import { rowEvents } from "./row-events.ts"
 
 /** How a cell's figure reads: softer, stronger, or in a warning color. */

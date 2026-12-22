@@ -1,8 +1,8 @@
 import assert from "node:assert/strict"
 import { describe, test } from "node:test"
 
-import type { HintLayout } from "../../stories/desk/hint-placement.ts"
-import { HINT_PLATE, placeHints } from "../../stories/desk/hint-placement.ts"
+import type { HintLayout } from "../../src/desk/hint-placement.ts"
+import { HINT_PLATE, placeHints } from "../../src/desk/hint-placement.ts"
 
 /** The arrow the system draws at the pointer. */
 const ARROW = { width: 14, height: 20 }

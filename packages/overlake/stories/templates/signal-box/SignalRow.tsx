@@ -1,6 +1,6 @@
 import type { SpaElement } from "@atom.io/spa"
 
-import { useRow } from "../kit/record-list.ts"
+import { useRow } from "../../../src/desk/record-list.ts"
 import type { Signal } from "./signal-data.ts"
 import { signalList } from "./signal-state.ts"
 import css from "./SignalRow.module.css"
