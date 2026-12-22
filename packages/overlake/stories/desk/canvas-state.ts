@@ -1,4 +1,14 @@
-import { atom, getState, resetState, setState } from "atom.io"
+import type { TimelineEffect } from "atom.io"
+import {
+	atom,
+	clearTimeline,
+	getState,
+	redo,
+	resetState,
+	setState,
+	timeline,
+	undo,
+} from "atom.io"
 
 import type { HintLayout } from "../../src/desk/hint-placement.ts"
 
@@ -20,19 +30,19 @@ const MARKS: CanvasMark[] = [
 ]
 
 export const canvasMarksAtom = atom<CanvasMark[]>({
-	key: `deskCanvasMarks`,
+	key: `canvasMarks`,
 	default: MARKS,
 })
 
 /** Whether the sheet shows its grid. */
 export const canvasGridAtom = atom<boolean>({
-	key: `deskCanvasGrid`,
+	key: `canvasGrid`,
 	default: true,
 })
 
 /** Whether the sheet offers hints unasked. `?` turns them on and off. */
 export const canvasHintsAtom = atom<boolean>({
-	key: `deskCanvasHints`,
+	key: `canvasHints`,
 	default: true,
 })
 
@@ -51,30 +61,23 @@ export type CanvasHint = {
 }
 
 export const canvasHintAtom = atom<CanvasHint>({
-	key: `deskCanvasHint`,
+	key: `canvasHint`,
 	default: { open: false, x: 0, y: 0, at: { x: 0, y: 0 }, layout: undefined },
 })
 
-type Snapshot = { marks: readonly CanvasMark[]; grid: boolean }
-const history: Snapshot[] = []
-/** What was undone, latest last, until something new is done. */
-const undone: Snapshot[] = []
+/** How many things can be undone. */
+const keepFifty: TimelineEffect = ({ cullUndoSteps, onRecord }) => {
+	onRecord(() => {
+		cullUndoSteps(50)
+	})
+}
+/** What has been done to the sheet, to be undone and done again. */
+const canvasTimeline = timeline({
+	key: `canvas`,
+	scope: [canvasMarksAtom, canvasGridAtom],
+	effects: [keepFifty],
+})
 let made = MARKS.length
-
-function snapshot(): Snapshot {
-	return { marks: getState(canvasMarksAtom), grid: getState(canvasGridAtom) }
-}
-
-function restore(to: Snapshot): void {
-	setState(canvasMarksAtom, [...to.marks])
-	setState(canvasGridAtom, to.grid)
-}
-
-function remember(): void {
-	history.push(snapshot())
-	if (history.length > 50) history.shift()
-	undone.length = 0
-}
 
 export function closeCanvasHint(): void {
 	setState(canvasHintAtom, (hint): CanvasHint =>
@@ -88,7 +91,6 @@ export function markCanvas(
 	x: number,
 	y: number,
 ): void {
-	remember()
 	setState(canvasMarksAtom, (marks) => [...marks, { id: ++made, kind, x, y }])
 }
 
@@ -109,7 +111,6 @@ export function eraseCanvas(x: number, y: number): void {
 	}
 	if (nearest === undefined) return
 	const gone = nearest.id
-	remember()
 	setState(
 		canvasMarksAtom,
 		marks.filter((mark) => mark.id !== gone),
@@ -117,22 +118,15 @@ export function eraseCanvas(x: number, y: number): void {
 }
 
 export function toggleCanvasGrid(): void {
-	remember()
 	setState(canvasGridAtom, (grid) => !grid)
 }
 
 export function undoCanvas(): void {
-	const before = history.pop()
-	if (before === undefined) return
-	undone.push(snapshot())
-	restore(before)
+	undo(canvasTimeline)
 }
 
 export function redoCanvas(): void {
-	const after = undone.pop()
-	if (after === undefined) return
-	history.push(snapshot())
-	restore(after)
+	redo(canvasTimeline)
 }
 
 /** The farthest of the first marks, and the room its name takes past it. */
@@ -156,17 +150,18 @@ export function fitCanvas(width: number, height: number): number {
 				y: Math.round(mark.y * down),
 			})),
 		)
+		clearTimeline(canvasTimeline)
 	}
 	return across
 }
 
 /** Put the sheet back as it began. */
 export function resetCanvas(): void {
-	history.length = 0
-	undone.length = 0
 	made = MARKS.length
 	resetState(canvasMarksAtom)
 	resetState(canvasGridAtom)
 	resetState(canvasHintsAtom)
 	resetState(canvasHintAtom)
+	// None of that was done by anyone, so there is nothing to undo.
+	clearTimeline(canvasTimeline)
 }

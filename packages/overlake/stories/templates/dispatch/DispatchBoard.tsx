@@ -1,18 +1,18 @@
 import type { SpaElement } from "@atom.io/spa"
-import { onCleanup, useGetter } from "@atom.io/spa"
-import { atom, setState } from "atom.io"
+import { onCleanup, useGetter, useSetter } from "@atom.io/spa"
+import { atom } from "atom.io"
 
 import { drawRows, useRecords } from "../../../src/desk/record-list.ts"
 import { rowEvents } from "../kit/row-events.ts"
 import type { Issue } from "./dispatch-data.ts"
-import { groupsShown, issueList } from "./dispatch-state.ts"
+import { issueGroupsSelector, issueList } from "./dispatch-state.ts"
 import css from "./DispatchBoard.module.css"
 import { DispatchRow } from "./DispatchRow.tsx"
 
 const draw = drawRows(DispatchRow, (issue: Issue) => ({ issue, board: true }))
 
 /** How many whole columns the board has room for, from its own width. */
-const boardRoomAtom = atom<number>({ key: `dispatchBoardRoom`, default: 4 })
+const boardRoomAtom = atom<number>({ key: `boardRoom`, default: 4 })
 
 /** The widths, in rem, at which one more column fits: the Room's own steps. */
 const STEPS = [41, 60, 79]
@@ -28,7 +28,9 @@ const STEPS = [41, 60, 79]
  */
 export function DispatchBoard(): SpaElement {
 	const { getShown, getCursor } = useRecords(issueList)
+	const getGroups = useGetter(issueGroupsSelector)
 	const getRoom = useGetter(boardRoomAtom)
+	const setRoom = useSetter(boardRoomAtom)
 	const rows = rowEvents(issueList, { picks: true })
 	let observer: ResizeObserver | undefined
 	onCleanup(() => {
@@ -36,12 +38,14 @@ export function DispatchBoard(): SpaElement {
 	})
 
 	let lead = 0
-	const columns = (): string[] => {
-		const all = groupsShown()
-		getShown()
+	const columns = (): ReturnType<typeof getGroups> => {
+		const all = getGroups()
 		const room = Math.min(getRoom(), all.length)
 		const cursor = getShown().find((issue) => issue.id === getCursor().id)
-		const at = cursor === undefined ? lead : all.indexOf(cursor.status)
+		const at =
+			cursor === undefined
+				? lead
+				: all.findIndex(({ status }) => status === cursor.status)
 		if (at < lead) lead = at
 		else if (at >= lead + room) lead = at - room + 1
 		lead = Math.max(0, Math.min(lead, all.length - room))
@@ -59,28 +63,21 @@ export function DispatchBoard(): SpaElement {
 						getComputedStyle(document.documentElement).fontSize,
 					)
 					const width = (entry?.contentRect.width ?? 0) / rem
-					setState(
-						boardRoomAtom,
-						1 + STEPS.filter((step) => width >= step).length,
-					)
+					setRoom(1 + STEPS.filter((step) => width >= step).length)
 				})
 				observer.observe(element)
 			}}
 			onPointerMove={rows.onPointerMove}
 			onClick={rows.onClick}
 		>
-			{columns().map((status) => (
+			{columns().map(({ status, issues }) => (
 				<section key={status} aria-label={status}>
 					<h3>
 						<b>{status}</b>
-						<span>
-							{getShown().filter((issue) => issue.status === status).length}
-						</span>
+						<span>{issues.length}</span>
 					</h3>
 					<ol role="listbox" aria-label={status} aria-multiselectable="true">
-						{getShown()
-							.filter((issue) => issue.status === status)
-							.map(draw)}
+						{issues.map(draw)}
 					</ol>
 				</section>
 			))}

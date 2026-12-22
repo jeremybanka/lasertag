@@ -91,7 +91,7 @@ export function StatusBar(
 		const now = time()
 		return now === undefined ? `` : toClock(now)
 	}
-	const out = (): boolean => props.pinned === true || getBar().revealed
+	const out = (): boolean => getBar().revealed || props.pinned === true
 	/** A tap brings the indicators out for a while, and so does the focus. */
 	const reveal = (): void => {
 		clearTimeout(hide)

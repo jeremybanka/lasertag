@@ -1,12 +1,13 @@
-import type { Loadable } from "atom.io"
-import { getState, setState, subscribe } from "atom.io"
+import type { Loadable, Silo } from "atom.io"
+import { getState, resetState, setState, subscribe } from "atom.io"
 
 import {
 	locationAtom,
 	schemePreferenceAtom,
 	skyClockAtom,
 	skyPaletteSelector,
-	weatherRefreshAtom,
+	skyPlaceOf,
+	skyReportAtoms,
 } from "./state/sky.ts"
 
 export type FollowTheSkyOptions = {
@@ -18,6 +19,8 @@ export type FollowTheSkyOptions = {
 	 * `locationAtom` from what it already knows.
 	 */
 	locate?: boolean
+	/** The application's own `Silo`, if its sky is not in atom.io's own store. */
+	store?: Pick<Silo, `getState` | `resetState` | `setState` | `subscribe`>
 }
 
 /** How often the sky checks the hour. */
@@ -36,12 +39,13 @@ const WEATHER_MS = 30 * 60 * 1000
  */
 export function followTheSky(options: FollowTheSkyOptions = {}): () => void {
 	const element = options.element ?? document.documentElement
+	const store = options.store ?? { getState, resetState, setState, subscribe }
 	const stops: (() => void)[] = []
 
 	const light = matchMedia(`(prefers-color-scheme: light)`)
 	const dark = matchMedia(`(prefers-color-scheme: dark)`)
 	const prefer = () => {
-		setState(
+		store.setState(
 			schemePreferenceAtom,
 			dark.matches ? `dark` : light.matches ? `light` : null,
 		)
@@ -52,12 +56,14 @@ export function followTheSky(options: FollowTheSkyOptions = {}): () => void {
 		stops.push(() => query.removeEventListener(`change`, prefer))
 	}
 
-	setState(skyClockAtom, Date.now())
-	const clock = setInterval(() => setState(skyClockAtom, Date.now()), CLOCK_MS)
-	const weather = setInterval(
-		() => setState(weatherRefreshAtom, (count) => count + 1),
-		WEATHER_MS,
-	)
+	const tick = () => store.setState(skyClockAtom, Date.now())
+	tick()
+	const clock = setInterval(tick, CLOCK_MS)
+	const weather = setInterval(() => {
+		const location = store.getState(locationAtom)
+		if (location !== null)
+			store.resetState(skyReportAtoms, skyPlaceOf(location))
+	}, WEATHER_MS)
 	stops.push(
 		() => clearInterval(clock),
 		() => clearInterval(weather),
@@ -69,7 +75,7 @@ export function followTheSky(options: FollowTheSkyOptions = {}): () => void {
 		navigator.geolocation.getCurrentPosition(
 			({ coords }) => {
 				if (stopped) return
-				setState(locationAtom, {
+				store.setState(locationAtom, {
 					latitude: coords.latitude,
 					longitude: coords.longitude,
 				})
@@ -87,8 +93,10 @@ export function followTheSky(options: FollowTheSkyOptions = {}): () => void {
 			element.dataset[`palette`] = palette
 		}
 	}
-	stops.push(subscribe(skyPaletteSelector, ({ newValue }) => paint(newValue)))
-	paint(getState(skyPaletteSelector))
+	stops.push(
+		store.subscribe(skyPaletteSelector, ({ newValue }) => paint(newValue)),
+	)
+	paint(store.getState(skyPaletteSelector))
 
 	return () => {
 		for (const stop of stops.splice(0)) stop()

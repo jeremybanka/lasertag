@@ -2,6 +2,7 @@ import assert from "node:assert/strict"
 import { describe, test } from "node:test"
 
 import { atom, getState, setState } from "atom.io"
+import { stateExists } from "atom.io/testing"
 
 import {
 	deskList,
@@ -10,6 +11,7 @@ import {
 	reapply,
 	remove,
 } from "../../src/desk/desk-list.ts"
+import { ATOM_IO } from "../../src/desk/desk-store.ts"
 import { recordList } from "../../src/desk/record-list.ts"
 
 type Item = { id: string; name: string; loved: boolean }
@@ -60,13 +62,13 @@ describe(`a list for a desk`, () => {
 			field: `loved`,
 			said: [`loved`, `not loved`],
 		})
-		assert.equal(love.act(now().slice(0, 2)), `loved`)
+		assert.equal(love.act(now().slice(0, 2), ATOM_IO), `loved`)
 		// On for some and not for all of them, it is turned on for the rest.
-		assert.equal(love.act(now()), `loved`)
-		assert.equal(love.act(now()), `not loved`)
-		assert.equal(duplicate(rows).act([b]), `duplicated`)
+		assert.equal(love.act(now(), ATOM_IO), `loved`)
+		assert.equal(love.act(now(), ATOM_IO), `not loved`)
+		assert.equal(duplicate(rows).act([b], ATOM_IO), `duplicated`)
 		assert.equal(new Set(now().map((row) => row.id)).size, 4)
-		assert.equal(remove(rows).act([a, c]), `deleted`)
+		assert.equal(remove(rows).act([a, c], ATOM_IO), `deleted`)
 		assert.deepEqual(
 			now().map((row) => row.name),
 			[`b`, `b`],
@@ -80,7 +82,7 @@ test(`each record knows for itself whether it has the cursor, is open or is pick
 		shown: atom<Item[]>({ key: `rowTestShown`, default: [a, b, c] }),
 	})
 	const has = (flag: typeof list.isCursor): string =>
-		ids([a, b, c].filter(({ id }) => getState(flag, id)))
+		ids([a, b, c].filter(({ id }) => getState(flag.atoms, id)))
 	list.reset()
 	assert.equal(has(list.isCursor), `a`)
 	list.step(1)
@@ -97,4 +99,20 @@ test(`each record knows for itself whether it has the cursor, is open or is pick
 	list.letGo()
 	list.open(undefined)
 	assert.equal(has(list.isPicked) + has(list.isOpen), ``)
+})
+
+test(`a record that is not drawn leaves nothing behind as the cursor passes`, () => {
+	const many = Array.from({ length: 500 }, (_, index) => item(`row-${index}`))
+	const list = recordList<Item>({
+		key: `notDrawnTest`,
+		shown: atom<Item[]>({ key: `notDrawnTestShown`, default: many }),
+	})
+	list.reset()
+	// As the row that is drawn does, by `useRow`.
+	getState(list.isCursor.atoms, `row-3`)
+	for (let step = 0; step < 100; step++) list.step(1)
+	assert.equal(stateExists(list.isCursor.atoms, `row-3`), true)
+	assert.equal(stateExists(list.isCursor.atoms, `row-50`), false)
+	// Drawn at last, a row finds out for itself.
+	assert.equal(getState(list.isCursor.atoms, `row-100`), true)
 })

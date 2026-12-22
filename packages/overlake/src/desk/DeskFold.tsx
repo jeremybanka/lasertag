@@ -6,16 +6,10 @@ import {
 	useId,
 	useSetter,
 } from "@atom.io/spa"
-import { atomFamily } from "atom.io"
 
 import { sideways } from "../foundations/keys.ts"
+import { foldAtoms } from "../state/desk.ts"
 import css from "./DeskFold.module.css"
-
-/** Whether a fold is open. */
-const foldAtoms = atomFamily<boolean, string>({
-	key: `overlakeDeskFold`,
-	default: false,
-})
 
 /**
  * The expander at a desk: a row of the timetable that has more rows filed

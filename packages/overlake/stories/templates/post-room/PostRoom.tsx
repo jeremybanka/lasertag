@@ -1,6 +1,5 @@
 import type { SpaElement } from "@atom.io/spa"
-import { useGetter } from "@atom.io/spa"
-import { setState } from "atom.io"
+import { useGetter, useSetter } from "@atom.io/spa"
 
 import { FrameColumn } from "../kit/FrameColumn.tsx"
 import { MOVE, useRecords } from "../../../src/desk/record-list.ts"
@@ -17,9 +16,8 @@ import {
 	markDone,
 	postChoosingAtom,
 	postFind,
-	postFutureAtom,
+	postHistoryAtom,
 	postNoteAtom,
-	postPastAtom,
 	postReplyAtom,
 	postViews,
 	putOff,
@@ -67,8 +65,9 @@ export function PostRoom(props: { open?: boolean }): SpaElement {
 	const getChoosing = useGetter(postChoosingAtom)
 	const getNote = useGetter(postNoteAtom)
 	const getReply = useGetter(postReplyAtom)
-	const getPast = useGetter(postPastAtom)
-	const getFuture = useGetter(postFutureAtom)
+	const setChoosing = useSetter(postChoosingAtom)
+	const setReply = useSetter(postReplyAtom)
+	const getHistory = useGetter(postHistoryAtom)
 
 	const opened = () => getLetters().find((letter) => letter.id === getOpen())
 	const writing = (): string | false =>
@@ -83,7 +82,7 @@ export function PostRoom(props: { open?: boolean }): SpaElement {
 			icon: `edit`,
 			words: [`reply`, `write`],
 			off: (getOpen() === undefined && `no letter is open`) || writing(),
-			run: () => setState(postReplyAtom, ``),
+			run: () => setReply(``),
 		},
 		{
 			id: `done`,
@@ -105,7 +104,7 @@ export function PostRoom(props: { open?: boolean }): SpaElement {
 			icon: `clock`,
 			words: [`back`, `later`, `remind`, `snooze`],
 			off: writing(),
-			run: () => setState(postChoosingAtom, true),
+			run: () => setChoosing(true),
 		},
 		{
 			id: `throw-out`,
@@ -143,7 +142,7 @@ export function PostRoom(props: { open?: boolean }): SpaElement {
 			group: `box`,
 			role: `undo`,
 			icon: `undo`,
-			off: getPast().length === 0 && `nothing has been done`,
+			off: getHistory().past.length === 0 && `nothing has been done`,
 			run: undo,
 		},
 		{
@@ -154,7 +153,7 @@ export function PostRoom(props: { open?: boolean }): SpaElement {
 			role: `redo`,
 			icon: `redo`,
 			words: [`redo`],
-			off: getFuture().length === 0 && `nothing was undone`,
+			off: getHistory().future.length === 0 && `nothing was undone`,
 			run: redo,
 		},
 	]
@@ -172,7 +171,7 @@ export function PostRoom(props: { open?: boolean }): SpaElement {
 					options: WHEN,
 					onPick: putOff,
 					onLeave: () => {
-						setState(postChoosingAtom, false)
+						setChoosing(false)
 					},
 				}
 			: undefined

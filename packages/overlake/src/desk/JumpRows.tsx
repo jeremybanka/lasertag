@@ -9,7 +9,6 @@ import {
 } from "@atom.io/spa"
 import type {} from "@atom.io/spa/floating"
 import { flip, offset, shift } from "@floating-ui/dom"
-import { atomFamily } from "atom.io"
 
 import { keyOf, turn } from "../foundations/keys.ts"
 import type { LayerOptions } from "../foundations/layers.ts"
@@ -18,23 +17,8 @@ import type { Binding } from "../foundations/surface.ts"
 import { DESK_JUMP_KEY } from "../foundations/typeahead.ts"
 import { NoiseGrain } from "../NoiseGrain.tsx"
 import { SkyWindow } from "../SkyWindow.tsx"
+import { jumpListAtoms } from "../state/desk.ts"
 import css from "./JumpRows.module.css"
-
-/**
- * Whether the index is out, the group it hangs from, the letter lit in it,
- * and the row the cursor was last on.
- */
-type JumpListState = {
-	open: boolean
-	group: string
-	lit: string
-	cursor: string
-}
-
-const jumpListAtoms = atomFamily<JumpListState, string>({
-	key: `overlakeDeskJumpList`,
-	default: { open: false, group: ``, lit: ``, cursor: `` },
-})
 
 export type JumpRow = { name: string; remark?: string; struck?: boolean }
 export type JumpGroup = { label: string; rows: JumpRow[] }

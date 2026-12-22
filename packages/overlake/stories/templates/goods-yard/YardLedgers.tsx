@@ -6,7 +6,13 @@ import { Named } from "../kit/Named.tsx"
 import { Stars } from "../kit/Stars.tsx"
 import type { Customer, Good, Order, Review } from "./yard-data.ts"
 import { agoOf, moneyOf } from "./yard-data.ts"
-import { BOOKS, LOW, spendingSelector, yardAtom } from "./yard-state.ts"
+import {
+	BOOKS,
+	customerByIdSelector,
+	goodByIdSelector,
+	LOW,
+	spendingSelector,
+} from "./yard-state.ts"
 
 /** How long ago, in the largest whole unit that says it. */
 export function sinceOf(days: number): string {
@@ -18,9 +24,9 @@ export function sinceOf(days: number): string {
 
 /** Every order, newest first: when, whose, what state it is in and its total. */
 export function OrdersLedger(): SpaElement {
-	const getYard = useGetter(yardAtom)
+	const getCustomers = useGetter(customerByIdSelector)
 	const nameOf = (order: Order): string =>
-		getYard().customers.find((each) => each.id === order.customer)?.name ?? ``
+		getCustomers().get(order.customer)?.name ?? ``
 	return (
 		<Ledger
 			label="orders"
@@ -167,9 +173,8 @@ export function CustomersLedger(): SpaElement {
 
 /** Every review, newest first, with those waiting to be read in full ink. */
 export function ReviewsLedger(): SpaElement {
-	const getYard = useGetter(yardAtom)
-	const goodOf = (r: Review): string =>
-		getYard().goods.find((each) => each.id === r.good)?.name ?? ``
+	const getGoods = useGetter(goodByIdSelector)
+	const goodOf = (r: Review): string => getGoods().get(r.good)?.name ?? ``
 	return (
 		<Ledger
 			label="reviews"

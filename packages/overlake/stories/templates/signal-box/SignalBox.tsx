@@ -1,6 +1,5 @@
 import type { SpaElement } from "@atom.io/spa"
 import { onCleanup, useGetter, useSetter } from "@atom.io/spa"
-import { getState, setState } from "atom.io"
 
 import { FrameColumn } from "../kit/FrameColumn.tsx"
 import { MOVE, useRecords } from "../../../src/desk/record-list.ts"
@@ -43,8 +42,7 @@ const ARRIVAL = 700
  * - f follows the log as it comes, and pauses it.
  */
 export function SignalBox(props: { live?: boolean }): SpaElement {
-	resetSignals(1500, props.live ? Date.now() : LOG_END)
-	setState(signalLiveAtom, props.live ?? false)
+	resetSignals(props.live ?? false, 1500, props.live ? Date.now() : LOG_END)
 
 	const getView = useGetter(signalViews.view)
 	const requests = useRecords(signalList)
@@ -57,7 +55,7 @@ export function SignalBox(props: { live?: boolean }): SpaElement {
 	const tick = (): void => {
 		timer = setTimeout(
 			() => {
-				if (getState(signalLiveAtom)) arrive()
+				if (getLive()) arrive()
 				tick()
 			},
 			ARRIVAL * (0.3 + Math.random() * 1.4),

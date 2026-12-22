@@ -1,6 +1,6 @@
 import type { SpaElement } from "@atom.io/spa"
 import { onMount, useGetter } from "@atom.io/spa"
-import { getState, setState } from "atom.io"
+import { getState, runTransaction, setState, transaction } from "atom.io"
 
 import { DeskFold } from "../src/desk/DeskFold.tsx"
 import type { DeskAnswer } from "../src/desk/DeskMessage.tsx"
@@ -61,25 +61,32 @@ function strike(stop: string): void {
 	note(stop, `reopened`)
 }
 
+/** What was asked about is done: the stops as they are now, and what to say. */
+const answerTransaction = transaction<
+	(closed: string[], at: string, text: string) => void
+>({
+	key: `answer`,
+	do: ({ set }, closed, at, text) => {
+		set(closedStopsAtom, closed)
+		set(networkQuestionAtom, (now) => ({ ...now, open: false }))
+		set(networkNoteAtom, { at, text })
+	},
+})
+
 function closeStop(): void {
 	const { stop } = getState(networkQuestionAtom)
-	setState(closedStopsAtom, (now) => [...now, stop])
-	dismiss()
-	note(stop, `closed`)
+	const closed = [...getState(closedStopsAtom), stop]
+	runTransaction(answerTransaction)(closed, stop, `closed`)
 }
 
 function publish(): void {
-	const count = getState(closedStopsAtom).length
-	setState(closedStopsAtom, [])
-	dismiss()
-	note(`pending`, `published ${changes(count)}`)
+	const said = `published ${changes(getState(closedStopsAtom).length)}`
+	runTransaction(answerTransaction)([], `pending`, said)
 }
 
 function discard(): void {
-	const count = getState(closedStopsAtom).length
-	setState(closedStopsAtom, [])
-	dismiss()
-	note(`pending`, `discarded ${changes(count)}`)
+	const said = `discarded ${changes(getState(closedStopsAtom).length)}`
+	runTransaction(answerTransaction)([], `pending`, said)
 }
 
 function caption(question: NetworkQuestion, count: number): string {

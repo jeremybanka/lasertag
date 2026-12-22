@@ -1,12 +1,17 @@
 import type { SpaElement } from "@atom.io/spa"
 import { useGetter, useSetter } from "@atom.io/spa"
 
-import { keyShortcut, slotKey } from "../../../src/foundations/index.ts"
-import { hotbarAtoms } from "../../../src/desk/command-keys.ts"
+import {
+	hotbarOf,
+	keyShortcut,
+	slotKey,
+} from "../../../src/foundations/index.ts"
+import { hotbarAtoms } from "../../../src/state/desk.ts"
 import type { Metric } from "./ride-data.ts"
 import { figureOf } from "./ride-data.ts"
 import {
 	figuresSelector,
+	RIDE_HOTBAR,
 	rideCompareAtom,
 	rideMetricAtom,
 } from "./ride-state.ts"
@@ -34,7 +39,8 @@ function changeOf(metric: Metric, now: number, before: number): string {
  * key charts another.
  */
 export function RideFigures(): SpaElement {
-	const getHotbar = useGetter(hotbarAtoms, `ridership`)
+	const getPinned = useGetter(hotbarAtoms, `ridership`)
+	const getHotbar = () => getPinned() ?? hotbarOf(RIDE_HOTBAR)
 	/** The figure that charts it, for as long as that is what is pinned there. */
 	const figureFor = (metric: Metric): string | undefined =>
 		slotKey(getHotbar().indexOf(`chart:${metric}`))

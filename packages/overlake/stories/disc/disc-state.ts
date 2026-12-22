@@ -1,4 +1,13 @@
-import { atom, atomFamily, getState, selector, setState } from "atom.io"
+import type { ViewOf, WriterToolkit } from "atom.io"
+import {
+	atom,
+	atomFamily,
+	getState,
+	runTransaction,
+	selector,
+	setState,
+	transaction,
+} from "atom.io"
 
 import type { Cue, CueLook, Disc, Goal, Layer, Menu } from "./disc-data.ts"
 import { chapterAt, SIGNAL_ARCHIVE } from "./disc-data.ts"
@@ -11,7 +20,13 @@ import type { Guide } from "./disc-grips.ts"
  * the layout is only CSS.
  */
 
-/** A step of the past: the disc as it was, and what was then done to it. */
+/**
+ * A step of the past: the disc as it was, and what was then done to it.
+ *
+ * This is not an atom.io timeline, because a timeline has a step for every
+ * change. A drag is a hundred changes and one thing to undo, and each step
+ * here has a name, which the presses are listed by.
+ */
 type Step = { disc: Disc; deed: string }
 type History = {
 	disc: Disc
@@ -21,7 +36,7 @@ type History = {
 	grip: string | undefined
 }
 export const historyAtom = atom<History>({
-	key: `discHistory`,
+	key: `history`,
 	default: { disc: SIGNAL_ARCHIVE, past: [], future: [], grip: undefined },
 })
 export const discSelector = selector<Disc>({
@@ -32,24 +47,24 @@ export const discSelector = selector<Disc>({
 /** What the picture shows while the disc is edited: a menu, or a moment. */
 export type Showing = { menu: string } | { time: number }
 export const showingAtom = atom<Showing>({
-	key: `discShowing`,
+	key: `showing`,
 	default: { menu: `main` },
 })
 /** The last moment looked at, so that going to a menu does not lose it. */
 export const momentAtom = atom<number>({
-	key: `discMoment`,
+	key: `moment`,
 	default: SIGNAL_ARCHIVE.cues[0]?.from ?? SIGNAL_ARCHIVE.from,
 })
-export const layerAtom = atom<string>({ key: `discLayer`, default: `feature` })
+export const layerAtom = atom<string>({ key: `layer`, default: `feature` })
 
 /** The lines that what is in hand is level with, in each picture and timeline. */
 export const guideAtoms = atomFamily<Guide[], string>({
-	key: `discGuides`,
+	key: `guide`,
 	default: [],
 })
 /** What is being written in each picture: a layer, or a subtitle. */
 export const writingAtoms = atomFamily<string | undefined, string>({
-	key: `discWriting`,
+	key: `writing`,
 	default: undefined,
 })
 
@@ -61,7 +76,7 @@ export const writingAtoms = atomFamily<string | undefined, string>({
  */
 export type Side = `hand` | `what`
 export const partsAtom = atom<{ front: Side; open: Record<string, string> }>({
-	key: `discParts`,
+	key: `parts`,
 	default: { front: `what`, open: {} },
 })
 
@@ -80,7 +95,7 @@ const INSERTED: Player = {
 	time: SIGNAL_ARCHIVE.from,
 	subtitles: true,
 }
-export const playerAtom = atom<Player>({ key: `discPlayer`, default: INSERTED })
+export const playerAtom = atom<Player>({ key: `player`, default: INSERTED })
 
 /** A disc that was pressed. Its id is worked out from what is on it. */
 type Pressing = { id: string; deed: string; size: number }
@@ -111,7 +126,7 @@ function sizeOf(disc: Disc): number {
 }
 
 export const pressAtom = atom<Press>({
-	key: `discPress`,
+	key: `press`,
 	default: {
 		pressing: undefined,
 		disc: SIGNAL_ARCHIVE,
@@ -169,11 +184,11 @@ function edit(deed: string, grip: string, change: (disc: Disc) => Disc): void {
 	press(deed)
 }
 
+const loosen = (now: ViewOf<History>): ViewOf<History> =>
+	now.grip === undefined ? now : { ...now, grip: undefined }
 /** Let go: whatever comes next is a step of its own. */
 export function letGo(): void {
-	setState(historyAtom, (now) =>
-		now.grip === undefined ? now : { ...now, grip: undefined },
-	)
+	setState(historyAtom, loosen)
 }
 
 export function undo(): void {
@@ -254,9 +269,15 @@ export function editLook(deed: string, change: Partial<CueLook>): void {
 }
 
 /** Go to a moment and keep hold: where a hand on the timeline goes. */
+const followTransaction = transaction<(time: number) => void>({
+	key: `follow`,
+	do: ({ set }, time) => {
+		set(showingAtom, { time })
+		set(momentAtom, time)
+	},
+})
 export function follow(time: number): void {
-	setState(showingAtom, { time })
-	setState(momentAtom, time)
+	runTransaction(followTransaction)(time)
 }
 
 /** Open a part of the words, and bring its side to the front. */
@@ -268,37 +289,62 @@ export function openPart(mode: string, side: Side, part: string): void {
 }
 
 /** Something was taken in hand in the picture, so its numbers come forward. */
-function bringHand(mode: string, part: string): void {
-	const open = getState(partsAtom).open[`${mode}/hand`]
-	openPart(mode, `hand`, open === undefined || open === `discs` ? part : open)
+function bringHand(
+	set: WriterToolkit[`set`],
+	mode: string,
+	part: string,
+): void {
+	const side = `${mode}/hand`
+	set(partsAtom, ({ open }) => {
+		const now = open[side]
+		return {
+			front: `hand` as const,
+			open: {
+				...open,
+				[side]: now === undefined || now === `discs` ? part : now,
+			},
+		}
+	})
 }
 
+const takeLayerTransaction = transaction<(id: string) => void>({
+	key: `takeLayer`,
+	do: ({ get, set }, id) => {
+		if (id !== get(layerAtom)) {
+			set(historyAtom, loosen)
+			set(layerAtom, id)
+		}
+		bringHand(set, `menu`, `layer`)
+	},
+})
 export function takeLayer(id: string): void {
-	if (id !== getState(layerAtom)) {
-		letGo()
-		setState(layerAtom, id)
-	}
-	bringHand(`menu`, `layer`)
+	runTransaction(takeLayerTransaction)(id)
 }
 
 export function takeCue(): void {
-	bringHand(`time`, `cue`)
+	bringHand(setState, `time`, `cue`)
 }
 
 /** Show a menu or a moment in the picture. A menu comes with a layer in hand. */
+const showTransaction = transaction<(showing: Showing) => void>({
+	key: `show`,
+	do: ({ get, set }, showing) => {
+		set(historyAtom, loosen)
+		set(showingAtom, showing)
+		if (`time` in showing) {
+			set(momentAtom, showing.time)
+			return
+		}
+		const layers = menuNamed(get(historyAtom).disc, showing.menu)?.layers ?? []
+		if (layers.some(({ id }) => id === get(layerAtom))) return
+		set(
+			layerAtom,
+			layers.find(({ kind }) => kind === `button`)?.id ?? layers[0]?.id ?? ``,
+		)
+	},
+})
 export function show(showing: Showing): void {
-	letGo()
-	setState(showingAtom, showing)
-	if (`time` in showing) {
-		setState(momentAtom, showing.time)
-		return
-	}
-	const layers = menuNamed(getState(discSelector), showing.menu)?.layers ?? []
-	if (layers.some(({ id }) => id === getState(layerAtom))) return
-	setState(
-		layerAtom,
-		layers.find(({ kind }) => kind === `button`)?.id ?? layers[0]?.id ?? ``,
-	)
+	runTransaction(showTransaction)(showing)
 }
 
 /** The buttons of the menu the player is on. */

@@ -7,15 +7,9 @@ import {
 	useId,
 	useSetter,
 } from "@atom.io/spa"
-import { atomFamily } from "atom.io"
 
-/** The rows that are drawn, by their places in the list, and how tall one is. */
-type Drawn = { from: number; to: number; height: number }
-
-const drawnAtoms = atomFamily<Drawn, string>({
-	key: `rowWindow`,
-	default: { from: 0, to: 60, height: 0 },
-})
+import type { DrawnRows } from "../state/desk.ts"
+import { drawnRowsAtoms } from "../state/desk.ts"
 
 /** How many rows are drawn past either edge, for a scroll to run on to. */
 const SPARE = 12
@@ -56,15 +50,15 @@ export function rowWindow<Row extends { id: string }>(
 	reveal: (id: string) => void
 } {
 	const key = useId()
-	const getDrawn = useGetter(drawnAtoms, key)
-	const setDrawn = useSetter(drawnAtoms, key)
+	const getDrawn = useGetter(drawnRowsAtoms, key)
+	const setDrawn = useSetter(drawnRowsAtoms, key)
 	const dispose = useDisposal()
 	let list: HTMLElement | null = null
 	let sizes: ResizeObserver | undefined
 	/** The row at the top of the view, and how much of it is above. */
 	let reader: { id: string; past: number } | undefined
 
-	const range = (): Drawn => {
+	const range = (): DrawnRows => {
 		const { from, to, height } = getDrawn()
 		const count = getRows().length
 		const start = Math.max(0, Math.min(from, count - (to - from)))
@@ -132,7 +126,7 @@ export function rowWindow<Row extends { id: string }>(
 	onCommit(getRows, keepPlace)
 	onCleanup(() => {
 		sizes?.disconnect()
-		dispose(drawnAtoms, key)
+		dispose(drawnRowsAtoms, key)
 	})
 
 	return {

@@ -4,7 +4,11 @@ import { useGetter } from "@atom.io/spa"
 import { RideBreakdown } from "./RideBreakdown.tsx"
 import { RideChart } from "./RideChart.tsx"
 import { RideFigures } from "./RideFigures.tsx"
-import { BREAKDOWNS, narrowTo, rideSliceAtom } from "./ride-state.ts"
+import {
+	narrowTo,
+	rideBreakdownSelectors,
+	rideSliceAtom,
+} from "./ride-state.ts"
 import css from "./RideBoard.module.css"
 
 /**
@@ -17,9 +21,9 @@ import css from "./RideBoard.module.css"
  */
 export function RideBoard(): SpaElement {
 	const getSlice = useGetter(rideSliceAtom)
-	const getLines = useGetter(BREAKDOWNS.line)
-	const getStations = useGetter(BREAKDOWNS.station)
-	const getTickets = useGetter(BREAKDOWNS.ticket)
+	const getLines = useGetter(rideBreakdownSelectors, `line`)
+	const getStations = useGetter(rideBreakdownSelectors, `station`)
+	const getTickets = useGetter(rideBreakdownSelectors, `ticket`)
 	const total = (): number =>
 		getLines().reduce((sum, row) => sum + row.value, 0)
 	return (

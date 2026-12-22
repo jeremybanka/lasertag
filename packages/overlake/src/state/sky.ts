@@ -1,5 +1,5 @@
 import type { Loadable } from "atom.io"
-import { atom, selector } from "atom.io"
+import { atom, atomFamily, selector } from "atom.io"
 
 import type {
 	Daypart,
@@ -57,12 +57,6 @@ export const locationAtom = atom<Coordinates | null>({
 export const skyClockAtom = atom<number>({
 	key: `overlakeSkyClock`,
 	default: () => Date.now(),
-})
-
-/** Bumped to ask the weather service again, as `followTheSky` does. */
-export const weatherRefreshAtom = atom<number>({
-	key: `overlakeWeatherRefresh`,
-	default: 0,
 })
 
 /** What the weather service said about the sky over `location`. */
@@ -133,6 +127,29 @@ export async function fetchSkyReport(
 	}
 }
 
+/** A place on the ground, as fine as the weather is asked about: a kilometer. */
+export type SkyPlace = readonly [latitude: number, longitude: number]
+
+/** Which place's weather a location has. */
+export function skyPlaceOf({ latitude, longitude }: Coordinates): SkyPlace {
+	return [Number(latitude.toFixed(2)), Number(longitude.toFixed(2))]
+}
+
+/**
+ * What Open-Meteo says of each place that has been asked about. Reading one
+ * asks, once; resetting it asks again, as `followTheSky` does.
+ */
+export const skyReportAtoms = atomFamily<Loadable<SkyReport>, SkyPlace, Error>({
+	key: `overlakeSkyReport`,
+	default: ([latitude, longitude]) => fetchSkyReport({ latitude, longitude }),
+	catch: [Error],
+})
+
+function orThrow(report: SkyReport | Error): SkyReport {
+	if (report instanceof Error) throw report
+	return report
+}
+
 /**
  * The weather where the person is, loaded from Open-Meteo: `null` without a
  * location, a promise while it loads, and an `Error` if it could not.
@@ -141,9 +158,11 @@ export const weatherSelector = selector<Loadable<SkyReport | null>, Error>({
 	key: `overlakeWeather`,
 	catch: [Error],
 	get: ({ get }) => {
-		get(weatherRefreshAtom)
 		const location = get(locationAtom)
-		return location === null ? null : fetchSkyReport(location)
+		// Known at once, so that the first palette is there at the first paint.
+		if (location === null) return null
+		const report = get(skyReportAtoms, skyPlaceOf(location))
+		return report instanceof Promise ? report.then(orThrow) : orThrow(report)
 	},
 })
 

@@ -56,17 +56,17 @@ export const STOPS = [
 
 /** What each control on the form holds, by the control's name. */
 export const formTextAtoms = atomFamily<string, string>({
-	key: `deskFormText`,
+	key: `formText`,
 	default: (name) => TEXT[name] ?? ``,
 })
 
 export const formFlagAtoms = atomFamily<boolean, string>({
-	key: `deskFormFlag`,
+	key: `formFlag`,
 	default: (name) => FLAGS[name] ?? false,
 })
 
 export const formNumberAtoms = atomFamily<number, string>({
-	key: `deskFormNumber`,
+	key: `formNumber`,
 	default: (name) => NUMBERS[name] ?? 0,
 })
 
@@ -75,7 +75,7 @@ export const formNumberAtoms = atomFamily<number, string>({
  * own remark: a desk has no line somewhere else for news.
  */
 export const formNoteAtoms = atomFamily<string, string>({
-	key: `deskFormNote`,
+	key: `formNote`,
 	default: ``,
 })
 

@@ -1,6 +1,5 @@
 import type { SpaElement } from "@atom.io/spa"
 import { useGetter, useSetter } from "@atom.io/spa"
-import { getState } from "atom.io"
 
 import { FrameColumn } from "../kit/FrameColumn.tsx"
 import { MOVE, useRecords } from "../../../src/desk/record-list.ts"
@@ -16,10 +15,14 @@ import { ORDER_STATES } from "./yard-data.ts"
 import type { View } from "./yard-state.ts"
 import {
 	BOOKS,
+	customerByIdSelector,
+	goodByIdSelector,
+	moveOrdersOn,
+	ordersAtom,
 	resetYard,
+	reviewsAtom,
 	setOrderState,
 	setReviewState,
-	yardAtom,
 	yardChoiceAtom,
 	yardFind,
 	yardViews,
@@ -67,7 +70,10 @@ export function GoodsYard(props: { view?: View }): SpaElement {
 	resetYard(props.view)
 
 	const getView = useGetter(yardViews.view)
-	const getYard = useGetter(yardAtom)
+	const getOrders = useGetter(ordersAtom)
+	const getGoods = useGetter(goodByIdSelector)
+	const getCustomers = useGetter(customerByIdSelector)
+	const getReviews = useGetter(reviewsAtom)
 	const getChoice = useGetter(yardChoiceAtom)
 	const setChoice = useSetter(yardChoiceAtom)
 	const books = {
@@ -81,15 +87,9 @@ export function GoodsYard(props: { view?: View }): SpaElement {
 
 	/** Move an order on to its next state, or let a review through. */
 	const forward = (): void => {
-		if (getView() === `reviews`) {
+		if (getView() === `reviews`)
 			setReviewState(BOOKS.reviews.acted(), `accepted`)
-			return
-		}
-		for (const id of BOOKS.orders.acted()) {
-			const order = getState(yardAtom).orders.find((each) => each.id === id)
-			if (order?.state === `ordered`) setOrderState([id], `shipped`)
-			else if (order?.state === `shipped`) setOrderState([id], `delivered`)
-		}
+		else moveOrdersOn(BOOKS.orders.acted())
 	}
 
 	const only = (...views: View[]): string | false =>
@@ -149,24 +149,23 @@ export function GoodsYard(props: { view?: View }): SpaElement {
 	const sheet = (): SpaElement | null => {
 		const id = book().getOpen()
 		if (id === undefined) return null
-		const yard = getYard()
 		switch (getView()) {
 			case `orders`: {
-				const order = yard.orders.find((each) => each.id === id)
+				const order = getOrders().find((each) => each.id === id)
 				return order === undefined ? null : <OrderSheet order={order} />
 			}
 			case `goods`: {
-				const good = yard.goods.find((each) => each.id === id)
+				const good = getGoods().get(id)
 				return good === undefined ? null : <GoodSheet good={good} />
 			}
 			case `customers`: {
-				const customer = yard.customers.find((each) => each.id === id)
+				const customer = getCustomers().get(id)
 				return customer === undefined ? null : (
 					<CustomerSheet customer={customer} />
 				)
 			}
 			case `reviews`: {
-				const review = yard.reviews.find((each) => each.id === id)
+				const review = getReviews().find((each) => each.id === id)
 				return review === undefined ? null : <ReviewSheet review={review} />
 			}
 		}
@@ -179,10 +178,9 @@ export function GoodsYard(props: { view?: View }): SpaElement {
 		return {
 			label: one === undefined ? countOf(ids.length, `order`) : `order ${one}`,
 			options: ORDER_STATES,
-			current: getYard().orders.find((order) => order.id === one)?.state,
+			current: getOrders().find((order) => order.id === one)?.state,
 			onPick: (state) => {
 				setOrderState(ids, state as OrderState)
-				setChoice(undefined)
 			},
 			onLeave: () => {
 				setChoice(undefined)

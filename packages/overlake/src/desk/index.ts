@@ -10,6 +10,7 @@
 export { DeskWorld } from "./DeskWorld.tsx"
 export type { Desk, DeskPlace, Said } from "./desk.ts"
 export { desk } from "./desk.ts"
+export type { DeskStore } from "./desk-store.ts"
 export type { DeskLine, DeskList, RowCommand } from "./desk-list.ts"
 export { deskList, duplicate, mark, remove } from "./desk-list.ts"
 
@@ -27,6 +28,8 @@ export { FormNumber } from "./FormNumber.tsx"
 export { FormPicker } from "./FormPicker.tsx"
 export { FormSlider } from "./FormSlider.tsx"
 export { FormSwitch } from "./FormSwitch.tsx"
+
+export { deskStates } from "../state/desk.ts"
 
 export { DeskFold } from "./DeskFold.tsx"
 export type { DeskAnswer } from "./DeskMessage.tsx"

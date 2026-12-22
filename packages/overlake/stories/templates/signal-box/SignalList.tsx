@@ -1,6 +1,5 @@
 import type { SpaElement } from "@atom.io/spa"
-import { onCommit, useGetter } from "@atom.io/spa"
-import { setState } from "atom.io"
+import { onCommit, useGetter, useSetter } from "@atom.io/spa"
 
 import { drawRows, useRecords } from "../../../src/desk/record-list.ts"
 import { rowEvents } from "../kit/row-events.ts"
@@ -29,6 +28,7 @@ const FRESH = 1500
 export function SignalList(): SpaElement {
 	const { getShown, getCursor } = useRecords(signalList)
 	const getSeen = useGetter(signalSeenAtom)
+	const setSeen = useSetter(signalSeenAtom)
 	const rows = rowWindow(getShown)
 	const draw = drawRows(SignalRow, (signal: Signal) => ({
 		signal,
@@ -51,12 +51,12 @@ export function SignalList(): SpaElement {
 	// Straight to the top: a glide there would be stopped by what arrives.
 	const goUp = (): void => {
 		rows.goToTop()
-		setState(signalSeenAtom, newest())
+		setSeen(newest())
 	}
 
 	// At the top, what arrives is seen as it arrives.
 	onCommit(newest, (at) => {
-		if (rows.atTop()) setState(signalSeenAtom, at)
+		if (rows.atTop()) setSeen(at)
 	})
 
 	return (
@@ -73,7 +73,7 @@ export function SignalList(): SpaElement {
 				}}
 				onScroll={() => {
 					rows.onScroll()
-					if (rows.atTop()) setState(signalSeenAtom, newest())
+					if (rows.atTop()) setSeen(newest())
 				}}
 				onPointerMove={events.onPointerMove}
 				onClick={events.onClick}

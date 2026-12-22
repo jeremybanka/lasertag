@@ -1,6 +1,5 @@
 import type { SpaElement } from "@atom.io/spa"
 import { onCleanup, onCommit } from "@atom.io/spa"
-import { getState, setState } from "atom.io"
 
 import { featherTurnstile } from "../feather.ts"
 import type { Hotbar } from "../foundations/index.ts"
@@ -22,9 +21,11 @@ import {
 	whyOff,
 } from "../foundations/index.ts"
 import { SkyWindow } from "../SkyWindow.tsx"
+import type { PaletteState } from "../state/desk.ts"
+import { PALETTE_AWAY } from "../state/desk.ts"
 import { CommandTile } from "./CommandTile.tsx"
 import type { BarCommand, Commands } from "./command-keys.ts"
-import { MAC_LIKE, PALETTE_AWAY, paletteAtoms } from "./command-keys.ts"
+import { MAC_LIKE } from "./command-keys.ts"
 import css from "./CommandPalette.module.css"
 
 const MOD = MAC_LIKE ? `⌘` : `ctrl`
@@ -58,9 +59,10 @@ const FEATHER = 24
  */
 export function CommandPalette(props: { of: Commands }): SpaElement {
 	const { of } = props
-	const { key, getPalette, getHotbar, getShift, holdShift, byId } = of
-	const change = (to: Partial<ReturnType<typeof getPalette>>): void => {
-		setState(paletteAtoms, key, (now) => ({ ...now, ...to }))
+	const { key, getPalette, setPalette, getHotbar, getShift, holdShift, byId } =
+		of
+	const change = (to: Partial<PaletteState>): void => {
+		setPalette((now) => ({ ...now, ...to }))
 	}
 	/** The slot a figure of the pad is, with Shift held or without. */
 	const slotOf = (figure: string): number =>
@@ -123,8 +125,8 @@ export function CommandPalette(props: { of: Commands }): SpaElement {
 			}
 			if (stage !== `leaving` || panel === null) return
 			void settled(panel, { subtree: false }).then(() => {
-				if (getState(paletteAtoms, key).stage !== `leaving`) return
-				setState(paletteAtoms, key, PALETTE_AWAY)
+				if (getPalette().stage !== `leaving`) return
+				setPalette(PALETTE_AWAY)
 			})
 		},
 	)

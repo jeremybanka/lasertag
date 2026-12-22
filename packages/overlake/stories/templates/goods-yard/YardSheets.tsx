@@ -17,24 +17,28 @@ import { agoOf, DELIVERY, FREE_FROM, KINDS, moneyOf } from "./yard-data.ts"
 import { sinceOf } from "./YardLedgers.tsx"
 import {
 	BOOKS,
+	customerByIdSelector,
+	goodByIdSelector,
+	ordersAtom,
+	reviewsAtom,
 	saveGood,
 	setOrderState,
 	setReviewState,
 	spendingSelector,
-	yardAtom,
 	yardChoiceAtom,
 } from "./yard-state.ts"
 
 /** An order: whose, where to, what was in it and what it came to. */
 export function OrderSheet(props: { order: Order }): SpaElement {
-	const getYard = useGetter(yardAtom)
+	const getCustomers = useGetter(customerByIdSelector)
+	const getGoods = useGetter(goodByIdSelector)
 	const setChoice = useSetter(yardChoiceAtom)
 	const { isActed } = useRecords(BOOKS.orders)
 	// While other orders are selected, the keys are done to those.
 	const key = (name: string): string | undefined =>
 		isActed(props.order.id) ? name : undefined
 	const customer = (): Customer | undefined =>
-		getYard().customers.find((each) => each.id === props.order.customer)
+		getCustomers().get(props.order.customer)
 	const lines = (): {
 		name: string
 		count: number
@@ -42,7 +46,7 @@ export function OrderSheet(props: { order: Order }): SpaElement {
 		id: string
 	}[] =>
 		props.order.lines.map((line) => {
-			const good = getYard().goods.find((each) => each.id === line.good)
+			const good = getGoods().get(line.good)
 			return {
 				id: line.good,
 				name: good?.name ?? line.good,
@@ -140,8 +144,8 @@ export function OrderSheet(props: { order: Order }): SpaElement {
 }
 
 /** A good being changed, before it is kept: one at a time. */
-const draftAtom = atom<Good | undefined>({
-	key: `yardGoodDraft`,
+const goodDraftAtom = atom<Good | undefined>({
+	key: `goodDraft`,
 	default: undefined,
 })
 
@@ -151,9 +155,9 @@ const draftAtom = atom<Good | undefined>({
  * kept, and "put back" leaves it as it was.
  */
 export function GoodSheet(props: { good: Good }): SpaElement {
-	const getKept = useGetter(draftAtom)
-	const setDraft = useSetter(draftAtom)
-	const getYard = useGetter(yardAtom)
+	const getKept = useGetter(goodDraftAtom)
+	const setDraft = useSetter(goodDraftAtom)
+	const getReviews = useGetter(reviewsAtom)
 	// A draft of another good is left behind when this one is opened.
 	const getDraft = (): Good | undefined =>
 		getKept()?.id === props.good.id ? getKept() : undefined
@@ -162,7 +166,7 @@ export function GoodSheet(props: { good: Good }): SpaElement {
 		setDraft({ ...draft(), ...part })
 	}
 	const rating = (): string => {
-		const reviews = getYard().reviews.filter(
+		const reviews = getReviews().filter(
 			(review) => review.good === props.good.id && review.state === `accepted`,
 		)
 		if (reviews.length === 0) return `none yet`
@@ -262,10 +266,10 @@ export function GoodSheet(props: { good: Good }): SpaElement {
 
 /** A customer: who, since when, and everything they have ordered. */
 export function CustomerSheet(props: { customer: Customer }): SpaElement {
-	const getYard = useGetter(yardAtom)
+	const getOrders = useGetter(ordersAtom)
 	const getSpending = useGetter(spendingSelector)
 	const orders = (): Order[] =>
-		getYard().orders.filter((order) => order.customer === props.customer.id)
+		getOrders().filter((order) => order.customer === props.customer.id)
 	const spent = (): { spent: number; orders: number } =>
 		getSpending().get(props.customer.id) ?? { spent: 0, orders: 0 }
 	return (
@@ -326,15 +330,13 @@ export function CustomerSheet(props: { customer: Customer }): SpaElement {
 
 /** A review, to read in full and let through or turn away. */
 export function ReviewSheet(props: { review: Review }): SpaElement {
-	const getYard = useGetter(yardAtom)
+	const getCustomers = useGetter(customerByIdSelector)
+	const getGoods = useGetter(goodByIdSelector)
 	const { isActed } = useRecords(BOOKS.reviews)
 	const key = (name: string): string | undefined =>
 		isActed(props.review.id) ? name : undefined
-	const good = (): string =>
-		getYard().goods.find((each) => each.id === props.review.good)?.name ?? ``
-	const by = (): string =>
-		getYard().customers.find((each) => each.id === props.review.customer)
-			?.name ?? ``
+	const good = (): string => getGoods().get(props.review.good)?.name ?? ``
+	const by = (): string => getCustomers().get(props.review.customer)?.name ?? ``
 	return (
 		<RecordSheet
 			title={good()}

@@ -9,22 +9,14 @@ import {
 } from "@atom.io/spa"
 import type {} from "@atom.io/spa/floating"
 import { flip, offset, size } from "@floating-ui/dom"
-import { atomFamily } from "atom.io"
 
 import type { RovingOptions } from "../foundations/roving.ts"
 import { roving } from "../foundations/roving.ts"
 import type { Binding } from "../foundations/surface.ts"
 import { narrow } from "../foundations/typeahead.ts"
 import { SkyWindow } from "../SkyWindow.tsx"
+import { pickerAtoms } from "../state/desk.ts"
 import css from "./PickerInput.module.css"
-
-/** A picker's list: whether it is out, what has been typed, which is lit. */
-type PickerState = { open: boolean; query: string; index: number }
-
-const pickerAtoms = atomFamily<PickerState, string>({
-	key: `overlakeDeskPicker`,
-	default: { open: false, query: ``, index: 0 },
-})
 
 /** How many matches the list shows at once. */
 const OFFERED = 8

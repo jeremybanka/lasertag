@@ -8,7 +8,6 @@ import {
 } from "@atom.io/spa"
 import type {} from "@atom.io/spa/floating"
 import { flip, offset, shift } from "@floating-ui/dom"
-import { atomFamily } from "atom.io"
 
 import type { CalendarDate } from "../dates.ts"
 import {
@@ -28,6 +27,7 @@ import {
 import { DESK_WHEEL, WheelReader, wheelTravel } from "../foundations/index.ts"
 import { NoiseGrain } from "../NoiseGrain.tsx"
 import { SkyWindow } from "../SkyWindow.tsx"
+import { dateFieldAtoms } from "../state/desk.ts"
 import css from "./DateInput.module.css"
 
 /** How many days each key walks: a day sideways, a week up or down. */
@@ -57,12 +57,6 @@ const TURNS: Record<string, -1 | 1> = {
 /** Where each typed digit goes in `2026-12-04`. */
 const PLACES = [0, 1, 2, 3, 5, 6, 8, 9]
 
-/** A date field: whether its calendar is out, and the digits typed so far. */
-const fieldAtoms = atomFamily<{ open: boolean; typed: string }, string>({
-	key: `overlakeDeskDate`,
-	default: { open: false, typed: `` },
-})
-
 /** Under the field, from where it starts; over it when there is no room. */
 const MIDDLEWARE = [offset(2), flip(), shift({ padding: 6 })]
 
@@ -83,8 +77,8 @@ export function DateInput(props: {
 	onChange: (date: string) => void
 }): SpaElement {
 	const fieldId = useId()
-	const getField = useGetter(fieldAtoms, fieldId)
-	const setField = useSetter(fieldAtoms, fieldId)
+	const getField = useGetter(dateFieldAtoms, fieldId)
+	const setField = useSetter(dateFieldAtoms, fieldId)
 	const dispose = useDisposal()
 	const today = todayDate()
 	let grid: HTMLElement | null = null
@@ -134,7 +128,7 @@ export function DateInput(props: {
 	onCleanup(() => {
 		wheel.reset()
 		grid?.removeEventListener(`wheel`, onWheel)
-		dispose(fieldAtoms, fieldId)
+		dispose(dateFieldAtoms, fieldId)
 	})
 
 	return (

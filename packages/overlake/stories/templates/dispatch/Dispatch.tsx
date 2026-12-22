@@ -59,8 +59,7 @@ const FIELD_SAID: Record<Field, string> = {
  * - / finds an issue by its words; n writes a new one.
  */
 export function Dispatch(props: { layout?: `board` | `list` }): SpaElement {
-	resetDispatch()
-	if (props.layout !== undefined) setState(dispatchLayoutAtom, props.layout)
+	resetDispatch(props.layout)
 
 	const getView = useGetter(dispatchViews.view)
 	const issues = useRecords(issueList)
@@ -68,6 +67,7 @@ export function Dispatch(props: { layout?: `board` | `list` }): SpaElement {
 	const getLayout = useGetter(dispatchLayoutAtom)
 	const setLayout = useSetter(dispatchLayoutAtom)
 	const getChoice = useGetter(dispatchChoiceAtom)
+	const setChoice = useSetter(dispatchChoiceAtom)
 	const getNew = useGetter(dispatchNewAtom)
 	const setNew = useSetter(dispatchNewAtom)
 
@@ -168,7 +168,7 @@ export function Dispatch(props: { layout?: `board` | `list` }): SpaElement {
 			value: title,
 			onInput: setNew,
 			onEnd: (keep) => {
-				const written = (getState(dispatchNewAtom) ?? ``).trim()
+				const written = (getNew() ?? ``).trim()
 				setNew(undefined)
 				if (keep && written !== ``) addIssue(written)
 			},
@@ -188,7 +188,7 @@ export function Dispatch(props: { layout?: `board` | `list` }): SpaElement {
 			current: only && (only[field] ?? `nobody`),
 			onPick: choose,
 			onLeave: () => {
-				setState(dispatchChoiceAtom, undefined)
+				setChoice(undefined)
 			},
 		}
 	}

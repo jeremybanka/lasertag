@@ -1,9 +1,10 @@
 import type { SpaElement } from "@atom.io/spa"
+import { useGetter } from "@atom.io/spa"
 
 import { drawRows, useRecords } from "../../../src/desk/record-list.ts"
 import { rowEvents } from "../kit/row-events.ts"
-import type { Issue, Status } from "./dispatch-data.ts"
-import { groupsShown, issueList } from "./dispatch-state.ts"
+import type { Issue } from "./dispatch-data.ts"
+import { issueGroupsSelector, issueList } from "./dispatch-state.ts"
 import css from "./DispatchList.module.css"
 import { DispatchRow } from "./DispatchRow.tsx"
 
@@ -18,13 +19,7 @@ const draw = drawRows(DispatchRow, (issue: Issue) => ({ issue }))
 export function DispatchList(): SpaElement {
 	const { getShown, getCursor } = useRecords(issueList)
 	const rows = rowEvents(issueList, { picks: true })
-	const groups = (): [Status, number][] => {
-		getShown()
-		return groupsShown().map((status) => [
-			status,
-			getShown().filter((issue) => issue.status === status).length,
-		])
-	}
+	const getGroups = useGetter(issueGroupsSelector)
 	return (
 		<dispatch-list class={css.class}>
 			<ol
@@ -38,14 +33,12 @@ export function DispatchList(): SpaElement {
 				onPointerMove={rows.onPointerMove}
 				onClick={rows.onClick}
 			>
-				{groups().map(([status, count]) => [
+				{getGroups().map(({ status, issues }) => [
 					<li key={`group-${status}`} role="presentation">
 						<b>{status}</b>
-						<span>{count}</span>
+						<span>{issues.length}</span>
 					</li>,
-					...getShown()
-						.filter((issue) => issue.status === status)
-						.map(draw),
+					...issues.map(draw),
 				])}
 			</ol>
 			{getShown().length === 0 ? (

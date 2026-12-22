@@ -122,8 +122,31 @@ setState(turnstileAtoms, "settings", turnstileForward("theme"))
 setState(toastAtom, raiseToast("Messaging", "Ana: are we still on for six?"))
 ```
 
-An application that uses its own atom.io store, rather than the implicit one,
-must install these atoms into it.
+An application may keep its state in a store of its own, a `Silo`, in place of
+atom.io's. Install overlake's states in it, and draw with it: every component
+reads and writes the store of the root it is in. `overlakeStates` is all of
+them; `deskStates`, from `overlake/desk`, is all of the desk's.
+
+```tsx
+const silo = new Silo({
+	name: "app",
+	lifespan: "ephemeral",
+	isProduction: true,
+})
+silo.install([...overlakeStates, ...deskStates])
+
+const mail = desk({ key: "mail", store: silo, places })
+followTheSky({ store: silo })
+
+render(
+	() => (
+		<Root store={silo.store}>
+			<DeskWorld of={mail} />
+		</Root>
+	),
+	document.body,
+)
+```
 
 On a phone, give the page the whole screen, so that what stands on its edges
 can keep its own room there. The `AppBar`, a picker's sheet and a
@@ -302,16 +325,16 @@ Sizes are exact minified and level-9 gzip JavaScript byte counts. Declarations, 
 
 | Import                 | Minified JS |  Gzip JS |
 | ---------------------- | ----------: | -------: |
-| `overlake`             |   153,670 B | 58,023 B |
-| `overlake/desk`        |   146,400 B | 56,627 B |
+| `overlake`             |   154,245 B | 58,284 B |
+| `overlake/desk`        |   146,907 B | 57,050 B |
 | `overlake/foundations` |    24,129 B |  9,132 B |
 
 ### Usage examples
 
 | Recipe       | Entry                       | Minified JS |  Gzip JS |
 | ------------ | --------------------------- | ----------: | -------: |
-| start screen | `examples/start-screen.tsx` |    68,193 B | 27,615 B |
-| a desk       | `examples/music-desk.tsx`   |   115,813 B | 46,310 B |
+| start screen | `examples/start-screen.tsx` |    68,472 B | 27,653 B |
+| a desk       | `examples/music-desk.tsx`   |   116,247 B | 46,645 B |
 
 Report maintained with [tonnage](https://github.com/jeremybanka/tonnage).
 
@@ -546,26 +569,27 @@ It decides in this order:
 When it changes palette, every color fades over `--duration-sky` (1.6
 seconds), or at once under `prefers-reduced-motion`.
 
-It is atom.io state, in `src/state/sky.ts`: four atoms for what can be known,
-and selectors for everything derived from them. A native shell that knows
+It is atom.io state, in `src/state/sky.ts`: atoms for what can be known, and
+selectors for everything derived from them. A native shell that knows
 the location sets `locationAtom` instead of asking, and a test fixes the hour
 with `skyClockAtom`. Everything below the weather is loadable too, so it is
 pending while the weather is asked for again; `followTheSky` leaves the page
 as it is until it settles, so a refresh never flashes back to cloudy. A
 failed request counts as no report.
 
-| State                  | What it holds                                                         |
-| ---------------------- | --------------------------------------------------------------------- |
-| `schemePreferenceAtom` | `light`, `dark`, or `null` when the system says nothing               |
-| `skySchemeSelector`    | the preference, or dark                                               |
-| `locationAtom`         | latitude and longitude, once known                                    |
-| `skyClockAtom`         | the time the sky is painted for; `followTheSky` ticks it each minute  |
-| `weatherSelector`      | loadable: Open-Meteo's report for the location, or `null` without one |
-| `sunTimesSelector`     | loadable: sunrise and sunset, yesterday through tomorrow, or `null`   |
-| `skyConditionSelector` | loadable: the weather condition, or `null`                            |
-| `isDarkSelector`       | loadable: whether the sun is down, or `null` without sun times        |
-| `skyDaypartSelector`   | loadable: the part of the day to paint, by the rules above            |
-| `skyPaletteSelector`   | loadable: the palette name, as `followTheSky` puts it on the page     |
+| State                  | What it holds                                                        |
+| ---------------------- | -------------------------------------------------------------------- |
+| `schemePreferenceAtom` | `light`, `dark`, or `null` when the system says nothing              |
+| `skySchemeSelector`    | the preference, or dark                                              |
+| `locationAtom`         | latitude and longitude, once known                                   |
+| `skyClockAtom`         | the time the sky is painted for; `followTheSky` ticks it each minute |
+| `skyReportAtoms`       | loadable: Open-Meteo's report for a place; reset one to ask again    |
+| `weatherSelector`      | loadable: the report for the location, or `null` without one         |
+| `sunTimesSelector`     | loadable: sunrise and sunset, yesterday through tomorrow, or `null`  |
+| `skyConditionSelector` | loadable: the weather condition, or `null`                           |
+| `isDarkSelector`       | loadable: whether the sun is down, or `null` without sun times       |
+| `skyDaypartSelector`   | loadable: the part of the day to paint, by the rules above           |
+| `skyPaletteSelector`   | loadable: the palette name, as `followTheSky` puts it on the page    |
 
 Every request goes through `openMeteo.request`, which takes a URL and returns
 Open-Meteo's raw answer, its status and body, before anything judges it.
@@ -797,6 +821,8 @@ render(() => <DeskWorld of={music} />, document.body)
 - **A command is given records and changes the atom.** It is given the
   selected ones that are in view, or the cursor's when none are, and returns
   what to say on the row. `remove`, `duplicate` and `mark` are the usual ones.
+  One of your own is `act(rows, store)`: set the atom with the `setState` it
+  is given, and it works in whichever store the desk is in.
   Whatever a command changes in the lists on the desk can be undone, with
   nothing more to write.
 - **A form keeps no values.** Every control takes `value` and `onChange`.
@@ -1025,7 +1051,7 @@ What SPA made easier or harder:
   optional prop now takes its props through SPA's `ForwardableProps`, so an
   application can pass `undefined` through to any of them, as it would leave
   the prop out.
-- `@atom.io/spa` is at 0.0.16. Its API may move under this package, as it did
+- `@atom.io/spa` is at 0.0.17. Its API may move under this package, as it did
   in 0.0.16, when `style` went from a CSS string to an object.
 
 What was not evaluated:

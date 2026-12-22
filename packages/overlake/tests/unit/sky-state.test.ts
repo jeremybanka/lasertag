@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { describe, test } from "node:test"
 
 import type { ReadableToken } from "atom.io"
-import { getState, setState, subscribe } from "atom.io"
+import { getState, resetState, setState, subscribe } from "atom.io"
 
 import * as sky from "../../src/state/sky.ts"
 import { squirrel } from "../support/varmint.ts"
@@ -78,7 +78,8 @@ void describe(`the sky service`, () => {
 	void test(`asks again on refresh without painting anything in between`, async () => {
 		const before = await settled(sky.skyPaletteSelector)
 		painted.length = 0
-		setState(sky.weatherRefreshAtom, (count) => count + 1)
+		const place = sky.skyPlaceOf(getState(sky.locationAtom)!)
+		resetState(sky.skyReportAtoms, place)
 		assert.equal(await settled(sky.skyPaletteSelector), before)
 		assert.equal(asked.length, 2)
 		for (const palette of painted) assert.equal(palette, before)

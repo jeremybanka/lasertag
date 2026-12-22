@@ -1,7 +1,6 @@
 import type { SpaElement } from "@atom.io/spa"
 import { onCleanup, onCommit, onMount, useGetter } from "@atom.io/spa"
 import { CapabilityBoundary } from "@atom.io/spa/capability-boundary"
-import { getState } from "atom.io"
 
 import type { KeepKeysOptions } from "../foundations/focus.ts"
 import { keepKeys } from "../foundations/focus.ts"
@@ -148,9 +147,9 @@ export function DeskWorld(props: { of: Desk }): SpaElement {
 	const settle = (): void => {
 		clearTimeout(rest)
 		rest = setTimeout(() => {
-			const view = getState(of.looking)
+			const view = getView()
 			if (
-				getState(of.hints) &&
+				getHints() &&
 				view.zoom === `in` &&
 				view.input === `keys` &&
 				!saying()
@@ -182,7 +181,7 @@ export function DeskWorld(props: { of: Desk }): SpaElement {
 		cause: HoldCause,
 		at: { x: number; y: number } | undefined,
 	): void => {
-		const view = getState(of.looking)
+		const view = getView()
 		if (view.zoom === `out` || saying()) return
 		if (cause === `keys`) {
 			of.askHint(`keys`)
@@ -195,7 +194,7 @@ export function DeskWorld(props: { of: Desk }): SpaElement {
 			// Only a pointer at rest, on a desk that has stopped moving, asks;
 			// and only while hints are on, and none are out already.
 			if (tracked?.input !== `pointer` || performance.now() < steadyAt) return
-			if (!getState(of.hints) || getState(of.hint).open) return
+			if (!getHints() || getHint().open) return
 		}
 		of.pointAt(row.space, row.column, row.id)
 		of.askHint(`pointer`)
@@ -213,7 +212,7 @@ export function DeskWorld(props: { of: Desk }): SpaElement {
 
 	const onWheel = (event: WheelEvent): void => {
 		const { dx, delta, sideways } = wheelTravel(event)
-		const view = getState(of.looking)
+		const view = getView()
 		// Whatever the wheel does, the rows are about to move under the hints.
 		clearTimeout(rest)
 		of.closeHint()
@@ -330,7 +329,7 @@ export function DeskWorld(props: { of: Desk }): SpaElement {
 				// The rail is somewhere to click. Being on it changes nothing.
 				if (target?.closest(`action-rail`)) return
 				clearTimeout(rest)
-				const hint = getState(of.hint)
+				const hint = getHint()
 				if (hint.open) {
 					// A rail the pointer asked for holds while it stays on the row.
 					const onRow = target?.closest(`desk-row`)?.id === hint.anchor
@@ -338,7 +337,7 @@ export function DeskWorld(props: { of: Desk }): SpaElement {
 					if (hint.by === `keys` && approaching(event)) return
 					of.closeHint()
 				}
-				if (getState(of.looking).zoom === `out`) {
+				if (getView().zoom === `out`) {
 					const space = spaceAt(event.target)
 					if (space !== undefined) of.goToSpace(space)
 					return
@@ -348,7 +347,7 @@ export function DeskWorld(props: { of: Desk }): SpaElement {
 				of.pointAt(row.space, row.column, row.id)
 			}}
 			onClick={(event) => {
-				if (getState(of.looking).zoom === `out`) {
+				if (getView().zoom === `out`) {
 					const space = spaceAt(event.target)
 					if (space === undefined) return
 					note(`pointer`)
@@ -385,8 +384,8 @@ export function DeskWorld(props: { of: Desk }): SpaElement {
 				const key = keyOf(event)
 				if (key === undefined && command === undefined) return
 				const way = key === undefined ? undefined : direction(key, `desk`)
-				const view = getState(of.looking)
-				const hinted = getState(of.hint).open
+				const view = getView()
+				const hinted = getHint().open
 				clearTimeout(rest)
 				if (key === `?`) {
 					if (of.toggleHints() && view.zoom === `in`) of.askHint(`keys`)

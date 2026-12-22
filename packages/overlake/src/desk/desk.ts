@@ -1,9 +1,11 @@
 import type { ReadableToken, WritableToken } from "atom.io"
-import { atom, getState, resetState, selector, setState } from "atom.io"
 
 import type { BarCommand } from "./command-keys.ts"
 import { checkCommands } from "../foundations/index.ts"
+import type { DeskStore } from "./desk-store.ts"
+import { ATOM_IO } from "./desk-store.ts"
 import type { Direction } from "../foundations/keys.ts"
+import type { Cursor } from "./record-list.ts"
 import { recordList } from "./record-list.ts"
 import type { DeskList, DeskRowLine, RowCommand } from "./desk-list.ts"
 import { reapply } from "./desk-list.ts"
@@ -92,6 +94,12 @@ const COAST = 140
 /** How long the page takes to come to rest. The stylesheet uses it too. */
 export const SWIPE_SETTLE = 240
 
+/** Where the reader was in a column, and what they had selected there. */
+type Bookmark = {
+	records: DeskColumnState[`records`]
+	cursor: Cursor
+	picked: readonly string[]
+}
 /** One thing that was done, to be undone: what changed, and where the reader was. */
 type Deed = {
 	changes: {
@@ -99,8 +107,8 @@ type Deed = {
 		before: { id: string }[]
 		after: { id: string }[]
 	}[]
-	was: () => void
-	is: () => void
+	was: Bookmark | undefined
+	is: Bookmark | undefined
 }
 /** How many things can be undone. */
 const REMEMBERED = 50
@@ -141,20 +149,29 @@ export function desk(config: {
 	places: readonly DeskPlace[]
 	/** What else can be done, whatever row the cursor is on. */
 	commands?: readonly BarCommand[]
+	/**
+	 * The application's own `Silo`, if it has one: the same whose `store` it
+	 * renders with, and that its records are in.
+	 */
+	store?: DeskStore
 }) {
-	const { key, places } = config
+	const { key, places, store = ATOM_IO } = config
+	const { atom, getState, resetState, runTransaction, selector } = store
+	const { setState, transaction } = store
+	/** What its states are called: an application may have a `mailNote` itself. */
+	const named = `overlakeDesk/${key}`
 	/** How many places lie across the desk, and how many down. */
 	const across = Math.max(1, Math.ceil(Math.sqrt(places.length)))
 	const down = Math.ceil(places.length / across)
 
 	const looking = atom<DeskView>({
-		key: `${key}Look`,
+		key: `${named}Look`,
 		default: { zoom: `in`, space: 0, input: `pointer` },
 	})
 	/** Whether the desk offers hints unasked. `?` turns them on and off. */
-	const hints = atom<boolean>({ key: `${key}Hints`, default: true })
+	const hints = atom<boolean>({ key: `${named}Hints`, default: true })
 	const hint = atom<DeskHint>({
-		key: `${key}Hint`,
+		key: `${named}Hint`,
 		default: { open: false, anchor: ``, by: `pointer` },
 	})
 	/**
@@ -163,13 +180,13 @@ export function desk(config: {
 	 * said twice.
 	 */
 	const note = atom<{ anchor: string; text: string; serial: number }>({
-		key: `${key}Note`,
+		key: `${named}Note`,
 		default: { anchor: ``, text: ``, serial: 0 },
 	})
 	/** Which column of each place has the cursor, and how wide each is. */
 	const spaces = places.map((place, index) =>
 		atom<{ column: number; weights: number[] }>({
-			key: `${key}Space${index}`,
+			key: `${named}Space${index}`,
 			default: {
 				column: 0,
 				weights: place.columns.map((column) => column.weight ?? 1),
@@ -180,22 +197,23 @@ export function desk(config: {
 	const columns = places.map((place, space) =>
 		place.columns.map((plan, column) => {
 			const id = `${key}-${space}-${column}`
+			const state = `${named}-${space}-${column}`
 			const names = Object.keys(plan.views)
 			const lists = Object.values(plan.views)
 			/** The view it is turned to, and how it got there. */
 			const turned = atom<{ view: number; way: `backward` | `forward` }>({
-				key: `${id}Turned`,
+				key: `${state}Turned`,
 				default: { view: 0, way: `forward` },
 			})
-			const swipe = atom<DeskSwipe>({ key: `${id}Swipe`, default: AT_REST })
+			const swipe = atom<DeskSwipe>({ key: `${state}Swipe`, default: AT_REST })
 			const lines = lists.map((list, index) =>
 				selector<DeskRowLine[]>({
-					key: `${id}Lines${index}`,
+					key: `${state}Lines${index}`,
 					get: ({ get }) => list.linesOf(get(list.rows)),
 				}),
 			)
 			const shown = selector<DeskRowLine[]>({
-				key: `${id}Shown`,
+				key: `${state}Shown`,
 				get: ({ get }) => {
 					const rows = lines[get(turned).view]
 					return rows === undefined ? [] : (get(rows) as DeskRowLine[])
@@ -203,17 +221,21 @@ export function desk(config: {
 			})
 			/** The lines of the page beside this one, while a swipe has it in view. */
 			const beside = selector<DeskRowLine[]>({
-				key: `${id}Beside`,
+				key: `${state}Beside`,
 				get: ({ get }) => {
 					const { ghost } = get(swipe)
 					const rows = ghost === undefined ? undefined : lines[ghost]
 					return rows === undefined ? [] : (get(rows) as DeskRowLine[])
 				},
 			})
-			const records = recordList<DeskRowLine>({ key: id, shown })
+			const records = recordList<DeskRowLine>({
+				key: state,
+				shown,
+				store,
+			})
 			/** Where the cursor is among the rows: on the first, until it is moved. */
 			const at = selector<number>({
-				key: `${id}At`,
+				key: `${state}At`,
 				get: ({ get }) => {
 					const cursor = get(records.cursor).id
 					return Math.max(
@@ -228,6 +250,7 @@ export function desk(config: {
 				lists,
 				turned,
 				swipe,
+				lines,
 				shown,
 				beside,
 				records,
@@ -358,6 +381,19 @@ export function desk(config: {
 		columns[space]?.[column]?.records.point(row)
 	}
 
+	const turnTransaction = transaction<
+		(
+			column: Column,
+			to: { view: number; way: `backward` | `forward` },
+			first: string | undefined,
+		) => void
+	>({
+		key: `${named}Turn`,
+		do: ({ set }, { turned, records }, to, first) => {
+			set(turned, to)
+			set(records.cursor, { id: first, by: `pointer` })
+		},
+	})
 	/** Turn a column to one of its views, with the cursor on the first row. */
 	const turnTo = (
 		column: Column | undefined,
@@ -368,14 +404,12 @@ export function desk(config: {
 		closeHint()
 		const from = getState(column.turned).view
 		if (view === from) return
-		setState(column.turned, {
-			view,
-			way: way ?? (view > from ? `forward` : `backward`),
-		})
-		setState(column.records.cursor, {
-			id: getState(column.shown)[0]?.id,
-			by: `pointer`,
-		})
+		const next = column.lines[view]
+		runTransaction(turnTransaction)(
+			column,
+			{ view, way: way ?? (view > from ? `forward` : `backward`) },
+			next && getState(next)[0]?.id,
+		)
 	}
 	/** Turn a column to its next view or the one before. A pivot is a wheel. */
 	const turn = (delta: -1 | 1, column = here()): void => {
@@ -514,16 +548,35 @@ export function desk(config: {
 	}
 
 	/** Remember where the reader is, to put them back there. */
-	const bookmark = (column: Column | undefined): (() => void) => {
-		if (column === undefined) return () => {}
-		const { cursor, picked } = column.records
-		const at = getState(cursor)
-		const held = [...getState(picked)]
-		return () => {
-			setState(cursor, { ...at })
-			setState(picked, held)
+	const bookmark = (column: Column | undefined): Bookmark | undefined =>
+		column && {
+			records: column.records,
+			cursor: getState(column.records.cursor),
+			picked: getState(column.records.picked),
 		}
-	}
+	/**
+	 * Take a deed back, or do it again: every list it changed, and the reader
+	 * where they were. atom.io's timelines are not used for this because a
+	 * timeline puts back what a list was, and a desk's lists are the app's own:
+	 * what has come in since, which nobody here did, has to stay (`reapply`).
+	 */
+	const travelTransaction = transaction<
+		(deed: Deed, way: `redo` | `undo`) => void
+	>({
+		key: `${named}Travel`,
+		do: ({ set }, { changes, was, is }, way) => {
+			for (const { rows, before, after } of changes)
+				set(rows, (now) =>
+					way === `undo`
+						? reapply(now, after, before)
+						: reapply(now, before, after),
+				)
+			const to = way === `undo` ? was : is
+			if (to === undefined) return
+			set(to.records.cursor, { ...to.cursor })
+			set(to.records.picked, [...to.picked])
+		},
+	})
 	/**
 	 * Do something, and see what it changed in the lists that are on the desk,
 	 * so that it can be undone.
@@ -570,7 +623,7 @@ export function desk(config: {
 		const seen = getState(column.shown).filter(({ id }) => picked.has(id))
 		const ids = new Set(seen.length > 0 ? seen.map(({ id }) => id) : [cursor])
 		const rows = getState(list.rows).filter(({ id }) => ids.has(id))
-		const done = track(() => command.act(rows))
+		const done = track(() => command.act(rows, store))
 		closeHint()
 		if (done !== undefined)
 			say(rows.length > 1 ? `${done} ${rows.length} rows` : done)
@@ -580,9 +633,7 @@ export function desk(config: {
 		closeHint()
 		if (deed !== undefined) {
 			undone.push(deed)
-			for (const { rows, before, after } of deed.changes)
-				setState(rows, (now) => reapply(now, after, before))
-			deed.was()
+			runTransaction(travelTransaction)(deed, `undo`)
 		}
 		say(deed === undefined ? `nothing to undo` : `undone`)
 	}
@@ -591,9 +642,7 @@ export function desk(config: {
 		closeHint()
 		if (deed !== undefined) {
 			past.push(deed)
-			for (const { rows, before, after } of deed.changes)
-				setState(rows, (now) => reapply(now, before, after))
-			deed.is()
+			runTransaction(travelTransaction)(deed, `redo`)
 		}
 		say(deed === undefined ? `nothing to redo` : `redone`)
 	}
@@ -754,7 +803,7 @@ export function desk(config: {
 		/** How many rows are selected in the cursor's column. */
 		selected: number
 	}>({
-		key: `${key}Place`,
+		key: `${named}Place`,
 		get: ({ get }) => {
 			const { zoom, space } = get(looking)
 			const name = places[space]?.name ?? ``

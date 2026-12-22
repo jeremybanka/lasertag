@@ -1,4 +1,4 @@
-import { atom, selector, setState } from "atom.io"
+import { atom, runTransaction, selector, setState, transaction } from "atom.io"
 
 import { finder, findLine } from "../kit/find-line.ts"
 import { recordList } from "../../../src/desk/record-list.ts"
@@ -163,7 +163,7 @@ export const histogramSelector = selector<{
 	end: number
 	most: number
 }>({
-	key: `signalHistogram`,
+	key: `histogram`,
 	get: ({ get }) => {
 		const shown = get(shownSignalsSelector)
 		const end = shown[0]?.at ?? 0
@@ -191,15 +191,26 @@ export const signalList = recordList<Signal>({
 	shown: shownSignalsSelector,
 })
 
-/** Start the log over: `count` requests ending now. */
-export function resetSignals(count = 1500, end = Date.now()): void {
-	const log = makeLog(count, end)
-	setState(signalLogAtom, log)
-	setState(signalSeenAtom, log[0]?.at ?? 0)
-	signalViews.reset()
-	signalQuery.reset()
+const resetSignalsTransaction = transaction<
+	(log: Signal[], live: boolean) => void
+>({
+	key: `resetSignals`,
+	do: ({ reset, run, set }, log, live) => {
+		set(signalLogAtom, log)
+		set(signalSeenAtom, log[0]?.at ?? 0)
+		run(signalViews.resetTransaction)()
+		reset(signalQuery.state)
+		set(signalLiveAtom, live)
+	},
+})
+/** Start the log over: `count` requests, the last of them at `end`. */
+export function resetSignals(
+	live = true,
+	count = 1500,
+	end = Date.now(),
+): void {
+	runTransaction(resetSignalsTransaction)(makeLog(count, end), live)
 	signalList.reset()
-	setState(signalLiveAtom, true)
 }
 
 let arrivals = 0

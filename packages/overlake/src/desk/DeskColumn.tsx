@@ -1,6 +1,5 @@
 import type { SpaElement } from "@atom.io/spa"
 import { onCommit, useGetter } from "@atom.io/spa"
-import { getState } from "atom.io"
 
 import { tokenEasing } from "../easing.ts"
 import { drawRows } from "./record-list.ts"
@@ -69,10 +68,10 @@ export function DeskColumn(props: {
 		() => getTurned().view,
 		(_, before) => {
 			if (before === undefined) return
-			const { input } = getState(of.looking)
+			const { input } = getView()
 			const from = getTurned().way === `forward` ? 1 : -1
 			// A page that was carried here is already moving; only the headers slide.
-			const carried = getState(state.swipe).ghost !== undefined
+			const carried = getSwipe().ghost !== undefined
 			for (const element of carried ? [nav] : [nav, list]) {
 				if (element === null) continue
 				element.animate(

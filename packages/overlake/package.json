@@ -43,6 +43,7 @@
 		"@librefonts/segnavia": "0.2.1"
 	},
 	"devDependencies": {
+		"@atom.io/eslint-plugin": "0.2.0",
 		"@atom.io/spa": "0.0.17",
 		"@floating-ui/dom": "1.8.1",
 		"@playwright/test": "1.66.1",

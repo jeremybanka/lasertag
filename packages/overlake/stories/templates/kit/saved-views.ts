@@ -1,4 +1,11 @@
-import { atom, atomFamily, getState, selector, setState } from "atom.io"
+import {
+	atom,
+	atomFamily,
+	getState,
+	selector,
+	setState,
+	transaction,
+} from "atom.io"
 
 import type { Facet } from "./FilterLine.tsx"
 
@@ -46,43 +53,52 @@ export function savedViews<View extends string, Name extends string>(config: {
 		) as Filters
 	const saved = (of: View): Filters => ({ ...unfiltered(of), ...views[of] })
 
-	const view = atom<View>({ key: `${key}View`, default: first })
-	const filtersOf = atomFamily<Filters, View>({
+	const viewAtom = atom<View>({ key: `${key}View`, default: first })
+	const filtersAtoms = atomFamily<Filters, View>({
 		key: `${key}Filters`,
 		default: saved,
 	})
-	const filters = selector<Filters>({
+	const filtersSelector = selector<Filters>({
 		key: `${key}ViewFilters`,
-		get: ({ get }) => get(filtersOf, get(view) as View) as Filters,
+		get: ({ get }) => get(filtersAtoms, get(viewAtom) as View) as Filters,
 	})
-	const inView = (): View => getState(view) as View
-	const set = (name: Name, value: string): void => {
-		const now = getState(filtersOf, inView()) as Filters
-		setState(filtersOf, inView(), { ...now, [name]: value })
+	const narrow = (change: (filters: Filters, of: View) => Filters): void => {
+		const of = getState(viewAtom) as View
+		setState(
+			filtersAtoms,
+			of,
+			change(getState(filtersAtoms, of) as Filters, of),
+		)
 		config.onChange?.()
+	}
+	/** Every view as it began, with one of them in view. */
+	const resetTransaction = transaction<(to?: View) => void>({
+		key: `${key}ResetViews`,
+		do: ({ reset, set }, to = first) => {
+			for (const name of names) reset(filtersAtoms, name)
+			set(viewAtom, to)
+		},
+	})
+	const set = (name: Name, value: string): void => {
+		narrow((now) => ({ ...now, [name]: value }))
 	}
 
 	return {
 		names,
 		/** The view in view. */
-		view,
+		view: viewAtom,
 		/** The filters of the view in view, and of any view. */
-		filters,
-		filtersOf,
+		filters: filtersSelector,
+		filtersOf: filtersAtoms,
+		resetTransaction,
 		show: (next: View): void => {
-			setState(view, next)
+			setState(viewAtom, next)
 			config.onChange?.()
 		},
 		set,
 		/** Take every filter off the view in view, its own as well. */
 		clear: (): void => {
-			setState(filtersOf, inView(), unfiltered(inView()))
-			config.onChange?.()
-		},
-		/** Every view as it began, with one of them in view. */
-		reset: (to: View = first): void => {
-			for (const name of names) setState(filtersOf, name, saved(name))
-			setState(view, to)
+			narrow((_, of) => unfiltered(of))
 		},
 		/** The filters as `FilterLine` draws them. */
 		facets: (now: string, values: Readonly<Record<string, string>>): Facet[] =>

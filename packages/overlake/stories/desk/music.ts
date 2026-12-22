@@ -39,7 +39,7 @@ const ALBUMS: [album: string, artist: string, songs: string[]][] = [
 ]
 
 const songsAtom = atom<Song[]>({
-	key: `musicSongs`,
+	key: `songs`,
 	default: ALBUMS.flatMap(([album, artist, titles], a) =>
 		titles.map((title, n) => ({
 			id: `song-${a}-${n}`,
@@ -53,13 +53,13 @@ const songsAtom = atom<Song[]>({
 })
 /** What is to be played: the first of them is playing. */
 const queueAtom = atom<Song[]>({
-	key: `musicQueue`,
+	key: `queue`,
 	default: getState(songsAtom)
 		.slice(4, 9)
 		.map((song) => ({ ...song, id: `up-${song.id}` })),
 })
 const showsAtom = atom<Show[]>({
-	key: `musicShows`,
+	key: `shows`,
 	default: [
 		[`Mira Sol`, `Foundry Hall`, `4 Dec`, `19:30`],
 		[`Quiet Cars`, `The Depot`, `9 Dec`, `20:00`],

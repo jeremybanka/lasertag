@@ -1,4 +1,11 @@
-import { atom, getState, selector, setState } from "atom.io"
+import {
+	atom,
+	getState,
+	runTransaction,
+	selector,
+	setState,
+	transaction,
+} from "atom.io"
 
 import { finder, findLine } from "../kit/find-line.ts"
 import { recordList } from "../../../src/desk/record-list.ts"
@@ -51,7 +58,7 @@ export const issueFind = findLine({
 	},
 })
 
-export const issuesAtom = atom<Issue[]>({ key: `dispatchIssues`, default: [] })
+export const issuesAtom = atom<Issue[]>({ key: `issues`, default: [] })
 
 /** A list grouped by status, or a board with a column for each. */
 export const dispatchLayoutAtom = atom<`board` | `list`>({
@@ -110,7 +117,7 @@ const RANK: Record<Priority, number> = {
 
 /** The issues in view, by status and then by how pressing they are. */
 const shownIssuesSelector = selector<Issue[]>({
-	key: `dispatchShown`,
+	key: `shownIssues`,
 	get: ({ get }) => {
 		const filters = get(dispatchViews.filters)
 		const done = get(dispatchViews.view) === `all`
@@ -134,39 +141,50 @@ export const issueList = recordList<Issue>({
 	shown: shownIssuesSelector,
 })
 
-/** The statuses that have a place in view, in the order the work goes. */
-export function groupsShown(): Status[] {
-	const { status } = getState(dispatchViews.filters)
-	if (status !== `any`) return [status as Status]
-	const done = getState(dispatchViews.view) === `all`
-	return [...STATUSES].reverse().filter((each) => done || each !== `done`)
-}
+/**
+ * The issues in view by the status each has, in the order the work goes: a
+ * group for every status that has a place in view, whether or not it has any.
+ * The cursor walks them in this order.
+ */
+export const issueGroupsSelector = selector<
+	{ status: Status; issues: Issue[] }[]
+>({
+	key: `issueGroups`,
+	get: ({ get }) => {
+		const { status } = get(dispatchViews.filters)
+		const done = get(dispatchViews.view) === `all`
+		const shown = get(shownIssuesSelector)
+		const statuses =
+			status === `any`
+				? [...STATUSES].reverse().filter((each) => done || each !== `done`)
+				: [status as Status]
+		return statuses.map((each) => ({
+			status: each,
+			issues: shown.filter((issue) => issue.status === each),
+		}))
+	},
+})
 
-export function resetDispatch(): void {
-	setState(issuesAtom, makeIssues())
-	dispatchViews.reset()
-	issueFind.reset()
-	setState(dispatchLayoutAtom, `list`)
-	setState(dispatchChoiceAtom, undefined)
-	setState(dispatchNewAtom, undefined)
+const resetDispatchTransaction = transaction<
+	(layout: `board` | `list`) => void
+>({
+	key: `resetDispatch`,
+	do: ({ reset, run, set }, layout) => {
+		set(issuesAtom, makeIssues())
+		run(dispatchViews.resetTransaction)()
+		reset(issueFind.state)
+		set(dispatchLayoutAtom, layout)
+		reset(dispatchChoiceAtom)
+		reset(dispatchNewAtom)
+	},
+})
+export function resetDispatch(layout: `board` | `list` = `list`): void {
+	runTransaction(resetDispatchTransaction)(layout)
 	issueList.reset()
 }
 
-/** The issues in view, in the order the cursor walks them in this layout. */
-function walk(): Issue[][] {
-	const shown = getState(shownIssuesSelector)
-	return groupsShown().map((status) =>
-		shown.filter((issue) => issue.status === status),
-	)
-}
-
-/**
- * Move the cursor. In a list, up and down go through every group in turn;
- * on a board, up and down stay in a column and left and right go across,
- * to the nearest row of the next column that has any.
- */
 export function moveCursor(way: `down` | `left` | `right` | `up`): void {
-	const groups = walk()
+	const groups = getState(issueGroupsSelector).map(({ issues }) => issues)
 	const id = getState(issueList.cursor).id
 	const board = getState(dispatchLayoutAtom) === `board`
 	let column = groups.findIndex((group) =>
@@ -215,47 +233,60 @@ export function offer(field: Field, ids = issueList.acted()): void {
 }
 
 /** Set a field of every issue the bar was offering for, and say so. */
+const chooseTransaction = transaction<(value: string) => void>({
+	key: `choose`,
+	do: ({ get, set }, value) => {
+		const choice = get(dispatchChoiceAtom)
+		if (choice === undefined) return
+		const { field, ids } = choice
+		const nobody = field === `who` && value === `nobody`
+		const what =
+			field !== `who`
+				? `set ${field} to ${value}`
+				: nobody
+					? `took it back`
+					: `gave it to ${value}`
+		set(dispatchChoiceAtom, undefined)
+		set(issuesAtom, (issues) =>
+			issues.map((issue) =>
+				ids.includes(issue.id)
+					? {
+							...issue,
+							[field]: nobody ? undefined : value,
+							changed: TODAY,
+							history: [...issue.history, { day: TODAY, who: ME, what }],
+						}
+					: issue,
+			),
+		)
+		set(issueList.picked, [])
+	},
+})
 export function choose(value: string): void {
-	const choice = getState(dispatchChoiceAtom)
-	setState(dispatchChoiceAtom, undefined)
-	if (choice === undefined) return
-	setState(issuesAtom, (issues) =>
-		issues.map((issue) => {
-			if (!choice.ids.includes(issue.id)) return issue
-			const said =
-				choice.field === `who`
-					? value === `nobody`
-						? `took it back`
-						: `gave it to ${value}`
-					: `set ${choice.field} to ${value}`
-			return {
-				...issue,
-				[choice.field]:
-					choice.field === `who` && value === `nobody` ? undefined : value,
-				changed: TODAY,
-				history: [...issue.history, { day: TODAY, who: ME, what: said }],
-			}
-		}),
-	)
-	issueList.letGo()
+	runTransaction(chooseTransaction)(value)
 }
 
 let made = 0
 /** Write a new issue to the top of what is to do, and put the cursor on it. */
+const addIssueTransaction = transaction<(id: string, title: string) => void>({
+	key: `addIssue`,
+	do: ({ run, set }, id, title) => {
+		const issue: Issue = {
+			id,
+			title,
+			about: ``,
+			status: `todo`,
+			priority: `none`,
+			labels: [],
+			who: ME,
+			due: undefined,
+			changed: TODAY,
+			history: [{ day: TODAY, who: ME, what: `opened it` }],
+		}
+		set(issuesAtom, (issues) => [issue, ...issues])
+		run(issueList.putTransaction)(id)
+	},
+})
 export function addIssue(title: string): void {
-	const id = `DSP-${901 + made++}`
-	const issue: Issue = {
-		id,
-		title,
-		about: ``,
-		status: `todo`,
-		priority: `none`,
-		labels: [],
-		who: ME,
-		due: undefined,
-		changed: TODAY,
-		history: [{ day: TODAY, who: ME, what: `opened it` }],
-	}
-	setState(issuesAtom, (issues) => [issue, ...issues])
-	issueList.put(id)
+	runTransaction(addIssueTransaction)(`DSP-${901 + made++}`, title)
 }

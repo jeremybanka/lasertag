@@ -6,20 +6,14 @@ import {
 	useId,
 	useSetter,
 } from "@atom.io/spa"
-import { atomFamily } from "atom.io"
 
 import { sideways } from "../foundations/keys.ts"
 import type { DragOptions } from "../foundations/press.ts"
 import { drag } from "../foundations/press.ts"
 import type { Binding } from "../foundations/surface.ts"
+import { numberDraftAtoms } from "../state/desk.ts"
 import css from "./FormNumber.module.css"
 import { reckon } from "./reckon.ts"
-
-/** What is being typed into a number, until it is done with. */
-const draftAtoms = atomFamily<string | undefined, string>({
-	key: `overlakeDeskNumberDraft`,
-	default: undefined,
-})
 
 /**
  * Down to the left and up to the right, under either hand. The arrows to the
@@ -62,8 +56,8 @@ export function FormNumber(
 	}>,
 ): SpaElement {
 	const id = useId()
-	const getDraft = useGetter(draftAtoms, id)
-	const setDraft = useSetter(draftAtoms, id)
+	const getDraft = useGetter(numberDraftAtoms, id)
+	const setDraft = useSetter(numberDraftAtoms, id)
 	const dispose = useDisposal()
 	let box: HTMLElement | null = null
 	let field: HTMLInputElement | null = null
@@ -107,7 +101,7 @@ export function FormNumber(
 	})
 	onCleanup(() => {
 		dragged?.dispose()
-		dispose(draftAtoms, id)
+		dispose(numberDraftAtoms, id)
 	})
 
 	return (

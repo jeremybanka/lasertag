@@ -1,4 +1,12 @@
-import { atom, getState, selector, setState } from "atom.io"
+import {
+	atom,
+	getState,
+	runTransaction,
+	selector,
+	selectorFamily,
+	setState,
+	transaction,
+} from "atom.io"
 
 import type { Metric, Point, Range } from "./ride-data.ts"
 import {
@@ -10,6 +18,15 @@ import {
 	TICKETS,
 	totalOf,
 } from "./ride-data.ts"
+
+/** What the figures hold to begin with, and then Shift and each. */
+export const RIDE_HOTBAR = [
+	...METRICS.map((metric) => `chart:${metric}`),
+	...Array.from({ length: 6 }, () => null),
+	`shorter`,
+	`longer`,
+	`compare`,
+]
 
 export type Slice = { line?: string; station?: string; ticket?: string }
 
@@ -37,7 +54,7 @@ export const rideReadingAtom = atom<number | undefined>({
 export const rideTickAtom = atom<number>({ key: `rideTick`, default: 0 })
 
 export const seriesSelector = selector<{ now: Point[]; before: Point[] }>({
-	key: `rideSeries`,
+	key: `series`,
 	get: ({ get }) => {
 		const metric = get(rideMetricAtom)
 		const range = get(rideRangeAtom)
@@ -53,7 +70,7 @@ export const seriesSelector = selector<{ now: Point[]; before: Point[] }>({
 export const figuresSelector = selector<
 	{ metric: Metric; now: number; before: number }[]
 >({
-	key: `rideFigures`,
+	key: `figures`,
 	get: ({ get }) => {
 		const range = get(rideRangeAtom)
 		const slice = get(rideSliceAtom)
@@ -72,15 +89,26 @@ export const figuresSelector = selector<
 
 export type Part = `line` | `station` | `ticket`
 
+/** What each part of the network is divided into. */
+const DIVISIONS: Record<Part, [string, number][]> = {
+	line: LINES,
+	station: STATIONS,
+	ticket: TICKETS,
+}
+
 /** How the journeys in view divide between the lines, stations or tickets. */
-function breakdown(part: Part, names: [string, number][]) {
-	return selector<{ name: string; value: number }[]>({
-		key: `rideBreakdown-${part}`,
-		get: ({ get }) => {
+export const rideBreakdownSelectors = selectorFamily<
+	{ name: string; value: number }[],
+	Part
+>({
+	key: `rideBreakdown`,
+	get:
+		(part) =>
+		({ get }) => {
 			const range = get(rideRangeAtom)
 			const slice = get(rideSliceAtom)
 			const chosen = slice[part]
-			return names
+			return DIVISIONS[part]
 				.filter(([name]) => chosen === undefined || name === chosen)
 				.map(([name]) => ({
 					name,
@@ -91,21 +119,32 @@ function breakdown(part: Part, names: [string, number][]) {
 				}))
 				.sort((a, b) => b.value - a.value)
 		},
-	})
-}
+})
 
-export const BREAKDOWNS = {
-	line: breakdown(`line`, LINES),
-	station: breakdown(`station`, STATIONS),
-	ticket: breakdown(`ticket`, TICKETS),
-}
-
+const resetRidershipTransaction = transaction<(range: Range) => void>({
+	key: `resetRidership`,
+	do: ({ reset, set }, range) => {
+		set(rideRangeAtom, range)
+		reset(rideSliceAtom)
+		reset(rideMetricAtom)
+		reset(rideCompareAtom)
+		reset(rideReadingAtom)
+	},
+})
 export function resetRidership(range: Range = `30 days`): void {
-	setState(rideRangeAtom, range)
-	setState(rideSliceAtom, {})
-	setState(rideMetricAtom, `journeys`)
-	setState(rideCompareAtom, true)
-	setState(rideReadingAtom, undefined)
+	runTransaction(resetRidershipTransaction)(range)
+}
+
+/** Report another range. What was being read is not in it. */
+const showRangeTransaction = transaction<(range: Range) => void>({
+	key: `showRange`,
+	do: ({ set }, range) => {
+		set(rideRangeAtom, range)
+		set(rideReadingAtom, undefined)
+	},
+})
+export function showRange(range: Range): void {
+	runTransaction(showRangeTransaction)(range)
 }
 
 /** Narrow everything to one line, station or ticket; or let it go again. */
@@ -120,11 +159,7 @@ export function narrowTo(part: Part, name: string | undefined): void {
 
 export function turnRange(step: number): void {
 	const at = RANGES.indexOf(getState(rideRangeAtom))
-	setState(
-		rideRangeAtom,
-		RANGES[(at + step + RANGES.length) % RANGES.length] ?? `30 days`,
-	)
-	setState(rideReadingAtom, undefined)
+	showRange(RANGES[(at + step + RANGES.length) % RANGES.length] ?? `30 days`)
 }
 
 /** Move the reading along the chart, starting from its far end. */

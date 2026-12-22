@@ -1,4 +1,4 @@
-import { atom, getState, selector, setState } from "atom.io"
+import { atom, selector, setState } from "atom.io"
 
 import type { FrameAsk, FrameCommand } from "./frame-state.ts"
 
@@ -35,11 +35,11 @@ export function findLine(config: {
 	onEnd?: () => void
 }) {
 	const { key, label = `find`, title, placeholder, group } = config
-	const state = atom<FindState>({ key: `${key}Find`, default: NOTHING })
-	const text = selector<string>({
+	const stateAtom = atom<FindState>({ key: `${key}Find`, default: NOTHING })
+	const textSelector = selector<string>({
 		key: `${key}FindText`,
 		get: ({ get }) => {
-			const { open, typing, kept } = get(state)
+			const { open, typing, kept } = get(stateAtom)
 			return open ? typing : kept
 		},
 	})
@@ -52,12 +52,12 @@ export function findLine(config: {
 		icon: `search`,
 		words: config.words,
 		run: () => {
-			setState(state, ({ kept }) => ({ open: true, typing: kept, kept }))
+			setState(stateAtom, ({ kept }) => ({ open: true, typing: kept, kept }))
 		},
 	}
 	return {
-		state,
-		text,
+		state: stateAtom,
+		text: textSelector,
 		command,
 		/** What the frame asks, while the line is open. */
 		ask: ({ open, typing }: FindState): FrameAsk | undefined =>
@@ -67,21 +67,21 @@ export function findLine(config: {
 						placeholder,
 						value: typing,
 						onInput: (now) => {
-							setState(state, ({ kept }) => ({ open: true, typing: now, kept }))
+							setState(stateAtom, ({ kept }) => ({
+								open: true,
+								typing: now,
+								kept,
+							}))
 						},
 						onEnd: (keep) => {
-							const now = getState(state)
-							setState(state, {
+							setState(stateAtom, ({ typing: typed, kept }) => ({
 								...NOTHING,
-								kept: keep ? now.typing.trim() : now.kept,
-							})
+								kept: keep ? typed.trim() : kept,
+							}))
 							config.onEnd?.()
 						},
 					}
 				: undefined,
-		reset: (): void => {
-			setState(state, NOTHING)
-		},
 	}
 }
 

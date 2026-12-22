@@ -3,7 +3,6 @@ import { useGetter } from "@atom.io/spa"
 import type {} from "@atom.io/spa/floating"
 import type { Middleware } from "@floating-ui/dom"
 import { flip, offset, shift } from "@floating-ui/dom"
-import { getState } from "atom.io"
 
 import type { Desk } from "./desk.ts"
 import css from "./RowNote.module.css"
@@ -47,7 +46,7 @@ export function RowNote(props: { of: Desk }): SpaElement {
 				if (!(row instanceof HTMLElement)) return {}
 				if (noted !== row) delete noted?.dataset[`noted`]
 				noted = row
-				const turn = getState(of.note).serial % 2 === 0 ? `a` : `b`
+				const turn = getNote().serial % 2 === 0 ? `a` : `b`
 				if (row.dataset[`noted`] !== turn) row.dataset[`noted`] = turn
 				return {}
 			},

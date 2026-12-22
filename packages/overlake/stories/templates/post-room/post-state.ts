@@ -1,4 +1,12 @@
-import { atom, getState, selector, setState } from "atom.io"
+import type { WriterToolkit } from "atom.io"
+import {
+	atom,
+	getState,
+	runTransaction,
+	selector,
+	setState,
+	transaction,
+} from "atom.io"
 
 import { finder, findLine } from "../kit/find-line.ts"
 import { recordList } from "../../../src/desk/record-list.ts"
@@ -41,7 +49,7 @@ export const WHEN = [
 	`on reply`,
 ] as const
 
-export const lettersAtom = atom<Letter[]>({ key: `postLetters`, default: [] })
+export const lettersAtom = atom<Letter[]>({ key: `letters`, default: [] })
 /** A remind-me being chosen, over the bar. */
 export const postChoosingAtom = atom<boolean>({
 	key: `postChoosing`,
@@ -59,25 +67,45 @@ export const postNoteAtom = atom<string | undefined>({
 	key: `postNote`,
 	default: undefined,
 })
-/** The box as it was before each thing done to it, and after each undone. */
-export const postPastAtom = atom<(readonly Letter[])[]>({
-	key: `postPast`,
-	default: [],
+/**
+ * The box as it was before each thing done to it, and after each undone.
+ *
+ * It is not an atom.io timeline, because a timeline records every change to
+ * an atom. Opening a letter marks it read, and that is not something a person
+ * did and would undo.
+ */
+type PostHistory = { past: Box[]; future: Box[] }
+type Box = readonly Letter[]
+export const postHistoryAtom = atom<PostHistory>({
+	key: `postHistory`,
+	default: { past: [], future: [] },
 })
-export const postFutureAtom = atom<(readonly Letter[])[]>({
-	key: `postFuture`,
-	default: [],
-})
+/** How many things can be undone. */
+const REMEMBERED = 50
 
 /** Keep the box as it is, to come back to: what was undone is then gone. */
-function remember(): void {
-	const letters = getState(lettersAtom)
-	setState(postPastAtom, (past) => [...past, letters])
-	setState(postFutureAtom, [])
+function remember({ get, set }: WriterToolkit): void {
+	const letters = get(lettersAtom)
+	set(postHistoryAtom, ({ past }) => ({
+		past: [...past, letters].slice(-REMEMBERED),
+		future: [],
+	}))
+}
+/** Change one letter of the box, and leave the others as they are. */
+function change(
+	{ set }: WriterToolkit,
+	id: string | undefined,
+	to: (letter: Letter) => Partial<Letter>,
+): void {
+	set(lettersAtom, (letters) =>
+		letters.map((letter) =>
+			letter.id === id ? { ...letter, ...to(letter) } : letter,
+		),
+	)
 }
 
 const shownLettersSelector = selector<Letter[]>({
-	key: `postShown`,
+	key: `shownLetters`,
 	get: ({ get }) => {
 		const view = get(postViews.view)
 		const filters = get(postViews.filters)
@@ -101,15 +129,15 @@ const shownLettersSelector = selector<Letter[]>({
 export const letterList = recordList<Letter>({
 	key: `post`,
 	shown: shownLettersSelector,
-	onOpen: (id) => {
-		setState(postReplyAtom, undefined)
-		if (id !== undefined) markRead(id)
+	onOpen: (tools, id) => {
+		tools.set(postReplyAtom, undefined)
+		if (id !== undefined) change(tools, id, () => ({ unread: false }))
 	},
 })
 
 /** How many are unread in each part of the box. */
 export const unreadSelector = selector<Record<View, number>>({
-	key: `postUnread`,
+	key: `unread`,
 	get: ({ get }) => {
 		const counts: Record<View, number> = {
 			important: 0,
@@ -128,123 +156,136 @@ export const unreadSelector = selector<Record<View, number>>({
 	},
 })
 
+const resetPostTransaction = transaction<() => void>({
+	key: `resetPost`,
+	do: ({ reset, run, set }) => {
+		set(lettersAtom, makeLetters())
+		run(postViews.resetTransaction)()
+		reset(postFind.state)
+		reset(postChoosingAtom)
+		reset(postReplyAtom)
+		reset(postNoteAtom)
+		reset(postHistoryAtom)
+	},
+})
 export function resetPost(open = false): void {
-	const letters = makeLetters()
-	setState(lettersAtom, letters)
-	postViews.reset()
-	postFind.reset()
-	setState(postChoosingAtom, false)
-	setState(postReplyAtom, undefined)
-	setState(postNoteAtom, undefined)
-	setState(postPastAtom, [])
-	setState(postFutureAtom, [])
+	runTransaction(resetPostTransaction)()
 	letterList.reset()
 	if (open) letterList.open(getState(letterList.cursor).id)
 }
 
-function markRead(id: string): void {
-	setState(lettersAtom, (letters) =>
-		letters.map((letter) =>
-			letter.id === id ? { ...letter, unread: false } : letter,
-		),
-	)
-}
-
 /** Show a part of the box, with nothing open. */
 export function showView(view: View): void {
-	postViews.show(view)
 	letterList.open(undefined)
+	postViews.show(view)
 }
 
 /** The letter to do something to: the open one, or else the cursor's. */
-function current(): string | undefined {
-	return getState(letterList.opened) ?? getState(letterList.cursor).id
+function current(get: WriterToolkit[`get`]): string | undefined {
+	return get(letterList.opened) ?? get(letterList.cursor).id
 }
 
 /**
  * Move the cursor's letter (or the open one) somewhere, and go on to the
  * next: the box is worked through from the top, one letter after another.
  */
-function move(change: (letter: Letter) => Letter, said: string): void {
-	const id = current()
+const moveTransaction = transaction<
+	(
+		id: string,
+		to: (letter: Letter) => Partial<Letter>,
+		said: string,
+		next: string | undefined,
+	) => void
+>({
+	key: `move`,
+	do: (tools, id, to, said, next) => {
+		const { run, set } = tools
+		remember(tools)
+		change(tools, id, to)
+		set(postNoteAtom, said)
+		set(postReplyAtom, undefined)
+		if (next === undefined) run(letterList.openTransaction)(undefined)
+		run(letterList.putTransaction)(next)
+	},
+})
+function move(to: (letter: Letter) => Partial<Letter>, said: string): void {
+	const id = current(getState)
 	if (id === undefined) return
 	const shown = getState(shownLettersSelector)
 	const at = shown.findIndex((letter) => letter.id === id)
 	const next = shown[at + 1] ?? shown[at - 1]
-	remember()
-	setState(lettersAtom, (letters) =>
-		letters.map((letter) => (letter.id === id ? change(letter) : letter)),
-	)
-	setState(postNoteAtom, said)
-	setState(postReplyAtom, undefined)
-	if (next === undefined) letterList.open(undefined)
-	letterList.put(next?.id)
+	runTransaction(moveTransaction)(id, to, said, next?.id)
 }
 
 export function markDone(): void {
-	move(
-		(letter) => ({
-			...letter,
-			place: letter.place === `done` ? `box` : `done`,
-		}),
-		`done`,
-	)
+	move(({ place }) => ({ place: place === `done` ? `box` : `done` }), `done`)
 }
 
 export function throwOut(): void {
-	move((letter) => ({ ...letter, place: `out` }), `thrown out`)
+	move(() => ({ place: `out` }), `thrown out`)
 }
 
 export function putOff(when: string): void {
 	setState(postChoosingAtom, false)
-	move((letter) => ({ ...letter, place: `later`, back: when }), `back ${when}`)
-}
-
-export function toggleStar(): void {
-	const id = current()
-	remember()
-	setState(lettersAtom, (letters) =>
-		letters.map((letter) =>
-			letter.id === id ? { ...letter, starred: !letter.starred } : letter,
-		),
-	)
-}
-
-export function toggleUnread(): void {
-	const id = current()
-	remember()
-	setState(lettersAtom, (letters) =>
-		letters.map((letter) =>
-			letter.id === id ? { ...letter, unread: !letter.unread } : letter,
-		),
-	)
+	move(() => ({ place: `later`, back: when }), `back ${when}`)
 }
 
 /** Send the answer being written: the letter it answers is then done with. */
 export function send(): void {
 	const reply = getState(postReplyAtom)
 	if (reply === undefined || reply.trim() === ``) return
-	move((letter) => ({ ...letter, place: `done` }), `sent`)
+	move(() => ({ place: `done` }), `sent`)
+}
+
+/** Turn a mark on the letter on, or off. */
+const markTransaction = transaction<(mark: `starred` | `unread`) => void>({
+	key: `mark`,
+	do: (tools, mark) => {
+		remember(tools)
+		change(tools, current(tools.get), (letter) => ({ [mark]: !letter[mark] }))
+	},
+})
+export function toggleStar(): void {
+	runTransaction(markTransaction)(`starred`)
+}
+export function toggleUnread(): void {
+	runTransaction(markTransaction)(`unread`)
 }
 
 /** Take back what was last done. */
+const undoTransaction = transaction<() => void>({
+	key: `undo`,
+	do: ({ get, set }) => {
+		const { past, future } = get(postHistoryAtom)
+		const before = past.at(-1)
+		if (before === undefined) return
+		set(postHistoryAtom, {
+			past: past.slice(0, -1),
+			future: [...future, get(lettersAtom)],
+		})
+		set(lettersAtom, [...before])
+		set(postNoteAtom, `undone`)
+	},
+})
 export function undo(): void {
-	const before = getState(postPastAtom).at(-1)
-	if (before === undefined) return
-	const now = getState(lettersAtom)
-	setState(postPastAtom, (past) => past.slice(0, -1))
-	setState(postFutureAtom, (future) => [...future, now])
-	setState(lettersAtom, [...before])
-	setState(postNoteAtom, `undone`)
+	runTransaction(undoTransaction)()
 }
 
 /** Do again what was last taken back. */
+const redoTransaction = transaction<() => void>({
+	key: `redo`,
+	do: ({ get, set }) => {
+		const { past, future } = get(postHistoryAtom)
+		const after = future.at(-1)
+		if (after === undefined) return
+		set(postHistoryAtom, {
+			past: [...past, get(lettersAtom)],
+			future: future.slice(0, -1),
+		})
+		set(lettersAtom, [...after])
+		set(postNoteAtom, `done again`)
+	},
+})
 export function redo(): void {
-	const after = getState(postFutureAtom).at(-1)
-	if (after === undefined) return
-	const now = getState(lettersAtom)
-	setState(postFutureAtom, (future) => future.slice(0, -1))
-	setState(postPastAtom, (past) => [...past, now])
-	setState(lettersAtom, [...after])
-	setState(postNoteAtom, `done again`)
+	runTransaction(redoTransaction)()
 }

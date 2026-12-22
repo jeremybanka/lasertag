@@ -7,22 +7,11 @@ import {
 	useId,
 	useSetter,
 } from "@atom.io/spa"
-import { atomFamily } from "atom.io"
 
 import { NoiseGrain } from "../NoiseGrain.tsx"
 import { SkyWindow } from "../SkyWindow.tsx"
+import { sheetAtoms } from "../state/desk.ts"
 import css from "./FormSheet.module.css"
-
-/**
- * What a folded sheet is turned to: the column in front, by its title, and
- * the two that show where there is room for two.
- */
-type SheetState = { front: string; pair: readonly string[] }
-
-const sheetAtoms = atomFamily<SheetState, string>({
-	key: `overlakeDeskSheet`,
-	default: { front: ``, pair: [] },
-})
 
 /** A column of a sheet: its title, and what is under it. */
 export type SheetColumn = { title: string; view: () => Children }

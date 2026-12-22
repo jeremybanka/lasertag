@@ -20,6 +20,8 @@ import type { Part } from "./ride-state.ts"
 import {
 	narrowTo,
 	resetRidership,
+	RIDE_HOTBAR,
+	showRange,
 	rideCompareAtom,
 	rideMetricAtom,
 	rideRangeAtom,
@@ -31,15 +33,6 @@ import {
 } from "./ride-state.ts"
 
 const AGAINST = [`previous`, `nothing`]
-
-/** What the figures hold to begin with, and then Shift and each. */
-const HOTBAR = [
-	...METRICS.map((metric) => `chart:${metric}`),
-	...Array.from({ length: 6 }, () => null),
-	`shorter`,
-	`longer`,
-	`compare`,
-]
 
 const METRIC_ICONS = {
 	journeys: `train`,
@@ -164,10 +157,7 @@ export function Ridership(props: { range?: Range }): SpaElement {
 			title="ridership"
 			views={RANGES}
 			view={getRange()}
-			onView={(range) => {
-				setRange(range)
-				setState(rideReadingAtom, undefined)
-			}}
+			onView={showRange}
 			filters={
 				<FilterLine
 					facets={[
@@ -199,7 +189,7 @@ export function Ridership(props: { range?: Range }): SpaElement {
 				`compare`,
 			]}
 			acts={[`shorter`, `compare`, `longer`]}
-			hotbar={HOTBAR}
+			hotbar={RIDE_HOTBAR}
 		>
 			<FrameColumn label="Report" front>
 				<RideBoard />

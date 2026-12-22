@@ -1,15 +1,26 @@
 import type { SpaElement } from "@atom.io/spa"
 import { onCleanup, useDisposal, useGetter } from "@atom.io/spa"
-import type { ReadableToken } from "atom.io"
-import { atom, atomFamily, getState, setState } from "atom.io"
+import type {
+	ReadableToken,
+	RegularAtomFamilyToken,
+	WriterToolkit,
+} from "atom.io"
 
 import type { BarCommand, BarHint } from "./command-keys.ts"
+import type { DeskStore } from "./desk-store.ts"
+import { ATOM_IO } from "./desk-store.ts"
 
 /**
  * The cursor's record, by id, and what moved it there: a list brings one the
  * keys moved to into view, and leaves the pointer's alone.
  */
 export type Cursor = { id: string | undefined; by: `keys` | `pointer` }
+
+/** A yes or no that each record has, and the records some row has asked it of. */
+type RowFlag = {
+	atoms: RegularAtomFamilyToken<boolean, string>
+	asked: ReadonlySet<string>
+}
 
 /** A list of records and what is being done in it: see `recordList`. */
 export type RecordList<Row extends { id: string } = { id: string }> =
@@ -23,16 +34,24 @@ export type RecordList<Row extends { id: string } = { id: string }> =
  * What is open follows the cursor when the keys move it, as a reading pane
  * does. `useRecords` reads it in a component and has the commands for it, and
  * `rowEvents` does what a pointer and a finger do.
+ *
+ * Opening a record, moving the cursor by the keys and starting over are
+ * transactions, so that whoever watches sees each of them once and whole. An
+ * operation of the template's own runs them as part of itself:
+ * `run(letters.putTransaction)(next)`.
  */
 export function recordList<Row extends { id: string }>(config: {
 	key: string
 	/** The records in view, in the order the cursor goes through them. */
 	shown: ReadableToken<Row[]>
-	/** One was opened, or what was open was closed. */
-	onOpen?: (id: string | undefined) => void
+	/** One was opened, or what was open was closed: part of the same change. */
+	onOpen?: (tools: WriterToolkit, id: string | undefined) => void
+	/** The store they are in, if it is not atom.io's own. */
+	store?: DeskStore | undefined
 }) {
-	const { key, shown } = config
-	const cursor = atom<Cursor>({
+	const { key, shown, store = ATOM_IO } = config
+	const { getState, setState, runTransaction } = store
+	const cursor = store.atom<Cursor>({
 		key: `${key}Cursor`,
 		default: { id: undefined, by: `keys` },
 		effects: [
@@ -43,7 +62,7 @@ export function recordList<Row extends { id: string }>(config: {
 			},
 		],
 	})
-	const opened = atom<string | undefined>({
+	const opened = store.atom<string | undefined>({
 		key: `${key}Open`,
 		default: undefined,
 		effects: [
@@ -54,55 +73,95 @@ export function recordList<Row extends { id: string }>(config: {
 			},
 		],
 	})
-	const picked = atom<string[]>({
+	const picked = store.atom<string[]>({
 		key: `${key}Picked`,
 		default: [],
 		effects: [
 			({ onSet }) => {
 				onSet(({ oldValue = [], newValue }) => {
 					const now = new Set(newValue)
-					for (const id of oldValue)
-						if (!now.has(id)) setState(isPicked, id, false)
-					for (const id of now) setState(isPicked, id, true)
+					for (const id of oldValue) if (!now.has(id)) tell(isPicked, id, false)
+					for (const id of now) tell(isPicked, id, true)
 				})
 			},
 		],
 	})
+	/** How many rows each record has: `useRow` counts them. */
+	const rows = new Map<string, number>()
 	/**
 	 * The same three, as each record has them: for its row to read, by
-	 * `useRow`. They follow the three above, whoever sets those, so a move of
-	 * the cursor is news to two rows and not to the whole list.
+	 * `useRow`, and nothing else. They follow the three above, whoever sets
+	 * those, so a move of the cursor is news to two rows and not to the list.
+	 *
+	 * They could be worked out from the three by a selector family, and then
+	 * every row that is drawn would be told of every move: atom.io tells the
+	 * readers of a selector that it was worked out again, whether or not it
+	 * came to something else.
 	 */
-	const isCursor = atomFamily<boolean, string>({
-		key: `${key}IsCursor`,
-		default: (id) => getState(cursor).id === id,
-	})
-	const isOpen = atomFamily<boolean, string>({
-		key: `${key}IsOpen`,
-		default: (id) => getState(opened) === id,
-	})
-	const isPicked = atomFamily<boolean, string>({
-		key: `${key}IsPicked`,
-		default: (id) => getState(picked).includes(id),
-	})
+	const flagAtoms = (name: string, isNow: (id: string) => boolean): RowFlag => {
+		const asked = new Set<string>()
+		const atoms = store.atomFamily<boolean, string>({
+			key: `${key}${name}`,
+			default: isNow,
+			effects: (id) => [
+				() => {
+					asked.add(id)
+					return () => {
+						asked.delete(id)
+					}
+				},
+			],
+		})
+		return { atoms, asked }
+	}
+	const isCursor = flagAtoms(`IsCursor`, (id) => getState(cursor).id === id)
+	const isOpen = flagAtoms(`IsOpen`, (id) => getState(opened) === id)
+	const isPicked = flagAtoms(`IsPicked`, (id) => getState(picked).includes(id))
+	/** Only a row that has asked is told; the others find out as they are drawn. */
+	const tell = (flag: RowFlag, id: string, value: boolean): void => {
+		if (flag.asked.has(id)) setState(flag.atoms, id, value)
+	}
 	const move = (
-		flag: typeof isCursor,
+		flag: RowFlag,
 		from: string | undefined,
 		to: string | undefined,
 	): void => {
 		if (from === to) return
-		if (from !== undefined) setState(flag, from, false)
-		if (to !== undefined) setState(flag, to, true)
+		if (from !== undefined) tell(flag, from, false)
+		if (to !== undefined) tell(flag, to, true)
 	}
 
+	const openTransaction = store.transaction<(id: string | undefined) => void>({
+		key: `${key}OpenOne`,
+		do: (tools, id) => {
+			tools.set(opened, id)
+			config.onOpen?.(tools, id)
+		},
+	})
+	const putTransaction = store.transaction<(id: string | undefined) => void>({
+		key: `${key}Put`,
+		do: ({ get, set, run }, id) => {
+			set(cursor, { id, by: `keys` })
+			if (get(opened) !== undefined) run(openTransaction)(id)
+		},
+	})
+	const resetTransaction = store.transaction<
+		(first: string | undefined) => void
+	>({
+		key: `${key}Reset`,
+		do: ({ set }, first) => {
+			set(picked, [])
+			set(opened, undefined)
+			set(cursor, { id: first, by: `keys` })
+		},
+	})
+
 	const open = (id: string | undefined): void => {
-		setState(opened, id)
-		config.onOpen?.(id)
+		runTransaction(openTransaction)(id)
 	}
 	/** Put the cursor on a record, as the keys do. */
 	const put = (id: string | undefined): void => {
-		setState(cursor, { id, by: `keys` })
-		if (getState(opened) !== undefined) open(id)
+		runTransaction(putTransaction)(id)
 	}
 	const letGo = (): void => {
 		setState(picked, [])
@@ -115,8 +174,9 @@ export function recordList<Row extends { id: string }>(config: {
 		isCursor,
 		isOpen,
 		isPicked,
-		/** How many rows are reading each record's: `useRow` counts them. */
-		readers: new Map<string, number>(),
+		rows,
+		openTransaction,
+		putTransaction,
 		open,
 		put,
 		letGo,
@@ -174,9 +234,7 @@ export function recordList<Row extends { id: string }>(config: {
 			actedOf(getState(picked), getState(opened), getState(cursor).id),
 		/** Nothing open or picked, and the cursor on the first. */
 		reset: (): void => {
-			letGo()
-			setState(opened, undefined)
-			setState(cursor, { id: getState(shown)[0]?.id, by: `keys` })
+			runTransaction(resetTransaction)(getState(shown)[0]?.id)
 		},
 	}
 }
@@ -205,23 +263,24 @@ export function useRow(
 	isPicked: () => boolean
 } {
 	const dispose = useDisposal()
+	const { rows, isCursor, isOpen, isPicked } = list
 	// A record that changes places has two rows for a moment, so the last of
 	// them to go puts its states away.
-	list.readers.set(id, (list.readers.get(id) ?? 0) + 1)
+	rows.set(id, (rows.get(id) ?? 0) + 1)
 	onCleanup(() => {
-		const left = (list.readers.get(id) ?? 1) - 1
+		const left = (rows.get(id) ?? 1) - 1
 		if (left > 0) {
-			list.readers.set(id, left)
+			rows.set(id, left)
 			return
 		}
-		list.readers.delete(id)
-		for (const flag of [list.isCursor, list.isOpen, list.isPicked])
-			dispose(flag, id)
+		rows.delete(id)
+		for (const { atoms, asked } of [isCursor, isOpen, isPicked])
+			if (asked.has(id)) dispose(atoms, id)
 	})
 	return {
-		isCursor: useGetter(list.isCursor, id),
-		isOpen: useGetter(list.isOpen, id),
-		isPicked: useGetter(list.isPicked, id),
+		isCursor: useGetter(isCursor.atoms, id),
+		isOpen: useGetter(isOpen.atoms, id),
+		isPicked: useGetter(isPicked.atoms, id),
 	}
 }
 

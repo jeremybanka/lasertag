@@ -120,7 +120,7 @@ export function stopGroups(
 
 /** The stops that have been closed and not yet published. */
 export const closedStopsAtom = atom<string[]>({
-	key: `deskNetworkClosed`,
+	key: `closedStops`,
 	default: [],
 })
 
@@ -132,7 +132,7 @@ export const closedStopsAtom = atom<string[]>({
 export type NetworkNote = { at: string; text: string }
 
 export const networkNoteAtom = atom<NetworkNote>({
-	key: `deskNetworkNote`,
+	key: `networkNote`,
 	default: { at: ``, text: `` },
 })
 
@@ -144,7 +144,7 @@ export type NetworkQuestion = {
 }
 
 export const networkQuestionAtom = atom<NetworkQuestion>({
-	key: `deskNetworkQuestion`,
+	key: `networkQuestion`,
 	default: { open: false, about: `nothing`, stop: `` },
 })
 

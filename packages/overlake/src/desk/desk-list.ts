@@ -1,7 +1,7 @@
 import type { ReadableToken, WritableToken } from "atom.io"
-import { setState } from "atom.io"
 
 import type { BarCommand } from "./command-keys.ts"
+import type { DeskStore } from "./desk-store.ts"
 
 /** A record as a desk shows it: one line of a timetable. */
 export type DeskLine = {
@@ -32,8 +32,14 @@ export type RowCommand<Row extends { id: string } = { id: string }> = Omit<
 	 * Do it to these: those that are selected, or else the cursor's. What it
 	 * returns is said on the row: `deleted`. Whatever it changes in a list on
 	 * the desk can be undone, with nothing more to write.
+	 *
+	 * `store` is the one the desk is in, for a command that may be on a desk
+	 * in any. Where there is only atom.io's own, `setState` is the same.
 	 */
-	act(rows: readonly Row[]): string | undefined
+	act(
+		rows: readonly Row[],
+		store: Pick<DeskStore, `getState` | `setState`>,
+	): string | undefined
 }
 
 /** Records for a column to show: see `deskList`. */
@@ -84,7 +90,7 @@ export function remove<Row extends { id: string }>(
 		id: `delete`,
 		label: `delete`,
 		role: `remove`,
-		act: (rows) => {
+		act: (rows, { setState }) => {
 			const ids = new Set(rows.map((row) => row.id))
 			setState(from, (all) => all.filter((row) => !ids.has(row.id)) as Row[])
 			return `deleted`
@@ -102,7 +108,7 @@ export function duplicate<Row extends { id: string }>(
 		id: `duplicate`,
 		label: `duplicate`,
 		role: `copy`,
-		act: (rows) => {
+		act: (rows, { setState }) => {
 			const ids = new Set(rows.map((row) => row.id))
 			setState(
 				within,
@@ -135,7 +141,7 @@ export function mark<Row extends { id: string }>(
 ): RowCommand<Row> {
 	return {
 		...command,
-		act: (rows) => {
+		act: (rows, { setState }) => {
 			const ids = new Set(rows.map((row) => row.id))
 			const value = !rows.every((row) => row[field])
 			setState(

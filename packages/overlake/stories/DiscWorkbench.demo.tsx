@@ -27,7 +27,7 @@ const SIZES: Size[] = [
 	{ name: `wide`, width: 2500, height: 1200 },
 ]
 
-const sizeAtom = atom<number>({ key: `discDemoSize`, default: 0 })
+const sizeAtom = atom<number>({ key: `size`, default: 0 })
 
 /** The widest of them: a set of frames is drawn at the scale that fits it. */
 const WIDEST = Math.max(...SIZES.map(({ width }) => width))

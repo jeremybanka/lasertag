@@ -195,7 +195,7 @@ const INBOX: Mail[] = [
 ]
 
 /** The mail still in the multiselect demo's inbox. */
-const inboxAtom = atom<Mail[]>({ key: `demoInbox`, default: INBOX })
+const inboxAtom = atom<Mail[]>({ key: `inbox`, default: INBOX })
 
 /**
  * Mail that can be checked: a touch on a row's left edge, or the select
