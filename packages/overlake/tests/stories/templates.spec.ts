@@ -933,9 +933,13 @@ test.describe(`commands`, () => {
 					})
 				}).observe(pane, { attributes: true })
 			}, at)
-			const ink = await page.evaluate(
-				() => getComputedStyle(document.body).color,
-			)
+			// The page may still be fading to the palette of the hour.
+			const ink = await page.evaluate(async () => {
+				await Promise.allSettled(
+					document.documentElement.getAnimations().map((each) => each.finished),
+				)
+				return getComputedStyle(document.body).color
+			})
 			if (by === `press`) {
 				// It is in ink from the press, before it is let go.
 				await taken.hover()

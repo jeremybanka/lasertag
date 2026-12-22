@@ -16,6 +16,7 @@ const CONTENT = [
 	`disc-list`,
 	`ride-breakdown`,
 	`ride-figures`,
+	`signal-errors`,
 ].join(`, `)
 
 /** The stories are looked over in shares, so no test has too many. */
