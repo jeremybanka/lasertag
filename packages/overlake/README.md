@@ -326,7 +326,7 @@ Sizes are exact minified and level-9 gzip JavaScript byte counts. Declarations, 
 
 | Import                 | Minified JS |  Gzip JS |
 | ---------------------- | ----------: | -------: |
-| `overlake`             |   165,390 B | 62,575 B |
+| `overlake`             |   165,420 B | 62,590 B |
 | `overlake/desk`        |   163,229 B | 63,365 B |
 | `overlake/foundations` |    24,129 B |  9,132 B |
 
@@ -334,7 +334,7 @@ Sizes are exact minified and level-9 gzip JavaScript byte counts. Declarations, 
 
 | Recipe       | Entry                       | Minified JS |  Gzip JS |
 | ------------ | --------------------------- | ----------: | -------: |
-| start screen | `examples/start-screen.tsx` |    76,749 B | 30,973 B |
+| start screen | `examples/start-screen.tsx` |    76,778 B | 30,987 B |
 | a desk       | `examples/music-desk.tsx`   |   114,753 B | 46,100 B |
 
 Report maintained with [tonnage](https://github.com/jeremybanka/tonnage).
@@ -683,11 +683,16 @@ page. A picture at dusk or by night is dimmer, and at night it has no blue.
 your own there is `SkyPicture`, which is as large as you make it:
 
 ```tsx
-;<SkyPicture src="/harbor.webp" alt="The harbor at seven" />
+import { SkyPicture } from "overlake"
+
+export function Harbor() {
+	return <SkyPicture src="/harbor.webp" alt="The harbor at seven" />
+}
 ```
 
-The image keeps its address, and what is seen is cast over it as soon as it has
-loaded, and again when the sky changes. One from another origin has to be shared with your page
+The image keeps its address. What is seen is cast over it as soon as it has
+loaded, and again when the sky changes. A picture from another origin has to be
+shared with your page
 ([CORS](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS)), or it
 is shown as it was taken. Use a plain `img` where the exact colors matter, as
 they do for something on sale, or for a picture that moves.
