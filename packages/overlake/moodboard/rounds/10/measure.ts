@@ -2,7 +2,7 @@
  * What the moon's colors come to in every sky, and how far the red stands
  * from an error. Run with `node moodboard/rounds/10/measure.ts`.
  */
-import { chromaIn } from "../../../scripts/cast.ts"
+import { chromaIn } from "./cast.ts"
 import { contrast } from "../../../scripts/color.ts"
 import type { Palette } from "../../../src/palettes.ts"
 import type { SkyPaletteName } from "../../../src/sky.ts"

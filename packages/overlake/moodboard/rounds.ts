@@ -1,4 +1,5 @@
 import { CARDS as TENTH } from "./rounds/10/cards.ts"
+import tenth from "./rounds/10/verdicts.json" with { type: "json" }
 import { CARDS as NINTH } from "./rounds/9/cards.ts"
 import ninth from "./rounds/9/verdicts.json" with { type: "json" }
 import { CARDS as EIGHTH } from "./rounds/8/cards.ts"
@@ -169,6 +170,19 @@ export const ROUNDS: Round[] = [
 		title: "Your accent, and the moon's until you choose",
 		date: "22 December 2026",
 		cards: TENTH,
+		record: tenth as unknown as Saved,
+		picks: [
+			"colors-controls",
+			"colors-tiles",
+			"colors-desk",
+			"moon-blue",
+			"moon-gold",
+			"moon-grey",
+			"night-blue",
+			"month-steps",
+			"own-cast",
+			"all-skies",
+		],
 	},
 ]
 

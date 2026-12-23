@@ -1,4 +1,4 @@
-import { chromaIn } from "../../../scripts/cast.ts"
+import { chromaIn } from "./cast.ts"
 import type { SkyPaletteName } from "../../../src/sky.ts"
 import type { Card, Settings } from "../../scene.ts"
 import type { Accent, Ways } from "./accent.ts"
@@ -13,9 +13,8 @@ import {
 	WINE,
 } from "./accent.ts"
 import { mount, sketch } from "./frame.ts"
-import { moonAt, phaseAt, stageOf } from "./moon.ts"
 
-/** Which page a card shows, of those in `views.tsx` and `boards.ts`. */
+/** Which page a card shows, of those built into `sample.html`. */
 export type ViewName =
 	| `month`
 	| `picker`
@@ -109,8 +108,8 @@ const plain: Look = (sky) =>
 	`${accentTokens(accentIn(MOON.rubedo, sky), sky)}
 	& :is(start-tile, live-tile) { --sky-window-display: none; --sky-window-tile: var(--color-tile); --sky-window-on-tile: var(--color-on-tile); }`
 
-/** The moon's color on the day this is looked at. */
-const TODAY = MOON[stageOf(phaseAt(moonAt(Date.now())), `even`)]
+/** The moon's color on the day it was judged, which was a full moon. */
+const TODAY = MOON.rubedo
 
 export const CARDS: Sample[] = [
 	sample(

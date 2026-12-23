@@ -1,11 +1,5 @@
-import type { Grade } from "../../../scripts/cast.ts"
-import {
-	cast,
-	castSignal,
-	chromaIn,
-	gradeOf,
-	hueOf,
-} from "../../../scripts/cast.ts"
+import type { Grade } from "./cast.ts"
+import { cast, castSignal, chromaIn, gradeOf, hueOf } from "./cast.ts"
 import {
 	blend,
 	contrast,
