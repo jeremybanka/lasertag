@@ -93,7 +93,7 @@ export function DeskFrame<View extends string>(
 		find?: FindLine
 		/**
 		 * What a person has done here, to be undone: `deedLog`. The bar names
-		 * undo while there is something to take back, and says what was done.
+		 * undo while there is something to undo, and says what was done.
 		 */
 		deeds?: DeedLog
 		/** Something else to ask for on the bar. */
@@ -339,7 +339,7 @@ export function DeskFrame<View extends string>(
 					}
 					count={props.picked}
 					hints={[
-						// It comes and goes, as there is something to take back. First, it
+						// It comes and goes, as there is something to undo. First, it
 						// moves none of the others, and is the last to go for want of room.
 						...(deeds === undefined ? [] : [`undo`]),
 						...(props.hints ?? []),

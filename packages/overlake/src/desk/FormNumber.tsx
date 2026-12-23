@@ -47,9 +47,14 @@ export function FormNumber(
 		/** A letter or a short word inside the box, ahead of the figure. */
 		mark?: string
 		unit?: string
+		/** The least it can be. Without one there is no least. */
 		min?: number
+		/** The most it can be. Without one there is no most. */
 		max?: number
+		/** How far one step goes. What is typed need not be a whole step. */
 		step?: number
+		/** How many decimals are kept: as many as the step has, up to one. */
+		places?: number
 		value: number
 		onChange: (value: number) => void
 		onSettle?: () => void
@@ -65,23 +70,28 @@ export function FormNumber(
 	/** What it was when the hand came to it. */
 	let before = 0
 
-	const min = (): number => props.min ?? 0
-	const max = (): number => props.max ?? 100
+	const min = (): number => props.min ?? -Infinity
+	const max = (): number => props.max ?? Infinity
 	const step = (): number => props.step ?? 1
-	const places = (): number => (Number.isInteger(step()) ? 0 : 1)
-	const tidy = (value: number): number =>
-		Number(
-			Math.min(
-				Math.max(Math.round(value / step()) * step(), min()),
-				max(),
-			).toFixed(places()),
-		)
+	const places = (): number =>
+		props.places ?? (Number.isInteger(step()) ? 0 : 1)
 	const change = (value: number): void => {
-		const next = tidy(value)
+		const next = Number(
+			Math.min(Math.max(value, min()), max()).toFixed(places()),
+		)
 		if (next !== props.value) props.onChange(next)
 	}
+	/** To the whole step nearest a value, for whatever steps and not types. */
+	const stepTo = (value: number): void => {
+		change(Math.round(value / step()) * step())
+	}
+	/** How far there is to drag: from nothing, or for a hundred steps, if it does not say. */
+	const range = (): number => {
+		const least = props.min ?? 0
+		return (props.max ?? least + 100 * step()) - least
+	}
 	const pace = (): number =>
-		Math.min(Math.max((TRAVEL * step()) / (max() - min()), NEAR), FAR)
+		Math.min(Math.max((TRAVEL * step()) / range(), NEAR), FAR)
 	const typing = (): boolean =>
 		field !== null && document.activeElement === field
 
@@ -94,7 +104,7 @@ export function FormNumber(
 		},
 		onMove: ({ dx }, event) => {
 			const steps = (dx / pace()) * (event?.shiftKey ? 10 : 1)
-			change(before + Math.trunc(steps) * step())
+			stepTo(before + Math.trunc(steps) * step())
 		},
 		onEnd: () => props.onSettle?.(),
 		onCancel: () => props.onSettle?.(),
@@ -127,8 +137,8 @@ export function FormNumber(
 				data-stop=""
 				name={props.name}
 				aria-label={props.label}
-				aria-valuemin={min()}
-				aria-valuemax={max()}
+				aria-valuemin={props.min}
+				aria-valuemax={props.max}
 				aria-valuenow={props.value}
 				autocomplete="off"
 				value={getDraft() ?? props.value.toFixed(places())}
@@ -169,11 +179,11 @@ export function FormNumber(
 						event.preventDefault()
 						const way = event.key === `ArrowUp` ? 1 : -1
 						setDraft(undefined)
-						change(props.value + way * step() * (event.shiftKey ? 10 : 1))
+						stepTo(props.value + way * step() * (event.shiftKey ? 10 : 1))
 					} else if (turn !== undefined) {
 						event.preventDefault()
 						setDraft(undefined)
-						change(props.value + turn * step() * (event.shiftKey ? 10 : 1))
+						stepTo(props.value + turn * step() * (event.shiftKey ? 10 : 1))
 					}
 				}}
 				onKeyUp={(event) => {

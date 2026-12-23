@@ -327,15 +327,15 @@ Sizes are exact minified and level-9 gzip JavaScript byte counts. Declarations, 
 | Import                 | Minified JS |  Gzip JS |
 | ---------------------- | ----------: | -------: |
 | `overlake`             |   165,420 B | 62,590 B |
-| `overlake/desk`        |   164,745 B | 63,878 B |
-| `overlake/foundations` |    24,129 B |  9,132 B |
+| `overlake/desk`        |   164,765 B | 63,905 B |
+| `overlake/foundations` |    24,145 B |  9,137 B |
 
 ### Usage examples
 
 | Recipe       | Entry                       | Minified JS |  Gzip JS |
 | ------------ | --------------------------- | ----------: | -------: |
 | start screen | `examples/start-screen.tsx` |    76,778 B | 30,987 B |
-| a desk       | `examples/music-desk.tsx`   |   114,753 B | 46,101 B |
+| a desk       | `examples/music-desk.tsx`   |   114,769 B | 46,104 B |
 
 Report maintained with [tonnage](https://github.com/jeremybanka/tonnage).
 
@@ -368,7 +368,7 @@ shape.
 | Menubar, Sheet, Drawer      | `AppBar`                                     | four icons and a menu                                  |
 | Accordion, Collapsible      | `ExpanderView`                               |                                                        |
 | Progress, Spinner, Skeleton | `ProgressBar`                                | five dots when the length is unknown                   |
-| Avatar                      | `ContactAvatar`                              | square; a picture, or the sign for the name            |
+| Avatar                      | `ContactAvatar`                              | square; a picture, or the sigil for the name           |
 | Badge                       | `CountBadge`                                 |                                                        |
 | Item                        | `ListRow`                                    | a line or two of large type, with art beside it        |
 | Scroll Area                 | `LongList`, `ListRow`                        | pinned headers, and a jump list from any of them       |
@@ -478,7 +478,7 @@ pairs of tokens carry what "accent" used to do alone:
   cleans, and which steps aside for the glass's own where the tile is a window.
   Grounds carry grain and marks do not. A ground is something else lies on:
   the page, a sheet, glass, a tile, a field, a popup, a bar. A mark is what
-  lies there: type, an icon, a sign, a cross, a picture, the fill of a button
+  lies there: type, an icon, a sigil, a cross, a picture, the fill of a button
   or a switch, a selection. So a text field and a context menu are grained,
   and the words in them are not.
   The page is the application's, so its grain is asked for: `PageGround`
@@ -781,11 +781,12 @@ pixel, or whatever `--pixel` says.
 
 #### Sigils (experimental)
 
-`SigilMark` draws a square sign from a name: `<SigilMark name="sheet 14" />`
-is always the same one. It is a picture of an id, for telling documents,
-devices, days and people without photos apart at a glance. It means nothing,
-so it is never an application's icon or a button's. A name is drawn one way,
-on eleven cells, at every size and in every component, so that a sign learned
+`SigilMark` draws a sigil, a square mark, from a name:
+`<SigilMark name="sheet 14" />` is always the same one. It is a picture of an
+id, for telling documents and people without photos apart at a glance. It is
+not for places, devices or days. It means nothing, so it is never an
+application's icon or a button's. A name is drawn one way,
+on eleven cells, at every size and in every component, so that a sigil learned
 in a list is known on a page. Two people can still share one, though rarely,
 so it proves nothing either. In a list give it 22 pixels, which is two to a cell.
 
@@ -804,10 +805,10 @@ For example 32 bits fit 15 × 15, while a complete UUID fits 31 × 31.
 the binary string. The decoder expects intact cells and offers no error
 correction or authentication. A scaled preview may lose details.
 
-Each name-based sign is folded into one eighth of its square, so it
-is the same in every mirror and no pinwheel can come up. Signs with empty
+Each sigil of a name is folded into one eighth of its square, so it
+is the same in every mirror and no pinwheel can come up. Sigils with empty
 corners are passed over, as four flared arms by themselves are somebody
-else's medal, and so are signs closed all the way round.
+else's medal, and so are those closed all the way round.
 
 `look` is `ink` on the page, in the accent color. `hue` gives it one of the
 colorclock's twelve instead: the color a person chose, or one chosen for a
@@ -818,13 +819,13 @@ grain off and takes the glass one even step darker, the same on every sky,
 with a fine edge. It softens by itself as it gets bigger, so a large one and
 a small one match. `polished` is cut into the glass and tinted with the page's
 own color. `frosted` stands on the glass, soft and grained, with light along
-its top and shadow along its foot; it is for small signs. Keep one small in a corner
+its top and shadow along its foot; it is for small ones. Keep one small in a corner
 of the window, or a few close together; centered and large is for a screen
 with nothing else on it, such as a lock screen. `arriving` is for waiting:
-the sign fills in from the middle, rests and goes.
+the sigil fills in from the middle, rests and goes.
 
 `ContactAvatar` uses one for a person without a picture, and takes their
-`hue`. `StartTile` takes `sign`, a name: with no picture the sign is the
+`hue`. `StartTile` takes `sign`, a name: with no picture the sigil is the
 tile's face, half the tile across in its upper-right corner, and over a
 picture it is tiny and white in the same corner.
 
@@ -1009,13 +1010,13 @@ How it behaves:
   - _On a canvas: at the pointer._ Hints sprung from the pointer are only for
     a target big enough to be inside of, where no edge is near enough to hang
     anything from and the pointer is the only thing that says which part is
-    meant. `DeskCanvas` is one: its keys act where the pointer is, and a rest
-    or a right-click springs their hints out there, from three o'clock
+    meant. The canvas in Storybook is one, under Desktop, Pointer Hints: its
+    keys act where the pointer is, and a rest or a right-click springs their hints out there, from three o'clock
     clockwise to six. They are type with no ground, lifted off the sheet by a
     second copy set off in the ground color; packed, with two pixels between
     one key and the next; below the pointer and to its right only, and never
-    more than three deep. Near an edge they do not turn around; `placeHints`
-    changes their shape instead, from a bow to a block, a row or a column,
+    more than three deep. `KeyFan` draws them, and `HintPlate` is each one.
+    Near an edge they do not turn around; `placeHints` changes their shape instead, from a bow to a block, a row or a column,
     and then cuts each hint down to its key.
 
 - **A wheel clicks and a trackpad carries.** One click of a mouse wheel is
@@ -1042,8 +1043,8 @@ How it behaves:
   then a segment of the bar, and that key does it. Holding Shift shows the
   ten pinned to Shift. On a phone the bar is undo, redo, zoom and the palette.
 
-- **Two keys back and on, two keys no and yes.** `q` and `e` go back and
-  on wherever there is a before and an after: a pivot, a month, a group of a
+- **Two keys left and right, two keys no and yes.** `q` and `e` go left and
+  right wherever there is a before and an after: a pivot, a month, a group of a
   list. Under them, `c` cancels and `v` confirms in every question. On the
   timetable the same two keys still duplicate and select a row, which is not
   yet settled.

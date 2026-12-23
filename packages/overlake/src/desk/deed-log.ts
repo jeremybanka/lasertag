@@ -11,11 +11,11 @@ type Deed = {
 	said: string
 	changes: readonly { at: number; before: Rows; after: Rows }[]
 }
-/** What was done, latest last, and what was taken back until something new is. */
+/** What was done, latest last, and what was undone until something new is. */
 type Deeds = {
 	past: readonly Deed[]
 	undone: readonly Deed[]
-	/** What was last done, or taken back. */
+	/** What was last done, or undone. */
 	note: string | undefined
 }
 
@@ -27,9 +27,9 @@ const REMEMBERED = 50
 export type DeedLog = ReturnType<typeof deedLog>
 
 /**
- * What a person has done to some records, so that it can be taken back. Give
+ * What a person has done to some records, so that it can be undone. Give
  * it to the frame, as `deeds`: the frame has `undo` and `redo`, names undo on
- * the bar while there is something to take back, and says there what was done.
+ * the bar while there is something to undo, and says there what was done.
  *
  * ```ts
  * const deeds = deedLog({ key: `yard`, group: `book`, of: [ordersAtom] })
@@ -139,7 +139,7 @@ export function deedLog(config: {
 				group,
 				role: `undo`,
 				icon: `undo`,
-				words: [`back`, `revert`],
+				words: [`revert`],
 				off: past.length === 0 && `nothing has been done`,
 				run: undo,
 			},
@@ -155,7 +155,7 @@ export function deedLog(config: {
 				run: redo,
 			},
 		],
-		/** Nothing done, and nothing to take back. */
+		/** Nothing done, and nothing to undo. */
 		reset: (): void => {
 			resetState(state)
 		},

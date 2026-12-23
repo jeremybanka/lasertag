@@ -59,7 +59,7 @@ const FIELD_SAID: Record<Field, string> = {
  *   offered.
  * - b turns the list into a board and back.
  * - / finds an issue by its words; n writes a new one.
- * - z takes back what was last done, and with Shift does it again.
+ * - z undoes what was last done, and with Shift does it again.
  */
 export function Dispatch(): SpaElement {
 	const issues = useRecords(issueList)

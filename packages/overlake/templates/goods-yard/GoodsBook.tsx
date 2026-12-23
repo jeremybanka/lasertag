@@ -138,6 +138,7 @@ function GoodSheet(props: { good: Good }): SpaElement {
 									mark="€"
 									min={0}
 									step={0.5}
+									places={2}
 									value={draft().price / 100}
 									onChange={(price) => {
 										change({ price: Math.round(price * 100) })

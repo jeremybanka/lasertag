@@ -80,7 +80,7 @@ export function Ridership(): SpaElement {
 			id: `stop-reading`,
 			label: `stop reading`,
 			group: `chart`,
-			keys: [`Escape`],
+			role: `back`,
 			off: getReading() === undefined && `nothing is being read`,
 			run: () => {
 				setReading(undefined)

@@ -127,11 +127,11 @@ and it has its key and its place in the palette.
   drawn, and the console says why. `title` has as many as it needs.
 - These keys mean one thing everywhere, and a command that takes one has to say so
   with its `role`: `w a s d`, `h j k l` and the arrows move, `q e` turn the view, `z`
-  undoes, `x` removes, `c` copies, `v` picks, and `` ` `` and `p` open the palette. The
-  figures are for whatever a person pins to them. `/` finds, and Enter and Escape open
-  and close. The rest are yours, but for those the template's own commands have.
+  undoes, Escape goes back, `x` removes, `c` copies, `v` picks, and `` ` `` and `p` open the palette. The
+  figures are for whatever a person pins to them. `/` finds, and Enter
+  opens. The rest are yours, but for those the template's own commands have.
 
-**`deedLog` is what has been done, so that it can be taken back.** Name the atoms it
+**`deedLog` is what has been done, so that it can be undone.** Name the atoms it
 keeps, give it to the frame as `deeds`, and change them inside `done`, in a
 transaction. `z` then undoes it, and the bar says what it was:
 

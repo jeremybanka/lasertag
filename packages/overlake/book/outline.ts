@@ -39,7 +39,7 @@ export const PRINCIPLES: readonly Principle[] = [
 		from: `both`,
 	},
 	{
-		says: `Everything can be taken back.`,
+		says: `Everything can be undone.`,
 		means: `So we do not ask whether someone is sure, and people are free to try things.`,
 		from: `Apple`,
 	},
@@ -227,7 +227,7 @@ const OUTLINE = [
 			},
 			{
 				id: `sure`,
-				says: `Ask only where there is no way back, and ask one thing.`,
+				says: `Ask only where there is no undo, and ask one thing.`,
 			},
 			{
 				id: `working`,
@@ -250,6 +250,11 @@ const OUTLINE = [
 		about: `A keyboard’s part in it, and where it has none.`,
 		rules: [
 			{ id: `same`, says: `Some keys mean one thing in every application.` },
+			{
+				id: `back`,
+				says: `Undo, back and no are three things.`,
+				gap: `On a phone with a record open, the phone’s own back leaves the application.`,
+			},
 			{
 				id: `button`,
 				says: `Whatever has a key has a button and a name as well.`,
@@ -277,7 +282,7 @@ const OUTLINE = [
 				says: `The page says what was done, beside the way to undo it.`,
 				gap: `A phone’s bar has no room for it yet.`,
 			},
-			{ id: `undo`, says: `Whatever a person changes, they can take back.` },
+			{ id: `undo`, says: `Whatever a person changes, they can undo.` },
 			{
 				id: `drafts`,
 				says: `Leaving is not throwing away: what is half written is kept.`,

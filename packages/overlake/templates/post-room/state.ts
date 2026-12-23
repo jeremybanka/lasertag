@@ -83,6 +83,15 @@ const shownLettersSelector = selector<Letter[]>({
 	},
 })
 
+/** Whether the view has no letters at all, and not only none that match. */
+export const viewEmptySelector = selector<boolean>({
+	key: `viewEmpty`,
+	get: ({ get }) => {
+		const view = get(postViews.view)
+		return !get(lettersAtom).some((letter) => viewOf(letter) === view)
+	},
+})
+
 /** The list of them. Opening a letter reads it. */
 export const letterList = recordList<Letter>({
 	key: `post`,

@@ -12,9 +12,9 @@ import {
 import type { Letter } from "./data.ts"
 import css from "./PostList.module.css"
 import type { View } from "./state.ts"
-import { letterList, postViews } from "./state.ts"
+import { letterList, postViews, viewEmptySelector } from "./state.ts"
 
-/** What to say where a part of the box is empty. */
+/** What to say where a part of the box is empty, and not only narrowed. */
 const EMPTY: Record<View, string> = {
 	important: `Nothing left. Everything from the people who matter is dealt with.`,
 	other: `Nothing else.`,
@@ -59,7 +59,8 @@ const draw = drawRows(PostRow, (letter: Letter) => ({ letter }))
  * desk.
  */
 export function PostList(): SpaElement {
-	const { getShown } = useRecords(letterList)
+	const { empty, getShown } = useRecords(letterList)
+	const isViewEmpty = useGetter(viewEmptySelector)
 	const getView = useGetter(postViews.view)
 	const rows = useRowEvents(letterList)
 	return (
@@ -73,7 +74,9 @@ export function PostList(): SpaElement {
 			>
 				{getShown().map(draw)}
 			</ol>
-			{getShown().length === 0 ? <p>{EMPTY[getView()]}</p> : null}
+			{getShown().length === 0 ? (
+				<p>{isViewEmpty() ? EMPTY[getView()] : empty()}</p>
+			) : null}
 		</post-list>
 	)
 }

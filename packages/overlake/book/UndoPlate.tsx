@@ -8,7 +8,7 @@ import { ButtonLine } from "./ButtonLine.tsx"
 import css from "./UndoPlate.module.css"
 import { useStep } from "./use-step.ts"
 
-/** A letter to throw out, with a way back if it `forgives`, and not if not. */
+/** A letter to throw out, with undo if it `forgives`, and not if not. */
 export function UndoPlate(props: { forgives: boolean }): SpaElement {
 	const [getGone, setGone] = useStep()
 	return (

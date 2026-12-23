@@ -162,7 +162,7 @@ export const WORDS: ChapterText<`words`> = {
 		},
 		sure: {
 			why: [
-				`A question that comes up every time is answered without being read, so on the day it matters it does not help. Do what was asked, say what was done, and put the way back beside it.`,
+				`A question that comes up every time is answered without being read, so on the day it matters it does not help. Do what was asked, say what was done, and put undo beside it.`,
 				`Keep the question for what really cannot be undone, such as a payment or a letter that has left. Then ask one thing, with the answers named as commands are.`,
 			],
 			well: {

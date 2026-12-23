@@ -17,8 +17,8 @@ export type FindLine = ReturnType<typeof findLine>
  * what was kept.
  *
  * `text` is what to narrow by: what is being typed while the line is open,
- * so the view follows it, and what was kept once it is not. Escape takes
- * back what was typed.
+ * so the view follows it, and what was kept once it is not. Escape
+ * goes back to what was kept.
  */
 export function findLine(config: {
 	key: string

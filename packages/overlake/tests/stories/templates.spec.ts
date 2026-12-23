@@ -660,7 +660,7 @@ test.describe(`a long list`, () => {
 const undoOf = (page: Page) =>
 	page.locator(`command-bar bar-keys button`).filter({ hasText: /undo/ })
 
-test.describe(`what was done is said, and taken back`, () => {
+test.describe(`what was done is said, and can be undone`, () => {
 	test(`in dispatch, to many at once, and a title half written waits`, async ({
 		page,
 	}) => {
@@ -767,6 +767,17 @@ test.describe(`what was done is said, and taken back`, () => {
 	})
 })
 
+test(`a search that finds no letter does not say that all are dealt with`, async ({
+	page,
+}) => {
+	await open(page, `post-room`, 1440)
+	const list = page.locator(`post-list`)
+	await page.keyboard.press(`/`)
+	await page.keyboard.type(`zzzz`)
+	await expect(list).toContainText(`Nothing matches`)
+	await expect(list).not.toContainText(`dealt with`)
+})
+
 test.describe(`goods yard`, () => {
 	test(`a key said on an open order is done to that order, and is not said while it would be done to others`, async ({
 		page,
@@ -787,6 +798,27 @@ test.describe(`goods yard`, () => {
 		await expect(rows.nth(2)).toContainText(`shipped`)
 		await expect(rows.nth(0)).toContainText(`shipped`)
 		await expect(ship.locator(`kbd`)).toHaveText(`f`)
+	})
+
+	test(`a price and a stock are kept as they were typed`, async ({ page }) => {
+		await open(page, `goods-yard`, 1440)
+		await page.keyboard.press(`e`)
+		await page.locator(`ledger-table li[data-id]`).nth(0).click()
+		for (const [name, typed, shown] of [
+			[`price`, `152.99`, `152.99`],
+			[`in stock`, `1390`, `1390`],
+			[`in stock`, `-4`, `0`],
+		] as const) {
+			const box = page.locator(`input[aria-label="${name}"]`)
+			await box.focus()
+			await box.fill(typed)
+			await box.blur()
+			await expect(box).toHaveValue(shown)
+		}
+		const price = page.locator(`input[aria-label="price"]`)
+		await price.focus()
+		await page.keyboard.press(`ArrowUp`)
+		await expect(price).toHaveValue(`153.50`)
 	})
 
 	test(`each book keeps its own filters and cursor`, async ({ page }) => {

@@ -78,10 +78,10 @@ export const RECORDS: ChapterText<`records`> = {
 		},
 		said: {
 			why: [
-				`On a list where rows come and go, it is easy to miss that one has gone, and easier to miss which. The page says what it did in a few words, always in the same place, with the way back next to them.`,
+				`On a list where rows come and go, it is easy to miss that one has gone, and easier to miss which. The page says what it did in a few words, always in the same place, with undo next to them.`,
 			],
 			well: {
-				see: `Who it was, what was done, and how to take it back.`,
+				see: `Who it was, what was done, and how to undo it.`,
 				draw: () => (
 					<BarSketch
 						name="letters"
@@ -104,15 +104,15 @@ export const RECORDS: ChapterText<`records`> = {
 				`If a mistake costs one key, people work fast and try things. If it costs an afternoon, they work slowly, and ask before every step, or are asked.`,
 			],
 			well: {
-				see: `Throw it out, and then take that back.`,
+				see: `Throw it out, and then undo it.`,
 				draw: () => <UndoPlate forgives />,
 			},
 			badly: {
 				see: `Throw it out. That is all there is. To read it again you will have to open this chapter again.`,
 				draw: () => <UndoPlate forgives={false} />,
 			},
-			except: `What has left cannot be taken back, such as a letter that somebody has read. Ask first, as the chapter on words says. What the application did by itself is not the person’s to undo.`,
-			kept: `deedLog keeps the last fifty for the whole application, and one key takes them back in turn.`,
+			except: `What has left cannot be undone, such as a letter that somebody has read. Ask first, as the chapter on words says. What the application did by itself is not the person’s to undo.`,
+			kept: `deedLog keeps the last fifty for the whole application, and one key undoes them in turn.`,
 		},
 		drafts: {
 			why: [
@@ -126,7 +126,7 @@ export const RECORDS: ChapterText<`records`> = {
 				see: `Do the same here.`,
 				draw: () => <DraftPlate keeps={false} />,
 			},
-			except: `A draft ends when it is sent, or when somebody puts it back by name. Undo brings back even that.`,
+			except: `A draft ends when it is sent, or when somebody says to drop it. Undo returns even that.`,
 		},
 	},
 }

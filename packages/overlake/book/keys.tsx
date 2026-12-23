@@ -23,8 +23,8 @@ export const KEYS: ChapterText<`keys`> = {
 	rules: {
 		same: {
 			why: [
-				`Hands remember better than people do. If z takes things back in every application but one, it is in that one that somebody will lose something.`,
-				`Moving is WASD, HJKL or the arrows. Turning the view is q and e. After that: z takes back, and with Shift does again. x takes away, c copies, v picks. The backtick, or p, opens the palette, and the figures are the person’s own. To a question, v is yes and c is no.`,
+				`Hands remember better than people do. If z is undo in every application but one, it is in that one that somebody will lose something.`,
+				`Moving is WASD, HJKL or the arrows. Turning the view is q and e. After that: z is undo, and with Shift it does the thing again. Escape goes back. x takes away, c copies, v picks. The backtick, or p, opens the palette, and the figures are the person’s own. To a question, v is yes and c is no.`,
 			],
 			well: {
 				see: `Someone who has never seen this application knows both already.`,
@@ -52,6 +52,37 @@ export const KEYS: ChapterText<`keys`> = {
 			},
 			except: `Every other key is the application’s to give.`,
 			kept: `A command says what its role is, and is given the keys for it. An application that puts one of those keys on anything else does not start.`,
+		},
+		back: {
+			why: [
+				`Undo, on z, changes something: what was done is no longer done. Back, on Escape, changes nothing. It leaves what is open, and everything is as it was. No, on c, is an answer to a question, or the way out of a choice that has not been made.`,
+				`Sometimes no and back come to the same. When a question is open, both close it and nothing is done, so Escape says no as well. Undo is never either of them.`,
+			],
+			well: {
+				see: `The letter that was thrown out is one key away, and so is the list.`,
+				draw: () => (
+					<BarSketch
+						name="letter"
+						done="Ana Ferreira, thrown out"
+						keys={[
+							[`z`, `undo`],
+							[`esc`, `back`],
+						]}
+					/>
+				),
+			},
+			badly: {
+				see: `z goes back to the list. Somebody pressed it to have the letter again, and is looking at a list without it.`,
+				draw: () => (
+					<BarSketch
+						name="letter"
+						done="Ana Ferreira, thrown out"
+						keys={[[`z`, `back`]]}
+					/>
+				),
+			},
+			except: `On a phone, back is the phone’s own.`,
+			kept: `undo and back are roles that a command can have, each with its own key. An application that puts Escape or z on anything else does not start.`,
 		},
 		button: {
 			why: [

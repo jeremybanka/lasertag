@@ -4,14 +4,31 @@ The book asks one thing of itself: that a designer who has never used overlake c
 
 What is marked **tried** was seen to happen in a running template. The rest was read in the code and the documents. Screen readers and high contrast were not tried.
 
-## Four things that are wrong today
+## Mended since
 
-These are faults, not gaps. The first two mislead whoever is using the page.
+Four faults were found while making this list, and are mended: a number box that changed what was typed, a search that said all was done when it found nothing, a letter from "yesterday ago", and a README that named a part which is not in the package. The book had also run together undo, back and no. They are now three things, with a rule of their own: `z` undoes, Escape goes back, and `c` says no.
 
-1. **A number box changes what was typed.** In Goods yard a price of 150 becomes 100 when the box is left, and so does a stock of 139. `FormNumber` has a maximum of 100 unless it is given one, and neither box gives one. **Tried.**
-2. **A search that finds nothing says all is done.** In Post room, search for nonsense and the page says "Nothing left. Everything from the people who matter is dealt with." The letters are still there. **Tried.**
-3. **A letter from yesterday says "yesterday ago".** **Tried.**
-4. **The README shows `DeskCanvas`, which is not in the package.** It is only in the stories. The parts that are, `KeyFan` and `HintPlate`, are not mentioned.
+## What the book hardly discusses
+
+The book is made of rules about behavior, so a thing that is not a behavior has no place in it. This is how often each is mentioned in the text of its nine chapters, and what is known elsewhere.
+
+| Element                        | In the book  | What is decided already, and where it is                                                                           | What nobody has said                                                                   |
+| ------------------------------ | ------------ | ------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
+| **Sigils**                     | one line     | for people and documents, never an icon; one name has one shape; small and in a corner on glass (README)           | whether one may stand without its name; what to do when a name changes                 |
+| **Windows onto the sky**       | two lines    | one to a screen; it touches no edge, one, or two that are opposite, and never a corner; type keeps off it (README) | what a window is for, and which screens should have none                               |
+| **Tiles**                      | in passing   | they are windows and never take the accent (guide)                                                                 | what belongs on one, which size, and when a row is better                              |
+| **The bar, pins and palette**  | in passing   | how each works (README, at length)                                                                                 | which commands to name on the bar, and which to leave to the palette                   |
+| **The ground**                 | nothing      | one texture to a screen; contours are on flat ground and never in a window; grain is on the glass (README)         | when a screen should have a texture, and when it is better plain                       |
+| **The twenty skies**           | the idea     | how each is made (guide)                                                                                           | how to design for all of them: which three to look at before calling it done           |
+| **Pivot, panorama, turnstile** | their motion | one line on when to use each (guide); a panorama has five sections at most and no pivot in it (principles)         | how many views a pivot can hold, how deep a turnstile goes, and what each is on a desk |
+| **Charts and tables**          | nothing      | the colors of a series, and why red and green are left out (README)                                                | which to choose, and what a chart must show                                            |
+| **Live lists**                 | the rules    | the map, the column of errors and the lines home are only in Signal box                                            | that they are ours to use again, and when                                              |
+| **Icons**                      | in passing   | a glyph is for a button, a pixel icon is for a margin (code comments)                                              | the one meaning of each, and how to draw another                                       |
+| **The small controls**         | nothing      | stars, count badges, menus and wheels work, and have a story each                                                  | when any of them is the right one                                                      |
+
+Two things stand out. The first is that the most recognizable parts of overlake, its sigils, its windows and its tiles, are the least discussed. The second is that much of the middle column was settled long ago and never reached the book, so it needs writing and not deciding.
+
+> **Proposal:** a second part of the book, **elements**, with a page for each. A page says what the thing is, shows its parts, shows where it goes and where it never goes, and sets it beside whatever it is mistaken for. Sigils first, then windows and tiles.
 
 ## Questions with no answer
 
@@ -25,13 +42,13 @@ There are six reasons for an empty page: it has not asked, it is asking, there a
 
 ### 2. How does a form behave?
 
-The book says which control to use, and stops there. Nothing says what is required, when a value is checked, where the save button goes, or what Enter does. A wrong value gets three answers: a text box explains it in red, a date is moved into range without a word, and a number is ignored and then changed.
+The book says which control to use, and stops there. Nothing says what is required, when a value is checked, where the save button goes, or what Enter does. A wrong value gets two answers: a text box explains it in red, and a date or a number that is out of range is moved into it without a word.
 
 > **Rule:** A wrong value is kept and explained, never quietly changed.
 
-### 3. What does going back do?
+### 3. How far does back go?
 
-No view or open record has an address, so none can be linked to or reopened. On a phone, opening a record covers the list but gives the browser nothing to go back to, so the back button leaves the application. **Tried**, in Dispatch. The guide says what a turnstile is for, and no template has one.
+Back is Escape, and it leaves what is open. That much is settled. No view or open record has an address, so none can be linked to or reopened. On a phone, opening a record covers the list but gives the browser nothing to go back to, so the back button leaves the application. **Tried**, in Dispatch. The guide says what a turnstile is for, and no template has one.
 
 > **Rule:** Whatever can be opened has an address, and back closes the last thing opened.
 
@@ -61,9 +78,9 @@ An issue's status is saved as it is pressed. A good's price waits for `keep`. Bo
 
 ### 6. How is something lost for good?
 
-The book says to ask only where there is no way back. A sent letter is its example, and Post room sends without asking. The desk has no red button, and its question cannot mark an answer as dangerous. The two dialogs also disagree: Enter never gives the dangerous answer in `MessageBox`, and always starts on confirm in `DeskMessage`.
+The book says to ask only where there is no undo. A sent letter is its example, and Post room sends without asking. The desk has no red button, and its question cannot mark an answer as dangerous. The two dialogs also disagree: Enter never gives the dangerous answer in `MessageBox`, and always starts on confirm in `DeskMessage`.
 
-> **Rule:** What cannot be called back is held for a few seconds, with undo beside it. If it cannot be held, ask, and never let Enter be the answer that loses something.
+> **Rule:** What cannot be undone once it has left is held for a few seconds, with undo beside it. If it cannot be held, ask, and never let Enter be the answer that loses something.
 
 ### 7. What does someone hear who cannot see it?
 
@@ -75,7 +92,7 @@ The book covers contrast, motion and color. It has nothing on names, on what is 
 
 Money has no separator for thousands. Large numbers are `12.3k` in one place and `10K` in another. A missing value is a dash, `none`, `no day`, or nothing. Signal box shows every time in UTC, and says so only on an open request. Nothing says when to use a table, a chart or one large number, or whether an axis starts at zero.
 
-This is large enough to be a chapter, **figures**.
+This belongs with charts and tables, on a page of its own.
 
 ### 9. What does each icon mean?
 
@@ -136,8 +153,8 @@ Beyond the gaps the book admits to:
 
 ## In what order
 
-1. Mend the four faults.
+1. Write the pages on sigils, windows and tiles. Most of it is decided.
 2. Settle the two older guides. Fold the style guide into the book, and cut `principles.md` down to numbers that are true. That ends most of the disagreements at once.
-3. Write what a page says when it is empty, how a form behaves, and what back does. Every application meets all three.
-4. Add the chapter on figures, and the lists of icons and of words.
+3. Write what a page says when it is empty, how a form behaves, and how far back goes. Every application meets all three.
+4. Add the page on charts and tables, and the lists of icons and of words.
 5. Look at it with a screen reader and in high contrast before writing that part. It would be guesswork now.

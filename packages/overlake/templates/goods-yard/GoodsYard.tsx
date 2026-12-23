@@ -55,7 +55,7 @@ import {
  *   an order's state. Each acts on what is picked, or else on
  *   what is open, or the cursor's.
  * - / finds a record by its words.
- * - z takes back what was last done in any of the books.
+ * - z undoes what was last done in any of the books.
  */
 export function GoodsYard(): SpaElement {
 	const getView = useGetter(yardViews.view)

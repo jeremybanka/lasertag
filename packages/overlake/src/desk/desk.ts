@@ -555,7 +555,7 @@ export function desk(config: {
 			picked: getState(column.records.picked),
 		}
 	/**
-	 * Take a deed back, or do it again: every list it changed, and the reader
+	 * Undo a deed, or do it again: every list it changed, and the reader
 	 * where they were. atom.io's timelines are not used for this because a
 	 * timeline puts back what a list was, and a desk's lists are the app's own:
 	 * what has come in since, which nobody here did, has to stay (`reapply`).

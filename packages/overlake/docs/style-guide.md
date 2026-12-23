@@ -179,6 +179,7 @@ label of more than two words as well, since a label is a command's.
 | WASD, HJKL, the arrows  | move                                                |
 | `q` `e`                 | turn the view, left and right                       |
 | `z`, and with Shift     | undo, and do again                                  |
+| Escape                  | back: out of what is open, with nothing changed     |
 | `x`                     | takes the thing away, as cut does                   |
 | `c`                     | makes another of it, as copy does; no to a question |
 | `v`                     | picks it; yes to a question                         |
@@ -190,9 +191,13 @@ Every other key is the application's own. The keys worth knowing are named on
 the bar, and each name there is a button. A command that cannot be done now is
 still in the palette, and says why.
 
-## Taking it back
+Undo, back and no are three things. Undo changes what was done. Back only
+leaves where you are. No answers a question, or leaves a choice unmade. When a
+question is open, no and back come to the same, so Escape says no as well.
 
-Whatever a person changes, they can take back with `z`, so nothing asks them
+## Undo
+
+Whatever a person changes, they can undo with `z`, so nothing asks them
 first whether they are sure. The bar says what was done, and names undo for as
 long as there is something to undo. What the application does by itself is not
 theirs to undo.
@@ -473,7 +478,7 @@ millisecond. Nothing is hidden; it just arrives.
 - **The application bar** holds at most four icons. Anything else goes in its
   menu, or does not belong on this page. It stands in from both sides, in line
   with the page's margins, and runs off the bottom alone.
-- **Sigils** are reference points. A name has one sign, the same at every size
+- **Sigils** are reference points. A name has one sigil, the same at every size
   and in every place, so nothing may choose how finely it is drawn.
 - **A modal on a phone** stands on the bottom edge, near the thumb, is no
   taller than it has to be, and leaves the page in view around it. All of it
