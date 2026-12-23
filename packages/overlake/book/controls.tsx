@@ -78,7 +78,7 @@ export const CONTROLS: ChapterText<`controls`> = {
 				),
 			},
 			except: `What is filled with the accent stays filled, and the sky is in the gap around it. A word that is a link is underlined.`,
-			kept: `overlake’s own controls all do it. SkyWindow does it for one of yours.`,
+			kept: `Buttons, check boxes, radio buttons, switches and sliders do it. SkyWindow does it for a control of yours.`,
 		},
 		size: {
 			why: [

@@ -195,11 +195,12 @@ const OUTLINE = [
 			{
 				id: `sky-hover`,
 				says: `Under a pointer a control opens onto the sky. It does not go grey.`,
+				gap: `Icon buttons, rows, stars, text boxes and the fields that open a picker do nothing under a pointer.`,
 			},
 			{
 				id: `size`,
 				says: `Whatever a finger presses is as tall as a finger needs.`,
-				gap: `Buttons, text boxes and the fields that open a picker are 48 tall, and not 72.`,
+				gap: `Buttons, text boxes and the fields that open a picker are 48 tall, and not 72. Rows on the desk are from 48 to 58 where there is a finger.`,
 			},
 			{
 				id: `count`,
