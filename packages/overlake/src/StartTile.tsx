@@ -4,6 +4,7 @@ import type { JSX } from "@atom.io/spa/jsx-runtime"
 import { NoiseGrain } from "./NoiseGrain.tsx"
 import { SigilMark } from "./SigilMark.tsx"
 import css from "./StartTile.module.css"
+import { SkyPicture } from "./SkyPicture.tsx"
 import { SkyWindow } from "./SkyWindow.tsx"
 import { tilt } from "./tilt.ts"
 
@@ -48,7 +49,9 @@ export function StartTile(
 				{...tilt}
 			>
 				{props.image ? (
-					<img src={props.image} alt="" draggable={false} />
+					<tile-picture>
+						<SkyPicture src={props.image} alt="" draggable={false} />
+					</tile-picture>
 				) : (
 					<SkyWindow depth="tile" />
 				)}

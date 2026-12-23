@@ -482,7 +482,7 @@ export const Theme = () => <AccentPicker header="Accent color" />
 | `accentSelector`    | the accent to paint with now: the choice, or the moon's stage |
 | `moonPhaseSelector` | the phase of the moon, by `skyClockAtom`                      |
 
-An accent is cast in the sky as a picture is, so it is duller under cloud, and
+An accent is cast in the sky as every color is, so it is duller under cloud, and
 at night it has no blue: a blue one is silver there, and a pink one keeps its
 red. Then it is made as light or dark as it takes to be read. Each sky has all
 of them, worked out by `scripts/accents.ts` and checked by the generator:
@@ -624,6 +624,31 @@ seconds. Rain keeps its resolution. Hidden pages and offscreen canvases
 suspend drawing. Reduced motion holds a still frame. Without WebGL 2
 the underlying palette remains visible.
 `paintSky(canvas, { scene })` is the same renderer without a window.
+
+#### Pictures
+
+A photograph is cast in the sky it is under, so that it belongs to the page,
+and it stays cheerful there: under cloud, rain and snow, and early in the
+morning, it keeps most of its color, and by day its white is brighter than the
+page. A picture at dusk or by night is dimmer, and at night it has no blue.
+
+`ContactAvatar`, `StartTile` and `LiveTile` do this with their pictures. For
+your own there is `SkyPicture`, which is as large as you make it:
+
+```tsx
+import { SkyPicture } from "overlake"
+
+export function Harbor() {
+	return <SkyPicture src="/harbor.webp" alt="The harbor at seven" />
+}
+```
+
+The image keeps its address. What is seen is cast over it as soon as it has
+loaded, and again when the sky changes. A picture from another origin has to be
+shared with your page
+([CORS](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS)), or it
+is shown as it was taken. Use a plain `img` where the exact colors matter, as
+they do for something on sale, or for a picture that moves.
 
 #### Windows onto the sky (experimental)
 

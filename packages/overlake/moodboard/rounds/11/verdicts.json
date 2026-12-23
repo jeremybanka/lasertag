@@ -1,0 +1,153 @@
+{
+	"savedAt": 1798016594534,
+	"current": "grade-at-all",
+	"swapped": false,
+	"answers": {
+		"color-cloudy": {
+			"verdict": "like",
+			"note": "",
+			"settings": {
+				"condition": "cloudy",
+				"daypart": "dawn",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {
+					"dial": 100
+				}
+			}
+		},
+		"color-rain": {
+			"verdict": "like",
+			"note": "",
+			"settings": {
+				"condition": "rain",
+				"daypart": "day",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"color-skin": {
+			"verdict": "like",
+			"note": "",
+			"settings": {
+				"condition": "rain",
+				"daypart": "dawn",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"color-snow": {
+			"verdict": "like",
+			"note": "",
+			"settings": {
+				"condition": "snow",
+				"daypart": "dawn",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"white-day": {
+			"verdict": "like",
+			"note": "",
+			"settings": {
+				"condition": "cloudy",
+				"daypart": "day",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"white-warm": {
+			"verdict": "like",
+			"note": "",
+			"settings": {
+				"condition": "snow",
+				"daypart": "day",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"white-clear": {
+			"verdict": "like",
+			"note": "",
+			"settings": {
+				"condition": "clear",
+				"daypart": "day",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"white-dawn": {
+			"verdict": "like",
+			"note": "",
+			"settings": {
+				"condition": "cloudy",
+				"daypart": "dawn",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"page-start": {
+			"verdict": "like",
+			"note": "",
+			"settings": {
+				"condition": "rain",
+				"daypart": "day",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"page-rows": {
+			"verdict": "like",
+			"note": "",
+			"settings": {
+				"condition": "cloudy",
+				"daypart": "day",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"all-skies": {
+			"verdict": "like",
+			"note": "",
+			"settings": {
+				"condition": "clear",
+				"daypart": "day",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"grade-at-all": {
+			"verdict": "like",
+			"note": "",
+			"settings": {
+				"condition": "rain",
+				"daypart": "day",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		}
+	}
+}

@@ -97,21 +97,38 @@ test(`a disabled field does not open`, async ({ page }) => {
 })
 
 /**
- * Flick a wheel upward as a finger would: five strokes of 30 pixels, a frame
- * apart, let go while still moving. Gives where the wheel's middle was.
+ * Flick a wheel upward as a finger would: five strokes of 30 pixels, 24
+ * milliseconds apart, let go while still moving. Gives where the wheel's
+ * middle was.
+ *
+ * Each event says when it was made. Otherwise a busy machine makes a slow
+ * flick, or a pause before the release, and a wheel rightly does not glide.
  */
 async function flick(page: Page, label: string): Promise<[number, number]> {
 	const box = await wheel(page, label).boundingBox()
 	if (box === null) throw new Error(`the wheel has no box`)
 	const x = box.x + box.width / 2
 	const y = box.y + box.height / 2
+	const input = await page.context().newCDPSession(page)
+	const start = Date.now()
+	const send = (
+		type: `mouseMoved` | `mousePressed` | `mouseReleased`,
+		stroke: number,
+	): Promise<unknown> =>
+		input.send(`Input.dispatchMouseEvent`, {
+			type,
+			x,
+			y: y - stroke * 30,
+			button: `left`,
+			buttons: type === `mouseReleased` ? 0 : 1,
+			clickCount: type === `mouseMoved` ? 0 : 1,
+			timestamp: (start + stroke * 24) / 1000,
+		})
 	await page.mouse.move(x, y)
-	await page.mouse.down()
-	for (let stroke = 1; stroke <= 5; stroke++) {
-		await page.waitForTimeout(16)
-		await page.mouse.move(x, y - stroke * 30)
-	}
-	await page.mouse.up()
+	await send(`mousePressed`, 0)
+	for (let stroke = 1; stroke <= 5; stroke++) await send(`mouseMoved`, stroke)
+	await send(`mouseReleased`, 5)
+	await input.detach()
 	return [x, y]
 }
 
@@ -132,7 +149,6 @@ test(`a flicked wheel spins on, slows, and comes to rest on an item`, async ({
 	await expect(figure(page, `Minute`)).toHaveText(`30`)
 	await flick(page, `Minute`)
 	// The strokes themselves carry it one item, and then it glides.
-	await page.waitForTimeout(100)
 	await expect(wheel(page, `Minute`)).toHaveAttribute(`data-dragging`)
 	await atRest(page, `Minute`)
 	// Further than the strokes carried it, and not without end.

@@ -354,9 +354,15 @@ Knowing nothing, the page is dark and overcast: a cloudy night, the sky of
 nowhere in particular. `followTheSky` fills in the rest as it learns the
 preference, the place, the weather and the hour.
 
-An image that sits under text, as a panorama's does, has to suit the page it
-is on. The library cannot repaint a photograph, so that choice stays with the
-application.
+A photograph is in the same light as the page. It keeps its hues, and it is
+let keep more color than a flat color is, so that food and faces stay cheerful
+under cloud, rain and snow and early in the morning. By day its white is
+brighter than the page and a little warm. At dawn it is the page's own, since
+dawn is also the evening for someone who prefers light, and at night there is
+no blue in it.
+
+An image that sits under text, as a panorama's does, still has to suit the
+page it is on. That choice stays with the application.
 
 ## Motion
 
