@@ -18,10 +18,12 @@ import {
 	choicesSelector,
 	choose,
 	dispatchChoiceAtom,
+	dispatchDeeds,
 	dispatchFind,
 	dispatchLayoutAtom,
 	dispatchNewAtom,
 	dispatchViews,
+	dispatchWritingAtom,
 	issueList,
 	issuesAtom,
 	offer,
@@ -57,6 +59,7 @@ const FIELD_SAID: Record<Field, string> = {
  *   offered.
  * - b turns the list into a board and back.
  * - / finds an issue by its words; n writes a new one.
+ * - z takes back what was last done, and with Shift does it again.
  */
 export function Dispatch(): SpaElement {
 	const issues = useRecords(issueList)
@@ -67,6 +70,8 @@ export function Dispatch(): SpaElement {
 	const setChoice = useSetter(dispatchChoiceAtom)
 	const getNew = useGetter(dispatchNewAtom)
 	const setNew = useSetter(dispatchNewAtom)
+	const getWriting = useGetter(dispatchWritingAtom)
+	const setWriting = useSetter(dispatchWritingAtom)
 	const getChoices = useGetter(choicesSelector)
 
 	const change = (
@@ -99,7 +104,7 @@ export function Dispatch(): SpaElement {
 			keys: [`n`],
 			icon: `add`,
 			words: [`write`, `add`],
-			run: () => setNew(``),
+			run: () => setWriting(true),
 		},
 		...issues.commands(),
 		{ ...across(`left`), label: `column before` },
@@ -153,20 +158,21 @@ export function Dispatch(): SpaElement {
 	const acts = (): string[] => {
 		if (issues.getPicked().length > 0) return [`status`, `priority`, `let-go`]
 		if (issues.getOpen() !== undefined) return [`close`, `status`, `priority`]
-		return [`find`, `new`, `layout`]
+		return [`find`, `new`, `undo`]
 	}
 	const ask = (): BarAsk | undefined => {
-		const title = getNew()
-		if (title === undefined) return undefined
+		if (!getWriting()) return undefined
 		return {
 			label: `new`,
 			placeholder: `what is to be done`,
-			value: title,
+			value: getNew(),
 			onInput: setNew,
 			onEnd: (keep) => {
-				const written = (getNew() ?? ``).trim()
-				setNew(undefined)
-				if (keep && written !== ``) addIssue(written)
+				setWriting(false)
+				if (!keep) return
+				const written = getNew().trim()
+				setNew(``)
+				if (written !== ``) addIssue(written)
 			},
 		}
 	}
@@ -194,6 +200,7 @@ export function Dispatch(): SpaElement {
 			title="dispatch"
 			views={dispatchViews}
 			find={dispatchFind}
+			deeds={dispatchDeeds}
 			said={<span>{issues.said()}</span>}
 			picked={issues.getPicked().length}
 			commands={commands()}

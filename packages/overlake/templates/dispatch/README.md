@@ -38,8 +38,9 @@ midnight in London, which may be the day before where you are: parse
   `DispatchList.module.css`, one set for a wide list and one for under 30rem, and
   `DispatchRow.module.css` says what is left out of the narrow one.
 - **What the open issue shows:** the `facts` in `DispatchSheet.tsx`.
-- **Something else to do to an issue:** a function in `state.ts` beside `choose`, and
-  a command in `Dispatch.tsx`.
+- **Something else to do to an issue:** a function in `state.ts` beside `choose`,
+  which makes its change in `dispatchDeeds.done` so that it can be undone, and a
+  command in `Dispatch.tsx`.
 - **The filters and the views:** `dispatchViews` in `state.ts`.
 - **What a new issue begins as:** `addIssueTransaction` in `state.ts`: its number, its
   state and who has it. The bar asks for its title and no more. If your server gives

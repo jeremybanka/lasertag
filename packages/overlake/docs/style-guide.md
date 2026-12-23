@@ -190,6 +190,17 @@ Every other key is the application's own. The keys worth knowing are named on
 the bar, and each name there is a button. A command that cannot be done now is
 still in the palette, and says why.
 
+## Taking it back
+
+Whatever a person changes, they can take back with `z`, so nothing asks them
+first whether they are sure. The bar says what was done, and names undo for as
+long as there is something to undo. What the application does by itself is not
+theirs to undo.
+
+Leaving is not throwing away. Escape puts away the place to write, and keeps
+the words for when they are back. Only sending them, or putting them back by
+name, ends a draft, and undo returns even that.
+
 ## Type
 
 The default typeface is Segnavia, a variable font with one axis: weight, from

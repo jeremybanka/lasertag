@@ -42,7 +42,10 @@ Money is in cents, and moments are in milliseconds since the epoch.
 - **A column of a table:** the `columns` at the top of its ledger. A column is a name,
   a width and what to write in it. `wide` ones are left out where there is no room.
 - **What the open record shows:** its sheet, in the same file.
-- **The good's form:** `GoodSheet` keeps a draft, and `saveGood` in `state.ts` saves it.
+- **The good's form:** what is changed waits in `goodDraftsAtom`, for each good its
+  own, until `keepGood` or `putGoodBack` in `state.ts`.
+- **Something else to do to a record:** a function in `state.ts` beside
+  `setOrderState`, which makes its change in `yardDeeds.done` so that it can be undone.
 - **The filters:** `FACETS` in `state.ts`, and the selector of that book under it.
 - **One book fewer:** delete its file, then its line in `GoodsYard.tsx`, and in
   `state.ts` its view, its facets, its selector and its list. TypeScript points at

@@ -53,7 +53,11 @@ export type BarAsk = {
 	placeholder: string
 	value: string
 	onInput: (value: string) => void
-	/** Enter keeps what was typed; Escape takes it back. */
+	/**
+	 * Enter is done with what was typed, and Escape leaves the line. If they
+	 * wrote something, and did not only look for it, keep it for when they are
+	 * back.
+	 */
 	onEnd: (keep: boolean) => void
 }
 

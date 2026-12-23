@@ -9,6 +9,7 @@ import { CommandBar } from "./CommandBar.tsx"
 import { CommandPalette } from "./CommandPalette.tsx"
 import css from "./DeskFrame.module.css"
 import { FilterLine } from "./FilterLine.tsx"
+import type { DeedLog } from "./deed-log.ts"
 import type { FindLine } from "./find-line.ts"
 import type { FramePivot } from "./frame-pivot.ts"
 import { framePivot } from "./frame-pivot.ts"
@@ -90,17 +91,23 @@ export function DeskFrame<View extends string>(
 		hotbar?: readonly (string | null)[]
 		/** The line that finds things by their words: `findLine`. */
 		find?: FindLine
+		/**
+		 * What a person has done here, to be undone: `deedLog`. The bar names
+		 * undo while there is something to take back, and says what was done.
+		 */
+		deeds?: DeedLog
 		/** Something else to ask for on the bar. */
 		ask?: BarAsk
 		/** A few things to choose between, over the bar. */
 		choice?: BarChoice
 	}>,
 ): SpaElement {
-	const { find, views } = props
+	const { deeds, find, views } = props
 	const { names } = views
 	const getView = useGetter(views.view) as () => View
 	const getFacets = useGetter(views.facets)
 	const getFind = find === undefined ? undefined : useGetter(find.state)
+	const getDeeds = deeds === undefined ? undefined : useGetter(deeds.state)
 	let frame: HTMLElement | null = null
 	let header: HTMLElement | null = null
 	let strip: HTMLElement | null = null
@@ -135,6 +142,9 @@ export function DeskFrame<View extends string>(
 		commands: () => [
 			...(find === undefined ? [] : [find.command]),
 			...(props.commands ?? []),
+			...(deeds === undefined || getDeeds === undefined
+				? []
+				: deeds.commands(getDeeds())),
 			{
 				id: `frame:view-before`,
 				label: `view before`,
@@ -322,10 +332,18 @@ export function DeskFrame<View extends string>(
 							{(getFind?.().kept ?? ``) === `` ? null : (
 								<span>“{getFind?.().kept}”</span>
 							)}
+							{getDeeds === undefined ? null : (
+								<b role="status">{getDeeds().note}</b>
+							)}
 						</>
 					}
 					count={props.picked}
-					hints={props.hints ?? []}
+					hints={[
+						// It comes and goes, as there is something to take back. First, it
+						// moves none of the others, and is the last to go for want of room.
+						...(deeds === undefined ? [] : [`undo`]),
+						...(props.hints ?? []),
+					]}
 					acts={props.acts ?? []}
 					ask={
 						props.ask ??

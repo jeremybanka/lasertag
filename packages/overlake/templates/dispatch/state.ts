@@ -7,11 +7,13 @@ import {
 	transaction,
 } from "atom.io"
 import {
+	deedLog,
 	finder,
 	findLine,
 	passing,
 	recordList,
 	savedViews,
+	spokenCount,
 } from "overlake/desk"
 
 import type { Issue, Label, Status } from "./data.ts"
@@ -190,10 +192,18 @@ export function offer(field: Field, ids = issueList.acted()): void {
 	if (ids.length > 0) setState(dispatchChoiceAtom, { field, ids })
 }
 
+/** What has been done to the issues, to be undone. */
+export const dispatchDeeds = deedLog({
+	key: `dispatch`,
+	group: `list`,
+	of: [issuesAtom],
+})
+
 /** Set a field of every issue the bar was offering for, and say so. */
 const chooseTransaction = transaction<(value: string) => void>({
 	key: `choose`,
-	do: ({ get, set }, value) => {
+	do: (tools, value) => {
+		const { get, set } = tools
 		const choice = get(dispatchChoiceAtom)
 		if (choice === undefined) return
 		const { field, ids } = choice
@@ -207,18 +217,21 @@ const chooseTransaction = transaction<(value: string) => void>({
 					? `took it back`
 					: `gave it to ${value}`
 		set(dispatchChoiceAtom, undefined)
-		set(issuesAtom, (issues) =>
-			issues.map((issue) =>
-				ids.includes(issue.id)
-					? {
-							...issue,
-							[field]: nobody ? undefined : value,
-							changed: now,
-							history: [...issue.history, { at: now, who: me, what }],
-						}
-					: issue,
-			),
-		)
+		const which = ids.length === 1 ? ids[0] : spokenCount(ids.length, `issue`)
+		dispatchDeeds.done(tools, `${which}: ${what}`, () => {
+			set(issuesAtom, (issues) =>
+				issues.map((issue) =>
+					ids.includes(issue.id)
+						? {
+								...issue,
+								[field]: nobody ? undefined : value,
+								changed: now,
+								history: [...issue.history, { at: now, who: me, what }],
+							}
+						: issue,
+				),
+			)
+		})
 		set(issueList.picked, [])
 	},
 })
@@ -226,16 +239,19 @@ export function choose(value: string): void {
 	runTransaction(chooseTransaction)(value)
 }
 
-/** A title being written for a new issue, while the bar is asking for one. */
-export const dispatchNewAtom = atom<string | undefined>({
-	key: `dispatchNew`,
-	default: undefined,
+/** The title of a new issue: it is kept if the bar is left before it is done. */
+export const dispatchNewAtom = atom<string>({ key: `dispatchNew`, default: `` })
+/** Whether the bar is asking for it. */
+export const dispatchWritingAtom = atom<boolean>({
+	key: `dispatchWriting`,
+	default: false,
 })
 
 /** Write a new issue to the top of what is to do, and put the cursor on it. */
 const addIssueTransaction = transaction<(title: string) => void>({
 	key: `addIssue`,
-	do: ({ get, run, set }, title) => {
+	do: (tools, title) => {
+		const { get, run, set } = tools
 		const me = get(meAtom)
 		const now = Date.now()
 		const numbers = get(issuesAtom).map(({ id }) =>
@@ -253,7 +269,9 @@ const addIssueTransaction = transaction<(title: string) => void>({
 			changed: now,
 			history: [{ at: now, who: me, what: `opened it` }],
 		}
-		set(issuesAtom, (issues) => [issue, ...issues])
+		dispatchDeeds.done(tools, `${issue.id} opened`, () => {
+			set(issuesAtom, (issues) => [issue, ...issues])
+		})
 		run(issueList.putTransaction)(issue.id)
 	},
 })

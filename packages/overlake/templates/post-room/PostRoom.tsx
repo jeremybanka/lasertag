@@ -5,6 +5,7 @@ import {
 	DeskFrame,
 	FrameColumn,
 	moving,
+	spokenCount,
 	turning,
 	useRecords,
 } from "overlake/desk"
@@ -17,17 +18,15 @@ import {
 	letterList,
 	markDone,
 	postChoosingAtom,
+	postDeeds,
+	postDraftsAtom,
 	postFind,
-	postHistoryAtom,
-	postNoteAtom,
-	postReplyAtom,
 	postViews,
+	postWritingAtom,
 	putOff,
-	redo,
 	throwOut,
 	toggleStar,
 	toggleUnread,
-	undo,
 	unreadSelector,
 } from "./state.ts"
 
@@ -52,7 +51,8 @@ import {
  * - f finishes with it, b has it back later, x throws it out, g gives it a
  *   gold star, u marks it unread; z undoes the last of these, and with Shift
  *   does it again.
- * - r writes an answer in place; Ctrl and Enter sends it.
+ * - r writes an answer in place; Ctrl and Enter sends it. Escape leaves it,
+ *   to go on with later.
  */
 export function PostRoom(): SpaElement {
 	const getView = useGetter(postViews.view)
@@ -60,14 +60,13 @@ export function PostRoom(): SpaElement {
 	const { getOpen } = letters
 	const getUnread = useGetter(unreadSelector)
 	const getChoosing = useGetter(postChoosingAtom)
-	const getNote = useGetter(postNoteAtom)
-	const getReply = useGetter(postReplyAtom)
+	const getDrafts = useGetter(postDraftsAtom)
+	const getWriting = useGetter(postWritingAtom)
 	const setChoosing = useSetter(postChoosingAtom)
-	const setReply = useSetter(postReplyAtom)
-	const getHistory = useGetter(postHistoryAtom)
+	const setWriting = useSetter(postWritingAtom)
 
 	const writing = (): string | false =>
-		getReply() !== undefined && `an answer is being written`
+		getWriting() && `an answer is being written`
 	const commands = (): BarCommand[] => [
 		...letters.commands(),
 		{
@@ -78,7 +77,7 @@ export function PostRoom(): SpaElement {
 			icon: `edit`,
 			words: [`reply`, `write`],
 			off: (getOpen() === undefined && `no letter is open`) || writing(),
-			run: () => setReply(``),
+			run: () => setWriting(true),
 		},
 		{
 			id: `done`,
@@ -132,31 +131,18 @@ export function PostRoom(): SpaElement {
 			icon: `mail`,
 			run: toggleUnread,
 		},
-		{
-			id: `undo`,
-			label: `undo`,
-			group: `box`,
-			role: `undo`,
-			icon: `undo`,
-			off: getHistory().past.length === 0 && `nothing has been done`,
-			run: undo,
-		},
-		{
-			id: `redo`,
-			label: `redo`,
-			title: `do it again`,
-			group: `box`,
-			role: `redo`,
-			icon: `redo`,
-			words: [`redo`],
-			off: getHistory().future.length === 0 && `nothing was undone`,
-			run: redo,
-		},
 	]
+	/** Answers that wait to be gone on with: whose, if there is only one. */
+	const begun = (): string => {
+		const drafts = getDrafts()
+		return drafts.length === 1
+			? `answer to ${drafts[0]?.to} begun`
+			: `${spokenCount(drafts.length, `answer`)} begun`
+	}
 	const hints = (): BarHint[] =>
 		getOpen() === undefined
 			? [`find`, moving(), `open`, `done`, `later`, turning(`turn`)]
-			: [`answer`, `done`, `later`, `throw-out`, `undo`, `close`]
+			: [`answer`, `done`, `later`, `throw-out`, `close`]
 	const acts = (): string[] =>
 		getOpen() === undefined ? [`find`, `undo`] : [`close`, `done`, `later`]
 
@@ -177,13 +163,16 @@ export function PostRoom(): SpaElement {
 			title="post room"
 			views={postViews}
 			find={postFind}
+			deeds={postDeeds}
 			said={
 				<>
 					<span>{letters.said()}</span>
 					{getUnread()[getView()] > 0 ? (
 						<span>{getUnread()[getView()]} unread</span>
 					) : null}
-					{getNote() === undefined ? null : <b>{getNote()}</b>}
+					{getWriting() || getDrafts().length === 0 ? null : (
+						<span>{begun()}</span>
+					)}
 				</>
 			}
 			commands={commands()}

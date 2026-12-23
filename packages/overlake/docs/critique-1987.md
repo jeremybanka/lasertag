@@ -10,6 +10,8 @@ Each has one of three verdicts:
 
 What is said to happen was tried in the running templates, unless it says it was read in the code. It was tried with a keyboard and a mouse. Touch and screen readers were not tried, and need their own look.
 
+The first three things on the list at the end have been done since. What was found is left as it was written, and says **Since** where it is no longer so.
+
 ## In short
 
 | Principle                     | Verdict              | Why                                                               |
@@ -52,7 +54,7 @@ The canvas, the sliders, the wheels, the pivots and Signal box's map are all mov
 
 This is the test the desk had most to fear, and it passes. Each key named on the bar is also a button. Every command is in the palette by name, with its key, and one that cannot be done says why. Apple asked for that reason to be given; few applications do.
 
-- **Undo is not shown when it is wanted.** Finish a letter from Post room's list and the bar says `done`, but not that `z` takes it back. It is named only while a letter is open.
+- **Undo is not shown when it is wanted.** Finish a letter from Post room's list and the bar says `done`, but not that `z` takes it back. It is named only while a letter is open. **Since:** it is on the bar of every template that changes things, whenever there is something to take back.
 - **`say` does not say what it opens.** It is the way to everything else, and a newcomer has no reason to press it. This one should be put to people before it is changed.
 
 ### Consistency: holds, with one gap
@@ -61,7 +63,7 @@ This is the test the desk had most to fear, and it passes. Each key named on the
 
 Move, turn, find, pick, remove and undo have the same keys in every template, and a command that takes one of those keys for something else is refused. Buttons have two words at most, everywhere, and a test holds them to it.
 
-The gap is that `z` means undo everywhere, and does something in one template of five.
+The gap is that `z` means undo everywhere, and does something in one template of five. **Since:** it does in the three that change things. Signal box and Ridership only show them.
 
 ### WYSIWYG: departs on purpose, with one gap
 
@@ -86,7 +88,7 @@ Signal box is our best answer. Lines arrive all the time, and nothing on the pag
 
 Every press is answered at once, by a tilt or an inversion. Ridership says when it has no answer, and offers to ask again.
 
-- **Dispatch and Goods yard do not say what was done.** Pick three issues and change their status: they go to another part of the list, the count goes, and nothing says what became of them, on the page or to a screen reader. The canvas says it on the row. Post room says it on the bar.
+- **Dispatch and Goods yard do not say what was done.** Pick three issues and change their status: they go to another part of the list, the count goes, and nothing says what became of them, on the page or to a screen reader. The canvas says it on the row. Post room says it on the bar. **Since:** all three say it on the bar, in words a screen reader is given too. A phone's bar has no room for it, and says nothing yet.
 - **A key that is off is silent.** The reason is written, and only the palette shows it.
 - **No template shows a change that could not be saved.** The README's own example sends it and does not look at what comes back.
 
@@ -103,6 +105,8 @@ Every press is answered at once, by a tilt or an inversion. Ridership says when 
 | Goods yard | changed one good without keeping it, then began to change next | the changes to the first, unsaid |
 
 **Three templates change things and cannot undo.** Dispatch can change any number of issues at once. If they had different statuses before, no command puts them back. In Goods yard a review that is turned away can be let through after all, but not put back among those waiting. Post room and the canvas each have an undo, written separately.
+
+**Since:** the words are kept in all three places, each answer with its letter and each good with its own changes, and the bar says which are waiting. They are kept while the page is open, and not between visits. The three templates share one undo, `deedLog`. The canvas keeps its own, which also puts the reader back where they were.
 
 We ask nothing before any of this, and are right not to. Apple says frequent alerts mean "something is wrong with the program design". But that only works when there is a way back.
 
@@ -143,9 +147,9 @@ The gap is Apple's third point: people "should be able to control the superficia
 
 ## What to do, in order
 
-1. **Never lose what someone has written.** Escape leaves the line and keeps the words. Goods yard keeps a draft for each good.
-2. **One undo for the desk**, in the library, that all the templates that change things use. The bar always names it once there is something to take back.
-3. **Say what was done**, in every template, in the same place, beside undo.
+1. _Done._ **Never lose what someone has written.** Escape leaves the line and keeps the words. Goods yard keeps a draft for each good.
+2. _Done._ **One undo for the desk**, in the library, that all the templates that change things use. The bar always names it once there is something to take back.
+3. _Done, but for phones._ **Say what was done**, in every template, in the same place, beside undo.
 4. **Live tiles and toasts wait** while a pointer or the keyboard is on them, and tiles are still for those who ask for less motion.
 5. **Let a card be dragged** across Dispatch's board.
 6. **A key that is off says why**, on the bar.

@@ -656,6 +656,117 @@ test.describe(`a long list`, () => {
 	})
 })
 
+/** Undo, as the bar names it. */
+const undoOf = (page: Page) =>
+	page.locator(`command-bar bar-keys button`).filter({ hasText: /undo/ })
+
+test.describe(`what was done is said, and taken back`, () => {
+	test(`in dispatch, to many at once, and a title half written waits`, async ({
+		page,
+	}) => {
+		await open(page, `dispatch`, 1440)
+		const said = page.locator(`bar-said`)
+		const rows = page.locator(`dispatch-row`)
+		const before = await rows.count()
+		await expect(undoOf(page)).toHaveCount(0)
+		await page.keyboard.press(`v`)
+		await page.keyboard.press(`j`)
+		await page.keyboard.press(`v`)
+		await page.keyboard.press(`t`)
+		await page.keyboard.press(`5`)
+		await expect(said).toContainText(/2 issues: /)
+		await expect(rows).toHaveCount(before - 2)
+		await expect(undoOf(page)).toBeVisible()
+		await undoOf(page).click()
+		await expect(rows).toHaveCount(before)
+		await expect(said).toContainText(`undone`)
+		await expect(undoOf(page)).toHaveCount(0)
+		const line = page.getByPlaceholder(`what is to be done`)
+		await page.keyboard.press(`n`)
+		await page.keyboard.type(`Mend the`)
+		await page.keyboard.press(`Escape`)
+		await expect(line).toHaveCount(0)
+		await page.keyboard.press(`n`)
+		await expect(line).toHaveValue(`Mend the`)
+		await page.keyboard.type(` clock`)
+		await page.keyboard.press(`Enter`)
+		await expect(rows.filter({ hasText: `Mend the clock` })).toHaveCount(1)
+		await page.keyboard.press(`n`)
+		await expect(line).toHaveValue(``)
+	})
+
+	test(`in the goods yard, where each good keeps its own changes`, async ({
+		page,
+	}) => {
+		await open(page, `goods-yard`, 1440)
+		await page.keyboard.press(`e`)
+		const rows = page.locator(`ledger-table li[data-id]`)
+		const name = page.locator(`record-sheet input`).first()
+		const [first, second] = [rows.nth(0), rows.nth(1)]
+		await first.click()
+		const was = await name.inputValue()
+		await name.fill(`Lamp`)
+		await second.click()
+		await name.fill(`Clock`)
+		await first.click()
+		await expect(name).toHaveValue(`Lamp`)
+		await expect(page.locator(`bar-said`)).toContainText(/\S+, \S+ not kept/)
+		await page
+			.locator(`record-sheet button`)
+			.filter({ hasText: /^keep/ })
+			.click()
+		await expect(first).toContainText(`Lamp`)
+		await expect(undoOf(page)).toBeVisible()
+		await undoOf(page).click()
+		await expect(first).toContainText(was)
+		// What was written is not lost by undoing it either.
+		await expect(name).toHaveValue(`Lamp`)
+		await second.click()
+		await expect(name).toHaveValue(`Clock`)
+	})
+
+	test(`undo has room on the bar at any width, and moves no other key`, async ({
+		page,
+	}) => {
+		for (const [id, key] of [
+			[`goods-yard`, `f`],
+			[`post-room`, `f`],
+		] as const) {
+			for (const width of [1440, 834, 700]) {
+				await open(page, id, width)
+				const keys = () =>
+					page.locator(`command-bar bar-keys button`).evaluateAll((all) =>
+						all
+							.filter((each) => !/undo/.test(each.textContent ?? ``))
+							.map((each) => {
+								const { x, y } = each.getBoundingClientRect()
+								return [Math.round(x), Math.round(y)]
+							}),
+					)
+				const before = await keys()
+				await page.keyboard.press(key)
+				await expect(undoOf(page)).toHaveCount(1)
+				// Where there is room for them all, none has moved.
+				if (width === 1440) expect(await keys()).toEqual(before)
+				// What has no room is on a line under the bar, out of sight.
+				const undo = await undoOf(page).boundingBox()
+				expect(Math.round(undo?.y ?? 0), `${id} at ${width}`).toBe(
+					before.at(-1)?.[1],
+				)
+			}
+		}
+	})
+
+	test(`on a phone undo is on the list's bar`, async ({ page }) => {
+		for (const id of [`dispatch`, `goods-yard`]) {
+			await open(page, id, 390, 844)
+			await expect(
+				page.locator(`bar-acts`).getByRole(`button`, { name: `undo` }),
+			).toBeVisible()
+		}
+	})
+})
+
 test.describe(`goods yard`, () => {
 	test(`a key said on an open order is done to that order, and is not said while it would be done to others`, async ({
 		page,
@@ -944,6 +1055,33 @@ test.describe(`post room`, () => {
 		await expect(page.locator(`post-letter > h2`)).toHaveText(
 			`Lift at Northfield out again`,
 		)
+	})
+
+	test(`an answer left half written waits with its letter`, async ({
+		page,
+	}) => {
+		await open(page, `post-room`, 1440)
+		const field = page.getByRole(`textbox`, { name: `answer` })
+		await page.keyboard.press(`r`)
+		await page.keyboard.type(`Thursday works`)
+		await page.keyboard.press(`Escape`)
+		await expect(field).toHaveCount(0)
+		await expect(page.locator(`bar-said`)).toContainText(
+			`answer to Ana Ferreira begun`,
+		)
+		// Another letter has its own, and this one goes on where it was left.
+		await page.keyboard.press(`j`)
+		await page.keyboard.press(`r`)
+		await expect(field).toHaveValue(``)
+		await page.keyboard.press(`Escape`)
+		await page.keyboard.press(`k`)
+		await page
+			.locator(`post-letter footer button`)
+			.filter({ hasText: `keep writing` })
+			.click()
+		await expect(field).toBeFocused()
+		await page.keyboard.type(` for me.`)
+		await expect(field).toHaveValue(`Thursday works for me.`)
 	})
 
 	test(`find narrows the box to a name or words`, async ({ page }) => {

@@ -1,6 +1,5 @@
 import type { SpaElement } from "@atom.io/spa"
-import { useGetter, useSetter } from "@atom.io/spa"
-import { atom } from "atom.io"
+import { useGetter } from "@atom.io/spa"
 import type { LedgerColumn } from "overlake/desk"
 import {
 	FormButton,
@@ -15,7 +14,14 @@ import {
 
 import type { Good, Kind } from "./data.ts"
 import { KINDS, LOW, moneyOf } from "./data.ts"
-import { goodList, reviewsAtom, saveGood } from "./state.ts"
+import {
+	draftGood,
+	goodDraftsAtom,
+	goodList,
+	keepGood,
+	putGoodBack,
+	reviewsAtom,
+} from "./state.ts"
 
 /** The goods, and beside them the one that is open, to change. */
 export function GoodsBook(): SpaElement {
@@ -76,27 +82,23 @@ function GoodsLedger(): SpaElement {
 	return <LedgerTable label="goods" list={goodList} columns={columns} />
 }
 
-/** A good being changed, before it is kept: one at a time. */
-const goodDraftAtom = atom<Good | undefined>({
-	key: `goodDraft`,
-	default: undefined,
-})
-
 /**
  * A good, to change: its name, its price, how many are in stock and what
  * kind it is, in the desk's own form rows. Nothing is kept until it is
- * kept, and "put back" leaves it as it was.
+ * kept, and "put back" leaves it as it was. Until then the changes wait, for
+ * each good its own, while others are opened.
  */
 function GoodSheet(props: { good: Good }): SpaElement {
-	const getKept = useGetter(goodDraftAtom)
-	const setDraft = useSetter(goodDraftAtom)
+	const getDrafts = useGetter(goodDraftsAtom)
 	const getReviews = useGetter(reviewsAtom)
-	// A draft of another good is left behind when this one is opened.
-	const getDraft = (): Good | undefined =>
-		getKept()?.id === props.good.id ? getKept() : undefined
-	const draft = (): Good => getDraft() ?? props.good
+	const changed = (): boolean =>
+		getDrafts().some((each) => each.id === props.good.id)
+	const draft = (): Good => ({
+		...props.good,
+		...getDrafts().find((each) => each.id === props.good.id),
+	})
 	const change = (part: Partial<Good>): void => {
-		setDraft({ ...draft(), ...part })
+		draftGood(props.good.id, part)
 	}
 	const rating = (): string => {
 		const reviews = getReviews().filter(
@@ -175,18 +177,17 @@ function GoodSheet(props: { good: Good }): SpaElement {
 				<>
 					<FormButton
 						variant="accent"
-						disabled={getDraft() === undefined}
+						disabled={!changed()}
 						onClick={() => {
-							saveGood(draft())
-							setDraft(undefined)
+							keepGood(props.good.id)
 						}}
 					>
 						keep
 					</FormButton>
 					<FormButton
-						disabled={getDraft() === undefined}
+						disabled={!changed()}
 						onClick={() => {
-							setDraft(undefined)
+							putGoodBack(props.good.id)
 						}}
 					>
 						put back
