@@ -38,8 +38,8 @@ import {
 	castSignal,
 	gradeOf,
 	SIGNALS,
-	warningBeside,
-	WARNINGS,
+	pestBeside,
+	PESTS,
 } from "./cast.ts"
 import {
 	blend,
@@ -304,10 +304,10 @@ function castTokens(name: string, page: string): string[] {
 const ERROR_IS_DANGER = `--color-error: var(--color-danger);`
 
 /**
- * Danger, warning and success in this sky's light (see `SIGNALS` and
+ * Danger, pest and success in this sky's light (see `SIGNALS` and
  * `castSignal`), and then as near that as reads on this page as text does. An
  * error is a kind of danger, so it has the same color under its own name. Of
- * the warnings, `accents.css` picks the one that stands clear of the accent.
+ * the pests, `accents.css` picks the one that stands clear of the accent.
  */
 function signalTokens(name: string, page: string): string[] {
 	const grade = gradeNamed(name)
@@ -318,8 +318,8 @@ function signalTokens(name: string, page: string): string[] {
 			([signal, hex]) => `--color-${signal}: ${read(hex)};`,
 		),
 		ERROR_IS_DANGER,
-		...Object.entries(WARNINGS).map(
-			([warning, hex]) => `--warning-${warning}: ${read(hex)};`,
+		...Object.entries(PESTS).map(
+			([pest, hex]) => `--pest-${pest}: ${read(hex)};`,
 		),
 	]
 }
@@ -458,8 +458,8 @@ function skyFade(): string[] {
 		.filter((match) => !/^var\(--[\w-]+\)$/.test(match[2] as string))
 		.map((match) => match[1] as string)
 		// An accent fades as `--color-accent` does, once it has been picked, and
-		// a warning as `--color-warning` does.
-		.filter((name) => !/^--(accent|grain|seal|warning)-/.test(name))
+		// a pest as `--color-pest` does.
+		.filter((name) => !/^--(accent|grain|seal|pest)-/.test(name))
 	const lines: string[] = []
 	for (const name of colors) {
 		lines.push(
@@ -525,15 +525,13 @@ function defaultSky(): string[] {
 function palettesCss(): string {
 	const lines: string[] = [
 		HEADER,
-		`/* Danger, warning and success where no palette is set. Each palette has its own. */`,
+		`/* Danger, pest and success where no palette is set. Each palette has its own. */`,
 		`:root {`,
 		`\t--color-danger: ${SIGNALS.danger};`,
-		`\t--color-warning: ${SIGNALS.warning};`,
+		`\t--color-pest: ${SIGNALS.pest};`,
 		`\t--color-success: ${SIGNALS.success};`,
 		`\t${ERROR_IS_DANGER}`,
-		...Object.entries(WARNINGS).map(
-			([warning, hex]) => `\t--warning-${warning}: ${hex};`,
-		),
+		...Object.entries(PESTS).map(([pest, hex]) => `\t--pest-${pest}: ${hex};`),
 		`}`,
 		``,
 	]
@@ -572,7 +570,7 @@ function accentsCss(): string {
 			`\t--color-on-accent: var(--bg-color);`,
 			`\t--color-fill: var(--accent-${name}-fill);`,
 			`\t--color-on-fill: var(${inks[inkOf(name)]});`,
-			`\t--color-warning: var(--warning-${warningBeside(name)});`,
+			`\t--color-pest: var(--pest-${pestBeside(name)});`,
 			`}`,
 			``,
 		)

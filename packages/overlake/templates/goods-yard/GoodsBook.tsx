@@ -68,7 +68,7 @@ function GoodsLedger(): SpaElement {
 			align: `end`,
 			cell: (g) => (g.stock === 0 ? `none` : String(g.stock)),
 			tone: (g) =>
-				g.stock === 0 ? `error` : g.stock < LOW ? `warn` : undefined,
+				g.stock === 0 ? `error` : g.stock < LOW ? `pest` : undefined,
 		},
 		{
 			name: `sold`,

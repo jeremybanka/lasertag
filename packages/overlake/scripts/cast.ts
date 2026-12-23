@@ -29,7 +29,7 @@ export function cast(hex: string, grade: Grade): string {
 
 /**
  * How much color a signal has, as Oklch chroma: at least this, or a dull sky
- * would leave a danger too faint to be told from the ink or from a warning;
+ * would leave a danger too faint to be told from the ink or from a pest;
  * and at most this, or a clear one would let it shout over the page.
  */
 const SIGNAL = { least: 0.125, most: 0.165 } as const
@@ -50,31 +50,32 @@ function between(one: string, other: string, share: number): string {
 const { yellow, orange, red, green } = chromata.true
 
 /**
- * What a warning is made from. It is a quarter tone, halfway between the
+ * What a pest is made from. It is a quarter tone, halfway between the
  * colorclock's yellow and its orange, and so is further from red than orange
  * is. It stands clear of the accent, too: beside a yellow or a gold one it is
  * the orange, and beside an orange one it is most of the way to the yellow,
  * though not all, as that is olive by day and lemon at night.
  */
-export const WARNINGS = {
+export const PESTS = {
 	amber: between(orange.hex, yellow.hex, 0.5),
 	orange: orange.hex,
 	yellower: between(orange.hex, yellow.hex, 0.75),
 } as const
 
-/** Which warning goes with an accent. */
-export function warningBeside(accent: AccentName): keyof typeof WARNINGS {
+/** Which pest goes with an accent. */
+export function pestBeside(accent: AccentName): keyof typeof PESTS {
 	if (accent === `yellow` || accent === `citrinitas`) return `orange`
 	return accent === `orange` ? `yellower` : `amber`
 }
 
 /**
  * What the signals are made from, in no light at all. Danger is red, and an
- * error is one kind of danger.
+ * error is one kind of danger. A pest is yellow: a chore that nags until it is
+ * done, and no danger if it is not.
  */
 export const SIGNALS = {
 	danger: red.hex,
-	warning: WARNINGS.amber,
+	pest: PESTS.amber,
 	success: green.hex,
 } as const
 

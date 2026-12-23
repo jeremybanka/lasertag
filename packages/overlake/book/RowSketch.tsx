@@ -13,8 +13,8 @@ export type SketchedRow = {
 	dot?: `error` | `success`
 	/** The words at its end are of something wrong. */
 	wrong?: true
-	/** The words at its end are a warning. */
-	warns?: true
+	/** The words at its end are of a pest. */
+	pest?: true
 	/** Keys that hang from it, over what is under it or pushing it down. */
 	hint?: { text: string; pushes: boolean }
 }
@@ -40,7 +40,7 @@ export function RowSketch(props: {
 						data-picked={row.picked && ``}
 						data-dot={row.dot}
 						data-wrong={row.wrong && ``}
-						data-warns={row.warns && ``}
+						data-pest={row.pest && ``}
 					>
 						<span>{row.text}</span>
 						{row.tail === undefined ? null : <span>{row.tail}</span>}

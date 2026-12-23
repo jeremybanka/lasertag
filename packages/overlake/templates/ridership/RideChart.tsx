@@ -1,5 +1,6 @@
 import type { SpaElement } from "@atom.io/spa"
 import { useGetter, useSetter } from "@atom.io/spa"
+import { LoadingText } from "overlake"
 
 import type { Point } from "./data.ts"
 import { METRICS, RANGES } from "./data.ts"
@@ -89,9 +90,8 @@ export function RideChart(): SpaElement {
 			const { range } = getReport()
 			const drawn = `${range}, by the ${RANGES[range]}`
 			// A phone's bar has no words, so this is where it says so.
-			if (getStanding() === `failed`)
-				return isBlank() ? `no answer` : `no answer: still ${drawn}`
-			return isBlank() ? `one moment` : drawn
+			if (getStanding() !== `failed`) return drawn
+			return isBlank() ? `could not load` : `could not load: still ${drawn}`
 		}
 		const { say, unit = `` } = METRICS[getMetric()]
 		const now = `${read.point.label}: ${say(read.point.value)} ${unit}`.trim()
@@ -109,7 +109,13 @@ export function RideChart(): SpaElement {
 
 	return (
 		<ride-chart class={css.class} data-loading={isLoading() ? `` : undefined}>
-			<p aria-live="polite">{said()}</p>
+			<p aria-live="polite">
+				<LoadingText
+					loading={getStanding() === `asked` && reading() === undefined}
+				>
+					{said()}
+				</LoadingText>
+			</p>
 			<chart-plot
 				onPointerDown={(event) => {
 					// A finger here reads along the chart, and does not turn the page.

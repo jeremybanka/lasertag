@@ -36,7 +36,7 @@ dispatch-row.class {
 
 	/*
 	 * Three bars rising to the right, filled as far as it is pressing, and the
-	 * rest a faint outline of them. Urgent is a solid square of the error
+	 * rest a faint outline of them. Urgent is a solid square of the danger
 	 * color; not yet weighed is three short dashes.
 	 */
 	> i {
@@ -115,9 +115,13 @@ dispatch-row.class {
 		justify-self: end;
 		color: var(--fg-soft-2);
 
-		/* Past its day and not done: the only figure of the row in ink. */
+		/* Past its day and not done: a chore, so it nags. */
 		&[data-late] {
-			color: var(--fg-color);
+			color: color-mix(
+				in oklab,
+				var(--fg-color) var(--signal-ink, 0%),
+				var(--color-pest)
+			);
 			font-weight: var(--font-strong-small);
 		}
 	}
@@ -197,6 +201,8 @@ dispatch-row.class {
 	/* The cursor: the pointer's row, or the one the keys have moved to. */
 	&[data-cursor] {
 		--ink: var(--fg-color);
+		/* Red and yellow are for the page. On a darker ground they need some ink. */
+		--signal-ink: 25%;
 		background: var(--bg-soft-1);
 		box-shadow: inset var(--stroke) 0 0 var(--color-accent);
 	}
@@ -210,6 +216,7 @@ dispatch-row.class {
 	/* Selected: barred at either side with the accent, and washed with it. */
 	&[aria-selected="true"] {
 		--ink: var(--fg-color);
+		--signal-ink: 25%;
 		background: color-mix(in oklab, var(--color-accent) 20%, var(--bg-color));
 		box-shadow:
 			inset var(--stroke) 0 0 var(--color-accent),

@@ -16,10 +16,10 @@ import { letterList, postViews, viewEmptySelector } from "./state.ts"
 
 /** What to say where a part of the box is empty, and not only narrowed. */
 const EMPTY: Record<View, string> = {
-	important: `Nothing left. Everything from the people who matter is dealt with.`,
-	other: `Nothing else.`,
-	later: `Nothing put off.`,
-	done: `Nothing done yet.`,
+	important: `All done.`,
+	other: `No other letters.`,
+	later: `No letters for later.`,
+	done: `No letters done yet.`,
 }
 
 /** One letter of the list. */

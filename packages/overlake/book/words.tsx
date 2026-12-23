@@ -198,6 +198,7 @@ export const WORDS: ChapterText<`words`> = {
 		working: {
 			why: [
 				`Someone who is waiting has two questions: is it still going, and what is it doing? A verb in -ing answers both: downloading, sending, connecting. When it stops, the word changes, so that a bar standing still is not taken for a slow one.`,
+				`Use the plainest words there are. If the five dots say enough by themselves, there is no need for any.`,
 			],
 			well: {
 				see: `One is under way and one has stopped. The words say which, and what each was doing.`,
@@ -214,10 +215,10 @@ export const WORDS: ChapterText<`words`> = {
 				),
 			},
 			badly: {
-				see: `“Please wait” does not say for what. “Error” does not say whose, or what became of the letter.`,
+				see: `“One moment” does not say what is happening. “Error” does not say whose, or what became of the letter.`,
 				draw: () => (
 					<>
-						<ProgressBar label="Please wait" captioned />
+						<ProgressBar label="One moment" captioned />
 						<ProgressBar label="Error" value={17} captioned />
 					</>
 				),

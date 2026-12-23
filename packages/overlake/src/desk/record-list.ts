@@ -425,7 +425,7 @@ export function useRecords<Row extends { id: string }>(
 				? undefined
 				: getRecords().length === 0
 					? `No ${one}s yet.`
-					: `Nothing matches. Take a filter off.`,
+					: `No matches. Remove a filter.`,
 		commands: () => {
 			const { id } = getCursor()
 			const none = id === undefined && `there is no ${one} here`

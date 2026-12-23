@@ -297,7 +297,7 @@ and whichever the pointer or the arrow keys reach. Its numbers button
 shows every figure as a `DataTable`. Up to five series take their own
 colors, the same five in the same order every time, checked for color-blind
 separation and contrast on the dark pages and the grey light ones; red,
-orange and green are left out, being danger, near to a warning, and success.
+orange and green are left out, being danger, near to a pest, and success.
 
 ## What is in it
 
@@ -326,16 +326,16 @@ Sizes are exact minified and level-9 gzip JavaScript byte counts. Declarations, 
 
 | Import                 | Minified JS |  Gzip JS |
 | ---------------------- | ----------: | -------: |
-| `overlake`             |   165,739 B | 62,674 B |
-| `overlake/desk`        |   164,765 B | 63,905 B |
+| `overlake`             |   165,730 B | 62,672 B |
+| `overlake/desk`        |   165,532 B | 64,106 B |
 | `overlake/foundations` |    24,145 B |  9,137 B |
 
 ### Usage examples
 
 | Recipe       | Entry                       | Minified JS |  Gzip JS |
 | ------------ | --------------------------- | ----------: | -------: |
-| start screen | `examples/start-screen.tsx` |    76,826 B | 30,985 B |
-| a desk       | `examples/music-desk.tsx`   |   114,769 B | 46,104 B |
+| start screen | `examples/start-screen.tsx` |    76,817 B | 30,984 B |
+| a desk       | `examples/music-desk.tsx`   |   114,821 B | 46,115 B |
 
 Report maintained with [tonnage](https://github.com/jeremybanka/tonnage).
 
@@ -776,7 +776,7 @@ combinations that work.
 
 `PixelIcon` is for a mark in a margin or beside a word, where a `MetroIcon`
 would be a blur: seven cells by seven, melted together at the corners as a
-sigil is. There is an `error`, a `warning`, a `success` and a `presence`. It
+sigil is. There is an `error`, a `pest`, a `success` and a `presence`. It
 takes the color of the text around it, and is seven pixels square: a cell is one
 pixel, or whatever `--pixel` says.
 

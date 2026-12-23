@@ -78,7 +78,7 @@ const OUTLINE = [
 			{ id: `red`, says: `Red means danger.` },
 			{
 				id: `yellow`,
-				says: `A warning is yellow, but yellow is not always a warning.`,
+				says: `A pest is yellow, but yellow is not always a pest.`,
 			},
 			{
 				id: `night`,

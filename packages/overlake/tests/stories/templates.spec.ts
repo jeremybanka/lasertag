@@ -774,7 +774,7 @@ test(`a search that finds no letter does not say that all are dealt with`, async
 	const list = page.locator(`post-list`)
 	await page.keyboard.press(`/`)
 	await page.keyboard.type(`zzzz`)
-	await expect(list).toContainText(`Nothing matches`)
+	await expect(list).toContainText(`No matches`)
 	await expect(list).not.toContainText(`dealt with`)
 })
 
@@ -934,6 +934,50 @@ test.describe(`goods yard`, () => {
 	})
 })
 
+test(`red and yellow can be read on the cursor's row as on any other`, async ({
+	page,
+}) => {
+	await open(page, `dispatch`, 1440)
+	const late = page
+		.locator(`dispatch-row`, { has: page.locator(`[data-late]`) })
+		.first()
+	const contrast = () =>
+		late.evaluate((row) => {
+			const brush = document
+				.createElement(`canvas`)
+				.getContext(`2d`, { willReadFrequently: true })!
+			const lightness = (color: string): number => {
+				brush.clearRect(0, 0, 1, 1)
+				brush.fillStyle = color
+				brush.fillRect(0, 0, 1, 1)
+				const [r = 0, g = 0, b = 0] = [...brush.getImageData(0, 0, 1, 1).data]
+					.map((each) => each / 255)
+					.map((each) =>
+						each <= 0.04045 ? each / 12.92 : ((each + 0.055) / 1.055) ** 2.4,
+					)
+				return 0.2126 * r + 0.7152 * g + 0.0722 * b
+			}
+			const time = getComputedStyle(row.querySelector(`[data-late]`)!)
+			const own = getComputedStyle(row).backgroundColor
+			const page = getComputedStyle(document.documentElement)
+			const [dark = 0, light = 0] = [
+				lightness(time.color),
+				lightness(
+					own === `rgba(0, 0, 0, 0)`
+						? page.getPropertyValue(`--bg-color`)
+						: own,
+				),
+			].sort((a, b) => a - b)
+			return (light + 0.05) / (dark + 0.05)
+		})
+	expect(await contrast()).toBeGreaterThanOrEqual(4.45)
+	// The first event of a pointer has not moved, and the list waits for one that has.
+	await page.locator(`dispatch-row`).nth(4).hover()
+	await late.hover()
+	await expect(late).toHaveAttribute(`data-cursor`, ``)
+	expect(await contrast()).toBeGreaterThanOrEqual(4.45)
+})
+
 test.describe(`ridership`, () => {
 	test(`a breakdown's row narrows the whole report, and a second press lets it go`, async ({
 		page,
@@ -1010,9 +1054,11 @@ test.describe(`ridership`, () => {
 			`true`,
 		)
 		await expect(rows.first()).toBeDisabled()
+		await expect(page.locator(`frame-busy`)).toHaveCount(1)
 		const before = await tops()
 		await expect(rows.first()).not.toBeDisabled()
 		await expect(figure).not.toHaveText(`0`)
+		await expect(page.locator(`frame-busy`)).toHaveCount(0)
 		await expect(page.locator(`[data-loading]`)).toHaveCount(0)
 		expect(await tops()).toEqual(before)
 		// Asked for another range, the last one stays, faint and real.

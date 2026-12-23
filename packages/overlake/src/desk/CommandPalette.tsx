@@ -238,7 +238,7 @@ export function CommandPalette(props: { of: Commands }): SpaElement {
 							<small>{whyOff(command) ?? command.group}</small>
 						</li>
 					))}
-					{offered().length === 0 ? <li>nothing by that name</li> : null}
+					{offered().length === 0 ? <li>no matches</li> : null}
 				</ol>
 			) : (
 				<palette-pad role="group" aria-label={`Pin ${nameOf(pinning())} to`}>

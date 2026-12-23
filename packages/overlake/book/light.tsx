@@ -35,7 +35,7 @@ const SERVICES: SketchedRow[] = [
 	{ text: `Lifts`, dot: `error` },
 ]
 
-const LATE = { text: `Boat train`, tail: `4 minutes late` }
+const CHORE = { text: `Send out the posters`, tail: `2 days late` }
 const BROKEN = { text: `Lifts`, tail: `out of order`, wrong: true } as const
 
 export const LIGHT: ChapterText<`light`> = {
@@ -106,18 +106,18 @@ export const LIGHT: ChapterText<`light`> = {
 		},
 		yellow: {
 			why: [
-				`A warning is for what has not gone wrong yet, or has gone a little wrong and can wait. If that is red too, there is nothing left to say danger with.`,
-				`Red is kept for one thing, and yellow is not. It is among the accents, it is in the light of a lamp, and people simply like it. So a warning counts on its words even more than danger does, and it is the one that gives way: where the accent is yellow, a warning is orange.`,
+				`A pest is a chore that is waiting for somebody: a date gone by, a shelf nearly bare. It is meant to annoy, and to go on annoying until it is done. If it is left another day, nothing terrible happens. If something would, it is not a pest but a danger, and it is red.`,
+				`Red is kept for one thing, and yellow is not. It is among the accents, it is in the light of a lamp, and people simply like it. So a pest needs its words even more than a danger does. It also gives way: where the accent is yellow, a pest is orange.`,
 			],
 			well: {
-				see: `The train can still be caught. The lifts cannot be used.`,
-				draw: () => <RowSketch rows={[{ ...LATE, warns: true }, BROKEN]} />,
+				see: `The posters should have gone out two days ago, and will nag until they do. Nobody can use the lifts.`,
+				draw: () => <RowSketch rows={[{ ...CHORE, pest: true }, BROKEN]} />,
 			},
 			badly: {
-				see: `Four minutes looks as bad as a broken lift.`,
-				draw: () => <RowSketch rows={[{ ...LATE, wrong: true }, BROKEN]} />,
+				see: `Late posters look as bad as broken lifts. Soon neither will be noticed.`,
+				draw: () => <RowSketch rows={[{ ...CHORE, wrong: true }, BROKEN]} />,
 			},
-			kept: `A warning is halfway between our yellow and our orange. It moves to orange when the accent is yellow or the moon’s gold, and closer to yellow when the accent is orange.`,
+			kept: `A pest is halfway between our yellow and our orange. It moves to orange when the accent is yellow or the moon’s gold, and closer to yellow when the accent is orange.`,
 		},
 		night: {
 			why: [

@@ -10,7 +10,7 @@ import css from "./PixelIcon.module.css"
  * big ones melted together at the corners, as a sigil's are, so the two are
  * of a kind.
  *
- * It says how something is, and does nothing: `error`, `warning`, `success`,
+ * It says how something is, and does nothing: `error`, `pest`, `success`,
  * and `presence`, which says only that somebody or something is there.
  *
  * Its color is the color of the text around it. A cell is one pixel, so it is

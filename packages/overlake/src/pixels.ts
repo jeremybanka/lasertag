@@ -18,7 +18,7 @@ export const PIXEL_ART = {
 		`###.###`,
 		`##...##`,
 	],
-	warning: [
+	pest: [
 		`...#...`,
 		`..###..`,
 		`..#.#..`,
@@ -63,7 +63,7 @@ function pathOf(art: readonly string[]): string {
 /** Each as a path, one unit to a cell, melted together as a sigil is. */
 export const PIXEL_ICON_PATHS: Readonly<Record<PixelIconName, string>> = {
 	error: pathOf(PIXEL_ART.error),
-	warning: pathOf(PIXEL_ART.warning),
+	pest: pathOf(PIXEL_ART.pest),
 	success: pathOf(PIXEL_ART.success),
 	presence: pathOf(PIXEL_ART.presence),
 }

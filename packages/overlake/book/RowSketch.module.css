@@ -49,8 +49,8 @@ row-sketch.class {
 				font-weight: var(--font-strong-normal);
 			}
 
-			&[data-warns] > span:last-of-type {
-				color: var(--color-warning);
+			&[data-pest] > span:last-of-type {
+				color: var(--color-pest);
 				font-weight: var(--font-strong-normal);
 			}
 

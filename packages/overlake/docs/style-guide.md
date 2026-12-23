@@ -287,11 +287,13 @@ color itself as reads on that sky's page as text does:
 - **Danger is red**, `--color-danger`: something is wrong, or is about to be
   lost. An error is one kind of danger, so `--color-error` is the same color. An urgent issue is danger as well: neglecting it would be
   a catastrophe. What is only important is not.
-- **A warning is yellow**, `--color-warning`: something may go wrong, or has
-  gone a little wrong and can wait. It is a quarter tone, halfway between the
-  Colorclock's yellow and its orange. Yellow is not kept for warnings, as red
-  is for danger, so a warning stands clear of the accent: it is orange when the
-  accent is yellow or the moon's gold, and yellower when the accent is orange.
+- **A pest is yellow**, `--color-pest`: a chore that nags until somebody does it,
+  as a date gone by or a shelf nearly bare. It is meant to annoy. If leaving it
+  would be a catastrophe, it is a danger and not a pest. It is a quarter tone,
+  halfway between the Colorclock's yellow and its orange. Yellow is not kept for
+  pests, as red is for danger, so a pest stands clear of the accent: it is orange
+  when the accent is yellow or the moon's gold, and yellower when the accent is
+  orange.
 - **Success is green**, `--color-success`.
 
 The Colorclock once also drew whole pages: a black ground tinted by a trine
@@ -495,7 +497,9 @@ millisecond. Nothing is hidden; it just arrives.
   for it. `LoadingText` draws both. It is not read aloud, and nothing made up can
   be pressed.
 - **Progress** of unknown length is five dots crossing the top of the page,
-  not a spinner.
+  not a spinner. On the desk, `DeskFrame` has them while it is `busy`. Say what is under
+  way only if the dots do not say enough, and then plainly: "loading", never
+  "one moment".
 - **Chrome is not text.** Anything you press, drag or hold, and the marks and
   headers that label it, cannot be selected: a press should tilt the control,
   not highlight its caption. Text you read can be.

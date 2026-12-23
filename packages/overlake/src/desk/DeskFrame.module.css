@@ -50,6 +50,16 @@ desk-frame.class {
 		}
 	}
 
+	/* Over the page, so that nothing moves. An answer that is quick has no dots. */
+	> frame-busy {
+		position: absolute;
+		z-index: 1;
+		top: calc(env(safe-area-inset-top, 0px) + 4 * var(--rpx));
+		right: 0;
+		left: 0;
+		animation: busy 150ms 300ms backwards;
+	}
+
 	> frame-head {
 		display: block;
 		position: relative;
@@ -177,5 +187,11 @@ desk-frame.class {
 		position: relative;
 		z-index: 3;
 		display: block;
+	}
+}
+
+@keyframes busy {
+	from {
+		opacity: 0;
 	}
 }

@@ -40,7 +40,7 @@ the report is narrowed to; the answer is a `Report`, with everything on the page
 
 3. Delete `sample.ts`, and the call to `openSample`.
 
-If it throws, the page says that there was no answer and offers to try again, and the
+If it throws, the page says that it could not load and offers to try again, and the
 last report stays in view.
 
 Before the first there is `BLANK_REPORT`, in `data.ts`: a report like any other, with

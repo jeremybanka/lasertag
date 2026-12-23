@@ -9,7 +9,7 @@ import { signalViews } from "./state.ts"
 
 const LEVEL_COLOR = {
 	info: `var(--fg-color)`,
-	warn: `var(--color-warning)`,
+	warn: `var(--color-pest)`,
 	error: `var(--color-error)`,
 }
 

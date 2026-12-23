@@ -32,7 +32,7 @@ Two things stand out. The first is that the most recognizable parts of overlake,
 
 ## Questions with no answer
 
-A designer has to decide each of these, and for most of them nothing says how. They are in order of how often they would come up. The first two are settled, or partly so. Each of the others has a rule to argue with.
+A designer has to decide each of these, and for most of them nothing says how. They are in order of how often they would come up. The first four are settled, or partly so. Each of the others has a rule to argue with.
 
 ### 1. What does a page say when there is nothing to show?
 
@@ -59,25 +59,23 @@ Back is Escape, and it leaves what is open. That much is settled. No view or ope
 - **Back never undoes.** A record that was thrown out does not return because somebody went back.
 - **From a link, the two backs differ.** Escape goes to the list the record is in. The browser's own back goes to wherever the link was.
 
-### 4. What is dangerous, what is a warning, and what is neither?
+### 4. What is a danger, what is a pest, and what is neither?
 
 **Red is settled.** It is for what has gone wrong, and for what would be a catastrophe if it were neglected, so an urgent issue is red. Dispatch's mark for it is the example to follow: it is small, its shape says the same without the color, and it leaves the rest of the list alone.
 
-What earns yellow is not settled, and the templates differ:
+**Yellow is settled too.** It is for a pest: a chore that is meant to annoy somebody until it is done, and that is no danger if it is not. It was called a warning, which sounded like a smaller danger.
 
-| What it is         | Where      | Now            |
-| ------------------ | ---------- | -------------- |
-| an urgent issue    | Dispatch   | a red square   |
-| an issue past due  | Dispatch   | bold, no color |
-| none left in stock | Goods yard | red            |
-| few left in stock  | Goods yard | yellow         |
-| our server failed  | Signal box | red            |
-| a request refused  | Signal box | yellow         |
-| a slow request     | Signal box | yellow         |
+| What it is         | Where      | Which  |
+| ------------------ | ---------- | ------ |
+| an urgent issue    | Dispatch   | danger |
+| an issue past due  | Dispatch   | pest   |
+| none left in stock | Goods yard | danger |
+| few left in stock  | Goods yard | pest   |
+| our server failed  | Signal box | danger |
+| a request refused  | Signal box | pest   |
+| a slow request     | Signal box | pest   |
 
-Past due is the odd one: the book's own example has a late train in yellow. Green is defined, and no component or template uses it.
-
-> **Rule:** Yellow is about to go wrong, or is late.
+Green is defined, and no component or template uses it.
 
 ### 5. When is a change saved?
 

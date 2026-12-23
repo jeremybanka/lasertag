@@ -39,7 +39,7 @@ signal-row.class {
 
 		/* Not to be read: that it is there is all it says. */
 		&[data-of="warn"] {
-			color: color-mix(in oklab, var(--color-warning) 38%, transparent);
+			color: color-mix(in oklab, var(--color-pest) 38%, transparent);
 		}
 	}
 
@@ -102,11 +102,19 @@ signal-row.class {
 
 	&[data-fault="warn"] > b,
 	&[data-slow] > span[data-of="latency"] {
-		color: var(--color-warning);
+		color: color-mix(
+			in oklab,
+			var(--fg-color) var(--signal-ink, 0%),
+			var(--color-pest)
+		);
 	}
 
 	&[data-fault="error"] > b {
-		color: var(--color-error);
+		color: color-mix(
+			in oklab,
+			var(--fg-color) var(--signal-ink, 0%),
+			var(--color-error)
+		);
 	}
 
 	/* A phone's room: all but the path give way to it. */
@@ -127,6 +135,8 @@ signal-row.class {
 
 	&[data-cursor] {
 		--ink: var(--fg-color);
+		/* Red and yellow are for the page. On a darker ground they need some ink. */
+		--signal-ink: 25%;
 		background: var(--bg-soft-1);
 		box-shadow: inset var(--stroke) 0 0 var(--color-accent);
 
@@ -141,6 +151,7 @@ signal-row.class {
 	/* Open beside the list: barred and washed with the accent, as a selection. */
 	&[aria-selected="true"] {
 		--ink: var(--fg-color);
+		--signal-ink: 25%;
 		background: color-mix(in oklab, var(--color-accent) 20%, var(--bg-color));
 		box-shadow:
 			inset calc(var(--stroke) * 2) 0 0 var(--color-accent),

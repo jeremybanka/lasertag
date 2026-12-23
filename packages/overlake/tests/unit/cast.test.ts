@@ -18,8 +18,8 @@ import {
 	hueOf,
 	pictureGradeOf,
 	SIGNALS,
-	warningBeside,
-	WARNINGS,
+	pestBeside,
+	PESTS,
 } from "../../scripts/cast.ts"
 
 const ATMOSPHERES = SKY_CONDITIONS.flatMap((condition) =>
@@ -54,7 +54,7 @@ void describe(`casting a color in an atmosphere`, () => {
 			const grade = gradeOf(condition, daypart)
 			for (const [signal, mixed] of Object.entries({
 				...SIGNALS,
-				...WARNINGS,
+				...PESTS,
 			})) {
 				const shown = castSignal(mixed, grade)
 				const said = `${signal} in ${condition} ${daypart}: ${shown}`
@@ -65,15 +65,15 @@ void describe(`casting a color in an atmosphere`, () => {
 		}
 	})
 
-	void test(`a warning is halfway from yellow to orange, and not a red`, () => {
+	void test(`a pest is halfway from yellow to orange, and not a red`, () => {
 		const { yellow, orange, red } = chromata.true
-		const warning = hueOf(SIGNALS.warning)
+		const pest = hueOf(SIGNALS.pest)
 		const middle = (hueOf(yellow.hex) + hueOf(orange.hex)) / 2
-		assert.ok(apart(warning, middle) < 1, SIGNALS.warning)
-		assert.ok(apart(warning, hueOf(red.hex)) > 50, SIGNALS.warning)
+		assert.ok(apart(pest, middle) < 1, SIGNALS.pest)
+		assert.ok(apart(pest, hueOf(red.hex)) > 50, SIGNALS.pest)
 	})
 
-	void test(`a warning stands clear of every accent and of danger, in all twenty`, () => {
+	void test(`a pest stands clear of every accent and of danger, in all twenty`, () => {
 		const away = (one: string, other: string): number => {
 			const [a, b] = [toLab(parseHex(one)), toLab(parseHex(other))]
 			return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])
@@ -85,11 +85,11 @@ void describe(`casting a color in an atmosphere`, () => {
 				legible(castSignal(hex, grade), palette.page, 4.5)
 			for (const accent of ACCENT_NAMES) {
 				if (accent === `none`) continue
-				const warning = read(WARNINGS[warningBeside(accent)])
+				const pest = read(PESTS[pestBeside(accent)])
 				const { text } = accentIn(accent, palette, grade)
-				const said = `${accent} in ${condition} ${daypart}: ${warning}`
-				assert.ok(away(warning, text) > 0.045, `${said} by ${text}`)
-				assert.ok(away(warning, read(SIGNALS.danger)) > 0.07, said)
+				const said = `${accent} in ${condition} ${daypart}: ${pest}`
+				assert.ok(away(pest, text) > 0.045, `${said} by ${text}`)
+				assert.ok(away(pest, read(SIGNALS.danger)) > 0.07, said)
 			}
 		}
 	})

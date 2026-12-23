@@ -6,8 +6,8 @@ import { drawRows, useRecords, useRow } from "./record-list.ts"
 import { rowWindow } from "./row-window.ts"
 import { useRowEvents } from "./row-events.ts"
 
-/** How a cell's figure reads: softer, stronger, or in a warning color. */
-type Tone = `error` | `soft` | `strong` | `warn`
+/** How a cell's figure reads: softer, stronger, in red, or in the yellow of a pest. */
+type Tone = `error` | `soft` | `strong` | `pest`
 
 /** One column of a ledger. */
 export type LedgerColumn<Row> = {
