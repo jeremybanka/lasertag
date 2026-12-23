@@ -207,6 +207,11 @@ const OUTLINE = [
 				says: `How many choices there are decides the control.`,
 			},
 			{
+				id: `wrong`,
+				says: `A wrong value is stopped or explained. It is never quietly changed.`,
+				gap: `A date or a number typed past its limits is still moved inside them without a word.`,
+			},
+			{
 				id: `hand`,
 				says: `If a thing could be moved by hand, it can be.`,
 				gap: `Cards on Dispatch’s board, and tiles on Start, cannot.`,
@@ -295,6 +300,15 @@ const OUTLINE = [
 		title: `news`,
 		about: `What arrives while someone is reading.`,
 		rules: [
+			{
+				id: `structure`,
+				says: `The page is there at once, and what it is waiting for fills in.`,
+			},
+			{
+				id: `empty`,
+				says: `A place that is really empty says why.`,
+				gap: `A list of records cannot say that it is still asking. It says that there are none.`,
+			},
 			{
 				id: `arrives`,
 				says: `Nothing on the page moves because something else arrived.`,

@@ -2,6 +2,7 @@ import { ListPicker } from "../src/ListPicker.tsx"
 import { ListRow } from "../src/ListRow.tsx"
 import { PushButton } from "../src/PushButton.tsx"
 import { TextBlock } from "../src/TextBlock.tsx"
+import { TextBox } from "../src/TextBox.tsx"
 import { ToggleSwitch } from "../src/ToggleSwitch.tsx"
 import { BoardSketch } from "./BoardSketch.tsx"
 import { ButtonLine } from "./ButtonLine.tsx"
@@ -130,6 +131,27 @@ export const CONTROLS: ChapterText<`controls`> = {
 				draw: () => <ListPicker header="Ringer" items={[`On`, `Off`]} />,
 			},
 			except: `Several that can be chosen together are check boxes, however many there are.`,
+		},
+		wrong: {
+			why: [
+				`Somebody who typed 12 meant something by it. If it turns into 8 on its own, they will either not notice, or notice and not know why. Leave what they wrote, and say what is wrong with it.`,
+				`Better still is a wrong value that cannot be reached. A slider ends, a picker lists only the days there are, and a number being dragged stops at its limit. The person feels the stop, so there is nothing to explain.`,
+			],
+			well: {
+				see: `The 12 is still there to be corrected, and the reason is under it.`,
+				draw: () => (
+					<TextBox
+						header="Seats"
+						defaultValue="12"
+						invalid="This coach has 8 seats."
+					/>
+				),
+			},
+			badly: {
+				see: `12 was typed here too. Now it says 8, and four people have no seat.`,
+				draw: () => <TextBox header="Seats" defaultValue="8" />,
+			},
+			except: `Stop a value while a hand or a key is moving it. Once somebody has typed or pasted one, it is too late to stop, and it has to be explained.`,
 		},
 		hand: {
 			why: [

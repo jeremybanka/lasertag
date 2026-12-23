@@ -3,6 +3,7 @@ import { PushButton } from "../src/PushButton.tsx"
 import { TextBlock } from "../src/TextBlock.tsx"
 import { ButtonLine } from "./ButtonLine.tsx"
 import type { ChapterText } from "./chapters.ts"
+import { FillPlate } from "./FillPlate.tsx"
 import { NewsPlate } from "./NewsPlate.tsx"
 import { PagePlate } from "./PagePlate.tsx"
 import { RowSketch } from "./RowSketch.tsx"
@@ -20,6 +21,51 @@ export const NEWS: ChapterText<`news`> = {
 		`The one thing that stays the same is that somebody is reading. The news waits for them, and not the other way round.`,
 	],
 	rules: {
+		structure: {
+			why: [
+				`Most of a page is known before anything has been asked for: its name, its headings, its columns, its commands. Draw all of that at once. Only the values are missing, so only the values are blank.`,
+				`Push what is empty out to the edges like this, down to the single figure or line that has not come. Then nobody has to draw a skeleton of the page, because the page is its own. Nothing moves when the values arrive, and somebody can begin to read, or press, before they do.`,
+			],
+			well: {
+				see: `Show the figures. They go into places that were waiting for them.`,
+				draw: () => <FillPlate structured />,
+			},
+			badly: {
+				see: `The same three figures. Until they come there is no page, and then there is all of it.`,
+				draw: () => <FillPlate structured={false} />,
+			},
+			except: `Something not known yet must not look like an answer. Its place holds a dash, and never a nought.`,
+			kept: `useLoadable, in atom.io, takes a value to stand in until the first one comes. While it asks again it gives the last one, and says that it is loading.`,
+		},
+		empty: {
+			why: [
+				`This should be rare. If the page is there at once, and each place is blank only until its value comes, what is left is the place that has its answer, and the answer is nothing.`,
+				`There may be none yet, none that match, or none left to do. Or it could not be asked. These look the same and mean very different things, and one of them is good news. Say which it is, and what to do next if there is something.`,
+			],
+			well: {
+				see: `The page is still a page. One line, where the letters would be, says why there are none.`,
+				draw: () => (
+					<>
+						<TextBlock variant="title-3">letters from Kofi</TextBlock>
+						<TextBlock variant="subtle">
+							None match “winter”. There are 12 without it.
+						</TextBlock>
+						<ButtonLine>
+							<PushButton>clear search</PushButton>
+						</ButtonLine>
+					</>
+				),
+			},
+			badly: {
+				see: `Did Kofi never write, or is it the search, or is it broken?`,
+				draw: () => (
+					<>
+						<TextBlock variant="title-3">letters from Kofi</TextBlock>
+						<TextBlock variant="subtle">No letters.</TextBlock>
+					</>
+				),
+			},
+		},
 		arrives: {
 			why: [
 				`Reading is a place on the page. If the page moves, the reader has to find that place again, and if more keeps coming they never do.`,

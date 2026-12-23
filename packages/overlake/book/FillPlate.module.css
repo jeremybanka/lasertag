@@ -1,0 +1,33 @@
+/* cspell:ignore nums */
+fill-plate.class {
+	display: grid;
+	gap: var(--space-2);
+
+	> fill-page {
+		display: grid;
+		align-items: center;
+		min-height: calc(76 * var(--rpx));
+
+		> dl {
+			display: grid;
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			gap: var(--space-2);
+			margin: 0;
+
+			> div {
+				> dt {
+					font-size: var(--font-size-small);
+					font-weight: var(--font-weight-small);
+				}
+
+				> dd {
+					margin: 0;
+					font-size: calc(32 * var(--rpx));
+					font-variant-numeric: tabular-nums;
+					font-weight: var(--font-weight-large);
+					line-height: 1.2;
+				}
+			}
+		}
+	}
+}

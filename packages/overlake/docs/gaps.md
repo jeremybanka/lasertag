@@ -32,25 +32,34 @@ Two things stand out. The first is that the most recognizable parts of overlake,
 
 ## Questions with no answer
 
-A designer has to decide each of these, and nothing says how. They are in order of how often they would come up. Each has a rule to argue with.
+A designer has to decide each of these, and for most of them nothing says how. They are in order of how often they would come up. The first two are settled, or partly so. Each of the others has a rule to argue with.
 
 ### 1. What does a page say when there is nothing to show?
 
-There are six reasons for an empty page: it has not asked, it is asking, there are none, none match, all are done, or it could not ask. We have one line, in the README: an empty view "says so in a subtle sentence". A record list says "No issues yet" while the issues are still on their way. Only Ridership shows that it is asking, or that it failed.
+**Settled**, as two rules of the book. The page is there at once, and what it is waiting for fills in, so that a page is its own loading skeleton. A place that is really empty, which should be rare, says why.
 
-> **Rule:** An empty page says why it is empty.
+Ridership does this: its figures are dashes until they come, and its last report stays while the next is asked for. The other templates are handed all their records at once, and have never had to. A list of records has no way to be told that it is still asking, so it would say "No issues yet" in the meantime.
 
 ### 2. How does a form behave?
 
-The book says which control to use, and stops there. Nothing says what is required, when a value is checked, where the save button goes, or what Enter does. A wrong value gets two answers: a text box explains it in red, and a date or a number that is out of range is moved into it without a word.
+**Settled in part.** A wrong value is stopped or explained, and is never quietly changed. It is stopped where a hand or a key is moving it, and explained where it was typed. A date and a number that are typed past their limits are still moved inside them without a word.
 
-> **Rule:** A wrong value is kept and explained, never quietly changed.
+Nothing says yet what is required, when a value is checked, where the save button goes, or what Enter does.
 
 ### 3. How far does back go?
 
-Back is Escape, and it leaves what is open. That much is settled. No view or open record has an address, so none can be linked to or reopened. On a phone, opening a record covers the list but gives the browser nothing to go back to, so the back button leaves the application. **Tried**, in Dispatch. The guide says what a turnstile is for, and no template has one.
+Back is Escape, and it leaves what is open. That much is settled. No view or open record has an address, so none can be linked to or reopened. On a phone, opening a record covers the list but gives the browser nothing to go back to, so the back button leaves the application. **Tried**, in Dispatch.
 
-> **Rule:** Whatever can be opened has an address, and back closes the last thing opened.
+An address and a step back are two things, and need two answers. If every open record were a step, somebody who read down a list with `j` would press back forty times to leave it.
+
+- **The address says where you are.** It has the view, its filters and the open record in it, and is kept right without adding a step.
+- **A step back is added only when what you were looking at is covered.** The book has this distinction already, in motion: deeper is a turnstile, sideways is a pivot. Deeper adds a step, and sideways does not.
+- **So the same act can differ by width.** On a phone a record covers the list, and back returns to it. On a desk the record opens beside the list, nothing is covered, and there is no step. The next record takes the place of the last in both.
+- **What only floats has no address.** A palette, a menu or a question is closed by back, and cannot be linked to.
+- **Back never undoes.** A record that was thrown out does not return because somebody went back.
+- **From a link, the two backs differ.** Escape goes to the list the record is in. The browser's own back goes to wherever the link was.
+
+> **Rule:** Going deeper can be gone back from. Going sideways only changes the address.
 
 ### 4. What is dangerous, what is a warning, and what is neither?
 
@@ -155,6 +164,6 @@ Beyond the gaps the book admits to:
 
 1. Write the pages on sigils, windows and tiles. Most of it is decided.
 2. Settle the two older guides. Fold the style guide into the book, and cut `principles.md` down to numbers that are true. That ends most of the disagreements at once.
-3. Write what a page says when it is empty, how a form behaves, and how far back goes. Every application meets all three.
+3. Settle how far back goes, and the rest of how a form behaves. Let a list of records say that it is still asking.
 4. Add the page on charts and tables, and the lists of icons and of words.
 5. Look at it with a screen reader and in high contrast before writing that part. It would be guesswork now.
