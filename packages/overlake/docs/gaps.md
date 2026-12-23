@@ -36,9 +36,9 @@ A designer has to decide each of these, and for most of them nothing says how. T
 
 ### 1. What does a page say when there is nothing to show?
 
-**Settled**, as two rules of the book. The page is there at once, and what it is waiting for fills in, so that a page is its own loading skeleton. A place that is really empty, which should be rare, says why.
+**Settled**, as two rules of the book. The page is whole from the start: a fallback of the right type stands in for whatever has not come, and is drawn faint until the real value takes its place. A place that is really empty, which should be rare, says why.
 
-Ridership does this: its figures are dashes until they come, and its last report stays while the next is asked for. The other templates are handed all their records at once, and have never had to. A list of records has no way to be told that it is still asking, so it would say "No issues yet" in the meantime.
+Ridership does this, from a blank report. The other templates are handed all their records at once, and have never had to. A list of records has no way to be told that it is still asking, so it would say "No issues yet" in the meantime.
 
 ### 2. How does a form behave?
 
@@ -50,7 +50,7 @@ Nothing says yet what is required, when a value is checked, where the save butto
 
 Back is Escape, and it leaves what is open. That much is settled. No view or open record has an address, so none can be linked to or reopened. On a phone, opening a record covers the list but gives the browser nothing to go back to, so the back button leaves the application. **Tried**, in Dispatch.
 
-An address and a step back are two things, and need two answers. If every open record were a step, somebody who read down a list with `j` would press back forty times to leave it.
+**Settled**, as a rule of the book: deeper is a step to come back from, and sideways is not. None of it is built. An address and a step back are two things, and need two answers. If every open record were a step, somebody who read down a list with `j` would press back forty times to leave it.
 
 - **The address says where you are.** It has the view, its filters and the open record in it, and is kept right without adding a step.
 - **A step back is added only when what you were looking at is covered.** The book has this distinction already, in motion: deeper is a turnstile, sideways is a pivot. Deeper adds a step, and sideways does not.
@@ -59,11 +59,11 @@ An address and a step back are two things, and need two answers. If every open r
 - **Back never undoes.** A record that was thrown out does not return because somebody went back.
 - **From a link, the two backs differ.** Escape goes to the list the record is in. The browser's own back goes to wherever the link was.
 
-> **Rule:** Going deeper can be gone back from. Going sideways only changes the address.
-
 ### 4. What is dangerous, what is a warning, and what is neither?
 
-Red and yellow now mean something. Which everyday things earn them is not settled, and the templates differ:
+**Red is settled.** It is for what has gone wrong, and for what would be a catastrophe if it were neglected, so an urgent issue is red. Dispatch's mark for it is the example to follow: it is small, its shape says the same without the color, and it leaves the rest of the list alone.
+
+What earns yellow is not settled, and the templates differ:
 
 | What it is         | Where      | Now            |
 | ------------------ | ---------- | -------------- |
@@ -75,9 +75,9 @@ Red and yellow now mean something. Which everyday things earn them is not settle
 | a request refused  | Signal box | yellow         |
 | a slow request     | Signal box | yellow         |
 
-Urgent is the odd one. It is important, and nothing is wrong yet. Past due is the other: the book's own example has a late train in yellow. Green is defined, and no component or template uses it.
+Past due is the odd one: the book's own example has a late train in yellow. Green is defined, and no component or template uses it.
 
-> **Rule:** Red has gone wrong, or will be lost. Yellow is about to go wrong, or is late. Importance is not a color.
+> **Rule:** Yellow is about to go wrong, or is late.
 
 ### 5. When is a change saved?
 

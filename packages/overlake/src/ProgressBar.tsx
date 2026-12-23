@@ -5,7 +5,8 @@ import css from "./ProgressBar.module.css"
 /**
  * Progress. With a `value` it is a thin accent line growing across its track.
  * Without one it is indeterminate: five dots that cross the page, bunching in
- * the middle. This is the library's spinner and its loading skeleton.
+ * the middle. This is the library's spinner. Where what is
+ * coming has a place on the page, `LoadingText` holds it instead.
  *
  * `captioned` writes the label over the bar, and how far along it is at the
  * bar's end. `stopped` says the work is not going on: `paused` greys the

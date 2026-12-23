@@ -1,4 +1,5 @@
 import type { SpaElement } from "@atom.io/spa"
+import { LoadingText } from "overlake"
 
 import css from "./RideBreakdown.module.css"
 
@@ -15,6 +16,12 @@ export function RideBreakdown(props: {
 	rows: readonly { name: string; value: number }[]
 	chosen: string | undefined
 	total: number
+	/** These are only holding the place of what was asked for. */
+	loading: boolean
+	/** They are made up: there is nothing to press. */
+	blank: boolean
+	/** What was asked for is not coming. */
+	stopped: boolean
 	onPick: (name: string) => void
 }): SpaElement {
 	const most = (): number => Math.max(1, ...props.rows.map((row) => row.value))
@@ -28,23 +35,38 @@ export function RideBreakdown(props: {
 							type="button"
 							data-content=""
 							tabIndex={-1}
+							disabled={props.blank}
 							aria-pressed={props.chosen === row.name}
 							title={
-								props.chosen === row.name
-									? `let go of ${row.name}`
-									: `only ${row.name}`
+								props.blank
+									? undefined
+									: props.chosen === row.name
+										? `let go of ${row.name}`
+										: `only ${row.name}`
 							}
 							style={{ "--share": row.value / most() }}
 							onClick={() => {
 								props.onPick(row.name)
 							}}
 						>
-							<span>{row.name}</span>
-							<b>{Math.round(row.value).toLocaleString(`en-GB`)}</b>
+							<span>
+								<LoadingText
+									loading={props.loading}
+									look={props.blank ? `bars` : `faint`}
+									stopped={props.stopped}
+								>
+									{row.name}
+								</LoadingText>
+							</span>
+							<b>
+								<LoadingText loading={props.loading}>
+									{Math.round(row.value).toLocaleString(`en-GB`)}
+								</LoadingText>
+							</b>
 							<small>
-								{props.total === 0
-									? ``
-									: `${Math.round((row.value / props.total) * 100)}%`}
+								<LoadingText loading={props.loading}>
+									{`${Math.round((row.value / (props.total || 1)) * 100)}%`}
+								</LoadingText>
 							</small>
 						</button>
 					</li>

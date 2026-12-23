@@ -23,23 +23,23 @@ export const NEWS: ChapterText<`news`> = {
 	rules: {
 		structure: {
 			why: [
-				`Most of a page is known before anything has been asked for: its name, its headings, its columns, its commands. Draw all of that at once. Only the values are missing, so only the values are blank.`,
-				`Push what is empty out to the edges like this, down to the single figure or line that has not come. Then nobody has to draw a skeleton of the page, because the page is its own. Nothing moves when the values arrive, and somebody can begin to read, or press, before they do.`,
+				`Most of a page is known before anything has been asked for: its name, its headings, its columns, its commands. Draw all of that at once.`,
+				`Then draw the rest as well, with something standing in for it: a faint 0.0 or a dash for a figure, and faint bars, gently pulsing, where there will be words. What stands in is made up, but it is the same kind of thing as what is coming, so the page lays itself out as if it had everything. Nothing appears, and nothing moves. The real value takes the place that was held for it.`,
 			],
 			well: {
-				see: `Show the figures. They go into places that were waiting for them.`,
-				draw: () => <FillPlate structured />,
+				see: `Every place is held already. Load it, and only the ink changes.`,
+				draw: () => <FillPlate held />,
 			},
 			badly: {
-				see: `The same three figures. Until they come there is no page, and then there is all of it.`,
-				draw: () => <FillPlate structured={false} />,
+				see: `Nothing holds a place for what is coming. Load it, and it comes from nowhere and pushes the button down.`,
+				draw: () => <FillPlate held={false} />,
 			},
-			except: `Something not known yet must not look like an answer. Its place holds a dash, and never a nought.`,
-			kept: `useLoadable, in atom.io, takes a value to stand in until the first one comes. While it asks again it gives the last one, and says that it is loading.`,
+			except: `What stands in must never pass for an answer. It is faint, it is not read aloud, and it cannot be pressed. If there is an older answer, that can stand in instead, and it is as faint.`,
+			kept: `The fallback of useLoadable, in atom.io, is what stands in: made-up data of the right type, drawn like any other. Its loading says when to draw it faint, and LoadingText does, as faint type or as bars.`,
 		},
 		empty: {
 			why: [
-				`This should be rare. If the page is there at once, and each place is blank only until its value comes, what is left is the place that has its answer, and the answer is nothing.`,
+				`This should be rare. If the page is whole from the start, with something standing in each place until its value comes, what is left is the place that has its answer, and the answer is nothing.`,
 				`There may be none yet, none that match, or none left to do. Or it could not be asked. These look the same and mean very different things, and one of them is good news. Say which it is, and what to do next if there is something.`,
 			],
 			well: {

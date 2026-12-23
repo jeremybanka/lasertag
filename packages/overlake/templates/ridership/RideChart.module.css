@@ -7,6 +7,20 @@ ride-chart.class {
 	/* cspell:ignore nums */
 	font-variant-numeric: tabular-nums;
 
+	/* Only holding the place of what was asked for: drawn the same, but faint. */
+	> chart-plot > svg,
+	> chart-plot > small,
+	> chart-labels > small {
+		transition: opacity 150ms;
+	}
+
+	&[data-loading] > chart-plot > svg,
+	&[data-loading] > chart-plot > small,
+	&[data-loading] > chart-labels > small {
+		opacity: 0.35;
+		transition-delay: 150ms;
+	}
+
 	/* What the chart is of, or what the point being read says. */
 	> p {
 		margin: 0 0 var(--space-half);

@@ -6,7 +6,14 @@ import css from "./RideBoard.module.css"
 import { RideBreakdown } from "./RideBreakdown.tsx"
 import { RideChart } from "./RideChart.tsx"
 import { RideFigures } from "./RideFigures.tsx"
-import { narrowTo, reportAtom, rideViews } from "./state.ts"
+import {
+	narrowTo,
+	reportAtom,
+	reportBlankSelector,
+	reportLoadingSelector,
+	reportStandingAtom,
+	rideViews,
+} from "./state.ts"
 
 /**
  * The report: the figures, the chart under them, and the three breakdowns.
@@ -18,9 +25,15 @@ import { narrowTo, reportAtom, rideViews } from "./state.ts"
  */
 export function RideBoard(): SpaElement {
 	const getReport = useGetter(reportAtom)
+	const getStanding = useGetter(reportStandingAtom)
+	const isLoading = useGetter(reportLoadingSelector)
+	const isBlank = useGetter(reportBlankSelector)
 	const getFilters = useGetter(rideViews.filters)
 	return (
-		<ride-board class={css.class}>
+		<ride-board
+			class={css.class}
+			aria-busy={getStanding() === `asked` ? `true` : undefined}
+		>
 			<board-head>
 				<RideFigures />
 				<RideChart />
@@ -30,9 +43,12 @@ export function RideBoard(): SpaElement {
 					<RideBreakdown
 						key={part}
 						title={PARTS[part]}
-						rows={getReport()?.parts[part] ?? []}
+						rows={getReport().parts[part]}
 						chosen={getFilters()[part]}
-						total={getReport()?.figures.journeys.now ?? 0}
+						total={getReport().figures.journeys.now}
+						loading={isLoading()}
+						blank={isBlank()}
+						stopped={getStanding() === `failed`}
 						onPick={(name) => {
 							narrowTo(part, name)
 						}}

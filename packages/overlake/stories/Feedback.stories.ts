@@ -2,6 +2,7 @@ import type { Meta } from "@storybook/html-vite"
 
 import {
 	ContextMenuDemo,
+	LoadingTextDemo,
 	MessageBoxDemo,
 	Progress,
 	StatusBarDemo,
@@ -13,6 +14,7 @@ const meta: Meta = { title: "Feedback" }
 export default meta
 
 export const ProgressBars = stage(Progress)
+export const LoadingTexts = stage(LoadingTextDemo)
 export const StatusBars = stage(StatusBarDemo)
 export const MessageBoxes = stage(MessageBoxDemo)
 export const Toasts = stage(ToastDemo)

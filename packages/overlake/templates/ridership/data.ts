@@ -102,6 +102,38 @@ export type Report = {
 	parts: Readonly<Record<Part, { name: string; value: number }[]>>
 }
 
+const each = <T>(value: T): Record<Metric, T> => ({
+	journeys: value,
+	riders: value,
+	minutes: value,
+	"on time": value,
+})
+/** Seven rows of nothing. Only the length of a name is seen, as a bar. */
+const BLANK_ROWS = [
+	`a long name`,
+	`a name`,
+	`a longer name`,
+	`a short one`,
+	`the longest name`,
+	`one name`,
+	`another name`,
+].map((name) => ({ name, value: 0 }))
+const BLANK_POINTS = Array.from({ length: 30 }, () => ({
+	label: `–`,
+	value: 0,
+}))
+
+/**
+ * What stands in for a report until the first one comes. It is a report like any
+ * other, so nothing that draws one has to ask whether there is one.
+ */
+export const BLANK_REPORT: Report & { range: Range } = {
+	range: `30 days`,
+	charts: each({ now: BLANK_POINTS, before: [] }),
+	figures: each({ now: 0, before: 0 }),
+	parts: { line: BLANK_ROWS, station: BLANK_ROWS, ticket: BLANK_ROWS },
+}
+
 /** A count: short, in thousands past ten thousand. */
 function thousands(value: number): string {
 	if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(2)}m`

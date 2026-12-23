@@ -44,7 +44,13 @@ const GROUPS: Readonly<Record<string, readonly string[]>> = {
 		`PickerField`,
 		`PickerPage`,
 	],
-	Feedback: [`ProgressBar`, `MessageBox`, `ToastBanner`, `ContextMenu`],
+	Feedback: [
+		`ProgressBar`,
+		`LoadingText`,
+		`MessageBox`,
+		`ToastBanner`,
+		`ContextMenu`,
+	],
 	Lists: [
 		`ListRow`,
 		`LongList`,

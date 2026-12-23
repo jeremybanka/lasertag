@@ -5,6 +5,7 @@ import { ContextMenu } from "../src/ContextMenu.tsx"
 import { ListRow } from "../src/ListRow.tsx"
 import { MessageBox } from "../src/MessageBox.tsx"
 import { PageHeader } from "../src/PageHeader.tsx"
+import { LoadingText } from "../src/LoadingText.tsx"
 import { ProgressBar } from "../src/ProgressBar.tsx"
 import { PushButton } from "../src/PushButton.tsx"
 import { raiseToast, toastAtom } from "../src/state/toast.ts"
@@ -43,6 +44,43 @@ export function Progress(): SpaElement {
 				captioned
 				stopped="failed"
 			/>
+		</demo-page>
+	)
+}
+
+/** What holds the place of text on its way, beside the text itself. */
+export function LoadingTextDemo(): SpaElement {
+	const letter = `The winter timetable begins on Sunday. Night trains leave a quarter of an hour later than they did, and the Quayside line has two more.`
+	return (
+		<demo-page>
+			<PageGround />
+			<PageHeader application="Feedback" title="loading text" />
+			<TextBlock variant="subtle">
+				A figure: the fallback, and the real one
+			</TextBlock>
+			<TextBlock variant="title-1">
+				<LoadingText loading>0.0</LoadingText>
+			</TextBlock>
+			<TextBlock variant="title-1">
+				<LoadingText loading={false}>91.4</LoadingText>
+			</TextBlock>
+			<TextBlock variant="subtle">Words, as bars</TextBlock>
+			<TextBlock>
+				<LoadingText loading look="bars">
+					{letter}
+				</LoadingText>
+			</TextBlock>
+			<TextBlock>
+				<LoadingText loading={false} look="bars">
+					{letter}
+				</LoadingText>
+			</TextBlock>
+			<TextBlock variant="subtle">Not coming: the bars are still</TextBlock>
+			<TextBlock>
+				<LoadingText loading look="bars" stopped>
+					{letter}
+				</LoadingText>
+			</TextBlock>
 		</demo-page>
 	)
 }

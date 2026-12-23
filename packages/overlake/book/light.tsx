@@ -5,6 +5,7 @@ import { TextBox } from "../src/TextBox.tsx"
 import { ToggleSwitch } from "../src/ToggleSwitch.tsx"
 import { ButtonLine } from "./ButtonLine.tsx"
 import type { ChapterText } from "./chapters.ts"
+import { IssueSketch } from "./IssueSketch.tsx"
 import { PhotoPlate } from "./PhotoPlate.tsx"
 import type { SketchedRow } from "./RowSketch.tsx"
 import { RowSketch } from "./RowSketch.tsx"
@@ -89,36 +90,18 @@ export const LIGHT: ChapterText<`light`> = {
 		},
 		red: {
 			why: [
-				`Something is wrong, or is about to be lost. An error is one kind of danger, and a button that deletes for good is another.`,
-				`Red is seen before anything else on a page. If it always means danger, someone who sees none can stop looking.`,
+				`Something has gone wrong, or will if it is neglected. An error is one kind of danger, and a button that deletes for good is another. So is an urgent issue: nothing may be broken yet, but leaving it would be a catastrophe.`,
+				`Red is seen before anything else on a page. So give it to the smallest thing that can carry it, and let a shape or a word say the same, for somebody who cannot tell red from black.`,
 			],
 			well: {
-				see: `An error. One time cannot be right, and it is the only red thing here.`,
-				draw: () => (
-					<>
-						<TextBox header="Leaves" value="23:15" />
-						<TextBox
-							header="Arrives"
-							value="25:40"
-							invalid="A day has 24 hours."
-						/>
-					</>
-				),
+				see: `One small red square. It is also the only solid one, so its shape says urgent as well, and the rest of the list can still be read.`,
+				draw: () => <IssueSketch />,
 			},
 			badly: {
-				see: `The same page, with a red heading. There are two alarms now, and one is false.`,
-				draw: () => (
-					<>
-						<WrongText fault="red">Tonight only</WrongText>
-						<TextBox header="Leaves" value="23:15" />
-						<TextBox
-							header="Arrives"
-							value="25:40"
-							invalid="A day has 24 hours."
-						/>
-					</>
-				),
+				see: `The whole row is red, and louder than everything around it. Its mark is the same as the next one’s, so without the color nothing says urgent.`,
+				draw: () => <IssueSketch loud />,
 			},
+			except: `What is important is not always in danger. High priority is three black bars.`,
 			kept: `Errors take the color of danger, and so does the danger variant of PushButton, for what cannot be undone. Red is not among the accents. Pink is as near as they go.`,
 		},
 		yellow: {

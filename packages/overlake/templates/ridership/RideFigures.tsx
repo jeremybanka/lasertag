@@ -1,11 +1,13 @@
 import type { SpaElement } from "@atom.io/spa"
 import { useGetter, useSetter } from "@atom.io/spa"
+import { LoadingText } from "overlake"
 import { useFigures } from "overlake/desk"
 
 import { METRIC_NAMES, METRICS, TITLE } from "./data.ts"
 import css from "./RideFigures.module.css"
 import {
 	reportAtom,
+	reportLoadingSelector,
 	RIDE_HOTBAR,
 	rideCompareSelector,
 	rideMetricAtom,
@@ -20,12 +22,12 @@ import {
 export function RideFigures(): SpaElement {
 	const keyOf = useFigures(TITLE, RIDE_HOTBAR)
 	const getReport = useGetter(reportAtom)
+	const isLoading = useGetter(reportLoadingSelector)
 	const figures = () =>
 		METRIC_NAMES.map((metric) => ({
 			metric,
 			...METRICS[metric],
-			/** Nothing, until the first report comes. */
-			values: getReport()?.figures[metric],
+			values: getReport().figures[metric],
 			/** The key that charts it, while that is what is pinned there. */
 			key: keyOf(`chart:${metric}`),
 		}))
@@ -56,12 +58,16 @@ export function RideFigures(): SpaElement {
 						{figure.label}
 					</small>
 					<b>
-						{figure.values === undefined ? `–` : figure.say(figure.values.now)}
+						<LoadingText loading={isLoading()}>
+							{figure.say(figure.values.now)}
+						</LoadingText>
 					</b>
 					<span>
-						{getCompare() && figure.values !== undefined
-							? figure.change(figure.values.now, figure.values.before)
-							: ``}
+						<LoadingText loading={isLoading()}>
+							{getCompare()
+								? figure.change(figure.values.now, figure.values.before)
+								: ``}
+						</LoadingText>
 					</span>
 				</button>
 			))}

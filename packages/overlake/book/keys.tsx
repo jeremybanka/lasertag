@@ -6,6 +6,7 @@ import { TextBlock } from "../src/TextBlock.tsx"
 import { TextBox } from "../src/TextBox.tsx"
 import { BarSketch } from "./BarSketch.tsx"
 import { ButtonLine } from "./ButtonLine.tsx"
+import { BackPlate } from "./BackPlate.tsx"
 import type { ChapterText } from "./chapters.ts"
 import { PhoneSketch } from "./PhoneSketch.tsx"
 
@@ -83,6 +84,21 @@ export const KEYS: ChapterText<`keys`> = {
 			},
 			except: `On a phone, back is the phone’s own.`,
 			kept: `undo and back are roles that a command can have, each with its own key. An application that puts Escape or z on anything else does not start.`,
+		},
+		deeper: {
+			why: [
+				`Opening a letter over a list goes deeper. The list is covered, and back comes out to it. Turning to the next letter goes sideways, and so does turning to another view. If each of those were a step too, somebody who had read forty letters would press back forty times to get out.`,
+				`It is the difference that motion shows, where deeper is a turnstile and sideways is a pivot. If you are not sure which it is, ask whether what they were looking at has been covered.`,
+			],
+			well: {
+				see: `Open a letter, go on to the next two, and press back once. You are out.`,
+				draw: () => <BackPlate retraces={false} />,
+			},
+			badly: {
+				see: `Do the same here. Back goes through every letter again on its way out.`,
+				draw: () => <BackPlate retraces />,
+			},
+			except: `On a desk a record opens beside its list and covers nothing, so the browser’s own back has no step to take. Escape still closes it.`,
 		},
 		button: {
 			why: [

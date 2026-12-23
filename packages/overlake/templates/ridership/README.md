@@ -41,7 +41,15 @@ the report is narrowed to; the answer is a `Report`, with everything on the page
 3. Delete `sample.ts`, and the call to `openSample`.
 
 If it throws, the page says that there was no answer and offers to try again, and the
-last report stays in view. Before the first there are no figures, only dashes.
+last report stays in view.
+
+Before the first there is `BLANK_REPORT`, in `data.ts`: a report like any other, with
+nothing true in it. The page is laid out from it, so that it has its shape from the start and
+nothing moves when the real one comes. While a report is on its way, whatever holds its
+place is faint, and `reportLoadingSelector` says when that is. Give `BLANK_ROWS` about as
+many rows as your lists have, or on a phone, where they are one under another, the lower
+ones will move. If you change what is in a
+`Report`, the blank one no longer compiles until you have changed that too.
 
 `divisionsAtom` is what the filters offer. If only your server knows the names, set it
 from the first report that is not narrowed. If you know how many are riding now, keep

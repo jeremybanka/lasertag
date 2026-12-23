@@ -285,7 +285,8 @@ Three colors say how something is. Each sky has its own of each, as near the
 color itself as reads on that sky's page as text does:
 
 - **Danger is red**, `--color-danger`: something is wrong, or is about to be
-  lost. An error is one kind of danger, so `--color-error` is the same color.
+  lost. An error is one kind of danger, so `--color-error` is the same color. An urgent issue is danger as well: neglecting it would be
+  a catastrophe. What is only important is not.
 - **A warning is yellow**, `--color-warning`: something may go wrong, or has
   gone a little wrong and can wait. It is a quarter tone, halfway between the
   Colorclock's yellow and its orange. Yellow is not kept for warnings, as red
@@ -487,6 +488,12 @@ millisecond. Nothing is hidden; it just arrives.
   screen, never a card in the middle of it.
 - **A list picker** opens in place and pushes the page down. One with more
   than five items opens a sheet, as the date and time pickers do.
+- **What is loading** is drawn from its first moment, from a fallback: made-up
+  data of the right type, handled like any other. While it is loading it is
+  faint, a "0.0" or a dash, or a gently pulsing bar for each line of words.
+  Nothing appears and nothing moves; the real value takes the place that was held
+  for it. `LoadingText` draws both. It is not read aloud, and nothing made up can
+  be pressed.
 - **Progress** of unknown length is five dots crossing the top of the page,
   not a spinner.
 - **Chrome is not text.** Anything you press, drag or hold, and the marks and

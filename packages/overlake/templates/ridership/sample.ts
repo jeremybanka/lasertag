@@ -42,7 +42,7 @@ export function openSample(range?: Range): () => void {
 }
 
 /** The report a question asks for. */
-function reportOf({ range, only }: Question): Report {
+export function reportOf({ range, only }: Question): Report {
 	const charts = {} as Record<Metric, { now: Point[]; before: Point[] }>
 	const figures = {} as Record<Metric, { now: number; before: number }>
 	for (const metric of METRIC_NAMES) {

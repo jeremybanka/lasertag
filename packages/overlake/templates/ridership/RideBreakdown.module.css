@@ -65,7 +65,11 @@ ride-breakdown.class {
 				text-align: end;
 			}
 
-			&:hover {
+			&:disabled {
+				cursor: default;
+			}
+
+			&:hover:enabled {
 				color: var(--fg-color);
 				box-shadow: inset var(--stroke) 0 0 var(--color-accent);
 			}

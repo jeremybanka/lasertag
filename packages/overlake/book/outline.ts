@@ -258,7 +258,11 @@ const OUTLINE = [
 			{
 				id: `back`,
 				says: `Undo, back and no are three things.`,
-				gap: `On a phone with a record open, the phone’s own back leaves the application.`,
+			},
+			{
+				id: `deeper`,
+				says: `Deeper is a step to come back from. Sideways is not.`,
+				gap: `Nothing has an address yet. On a phone with a record open, the phone’s own back leaves the application.`,
 			},
 			{
 				id: `button`,
@@ -302,7 +306,7 @@ const OUTLINE = [
 		rules: [
 			{
 				id: `structure`,
-				says: `The page is there at once, and what it is waiting for fills in.`,
+				says: `The page is whole from the start. What is real takes the place of what is faint.`,
 			},
 			{
 				id: `empty`,

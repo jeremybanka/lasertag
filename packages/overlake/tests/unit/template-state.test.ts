@@ -234,7 +234,7 @@ test(`a report that comes too late is not shown`, async () => {
 	const figures = each({ now: 0, before: 0 })
 	const answers: ((name: string) => void)[] = []
 	const shown = (): string | undefined =>
-		getState(ride.reportAtom)?.parts.line[0]?.name
+		getState(ride.reportAtom).parts.line[0]?.name
 	ride.rideViews.reset(`today`)
 	ride.openReports(
 		() =>
@@ -246,6 +246,10 @@ test(`a report that comes too late is not shown`, async () => {
 			}),
 	)
 	assert.equal(getState(ride.reportStandingAtom), `asked`)
+	// Until one comes the page is drawn from a blank one, which is not to be read.
+	assert.equal(getState(ride.reportBlankSelector), true)
+	ride.stepReading(1)
+	assert.equal(getState(ride.rideReadingAtom), undefined)
 	ride.rideViews.show(`year`)
 	// Comparing asks for nothing: the report has the range before as well.
 	ride.compare()
@@ -254,6 +258,7 @@ test(`a report that comes too late is not shown`, async () => {
 	await new Promise(setImmediate)
 	assert.equal(shown(), `the year's`)
 	assert.equal(getState(ride.reportStandingAtom), `here`)
+	assert.equal(getState(ride.reportLoadingSelector), false)
 	answers[0]!(`today's`)
 	await new Promise(setImmediate)
 	assert.equal(shown(), `the year's`)
@@ -268,6 +273,7 @@ test(`a report that does not come can be asked for again`, async (context) => {
 	})
 	await new Promise(setImmediate)
 	assert.equal(getState(ride.reportStandingAtom), `failed`)
+	assert.equal(getState(ride.reportLoadingSelector), true)
 	ride.askAgain()
 	await new Promise(setImmediate)
 	assert.equal(asked, 2)

@@ -307,7 +307,7 @@ orange and green are left out, being danger, near to a warning, and success.
 | Tiles                            | `StartTile`, `LiveTile`, `TileGrid`                                                                                                                                                                                                                                                               |
 | Navigation                       | `TurnstileView`, `FeatherGroup`, `PivotView`, `PanoramaView`, `PanoramaItem`, `AppBar`, `StatusBar`                                                                                                                                                                                               |
 | Controls                         | `PushButton`, `IconButton`, `LinkButton`, `TextBox`, `AutoCompleteBox`, `CheckBox`, `RadioButton`, `ToggleSwitch`, `RangeSlider`, `StarRating`, `ListPicker`, `DatePicker`, `TimePicker`, `TimeSpanPicker`, `RecurringDaysPicker`, `LoopingSelector`, `AccentPicker`, `PickerField`, `PickerPage` |
-| Feedback                         | `ProgressBar`, `MessageBox`, `ToastBanner`, `ContextMenu`                                                                                                                                                                                                                                         |
+| Feedback                         | `ProgressBar`, `LoadingText`, `MessageBox`, `ToastBanner`, `ContextMenu`                                                                                                                                                                                                                          |
 | Lists                            | `ListRow`, `LongList`, `MultiselectList`, `GroupHeader`, `ExpanderView`, `CountBadge`, `ContactAvatar`                                                                                                                                                                                            |
 | Data                             | `DataTable`, `DataChart`                                                                                                                                                                                                                                                                          |
 | An application (`overlake/desk`) | `DeskFrame`, `FrameColumn`, `LedgerTable`, `RecordSheet`, `FilterLine`, `SigilName`                                                                                                                                                                                                               |
@@ -326,7 +326,7 @@ Sizes are exact minified and level-9 gzip JavaScript byte counts. Declarations, 
 
 | Import                 | Minified JS |  Gzip JS |
 | ---------------------- | ----------: | -------: |
-| `overlake`             |   165,420 B | 62,590 B |
+| `overlake`             |   165,739 B | 62,674 B |
 | `overlake/desk`        |   164,765 B | 63,905 B |
 | `overlake/foundations` |    24,145 B |  9,137 B |
 
@@ -334,7 +334,7 @@ Sizes are exact minified and level-9 gzip JavaScript byte counts. Declarations, 
 
 | Recipe       | Entry                       | Minified JS |  Gzip JS |
 | ------------ | --------------------------- | ----------: | -------: |
-| start screen | `examples/start-screen.tsx` |    76,778 B | 30,987 B |
+| start screen | `examples/start-screen.tsx` |    76,826 B | 30,985 B |
 | a desk       | `examples/music-desk.tsx`   |   114,769 B | 46,104 B |
 
 Report maintained with [tonnage](https://github.com/jeremybanka/tonnage).
@@ -367,7 +367,8 @@ shape.
 | Dropdown Menu, Context Menu | `ContextMenu`                                | `trigger="press"` for a dropdown                       |
 | Menubar, Sheet, Drawer      | `AppBar`                                     | four icons and a menu                                  |
 | Accordion, Collapsible      | `ExpanderView`                               |                                                        |
-| Progress, Spinner, Skeleton | `ProgressBar`                                | five dots when the length is unknown                   |
+| Progress, Spinner           | `ProgressBar`                                | five dots when the length is unknown                   |
+| Skeleton                    | `LoadingText`                                | the fallback itself, faint or as bars                  |
 | Avatar                      | `ContactAvatar`                              | square; a picture, or the sigil for the name           |
 | Badge                       | `CountBadge`                                 |                                                        |
 | Item                        | `ListRow`                                    | a line or two of large type, with art beside it        |
@@ -1110,7 +1111,7 @@ How it behaves:
 
 ## What the evaluation found
 
-**It works.** The package exports 79 components, one CSS Module
+**It works.** The package exports 80 components, one CSS Module
 each, and `lasertag check` reports no dead CSS.
 
 What Lasertag made easier:

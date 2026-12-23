@@ -987,11 +987,42 @@ test.describe(`ridership`, () => {
 		const change = await page
 			.locator(`ride-figures > button`)
 			.first()
-			.locator(`span`)
+			.locator(`> span`)
 			.textContent()
 		expect(
 			Math.abs(Number.parseInt((change ?? ``).replace(`−`, `-`), 10)),
 		).toBeLessThan(25)
+	})
+
+	test(`a report on its way is faint, holds its place, and cannot be pressed`, async ({
+		page,
+	}) => {
+		await open(page, `ridership-slow`, 1440)
+		const figure = page.locator(`ride-figures > button > b`).first()
+		const rows = page.locator(`ride-breakdown`).first().locator(`button`)
+		const tops = () =>
+			page
+				.locator(`ride-figures, chart-plot, ride-breakdown > ol`)
+				.evaluateAll((all) => all.map((each) => each.getBoundingClientRect().y))
+		await expect(figure).toHaveText(`0`)
+		await expect(figure.locator(`loading-text`)).toHaveAttribute(
+			`aria-hidden`,
+			`true`,
+		)
+		await expect(rows.first()).toBeDisabled()
+		const before = await tops()
+		await expect(rows.first()).not.toBeDisabled()
+		await expect(figure).not.toHaveText(`0`)
+		await expect(page.locator(`[data-loading]`)).toHaveCount(0)
+		expect(await tops()).toEqual(before)
+		// Asked for another range, the last one stays, faint and real.
+		const last = await figure.textContent()
+		await page.keyboard.press(`e`)
+		await expect(figure.locator(`[data-loading="faint"]`)).toHaveText(
+			last ?? ``,
+		)
+		await expect(rows.first()).not.toBeDisabled()
+		await expect(figure).not.toHaveText(last ?? ``)
 	})
 
 	test(`the breakdowns are whole columns, three, two or one`, async ({
