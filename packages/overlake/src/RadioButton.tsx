@@ -1,6 +1,7 @@
 import type { Children, ForwardableProps, SpaElement } from "@atom.io/spa"
 
 import css from "./RadioButton.module.css"
+import { hoverSky } from "./hover-sky.ts"
 
 /**
  * One choice among several that share a `name`. A ring with a dot in it.
@@ -22,7 +23,7 @@ export function RadioButton(
 ): SpaElement {
 	return (
 		<radio-button class={css.class}>
-			<label>
+			<label {...hoverSky}>
 				<input
 					type="radio"
 					name={props.name}
@@ -32,7 +33,7 @@ export function RadioButton(
 					disabled={props.disabled}
 					onChange={(event) => props.onChange?.(event.currentTarget.value)}
 				/>
-				<radio-mark />
+				<radio-mark data-opens="" />
 				<span>{props.children}</span>
 			</label>
 		</radio-button>

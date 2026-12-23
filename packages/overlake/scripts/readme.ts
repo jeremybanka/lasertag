@@ -40,6 +40,7 @@ const GROUPS: Readonly<Record<string, readonly string[]>> = {
 		`TimeSpanPicker`,
 		`RecurringDaysPicker`,
 		`LoopingSelector`,
+		`AccentPicker`,
 		`PickerField`,
 		`PickerPage`,
 	],

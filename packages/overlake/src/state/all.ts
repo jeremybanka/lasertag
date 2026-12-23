@@ -1,5 +1,10 @@
 import type { AtomIOToken } from "atom.io"
 
+import {
+	accentChoiceAtom,
+	accentSelector,
+	moonPhaseSelector,
+} from "./accent.ts"
 import { autoCompleteAtoms } from "./auto-complete.ts"
 import { dataChartAtoms } from "./data-chart.ts"
 import { dataTableAtoms } from "./data-table.ts"
@@ -73,4 +78,7 @@ export const overlakeStates: AtomIOToken[] = [
 	isDarkSelector,
 	skyDaypartSelector,
 	skyPaletteSelector,
+	accentChoiceAtom,
+	accentSelector,
+	moonPhaseSelector,
 ]

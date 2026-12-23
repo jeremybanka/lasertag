@@ -3,7 +3,7 @@
  * Adjacent hues are a half-step apart, like notes of the chromatic scale.
  */
 export const COLORCLOCK = [
-	`flava`,
+	`yellow`,
 	`orange`,
 	`red`,
 	`pink`,

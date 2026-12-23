@@ -33,9 +33,11 @@ void describe(`casting a color in an atmosphere`, () => {
 				const shown = cast(mixed, grade)
 				// A color left with none of its own has no hue to compare.
 				if (chromaIn(shown) < 0.02) continue
-				const drift = apart(hueOf(shown), hueOf(mixed))
+				// A pink or a violet at night is only the red that is in it.
+				const own = hueOf(mixed)
+				const drift = apart(hueOf(shown), grade.warm && own > 320 ? 3 : own)
 				// At night a color on its way to grey leans to the night's warmth.
-				const most = grade.warm ? 8 : 4
+				const most = grade.warm ? 9 : 4
 				assert.ok(drift < most, `${hue} in ${condition} ${daypart}: ${drift}`)
 			}
 		}

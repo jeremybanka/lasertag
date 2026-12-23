@@ -1,6 +1,7 @@
 import type { Meta } from "@storybook/html-vite"
 
 import { GrainBoard, GrainStart, SkyBoard } from "./Backdrops.demo.tsx"
+import { AccentBoard } from "./cast/AccentBoard.tsx"
 import { ClockBoard, PictureBoard } from "./cast/CastBoard.tsx"
 import { Icons, SegnaviaWeights, Skies, TypeRamp } from "./Foundations.demo.tsx"
 import { stage } from "./SpaStage.ts"
@@ -11,6 +12,7 @@ export default meta
 export const Typography = stage(TypeRamp)
 export const Segnavia = stage(SegnaviaWeights)
 export const Color = stage(ClockBoard)
+export const AccentSet = stage(AccentBoard)
 export const ColorOfPictures = stage(PictureBoard)
 export const SkySet = stage(Skies)
 export const Weather = stage(SkyBoard)

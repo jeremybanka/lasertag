@@ -1,0 +1,179 @@
+{
+	"savedAt": 1798006376363,
+	"current": "all-skies",
+	"swapped": false,
+	"answers": {
+		"moon-red": {
+			"verdict": "dislike",
+			"note": "Needs to be more magenta. Maybe even like hue 350.\n\nAdditionally the night grade should tend to include more red",
+			"settings": {
+				"condition": "clear",
+				"daypart": "night",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {
+					"dial": 40
+				}
+			}
+		},
+		"colors-controls": {
+			"verdict": "like",
+			"note": "Yeah but hover states need some work",
+			"settings": {
+				"condition": "clear",
+				"daypart": "dawn",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"colors-tiles": {
+			"verdict": "like",
+			"note": "",
+			"settings": {
+				"condition": "clear",
+				"daypart": "day",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"colors-desk": {
+			"verdict": "like",
+			"note": "I like it. But it's a reminder that \"no accent color\" should be a valid choice. Though I like the idea of moon being the default.",
+			"settings": {
+				"condition": "partly-cloudy",
+				"daypart": "dusk",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"moon-blue": {
+			"verdict": "like",
+			"note": "",
+			"settings": {
+				"condition": "rain",
+				"daypart": "dawn",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {
+					"dial": 260
+				}
+			}
+		},
+		"moon-gold": {
+			"verdict": "like",
+			"note": "Yep, when it comes to flat colors, it's important to due contrast/lightness transformation as well as saturation grading",
+			"settings": {
+				"condition": "clear",
+				"daypart": "day",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"moon-grey": {
+			"verdict": "like",
+			"note": "Yep. But why are you referring to sigils as \"signs\"?",
+			"settings": {
+				"condition": "partly-cloudy",
+				"daypart": "day",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"night-blue": {
+			"verdict": "like",
+			"note": "Yep, circadian rhythm care isn't negotiable",
+			"settings": {
+				"condition": "clear",
+				"daypart": "night",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"month-order": {
+			"verdict": null,
+			"note": "It depends. My assumption was that we were deferring to lunacycle, which was drawing from a standard theory/language?",
+			"settings": {
+				"condition": "clear",
+				"daypart": "dawn",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"month-steps": {
+			"verdict": "like",
+			"note": "The phases need distinct colors.",
+			"settings": {
+				"condition": "clear",
+				"daypart": "day",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"picker-true": {
+			"verdict": "like",
+			"note": "I mean, I think this is a truly exceptional case where it's important to show both, but with a very small true-color portion of the swatch. As well as other portions, like the color applied to be dark, to be bright, etc.",
+			"settings": {
+				"condition": "cloudy",
+				"daypart": "night",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"picker-red": {
+			"verdict": "dislike",
+			"note": "Not really. We should just exclude red and make the moon use a pink with a saturation cap. Pink is the only color that needs a saturation cap.",
+			"settings": {
+				"condition": "clear",
+				"daypart": "day",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"own-cast": {
+			"verdict": "like",
+			"note": "",
+			"settings": {
+				"condition": "rain",
+				"daypart": "day",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"all-skies": {
+			"verdict": "like",
+			"note": "Lovely, just need to adjust the red hue toward magenta/pink somewhat",
+			"settings": {
+				"condition": "clear",
+				"daypart": "day",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		}
+	}
+}

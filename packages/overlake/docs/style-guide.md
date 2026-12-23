@@ -49,7 +49,10 @@ In practice:
 - Nothing waits on hover: what can be done, and what a thing is, is on the page
   without it. Controls respond to being pressed, by inverting or by tilting. A
   mouse is also shown what it is over, by a window onto the sky or a line under
-  the words, never by a grey.
+  the words, never by a grey. The window opens in the empty part of a control:
+  the box of a check box, the track of a switch that is off, the rest of a
+  slider. What is filled with the accent stays filled, with
+  the sky in the gap between it and its outline.
 
 ## Words
 
@@ -249,7 +252,7 @@ The palette is built on the reasoning of
 [Sound & Vision](http://jeremybanka.com/sound-and-vision), which treats color
 the way music treats pitch.
 
-- **Hue is pitch.** Twelve hues sit a semitone apart on the Colorclock: flava,
+- **Hue is pitch.** Twelve hues sit a semitone apart on the Colorclock: yellow,
   orange, red, pink, magenta, violet, indigo, blue, cyan, teal, green, lime.
 - **Darkness is octave.** Each hue steps through 10, 20, 30, 40, 60, 80 and K.
 - **Loudness is volume.** Each of those comes loud, drab (half) or muted
@@ -266,13 +269,13 @@ itself reads on no page, so `--color-error`, `--color-warning` and
 `--color-success` are as near it as reads on that sky's page as text does.
 
 The Colorclock once also drew whole pages: a black ground tinted by a trine
-of the accent's hue, with `data-accent` choosing the hour and a `hue` prop on
-each tile. The skies replaced it, and only the swatches remain.
+of the accent's hue, and a `hue` prop on each tile. The skies replaced it, and
+the swatches remain, to choose an accent from.
 
 A palette is a whole screen, not an accent: it sets the page, the ink, the
 tiles and the ink on the tiles. Everything else is worked out from those four:
 
-- **Text in the tile color.** Links, focus outlines and accent text use the
+- **Text in the tile color.** Focus outlines and accent text use the
   tile color only if it reads on the page at 4.5 to 1. Where it does not, the
   same hue is made lighter or darker until it does.
 - **Controls.** The "on" part of a switch, slider or progress bar is the tile
@@ -283,6 +286,30 @@ tiles and the ink on the tiles. Everything else is worked out from those four:
 - **Text boxes.** The phone's: 75 percent white on a dark page, 15 percent
   black on a light one, black text either way. While one is edited it turns
   the page's own hue just short of white, where the phone turned it white.
+
+### Accents
+
+The sky is the weather's, and the accent is the person's. A page with nothing
+chosen has the moon's: grey, blue, gold or pink, by its phase. A person can
+have one hue instead, or none, and then the sky's own tile color stands in.
+
+- **It marks what is live or chosen**, and nothing else: the "on" part of a
+  control, the one primary button, a focus outline, a word. Tiles are windows
+  onto the sky and never take it.
+- **It is in the same light as everything else.** An accent is cast in each
+  sky: duller under cloud, warm at dusk. At night there is no blue, for the
+  sake of sleep, so a blue accent is silver.
+- **It is never red.** Red is what an error is. Pink is as near as it goes,
+  turned toward magenta, and it is the one hue whose color is held down.
+- **A choice is shown as it will look**, in the sky that is on the page, with
+  its dark and its bright, and a little of the color itself.
+
+![The accent picker under a clear sky by day, at dusk and by night.](accent-picker.webp)
+
+The four stages of the alchemists' work, black, white, yellow and red, are an
+old scheme. Which phase of the moon has which is not, as far as we know: that is
+ours, after lunacycle. The dark of the moon is in the black, from the last
+quarter to the new moon, and the full moon is in the red.
 
 ### Principles
 
@@ -441,7 +468,7 @@ millisecond. Nothing is hidden; it just arrives.
 | ------------------------------------------------------------ | ------------------------------------------------------------------------ | ---------------------------------------------- |
 | its own typeface                                             | Segnavia                                                                 | the brief                                      |
 | `#000` ground, grey chrome `#1F1F1F`                         | a page tinted by the sky, chrome laid over it                            | the weather outside                            |
-| Ten standard accent colors                                   | one tile color per sky                                                   | the weather outside                            |
+| Ten standard accent colors                                   | eleven hues, the moon's color, or the sky's own, in that sky's light     | the weather outside                            |
 | Wide tile 356 across                                         | 358, two tiles and a gutter                                              | it lines up with the grid; the phone's did not |
 | Flicking a panorama settles on the 800ms curve               | the browser's own scroll snapping; the arrow keys use the original curve | scroll position belongs to the browser         |
 | Context menu shrinks the page behind it to 94%               | the page only dims                                                       | a web page is not a bitmap the control owns    |

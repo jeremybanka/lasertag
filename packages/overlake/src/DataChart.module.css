@@ -18,7 +18,7 @@ data-chart.class {
 	--series-2: light-dark(var(--cast-magenta), var(--cast-pink));
 	--series-3: var(--cast-lime);
 	--series-4: color-mix(in oklab, var(--cast-violet) 60%, var(--fg-color));
-	--series-5: var(--cast-flava);
+	--series-5: var(--cast-yellow);
 	display: block;
 
 	> chart-head {

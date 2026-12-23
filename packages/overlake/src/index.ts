@@ -1,10 +1,29 @@
 // Type and color
 export type { AccentHue, HueStructure } from "./colorclock.ts"
 export { chord, COLORCLOCK, HUE_STRUCTURES } from "./colorclock.ts"
+export type { AccentChoice, AccentName } from "./accent.ts"
+export { ACCENT_CHOICES, ACCENT_HUES, accentAt } from "./accent.ts"
+export type { MoonPhase, MoonStage } from "./moon.ts"
+export {
+	MOON_PHASES,
+	MOON_STAGES,
+	moonAge,
+	moonPhase,
+	moonStage,
+	STAGE_OF_PHASE,
+} from "./moon.ts"
+export {
+	accentChoiceAtom,
+	accentSelector,
+	moonPhaseSelector,
+} from "./state/accent.ts"
 export type { Palette, PaletteName } from "./palettes.ts"
 export { PALETTE_NAMES, PALETTES } from "./palettes.ts"
-export type { FollowTheSkyOptions } from "./follow-the-sky.ts"
-export { followTheSky } from "./follow-the-sky.ts"
+export type {
+	FollowTheAccentOptions,
+	FollowTheSkyOptions,
+} from "./follow-the-sky.ts"
+export { followTheAccent, followTheSky } from "./follow-the-sky.ts"
 export type {
 	Daypart,
 	Scheme,
@@ -98,6 +117,7 @@ export type { PageTransition } from "./TurnstileView.tsx"
 export { TurnstileView } from "./TurnstileView.tsx"
 
 // Controls
+export { AccentPicker } from "./AccentPicker.tsx"
 export { AutoCompleteBox } from "./AutoCompleteBox.tsx"
 export type {
 	AutoCompleteFilter,

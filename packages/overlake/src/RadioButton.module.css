@@ -23,6 +23,8 @@ radio-button.class {
 		}
 
 		> radio-mark {
+			position: relative;
+			isolation: isolate;
 			flex: none;
 			display: grid;
 			place-items: center;
@@ -50,6 +52,17 @@ radio-button.class {
 
 		> input:checked + radio-mark::after {
 			transform: none;
+		}
+
+		/* Under a pointer, what is empty in it opens onto the sky. */
+		@media (hover: hover) {
+			&:hover > input:not(:disabled, :active) + radio-mark {
+				background: var(--sky-window-ground, var(--bg-soft-2));
+			}
+		}
+
+		> input:active + radio-mark > canvas {
+			visibility: hidden;
 		}
 
 		> input:active + radio-mark {

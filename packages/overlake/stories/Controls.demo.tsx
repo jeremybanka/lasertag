@@ -2,6 +2,7 @@ import type { SpaElement } from "@atom.io/spa"
 import { onMount, useGetter, useSetter } from "@atom.io/spa"
 import { setState } from "atom.io"
 
+import { AccentPicker } from "../src/AccentPicker.tsx"
 import { AutoCompleteBox } from "../src/AutoCompleteBox.tsx"
 import { CheckBox } from "../src/CheckBox.tsx"
 import { DatePicker } from "../src/DatePicker.tsx"
@@ -131,8 +132,8 @@ export function Choices(): SpaElement {
 			<ToggleSwitch header="Flight mode" />
 			<ToggleSwitch header="Location (disabled)" defaultChecked disabled />
 			<ListPicker
-				header="Accent color"
-				name="demo-accent"
+				header="Flag color"
+				name="demo-flag"
 				items={[`cyan`, `magenta`, `lime`, `orange`, `violet`]}
 			/>
 			<ListPicker
@@ -184,6 +185,30 @@ export function Choices(): SpaElement {
 				<TextBlock variant="subtle">Everyone else's (read only)</TextBlock>
 				<StarRating label="Average rating" value={4.5} readOnly />
 			</demo-stack>
+		</demo-page>
+	)
+}
+
+/** The accent, and what takes it. The choice is a real one, and is kept. */
+export function Accents(): SpaElement {
+	return (
+		<demo-page>
+			<PageGround />
+			<PageHeader application="Settings" title="accent" />
+			<AccentPicker header="Accent color" />
+			<ToggleSwitch header="Wi-Fi networking" defaultChecked />
+			<RangeSlider header="Brightness" defaultValue={64} />
+			<demo-stack>
+				<CheckBox defaultChecked>Show artist art</CheckBox>
+				<RadioButton name="demo-reach" value="near" defaultChecked>
+					nearby
+				</RadioButton>
+			</demo-stack>
+			<demo-row>
+				<PushButton variant="accent">send</PushButton>
+				<PushButton>cancel</PushButton>
+			</demo-row>
+			<TextBlock variant="accent">In the accent color</TextBlock>
 		</demo-page>
 	)
 }

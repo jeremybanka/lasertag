@@ -1,0 +1,72 @@
+accent-board.class {
+	display: block;
+	font-size: var(--font-size-small);
+
+	> moon-month {
+		display: grid;
+		grid-template-columns:
+			repeat(
+				auto-fit,
+				minmax(calc(120 * var(--rpx)), 1fr)
+			);
+		gap: var(--tile-gap);
+		margin-bottom: var(--space-2);
+
+		> moon-day {
+			display: grid;
+			gap: calc(3 * var(--rpx));
+			padding: calc(9 * var(--rpx));
+			background: var(--color-fill);
+			color: var(--color-on-fill);
+
+			> svg {
+				width: calc(36 * var(--rpx));
+				height: calc(36 * var(--rpx));
+
+				> circle {
+					fill: color-mix(in oklab, var(--color-fill) 55%, #000000);
+				}
+
+				> path {
+					fill: color-mix(in oklab, var(--color-fill) 40%, #ffffff);
+				}
+			}
+
+			> small {
+				font-size: inherit;
+			}
+		}
+	}
+
+	> accent-sky {
+		display: grid;
+		grid-template-columns:
+			calc(150 * var(--rpx)) repeat(
+				auto-fill,
+				minmax(calc(84 * var(--rpx)), 1fr)
+			);
+		gap: calc(3 * var(--rpx));
+		padding: calc(9 * var(--rpx));
+
+		> small {
+			font-size: inherit;
+		}
+
+		> accent-pair {
+			display: grid;
+
+			> b {
+				padding: calc(3 * var(--rpx));
+				background: var(--color-fill);
+				color: var(--color-on-fill);
+				font-weight: var(--font-weight-small);
+			}
+
+			> i {
+				padding: calc(3 * var(--rpx));
+				color: var(--color-accent);
+				font-style: normal;
+			}
+		}
+	}
+}

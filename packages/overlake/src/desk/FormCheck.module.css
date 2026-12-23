@@ -26,6 +26,8 @@ form-check.class {
 		}
 
 		> check-mark {
+			position: relative;
+			isolation: isolate;
 			flex: none;
 			display: grid;
 			place-items: center;
@@ -45,15 +47,22 @@ form-check.class {
 			}
 		}
 
-		&:hover > check-mark {
-			background: var(--bg-soft-3);
+		/* Under a pointer, what is empty in it opens onto the sky. */
+		@media (hover: hover) {
+			&:hover > input:enabled + check-mark {
+				background: var(--sky-window-ground, var(--bg-soft-3));
+			}
+		}
+
+		> input:active + check-mark > canvas {
+			visibility: hidden;
 		}
 
 		> input:checked + check-mark::after {
 			transform: rotate(40deg);
 		}
 
-		> input:active + check-mark {
+		> input:enabled:active + check-mark {
 			background: var(--fg-color);
 			color: var(--bg-color);
 		}

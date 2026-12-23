@@ -77,7 +77,11 @@ push-button.class {
 		}
 	}
 
-	/* Where there is a pointer to answer, any of them opens onto the sky. */
+	/*
+	 * Where there is a pointer to answer, any of them opens onto the sky. The
+	 * accent one is what it is by its color, so it keeps it, with the outline
+	 * the others have and the sky in the gap between, as a switch that is on.
+	 */
 	@media (hover: hover) {
 		&[data-variant] > button:hover:not(:disabled, :active) {
 			background: var(--sky-window-ground, var(--bg-soft-2));
@@ -85,6 +89,21 @@ push-button.class {
 
 			> button-sky {
 				display: block;
+			}
+		}
+
+		&[data-variant="accent"] > button:hover:not(:disabled, :active) {
+			border-color: var(--fg-color);
+			color: var(--color-on-fill);
+
+			> button-sky {
+				&::after {
+					content: "";
+					position: absolute;
+					inset: var(--stroke);
+					z-index: -1;
+					background: var(--color-fill);
+				}
 			}
 		}
 	}

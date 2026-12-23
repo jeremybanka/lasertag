@@ -1,6 +1,7 @@
 import type { Loadable, Silo } from "atom.io"
 import { getState, resetState, setState, subscribe } from "atom.io"
 
+import { accentSelector } from "./state/accent.ts"
 import {
 	locationAtom,
 	schemePreferenceAtom,
@@ -11,7 +12,7 @@ import {
 } from "./state/sky.ts"
 
 export type FollowTheSkyOptions = {
-	/** Where to put `data-palette`. The root element, unless named. */
+	/** Where to put `data-palette` and `data-accent`. The root element, unless named. */
 	element?: HTMLElement
 	/**
 	 * Whether to ask the browser where the person is. It asks for permission
@@ -28,9 +29,46 @@ const CLOCK_MS = 60 * 1000
 /** How often the sky asks about the weather again. */
 const WEATHER_MS = 30 * 60 * 1000
 
+/** Where to put the accent, and the store it is chosen in. */
+export type FollowTheAccentOptions = Pick<
+	FollowTheSkyOptions,
+	`element` | `store`
+>
+
+/**
+ * Puts the accent the person chose on the page as `data-accent`, or the
+ * moon's until they choose, and returns a function that stops. `followTheSky`
+ * does this too: it is for a page that names its own `data-palette`.
+ */
+export function followTheAccent(
+	options: FollowTheAccentOptions = {},
+): () => void {
+	const element = options.element ?? document.documentElement
+	const store = options.store ?? { getState, resetState, setState, subscribe }
+	const paint = (name: string) => {
+		if (element.dataset[`accent`] === name) return
+		if (element.dataset[`accent`] === undefined) {
+			element.dataset[`accent`] = name
+			return
+		}
+		// A sky fades into the next, but an accent somebody chose is there at
+		// once: the change is made, and seen by the page, with no transition.
+		const { transitionDuration } = element.style
+		element.style.transitionDuration = `0s`
+		element.dataset[`accent`] = name
+		void getComputedStyle(element).transitionDuration
+		element.style.transitionDuration = transitionDuration
+	}
+	paint(store.getState(accentSelector))
+	return store.subscribe(accentSelector, ({ newValue }) => {
+		paint(newValue)
+	})
+}
+
 /**
  * Keeps the page's sky palette in step with the person's preference, the
- * hour and the weather, and returns a function that stops.
+ * hour and the weather, and its accent with the one they chose or with the
+ * moon, and returns a function that stops.
  *
  * Until the weather is known the page is cloudy; until the sun is, it is
  * night, or day when the person prefers light. When they change their
@@ -97,6 +135,8 @@ export function followTheSky(options: FollowTheSkyOptions = {}): () => void {
 		store.subscribe(skyPaletteSelector, ({ newValue }) => paint(newValue)),
 	)
 	paint(store.getState(skyPaletteSelector))
+
+	stops.push(followTheAccent({ element, store }))
 
 	return () => {
 		for (const stop of stops.splice(0)) stop()

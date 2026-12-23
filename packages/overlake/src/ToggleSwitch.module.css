@@ -60,13 +60,20 @@ toggle-switch.class {
 		> switch-track {
 			grid-area: track;
 			position: relative;
+			isolation: isolate;
 			display: block;
 			width: calc(89 * var(--rpx));
 			height: calc(34 * var(--rpx));
 			margin: var(--space-half) calc(4 * var(--rpx));
 			border: var(--stroke) solid var(--fg-color);
 			background: transparent;
-			box-shadow: inset 0 0 0 calc(4 * var(--rpx)) var(--bg-color);
+
+			/* The fill, with a gap between it and the outline. */
+			&::before {
+				content: "";
+				position: absolute;
+				inset: calc(4 * var(--rpx));
+			}
 
 			> switch-thumb {
 				position: absolute;
@@ -82,8 +89,20 @@ toggle-switch.class {
 			}
 		}
 
+		/*
+		 * Under a pointer the track opens onto the sky: all of it when off, and
+		 * when on, the gap around the fill.
+		 */
+		@media (hover: hover) {
+			&:hover > input:enabled + switch-track {
+				background: var(--sky-window-ground, var(--bg-soft-2));
+			}
+		}
+
 		> input:checked + switch-track {
-			background: var(--color-fill);
+			&::before {
+				background: var(--color-fill);
+			}
 
 			> switch-thumb {
 				transform: translateX(calc(69 * var(--rpx)));
@@ -100,7 +119,7 @@ toggle-switch.class {
 			opacity: 0.3;
 		}
 
-		> input:disabled:checked + switch-track {
+		> input:disabled:checked + switch-track::before {
 			background: var(--fg-color);
 		}
 	}
