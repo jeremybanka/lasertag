@@ -9,10 +9,10 @@
 import { getState, setState } from "atom.io"
 
 import type { Level, Signal } from "./data.ts"
-import { HOSTS, kindOf, METHODS, REGIONS } from "./data.ts"
+import { HOSTS, kindOf, METHODS, REGIONS, troubleOf } from "./data.ts"
+import { signalLookedAtom } from "./errors.ts"
 import { arrive, openLog } from "./page.ts"
 import { FRESH, signalFind, signalLogAtom, signalViews } from "./state.ts"
-import { signalLookedAtom } from "./watch.ts"
 
 /** When the log ends, unless it is live: always the same moment. */
 const LOG_END = Date.UTC(2026, 11, 18, 16, 52, 4, 120)
@@ -34,7 +34,7 @@ export function openSample({ live = false } = {}): () => void {
 	const end = log.at(-1)?.at ?? 0
 	const looked: Record<string, number> = {}
 	for (const signal of log) {
-		if (signal.status >= 500 && signal.at < end - LOOKED)
+		if (troubleOf(signal) === `error` && signal.at < end - LOOKED)
 			looked[kindOf(signal)] = signal.at
 	}
 	setState(signalLookedAtom, looked)

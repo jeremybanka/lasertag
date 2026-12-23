@@ -100,12 +100,12 @@ signal-row.class {
 		}
 	}
 
-	&[data-fault="client"] > b,
+	&[data-fault="warning"] > b,
 	&[data-slow] > span[data-of="latency"] {
 		color: var(--color-warning);
 	}
 
-	&[data-fault="server"] > b {
+	&[data-fault="error"] > b {
 		color: var(--color-error);
 	}
 

@@ -43,11 +43,11 @@ signal-map.class {
 			> path {
 				fill: color-mix(in oklab, var(--fg-color) 20%, transparent);
 
-				&[data-fault="client"] {
+				&[data-fault="warning"] {
 					fill: color-mix(in oklab, var(--color-warning) 62%, transparent);
 				}
 
-				&[data-fault="server"] {
+				&[data-fault="error"] {
 					fill: var(--color-error);
 				}
 			}

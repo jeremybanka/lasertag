@@ -2,14 +2,14 @@ import type { SpaElement } from "@atom.io/spa"
 import { useGetter, useSetter } from "@atom.io/spa"
 
 import type { Point } from "./data.ts"
-import { figureOf } from "./data.ts"
+import { METRICS, RANGES } from "./data.ts"
 import css from "./RideChart.module.css"
 import {
 	reportAtom,
+	reportStandingAtom,
 	rideCompareSelector,
 	rideMetricAtom,
 	rideReadingAtom,
-	rideViews,
 } from "./state.ts"
 
 /** The drawing's own units: the chart is stretched to its box. */
@@ -45,12 +45,13 @@ function ceilingOf(value: number): number {
  */
 export function RideChart(): SpaElement {
 	const getReport = useGetter(reportAtom)
+	const getStanding = useGetter(reportStandingAtom)
 	const getMetric = useGetter(rideMetricAtom)
-	const getRange = useGetter(rideViews.view)
 	const getCompare = useGetter(rideCompareSelector)
 	const getSeries = (): { now: Point[]; before: Point[] } => {
-		const { now, before } = getReport().charts[getMetric()]
-		return { now, before: getCompare() ? before : [] }
+		const chart = getReport()?.charts[getMetric()]
+		if (chart === undefined) return { now: [], before: [] }
+		return { now: chart.now, before: getCompare() ? chart.before : [] }
 	}
 	const getReading = useGetter(rideReadingAtom)
 	const setReading = useSetter(rideReadingAtom)
@@ -81,15 +82,18 @@ export function RideChart(): SpaElement {
 	const said = (): string => {
 		const read = reading()
 		if (read === undefined) {
-			return getRange() === `today`
-				? `today, by the hour`
-				: `${getRange()}, by the ${getRange() === `year` ? `month` : `day`}`
+			// The range that is drawn, though another may have been asked for.
+			const range = getReport()?.range
+			const drawn =
+				range === undefined ? `` : `${range}, by the ${RANGES[range]}`
+			// A phone's bar has no words, so this is where it says so.
+			if (getStanding() !== `failed`) return drawn
+			return drawn === `` ? `no answer` : `no answer: still ${drawn}`
 		}
-		const metric = getMetric()
-		const now =
-			`${read.point.label}: ${figureOf(metric, read.point.value)} ${metric === `journeys` || metric === `riders` ? metric : ``}`.trim()
+		const { say, unit = `` } = METRICS[getMetric()]
+		const now = `${read.point.label}: ${say(read.point.value)} ${unit}`.trim()
 		if (read.before === undefined) return now
-		return `${now}, against ${figureOf(metric, read.before.value)}`
+		return `${now}, against ${say(read.before.value)}`
 	}
 	// Named from the longer of the two, which is the span the chart covers.
 	const labels = (): string[] => {
@@ -118,7 +122,7 @@ export function RideChart(): SpaElement {
 					setReading(undefined)
 				}}
 			>
-				<small>{figureOf(getMetric(), top())}</small>
+				<small>{count() === 0 ? `` : METRICS[getMetric()].say(top())}</small>
 				<svg
 					viewBox={`0 0 ${WIDE} ${HIGH}`}
 					preserveAspectRatio="none"

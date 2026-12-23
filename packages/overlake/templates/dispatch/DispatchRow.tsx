@@ -3,7 +3,7 @@ import { SigilMark } from "overlake"
 import { spokenDay, useRow } from "overlake/desk"
 
 import type { Issue } from "./data.ts"
-import { isLate } from "./data.ts"
+import { DONE, isLate, PRIORITY_MARKS } from "./data.ts"
 import css from "./DispatchRow.module.css"
 import { issueList } from "./state.ts"
 
@@ -34,10 +34,10 @@ export function DispatchRow(props: {
 			data-board={props.board ? `` : undefined}
 			data-open={isOpen() ? `` : undefined}
 			data-cursor={isCursor() ? `` : undefined}
-			data-done={props.issue.status === `done` ? `` : undefined}
+			data-done={props.issue.status === DONE ? `` : undefined}
 		>
 			<i
-				data-priority={props.issue.priority}
+				data-mark={PRIORITY_MARKS[props.issue.priority]}
 				title={`priority: ${props.issue.priority}`}
 			/>
 			<small>{props.issue.id}</small>

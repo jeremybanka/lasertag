@@ -57,7 +57,16 @@ export function reasonOf(status: number): string {
 	return REASONS[status] ?? ``
 }
 
-/** What kind of trouble a request had, by which errors are counted. */
+/**
+ * What is wrong with a request, if anything is. This is the one place that says
+ * so: the rows, the board, the map and the errors all ask it.
+ */
+export function troubleOf(signal: Signal): `error` | `warning` | undefined {
+	if (signal.status >= 500) return `error`
+	if (signal.status >= 400) return `warning`
+	return undefined
+}
+
 export function kindOf(signal: Signal): string {
 	return `${signal.host} ${signal.status}`
 }

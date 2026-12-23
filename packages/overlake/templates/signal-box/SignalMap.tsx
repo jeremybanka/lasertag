@@ -5,10 +5,10 @@ import type { Binding, DragOptions } from "overlake/foundations"
 import { drag } from "overlake/foundations"
 
 import { HOSTS, minuteOf } from "./data.ts"
+import { mapSelector, ROWS } from "./map.ts"
 import { pageSelector, turnToMoment } from "./page.ts"
 import css from "./SignalMap.module.css"
 import { signalFromAtom, SPAN } from "./state.ts"
-import { mapSelector, ROWS } from "./watch.ts"
 
 /**
  * The whole of the log in a strip beside the page: time runs down it as it
@@ -87,8 +87,8 @@ export function SignalMap(): SpaElement {
 					aria-hidden="true"
 				>
 					<path d={getMap().busy} />
-					<path data-fault="client" d={getMap().client} />
-					<path data-fault="server" d={getMap().server} />
+					<path data-fault="warning" d={getMap().warnings} />
+					<path data-fault="error" d={getMap().errors} />
 				</svg>
 				{getPage().rows.length === 0 ? null : <map-window style={window()} />}
 			</map-lanes>

@@ -14,8 +14,8 @@ import {
 	savedViews,
 } from "overlake/desk"
 
-import type { Issue, Label, Priority, Status } from "./data.ts"
-import { LABELS, PRIORITIES, STATUSES } from "./data.ts"
+import type { Issue, Label, Status } from "./data.ts"
+import { DONE, LABELS, PRIORITIES, STATUSES } from "./data.ts"
 
 // The records. Put your own in these: see the README.
 
@@ -24,14 +24,19 @@ export const issuesAtom = atom<Issue[]>({ key: `issues`, default: [] })
 /** Everyone an issue can be given to, by name. */
 export const peopleAtom = atom<string[]>({ key: `people`, default: [] })
 
-/** Whose desk this is, by name: "me", among the filters. */
+/** Whose desk this is, by name, if it is known: "me", among the filters. */
 export const meAtom = atom<string>({ key: `me`, default: `` })
 
 // What is in view
 
 const whoSelector = selector<string[]>({
 	key: `who`,
-	get: ({ get }) => [`anyone`, `me`, `nobody`, ...get(peopleAtom)],
+	get: ({ get }) => [
+		`anyone`,
+		...(get(meAtom) === `` ? [] : [`me`]),
+		`nobody`,
+		...get(peopleAtom),
+	],
 })
 
 /** The saved views: each is a name for a set of filters. */
@@ -59,14 +64,6 @@ export const dispatchFind = findLine({
 	group: `list`,
 })
 
-const RANK: Record<Priority, number> = {
-	urgent: 0,
-	high: 1,
-	medium: 2,
-	low: 3,
-	none: 4,
-}
-
 /**
  * Whether what is done is in view: in the view called `all`, or where the
  * filters ask for it.
@@ -75,7 +72,7 @@ const doneInViewSelector = selector<boolean>({
 	key: `doneInView`,
 	get: ({ get }) =>
 		get(dispatchViews.view) === `all` ||
-		get(dispatchViews.filters).status === `done`,
+		get(dispatchViews.filters).status === DONE,
 })
 
 /** The issues in view, by status and then by how pressing they are. */
@@ -95,14 +92,14 @@ const shownIssuesSelector = selector<Issue[]>({
 		return get(issuesAtom)
 			.filter(
 				(issue) =>
-					(done || issue.status !== `done`) &&
+					(done || issue.status !== DONE) &&
 					passes(issue) &&
 					found(`${issue.id} ${issue.title}`),
 			)
 			.sort(
 				(a, b) =>
 					STATUSES.indexOf(b.status) - STATUSES.indexOf(a.status) ||
-					RANK[a.priority] - RANK[b.priority] ||
+					PRIORITIES.indexOf(a.priority) - PRIORITIES.indexOf(b.priority) ||
 					b.changed - a.changed,
 			)
 	},
@@ -133,7 +130,7 @@ export const issueGroupsSelector = selector<
 		const shown = get(shownIssuesSelector)
 		const statuses =
 			status === undefined
-				? [...STATUSES].reverse().filter((each) => done || each !== `done`)
+				? [...STATUSES].reverse().filter((each) => done || each !== DONE)
 				: [status as Status]
 		return statuses.map((each) => ({
 			status: each,

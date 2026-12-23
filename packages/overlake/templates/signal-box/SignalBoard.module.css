@@ -5,7 +5,6 @@
 signal-board.class {
 	--line: calc(23 * var(--rpx));
 	display: grid;
-	grid-column: 1 / -1;
 	grid-template-columns: var(--signal-times) minmax(0, 1fr);
 	column-gap: var(--space-1);
 	padding: 0 var(--space-1) calc(4 * var(--rpx)) 0;
@@ -63,11 +62,11 @@ signal-board.class {
 				transform-box: fill-box;
 				transform-origin: 50% 100%;
 
-				&[data-fault="client"] {
+				&[data-fault="warning"] {
 					fill: var(--color-warning);
 				}
 
-				&[data-fault="server"] {
+				&[data-fault="error"] {
 					fill: var(--color-error);
 				}
 

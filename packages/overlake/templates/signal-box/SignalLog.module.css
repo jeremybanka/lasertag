@@ -17,10 +17,17 @@ signal-log.class {
 		--duration-turn: calc(var(--duration-enter) * 10 / 7);
 		/* A line that comes is there at once: a tenth of a second. */
 		--duration-arrive: calc(var(--duration-enter) * 2 / 7);
-		display: grid;
-		grid-template-rows: auto minmax(0, 1fr);
-		grid-template-columns: minmax(0, 1fr) auto auto;
+		display: flex;
+		flex-direction: column;
 		min-height: 0;
+
+		> log-reading {
+			display: grid;
+			flex: 1;
+			grid-template-rows: minmax(0, 1fr);
+			grid-template-columns: minmax(0, 1fr) auto auto;
+			min-height: 0;
+		}
 
 		/* A phone's room: the times are to the second, and the map is a strip. */
 		@container signals (width < 41rem) {

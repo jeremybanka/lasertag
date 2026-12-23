@@ -3,10 +3,10 @@ import { onCleanup, useGetter, useSetter } from "@atom.io/spa"
 import { atom, getState } from "atom.io"
 
 import { HOSTS, minuteOf, reasonOf } from "./data.ts"
+import type { ErrorKind } from "./errors.ts"
+import { errorsSelector, lookAt } from "./errors.ts"
 import css from "./SignalErrors.module.css"
 import { isFresh, signalFromAtom, signalList, SPAN } from "./state.ts"
-import type { ErrorKind } from "./watch.ts"
-import { errorsSelector, lookAt } from "./watch.ts"
 
 /** The room the lines are drawn in, and where the list has got to beside it. */
 const linesAtom = atom<{

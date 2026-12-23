@@ -3,7 +3,7 @@ import { PixelIcon } from "overlake"
 import { useRow } from "overlake/desk"
 
 import type { Signal } from "./data.ts"
-import { clockOf, secondOf, spanOf } from "./data.ts"
+import { clockOf, secondOf, spanOf, troubleOf } from "./data.ts"
 import css from "./SignalRow.module.css"
 import { isFresh, signalList } from "./state.ts"
 
@@ -42,13 +42,7 @@ export function SignalRow(props: { signal: Signal }): SpaElement {
 			id={`signal-${props.signal.id}`}
 			aria-selected={isOpen()}
 			data-id={props.signal.id}
-			data-fault={
-				props.signal.status >= 500
-					? `server`
-					: props.signal.status >= 400
-						? `client`
-						: undefined
-			}
+			data-fault={troubleOf(props.signal)}
 			data-slow={props.signal.latency >= SLOW ? `` : undefined}
 			data-cursor={isCursor() ? `` : undefined}
 			data-fresh={fresh ? `` : undefined}

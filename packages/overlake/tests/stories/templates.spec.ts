@@ -307,7 +307,7 @@ test.describe(`signal box`, () => {
 				return {
 					wrong:
 						row.hasAttribute(`data-fault`) || row.hasAttribute(`data-slow`),
-					server: row.getAttribute(`data-fault`) === `server`,
+					server: row.getAttribute(`data-fault`) === `error`,
 					mark: mark?.getAttribute(`data-of`),
 					clear:
 						mark === null ||
@@ -549,7 +549,7 @@ test.describe(`dispatch`, () => {
 		await choice.getByRole(`button`, { name: `urgent` }).click()
 		await expect(
 			page.locator(`dispatch-row`).nth(0).locator(`i`),
-		).toHaveAttribute(`data-priority`, `urgent`)
+		).toHaveAttribute(`data-mark`, `alarm`)
 	})
 })
 

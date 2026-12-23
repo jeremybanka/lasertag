@@ -96,7 +96,8 @@ export function findLine(config: {
 }
 
 /**
- * A test of whether something said has every one of the words typed.
+ * A test of whether something said has every one of the words typed, in
+ * capitals or not.
  *
  * ```ts
  * const found = finder(get(issueFind.text))

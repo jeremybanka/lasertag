@@ -81,7 +81,8 @@ export const signalFind = findLine({
 /**
  * A query typed in the bar. `status:5xx`, `host:api`, `level:error`,
  * `method:post`, `region:fra`, `latency:>800` and `since:15` narrow as the
- * filters do; any other word has to be in the path, the host or the agent.
+ * filters do; any other word has to be in the path, the host or the agent. What
+ * is typed is all in small letters here, and a value has no spaces in it.
  */
 function readQuery(query: string): {
 	filters: Partial<Record<FacetName, string>>
@@ -98,6 +99,11 @@ function readQuery(query: string): {
 		}
 	}
 	return { filters, words: words.join(` `) }
+}
+
+/** Whether two words are the same, however they are typed. */
+function same(a: string, b: string): boolean {
+	return a.toLowerCase() === b.toLowerCase()
 }
 
 /** The number in a filter: 15 of `15 min`, 800 of `>800`, 2000 of `over 2s`. */
@@ -121,12 +127,12 @@ const shownSignalsSelector = selector<Signal[]>({
 			{ ...get(signalViews.filters), ...query.filters },
 			{
 				since: ({ at }, since) => at >= now - numberIn(since) * MINUTE,
-				level: ({ level }, wanted) => level === wanted,
+				level: ({ level }, wanted) => same(level, wanted),
 				status: ({ status }, wanted) =>
 					String(status).startsWith(wanted.replace(/xx$/, ``)),
-				method: ({ method }, wanted) => method.toLowerCase() === wanted,
-				host: ({ host }, wanted) => host === wanted,
-				region: ({ region }, wanted) => region === wanted,
+				method: ({ method }, wanted) => same(method, wanted),
+				host: ({ host }, wanted) => same(host, wanted),
+				region: ({ region }, wanted) => same(region, wanted),
 				latency: ({ latency }, over) => latency > numberIn(over),
 			},
 		)

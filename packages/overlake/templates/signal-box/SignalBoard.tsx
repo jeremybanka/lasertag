@@ -2,11 +2,11 @@ import type { SpaElement } from "@atom.io/spa"
 import { useGetter } from "@atom.io/spa"
 import { getState } from "atom.io"
 
+import { boardSelector, CELLS, momentOnBoard, unreadSelector } from "./board.ts"
 import { HOSTS, minuteOf } from "./data.ts"
 import { turnToMoment } from "./page.ts"
 import css from "./SignalBoard.module.css"
 import { isFresh, signalLogAtom } from "./state.ts"
-import { boardSelector, CELLS, momentOnBoard, unreadSelector } from "./watch.ts"
 
 /** What has gone wrong in a cell. It grows up from the line it stands on. */
 function BoardMark(props: {
@@ -14,7 +14,7 @@ function BoardMark(props: {
 	x: number
 	lane: number
 	height: number
-	server: boolean
+	error: boolean
 }): SpaElement {
 	const fresh = isFresh(props.at)
 	return (
@@ -23,7 +23,7 @@ function BoardMark(props: {
 			y={props.lane + 1 - props.height}
 			width={0.84}
 			height={props.height}
-			data-fault={props.server ? `server` : `client`}
+			data-fault={props.error ? `error` : `warning`}
 			data-fresh={fresh ? `` : undefined}
 		/>
 	)

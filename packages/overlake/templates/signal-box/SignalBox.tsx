@@ -9,6 +9,7 @@ import {
 	useRecords,
 } from "overlake/desk"
 
+import { errorsSelector, nextError } from "./errors.ts"
 import {
 	follow,
 	pageSelector,
@@ -19,7 +20,6 @@ import {
 import { SignalLog } from "./SignalLog.tsx"
 import { SignalSheet } from "./SignalSheet.tsx"
 import { signalFind, signalList, signalLogAtom, signalViews } from "./state.ts"
-import { errorsSelector, nextError } from "./watch.ts"
 
 /**
  * Signal box: a log of requests, to watch live and to search back through.
@@ -27,8 +27,8 @@ import { errorsSelector, nextError } from "./watch.ts"
  * This file is where to start. It has all that can be done, as one list of
  * commands, and the columns. `data.ts` says what a request is, `state.ts` has
  * the log and what is in view, and the README how to put in your own. `page.ts`
- * is how it is read a page at a time and `watch.ts` is what is watched, and
- * there is no need to read either to change the rest.
+ * is how it is read a page at a time, and there is no need to read that to
+ * change the rest.
  *
  * Based on OpenStatus's open-source "infinite" data table (a live log of
  * requests with facets beside it, a histogram over it and a request opened

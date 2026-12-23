@@ -3,9 +3,10 @@ import { useGetter, useSetter } from "@atom.io/spa"
 import type { BarCommand } from "overlake/desk"
 import { DeskFrame, FrameColumn, turning } from "overlake/desk"
 
-import { METRICS } from "./data.ts"
+import { METRIC_NAMES, METRICS, TITLE } from "./data.ts"
 import { RideBoard } from "./RideBoard.tsx"
 import {
+	askAgain,
 	compare,
 	reportStandingAtom,
 	RIDE_HOTBAR,
@@ -17,13 +18,6 @@ import {
 	stepReading,
 	turnRange,
 } from "./state.ts"
-
-const METRIC_ICONS = {
-	journeys: `train`,
-	riders: `people`,
-	minutes: `clock`,
-	"on time": `check`,
-} as const
 
 /**
  * Ridership: how many ride the network, when, on which lines, from which
@@ -55,11 +49,11 @@ export function Ridership(): SpaElement {
 	const getStanding = useGetter(reportStandingAtom)
 
 	const commands = (): BarCommand[] => [
-		...METRICS.map((metric) => ({
+		...METRIC_NAMES.map((metric) => ({
 			id: `chart:${metric}`,
-			label: metric,
-			title: `chart ${metric}`,
-			icon: METRIC_ICONS[metric],
+			label: METRICS[metric].label,
+			title: `chart ${METRICS[metric].label}`,
+			icon: METRICS[metric].icon,
 			group: `chart`,
 			on: getMetric() === metric,
 			run: () => {
@@ -104,6 +98,16 @@ export function Ridership(): SpaElement {
 			run: compare,
 		},
 		{
+			id: `try-again`,
+			label: `try again`,
+			title: `ask for the report again`,
+			group: `range`,
+			keys: [`r`],
+			icon: `redo`,
+			off: getStanding() !== `failed` && `the report is here`,
+			run: askAgain,
+		},
+		{
 			id: `shorter`,
 			label: `shorter`,
 			title: `a shorter range`,
@@ -132,7 +136,7 @@ export function Ridership(): SpaElement {
 
 	return (
 		<DeskFrame
-			title="ridership"
+			title={TITLE}
 			views={rideViews}
 			said={said()}
 			commands={commands()}
@@ -140,8 +144,13 @@ export function Ridership(): SpaElement {
 				turning(`range`),
 				{ of: [`read-before`, `read-next`], say: `read` },
 				`compare`,
+				...(getStanding() === `failed` ? [`try-again`] : []),
 			]}
-			acts={[`shorter`, `compare`, `longer`]}
+			acts={[
+				`shorter`,
+				getStanding() === `failed` ? `try-again` : `compare`,
+				`longer`,
+			]}
 			hotbar={RIDE_HOTBAR}
 		>
 			<FrameColumn label="Report">

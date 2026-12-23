@@ -76,8 +76,9 @@ Every template has the same files:
 | `<Part>.tsx` | The parts of the page, each with its own `.module.css`.                         |
 
 To make one your own: make the types in `data.ts` yours, set the atoms at the top
-of `state.ts` from your own source, and delete `sample.ts`. TypeScript then points
-at each place that still expects the old shape.
+of `state.ts` from your own source, and delete `sample.ts` and the README. TypeScript
+then points at each place that still expects the old shape. It does not read the
+stylesheets or the words on the page: each README says where those are.
 
 ## Four ideas to know
 
@@ -98,23 +99,37 @@ const passes = passing<Issue>(get(dispatchViews.filters), {
 })
 ```
 
+A view can be more than its filters: read `views.view` in the selector, as
+Dispatch does to show work that is done under `all`.
+
 **`recordList` is what is being done in a list**: where the cursor is, what is open
-and what is picked. `FrameColumn of={list}` is the column of the one that is open.
+and what is picked. `issueList.acted()` is the ids that a command is done to: those
+that are picked, or else the one that is open, or else the cursor's. `FrameColumn of={list}` is the column of the one that is open.
 
 **A command is everything about one thing that can be done.** Add one to `commands`
-and it has its key, its place in the palette and, if you name it in `hints` or
-`acts`, its button on the bar.
+and it has its key and its place in the palette.
 
 ```tsx
 {
 	id: `archive`,
-	label: `archive`, // two words at most
+	label: `archive`,
 	title: `archive the issue`,
 	group: `issue`,
 	keys: [`m`],
 	run: () => archive(issueList.acted()),
 }
 ```
+
+- `hints` is which of them the bar names beside their keys, and `acts` is which a
+  phone's bar has as icons, by `id`. One in `acts` needs an `icon`: your editor lists
+  their names.
+- `label` is a button's words, so it has two at most. With more, the page is not
+  drawn, and the console says why. `title` has as many as it needs.
+- These keys mean one thing everywhere, and a command that takes one has to say so
+  with its `role`: `w a s d`, `h j k l` and the arrows move, `q e` turn the view, `z`
+  undoes, `x` removes, `c` copies, `v` picks, and `` ` `` and `p` open the palette. The
+  figures are for whatever a person pins to them. `/` finds, and Enter and Escape open
+  and close. The rest are yours, but for those the template's own commands have.
 
 ## Send changes home
 

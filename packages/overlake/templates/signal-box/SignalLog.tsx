@@ -15,9 +15,11 @@ export function SignalLog(): SpaElement {
 		<signal-log class={css.class}>
 			<log-parts>
 				<SignalBoard />
-				<SignalPage />
-				<SignalMap />
-				<SignalErrors />
+				<log-reading>
+					<SignalPage />
+					<SignalMap />
+					<SignalErrors />
+				</log-reading>
 			</log-parts>
 		</signal-log>
 	)

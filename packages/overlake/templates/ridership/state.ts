@@ -1,8 +1,8 @@
 import { atom, getState, selector, setState } from "atom.io"
 import { savedViews } from "overlake/desk"
 
-import type { Metric, Part, Question, Report } from "./data.ts"
-import { METRICS } from "./data.ts"
+import type { Metric, Part, Question, Range, Report } from "./data.ts"
+import { METRIC_NAMES } from "./data.ts"
 
 // The report. Your own comes from `openReports`: see the README.
 
@@ -18,24 +18,10 @@ export const ridingAtom = atom<number | undefined>({
 	default: undefined,
 })
 
-/** The report in view: the last that came. */
-export const reportAtom = atom<Report>({
+/** The report in view: the last that came, and the range it is of. */
+export const reportAtom = atom<(Report & { range: Range }) | undefined>({
 	key: `report`,
-	default: {
-		charts: {
-			journeys: { now: [], before: [] },
-			riders: { now: [], before: [] },
-			minutes: { now: [], before: [] },
-			"on time": { now: [], before: [] },
-		},
-		figures: {
-			journeys: { now: 0, before: 0 },
-			riders: { now: 0, before: 0 },
-			minutes: { now: 0, before: 0 },
-			"on time": { now: 0, before: 0 },
-		},
-		parts: { line: [], station: [], ticket: [] },
-	},
+	default: undefined,
 })
 
 /**
@@ -61,7 +47,12 @@ const AGAINST = [`previous`, `nothing`] as const
 /** The ranges, and what the report is narrowed to in all of them. */
 export const rideViews = savedViews({
 	key: `ride`,
-	views: { today: {}, "7 days": {}, "30 days": {}, year: {} },
+	views: {
+		today: {},
+		"7 days": {},
+		"30 days": {},
+		year: {},
+	} satisfies Record<Range, object>,
 	first: `30 days`,
 	shared: true,
 	facets: {
@@ -96,8 +87,7 @@ rideViews.onTurn(() => {
 
 // Where reports come from
 
-let answer: (question: Question) => Promise<Report> | Report = () =>
-	getState(reportAtom)
+let answer: ((question: Question) => Promise<Report> | Report) | undefined
 let asked = ``
 
 /**
@@ -114,6 +104,7 @@ export function openReports(
 }
 
 async function ask(): Promise<void> {
+	if (answer === undefined) return
 	const { against: _, ...only } = getState(rideViews.filters)
 	const question: Question = { range: getState(rideViews.view), only }
 	const asking = JSON.stringify(question)
@@ -127,7 +118,7 @@ async function ask(): Promise<void> {
 		}
 		// Something else may have been asked for since, and this is too late.
 		if (asked !== asking) return
-		setState(reportAtom, report)
+		setState(reportAtom, { ...report, range: question.range })
 		setState(reportStandingAtom, `here`)
 	} catch (thrown) {
 		if (asked !== asking) return
@@ -139,6 +130,11 @@ async function ask(): Promise<void> {
 rideViews.onChange(() => {
 	void ask()
 })
+
+/** Ask again for the report that did not come. */
+export function askAgain(): void {
+	void ask()
+}
 
 // What can be done
 
@@ -163,7 +159,8 @@ export function turnRange(step: number): void {
 
 /** Move the reading along the chart, starting from its far end. */
 export function stepReading(step: number): void {
-	const count = getState(reportAtom).charts[getState(rideMetricAtom)].now.length
+	const charts = getState(reportAtom)?.charts
+	const count = charts?.[getState(rideMetricAtom)].now.length ?? 0
 	if (count === 0) return
 	setState(rideReadingAtom, (at) =>
 		Math.max(
@@ -175,8 +172,8 @@ export function stepReading(step: number): void {
 
 /** What the figures hold to begin with, and then Shift and each. */
 export const RIDE_HOTBAR = [
-	...METRICS.map((metric) => `chart:${metric}`),
-	...Array.from({ length: 10 - METRICS.length }, () => null),
+	...METRIC_NAMES.map((metric) => `chart:${metric}`),
+	...Array.from({ length: 10 - METRIC_NAMES.length }, () => null),
 	`shorter`,
 	`longer`,
 	`compare`,

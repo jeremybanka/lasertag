@@ -12,12 +12,12 @@ import { openSample as openYard } from "../../templates/goods-yard/sample.ts"
 import * as yard from "../../templates/goods-yard/state.ts"
 import { openSample as openPost } from "../../templates/post-room/sample.ts"
 import * as post from "../../templates/post-room/state.ts"
-import type { Report } from "../../templates/ridership/data.ts"
+import type { Metric, Report } from "../../templates/ridership/data.ts"
 import * as ride from "../../templates/ridership/state.ts"
 import * as page from "../../templates/signal-box/page.ts"
 import { openSample as openSignals } from "../../templates/signal-box/sample.ts"
 import * as signal from "../../templates/signal-box/state.ts"
-import * as watch from "../../templates/signal-box/watch.ts"
+import * as errors from "../../templates/signal-box/errors.ts"
 
 const TEMPLATES = new URL(`../../templates/`, import.meta.url)
 
@@ -148,10 +148,17 @@ test(`the canvas undoes what a person did, and nothing before it`, () => {
 })
 
 test(`a report that comes too late is not shown`, async () => {
-	const { charts, figures } = getState(ride.reportAtom)
+	const each = <T>(value: T): Record<Metric, T> => ({
+		journeys: value,
+		riders: value,
+		minutes: value,
+		"on time": value,
+	})
+	const charts = each({ now: [], before: [] })
+	const figures = each({ now: 0, before: 0 })
 	const answers: ((name: string) => void)[] = []
 	const shown = (): string | undefined =>
-		getState(ride.reportAtom).parts.line[0]?.name
+		getState(ride.reportAtom)?.parts.line[0]?.name
 	ride.rideViews.reset(`today`)
 	ride.openReports(
 		() =>
@@ -174,6 +181,20 @@ test(`a report that comes too late is not shown`, async () => {
 	answers[0]!(`today's`)
 	await new Promise(setImmediate)
 	assert.equal(shown(), `the year's`)
+})
+
+test(`a report that does not come can be asked for again`, async (context) => {
+	context.mock.method(console, `error`, () => {})
+	let asked = 0
+	ride.openReports(() => {
+		asked++
+		return Promise.reject(new Error(`down`))
+	})
+	await new Promise(setImmediate)
+	assert.equal(getState(ride.reportStandingAtom), `failed`)
+	ride.askAgain()
+	await new Promise(setImmediate)
+	assert.equal(asked, 2)
 })
 
 /** The sample's log, ending at a moment. */
@@ -233,21 +254,21 @@ describe(`in the signal box`, () => {
 		assert.equal(onPage().length, 20)
 	})
 	test(`the errors are counted by kind, and one looked at is not new`, () => {
-		const errors = getState(watch.errorsSelector)
+		const kinds = getState(errors.errorsSelector)
 		const count = getState(signal.signalLogAtom).filter(
 			({ status }) => status >= 500,
 		).length
 		assert.equal(
-			errors.reduce((sum, { hits }) => sum + hits.length, 0),
+			kinds.reduce((sum, { hits }) => sum + hits.length, 0),
 			count,
 		)
-		assert.equal(new Set(errors.map(({ kind }) => kind)).size, errors.length)
-		const unread = errors.find((each) => each.unread > 0)
+		assert.equal(new Set(kinds.map(({ kind }) => kind)).size, kinds.length)
+		const unread = kinds.find((each) => each.unread > 0)
 		assert.ok(unread)
-		watch.lookAt(unread.latest)
+		errors.lookAt(unread.latest)
 		assert.ok(onPage().includes(unread.latest.id))
 		assert.equal(
-			getState(watch.errorsSelector).find(({ kind }) => kind === unread.kind)
+			getState(errors.errorsSelector).find(({ kind }) => kind === unread.kind)
 				?.unread,
 			0,
 		)

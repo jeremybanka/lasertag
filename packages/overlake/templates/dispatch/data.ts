@@ -2,9 +2,24 @@
 export const STATUSES = [`backlog`, `todo`, `doing`, `review`, `done`] as const
 export type Status = (typeof STATUSES)[number]
 
+/**
+ * Work that is over. It is out of view until it is asked for, and is never late.
+ * If your work has no such place, make this `undefined`.
+ */
+export const DONE: Status | undefined = `done`
+
 /** From most to least pressing; `none` is not yet weighed. */
 export const PRIORITIES = [`urgent`, `high`, `medium`, `low`, `none`] as const
 export type Priority = (typeof PRIORITIES)[number]
+
+/** The mark each has on its row: so many bars, or an alarm. */
+export const PRIORITY_MARKS: Record<Priority, 0 | 1 | 2 | 3 | `alarm`> = {
+	urgent: `alarm`,
+	high: 3,
+	medium: 2,
+	low: 1,
+	none: 0,
+}
 
 export const LABELS = [`bug`, `feature`, `polish`, `docs`, `speed`] as const
 export type Label = (typeof LABELS)[number]
@@ -27,11 +42,11 @@ export type Issue = {
 	history: { at: number; who: string; what: string }[]
 }
 
-/** Whether an issue was due before today, and is not done. */
+/** Whether an issue was due before today, and is not over. */
 export function isLate({ due, status }: Issue): boolean {
 	return (
 		due !== undefined &&
-		status !== `done` &&
+		status !== DONE &&
 		due < new Date().setHours(0, 0, 0, 0)
 	)
 }

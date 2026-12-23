@@ -56,22 +56,22 @@ dispatch-row.class {
 			linear-gradient(var(--c), var(--c)) 100% 100% / calc(4 * var(--rpx)) 100%
 			no-repeat;
 
-		&[data-priority="low"] {
+		&[data-mark="1"] {
 			--a: var(--on);
 		}
 
-		&[data-priority="medium"] {
+		&[data-mark="2"] {
 			--a: var(--on);
 			--b: var(--on);
 		}
 
-		&[data-priority="high"] {
+		&[data-mark="3"] {
 			--a: var(--on);
 			--b: var(--on);
 			--c: var(--on);
 		}
 
-		&[data-priority="none"] {
+		&[data-mark="0"] {
 			--a: var(--fg-soft-3);
 			--b: var(--fg-soft-3);
 			--c: var(--fg-soft-3);
@@ -82,7 +82,7 @@ dispatch-row.class {
 			background-position: 0 50%, 50% 50%, 100% 50%;
 		}
 
-		&[data-priority="urgent"] {
+		&[data-mark="alarm"] {
 			width: calc(12 * var(--rpx));
 			background: var(--color-error);
 		}

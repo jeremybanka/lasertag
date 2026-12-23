@@ -5,7 +5,7 @@ is from. Take it for whatever arrives and is dealt with one at a time: mail,
 messages, support requests, things waiting for approval.
 
 Start in [PostRoom.tsx](PostRoom.tsx). For how to copy it and what a project
-needs, see [the templates' README](../README.md).
+needs, see [the templates' README](https://github.com/jeremybanka/lasertag/blob/main/packages/overlake/templates/README.md).
 
 ## Put your own data in
 

@@ -8,7 +8,7 @@
 import { setState } from "atom.io"
 
 import type { Metric, Part, Point, Question, Range, Report } from "./data.ts"
-import { METRICS, PARTS } from "./data.ts"
+import { METRIC_NAMES, PART_NAMES } from "./data.ts"
 import {
 	divisionsAtom,
 	openReports,
@@ -45,7 +45,7 @@ export function openSample(range?: Range): () => void {
 function reportOf({ range, only }: Question): Report {
 	const charts = {} as Record<Metric, { now: Point[]; before: Point[] }>
 	const figures = {} as Record<Metric, { now: number; before: number }>
-	for (const metric of METRICS) {
+	for (const metric of METRIC_NAMES) {
 		const now = seriesOf(metric, range, only)
 		const before = seriesOf(metric, range, only, 1)
 		charts[metric] = { now, before }
@@ -56,7 +56,7 @@ function reportOf({ range, only }: Question): Report {
 		}
 	}
 	const parts = {} as Record<Part, { name: string; value: number }[]>
-	for (const part of PARTS) {
+	for (const part of PART_NAMES) {
 		parts[part] = DIVISIONS[part]
 			.filter(([name]) => only[part] === undefined || name === only[part])
 			.map(([name]) => ({

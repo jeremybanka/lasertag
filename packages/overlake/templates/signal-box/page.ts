@@ -108,7 +108,11 @@ export const signalPageAtom = atom<Page>({
 const narrowedSelector = selector<string>({
 	key: `narrowed`,
 	get: ({ get }) =>
-		JSON.stringify([get(signalViews.filters), get(signalFind.text)]),
+		JSON.stringify([
+			get(signalViews.view),
+			get(signalViews.filters),
+			get(signalFind.text),
+		]),
 })
 
 /** The first of `log` that came at `at` or after it. */

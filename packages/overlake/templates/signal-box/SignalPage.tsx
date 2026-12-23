@@ -166,7 +166,7 @@ export function SignalPage(): SpaElement {
 					<signal-page
 						key={from}
 						role="listbox"
-						aria-label={`Requests, ${said()}`}
+						aria-label={`Log, ${said()}`}
 						aria-activedescendant={
 							state === `out` || getCursor().id === undefined
 								? undefined

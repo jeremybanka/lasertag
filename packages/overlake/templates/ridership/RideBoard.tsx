@@ -1,7 +1,7 @@
 import type { SpaElement } from "@atom.io/spa"
 import { useGetter } from "@atom.io/spa"
 
-import { PARTS } from "./data.ts"
+import { PART_NAMES, PARTS } from "./data.ts"
 import css from "./RideBoard.module.css"
 import { RideBreakdown } from "./RideBreakdown.tsx"
 import { RideChart } from "./RideChart.tsx"
@@ -19,22 +19,20 @@ import { narrowTo, reportAtom, rideViews } from "./state.ts"
 export function RideBoard(): SpaElement {
 	const getReport = useGetter(reportAtom)
 	const getFilters = useGetter(rideViews.filters)
-	const total = (): number =>
-		getReport().parts.line.reduce((sum, row) => sum + row.value, 0)
 	return (
 		<ride-board class={css.class}>
 			<board-head>
 				<RideFigures />
 				<RideChart />
 			</board-head>
-			<board-parts>
-				{PARTS.map((part) => (
+			<board-parts style={{ "--parts": PART_NAMES.length }}>
+				{PART_NAMES.map((part) => (
 					<RideBreakdown
 						key={part}
-						title={`${part}s`}
-						rows={getReport().parts[part]}
+						title={PARTS[part]}
+						rows={getReport()?.parts[part] ?? []}
 						chosen={getFilters()[part]}
-						total={total()}
+						total={getReport()?.figures.journeys.now ?? 0}
 						onPick={(name) => {
 							narrowTo(part, name)
 						}}

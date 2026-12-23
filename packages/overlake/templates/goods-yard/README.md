@@ -7,7 +7,7 @@ Start in [GoodsYard.tsx](GoodsYard.tsx), then open the book you want to change:
 [OrdersBook.tsx](OrdersBook.tsx), [GoodsBook.tsx](GoodsBook.tsx),
 [CustomersBook.tsx](CustomersBook.tsx) or [ReviewsBook.tsx](ReviewsBook.tsx). Each
 has its table and its record. For how to copy it and what a project needs, see
-[the templates' README](../README.md).
+[the templates' README](https://github.com/jeremybanka/lasertag/blob/main/packages/overlake/templates/README.md).
 
 ## Put your own data in
 
