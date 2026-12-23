@@ -198,7 +198,9 @@ the component file it can see and conservative about everything outside it.
 Astro templates can contain JSX-like expression islands:
 
 ```astro
-{items.map((item) => <project-card>{item.name}</project-card>)}
+{items.map((item) => (
+	<project-card>{item.name}</project-card>
+))}
 {enabled ? <enabled-state /> : null}
 {children}
 ```
