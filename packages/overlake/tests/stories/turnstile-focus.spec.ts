@@ -55,6 +55,8 @@ test(`a tile opens its application and takes the keys back on return`, async ({
 }) => {
 	await open(page, `tiles--start`)
 	const camera = page.locator(`start-tile button`, { hasText: `Camera` })
+	// The tiles come in one by one too, and one that is hidden takes no keys.
+	await expect(camera).toBeVisible()
 	await camera.focus()
 	await page.keyboard.press(`Enter`)
 	const application = section(page, `application`)

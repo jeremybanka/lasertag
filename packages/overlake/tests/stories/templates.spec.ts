@@ -15,11 +15,11 @@ async function open(
 ): Promise<void> {
 	await page.setViewportSize({ width, height })
 	await page.goto(story(id))
-	await page.locator(`template-frame`).waitFor()
+	await page.locator(`desk-frame`).waitFor()
 	await page.evaluate(async () => {
 		await document.fonts.ready
 	})
-	await page.locator(`template-frame`).focus()
+	await page.locator(`desk-frame`).focus()
 }
 
 /** Nothing in a template is reached by scrolling sideways. */
@@ -41,7 +41,7 @@ test.describe(`signal box`, () => {
 		await expect(rows.nth(2)).toHaveAttribute(`data-cursor`, ``)
 		await page.keyboard.press(`Enter`)
 		await expect(rows.nth(2)).toHaveAttribute(`aria-selected`, `true`)
-		const detail = page.locator(`signal-detail`)
+		const detail = page.locator(`record-sheet`)
 		await expect(detail).toBeVisible()
 		// Beside the log, not over it.
 		const log = await page.locator(`signal-list`).boundingBox()
@@ -60,7 +60,7 @@ test.describe(`signal box`, () => {
 	}) => {
 		await open(page, `signal-box-still`, 390, 844)
 		await page.locator(`signal-row`).nth(1).click()
-		await expect(page.locator(`signal-detail`)).toBeVisible()
+		await expect(page.locator(`record-sheet`)).toBeVisible()
 		await expect(page.locator(`signal-list`)).toBeHidden()
 		await page.getByRole(`button`, { name: `back to the log` }).click()
 		await expect(page.locator(`signal-list`)).toBeVisible()
@@ -71,7 +71,7 @@ test.describe(`signal box`, () => {
 		page,
 	}) => {
 		await open(page, `signal-box-still`, 1440)
-		const views = page.locator(`template-frame > header nav > button`)
+		const views = page.locator(`desk-frame > frame-head nav > button`)
 		await views.filter({ hasText: `errors` }).click()
 		const codes = page.locator(`signal-row > b`)
 		const count = await codes.count()
@@ -406,7 +406,7 @@ test.describe(`dispatch`, () => {
 			await expect(page.locator(`dispatch-row[data-id="${id}"]`)).toHaveCount(0)
 		}
 		await page
-			.locator(`template-frame > header nav > button`)
+			.locator(`desk-frame > frame-head nav > button`)
 			.filter({ hasText: `all` })
 			.click()
 		for (const id of ids) {
@@ -424,7 +424,7 @@ test.describe(`dispatch`, () => {
 		const id = await rows.nth(1).getAttribute(`data-id`)
 		// On its way to the issue, the pointer goes over another row.
 		await rows.nth(4).hover()
-		await page.locator(`dispatch-detail dd button`).first().click()
+		await page.locator(`record-sheet dd button`).first().click()
 		await expect(page.locator(`bar-choice small`)).toHaveText(
 			new RegExp(`status: ${id}`, `i`),
 		)
@@ -444,7 +444,7 @@ test.describe(`dispatch`, () => {
 			const lines = await page
 				.locator(`dispatch-row`)
 				.first()
-				.locator(`xpath=ancestor::template-frame`)
+				.locator(`xpath=ancestor::desk-frame`)
 				.evaluate((frame) =>
 					[...frame.querySelectorAll(`dispatch-row`)].reduce<
 						Record<string, number[]>
@@ -566,7 +566,7 @@ test.describe(`the open record`, () => {
 			const thrown: string[] = []
 			page.on(`pageerror`, (error) => thrown.push(error.message))
 			await open(page, template, 1440)
-			const shown = page.locator(`template-frame frame-column`)
+			const shown = page.locator(`desk-frame frame-column:visible`)
 			// The post room opens with a letter out.
 			if ((await shown.count()) > 1) await page.keyboard.press(`Escape`)
 			for (let time = 0; time < 2; time++) {
@@ -773,7 +773,7 @@ test.describe(`goods yard`, () => {
 	}) => {
 		await open(page, `goods-yard`, 1440)
 		await page
-			.locator(`template-frame > header nav > button`)
+			.locator(`desk-frame > frame-head nav > button`)
 			.filter({ hasText: `reviews` })
 			.click()
 		await page.getByRole(`button`, { name: `state: any` }).click()
@@ -920,7 +920,7 @@ test.describe(`post room`, () => {
 		await page.keyboard.press(`]`)
 		await page.keyboard.press(`]`)
 		await expect(
-			page.locator(`template-frame nav button[aria-current="true"]`),
+			page.locator(`desk-frame nav button[aria-current="true"]`),
 		).toHaveText(`later`)
 		const first = page.locator(`post-list li`).first()
 		await expect(first).toContainText(`Winter timetable`)
@@ -996,7 +996,7 @@ test.describe(`commands`, () => {
 		await page.keyboard.press(`Enter`)
 		await expect(page.locator(`command-palette`)).toHaveCount(0)
 		await expect(page.locator(`bar-said`)).toContainText(`thrown out`)
-		await expect(page.locator(`template-frame`)).toBeFocused()
+		await expect(page.locator(`desk-frame`)).toBeFocused()
 	})
 
 	test(`what is taken stays a moment where it was, and all the rest goes at once`, async ({
@@ -1089,7 +1089,7 @@ test.describe(`commands`, () => {
 			localStorage.clear()
 		})
 		await page.reload()
-		await page.locator(`template-frame`).focus()
+		await page.locator(`desk-frame`).focus()
 		await page.keyboard.press(`\``)
 		await page.keyboard.type(`star it`)
 		await page.keyboard.press(`Control+Enter`)
@@ -1126,10 +1126,8 @@ test.describe(`commands`, () => {
 			`post-room`,
 		]) {
 			await open(page, id, 1440)
-			const views = page.locator(`template-frame nav button`)
-			const current = page.locator(
-				`template-frame nav button[aria-current="true"]`,
-			)
+			const views = page.locator(`desk-frame nav button`)
+			const current = page.locator(`desk-frame nav button[aria-current="true"]`)
 			const names = await views.allTextContents()
 			const at = names.indexOf((await current.textContent()) ?? ``)
 			await page.keyboard.press(`e`)
@@ -1154,13 +1152,13 @@ test.describe(`commands`, () => {
 		const left = async (name: string): Promise<number> =>
 			(
 				await page
-					.locator(`template-frame nav button`)
+					.locator(`desk-frame nav button`)
 					.filter({ hasText: name })
 					.boundingBox()
 			)?.x ?? 0
 		const front = await left(`important`)
 		await page
-			.locator(`template-frame nav button`)
+			.locator(`desk-frame nav button`)
 			.filter({ hasText: `later` })
 			.click()
 		await page.waitForTimeout(700)
@@ -1171,9 +1169,7 @@ test.describe(`commands`, () => {
 
 	test(`on a phone a swipe turns the view`, async ({ page }) => {
 		await open(page, `dispatch`, 390, 844)
-		const current = page.locator(
-			`template-frame nav button[aria-current="true"]`,
-		)
+		const current = page.locator(`desk-frame nav button[aria-current="true"]`)
 		await expect(current).toHaveText(`open`)
 		await page.mouse.move(320, 400)
 		await page.mouse.down()
@@ -1190,7 +1186,7 @@ test.describe(`commands`, () => {
 		const bar = page.locator(`bar-keys`)
 		await bar.getByRole(`button`, { name: `turn to the next view` }).click()
 		await expect(
-			page.locator(`template-frame nav button[aria-current="true"]`),
+			page.locator(`desk-frame nav button[aria-current="true"]`),
 		).toHaveText(`mine`)
 		await bar.getByRole(`button`, { name: `show a board` }).click()
 		await expect(page.locator(`dispatch-board`)).toBeVisible()
@@ -1230,7 +1226,7 @@ test.describe(`commands`, () => {
 		]) {
 			await open(page, id, 390, 844)
 			const high = await page.evaluate(() =>
-				[...document.querySelectorAll(`template-frame button`)]
+				[...document.querySelectorAll(`desk-frame button`)]
 					.filter((button) => button.closest(`nav`) === null)
 					.map((button) => button.getBoundingClientRect())
 					.filter((box) => box.width > 0 && box.top < innerHeight / 2)
@@ -1268,12 +1264,10 @@ test.describe(`commands`, () => {
 			localStorage.clear()
 		})
 		await page.reload()
-		await page.locator(`template-frame`).focus()
+		await page.locator(`desk-frame`).focus()
 		const row = page.locator(`shift-hotbar`)
 		const slots = row.locator(`button`)
-		const current = page.locator(
-			`template-frame nav button[aria-current="true"]`,
-		)
+		const current = page.locator(`desk-frame nav button[aria-current="true"]`)
 		await expect(slots.first()).toBeHidden()
 		await page.keyboard.down(`Shift`)
 		await expect(slots.last()).toBeVisible()

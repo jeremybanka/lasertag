@@ -13,6 +13,7 @@ import {
 	commandFor,
 	hotbarOf,
 	opensPalette,
+	slotKey,
 } from "../foundations/index.ts"
 import type { IconName } from "../icons.ts"
 import {
@@ -34,6 +35,16 @@ export type BarHint =
 	| string
 	| { of: readonly string[]; say: string }
 	| { keys: string; say: string }
+
+/** The hint for moving through a list: `w s move`. */
+export function moving(say = `move`): BarHint {
+	return { of: [`previous`, `next`], say }
+}
+
+/** The hint for turning a frame's views: `q e view`. */
+export function turning(say = `view`): BarHint {
+	return { of: [`frame:view-before`, `frame:view-next`], say }
+}
 
 /** The bar's line to type in, while it is open. */
 export type BarAsk = {
@@ -158,4 +169,18 @@ export function useCommands(config: {
 				: commandFor(event, commands(), getHotbar())
 		},
 	}
+}
+
+/**
+ * The figure that does a command, for as long as that is what is pinned to it:
+ * `1`. It is for what does the same as a command and would say its key.
+ * `name` and `hotbar` are those of the frame that has the command.
+ */
+export function useFigures(
+	name: string,
+	hotbar: readonly (string | null)[],
+): (command: string) => string | undefined {
+	const getPinned = useGetter(hotbarAtoms, name)
+	const offered = hotbarOf(hotbar)
+	return (command) => slotKey((getPinned() ?? offered).indexOf(command))
 }

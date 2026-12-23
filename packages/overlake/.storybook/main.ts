@@ -25,7 +25,9 @@ const config: StorybookConfig = {
 	viteFinal: (cfg) =>
 		mergeConfig(cfg, {
 			plugins: [
-				spa({ include: /\/packages\/overlake\/(src|stories)\/.*\.tsx$/ }),
+				spa({
+					include: /\/packages\/overlake\/(src|stories|templates)\/.*\.tsx$/,
+				}),
 			],
 		}),
 }

@@ -53,6 +53,8 @@ export default {
 				"scripts/*.node.ts",
 				".storybook/{main,preview}.ts",
 				"stories/**/*.stories.ts",
+				// To be copied: each begins at its application.
+				"templates/*/*.tsx",
 				// The sky viewer, served by Vite from its two pages.
 				"skybox/*.ts",
 				// Run by Node's own test runner, which no plugin knows to look for.
@@ -66,7 +68,7 @@ export default {
 			],
 			project: [
 				"*.{ts,mdx}",
-				"{src,stories,skybox,scripts,tests,examples,.storybook}/**/*.{ts,tsx}",
+				"{src,stories,templates,skybox,scripts,tests,examples,.storybook}/**/*.{ts,tsx}",
 			],
 		},
 	},

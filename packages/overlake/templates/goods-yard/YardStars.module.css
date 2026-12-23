@@ -1,0 +1,13 @@
+yard-stars.class {
+	display: inline-block;
+	white-space: nowrap;
+
+	> b {
+		color: currentcolor;
+		font-weight: inherit;
+	}
+
+	> span {
+		color: color-mix(in srgb, currentcolor 22%, transparent);
+	}
+}

@@ -1,0 +1,41 @@
+signal-waterfall.class {
+	display: block;
+
+	/* The waterfall: a name, the bar on one shared scale, and its figure. */
+	> ol {
+		display: grid;
+		grid-template-columns: max-content minmax(0, 1fr) 7ch;
+		gap: calc(8 * var(--rpx)) var(--space-1);
+		align-items: center;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+
+		> li {
+			display: contents;
+
+			> span {
+				color: var(--fg-soft-2);
+			}
+
+			> i {
+				height: calc(10 * var(--rpx));
+				/* At least a hairline, so a part that took no time is still there. */
+				background: linear-gradient(
+					to right,
+					transparent calc(var(--from) * 100%),
+					var(--fg-soft-1) calc(var(--from) * 100%) max(
+						calc((var(--from) + var(--share)) * 100%),
+						calc(var(--from) * 100% + var(--stroke))
+					),
+					transparent 0
+				);
+			}
+
+			> small {
+				font-size: inherit;
+				text-align: end;
+			}
+		}
+	}
+}

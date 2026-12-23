@@ -7,7 +7,11 @@ import lasertag from "../lasertag/src/eslint/plugin.ts"
 export default defineConfig(
 	globalIgnores(["storybook-static/"]),
 	{
-		files: ["src/**/*.{ts,tsx}", "stories/**/*.{ts,tsx}", "examples/**/*.tsx"],
+		files: [
+			"src/**/*.{ts,tsx}",
+			"{stories,templates}/**/*.{ts,tsx}",
+			"examples/**/*.tsx",
+		],
 		languageOptions: {
 			parser,
 			parserOptions: { ecmaFeatures: { jsx: true } },
@@ -29,10 +33,8 @@ export default defineConfig(
 	},
 	{
 		// The library's own keys begin with `overlake`, so that they do not meet
-		// an application's in the store they share. The templates' kit makes
-		// states for whoever asks, under a key that it is given.
-		files: ["stories/**/*.{ts,tsx}", "examples/**/*.tsx"],
-		ignores: ["stories/templates/kit/**"],
+		// an application's in the store they share.
+		files: ["{stories,templates}/**/*.{ts,tsx}", "examples/**/*.tsx"],
 		languageOptions: {
 			parser,
 			parserOptions: { ecmaFeatures: { jsx: true } },
@@ -45,7 +47,7 @@ export default defineConfig(
 		// the application's own.
 		files: [
 			"src/**/*.tsx",
-			"src/desk/{command-keys,desk,desk-list,record-list,row-window}.ts",
+			"src/desk/{command-keys,desk,desk-list,find-line,record-list,row-events,row-window,saved-views}.ts",
 		],
 		languageOptions: { parser },
 		rules: {
