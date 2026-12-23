@@ -12,7 +12,8 @@ needs, see [the templates' README](https://github.com/jeremybanka/lasertag/blob/
 
 1. In `data.ts`, make `Signal` your own, and make `HOSTS` your services. They are the
    rows of the board and the lanes of the map.
-   `troubleOf` is what counts as an error or a warning, wherever one is drawn, and
+   `troubleOf` is what counts as an error or a warning, wherever one is drawn,
+   `isSlow` is what counts as slow (the `slow` view in `state.ts` says it too), and
    `kindOf` is which errors are counted as one.
 2. Open the log with what there is, oldest first, and hand it each one that comes:
 

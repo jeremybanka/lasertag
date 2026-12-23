@@ -8,7 +8,7 @@
 
 import { getState, setState } from "atom.io"
 
-import type { Level, Signal } from "./data.ts"
+import type { Signal } from "./data.ts"
 import { HOSTS, kindOf, METHODS, REGIONS, troubleOf } from "./data.ts"
 import { signalLookedAtom } from "./errors.ts"
 import { arrive, openLog } from "./page.ts"
@@ -123,12 +123,9 @@ function makeSignal(n: number, at: number, seed: number): Signal {
 	const tls = Math.round(8 + roll(11) * 30)
 	const receive = Math.round(latency * (0.05 + roll(12) * 0.2))
 	const wait = Math.max(1, latency - dns - connect - tls - receive)
-	const level: Level =
-		status >= 500 ? `error` : status >= 400 || latency >= 2000 ? `warn` : `info`
 	return {
 		id: `${seed}-${n}`,
 		at,
-		level,
 		status,
 		method,
 		host,

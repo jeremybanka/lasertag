@@ -62,7 +62,7 @@ signal-board.class {
 				transform-box: fill-box;
 				transform-origin: 50% 100%;
 
-				&[data-fault="warning"] {
+				&[data-fault="warn"] {
 					fill: var(--color-warning);
 				}
 

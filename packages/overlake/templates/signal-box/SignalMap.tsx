@@ -87,7 +87,7 @@ export function SignalMap(): SpaElement {
 					aria-hidden="true"
 				>
 					<path d={getMap().busy} />
-					<path data-fault="warning" d={getMap().warnings} />
+					<path data-fault="warn" d={getMap().warnings} />
 					<path data-fault="error" d={getMap().errors} />
 				</svg>
 				{getPage().rows.length === 0 ? null : <map-window style={window()} />}

@@ -104,13 +104,15 @@ export function SignalErrors(): SpaElement {
 		return getErrors().flatMap((each, n) => {
 			const from = (n + 0.5) * row - scroll
 			if (from < 0 || from > height) return []
+			const lane = HOSTS.indexOf(each.host)
+			// Not on the map, so there is nowhere on it for a line to go.
+			if (lane === -1) return []
 			const lit = isLit(each)
 			return (lit ? each.hits : [each.latest]).map((hit) => {
 				const to = ((hit.at - getFrom()) / SPAN) * height
 				const curve = `M${width} ${from}C${width * 0.4} ${from} ${width * 0.6} ${to} 0 ${to}`
 				// The map is as wide as the lines are. One that is lit goes on over it.
-				const x =
-					-width * (1 - (HOSTS.indexOf(each.host) + 0.84) / HOSTS.length)
+				const x = -width * (1 - (lane + 0.84) / HOSTS.length)
 				return {
 					key: hit.id,
 					at: hit.at,

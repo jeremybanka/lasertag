@@ -23,7 +23,7 @@ function BoardMark(props: {
 			y={props.lane + 1 - props.height}
 			width={0.84}
 			height={props.height}
-			data-fault={props.error ? `error` : `warning`}
+			data-fault={props.error ? `error` : `warn`}
 			data-fresh={fresh ? `` : undefined}
 		/>
 	)

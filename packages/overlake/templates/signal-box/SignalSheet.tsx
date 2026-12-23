@@ -3,7 +3,7 @@ import type { RecordFact } from "overlake/desk"
 import { RecordSheet } from "overlake/desk"
 
 import type { Signal } from "./data.ts"
-import { clockOf, reasonOf, sizeOf, spanOf } from "./data.ts"
+import { clockOf, levelOf, reasonOf, sizeOf, spanOf } from "./data.ts"
 import { SignalWaterfall } from "./SignalWaterfall.tsx"
 import { signalViews } from "./state.ts"
 
@@ -31,7 +31,7 @@ export function SignalSheet(props: { signal: Signal }): SpaElement {
 		<RecordSheet
 			lead={
 				<>
-					<b style={{ color: LEVEL_COLOR[props.signal.level] }}>
+					<b style={{ color: LEVEL_COLOR[levelOf(props.signal)] }}>
 						{props.signal.status}
 					</b>
 					{` `}

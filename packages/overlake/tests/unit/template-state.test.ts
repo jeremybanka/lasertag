@@ -14,6 +14,9 @@ import { openSample as openPost } from "../../templates/post-room/sample.ts"
 import * as post from "../../templates/post-room/state.ts"
 import type { Metric, Report } from "../../templates/ridership/data.ts"
 import * as ride from "../../templates/ridership/state.ts"
+import { boardSelector } from "../../templates/signal-box/board.ts"
+import { isSlow, troubleOf } from "../../templates/signal-box/data.ts"
+import { mapSelector } from "../../templates/signal-box/map.ts"
 import * as page from "../../templates/signal-box/page.ts"
 import { openSample as openSignals } from "../../templates/signal-box/sample.ts"
 import * as signal from "../../templates/signal-box/state.ts"
@@ -252,6 +255,34 @@ describe(`in the signal box`, () => {
 		assert.equal(onPage().length, 20)
 		signal.signalViews.show(`all`)
 		assert.equal(onPage().length, 20)
+	})
+	test(`a view has what the rows, the board and the errors mark`, () => {
+		const log = getState(signal.signalLogAtom)
+		const idsOf = (some: readonly { id: string }[]): string[] =>
+			some.map(({ id }) => id).sort()
+		signal.signalViews.show(`errors`)
+		const failed = log.filter((each) => troubleOf(each) === `error`)
+		assert.ok(failed.length > 0)
+		assert.deepEqual(idsOf(getState(signal.signalList.shown)), idsOf(failed))
+		assert.deepEqual(
+			idsOf(getState(errors.errorsSelector).flatMap(({ hits }) => hits)),
+			idsOf(failed),
+		)
+		signal.signalViews.show(`slow`)
+		const slow = log.filter(isSlow)
+		assert.ok(slow.length > 0)
+		assert.deepEqual(idsOf(getState(signal.signalList.shown)), idsOf(slow))
+	})
+	test(`a service that is not listed is on neither the board nor the map`, () => {
+		const board = getState(boardSelector)
+		const map = getState(mapSelector)
+		const like = getState(signal.signalLogAtom).at(-1)!
+		page.arrive({ ...like, id: `unlisted`, host: `other`, status: 500 })
+		assert.deepEqual(getState(boardSelector).marks, board.marks)
+		assert.deepEqual(getState(mapSelector), map)
+		assert.ok(
+			getState(errors.errorsSelector).some(({ host }) => host === `other`),
+		)
 	})
 	test(`the errors are counted by kind, and one looked at is not new`, () => {
 		const kinds = getState(errors.errorsSelector)

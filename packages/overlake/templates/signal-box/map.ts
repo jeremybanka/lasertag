@@ -9,7 +9,7 @@ const CELL = 10_000
 export const ROWS = SPAN / CELL
 /** How much of a cell's width its mark takes. */
 const MARK = 0.84
-const WORST = { none: 1, warning: 2, error: 3 }
+const WORST = { none: 1, warn: 2, error: 3 }
 
 /**
  * The map: all the log holds of what is in view, time running down it as it

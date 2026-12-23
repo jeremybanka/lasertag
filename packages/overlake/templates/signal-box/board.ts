@@ -83,7 +83,7 @@ export const boardSelector = selector<{
 			const worst = error ?? faults.at(-1)
 			if (worst === undefined) continue
 			marks.push({
-				key: `${key}:${error === undefined ? `warning` : `error`}`,
+				key: `${key}:${error === undefined ? `warn` : `error`}`,
 				at: worst.at,
 				x,
 				lane,

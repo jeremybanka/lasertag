@@ -3,14 +3,19 @@ import { PixelIcon } from "overlake"
 import { useRow } from "overlake/desk"
 
 import type { Signal } from "./data.ts"
-import { clockOf, secondOf, spanOf, troubleOf } from "./data.ts"
+import {
+	clockOf,
+	isSlow,
+	levelOf,
+	secondOf,
+	spanOf,
+	troubleOf,
+} from "./data.ts"
 import css from "./SignalRow.module.css"
 import { isFresh, signalList } from "./state.ts"
 
 /** The longest a request is drawn: this long and longer, the bar is full. */
 const LONGEST = 2000
-/** As long as a request may take before it counts as slow. */
-const SLOW = 2000
 
 /**
  * One request, as a line of a timetable: when, how it ended, what was
@@ -33,6 +38,7 @@ const SLOW = 2000
  */
 export function SignalRow(props: { signal: Signal }): SpaElement {
 	const fresh = isFresh(props.signal.at)
+	const level = levelOf(props.signal)
 	const { isCursor, isOpen } = useRow(signalList, props.signal.id)
 	const share = Math.min(1, props.signal.latency / LONGEST)
 	return (
@@ -43,15 +49,13 @@ export function SignalRow(props: { signal: Signal }): SpaElement {
 			aria-selected={isOpen()}
 			data-id={props.signal.id}
 			data-fault={troubleOf(props.signal)}
-			data-slow={props.signal.latency >= SLOW ? `` : undefined}
+			data-slow={isSlow(props.signal) ? `` : undefined}
 			data-cursor={isCursor() ? `` : undefined}
 			data-fresh={fresh ? `` : undefined}
 		>
-			{props.signal.level === `info` ? null : (
-				<row-mark data-of={props.signal.level}>
-					<PixelIcon
-						name={props.signal.level === `error` ? `error` : `warning`}
-					/>
+			{level === `info` ? null : (
+				<row-mark data-of={level}>
+					<PixelIcon name={level === `error` ? `error` : `warning`} />
 				</row-mark>
 			)}
 			<time>

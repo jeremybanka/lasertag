@@ -43,7 +43,7 @@ signal-map.class {
 			> path {
 				fill: color-mix(in oklab, var(--fg-color) 20%, transparent);
 
-				&[data-fault="warning"] {
+				&[data-fault="warn"] {
 					fill: color-mix(in oklab, var(--color-warning) 62%, transparent);
 				}
 

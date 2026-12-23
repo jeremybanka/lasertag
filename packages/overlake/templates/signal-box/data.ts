@@ -1,6 +1,3 @@
-/** How a request went, by the worst of its status and its time. */
-export type Level = `error` | `info` | `warn`
-
 /** The parts of a request's time, in milliseconds, in the order they happen. */
 export type Phases = {
 	dns: number
@@ -15,7 +12,6 @@ export type Signal = {
 	id: string
 	/** When it began, in milliseconds since the epoch. */
 	at: number
-	level: Level
 	status: number
 	method: string
 	host: string
@@ -58,13 +54,24 @@ export function reasonOf(status: number): string {
 }
 
 /**
- * What is wrong with a request, if anything is. This is the one place that says
- * so: the rows, the board, the map and the errors all ask it.
+ * How a request failed, if it did. This is the one place that says so: the
+ * rows, the board, the map, the errors and `levelOf` all ask it.
  */
-export function troubleOf(signal: Signal): `error` | `warning` | undefined {
+export function troubleOf(signal: Signal): `error` | `warn` | undefined {
 	if (signal.status >= 500) return `error`
-	if (signal.status >= 400) return `warning`
+	if (signal.status >= 400) return `warn`
 	return undefined
+}
+
+/** Whether a request took too long: more than two seconds. */
+export function isSlow(signal: Signal): boolean {
+	return signal.latency > 2000
+}
+
+/** How a request went, by how it failed and how long it took. */
+export type Level = `error` | `info` | `warn`
+export function levelOf(signal: Signal): Level {
+	return troubleOf(signal) ?? (isSlow(signal) ? `warn` : `info`)
 }
 
 export function kindOf(signal: Signal): string {

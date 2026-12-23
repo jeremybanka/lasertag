@@ -8,7 +8,7 @@ import {
 } from "overlake/desk"
 
 import type { Signal } from "./data.ts"
-import { HOSTS, METHODS, REGIONS } from "./data.ts"
+import { HOSTS, levelOf, METHODS, REGIONS } from "./data.ts"
 
 // The log. Your own goes in by `openLog` and `arrive`, in `page.ts`: see the
 // README.
@@ -62,7 +62,8 @@ export const signalViews = savedViews({
 	views: {
 		all: {},
 		errors: { level: `error` },
-		slow: { latency: `over 800ms` },
+		// The same as `isSlow`, which is what a row is marked by.
+		slow: { latency: `over 2s` },
 		billing: { host: `billing` },
 	},
 	facets: FACETS,
@@ -127,7 +128,7 @@ const shownSignalsSelector = selector<Signal[]>({
 			{ ...get(signalViews.filters), ...query.filters },
 			{
 				since: ({ at }, since) => at >= now - numberIn(since) * MINUTE,
-				level: ({ level }, wanted) => same(level, wanted),
+				level: (signal, wanted) => same(levelOf(signal), wanted),
 				status: ({ status }, wanted) =>
 					String(status).startsWith(wanted.replace(/xx$/, ``)),
 				method: ({ method }, wanted) => same(method, wanted),
