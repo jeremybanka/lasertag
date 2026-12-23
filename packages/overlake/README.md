@@ -301,18 +301,18 @@ orange and green are kept for error, warning and success.
 
 ## What is in it
 
-| Group                            | Components                                                                                                                                                                                                                                                                        |
-| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Type                             | `TextBlock`, `PageHeader`, `MetroIcon`, `PixelIcon`                                                                                                                                                                                                                               |
-| Tiles                            | `StartTile`, `LiveTile`, `TileGrid`                                                                                                                                                                                                                                               |
-| Navigation                       | `TurnstileView`, `FeatherGroup`, `PivotView`, `PanoramaView`, `PanoramaItem`, `AppBar`, `StatusBar`                                                                                                                                                                               |
-| Controls                         | `PushButton`, `IconButton`, `LinkButton`, `TextBox`, `AutoCompleteBox`, `CheckBox`, `RadioButton`, `ToggleSwitch`, `RangeSlider`, `StarRating`, `ListPicker`, `DatePicker`, `TimePicker`, `TimeSpanPicker`, `RecurringDaysPicker`, `LoopingSelector`, `PickerField`, `PickerPage` |
-| Feedback                         | `ProgressBar`, `MessageBox`, `ToastBanner`, `ContextMenu`                                                                                                                                                                                                                         |
-| Lists                            | `ListRow`, `LongList`, `MultiselectList`, `GroupHeader`, `ExpanderView`, `CountBadge`, `ContactAvatar`                                                                                                                                                                            |
-| Data                             | `DataTable`, `DataChart`                                                                                                                                                                                                                                                          |
-| An application (`overlake/desk`) | `DeskFrame`, `FrameColumn`, `LedgerTable`, `RecordSheet`, `FilterLine`, `SigilName`                                                                                                                                                                                               |
-| Desk (`overlake/desk`)           | `DeskWorld`, `FormSheet`, `FormColumn`, `FormRow`, `FormPair`, `FormButton`, `FormCheck`, `FormChoice`, `FormDate`, `FormField`, `FormNumber`, `FormPicker`, `FormSlider`, `FormSwitch`, `DeskFold`, `DeskMessage`, `JumpList`, `HintPlate`, `KeyFan`                             |
-| Experimental                     | `NoiseGrain`, `PageGround`, `SkyWindow`, `SkyLight`, `ContourBackdrop`, `SigilMark`, `CrossMarks`                                                                                                                                                                                 |
+| Group                            | Components                                                                                                                                                                                                                                                                                        |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Type                             | `TextBlock`, `PageHeader`, `MetroIcon`, `PixelIcon`                                                                                                                                                                                                                                               |
+| Tiles                            | `StartTile`, `LiveTile`, `TileGrid`                                                                                                                                                                                                                                                               |
+| Navigation                       | `TurnstileView`, `FeatherGroup`, `PivotView`, `PanoramaView`, `PanoramaItem`, `AppBar`, `StatusBar`                                                                                                                                                                                               |
+| Controls                         | `PushButton`, `IconButton`, `LinkButton`, `TextBox`, `AutoCompleteBox`, `CheckBox`, `RadioButton`, `ToggleSwitch`, `RangeSlider`, `StarRating`, `ListPicker`, `DatePicker`, `TimePicker`, `TimeSpanPicker`, `RecurringDaysPicker`, `LoopingSelector`, `AccentPicker`, `PickerField`, `PickerPage` |
+| Feedback                         | `ProgressBar`, `MessageBox`, `ToastBanner`, `ContextMenu`                                                                                                                                                                                                                                         |
+| Lists                            | `ListRow`, `LongList`, `MultiselectList`, `GroupHeader`, `ExpanderView`, `CountBadge`, `ContactAvatar`                                                                                                                                                                                            |
+| Data                             | `DataTable`, `DataChart`                                                                                                                                                                                                                                                                          |
+| An application (`overlake/desk`) | `DeskFrame`, `FrameColumn`, `LedgerTable`, `RecordSheet`, `FilterLine`, `SigilName`                                                                                                                                                                                                               |
+| Desk (`overlake/desk`)           | `DeskWorld`, `FormSheet`, `FormColumn`, `FormRow`, `FormPair`, `FormButton`, `FormCheck`, `FormChoice`, `FormDate`, `FormField`, `FormNumber`, `FormPicker`, `FormSlider`, `FormSwitch`, `DeskFold`, `DeskMessage`, `JumpList`, `HintPlate`, `KeyFan`                                             |
+| Experimental                     | `NoiseGrain`, `PageGround`, `SkyWindow`, `SkyLight`, `ContourBackdrop`, `SigilMark`, `CrossMarks`                                                                                                                                                                                                 |
 
 ## Bundle size
 
@@ -326,16 +326,16 @@ Sizes are exact minified and level-9 gzip JavaScript byte counts. Declarations, 
 
 | Import                 | Minified JS |  Gzip JS |
 | ---------------------- | ----------: | -------: |
-| `overlake`             |   155,683 B | 58,869 B |
-| `overlake/desk`        |   162,590 B | 63,139 B |
+| `overlake`             |   159,512 B | 60,174 B |
+| `overlake/desk`        |   163,229 B | 63,365 B |
 | `overlake/foundations` |    24,129 B |  9,132 B |
 
 ### Usage examples
 
 | Recipe       | Entry                       | Minified JS |  Gzip JS |
 | ------------ | --------------------------- | ----------: | -------: |
-| start screen | `examples/start-screen.tsx` |    69,522 B | 28,120 B |
-| a desk       | `examples/music-desk.tsx`   |   114,749 B | 46,097 B |
+| start screen | `examples/start-screen.tsx` |    70,914 B | 28,638 B |
+| a desk       | `examples/music-desk.tsx`   |   114,753 B | 46,100 B |
 
 Report maintained with [tonnage](https://github.com/jeremybanka/tonnage).
 
@@ -447,7 +447,8 @@ pairs of tokens carry what "accent" used to do alone:
   a light page they are the sky's ground and the ink, and on a dark one the
   same as the pair above.
 - `--color-fill` and `--color-on-fill`: the "on" part of a control, such as a
-  switch, a slider, a progress bar or an accent button. It is the tile color.
+  switch, a slider, a progress bar or an accent button. It is the tile color,
+  unless there is an [accent](#accents).
   What is pressed is the ink, so a press shows on either.
 - `--bg-tint-1` to `3` are progressively lighter than the page, and
   `--bg-shade-1` to `3` progressively darker, in either scheme. Hard and soft
@@ -487,11 +488,57 @@ pairs of tokens carry what "accent" used to do alone:
   to do it. A screen too dense for a picture of 1280 pixels keeps the filter.
 - `--color-accent`: text and outlines on the page. It is the tile color when
   that reads on the page at 4.5 to 1, and otherwise the same hue made lighter
-  or darker until it does.
+  or darker until it does. An accent takes its place too.
 
 A palette is the whole scheme: every tile is the palette's tile color.
 Palettes can nest: a dark panel on a light page is
 `data-palette="cloudy-night"` on the panel.
+
+### Accents
+
+The sky belongs to the weather, and the accent to the person. It colors the
+"on" part of controls, accent buttons, focus outlines and accent text. Tiles,
+washes and bars stay the sky's.
+
+`data-accent` on any element sets it, beside `data-palette` or not. A person
+can have:
+
+- **the moon's**, which is the default. Its color goes by its phase, through
+  the four stages of the alchemists' work: albedo is blue, citrinitas gold,
+  rubedo pink and nigredo grey. There are four colors and no drift between
+  them.
+- **none**, which leaves it to the sky's own tile color.
+- **one of eleven hues**: the Colorclock's but for red, which is what an error
+  is. Pink, the hue nearest it, is turned toward magenta and has its color
+  held down, so that it is never taken for one.
+
+`followTheSky()` puts it on the page with the sky. `followTheAccent()` does it
+alone, for a page that names its own palette. `AccentPicker` is where a person
+chooses, and the choice is kept between visits:
+
+```tsx
+import { AccentPicker } from "overlake"
+
+export const Theme = () => <AccentPicker header="Accent color" />
+```
+
+| State               | What it holds                                                 |
+| ------------------- | ------------------------------------------------------------- |
+| `accentChoiceAtom`  | `moon`, `none` or a hue, as the person chose it               |
+| `accentSelector`    | the accent to paint with now: the choice, or the moon's stage |
+| `moonPhaseSelector` | the phase of the moon, by `skyClockAtom`                      |
+
+An accent is cast in the sky as a picture is, so it is duller under cloud, and
+at night it has no blue: a blue one is silver there, and a pink one keeps its
+red. Then it is made as light or dark as it takes to be read. Each sky has all
+of them, worked out by `scripts/accents.ts` and checked by the generator:
+`--accent-<name>` for text, `--accent-<name>-fill` for a fill, and
+`--accent-<name>-hard` for text on a pale field. Use the `--color-` tokens
+above, which are whichever was chosen; `--color-accent-true` is the color
+itself, in no light at all.
+
+The moon's phase is worked out from the date, with no network and no location:
+`moonPhase(time)`, `moonAge(time)` and `moonStage(time)`.
 
 ### Color principles
 
@@ -1036,7 +1083,7 @@ How it behaves:
 
 ## What the evaluation found
 
-**It works.** The package exports 77 components, one CSS Module
+**It works.** The package exports 78 components, one CSS Module
 each, and `lasertag check` reports no dead CSS.
 
 What Lasertag made easier:

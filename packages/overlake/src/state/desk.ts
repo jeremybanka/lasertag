@@ -4,6 +4,7 @@ import { storageSync } from "atom.io/web"
 
 import type { Hotbar } from "../foundations/index.ts"
 import { readHotbar } from "../foundations/index.ts"
+import { forgivingStorage } from "./kept.ts"
 
 /*
  * What the parts of a desk keep to themselves while they are on the page.
@@ -39,27 +40,6 @@ export const paletteAtoms = atomFamily<PaletteState, string>({
 	default: PALETTE_AWAY,
 })
 
-/** A browser that keeps nothing keeps the figures for this visit only. */
-const forgiving = {
-	getItem: (key) => {
-		try {
-			return localStorage.getItem(key)
-		} catch {
-			return null
-		}
-	},
-	setItem: (key, value) => {
-		try {
-			localStorage.setItem(key, value)
-		} catch {}
-	},
-	removeItem: (key) => {
-		try {
-			localStorage.removeItem(key)
-		} catch {}
-	},
-} satisfies Partial<Storage>
-
 /**
  * What a person has pinned to the figures, and to Shift and each, by the name
  * of the page; `null` until they pin something. `useCommands` has what the
@@ -70,7 +50,7 @@ export const hotbarAtoms = atomFamily<Hotbar | null, string>({
 	default: null,
 	effects: (name) => [
 		storageSync<Hotbar | null>(
-			forgiving as Storage,
+			forgivingStorage,
 			{
 				stringify: (hotbar) => JSON.stringify(hotbar),
 				parse: (kept) => readHotbar(kept) ?? null,

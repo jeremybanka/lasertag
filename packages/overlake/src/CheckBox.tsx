@@ -1,6 +1,7 @@
 import type { Children, ForwardableProps, SpaElement } from "@atom.io/spa"
 
 import css from "./CheckBox.module.css"
+import { hoverSky } from "./hover-sky.ts"
 
 /**
  * A square box with a three-pixel outline. Its label sits to the right.
@@ -25,7 +26,7 @@ export function CheckBox(
 ): SpaElement {
 	return (
 		<check-box class={css.class}>
-			<label>
+			<label {...hoverSky}>
 				<input
 					type="checkbox"
 					aria-label={props.label}
@@ -35,7 +36,7 @@ export function CheckBox(
 					disabled={props.disabled}
 					onChange={(event) => props.onChange?.(event.currentTarget.checked)}
 				/>
-				<check-mark />
+				<check-mark data-opens="" />
 				<span>{props.children}</span>
 			</label>
 		</check-box>

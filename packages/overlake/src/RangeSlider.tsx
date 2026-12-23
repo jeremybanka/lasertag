@@ -1,5 +1,6 @@
 import type { ForwardableProps, SpaElement } from "@atom.io/spa"
 
+import { hoverSky } from "./hover-sky.ts"
 import css from "./RangeSlider.module.css"
 
 function share(value: number, min: number, max: number): string {
@@ -45,26 +46,29 @@ export function RangeSlider(
 			class={css.class}
 			data-disabled={props.disabled ? `` : undefined}
 		>
-			<label>
+			<label {...hoverSky}>
 				{props.header ? <span>{props.header}</span> : null}
-				<input
-					type="range"
-					name={props.name}
-					min={min()}
-					max={max()}
-					step={props.step}
-					value={props.value}
-					defaultValue={props.defaultValue}
-					disabled={props.disabled}
-					style={{ "--fill": share(start(), min(), max()) }}
-					onInput={(event) => {
-						const input = event.currentTarget
-						props.onInput?.(input.valueAsNumber)
-						// A driven slider's fill follows `value`, through `style` above.
-						// Left to the person, only the handle knows where it is.
-						if (props.value === undefined) paint(input)
-					}}
-				/>
+				<slider-well>
+					<slider-sky data-opens="" />
+					<input
+						type="range"
+						name={props.name}
+						min={min()}
+						max={max()}
+						step={props.step}
+						value={props.value}
+						defaultValue={props.defaultValue}
+						disabled={props.disabled}
+						style={{ "--fill": share(start(), min(), max()) }}
+						onInput={(event) => {
+							const input = event.currentTarget
+							props.onInput?.(input.valueAsNumber)
+							// A driven slider's fill follows `value`, through `style` above.
+							// Left to the person, only the handle knows where it is.
+							if (props.value === undefined) paint(input)
+						}}
+					/>
+				</slider-well>
 			</label>
 		</range-slider>
 	)

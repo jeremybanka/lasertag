@@ -8,6 +8,7 @@ import { stateExists } from "atom.io/testing"
 import { desk } from "../../src/desk/desk.ts"
 import { deskList, mark, remove } from "../../src/desk/desk-list.ts"
 import { followTheSky } from "../../src/follow-the-sky.ts"
+import { moonStage } from "../../src/moon.ts"
 import { overlakeStates } from "../../src/state/all.ts"
 import { deskStates, hotbarAtoms } from "../../src/state/desk.ts"
 import { skyClockAtom, skyPaletteSelector } from "../../src/state/sky.ts"
@@ -127,6 +128,7 @@ describe(`an application with a store of its own`, () => {
 		await new Promise((done) => setImmediate(done))
 		stop()
 		assert.equal(element.dataset[`palette`], `cloudy-night`)
+		assert.equal(element.dataset[`accent`], moonStage(Date.now()))
 		assert.ok(silo.getState(skyClockAtom) > 0)
 		assert.equal(getState(skyClockAtom), 0)
 	})

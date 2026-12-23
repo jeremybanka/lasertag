@@ -4,6 +4,7 @@
  */
 @import "./tokens/chromata.css";
 @import "./tokens/palettes.css";
+@import "./tokens/accents.css";
 @import "./tokens/easings.css";
 @import "./tokens/motion.css";
 @import "./tokens/metrics.css";

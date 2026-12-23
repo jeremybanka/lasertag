@@ -28,13 +28,20 @@ form-switch.class {
 
 		> switch-track {
 			position: relative;
+			isolation: isolate;
 			display: block;
 			flex: none;
 			width: calc(48 * var(--rpx));
 			height: calc(20 * var(--rpx));
 			margin: 0 calc(3 * var(--rpx));
 			border: var(--stroke) solid var(--fg-color);
-			box-shadow: inset 0 0 0 calc(2 * var(--rpx)) var(--bg-color);
+
+			/* The fill, with a gap between it and the outline. */
+			&::before {
+				content: "";
+				position: absolute;
+				inset: calc(2 * var(--rpx));
+			}
 
 			> switch-thumb {
 				position: absolute;
@@ -50,12 +57,17 @@ form-switch.class {
 			}
 		}
 
-		&:hover > switch-track {
-			background: var(--bg-soft-3);
+		/* Under a pointer it opens onto the sky, but for the fill. */
+		@media (hover: hover) {
+			&:hover > input:enabled + switch-track {
+				background: var(--sky-window-ground, var(--bg-soft-3));
+			}
 		}
 
 		> input:checked + switch-track {
-			background: var(--color-fill);
+			&::before {
+				background: var(--color-fill);
+			}
 
 			> switch-thumb {
 				transform: translateX(calc(36 * var(--rpx) + var(--stroke) * 2));
@@ -73,7 +85,10 @@ form-switch.class {
 
 			> switch-track {
 				border-color: var(--fg-faint);
-				background: none;
+
+				&::before {
+					background: none;
+				}
 
 				> switch-thumb {
 					background-color: var(--fg-faint);

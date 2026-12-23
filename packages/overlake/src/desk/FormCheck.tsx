@@ -1,5 +1,6 @@
 import type { Children, ForwardableProps, SpaElement } from "@atom.io/spa"
 
+import { hoverSky } from "../hover-sky.ts"
 import css from "./FormCheck.module.css"
 
 /**
@@ -18,7 +19,7 @@ export function FormCheck(
 ): SpaElement {
 	return (
 		<form-check class={css.class}>
-			<label>
+			<label {...hoverSky}>
 				<input
 					type="checkbox"
 					data-stop=""
@@ -29,7 +30,7 @@ export function FormCheck(
 						props.onChange(event.currentTarget.checked)
 					}}
 				/>
-				<check-mark />
+				<check-mark data-opens="" />
 				<span>{props.children}</span>
 			</label>
 		</form-check>

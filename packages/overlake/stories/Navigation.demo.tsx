@@ -1,6 +1,7 @@
 import type { SpaElement } from "@atom.io/spa"
 import { useGetter, useSetter } from "@atom.io/spa"
 
+import { AccentPicker } from "../src/AccentPicker.tsx"
 import { AppBar } from "../src/AppBar.tsx"
 import { ContourBackdrop } from "../src/ContourBackdrop.tsx"
 import { FeatherGroup } from "../src/FeatherGroup.tsx"
@@ -146,6 +147,9 @@ function settingsPages(name: string): Record<string, () => SpaElement> {
 							/>
 						)}
 						<TextBlock variant="subtle">{setting.about}</TextBlock>
+						{setting.page === `theme` ? (
+							<AccentPicker header="Accent color" />
+						) : null}
 						<PushButton
 							onClick={() => {
 								go(turnstileBackward(`home`))

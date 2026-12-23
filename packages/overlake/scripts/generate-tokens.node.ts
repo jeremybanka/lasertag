@@ -8,6 +8,8 @@
  *   with a cloudy night as the default (a cloudy day when the system is
  *   light), and the sky palettes of `sky.ts` registered to fade into each
  *   other.
+ * - `accents.css`, which has each `data-accent` take its own of the colors
+ *   every palette has for them.
  * - `easings.css` from the exponential, power and sine easing formulas,
  *   sampled into CSS `linear()` easing functions.
  *
@@ -22,6 +24,14 @@ import { PALETTES } from "../src/palettes.ts"
 import type { Daypart, SkyCondition } from "../src/sky.ts"
 import { SKIES } from "../src/sky.ts"
 import chromata from "../src/tokens/chromata.json" with { type: "json" }
+import {
+	ACCENT_NAMES,
+	accentIn,
+	ACCENTS,
+	accentViolations,
+	fillInks,
+	inkOf,
+} from "./accents.ts"
 import type { Grade } from "./cast.ts"
 import { cast, castSignal, gradeOf } from "./cast.ts"
 import {
@@ -296,6 +306,36 @@ function signalTokens(name: string, page: string): string[] {
 	})
 }
 
+/**
+ * What each accent a person can have comes to in this sky: as text and
+ * strokes, and as a fill. `accents.css` picks among them by `data-accent`.
+ * None at all is the sky's own.
+ */
+function accentTokens(
+	name: string,
+	palette: Palette,
+	own: string,
+	top: string,
+): string[] {
+	const grade = gradeNamed(name)
+	const inks = fillInks(palette, grade.warm)
+	return [
+		`--accent-on-yellow: ${inks[`on-yellow`]};`,
+		`--accent-on-blue: ${inks[`on-blue`]};`,
+		...ACCENT_NAMES.flatMap((accent) => {
+			const { text, fill } =
+				accent === `none`
+					? { text: own, fill: palette.tile }
+					: accentIn(accent, palette, grade)
+			return [
+				`--accent-${accent}: ${text};`,
+				`--accent-${accent}-hard: ${legible(text, top, TEXT_CONTRAST)};`,
+				`--accent-${accent}-fill: ${fill};`,
+			]
+		}),
+	]
+}
+
 function paletteTokens(palette: Palette, name = palette.source): string[] {
 	const { scheme, page, ink, tile, onTile } = palette
 	const neutral = chromaOf(tile) < NEUTRAL_CHROMA
@@ -350,6 +390,7 @@ function paletteTokens(palette: Palette, name = palette.source): string[] {
 		`--color-on-sky-tile: ${scheme === `dark` ? onTile : ink};`,
 		`--color-fill: ${tile};`,
 		`--color-on-fill: ${onTile};`,
+		...accentTokens(name, palette, accent, top),
 		...castTokens(name, page),
 		...signalTokens(name, page),
 		``,
@@ -396,7 +437,8 @@ function skyFade(): string[] {
 		.map((token) => /^(--[\w-]+): (.+);$/.exec(token))
 		.filter((match): match is RegExpExecArray => match !== null)
 		.map((match) => match[1] as string)
-		.filter((name) => !/^--(grain|seal)-/.test(name))
+		// An accent fades as `--color-accent` does, once it has been picked.
+		.filter((name) => !/^--(accent|grain|seal)-/.test(name))
 	const lines: string[] = []
 	for (const name of colors) {
 		lines.push(
@@ -480,6 +522,44 @@ function palettesCss(): string {
 	lines.push(...defaultSky(), ...skyFade())
 	return lines.join(`\n`)
 }
+
+/**
+ * One rule for each accent. It takes this sky's version of itself, so there
+ * are not twenty of each, and works its lighter and darker ones out here. A
+ * palette further in sets an accent of its own, so it is told again there.
+ */
+function accentsCss(): string {
+	const inks = {
+		"on-tile": `--color-on-tile`,
+		"on-yellow": `--accent-on-yellow`,
+		"on-blue": `--accent-on-blue`,
+	}
+	const lines = [HEADER]
+	for (const name of ACCENT_NAMES) {
+		lines.push(
+			// As strong as the rule for a page with no palette, which it follows.
+			`:is(:root, *)[data-accent="${name}"],`,
+			`[data-accent="${name}"] [data-palette]:not([data-accent]) {`,
+			`\t--color-accent: var(--accent-${name});`,
+			`\t--color-accent-true: ${name === `none` ? `var(--color-tile)` : ACCENTS[name]};`,
+			`\t--color-accent-hard: var(--accent-${name}-hard);`,
+			...SHADES,
+			`\t--color-on-accent: var(--bg-color);`,
+			`\t--color-fill: var(--accent-${name}-fill);`,
+			`\t--color-on-fill: var(${inks[inkOf(name)]});`,
+			`}`,
+			``,
+		)
+	}
+	return lines.join(`\n`)
+}
+
+/** An accent's lighter, darker and duller ones, from itself. */
+const SHADES = [
+	`\t--color-accent-soft: color-mix(in oklab, var(--color-accent) 72%, #ffffff);`,
+	`\t--color-accent-drab: oklch(from var(--color-accent) l calc(c * 0.5) h);`,
+	`\t--color-accent-muted: oklch(from var(--color-accent) l calc(c * 0.25) h);`,
+]
 
 /* -------------------------------------------------------------------------- */
 /* Motion                                                                     */
@@ -637,7 +717,7 @@ function checkPrinciples(): void {
 		const found = principleViolations(name, tokens, {
 			night: name.endsWith(`-night`),
 		})
-		problems.push(...found)
+		problems.push(...found, ...accentViolations(name, tokens))
 	}
 	if (problems.length > 0) {
 		throw new Error(
@@ -649,4 +729,5 @@ function checkPrinciples(): void {
 checkPrinciples()
 writeFileSync(resolve(TOKENS_DIR, `chromata.css`), chromataCss())
 writeFileSync(resolve(TOKENS_DIR, `palettes.css`), palettesCss())
+writeFileSync(resolve(TOKENS_DIR, `accents.css`), accentsCss())
 writeFileSync(resolve(TOKENS_DIR, `easings.css`), motionCss())

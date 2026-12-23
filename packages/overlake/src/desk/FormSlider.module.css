@@ -5,57 +5,84 @@ form-slider.class {
 	gap: calc(12 * var(--rpx));
 	height: var(--form-control-height, calc(28 * var(--rpx)));
 
-	> input {
+	/* What is behind the track where it is not filled. */
+	> slider-well {
 		--track: calc(4 * var(--rpx));
-		appearance: none;
-		width: 100%;
+		position: relative;
+		isolation: isolate;
+		display: block;
 		height: 100%;
-		margin: 0;
-		background:
-			linear-gradient(var(--color-fill) 0 0) left center / var(--fill, 50%)
-			var(--track) no-repeat,
-			linear-gradient(color-mix(in srgb, var(--fg-color) 24%, transparent) 0 0)
-			center / 100% var(--track) no-repeat;
-		outline: none;
-		cursor: pointer;
 
-		&::-webkit-slider-thumb {
+		> slider-sky {
+			position: absolute;
+			inset: 0;
+			z-index: -1;
+			height: var(--track);
+			margin: auto 0;
+		}
+
+		> input {
 			appearance: none;
-			width: calc(6 * var(--rpx));
-			height: calc(18 * var(--rpx));
-			border: 0;
-			border-radius: 0;
-			background: var(--fg-color);
-		}
+			width: 100%;
+			height: 100%;
+			margin: 0;
+			background:
+				linear-gradient(var(--color-fill) 0 0) left center / var(--fill, 50%)
+				var(--track) no-repeat,
+				linear-gradient(
+				var(--rest, color-mix(in srgb, var(--fg-color) 24%, transparent))
+				0 0
+			) center / 100% var(--track) no-repeat;
+			outline: none;
+			cursor: pointer;
 
-		&::-moz-range-thumb {
-			width: calc(6 * var(--rpx));
-			height: calc(18 * var(--rpx));
-			border: 0;
-			border-radius: 0;
-			background: var(--fg-color);
-		}
+			&::-webkit-slider-thumb {
+				appearance: none;
+				width: calc(6 * var(--rpx));
+				height: calc(18 * var(--rpx));
+				border: 0;
+				border-radius: 0;
+				background: var(--fg-color);
+			}
 
-		&::-moz-range-track {
-			background: none;
-		}
+			&::-moz-range-thumb {
+				width: calc(6 * var(--rpx));
+				height: calc(18 * var(--rpx));
+				border: 0;
+				border-radius: 0;
+				background: var(--fg-color);
+			}
 
-		&:hover {
+			&::-moz-range-track {
+				background: none;
+			}
+
+			/* The phone's ring, round the whole track. */
+			&:focus-visible {
+				outline: var(--stroke) solid var(--color-accent);
+				outline-offset: calc(var(--stroke) * -1);
+			}
+
+			&:focus-visible::-webkit-slider-thumb {
+				background: var(--color-accent);
+			}
+
+			&:focus-visible::-moz-range-thumb {
+				background: var(--color-accent);
+			}
+		}
+	}
+
+	@media (hover: hover) {
+		&:hover > slider-well:has(> input:enabled) {
 			--track: calc(6 * var(--rpx));
-		}
+			--rest: transparent;
 
-		/* The phone's ring, round the whole track. */
-		&:focus-visible {
-			outline: var(--stroke) solid var(--color-accent);
-			outline-offset: calc(var(--stroke) * -1);
-		}
-
-		&:focus-visible::-webkit-slider-thumb {
-			background: var(--color-accent);
-		}
-
-		&:focus-visible::-moz-range-thumb {
-			background: var(--color-accent);
+			> slider-sky {
+				background: var(--sky-window-ground, var(--bg-soft-3));
+				/* A night sky is as dark as the page: the slot shows by its edge. */
+				outline: calc(var(--stroke) / 3) solid var(--fg-soft-3);
+			}
 		}
 	}
 

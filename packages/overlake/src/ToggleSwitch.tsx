@@ -1,5 +1,6 @@
 import type { ForwardableProps, SpaElement } from "@atom.io/spa"
 
+import { hoverSky } from "./hover-sky.ts"
 import css from "./ToggleSwitch.module.css"
 
 /**
@@ -28,7 +29,7 @@ export function ToggleSwitch(
 			class={css.class}
 			data-disabled={props.disabled ? `` : undefined}
 		>
-			<label>
+			<label {...hoverSky}>
 				<small>{props.header}</small>
 				<input
 					type="checkbox"
@@ -39,7 +40,7 @@ export function ToggleSwitch(
 					disabled={props.disabled}
 					onChange={(event) => props.onChange?.(event.currentTarget.checked)}
 				/>
-				<switch-track>
+				<switch-track data-opens="">
 					<switch-thumb />
 				</switch-track>
 				<b data-when="on">{props.onLabel ?? `On`}</b>

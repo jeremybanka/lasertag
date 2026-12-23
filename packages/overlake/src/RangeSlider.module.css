@@ -13,50 +13,77 @@ range-slider.class {
 			font-weight: var(--font-weight-normal);
 		}
 
-		> input {
-			appearance: none;
-			width: 100%;
-			height: var(--touch-target);
-			margin: 0;
-			background:
-				linear-gradient(var(--color-fill) 0 0) left center / var(--fill, 50%)
-				var(--space-1) no-repeat,
-				linear-gradient(
-				color-mix(in srgb, var(--fg-color) 20%, transparent)
-				0 0
-			) center / 100% var(--space-1) no-repeat;
-			cursor: pointer;
-			touch-action: pan-y;
+		/* What is behind the track where it is not filled. */
+		> slider-well {
+			position: relative;
+			isolation: isolate;
+			display: grid;
 
-			&::-webkit-slider-thumb {
+			> slider-sky {
+				position: absolute;
+				inset: 0;
+				z-index: -1;
+				height: var(--space-1);
+				margin: auto 0;
+			}
+
+			> input {
 				appearance: none;
-				width: var(--space-1);
-				height: var(--space-2);
-				border: 0;
-				border-radius: 0;
-				background: var(--fg-color);
-			}
+				width: 100%;
+				height: var(--touch-target);
+				margin: 0;
+				background:
+					linear-gradient(var(--color-fill) 0 0) left center / var(--fill, 50%)
+					var(--space-1) no-repeat,
+					linear-gradient(
+					var(--rest, color-mix(in srgb, var(--fg-color) 20%, transparent))
+					0 0
+				) center / 100% var(--space-1) no-repeat;
+				cursor: pointer;
+				touch-action: pan-y;
 
-			&::-moz-range-thumb {
-				width: var(--space-1);
-				height: var(--space-2);
-				border: 0;
-				border-radius: 0;
-				background: var(--fg-color);
-			}
+				&::-webkit-slider-thumb {
+					appearance: none;
+					width: var(--space-1);
+					height: var(--space-2);
+					border: 0;
+					border-radius: 0;
+					background: var(--fg-color);
+				}
 
-			&::-moz-range-track {
-				background: none;
-			}
+				&::-moz-range-thumb {
+					width: var(--space-1);
+					height: var(--space-2);
+					border: 0;
+					border-radius: 0;
+					background: var(--fg-color);
+				}
 
-			&:focus-visible {
-				outline: var(--stroke) solid var(--color-accent);
-				outline-offset: calc(var(--stroke) * -1);
-			}
+				&::-moz-range-track {
+					background: none;
+				}
 
-			&:disabled {
-				opacity: 0.3;
-				cursor: default;
+				&:focus-visible {
+					outline: var(--stroke) solid var(--color-accent);
+					outline-offset: calc(var(--stroke) * -1);
+				}
+
+				&:disabled {
+					opacity: 0.3;
+					cursor: default;
+				}
+			}
+		}
+
+		@media (hover: hover) {
+			&:hover > slider-well:has(> input:enabled) {
+				--rest: transparent;
+
+				> slider-sky {
+					background: var(--sky-window-ground, var(--bg-soft-3));
+					/* A night sky is as dark as the page: the slot shows by its edge. */
+					outline: calc(var(--stroke) / 3) solid var(--fg-soft-3);
+				}
 			}
 		}
 	}

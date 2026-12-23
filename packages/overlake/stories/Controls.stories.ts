@@ -1,6 +1,7 @@
 import type { Meta } from "@storybook/html-vite"
 
 import {
+	Accents,
 	Alarms,
 	Buttons,
 	Choices,
@@ -22,4 +23,5 @@ export const DateEntry = stage(Dates)
 export const ChooseDate = stage(DatePage)
 export const TimeEntry = stage(Times)
 export const ChooseTime = stage(TimePage)
+export const AccentEntry = stage(Accents)
 export const AlarmEntry = stage(Alarms)

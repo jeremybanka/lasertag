@@ -1,6 +1,7 @@
 import type { ForwardableProps, SpaElement } from "@atom.io/spa"
 
 import { sideways } from "../foundations/keys.ts"
+import { hoverSky } from "../hover-sky.ts"
 import css from "./FormSwitch.module.css"
 
 /**
@@ -19,7 +20,7 @@ export function FormSwitch(
 ): SpaElement {
 	return (
 		<form-switch class={css.class}>
-			<label>
+			<label {...hoverSky}>
 				<input
 					type="checkbox"
 					role="switch"
@@ -39,7 +40,7 @@ export function FormSwitch(
 						props.onChange(way === 1)
 					}}
 				/>
-				<switch-track>
+				<switch-track data-opens="">
 					<switch-thumb />
 				</switch-track>
 				<b>{props.value ? `on` : `off`}</b>

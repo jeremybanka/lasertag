@@ -23,6 +23,8 @@ check-box.class {
 		}
 
 		> check-mark {
+			position: relative;
+			isolation: isolate;
 			flex: none;
 			display: grid;
 			place-items: center;
@@ -50,6 +52,17 @@ check-box.class {
 
 		> input:checked + check-mark::after {
 			transform: rotate(40deg);
+		}
+
+		/* Under a pointer, what is empty in it opens onto the sky. */
+		@media (hover: hover) {
+			&:hover > input:not(:disabled, :active) + check-mark {
+				background: var(--sky-window-ground, var(--bg-soft-2));
+			}
+		}
+
+		> input:active + check-mark > canvas {
+			visibility: hidden;
 		}
 
 		> input:active + check-mark {

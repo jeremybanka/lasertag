@@ -25,9 +25,9 @@ export type Grade = {
 	/** Above 1 the middle tones sit lower, as they do after sunset. */
 	gamma: number
 	/**
-	 * There is no blue at night. A warm grade lets a color that leans blue
-	 * keep none of its color, so it goes to the grey of that night and does
-	 * not turn into another hue.
+	 * There is no blue at night. A warm grade takes the blue out of a color,
+	 * and lets it keep the red that was in it: a pink is a red there, and a
+	 * blue, with no red in it, goes to the grey of that night.
 	 */
 	warm: boolean
 }
@@ -82,6 +82,9 @@ const BRIGHT: Partial<
 	"partly-cloudy-dawn": { gain: 0.94, floor: 0.88 },
 }
 
+/** The red a night is lit with, between a pink and an ember. */
+const NIGHT_RED = 15
+
 /**
  * The grade of an atmosphere. Its own colors say which hues saturate: its
  * tiles' hue most, and its page's as far as the page has one, so a grey
@@ -102,6 +105,8 @@ export function gradeOf(condition: SkyCondition, daypart: Daypart): Grade {
 		keys: [
 			{ hue: hue(tile), weight: 1 },
 			{ hue: hue(page), weight: clamp(chroma(page) / 0.03) },
+			// A night is lit red, whatever its weather has made of its tiles.
+			...(daypart === `night` ? [{ hue: NIGHT_RED, weight: 1 }] : []),
 		],
 		gain,
 		floor,
@@ -136,9 +141,24 @@ export function allowance(grade: Grade, degrees: number): number {
 	)
 }
 
-/** How clear of blue a hue is in a warm grade, from 0 to 1. Else always 1. */
+/** A pink within this many degrees of red is one to a warm grade, and past
+ * twice that it is a violet, which keeps nothing. */
+const ROSY = 20
+
+/** The red in a pink, as a direction: a hair warm, so rounding keeps it so. */
+const ONLY_RED = [Math.cos(0.05), Math.sin(0.05)] as const
+
+/**
+ * How clear of blue a hue is in a warm grade, from 0 to 1. Else always 1.
+ * It ends on the green side at blue itself. On the red side it goes on past
+ * it, through the pinks, for the red that they have in them.
+ */
 function clear(grade: Grade, degrees: number): number {
 	if (!grade.warm) return 1
+	const past = (360 - degrees) % 360
+	if (degrees <= 90 || past < 90) {
+		return degrees <= 90 ? 1 : clamp((ROSY * 2 - past) / ROSY)
+	}
 	const turn = Math.PI / 180
 	return clamp(Math.sin(degrees * turn) / Math.sin(CLEAR * turn))
 }
@@ -158,7 +178,11 @@ function castLab(lab: Lab, grade: Grade): Lab {
 		grade.dark[index] + (grade.light[index] - grade.dark[index]) * along
 	const own = chroma(lab)
 	if (own < 1e-6) return [mix(0), mix(1), mix(2)]
-	const [x, y] = [lab[1] / own, lab[2] / own]
+	// A warm grade has no blue to show, so a pink there is only its red.
+	const [x, y] =
+		grade.warm && lab[1] > 0 && lab[2] < 0
+			? ONLY_RED
+			: [lab[1] / own, lab[2] / own]
 	// A color that may keep none of its own is a grey, and takes the tint.
 	const sure = clamp(own / SURE) * clear(grade, hue(lab))
 	const faded = 1 - sure

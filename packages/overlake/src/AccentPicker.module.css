@@ -1,0 +1,162 @@
+/*
+ * Four swatches to a row. The moon and none, which are not colors of their
+ * own, are two wide and come first.
+ */
+accent-picker.class {
+	display: block;
+
+	> small {
+		display: block;
+		margin-bottom: var(--space-half);
+		color: var(--fg-soft-2);
+		font-size: var(--font-size-normal);
+		font-weight: var(--font-weight-normal);
+	}
+
+	> accent-swatches {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: var(--tile-gap);
+		max-width: calc(432 * var(--rpx));
+
+		> label {
+			/* The dark and the bright of the color, as the swatch has it. */
+			--dark: color-mix(in oklab, var(--color-fill) 55%, #000000);
+			--bright: color-mix(in oklab, var(--color-fill) 40%, #ffffff);
+			position: relative;
+			display: block;
+			height: calc(99 * var(--rpx));
+			cursor: pointer;
+			touch-action: manipulation;
+			-webkit-user-select: none;
+			user-select: none;
+
+			&[data-choice="moon"],
+			&[data-choice="none"] {
+				grid-column: span 2;
+			}
+
+			> input {
+				position: absolute;
+				inset: 0;
+				width: 100%;
+				height: 100%;
+				margin: 0;
+				opacity: 0;
+				cursor: inherit;
+			}
+
+			/* Under a pointer it is outlined, with the sky in the gap between. */
+			> swatch-rim {
+				position: absolute;
+				inset: calc(var(--stroke) * -1);
+				isolation: isolate;
+				pointer-events: none;
+			}
+
+			@media (hover: hover) {
+				&:hover > swatch-rim {
+					background: var(--sky-window-ground, var(--bg-soft-2));
+					outline: calc(var(--stroke) / 1.5) solid var(--fg-color);
+				}
+			}
+
+			> swatch-face {
+				position: absolute;
+				inset: 0;
+				display: grid;
+				grid-template-rows: minmax(0, 1fr) auto;
+				background: var(--color-fill);
+				color: var(--color-on-fill);
+				pointer-events: none;
+
+				> svg {
+					position: absolute;
+					top: calc(12 * var(--rpx));
+					left: calc(12 * var(--rpx));
+					width: calc(30 * var(--rpx));
+					height: calc(30 * var(--rpx));
+
+					> circle {
+						fill: var(--dark);
+					}
+
+					> path {
+						fill: var(--bright);
+					}
+				}
+
+				> span {
+					align-self: end;
+					padding: 0 calc(9 * var(--rpx)) calc(6 * var(--rpx));
+					font-size: var(--font-size-small);
+					font-weight: var(--font-strong-small);
+
+					> small {
+						margin-left: 0.5em;
+						font-size: inherit;
+						font-weight: var(--font-weight-small);
+					}
+				}
+
+				/* The color put to use, dark and bright, and a little of it as it is. */
+				> swatch-parts {
+					grid-row: 2;
+					display: grid;
+					grid-template-columns: 1fr 1fr calc(15 * var(--rpx));
+					height: calc(15 * var(--rpx));
+
+					> i[data-part="dark"] {
+						background: var(--dark);
+					}
+
+					> i[data-part="bright"] {
+						background: var(--bright);
+					}
+
+					> i[data-part="true"] {
+						background: var(--color-accent-true);
+					}
+				}
+			}
+
+			/* The sky's own has no color but the sky's to show. */
+			&[data-choice="none"] > swatch-face > swatch-parts > i[data-part="true"] {
+				background: none;
+			}
+
+			/* The one that is chosen has its corner ticked, in the page's ink. */
+			> swatch-tick {
+				position: absolute;
+				top: 0;
+				right: 0;
+				display: none;
+				place-items: center;
+				width: calc(27 * var(--rpx));
+				height: calc(27 * var(--rpx));
+				background: var(--fg-color);
+				color: var(--bg-color);
+				pointer-events: none;
+
+				&::after {
+					content: "";
+					width: 32%;
+					height: 64%;
+					margin-top: -14%;
+					border: solid currentcolor;
+					border-width: 0 var(--stroke) var(--stroke) 0;
+					transform: rotate(40deg);
+				}
+			}
+
+			> input:checked ~ swatch-tick {
+				display: grid;
+			}
+
+			> input:focus-visible ~ swatch-face {
+				outline: var(--stroke) solid var(--fg-color);
+				outline-offset: var(--stroke);
+			}
+		}
+	}
+}

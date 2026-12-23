@@ -3,7 +3,10 @@ import "../stories/stage.css"
 
 import type { Preview } from "@storybook/html-vite"
 
-import { followTheSky } from "../src/follow-the-sky.ts"
+import type { AccentName } from "../src/accent.ts"
+import { ACCENT_HUES } from "../src/accent.ts"
+import { followTheAccent, followTheSky } from "../src/follow-the-sky.ts"
+import { MOON_STAGES } from "../src/moon.ts"
 import type { Daypart, SkyCondition } from "../src/sky.ts"
 import { DAYPARTS, SKY_CONDITIONS, skyDaypart, skyPalette } from "../src/sky.ts"
 
@@ -22,6 +25,8 @@ function daypartNow(): Daypart {
 
 /** The live sky, while the toolbar asks for it. */
 let stopFollowing: (() => void) | null = null
+/** The accent chosen in the picker, while the toolbar leaves it to that. */
+let stopChoosing: (() => void) | null = null
 
 /**
  * What an application would put in its own stylesheet to change the typeface:
@@ -74,6 +79,20 @@ const preview: Preview = {
 				dynamicTitle: true,
 			},
 		},
+		accent: {
+			description: `The accent: the one chosen in the picker, or one of them`,
+			toolbar: {
+				title: `Accent`,
+				icon: `paintbrush`,
+				items: [
+					{ value: `chosen`, title: `chosen accent` },
+					{ value: `none`, title: `no accent` },
+					...MOON_STAGES.map((stage) => ({ value: stage, title: stage })),
+					...ACCENT_HUES.map((hue) => ({ value: hue, title: hue })),
+				],
+				dynamicTitle: true,
+			},
+		},
 		skyShows: {
 			description: `Where the sky shows: through the surfaces that stand forward, or nowhere`,
 			toolbar: {
@@ -116,6 +135,7 @@ const preview: Preview = {
 		palette: `sky`,
 		weather: `cloudy`,
 		daypart: `now`,
+		accent: `chosen`,
 		skyShows: `windows`,
 		grain: `on`,
 		typeface: `segnavia`,
@@ -129,6 +149,13 @@ const preview: Preview = {
 			else root.dataset[`skyWindows`] = `off`
 			if (context.globals[`grain`] === `off`) root.dataset[`grain`] = `off`
 			else delete root.dataset[`grain`]
+			const accent = String(context.globals[`accent`] ?? `chosen`)
+			if (accent === `chosen`) stopChoosing ??= followTheAccent()
+			else {
+				stopChoosing?.()
+				stopChoosing = null
+				root.dataset[`accent`] = accent satisfies string as AccentName
+			}
 			// The sky names its palette from the weather and the hour, from the
 			// toolbar or, live, from where this computer is.
 			const palette = String(context.globals[`palette`] ?? `sky`)

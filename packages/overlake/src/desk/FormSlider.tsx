@@ -3,6 +3,7 @@ import { onCleanup } from "@atom.io/spa"
 
 import { sideways } from "../foundations/keys.ts"
 import { WheelReader, wheelTravel } from "../foundations/wheel.ts"
+import { hoverSky } from "../hover-sky.ts"
 import css from "./FormSlider.module.css"
 
 /** How far fingers go on a trackpad to carry it from end to end. */
@@ -60,6 +61,7 @@ export function FormSlider(
 	return (
 		<form-slider
 			class={css.class}
+			{...hoverSky}
 			ref={(element) => {
 				slider?.removeEventListener(`wheel`, onWheel)
 				slider = element
@@ -67,29 +69,32 @@ export function FormSlider(
 				element?.addEventListener(`wheel`, onWheel, { passive: false })
 			}}
 		>
-			<input
-				type="range"
-				data-stop=""
-				name={props.name}
-				aria-label={props.label}
-				disabled={props.disabled}
-				min={min()}
-				max={max()}
-				step={step()}
-				value={props.value}
-				style={{
-					"--fill": `${(((props.value - min()) / (max() - min())) * 100).toFixed(2)}%`,
-				}}
-				onInput={(event) => {
-					props.onChange(event.currentTarget.valueAsNumber)
-				}}
-				onKeyDown={(event) => {
-					const turn = sideways(event, `desk`)
-					if (turn === undefined) return
-					event.preventDefault()
-					nudge(turn)
-				}}
-			/>
+			<slider-well>
+				<slider-sky data-opens="" />
+				<input
+					type="range"
+					data-stop=""
+					name={props.name}
+					aria-label={props.label}
+					disabled={props.disabled}
+					min={min()}
+					max={max()}
+					step={step()}
+					value={props.value}
+					style={{
+						"--fill": `${(((props.value - min()) / (max() - min())) * 100).toFixed(2)}%`,
+					}}
+					onInput={(event) => {
+						props.onChange(event.currentTarget.valueAsNumber)
+					}}
+					onKeyDown={(event) => {
+						const turn = sideways(event, `desk`)
+						if (turn === undefined) return
+						event.preventDefault()
+						nudge(turn)
+					}}
+				/>
+			</slider-well>
 			<output>
 				{props.value}
 				{props.unit ? ` ${props.unit}` : ``}
