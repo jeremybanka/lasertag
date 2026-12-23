@@ -8,9 +8,11 @@ import { expect, test } from "@playwright/test"
 
 test.use({ viewport: { width: 480, height: 900 } })
 
+// What is drawn behind the page is off. Without a graphics card it takes most
+// of the time these need.
 async function open(page: Page, id: string): Promise<void> {
 	await page.goto(
-		`/iframe.html?id=${id}&viewMode=story&globals=weather:rain;daypart:day`,
+		`/iframe.html?id=${id}&viewMode=story&globals=weather:rain;daypart:day;skyShows:off;grain:off`,
 	)
 }
 
@@ -51,14 +53,12 @@ function under(page: Page, palette: string): Promise<void> {
 /** A blue square, from anywhere. */
 const BLUE = `<svg xmlns="http://www.w3.org/2000/svg" width="90" height="90"><rect width="90" height="90" fill="#1040ff"/></svg>`
 
-test(`faces in a list and pictures on tiles are cast, and again when the sky changes`, async ({
-	page,
-}) => {
-	for (const [story, picture] of [
-		[`lists--marks`, `contact-avatar img`],
-		[`tiles--sizes`, `start-tile img`],
-		[`tiles--sizes`, `live-tile img`],
-	] as const) {
+for (const [what, story, picture] of [
+	[`a face in a list`, `lists--marks`, `contact-avatar img`],
+	[`the picture on a tile`, `tiles--sizes`, `start-tile img`],
+	[`a picture on a live tile`, `tiles--sizes`, `live-tile img`],
+] as const) {
+	test(`${what} is cast, and again when the sky changes`, async ({ page }) => {
 		await open(page, story)
 		const image = page.locator(picture).first()
 		const src = await image.getAttribute(`src`)
@@ -70,8 +70,8 @@ test(`faces in a list and pictures on tiles are cast, and again when the sky cha
 		expect(await isCast(image, `rain-day`)).toEqual(day)
 		// The image itself is as the application gave it.
 		expect(await image.getAttribute(`src`)).toBe(src)
-	}
-})
+	})
+}
 
 test(`a picture put in place of another is cast too, with no blue at night`, async ({
 	page,
