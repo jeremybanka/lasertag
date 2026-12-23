@@ -65,16 +65,16 @@
 	--color-on-fill: var(--color-on-tile);
 }
 
-:is(:root, *)[data-accent="flava"],
-[data-accent="flava"] [data-palette]:not([data-accent]) {
-	--color-accent: var(--accent-flava);
+:is(:root, *)[data-accent="yellow"],
+[data-accent="yellow"] [data-palette]:not([data-accent]) {
+	--color-accent: var(--accent-yellow);
 	--color-accent-true: #fff200;
-	--color-accent-hard: var(--accent-flava-hard);
+	--color-accent-hard: var(--accent-yellow-hard);
 	--color-accent-soft: color-mix(in oklab, var(--color-accent) 72%, #ffffff);
 	--color-accent-drab: oklch(from var(--color-accent) l calc(c * 0.5) h);
 	--color-accent-muted: oklch(from var(--color-accent) l calc(c * 0.25) h);
 	--color-on-accent: var(--bg-color);
-	--color-fill: var(--accent-flava-fill);
+	--color-fill: var(--accent-yellow-fill);
 	--color-on-fill: var(--accent-on-yellow);
 }
 

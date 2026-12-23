@@ -43,9 +43,9 @@
 	--accent-rubedo: #a04374;
 	--accent-rubedo-hard: #a04374;
 	--accent-rubedo-fill: #b15283;
-	--accent-flava: #6c6600;
-	--accent-flava-hard: #6c6600;
-	--accent-flava-fill: #7e7706;
+	--accent-yellow: #6c6600;
+	--accent-yellow-hard: #6c6600;
+	--accent-yellow-fill: #7e7706;
 	--accent-orange: #955604;
 	--accent-orange-hard: #955604;
 	--accent-orange-fill: #ab6306;
@@ -76,7 +76,7 @@
 	--accent-lime: #496f03;
 	--accent-lime-hard: #496f03;
 	--accent-lime-fill: #558100;
-	--cast-flava: #6c6600;
+	--cast-yellow: #6c6600;
 	--cast-orange: #955604;
 	--cast-red: #cb0014;
 	--cast-pink: #c9004a;
@@ -175,9 +175,9 @@
 	--accent-rubedo: #a54378;
 	--accent-rubedo-hard: #a54378;
 	--accent-rubedo-fill: #af4d81;
-	--accent-flava: #6f6902;
-	--accent-flava-hard: #6f6902;
-	--accent-flava-fill: #7e7700;
+	--accent-yellow: #6f6902;
+	--accent-yellow-hard: #6f6902;
+	--accent-yellow-fill: #7e7700;
 	--accent-orange: #965707;
 	--accent-orange-hard: #965707;
 	--accent-orange-fill: #a86208;
@@ -208,7 +208,7 @@
 	--accent-lime: #4b7106;
 	--accent-lime-hard: #4b7106;
 	--accent-lime-fill: #558103;
-	--cast-flava: #6f6902;
+	--cast-yellow: #6f6902;
 	--cast-orange: #965707;
 	--cast-red: #cd0818;
 	--cast-pink: #ca044b;
@@ -307,9 +307,9 @@
 	--accent-rubedo: #c06091;
 	--accent-rubedo-hard: #a24576;
 	--accent-rubedo-fill: #a14374;
-	--accent-flava: #e4e08c;
-	--accent-flava-hard: #6f690a;
-	--accent-flava-fill: #e4e08c;
+	--accent-yellow: #e4e08c;
+	--accent-yellow-hard: #6f690a;
+	--accent-yellow-fill: #e4e08c;
 	--accent-orange: #eb9336;
 	--accent-orange-hard: #975701;
 	--accent-orange-fill: #eb9336;
@@ -340,7 +340,7 @@
 	--accent-lime: #9bb87d;
 	--accent-lime-hard: #556f37;
 	--accent-lime-fill: #9bb87d;
-	--cast-flava: #e4e08c;
+	--cast-yellow: #e4e08c;
 	--cast-orange: #eb9336;
 	--cast-red: #f92027;
 	--cast-pink: #fa0c5f;
@@ -439,9 +439,9 @@
 	--accent-rubedo: #b75c77;
 	--accent-rubedo-hard: #a34a66;
 	--accent-rubedo-fill: #99415d;
-	--accent-flava: #dcd9a0;
-	--accent-flava-hard: #6c6833;
-	--accent-flava-fill: #dcd9a0;
+	--accent-yellow: #dcd9a0;
+	--accent-yellow-hard: #6c6833;
+	--accent-yellow-fill: #dcd9a0;
 	--accent-orange: #dc8a34;
 	--accent-orange-hard: #975705;
 	--accent-orange-fill: #dc8a34;
@@ -472,7 +472,7 @@
 	--accent-lime: #98a987;
 	--accent-lime-hard: #5c6b4c;
 	--accent-lime-fill: #98a987;
-	--cast-flava: #dcd9a0;
+	--cast-yellow: #dcd9a0;
 	--cast-orange: #dc8a34;
 	--cast-red: #e43734;
 	--cast-pink: #e1335f;
@@ -571,9 +571,9 @@
 	--accent-rubedo: #9e4373;
 	--accent-rubedo-hard: #9e4373;
 	--accent-rubedo-fill: #b05383;
-	--accent-flava: #6b6500;
-	--accent-flava-hard: #6b6500;
-	--accent-flava-fill: #7e7704;
+	--accent-yellow: #6b6500;
+	--accent-yellow-hard: #6b6500;
+	--accent-yellow-fill: #7e7704;
 	--accent-orange: #925402;
 	--accent-orange-hard: #925402;
 	--accent-orange-fill: #ab6300;
@@ -604,7 +604,7 @@
 	--accent-lime: #486e01;
 	--accent-lime-hard: #486e01;
 	--accent-lime-fill: #548101;
-	--cast-flava: #6b6500;
+	--cast-yellow: #6b6500;
 	--cast-orange: #925402;
 	--cast-red: #c80517;
 	--cast-pink: #c60649;
@@ -703,9 +703,9 @@
 	--accent-rubedo: #9f4474;
 	--accent-rubedo-hard: #9f4474;
 	--accent-rubedo-fill: #ac507f;
-	--accent-flava: #6c6608;
-	--accent-flava-hard: #6c6608;
-	--accent-flava-fill: #7e7700;
+	--accent-yellow: #6c6608;
+	--accent-yellow-hard: #6c6608;
+	--accent-yellow-fill: #7e7700;
 	--accent-orange: #965500;
 	--accent-orange-hard: #965500;
 	--accent-orange-fill: #a86001;
@@ -736,7 +736,7 @@
 	--accent-lime: #496f03;
 	--accent-lime-hard: #496f03;
 	--accent-lime-fill: #558102;
-	--cast-flava: #6c6608;
+	--cast-yellow: #6c6608;
 	--cast-orange: #965500;
 	--cast-red: #cb0115;
 	--cast-pink: #ca014b;
@@ -835,9 +835,9 @@
 	--accent-rubedo: #c45f93;
 	--accent-rubedo-hard: #a64478;
 	--accent-rubedo-fill: #a54377;
-	--accent-flava: #e3e094;
-	--accent-flava-hard: #6c681a;
-	--accent-flava-fill: #e3e094;
+	--accent-yellow: #e3e094;
+	--accent-yellow-hard: #6c681a;
+	--accent-yellow-fill: #e3e094;
 	--accent-orange: #db9c62;
 	--accent-orange-hard: #92581a;
 	--accent-orange-fill: #db9c62;
@@ -868,7 +868,7 @@
 	--accent-lime: #9db883;
 	--accent-lime-hard: #556d3c;
 	--accent-lime-fill: #9db883;
-	--cast-flava: #e3e094;
+	--cast-yellow: #e3e094;
 	--cast-orange: #db9c62;
 	--cast-red: #f33735;
 	--cast-pink: #f33064;
@@ -967,9 +967,9 @@
 	--accent-rubedo: #b46279;
 	--accent-rubedo-hard: #9d4e65;
 	--accent-rubedo-fill: #95475e;
-	--accent-flava: #dcdaa6;
-	--accent-flava-hard: #6c6939;
-	--accent-flava-fill: #dcdaa6;
+	--accent-yellow: #dcdaa6;
+	--accent-yellow-hard: #6c6939;
+	--accent-yellow-fill: #dcdaa6;
 	--accent-orange: #da8d40;
 	--accent-orange-hard: #995700;
 	--accent-orange-fill: #da8d40;
@@ -1000,7 +1000,7 @@
 	--accent-lime: #9aa98b;
 	--accent-lime-hard: #5e6b50;
 	--accent-lime-fill: #9aa98b;
-	--cast-flava: #dcdaa6;
+	--cast-yellow: #dcdaa6;
 	--cast-orange: #da8d40;
 	--cast-red: #dc453f;
 	--cast-pink: #d94263;
@@ -1099,9 +1099,9 @@
 	--accent-rubedo: #8f466c;
 	--accent-rubedo-hard: #8f466c;
 	--accent-rubedo-fill: #a55a80;
-	--accent-flava: #626030;
-	--accent-flava-hard: #626030;
-	--accent-flava-fill: #7a7747;
+	--accent-yellow: #626030;
+	--accent-yellow-hard: #626030;
+	--accent-yellow-fill: #7a7747;
 	--accent-orange: #76583d;
 	--accent-orange-hard: #76583d;
 	--accent-orange-fill: #8e6f53;
@@ -1132,7 +1132,7 @@
 	--accent-lime: #526441;
 	--accent-lime-hard: #526441;
 	--accent-lime-fill: #687b57;
-	--cast-flava: #626030;
+	--cast-yellow: #626030;
 	--cast-orange: #76583d;
 	--cast-red: #9e4039;
 	--cast-pink: #ab314b;
@@ -1231,9 +1231,9 @@
 	--accent-rubedo: #84516a;
 	--accent-rubedo-hard: #84516a;
 	--accent-rubedo-fill: #96627b;
-	--accent-flava: #686202;
-	--accent-flava-hard: #686202;
-	--accent-flava-fill: #7d7721;
+	--accent-yellow: #686202;
+	--accent-yellow-hard: #686202;
+	--accent-yellow-fill: #7d7721;
 	--accent-orange: #865729;
 	--accent-orange-hard: #865729;
 	--accent-orange-fill: #98683b;
@@ -1264,7 +1264,7 @@
 	--accent-lime: #4e692e;
 	--accent-lime-hard: #4e692e;
 	--accent-lime-fill: #617d42;
-	--cast-flava: #686202;
+	--cast-yellow: #686202;
 	--cast-orange: #865729;
 	--cast-red: #a0453d;
 	--cast-pink: #9f4252;
@@ -1363,9 +1363,9 @@
 	--accent-rubedo: #ab768f;
 	--accent-rubedo-hard: #8a5870;
 	--accent-rubedo-fill: #8b5871;
-	--accent-flava: #e2dfa6;
-	--accent-flava-hard: #6d6934;
-	--accent-flava-fill: #e2dfa6;
+	--accent-yellow: #e2dfa6;
+	--accent-yellow-hard: #6d6934;
+	--accent-yellow-fill: #e2dfa6;
 	--accent-orange: #c9a585;
 	--accent-orange-hard: #816042;
 	--accent-orange-fill: #c9a585;
@@ -1396,7 +1396,7 @@
 	--accent-lime: #a2b68e;
 	--accent-lime-hard: #5b6d48;
 	--accent-lime-fill: #a2b68e;
-	--cast-flava: #e2dfa6;
+	--cast-yellow: #e2dfa6;
 	--cast-orange: #c9a585;
 	--cast-red: #b8756d;
 	--cast-pink: #b9737c;
@@ -1495,9 +1495,9 @@
 	--accent-rubedo: #a9697a;
 	--accent-rubedo-hard: #935566;
 	--accent-rubedo-fill: #8b4f60;
-	--accent-flava: #e0db8a;
-	--accent-flava-hard: #6e680f;
-	--accent-flava-fill: #e0db8a;
+	--accent-yellow: #e0db8a;
+	--accent-yellow-hard: #6e680f;
+	--accent-yellow-fill: #e0db8a;
 	--accent-orange: #d39255;
 	--accent-orange-hard: #955915;
 	--accent-orange-fill: #d39255;
@@ -1528,7 +1528,7 @@
 	--accent-lime: #9caa8f;
 	--accent-lime-hard: #5e6b52;
 	--accent-lime-fill: #9caa8f;
-	--cast-flava: #e0db8a;
+	--cast-yellow: #e0db8a;
 	--cast-orange: #d39255;
 	--cast-red: #c9584e;
 	--cast-pink: #c85769;
@@ -1627,9 +1627,9 @@
 	--accent-rubedo: #734f60;
 	--accent-rubedo-hard: #734f60;
 	--accent-rubedo-fill: #8e6879;
-	--accent-flava: #5f5c24;
-	--accent-flava-hard: #5f5c24;
-	--accent-flava-fill: #7b7740;
+	--accent-yellow: #5f5c24;
+	--accent-yellow-hard: #5f5c24;
+	--accent-yellow-fill: #7b7740;
 	--accent-orange: #765436;
 	--accent-orange-hard: #765436;
 	--accent-orange-fill: #906d4e;
@@ -1660,7 +1660,7 @@
 	--accent-lime: #4e6038;
 	--accent-lime-hard: #4e6038;
 	--accent-lime-fill: #677b51;
-	--cast-flava: #5f5c24;
+	--cast-yellow: #5f5c24;
 	--cast-orange: #765436;
 	--cast-red: #894842;
 	--cast-pink: #88474f;
@@ -1759,9 +1759,9 @@
 	--accent-rubedo: #874e6a;
 	--accent-rubedo-hard: #874e6a;
 	--accent-rubedo-fill: #9a5f7b;
-	--accent-flava: #696300;
-	--accent-flava-hard: #696300;
-	--accent-flava-fill: #7e7702;
+	--accent-yellow: #696300;
+	--accent-yellow-hard: #696300;
+	--accent-yellow-fill: #7e7702;
 	--accent-orange: #88531b;
 	--accent-orange-hard: #88531b;
 	--accent-orange-fill: #9d6630;
@@ -1792,7 +1792,7 @@
 	--accent-lime: #4a6922;
 	--accent-lime-hard: #4a6922;
 	--accent-lime-fill: #5e7e38;
-	--cast-flava: #696300;
+	--cast-yellow: #696300;
 	--cast-orange: #88531b;
 	--cast-red: #a63d37;
 	--cast-pink: #a73b50;
@@ -1891,9 +1891,9 @@
 	--accent-rubedo: #a07789;
 	--accent-rubedo-hard: #835c6d;
 	--accent-rubedo-fill: #80596a;
-	--accent-flava: #e2df9c;
-	--accent-flava-hard: #6d6928;
-	--accent-flava-fill: #e2df9c;
+	--accent-yellow: #e2df9c;
+	--accent-yellow-hard: #6d6928;
+	--accent-yellow-fill: #e2df9c;
 	--accent-orange: #c9a27f;
 	--accent-orange-hard: #84603f;
 	--accent-orange-fill: #c9a27f;
@@ -1924,7 +1924,7 @@
 	--accent-lime: #9eb587;
 	--accent-lime-hard: #596e43;
 	--accent-lime-fill: #9eb587;
-	--cast-flava: #e2df9c;
+	--cast-yellow: #e2df9c;
 	--cast-orange: #c9a27f;
 	--cast-red: #b76f66;
 	--cast-pink: #b86e77;
@@ -2023,9 +2023,9 @@
 	--accent-rubedo: #ab6679;
 	--accent-rubedo-hard: #965366;
 	--accent-rubedo-fill: #8d4b5e;
-	--accent-flava: #e0db81;
-	--accent-flava-hard: #6f6903;
-	--accent-flava-fill: #e0db81;
+	--accent-yellow: #e0db81;
+	--accent-yellow-hard: #6f6903;
+	--accent-yellow-fill: #e0db81;
 	--accent-orange: #d78d45;
 	--accent-orange-hard: #985704;
 	--accent-orange-fill: #d78d45;
@@ -2056,7 +2056,7 @@
 	--accent-lime: #99a88a;
 	--accent-lime-hard: #5e6c50;
 	--accent-lime-fill: #99a88a;
-	--cast-flava: #e0db81;
+	--cast-yellow: #e0db81;
 	--cast-orange: #d78d45;
 	--cast-red: #d14f46;
 	--cast-pink: #ce4c65;
@@ -2155,9 +2155,9 @@
 	--accent-rubedo: #915171;
 	--accent-rubedo-hard: #915171;
 	--accent-rubedo-fill: #a05f7f;
-	--accent-flava: #6b682b;
-	--accent-flava-hard: #6b682b;
-	--accent-flava-fill: #7a773b;
+	--accent-yellow: #6b682b;
+	--accent-yellow-hard: #6b682b;
+	--accent-yellow-fill: #7a773b;
 	--accent-orange: #825e3d;
 	--accent-orange-hard: #825e3d;
 	--accent-orange-fill: #926d4c;
@@ -2188,7 +2188,7 @@
 	--accent-lime: #566b3f;
 	--accent-lime-hard: #566b3f;
 	--accent-lime-fill: #667c50;
-	--cast-flava: #6b682b;
+	--cast-yellow: #6b682b;
 	--cast-orange: #825e3d;
 	--cast-red: #98514a;
 	--cast-pink: #9c4e59;
@@ -2287,9 +2287,9 @@
 	--accent-rubedo: #915371;
 	--accent-rubedo-hard: #915371;
 	--accent-rubedo-fill: #9b5d7b;
-	--accent-flava: #6f6803;
-	--accent-flava-hard: #6f6803;
-	--accent-flava-fill: #7e7704;
+	--accent-yellow: #6f6803;
+	--accent-yellow-hard: #6f6803;
+	--accent-yellow-fill: #7e7704;
 	--accent-orange: #935a1c;
 	--accent-orange-hard: #935a1c;
 	--accent-orange-fill: #9f6529;
@@ -2320,7 +2320,7 @@
 	--accent-lime: #507125;
 	--accent-lime-hard: #507125;
 	--accent-lime-fill: #5e7f34;
-	--cast-flava: #6f6803;
+	--cast-yellow: #6f6803;
 	--cast-orange: #935a1c;
 	--cast-red: #b24139;
 	--cast-pink: #b13d54;
@@ -2419,9 +2419,9 @@
 	--accent-rubedo: #aa788f;
 	--accent-rubedo-hard: #88586e;
 	--accent-rubedo-fill: #8a5a70;
-	--accent-flava: #e4e09a;
-	--accent-flava-hard: #6d6823;
-	--accent-flava-fill: #e4e09a;
+	--accent-yellow: #e4e09a;
+	--accent-yellow-hard: #6d6823;
+	--accent-yellow-fill: #e4e09a;
 	--accent-orange: #cea47f;
 	--accent-orange-hard: #855f3c;
 	--accent-orange-fill: #cea47f;
@@ -2452,7 +2452,7 @@
 	--accent-lime: #a0b987;
 	--accent-lime-hard: #586e40;
 	--accent-lime-fill: #a0b987;
-	--cast-flava: #e4e09a;
+	--cast-yellow: #e4e09a;
 	--cast-orange: #cea47f;
 	--cast-red: #bf7169;
 	--cast-pink: #c1707a;
@@ -2551,9 +2551,9 @@
 	--accent-rubedo: #b3677c;
 	--accent-rubedo-hard: #995065;
 	--accent-rubedo-fill: #954c61;
-	--accent-flava: #eae26d;
-	--accent-flava-hard: #706901;
-	--accent-flava-fill: #eae26d;
+	--accent-yellow: #eae26d;
+	--accent-yellow-hard: #706901;
+	--accent-yellow-fill: #eae26d;
 	--accent-orange: #e0954a;
 	--accent-orange-hard: #975803;
 	--accent-orange-fill: #e0954a;
@@ -2584,7 +2584,7 @@
 	--accent-lime: #9db288;
 	--accent-lime-hard: #596c45;
 	--accent-lime-fill: #9db288;
-	--cast-flava: #eae26d;
+	--cast-yellow: #eae26d;
 	--cast-orange: #e0954a;
 	--cast-red: #da4f47;
 	--cast-pink: #d74d67;
@@ -2683,9 +2683,9 @@
 	--accent-rubedo: #a9697a;
 	--accent-rubedo-hard: #935566;
 	--accent-rubedo-fill: #8b4f60;
-	--accent-flava: #e0db8a;
-	--accent-flava-hard: #6e680f;
-	--accent-flava-fill: #e0db8a;
+	--accent-yellow: #e0db8a;
+	--accent-yellow-hard: #6e680f;
+	--accent-yellow-fill: #e0db8a;
 	--accent-orange: #d39255;
 	--accent-orange-hard: #955915;
 	--accent-orange-fill: #d39255;
@@ -2716,7 +2716,7 @@
 	--accent-lime: #9caa8f;
 	--accent-lime-hard: #5e6b52;
 	--accent-lime-fill: #9caa8f;
-	--cast-flava: #e0db8a;
+	--cast-yellow: #e0db8a;
 	--cast-orange: #d39255;
 	--cast-red: #c9584e;
 	--cast-pink: #c85769;
@@ -2815,9 +2815,9 @@
 		--accent-rubedo: #84516a;
 		--accent-rubedo-hard: #84516a;
 		--accent-rubedo-fill: #96627b;
-		--accent-flava: #686202;
-		--accent-flava-hard: #686202;
-		--accent-flava-fill: #7d7721;
+		--accent-yellow: #686202;
+		--accent-yellow-hard: #686202;
+		--accent-yellow-fill: #7d7721;
 		--accent-orange: #865729;
 		--accent-orange-hard: #865729;
 		--accent-orange-fill: #98683b;
@@ -2848,7 +2848,7 @@
 		--accent-lime: #4e692e;
 		--accent-lime-hard: #4e692e;
 		--accent-lime-fill: #617d42;
-		--cast-flava: #686202;
+		--cast-yellow: #686202;
 		--cast-orange: #865729;
 		--cast-red: #a0453d;
 		--cast-pink: #9f4252;
@@ -2990,7 +2990,7 @@
 	initial-value: transparent;
 }
 
-@property --cast-flava {
+@property --cast-yellow {
 	syntax: "<color>";
 	inherits: true;
 	initial-value: transparent;
@@ -3329,7 +3329,7 @@
 		--color-on-sky-tile,
 		--color-fill,
 		--color-on-fill,
-		--cast-flava,
+		--cast-yellow,
 		--cast-orange,
 		--cast-red,
 		--cast-pink,

@@ -252,7 +252,7 @@ The palette is built on the reasoning of
 [Sound & Vision](http://jeremybanka.com/sound-and-vision), which treats color
 the way music treats pitch.
 
-- **Hue is pitch.** Twelve hues sit a semitone apart on the Colorclock: flava,
+- **Hue is pitch.** Twelve hues sit a semitone apart on the Colorclock: yellow,
   orange, red, pink, magenta, violet, indigo, blue, cyan, teal, green, lime.
 - **Darkness is octave.** Each hue steps through 10, 20, 30, 40, 60, 80 and K.
 - **Loudness is volume.** Each of those comes loud, drab (half) or muted

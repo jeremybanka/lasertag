@@ -326,7 +326,7 @@ Sizes are exact minified and level-9 gzip JavaScript byte counts. Declarations, 
 
 | Import                 | Minified JS |  Gzip JS |
 | ---------------------- | ----------: | -------: |
-| `overlake`             |   159,513 B | 60,175 B |
+| `overlake`             |   159,514 B | 60,175 B |
 | `overlake/desk`        |   163,229 B | 63,365 B |
 | `overlake/foundations` |    24,129 B |  9,132 B |
 
@@ -334,7 +334,7 @@ Sizes are exact minified and level-9 gzip JavaScript byte counts. Declarations, 
 
 | Recipe       | Entry                       | Minified JS |  Gzip JS |
 | ------------ | --------------------------- | ----------: | -------: |
-| start screen | `examples/start-screen.tsx` |    70,915 B | 28,640 B |
+| start screen | `examples/start-screen.tsx` |    70,916 B | 28,642 B |
 | a desk       | `examples/music-desk.tsx`   |   114,753 B | 46,100 B |
 
 Report maintained with [tonnage](https://github.com/jeremybanka/tonnage).
