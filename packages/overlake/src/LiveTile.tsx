@@ -10,6 +10,7 @@ import {
 import type { JSX } from "@atom.io/spa/jsx-runtime"
 
 import css from "./LiveTile.module.css"
+import { SkyPicture } from "./SkyPicture.tsx"
 import { SkyWindow } from "./SkyWindow.tsx"
 import {
 	enlistLiveTile,
@@ -83,16 +84,16 @@ export function LiveTile(
 							{getImages().length > 0 ? (
 								<tile-pictures>
 									{getImages().map((image, index, all) => (
-										<img
+										<tile-picture
 											key={image}
-											src={image}
-											alt=""
 											data-showing={
 												getFace().picture % all.length === index
 													? ``
 													: undefined
 											}
-										/>
+										>
+											<SkyPicture src={image} alt="" />
+										</tile-picture>
 									))}
 								</tile-pictures>
 							) : (

@@ -9,7 +9,7 @@ import { TextBlock } from "../../src/TextBlock.tsx"
 import chromata from "../../src/tokens/chromata.json" with { type: "json" }
 import { FACES } from "../pictures.ts"
 import type { Grade } from "../../scripts/cast.ts"
-import { gradeOf, hueOf } from "../../scripts/cast.ts"
+import { gradeOf, hueOf, pictureGradeOf } from "../../scripts/cast.ts"
 import css from "./CastBoard.module.css"
 import { CastClock } from "./CastClock.tsx"
 import { CastPicture } from "./CastPicture.tsx"
@@ -71,9 +71,9 @@ function Board(props: { shows: `clock` | `pictures` }): SpaElement {
 			<PageGround />
 			<PageHeader application="Color" title="cast" />
 			<TextBlock variant="subtle">
-				Every atmosphere has a grade. A color brought into it keeps its hue, and
-				is let keep more or less of its color by what that hue is. White lands
-				on the lightest thing there and black on the darkest.
+				{props.shows === `pictures`
+					? `Every atmosphere has a grade for pictures. They stay cheerful under cloud, rain and snow and at dawn, and by day their white is brighter than the page.`
+					: `Every atmosphere has a grade. A color brought into it keeps its hue, and is let keep more or less of its color by what that hue is. White lands on the lightest thing there and black on the darkest.`}
 			</TextBlock>
 			<board-key>
 				{sample()}
@@ -86,7 +86,9 @@ function Board(props: { shows: `clock` | `pictures` }): SpaElement {
 			<board-grid>
 				{SKY_CONDITIONS.map((condition) =>
 					DAYPARTS.map((daypart) => {
-						const grade = gradeOf(condition, daypart)
+						const grade = (
+							props.shows === `pictures` ? pictureGradeOf : gradeOf
+						)(condition, daypart)
 						return (
 							<board-cell
 								key={skyPalette(condition, daypart)}

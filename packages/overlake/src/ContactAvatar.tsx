@@ -3,6 +3,7 @@ import type { ForwardableProps, SpaElement } from "@atom.io/spa"
 import type { AccentHue } from "./colorclock.ts"
 import css from "./ContactAvatar.module.css"
 import { SigilMark } from "./SigilMark.tsx"
+import { SkyPicture } from "./SkyPicture.tsx"
 
 /**
  * A person, as a square. It shows their picture, or the sign made from their
@@ -28,7 +29,7 @@ export function ContactAvatar(
 			data-sigil={props.image ? undefined : ``}
 		>
 			{props.image ? (
-				<img src={props.image} alt={props.name} />
+				<SkyPicture src={props.image} alt={props.name} />
 			) : (
 				<SigilMark
 					name={props.name}

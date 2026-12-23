@@ -5,6 +5,7 @@ import { COLORCLOCK } from "../../src/colorclock.ts"
 import type { Daypart, SkyCondition } from "../../src/sky.ts"
 import { DAYPARTS, SKIES, SKY_CONDITIONS, skyPalette } from "../../src/sky.ts"
 import chromata from "../../src/tokens/chromata.json" with { type: "json" }
+import { castByTable, castTable } from "../../src/cast.ts"
 import { parseHex, toLab } from "../../scripts/color.ts"
 import {
 	allowance,
@@ -14,6 +15,7 @@ import {
 	chromaIn,
 	gradeOf,
 	hueOf,
+	pictureGradeOf,
 } from "../../scripts/cast.ts"
 
 const ATMOSPHERES = SKY_CONDITIONS.flatMap((condition) =>
@@ -135,6 +137,86 @@ void describe(`casting a color in an atmosphere`, () => {
 					) <= 1,
 				)
 			assert.equal(pixels[3], 255)
+		}
+	})
+})
+
+void describe(`casting a picture in an atmosphere`, () => {
+	const FOOD_AND_FACES = [`#c0392b`, `#e67e22`, `#e8b93c`, `#5a9e4b`, `#c08a6b`]
+	const DULL = [`cloudy`, `rain`, `snow`] as const
+
+	void test(`food and faces stay cheerful under a dull sky, by day and at dawn`, () => {
+		for (const condition of DULL) {
+			for (const daypart of [`dawn`, `day`] as const) {
+				const [picture, flat] = [
+					pictureGradeOf(condition, daypart),
+					gradeOf(condition, daypart),
+				]
+				for (const hex of FOOD_AND_FACES) {
+					const kept = chromaIn(cast(hex, picture)) / chromaIn(hex)
+					const said = `${hex} in ${condition} ${daypart}: ${kept}`
+					assert.ok(kept > 0.7, said)
+					assert.ok(kept > chromaIn(cast(hex, flat)) / chromaIn(hex), said)
+					assert.ok(apart(hueOf(cast(hex, picture)), hueOf(hex)) < 4, said)
+				}
+			}
+		}
+	})
+
+	void test(`white is brighter than the page by day, and is the page's at dawn`, () => {
+		for (const condition of SKY_CONDITIONS) {
+			const page = (daypart: Daypart): string =>
+				SKIES[skyPalette(condition, daypart)].page
+			const white = (daypart: Daypart): string =>
+				cast(`#ffffff`, pictureGradeOf(condition, daypart))
+			assert.equal(white(`dawn`), page(`dawn`))
+			const [light, , warmth] = toLab(parseHex(white(`day`)))
+			assert.ok(light > toLab(parseHex(page(`day`)))[0] + 0.04)
+			assert.ok(warmth > 0)
+		}
+	})
+
+	void test(`dusk and night are left as they were`, () => {
+		for (const condition of SKY_CONDITIONS)
+			for (const daypart of [`dusk`, `night`] as const)
+				assert.deepEqual(
+					pictureGradeOf(condition, daypart),
+					gradeOf(condition, daypart),
+				)
+	})
+
+	void test(`a table casts as each pixel would be, in all twenty`, () => {
+		const colors: number[] = []
+		for (let r = 0; r < 256; r += 23)
+			for (let g = 0; g < 256; g += 23)
+				for (let b = 0; b < 256; b += 23) colors.push(r, g, b, r)
+		for (const [condition, daypart] of ATMOSPHERES) {
+			const grade = pictureGradeOf(condition, daypart)
+			const byTable = Uint8ClampedArray.from(colors)
+			const byPixel = Uint8ClampedArray.from(colors)
+			castByTable(byTable, castTable(grade))
+			castPixels(byPixel, grade)
+			const off = byTable.map((value, at) =>
+				Math.abs(value - (byPixel[at] as number)),
+			)
+			const far = off.filter((value) => value > 3).length / off.length
+			assert.ok(far < 0.01, `${condition} ${daypart}: ${far} are over 3 off`)
+			// What a pixel lets through is its own, and is not touched.
+			assert.ok(off.every((value, at) => at % 4 !== 3 || value === 0))
+		}
+	})
+
+	void test(`there is no blue in a picture at night`, () => {
+		for (const condition of SKY_CONDITIONS) {
+			const pixels = Uint8ClampedArray.from([
+				0, 0, 255, 255, 40, 90, 200, 255, 0, 174, 239, 255, 120, 60, 255, 255,
+			])
+			castByTable(pixels, castTable(pictureGradeOf(condition, `night`)))
+			for (let at = 0; at < pixels.length; at += 4)
+				assert.ok(
+					(pixels[at + 2] as number) <= (pixels[at] as number) + 2,
+					`${condition}: ${pixels.slice(at, at + 3).join(` `)}`,
+				)
 		}
 	})
 })

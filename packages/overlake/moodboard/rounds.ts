@@ -1,4 +1,5 @@
 import { CARDS as ELEVENTH } from "./rounds/11/cards.ts"
+import eleventh from "./rounds/11/verdicts.json" with { type: "json" }
 import { CARDS as TENTH } from "./rounds/10/cards.ts"
 import tenth from "./rounds/10/verdicts.json" with { type: "json" }
 import { CARDS as NINTH } from "./rounds/9/cards.ts"
@@ -190,6 +191,14 @@ export const ROUNDS: Round[] = [
 		title: "Brighter pictures by day and at dawn",
 		date: "23 December 2026",
 		cards: ELEVENTH,
+		record: eleventh as unknown as Saved,
+		picks: [
+			"color-cloudy",
+			"color-skin",
+			"white-day",
+			"white-dawn",
+			"all-skies",
+		],
 	},
 ]
 

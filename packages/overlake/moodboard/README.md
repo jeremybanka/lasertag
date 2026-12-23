@@ -4,22 +4,22 @@ Run `pnpm moodboard` from `packages/overlake` to open the current survey on
 port 6010. Press **V** for yes, **C** for no, **Enter** for a note, or the
 arrow keys to browse. **H** shows the whole screen. **O** opens the overview
 with the shortlists, original presentations and a way to copy the results.
-**?** shows all the keys. Round eleven is open. The ten before it have
-been judged and accept no answers.
+**?** shows all the keys. All eleven rounds have been judged and accept no
+answers.
 
 ## Round eleven
 
-[Open the 12 samples](http://localhost:6010/?round=11) on pictures in the day
-and dawn skies, for the dark months: how much color cloud, rain and snow let
-them keep, whether white in a picture may be brighter than the page, and how
-they look beside tiles and in a list. Hold **Space** to see each the other
-way. Two have a dial, turned with the up and down arrows.
+[Open the 12 samples](http://localhost:6010/?round=11) on photographs in the
+day and dawn skies: how much color cloud, rain and snow let them keep, whether
+white in one may be brighter than the page, and how they look beside tiles and
+in a list. Hold **Space** to see each the other way. Two have a dial, turned
+with the up and down arrows. All twelve were liked, and the cloudy dawn was
+turned up to all of the color.
 
-`rounds/11/grade.ts` has the proposed grades and lays them over the library's
-own, which are not changed. This is about how a page feels. No screen gives
-the light that treating a winter depression takes, and nothing here says so.
-The photographs are CC0, and `rounds/11/photos/README.md` says where they are
-from.
+The pages are kept as they were judged, built into `rounds/11/sample.html`,
+with the grades in `rounds/11/grade.ts` and `rounds/11/cast.ts`. What was built
+from the answers is `pictureGradeOf` in `src/cast.ts`, and `SkyPicture`. The
+photographs are CC0, and `rounds/11/photos/README.md` says where they are from.
 
 ## Round ten
 

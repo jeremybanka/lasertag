@@ -312,7 +312,7 @@ orange and green are kept for error, warning and success.
 | Data                             | `DataTable`, `DataChart`                                                                                                                                                                                                                                                                          |
 | An application (`overlake/desk`) | `DeskFrame`, `FrameColumn`, `LedgerTable`, `RecordSheet`, `FilterLine`, `SigilName`                                                                                                                                                                                                               |
 | Desk (`overlake/desk`)           | `DeskWorld`, `FormSheet`, `FormColumn`, `FormRow`, `FormPair`, `FormButton`, `FormCheck`, `FormChoice`, `FormDate`, `FormField`, `FormNumber`, `FormPicker`, `FormSlider`, `FormSwitch`, `DeskFold`, `DeskMessage`, `JumpList`, `HintPlate`, `KeyFan`                                             |
-| Experimental                     | `NoiseGrain`, `PageGround`, `SkyWindow`, `SkyLight`, `ContourBackdrop`, `SigilMark`, `CrossMarks`                                                                                                                                                                                                 |
+| Experimental                     | `NoiseGrain`, `PageGround`, `SkyPicture`, `SkyWindow`, `SkyLight`, `ContourBackdrop`, `SigilMark`, `CrossMarks`                                                                                                                                                                                   |
 
 ## Bundle size
 
@@ -326,7 +326,7 @@ Sizes are exact minified and level-9 gzip JavaScript byte counts. Declarations, 
 
 | Import                 | Minified JS |  Gzip JS |
 | ---------------------- | ----------: | -------: |
-| `overlake`             |   159,514 B | 60,175 B |
+| `overlake`             |   165,390 B | 62,575 B |
 | `overlake/desk`        |   163,229 B | 63,365 B |
 | `overlake/foundations` |    24,129 B |  9,132 B |
 
@@ -334,7 +334,7 @@ Sizes are exact minified and level-9 gzip JavaScript byte counts. Declarations, 
 
 | Recipe       | Entry                       | Minified JS |  Gzip JS |
 | ------------ | --------------------------- | ----------: | -------: |
-| start screen | `examples/start-screen.tsx` |    70,916 B | 28,642 B |
+| start screen | `examples/start-screen.tsx` |    76,749 B | 30,973 B |
 | a desk       | `examples/music-desk.tsx`   |   114,753 B | 46,100 B |
 
 Report maintained with [tonnage](https://github.com/jeremybanka/tonnage).
@@ -529,7 +529,7 @@ export const Theme = () => <AccentPicker header="Accent color" />
 | `accentSelector`    | the accent to paint with now: the choice, or the moon's stage |
 | `moonPhaseSelector` | the phase of the moon, by `skyClockAtom`                      |
 
-An accent is cast in the sky as a picture is, so it is duller under cloud, and
+An accent is cast in the sky as every color is, so it is duller under cloud, and
 at night it has no blue: a blue one is silver there, and a pink one keeps its
 red. Then it is made as light or dark as it takes to be read. Each sky has all
 of them, worked out by `scripts/accents.ts` and checked by the generator:
@@ -671,6 +671,26 @@ seconds. Rain keeps its resolution. Hidden pages and offscreen canvases
 suspend drawing. Reduced motion holds a still frame. Without WebGL 2
 the underlying palette remains visible.
 `paintSky(canvas, { scene })` is the same renderer without a window.
+
+#### Pictures
+
+A photograph is cast in the sky it is under, so that it belongs to the page,
+and it stays cheerful there: under cloud, rain and snow, and early in the
+morning, it keeps most of its color, and by day its white is brighter than the
+page. A picture at dusk or by night is dimmer, and at night it has no blue.
+
+`ContactAvatar`, `StartTile` and `LiveTile` do this with their pictures. For
+your own there is `SkyPicture`, which is as large as you make it:
+
+```tsx
+;<SkyPicture src="/harbor.webp" alt="The harbor at seven" />
+```
+
+The image keeps its address, and what is seen is cast over it as soon as it has
+loaded, and again when the sky changes. One from another origin has to be shared with your page
+([CORS](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS)), or it
+is shown as it was taken. Use a plain `img` where the exact colors matter, as
+they do for something on sale, or for a picture that moves.
 
 #### Windows onto the sky (experimental)
 
@@ -1084,7 +1104,7 @@ How it behaves:
 
 ## What the evaluation found
 
-**It works.** The package exports 78 components, one CSS Module
+**It works.** The package exports 79 components, one CSS Module
 each, and `lasertag check` reports no dead CSS.
 
 What Lasertag made easier:

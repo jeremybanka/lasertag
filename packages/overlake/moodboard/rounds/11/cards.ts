@@ -4,7 +4,7 @@ import { mount, sketch } from "./frame.ts"
 import type { Way } from "./grade.ts"
 import { keeps, MORE, NOW } from "./grade.ts"
 
-/** Which page a card shows, of those in `views.tsx`. */
+/** Which page a card shows, of those built into `sample.html`. */
 export type ViewName =
 	| `album`
 	| `list`

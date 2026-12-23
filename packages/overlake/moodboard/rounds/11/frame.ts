@@ -3,6 +3,7 @@ import type { Scene, Settings } from "../../scene.ts"
 import { knobValue } from "../../scene.ts"
 import type { Sample } from "./cards.ts"
 import type { Way } from "./grade.ts"
+import SAMPLE from "./sample.html?raw"
 
 /** What a sample is told, whenever the deck turns something. */
 export type Told = {
@@ -31,7 +32,9 @@ export function mount(
 	screen.className = `live ${card.size}`
 	const frame = document.createElement(`iframe`)
 	frame.title = card.title
-	frame.src = `./rounds/11/sample.html?card=${card.id}&view=${card.view}`
+	frame.dataset[`card`] = card.id
+	frame.dataset[`view`] = card.view
+	frame.srcdoc = SAMPLE
 	screen.append(frame)
 	parent.append(screen)
 

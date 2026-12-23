@@ -16,10 +16,4 @@ contact-avatar.class {
 	&[data-size="large"] {
 		--avatar-size: var(--tile-size);
 	}
-
-	> img {
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
-	}
 }

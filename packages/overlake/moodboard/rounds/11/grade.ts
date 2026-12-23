@@ -1,5 +1,5 @@
-import type { Grade } from "../../../scripts/cast.ts"
-import { cast, chromaIn, gradeOf } from "../../../scripts/cast.ts"
+import type { Grade } from "./cast.ts"
+import { cast, chromaIn, gradeOf } from "./cast.ts"
 import type { Daypart, SkyCondition, SkyPaletteName } from "../../../src/sky.ts"
 
 /** A way of grading a picture, for the deck to show one against another. */
