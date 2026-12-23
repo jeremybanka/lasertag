@@ -1,0 +1,7 @@
+pivot-box.class {
+	display: block;
+	height: 10rem;
+	background: var(--bg-color);
+	/* So that what is in it starts where the headings do. */
+	--space-1: calc(21 * var(--rpx));
+}

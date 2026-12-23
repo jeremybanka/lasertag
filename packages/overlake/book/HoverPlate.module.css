@@ -1,0 +1,8 @@
+hover-plate.class {
+	display: grid;
+	gap: var(--space-1);
+
+	&[data-hidden]:not(:hover) > hover-commands {
+		opacity: 0;
+	}
+}

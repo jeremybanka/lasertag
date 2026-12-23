@@ -5,17 +5,21 @@ import { PageGround } from "../src/PageGround.tsx"
 import { BookChapter } from "./BookChapter.tsx"
 import { BookContents } from "./BookContents.tsx"
 import css from "./BookPages.module.css"
-import { WRITTEN } from "./chapters.ts"
+import type { AnyChapterText } from "./chapters.ts"
+import { TEXTS } from "./chapters.ts"
 import { CHAPTERS } from "./outline.ts"
 import { placeAtom } from "./place.ts"
 
-/** The book, open at the contents or at a chapter that is written. */
+/** The book, open at the contents or at a chapter. */
 export function BookPages(): SpaElement {
 	const getPlace = useGetter(placeAtom)
 	const at = (): number =>
 		CHAPTERS.findIndex(({ id }) => id === getPlace().chapter)
 	const chapter = () => CHAPTERS[at()]
-	const text = () => WRITTEN[getPlace().chapter ?? ``]
+	const text = (): AnyChapterText | undefined =>
+		(TEXTS as Readonly<Record<string, AnyChapterText>>)[
+			getPlace().chapter ?? ``
+		]
 	return (
 		<book-pages class={css.class}>
 			<PageGround />

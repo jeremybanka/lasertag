@@ -1,0 +1,245 @@
+import { AccentPicker } from "../src/AccentPicker.tsx"
+import { PushButton } from "../src/PushButton.tsx"
+import { TextBlock } from "../src/TextBlock.tsx"
+import { TextBox } from "../src/TextBox.tsx"
+import { ToggleSwitch } from "../src/ToggleSwitch.tsx"
+import { ButtonLine } from "./ButtonLine.tsx"
+import type { ChapterText } from "./chapters.ts"
+import { PhotoPlate } from "./PhotoPlate.tsx"
+import type { SketchedRow } from "./RowSketch.tsx"
+import { RowSketch } from "./RowSketch.tsx"
+import { SkyPatch } from "./SkyPatch.tsx"
+import { WrongGround } from "./WrongGround.tsx"
+import { WrongText } from "./WrongText.tsx"
+
+const board = () => (
+	<>
+		<TextBlock variant="title-2">departures</TextBlock>
+		<TextBlock>Night mail, 23:15, platform 4</TextBlock>
+		<TextBlock variant="subtle">Quayside line, 23:40, platform 1</TextBlock>
+	</>
+)
+
+const boardWithButton = () => (
+	<>
+		{board()}
+		<ButtonLine>
+			<PushButton variant="accent">buy ticket</PushButton>
+		</ButtonLine>
+	</>
+)
+
+const SERVICES: SketchedRow[] = [
+	{ text: `Signals`, dot: `success` },
+	{ text: `Lifts`, dot: `error` },
+]
+
+export const LIGHT: ChapterText<`light`> = {
+	opening: [
+		`A page in overlake is lit by the sky outside. The hour and the weather decide its ground, its ink and its tiles, and one more color, the accent, belongs to the person reading.`,
+		`That leaves an application very little to choose. This chapter is about using well what is given.`,
+	],
+	rules: {
+		sky: {
+			why: [
+				`The weather changes how a room looks without anybody drawing clouds on its walls. A page works the same way. It holds so little of the sky’s color that it reads as paper, or as dark, until it is set beside another.`,
+				`A picture of a sky is something to look at, and it puts detail behind every word.`,
+			],
+			well: {
+				see: `Rain, at dusk. Nothing is drawn, and the words have the page to themselves.`,
+				draw: () => <SkyPatch palette="rain-dusk">{board()}</SkyPatch>,
+			},
+			badly: {
+				see: `Dusk, as a photograph. The words lie on hills and on cloud, and read differently on each.`,
+				draw: () => <WrongGround fault="picture">{board()}</WrongGround>,
+			},
+			except: `Tiles and bars are windows, and the sky itself is seen through them.`,
+			kept: `followTheSky finds the weather and the hour, and every color token follows.`,
+		},
+		accent: {
+			why: [
+				`One color that always means “this is on” or “this is the one” can be found without reading. Each time it is spent on something else, it means a little less.`,
+			],
+			well: {
+				see: `One thing is on, and it is the one with color in it.`,
+				draw: () => (
+					<>
+						<TextBlock variant="title-2">wi-fi</TextBlock>
+						<TextBlock>The phone joins a network it knows.</TextBlock>
+						<ToggleSwitch header="Networks" defaultChecked />
+					</>
+				),
+			},
+			badly: {
+				see: `The words have it too. Nothing says which part of this is live.`,
+				draw: () => (
+					<>
+						<WrongText fault="accented">
+							<TextBlock variant="title-2">wi-fi</TextBlock>
+							<TextBlock>The phone joins a network it knows.</TextBlock>
+						</WrongText>
+						<ToggleSwitch header="Networks" defaultChecked />
+					</>
+				),
+			},
+			except: `A sigil on paper may be drawn in its person’s own color.`,
+		},
+		red: {
+			why: [
+				`Red is seen before anything else on a page. If it is only ever an error, someone who sees none can stop looking.`,
+			],
+			well: {
+				see: `One time cannot be right, and it is the only red thing here.`,
+				draw: () => (
+					<>
+						<TextBox header="Leaves" value="23:15" />
+						<TextBox
+							header="Arrives"
+							value="25:40"
+							invalid="A day has 24 hours."
+						/>
+					</>
+				),
+			},
+			badly: {
+				see: `The same page, with a red heading. There are two alarms now, and one is false.`,
+				draw: () => (
+					<>
+						<WrongText fault="red">Tonight only</WrongText>
+						<TextBox header="Leaves" value="23:15" />
+						<TextBox
+							header="Arrives"
+							value="25:40"
+							invalid="A day has 24 hours."
+						/>
+					</>
+				),
+			},
+			except: `PushButton has a danger variant, for what cannot be undone, and it is red.`,
+			kept: `Red is not among the accents. Pink is as near as they go.`,
+		},
+		night: {
+			why: [
+				`A room at night is lit by lamps: amber, olive, warm grey. A page with blue in it looks like a window onto the middle of the day.`,
+				`Plain white has as much blue in it as any other color, so night has a white of its own.`,
+			],
+			well: {
+				see: `A clear night. Even the brightest words are a little warm.`,
+				draw: () => (
+					<SkyPatch palette="clear-night">{boardWithButton()}</SkyPatch>
+				),
+			},
+			badly: {
+				see: `Just as dark, and as easy to read. But it is lit like a shop window.`,
+				draw: () => <WrongGround fault="blue">{boardWithButton()}</WrongGround>,
+			},
+			kept: `The script that makes the palettes stops if a night has any blue in it. A blue accent is silver at night, and photographs lose their blue as well.`,
+		},
+		white: {
+			why: [
+				`Paper is lit by the room, but a screen is a lamp. A white page is a lamp pointed at whoever is reading, and nothing on it can be brighter than the page itself.`,
+			],
+			well: {
+				see: `The brightest page there is: snow, by day. It is still not white.`,
+				draw: () => <SkyPatch palette="snow-day">{board()}</SkyPatch>,
+			},
+			badly: {
+				see: `White. Beside anything else on the desk, it glares.`,
+				draw: () => <WrongGround fault="white">{board()}</WrongGround>,
+			},
+			except: `Real paper is white, and a report is printed on it.`,
+			kept: `The script that makes the palettes stops at a page lighter than 0.93, where white is 1.`,
+		},
+		alone: {
+			why: [
+				`Many people cannot tell red from green, and nobody can on a screen in the sun. Color may repeat what a word or a shape has said. It may not be the only one to say it.`,
+			],
+			well: {
+				see: `The squares help someone who can see them. The words tell everybody.`,
+				draw: () => (
+					<RowSketch
+						rows={SERVICES.map((row, index) => ({
+							...row,
+							tail: index === 0 ? `working` : `out of order`,
+						}))}
+					/>
+				),
+			},
+			badly: {
+				see: `Two squares. Which is the good one, and what is wrong with the other?`,
+				draw: () => <RowSketch rows={SERVICES} />,
+			},
+		},
+		contrast: {
+			why: [
+				`Contrast is what lets words be read by older eyes, on a cheap screen, or with the sun on it. The numbers say how many times lighter one color is than the other. Black on white is 21 to 1.`,
+				`Body text gets more than the rest because people spend the longest on it.`,
+			],
+			well: {
+				see: `The second line is quieter than the first, and still easy to read.`,
+				draw: () => (
+					<>
+						<TextBlock>Night mail, 23:15, platform 4</TextBlock>
+						<TextBlock variant="subtle">Calls at every station</TextBlock>
+					</>
+				),
+			},
+			badly: {
+				see: `The second line looks refined, and goes unread.`,
+				draw: () => (
+					<>
+						<TextBlock>Night mail, 23:15, platform 4</TextBlock>
+						<WrongText fault="faint">Calls at every station</WrongText>
+					</>
+				),
+			},
+			except: `The words on something that is off are fainter.`,
+			kept: `The script that makes the palettes measures every pair, in all twenty skies, and stops if one falls short.`,
+		},
+		photographs: {
+			why: [
+				`A photograph brings the light of the place where it was taken. On a page at night, one from a bright evening is a hole in the wall. So it is cast in the light of the page. It keeps more color than a flat color would, so that food and faces stay cheerful.`,
+			],
+			well: {
+				see: `A clear night. The violet has gone from the sky over the hills, as blue has from the page.`,
+				draw: () => (
+					<SkyPatch palette="clear-night">
+						<PhotoPlate cast />
+						<TextBlock>Hills above Quayside</TextBlock>
+					</SkyPatch>
+				),
+			},
+			badly: {
+				see: `The same photograph, as it was taken. There is violet in it, on a page with no blue.`,
+				draw: () => (
+					<SkyPatch palette="clear-night">
+						<PhotoPlate cast={false} />
+						<TextBlock>Hills above Quayside</TextBlock>
+					</SkyPatch>
+				),
+			},
+			except: `A photograph that somebody has to judge, as a printer or a doctor would, is shown as it was taken.`,
+			kept: `SkyPicture does it, and so do tiles and portraits. A picture from another site has to allow it, or it is shown as it was taken.`,
+		},
+		choice: {
+			why: [
+				`People look at the accent all day, and it is the one thing on the page that is there to be liked. A company’s color is for its shopfront.`,
+				`With nothing chosen, the accent is the moon’s: grey, blue, gold or pink, by its phase.`,
+			],
+			well: {
+				see: `Each is shown as it will look in the light that is on the page now. Pick one, and this book has it too.`,
+				draw: () => <AccentPicker />,
+			},
+			badly: {
+				see: `The application has chosen, and says why. It is not a reason to anyone but the company.`,
+				draw: () => (
+					<>
+						<TextBlock variant="title-2">accent color</TextBlock>
+						<TextBlock>Pink, to go with our logo.</TextBlock>
+					</>
+				),
+			},
+			kept: `AccentPicker offers them all, and remembers the choice.`,
+		},
+	},
+}

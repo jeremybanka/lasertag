@@ -1,0 +1,44 @@
+/* Colors of its own, which is what is wrong with it. */
+wrong-ground.class {
+	display: block;
+	position: relative;
+	overflow: hidden;
+	background: var(--bg-color);
+	color: var(--fg-color);
+
+	&[data-fault="white"] {
+		--bg-color: #ffffff;
+		--fg-color: #000000;
+		--fg-soft-2: #595959;
+	}
+
+	&[data-fault="blue"] {
+		--bg-color: #0a1128;
+		--fg-color: #f4f8ff;
+		--fg-soft-2: #9db2dd;
+		--color-accent: #6ea8ff;
+		--color-fill: #3b82f6;
+		--color-on-fill: #ffffff;
+	}
+
+	&[data-fault="picture"] {
+		--fg-color: #ffffff;
+		--fg-soft-2: #ffffff;
+	}
+
+	> img {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	> ground-page {
+		display: flex;
+		position: relative;
+		flex-direction: column;
+		gap: var(--space-1);
+		padding: var(--space-2);
+	}
+}

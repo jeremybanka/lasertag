@@ -12,7 +12,7 @@ const seal = (name: string) => (
 	<SigilMark name={name} look="ink" width="3rem" strength={0.65} />
 )
 
-export const WORDS: ChapterText = {
+export const WORDS: ChapterText<`words`> = {
 	opening: [
 		`Anything on the page that can be pressed is one of two things. Content shows something: a letter, a train, a date. A command does something: send, undo, throw out.`,
 		`To tell which it is, ask whether it would still be worth reading if it could not be pressed. A letter would be. “Send” would not.`,

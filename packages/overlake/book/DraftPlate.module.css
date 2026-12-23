@@ -1,0 +1,8 @@
+draft-plate.class {
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	gap: var(--space-1);
+	/* As tall with the field as without it. */
+	min-height: 9rem;
+}

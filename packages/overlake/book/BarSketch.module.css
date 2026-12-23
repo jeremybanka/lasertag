@@ -1,0 +1,29 @@
+bar-sketch.class {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: var(--space-half) var(--space-2);
+	padding: var(--space-half) var(--space-1);
+	background: var(--bg-sky);
+	color: var(--fg-color);
+	font-size: var(--font-size-small);
+	font-weight: var(--font-weight-small);
+	line-height: 1.4;
+
+	b {
+		font-weight: var(--font-strong-small);
+	}
+
+	> span,
+	> bar-pins,
+	> bar-keys {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 var(--space-1);
+	}
+
+	> bar-pins > span {
+		padding: 0 var(--space-half);
+		background: var(--bg-soft-2);
+	}
+}

@@ -1,0 +1,4 @@
+news-plate.class {
+	display: grid;
+	gap: var(--space-1);
+}

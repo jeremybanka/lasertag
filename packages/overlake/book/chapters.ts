@@ -1,5 +1,14 @@
 import type { Children } from "@atom.io/spa"
 
+import { CONTROLS } from "./controls.tsx"
+import { KEYS } from "./keys.tsx"
+import { LIGHT } from "./light.tsx"
+import { MOTION } from "./motion.tsx"
+import { NEWS } from "./news.tsx"
+import type { Outlined } from "./outline.ts"
+import { RECORDS } from "./records.tsx"
+import { ROOM } from "./room.tsx"
+import { TYPE } from "./type.tsx"
 import { WORDS } from "./words.tsx"
 
 /** One drawing of a rule, with the real components, and what to see in it. */
@@ -17,11 +26,29 @@ export type RuleText = {
 	kept?: string
 }
 
-/** A chapter's own text: how it opens, and each rule's by its id. */
-export type ChapterText = {
+/** A chapter's own text: how it opens, and all of its rules, by their ids. */
+export type ChapterText<Id extends Outlined["id"]> = {
+	opening: readonly string[]
+	rules: Readonly<
+		Record<Extract<Outlined, { id: Id }>["rules"][number]["id"], RuleText>
+	>
+}
+
+/** The same, of whichever chapter is open. */
+export type AnyChapterText = {
 	opening: readonly string[]
 	rules: Readonly<Record<string, RuleText>>
 }
 
-/** The chapters that are written, by id. */
-export const WRITTEN: Readonly<Record<string, ChapterText>> = { words: WORDS }
+/** What every chapter says. One without its text does not compile. */
+export const TEXTS: { [Id in Outlined["id"]]: ChapterText<Id> } = {
+	light: LIGHT,
+	type: TYPE,
+	room: ROOM,
+	motion: MOTION,
+	controls: CONTROLS,
+	words: WORDS,
+	keys: KEYS,
+	records: RECORDS,
+	news: NEWS,
+}

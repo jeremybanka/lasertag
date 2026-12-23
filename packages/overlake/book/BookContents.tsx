@@ -2,18 +2,8 @@ import type { SpaElement } from "@atom.io/spa"
 
 import { PageHeader } from "../src/PageHeader.tsx"
 import css from "./BookContents.module.css"
-import { WRITTEN } from "./chapters.ts"
 import type { Rule } from "./outline.ts"
 import { CHAPTERS, PRINCIPLES } from "./outline.ts"
-
-/** What is still to be said of a rule, if anything is. */
-function standing(rule: Rule): string | undefined {
-	const parts = [
-		...(rule.proposed ? [`New here, to be settled.`] : []),
-		...(rule.gap === undefined ? [] : [`Not kept yet: ${rule.gap}`]),
-	]
-	return parts.length === 0 ? undefined : parts.join(` `)
-}
 
 /** The first page: what the book is for, what it holds to, and every rule. */
 export function BookContents(): SpaElement {
@@ -34,8 +24,7 @@ export function BookContents(): SpaElement {
 				</p>
 				<p>
 					It learned most from two books: the guides to Metro, from around 2010,
-					and Apple’s <cite>Human Interface Guidelines</cite> of 1987. Where
-					they disagree, it says which we follow.
+					and Apple’s <cite>Human Interface Guidelines</cite> of 1987.
 				</p>
 			</contents-opening>
 			<section>
@@ -54,12 +43,7 @@ export function BookContents(): SpaElement {
 			{CHAPTERS.map((chapter, at) => (
 				<section key={chapter.id}>
 					<h2>
-						{at + 1}{" "}
-						{chapter.id in WRITTEN ? (
-							<a href={`#${chapter.id}`}>{chapter.title}</a>
-						) : (
-							chapter.title
-						)}
+						{at + 1} <a href={`#${chapter.id}`}>{chapter.title}</a>
 					</h2>
 					<contents-rules>
 						<p>{chapter.about}</p>
@@ -70,14 +54,8 @@ export function BookContents(): SpaElement {
 										{at + 1}.{index + 1}
 									</b>
 									<span>
-										{chapter.id in WRITTEN ? (
-											<a href={`#${chapter.id}/${rule.id}`}>{rule.says}</a>
-										) : (
-											rule.says
-										)}
-										{standing(rule) === undefined ? null : (
-											<small>{standing(rule)}</small>
-										)}
+										<a href={`#${chapter.id}/${rule.id}`}>{rule.says}</a>
+										{rule.gap === undefined ? null : <small>{rule.gap}</small>}
 									</span>
 								</li>
 							))}

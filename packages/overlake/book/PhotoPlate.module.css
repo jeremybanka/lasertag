@@ -1,0 +1,11 @@
+photo-plate.class {
+	display: block;
+	height: 9rem;
+
+	> img {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+}

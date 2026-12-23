@@ -4,15 +4,16 @@ import { onCommit, onMount, useGetter } from "@atom.io/spa"
 import { PageHeader } from "../src/PageHeader.tsx"
 import css from "./BookChapter.module.css"
 import { BookRule } from "./BookRule.tsx"
-import type { ChapterText } from "./chapters.ts"
+import type { AnyChapterText } from "./chapters.ts"
 import type { Chapter } from "./outline.ts"
+import { CHAPTERS } from "./outline.ts"
 import { placeAtom } from "./place.ts"
 
 /** A chapter that is written: how it opens, and its rules one under another. */
 export function BookChapter(props: {
 	chapter: Chapter
 	number: number
-	text: ChapterText
+	text: AnyChapterText
 }): SpaElement {
 	const getPlace = useGetter(placeAtom)
 	const goToRule = (): void => {
@@ -50,6 +51,19 @@ export function BookChapter(props: {
 					/>
 				)
 			})}
+			<footer>
+				{[props.number - 1, props.number + 1].map((number) => {
+					const other = CHAPTERS[number - 1]
+					return other === undefined ? null : (
+						<a key={other.id} href={`#${other.id}`}>
+							<small>
+								{number < props.number ? `before` : `next`}, chapter {number}
+							</small>
+							<strong>{other.title}</strong>
+						</a>
+					)
+				})}
+			</footer>
 		</book-chapter>
 	)
 }

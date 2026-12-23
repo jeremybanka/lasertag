@@ -6,8 +6,6 @@ export type Rule = {
 	/** What a link to it ends in. It stays when the numbers move. */
 	id: string
 	says: string
-	/** Not decided yet: put forward here for the first time. */
-	proposed?: true
 	/** Where overlake does not keep it yet. */
 	gap?: string
 }
@@ -62,7 +60,8 @@ export const PRINCIPLES: readonly Principle[] = [
 	},
 ]
 
-export const CHAPTERS: readonly Chapter[] = [
+/** The chapters and their rules, word for word, so that none is without its text. */
+const OUTLINE = [
 	{
 		id: `light`,
 		title: `light`,
@@ -85,11 +84,10 @@ export const CHAPTERS: readonly Chapter[] = [
 			{
 				id: `alone`,
 				says: `Color never says something by itself.`,
-				proposed: true,
 			},
 			{
 				id: `contrast`,
-				says: `Text reads at 7 to 1 on the page, and at 4.5 to 1 on anything else.`,
+				says: `Body text reads at 7 to 1, and every other text at 4.5 to 1.`,
 			},
 			{
 				id: `photographs`,
@@ -109,7 +107,7 @@ export const CHAPTERS: readonly Chapter[] = [
 		rules: [
 			{
 				id: `hierarchy`,
-				says: `What matters more is bigger. Rules and boxes do not say it.`,
+				says: `What matters more is bigger. Lines and boxes do not say it.`,
 			},
 			{ id: `weight`, says: `A size and its weight are set together.` },
 			{ id: `spacing`, says: `The space between letters is the typeface’s.` },
@@ -143,7 +141,6 @@ export const CHAPTERS: readonly Chapter[] = [
 			{
 				id: `paper`,
 				says: `A report can be printed.`,
-				proposed: true,
 				gap: `There are no print styles.`,
 			},
 		],
@@ -169,7 +166,6 @@ export const CHAPTERS: readonly Chapter[] = [
 			{
 				id: `still`,
 				says: `Nothing moves by itself while someone is on it.`,
-				proposed: true,
 				gap: `Live tiles turn and toasts leave under the pointer.`,
 			},
 			{
@@ -199,6 +195,7 @@ export const CHAPTERS: readonly Chapter[] = [
 			{
 				id: `size`,
 				says: `Whatever a finger presses is as tall as a finger needs.`,
+				gap: `Buttons, text boxes and the fields that open a picker are 48 tall, and not 72.`,
 			},
 			{
 				id: `count`,
@@ -207,7 +204,6 @@ export const CHAPTERS: readonly Chapter[] = [
 			{
 				id: `hand`,
 				says: `If a thing could be moved by hand, it can be.`,
-				proposed: true,
 				gap: `Cards on Dispatch’s board, and tiles on Start, cannot.`,
 			},
 		],
@@ -223,12 +219,10 @@ export const CHAPTERS: readonly Chapter[] = [
 			{
 				id: `names`,
 				says: `A command says what it will do.`,
-				proposed: true,
 			},
 			{
 				id: `sure`,
 				says: `Ask only where there is no way back, and ask one thing.`,
-				proposed: true,
 			},
 			{
 				id: `working`,
@@ -304,9 +298,12 @@ export const CHAPTERS: readonly Chapter[] = [
 			{
 				id: `unsaved`,
 				says: `A change that could not be saved says so, and is not lost.`,
-				proposed: true,
 				gap: `No template shows one.`,
 			},
 		],
 	},
-]
+] as const satisfies readonly Chapter[]
+
+export type Outlined = (typeof OUTLINE)[number]
+
+export const CHAPTERS: readonly Chapter[] = OUTLINE

@@ -1,0 +1,31 @@
+/* Paper is white. It is the one thing here that is. */
+paper-sketch.class {
+	display: flex;
+	flex-direction: column;
+	align-self: center;
+	gap: var(--space-quarter);
+	width: 12rem;
+	height: 15rem;
+	padding: var(--space-2);
+	background: #ffffff;
+	color: #000000;
+	font-size: var(--font-size-small);
+	font-weight: var(--font-weight-small);
+
+	> strong {
+		margin-bottom: var(--space-half);
+		font-size: var(--font-size-medium);
+		font-weight: var(--font-weight-medium);
+	}
+
+	> p {
+		display: flex;
+		justify-content: space-between;
+		margin: 0;
+	}
+
+	> small {
+		margin-top: auto;
+		font-size: inherit;
+	}
+}

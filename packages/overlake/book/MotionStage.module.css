@@ -1,0 +1,30 @@
+motion-stage.class {
+	display: grid;
+	gap: var(--space-1);
+
+	> stage-pages {
+		display: grid;
+		overflow: hidden;
+
+		> stage-page {
+			display: grid;
+			grid-area: 1 / 1;
+			align-content: start;
+			gap: var(--space-half);
+			min-height: 8.5rem;
+			padding: var(--space-1) var(--space-2);
+			background: var(--bg-color);
+			transform-origin: left center;
+
+			&:last-child {
+				opacity: 0;
+			}
+
+			> strong {
+				font-size: var(--font-size-extra-large);
+				font-weight: var(--font-weight-extra-large);
+				line-height: 1.15;
+			}
+		}
+	}
+}

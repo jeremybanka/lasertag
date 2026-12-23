@@ -1,0 +1,168 @@
+// cspell:ignore Etra
+import { FormButton } from "../src/desk/FormButton.tsx"
+import { IconButton } from "../src/IconButton.tsx"
+import { ListRow } from "../src/ListRow.tsx"
+import { TextBlock } from "../src/TextBlock.tsx"
+import { TextBox } from "../src/TextBox.tsx"
+import { BarSketch } from "./BarSketch.tsx"
+import { ButtonLine } from "./ButtonLine.tsx"
+import type { ChapterText } from "./chapters.ts"
+import { PhoneSketch } from "./PhoneSketch.tsx"
+
+const letters = () => (
+	<>
+		<ListRow primary="Ana Ferreira" secondary="The winter timetable" />
+		<ListRow primary="Kofi Mensah" secondary="The lift again" />
+	</>
+)
+
+export const KEYS: ChapterText<`keys`> = {
+	opening: [
+		`Somebody who works in one application all day stops looking at its buttons. Keys are for them. Nobody else should have to know that there are any.`,
+	],
+	rules: {
+		same: {
+			why: [
+				`Hands remember better than people do. If z takes things back in every application but one, it is in that one that somebody will lose something.`,
+				`Moving is WASD, HJKL or the arrows. Turning the view is q and e. After that: z takes back, and with Shift does again. x takes away, c copies, v picks. The backtick, or p, opens the palette, and the figures are the person’s own. To a question, v is yes and c is no.`,
+			],
+			well: {
+				see: `Someone who has never seen this application knows both already.`,
+				draw: () => (
+					<BarSketch
+						name="letters"
+						keys={[
+							[`z`, `undo`],
+							[`x`, `throw out`],
+						]}
+					/>
+				),
+			},
+			badly: {
+				see: `Here z makes things bigger, and x sends the page to a file. Both are good words for it, and both hands will be wrong.`,
+				draw: () => (
+					<BarSketch
+						name="letters"
+						keys={[
+							[`z`, `zoom`],
+							[`x`, `export`],
+						]}
+					/>
+				),
+			},
+			except: `Every other key is the application’s to give.`,
+			kept: `A command says what its role is, and is given the keys for it. An application that puts one of those keys on anything else does not start.`,
+		},
+		button: {
+			why: [
+				`A key is a shorter way to something that is already there. If it is the only way, then the people who do not know it, or have no keyboard, do not have the command at all.`,
+				`With a name it can also be found, by typing any part of it into the palette.`,
+			],
+			well: {
+				see: `It can be read and pressed, and it teaches its own key.`,
+				draw: () => (
+					<ButtonLine>
+						<FormButton hint="f">file</FormButton>
+					</ButtonLine>
+				),
+			},
+			badly: {
+				see: `A sentence, about something that is not on the page.`,
+				draw: () => <TextBlock>Press f to file this letter.</TextBlock>,
+			},
+			kept: `On the desk a command has a label before it can have a key. The keys named on the bar are buttons too.`,
+		},
+		figures: {
+			why: [
+				`What somebody does all day is different for each of them, and no application can guess it. Ten places are left empty, on the easiest keys to find, and each person fills them.`,
+			],
+			well: {
+				see: `Three things that this person does all day, in the order they like.`,
+				draw: () => (
+					<BarSketch
+						name="letters"
+						pins={[`answer`, `file`, `read all`]}
+						keys={[[`p`, `palette`]]}
+					/>
+				),
+			},
+			badly: {
+				see: `Three things that the application hopes somebody will press.`,
+				draw: () => (
+					<BarSketch
+						name="letters"
+						pins={[`what’s new`, `invite`, `upgrade`]}
+						keys={[[`p`, `palette`]]}
+					/>
+				),
+			},
+			except: `An application may fill them the first time. After that they are not its to change.`,
+			kept: `The desk keeps what was pinned. With Shift there are ten more.`,
+		},
+		phone: {
+			why: [
+				`A key named on a phone is something to read that cannot be used, in the place where there is the least room to read.`,
+			],
+			well: {
+				see: `The same two commands, as things to press.`,
+				draw: () => (
+					<PhoneSketch
+						foot={
+							<>
+								<IconButton icon="undo" label="undo" />
+								<IconButton icon="delete" label="throw out" />
+							</>
+						}
+					>
+						{letters()}
+					</PhoneSketch>
+				),
+			},
+			badly: {
+				see: `There is no z to press, and no x.`,
+				draw: () => (
+					<PhoneSketch
+						foot={
+							<>
+								<TextBlock>z undo</TextBlock>
+								<TextBlock>x throw out</TextBlock>
+							</>
+						}
+					>
+						{letters()}
+					</PhoneSketch>
+				),
+			},
+			except: `It is the keyboard that decides, and not the width. A narrow window on a computer still has keys.`,
+			kept: `The desk hides the names of keys where the pointer is a finger.`,
+		},
+		typing: {
+			why: [
+				`Keys that are a single letter are quick, and they are everywhere in a sentence. The moment somebody is writing, all of them have to stop.`,
+			],
+			well: {
+				see: `“Extra trains on Friday.” Nothing happened but the words.`,
+				draw: () => (
+					<TextBox
+						header="Answer to Ana Ferreira"
+						value="Extra trains on Friday"
+					/>
+				),
+			},
+			badly: {
+				see: `The same sentence. The x was taken for a command, and Kofi’s letter is gone.`,
+				draw: () => (
+					<>
+						<TextBox
+							header="Answer to Ana Ferreira"
+							value="Etra trains on Friday"
+						/>
+						<TextBlock variant="subtle">Kofi Mensah: thrown out</TextBlock>
+					</>
+				),
+			},
+			except: `Escape still leaves the field.`,
+			kept: `The desk’s keys do nothing while a field has the focus.`,
+		},
+	},
+}

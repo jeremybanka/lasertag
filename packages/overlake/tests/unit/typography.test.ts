@@ -5,7 +5,7 @@ import { test } from "node:test"
 void test("Overlake leaves letter spacing to the font", () => {
 	const root = new URL("../../", import.meta.url)
 	const files = globSync(
-		"{src,stories,examples,skybox,moodboard}/**/*.{css,ts,tsx,html}",
+		"{src,book,stories,examples,skybox,moodboard}/**/*.{css,ts,tsx,html}",
 		{
 			cwd: root,
 			// Preserve the original presentations as they were judged.
