@@ -326,7 +326,7 @@ Sizes are exact minified and level-9 gzip JavaScript byte counts. Declarations, 
 
 | Import                 | Minified JS |  Gzip JS |
 | ---------------------- | ----------: | -------: |
-| `overlake`             |   159,512 B | 60,174 B |
+| `overlake`             |   159,513 B | 60,175 B |
 | `overlake/desk`        |   163,229 B | 63,365 B |
 | `overlake/foundations` |    24,129 B |  9,132 B |
 
@@ -334,7 +334,7 @@ Sizes are exact minified and level-9 gzip JavaScript byte counts. Declarations, 
 
 | Recipe       | Entry                       | Minified JS |  Gzip JS |
 | ------------ | --------------------------- | ----------: | -------: |
-| start screen | `examples/start-screen.tsx` |    70,914 B | 28,638 B |
+| start screen | `examples/start-screen.tsx` |    70,915 B | 28,640 B |
 | a desk       | `examples/music-desk.tsx`   |   114,753 B | 46,100 B |
 
 Report maintained with [tonnage](https://github.com/jeremybanka/tonnage).
@@ -504,9 +504,10 @@ washes and bars stay the sky's.
 can have:
 
 - **the moon's**, which is the default. Its color goes by its phase, through
-  the four stages of the alchemists' work: albedo is blue, citrinitas gold,
-  rubedo pink and nigredo grey. There are four colors and no drift between
-  them.
+  the four stages of the alchemists' work and in their order: nigredo is grey,
+  from the last quarter to the new moon, then albedo blue, citrinitas gold and
+  rubedo pink, from the full moon on. There are four colors and no drift
+  between them.
 - **none**, which leaves it to the sky's own tile color.
 - **one of eleven hues**: the Colorclock's but for red, which is what an error
   is. Pink, the hue nearest it, is turned toward magenta and has its color

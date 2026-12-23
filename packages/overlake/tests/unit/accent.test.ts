@@ -7,6 +7,7 @@ import { Silo } from "atom.io"
 import { ACCENT_CHOICES, ACCENT_HUES, accentAt } from "../../src/accent.ts"
 import {
 	MOON_PHASES,
+	MOON_STAGES,
 	moonAge,
 	moonPhase,
 	moonStage,
@@ -65,8 +66,16 @@ void describe(`the moon`, () => {
 		}
 		assert.deepEqual(seen, [...MOON_PHASES, `new moon`])
 	})
-	void test(`has a stage for each phase, and all four in a month`, () => {
-		assert.equal(new Set(Object.values(STAGE_OF_PHASE)).size, 4)
+	void test(`goes through the four stages once a month, in their order`, () => {
+		const stages = MOON_PHASES.map((phase) => STAGE_OF_PHASE[phase])
+		// The month is a ring, and the first of the work is at the last quarter.
+		const from = MOON_PHASES.indexOf(`last quarter`)
+		const month = [...stages.slice(from), ...stages.slice(0, from)]
+		assert.deepEqual(
+			month.filter((stage, index) => stage !== month[index - 1]),
+			[...MOON_STAGES],
+		)
+		assert.equal(moonStage(Date.UTC(2024, 3, 8, 18)), `nigredo`)
 		assert.equal(moonStage(Date.UTC(2025, 2, 14, 7)), `rubedo`)
 	})
 })

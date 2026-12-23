@@ -37,11 +37,12 @@ export type MoonStage = (typeof MOON_STAGES)[number]
 
 /**
  * Which stage each phase is. The stages and their order are traditional. No
- * tradition says which phase has which: this is how lunacycle has them, with
- * the reddening at the full moon and again at the new one.
+ * tradition we know of says which phase has which: this is after lunacycle,
+ * but for the new moon, which is red there. Here the dark of the moon is in
+ * the blackening, so a month goes through the four once and in their order.
  */
 export const STAGE_OF_PHASE: Record<MoonPhase, MoonStage> = {
-	"new moon": `rubedo`,
+	"new moon": `nigredo`,
 	"waxing crescent": `albedo`,
 	"first quarter": `citrinitas`,
 	"waxing gibbous": `citrinitas`,

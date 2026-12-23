@@ -290,7 +290,7 @@ tiles and the ink on the tiles. Everything else is worked out from those four:
 ### Accents
 
 The sky is the weather's, and the accent is the person's. A page with nothing
-chosen has the moon's: blue, gold, pink or grey, by its phase. A person can
+chosen has the moon's: grey, blue, gold or pink, by its phase. A person can
 have one hue instead, or none, and then the sky's own tile color stands in.
 
 - **It marks what is live or chosen**, and nothing else: the "on" part of a
@@ -304,9 +304,12 @@ have one hue instead, or none, and then the sky's own tile color stands in.
 - **A choice is shown as it will look**, in the sky that is on the page, with
   its dark and its bright, and a little of the color itself.
 
+![The accent picker under a clear sky by day, at dusk and by night.](accent-picker.webp)
+
 The four stages of the alchemists' work, black, white, yellow and red, are an
-old scheme. Which phase of the moon has which is not: that is ours, from
-lunacycle, with the red at both the full moon and the new.
+old scheme. Which phase of the moon has which is not, as far as we know: that is
+ours, after lunacycle. The dark of the moon is in the black, from the last
+quarter to the new moon, and the full moon is in the red.
 
 ### Principles
 
