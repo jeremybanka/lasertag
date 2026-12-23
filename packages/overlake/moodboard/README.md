@@ -4,8 +4,21 @@ Run `pnpm moodboard` from `packages/overlake` to open the current survey on
 port 6010. Press **V** for yes, **C** for no, **Enter** for a note, or the
 arrow keys to browse. **H** shows the whole screen. **O** opens the overview
 with the shortlists, original presentations and a way to copy the results.
-**?** shows all the keys. All nine rounds have been judged and accept no
-answers.
+**?** shows all the keys. Round ten is open. The nine before it have been
+judged and accept no answers.
+
+## Round ten
+
+[Open the 14 samples](http://localhost:6010/?round=10) on a personal accent
+color, which is the moon's until one is chosen: what it colors and what stays
+the sky's, the moon's four colors, how its month is divided, and how a color
+of one's own is offered. Hold **Space** to see each the other way. Two have a
+dial for the hue, turned with the up and down arrows.
+
+`rounds/10/accent.ts` works out an accent in each sky, by the sky's own grade
+and with every contrast held, and lays it over the real pages as tokens.
+`node moodboard/rounds/10/measure.ts` lists the results, and how near the red
+comes to an error.
 
 ## Round nine
 

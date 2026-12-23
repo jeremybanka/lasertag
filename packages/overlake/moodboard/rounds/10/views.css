@@ -1,0 +1,197 @@
+/* One sky fades into the next, which would be read half way. */
+:root {
+	--duration-sky: 0s;
+}
+
+accent-page {
+	display: grid;
+	position: relative;
+	min-height: 100vh;
+	padding: calc(40 * var(--rpx)) calc(56 * var(--rpx));
+	align-content: center;
+}
+
+accent-board {
+	display: block;
+	position: relative;
+
+	h1 {
+		margin: 0 0 calc(20 * var(--rpx));
+		font-size: calc(56 * var(--rpx));
+		font-weight: 200;
+		line-height: 1;
+	}
+
+	ol,
+	ul {
+		display: grid;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	small {
+		font-size: var(--font-size-small);
+		line-height: 1.2;
+	}
+
+	svg {
+		display: block;
+		width: calc(40 * var(--rpx));
+		fill: none;
+
+		> circle {
+			stroke: currentcolor;
+			stroke-width: 0.09;
+		}
+
+		> path {
+			fill: currentcolor;
+		}
+	}
+}
+
+/* On a light page the ink is the moon's dark side, or full would look new. */
+:root[data-palette$="-day"] [data-moon] svg,
+:root[data-palette$="-dawn"] [data-moon] svg {
+	> circle {
+		fill: currentcolor;
+	}
+
+	> path {
+		fill: var(--bg-color);
+	}
+}
+
+/* A month, in three rows of ten. */
+[data-month] {
+	grid-template-columns: repeat(10, minmax(0, 1fr));
+	gap: calc(12 * var(--rpx));
+
+	> li {
+		display: grid;
+		grid-template-columns: 1fr max-content;
+		align-content: space-between;
+		aspect-ratio: 0.86;
+		padding: calc(12 * var(--rpx));
+		background: var(--tile);
+		color: var(--on);
+
+		> b {
+			font-size: calc(28 * var(--rpx));
+			font-weight: 300;
+			line-height: 1;
+		}
+
+		> small {
+			grid-column: 1 / -1;
+		}
+
+		&[data-today] {
+			outline: var(--stroke) solid var(--fg-color);
+			outline-offset: calc(3 * var(--rpx));
+		}
+	}
+}
+
+[data-moon] {
+	display: grid;
+	gap: calc(10 * var(--rpx));
+	margin: 0 0 calc(24 * var(--rpx));
+	padding: calc(14 * var(--rpx));
+	outline: var(--stroke) solid var(--color-accent);
+
+	> span {
+		display: grid;
+		grid-template-columns: max-content 1fr max-content;
+		align-items: center;
+		gap: calc(14 * var(--rpx));
+
+		> b {
+			font-size: var(--font-size-medium-large);
+			font-weight: 300;
+		}
+	}
+
+	> i {
+		display: grid;
+		grid-template-columns: repeat(4, 1fr);
+		height: calc(20 * var(--rpx));
+
+		> u {
+			background: var(--tile);
+		}
+	}
+}
+
+[data-swatches] {
+	grid-template-columns: repeat(4, 1fr);
+	gap: calc(12 * var(--rpx));
+
+	> li > i {
+		display: block;
+		aspect-ratio: 1.35;
+		margin-bottom: calc(4 * var(--rpx));
+		background: var(--tile);
+	}
+}
+
+/* Five weathers across, and the four parts of the day down. */
+[data-skies] {
+	position: fixed;
+	inset: 0;
+	display: grid;
+	grid-template: repeat(4, 1fr) / repeat(5, 1fr);
+
+	> section {
+		display: grid;
+		align-content: center;
+		gap: calc(12 * var(--rpx));
+		padding: calc(16 * var(--rpx));
+		background: var(--page);
+		color: var(--ink);
+
+		> h2 {
+			margin: 0;
+			font-size: var(--font-size-small);
+			font-weight: var(--font-weight-small);
+		}
+
+		> ul {
+			grid-template-columns: repeat(4, 1fr);
+			gap: calc(8 * var(--rpx));
+		}
+	}
+
+	li {
+		display: grid;
+		gap: calc(6 * var(--rpx));
+		font-size: var(--font-size-small);
+
+		> b {
+			display: grid;
+			align-items: end;
+			aspect-ratio: 1;
+			padding: calc(6 * var(--rpx));
+			font-weight: var(--font-weight-small);
+		}
+	}
+}
+
+/* On a phone they are two across, and scroll. */
+@media (width < 60rem) {
+	accent-page {
+		align-content: start;
+		padding: var(--space-2);
+	}
+
+	[data-month] {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+
+	[data-skies] {
+		position: static;
+		grid-template: none / repeat(2, minmax(0, 1fr));
+		margin: calc(var(--space-2) * -1);
+	}
+}
