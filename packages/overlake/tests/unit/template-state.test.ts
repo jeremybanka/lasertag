@@ -1,15 +1,65 @@
 import assert from "node:assert/strict"
+import { readdirSync, readFileSync } from "node:fs"
 import { beforeEach, describe, test } from "node:test"
 
 import type { ReadableToken } from "atom.io"
 import { getState, subscribe } from "atom.io"
 
 import * as canvas from "../../stories/desk/canvas-state.ts"
-import * as dispatch from "../../stories/templates/dispatch/dispatch-state.ts"
-import * as yard from "../../stories/templates/goods-yard/yard-state.ts"
-import * as post from "../../stories/templates/post-room/post-state.ts"
-import { errorsSelector } from "../../stories/templates/signal-box/signal-picture.ts"
-import * as signal from "../../stories/templates/signal-box/signal-state.ts"
+import { openSample as openDispatch } from "../../templates/dispatch/sample.ts"
+import * as dispatch from "../../templates/dispatch/state.ts"
+import { openSample as openYard } from "../../templates/goods-yard/sample.ts"
+import * as yard from "../../templates/goods-yard/state.ts"
+import { openSample as openPost } from "../../templates/post-room/sample.ts"
+import * as post from "../../templates/post-room/state.ts"
+import type { Metric, Report } from "../../templates/ridership/data.ts"
+import * as ride from "../../templates/ridership/state.ts"
+import { boardSelector } from "../../templates/signal-box/board.ts"
+import { isSlow, troubleOf } from "../../templates/signal-box/data.ts"
+import { mapSelector } from "../../templates/signal-box/map.ts"
+import * as page from "../../templates/signal-box/page.ts"
+import { openSample as openSignals } from "../../templates/signal-box/sample.ts"
+import * as signal from "../../templates/signal-box/state.ts"
+import * as errors from "../../templates/signal-box/errors.ts"
+
+const TEMPLATES = new URL(`../../templates/`, import.meta.url)
+
+describe(`a template is a folder to copy`, () => {
+	const names = readdirSync(TEMPLATES, { withFileTypes: true })
+		.filter((entry) => entry.isDirectory())
+		.map(({ name }) => name)
+	for (const name of names) {
+		const files = readdirSync(new URL(`${name}/`, TEMPLATES))
+		test(`${name} has the files that they all have`, () => {
+			const app = name
+				.split(`-`)
+				.map((word) => word[0]!.toUpperCase() + word.slice(1))
+				.join(``)
+			for (const file of [
+				`README.md`,
+				`${app}.tsx`,
+				`data.ts`,
+				`sample.ts`,
+				`state.ts`,
+			]) {
+				assert.ok(files.includes(file), `it has no ${file}`)
+			}
+		})
+		test(`${name} imports what anyone can, and nothing imports its sample`, () => {
+			for (const file of files.filter((each) => /\.tsx?$/.test(each))) {
+				const text = readFileSync(new URL(`${name}/${file}`, TEMPLATES), `utf8`)
+				for (const [, from = ``] of text.matchAll(/ from "([^"]+)"/g)) {
+					assert.match(
+						from,
+						/^(\.\/[\w.-]+|atom\.io|@atom\.io\/spa|overlake(\/desk|\/foundations)?)$/,
+						`${file} imports ${from}`,
+					)
+					assert.notEqual(from, `./sample.ts`, `${file} imports the sample`)
+				}
+			}
+		})
+	}
+})
 
 /** How often something is worked out while something else is done. */
 function times(token: ReadableToken<any>, act: () => void): number {
@@ -24,16 +74,15 @@ function times(token: ReadableToken<any>, act: () => void): number {
 
 describe(`one thing done is one change to what is in view`, () => {
 	beforeEach(() => {
-		post.resetPost(true)
-		dispatch.resetDispatch()
-		yard.resetYard()
+		openPost({ open: true })
+		openDispatch()
+		openYard()
 	})
 	test(`in the post room`, () => {
 		const { shown } = post.letterList
 		assert.equal(times(shown, post.markDone), 1)
 		assert.equal(times(shown, post.undo), 1)
 		assert.equal(times(shown, post.toggleStar), 1)
-		assert.equal(times(shown, post.resetPost), 1)
 	})
 	test(`in dispatch`, () => {
 		const { shown } = dispatch.issueList
@@ -42,25 +91,24 @@ describe(`one thing done is one change to what is in view`, () => {
 			dispatch.choose(`doing`)
 		}
 		assert.equal(times(shown, choose), 1)
-		assert.equal(times(shown, dispatch.resetDispatch), 1)
 	})
 	test(`in the signal box`, () => {
-		assert.equal(times(signal.signalList.shown, signal.resetSignals), 1)
+		openLogAt(Date.now())
+		assert.equal(times(signal.signalList.shown, come), 1)
 	})
 	test(`and in the goods yard only to the books it is in`, () => {
-		const { goods, orders, reviews } = yard.BOOKS
+		const { goods, orders, reviews } = yard.yardLists
 		const accept = () => {
 			yard.setReviewState([`R012`], `accepted`)
 		}
 		assert.equal(times(reviews.shown, accept), 1)
 		assert.equal(times(orders.shown, accept), 0)
 		assert.equal(times(goods.shown, accept), 0)
-		assert.equal(times(orders.shown, yard.resetYard), 1)
 	})
 })
 
 test(`the post room's undo and redo are of what was done, not of what was opened`, () => {
-	post.resetPost(true)
+	openPost({ open: true })
 	const box = (): string =>
 		getState(post.letterList.shown)
 			.map(({ id }) => id)
@@ -102,63 +150,157 @@ test(`the canvas undoes what a person did, and nothing before it`, () => {
 	assert.equal(marks(), fitted.length + 11)
 })
 
+test(`a report that comes too late is not shown`, async () => {
+	const each = <T>(value: T): Record<Metric, T> => ({
+		journeys: value,
+		riders: value,
+		minutes: value,
+		"on time": value,
+	})
+	const charts = each({ now: [], before: [] })
+	const figures = each({ now: 0, before: 0 })
+	const answers: ((name: string) => void)[] = []
+	const shown = (): string | undefined =>
+		getState(ride.reportAtom)?.parts.line[0]?.name
+	ride.rideViews.reset(`today`)
+	ride.openReports(
+		() =>
+			new Promise<Report>((resolve) => {
+				answers.push((name) => {
+					const line = [{ name, value: 1 }]
+					resolve({ charts, figures, parts: { line, station: [], ticket: [] } })
+				})
+			}),
+	)
+	assert.equal(getState(ride.reportStandingAtom), `asked`)
+	ride.rideViews.show(`year`)
+	// Comparing asks for nothing: the report has the range before as well.
+	ride.compare()
+	assert.equal(answers.length, 2)
+	answers[1]!(`the year's`)
+	await new Promise(setImmediate)
+	assert.equal(shown(), `the year's`)
+	assert.equal(getState(ride.reportStandingAtom), `here`)
+	answers[0]!(`today's`)
+	await new Promise(setImmediate)
+	assert.equal(shown(), `the year's`)
+})
+
+test(`a report that does not come can be asked for again`, async (context) => {
+	context.mock.method(console, `error`, () => {})
+	let asked = 0
+	ride.openReports(() => {
+		asked++
+		return Promise.reject(new Error(`down`))
+	})
+	await new Promise(setImmediate)
+	assert.equal(getState(ride.reportStandingAtom), `failed`)
+	ride.askAgain()
+	await new Promise(setImmediate)
+	assert.equal(asked, 2)
+})
+
+/** The sample's log, ending at a moment. */
+function openLogAt(end: number): void {
+	openSignals()()
+	const log = getState(signal.signalLogAtom)
+	const later = end - log.at(-1)!.at
+	page.openLog(log.map((each) => ({ ...each, at: each.at + later })))
+}
+
+let comings = 0
+/** A request comes, now. */
+function come(): void {
+	const like = getState(signal.signalLogAtom).at(-1)!
+	page.arrive({ ...like, id: `come-${comings++}`, at: Date.now() })
+}
+
 /** The ids of the requests on the page in view. */
 function onPage(): string[] {
-	return getState(signal.pageSelector).rows.map(({ id }) => id)
+	return getState(page.pageSelector).rows.map(({ id }) => id)
 }
 
 describe(`in the signal box`, () => {
 	beforeEach(() => {
-		signal.resetSignals()
-		signal.setRoom(20)
+		openLogAt(Date.now())
+		page.setRoom(20)
 	})
 	test(`a full page is not moved by what arrives`, () => {
 		const before = onPage()
 		assert.equal(before.length, 20)
-		signal.arrive()
-		signal.arrive()
+		come()
+		come()
 		assert.deepEqual(onPage(), before)
-		assert.equal(getState(signal.pageSelector).fresh, 2)
-		signal.turnPage(1)
+		assert.equal(getState(page.pageSelector).fresh, 2)
+		page.turnPage(1)
 		assert.equal(onPage().length, 2)
-		signal.arrive()
+		come()
 		assert.equal(onPage().length, 3)
-		assert.equal(getState(signal.pageSelector).fresh, 0)
+		assert.equal(getState(page.pageSelector).fresh, 0)
 	})
 	test(`and followed, it is turned by the first that has no room on it`, () => {
-		signal.follow()
-		signal.arrive()
+		page.follow()
+		come()
 		assert.equal(onPage().length, 1)
-		for (let n = 0; n < 19; n++) signal.arrive()
+		for (let n = 0; n < 19; n++) come()
 		assert.equal(onPage().length, 20)
-		signal.arrive()
+		come()
 		assert.equal(onPage().length, 1)
 	})
 	test(`narrowed while it is filling, the page is a full one`, () => {
-		signal.arrive()
-		signal.turnPage(1)
+		come()
+		page.turnPage(1)
 		assert.equal(onPage().length, 1)
 		signal.signalViews.show(`billing`)
 		assert.equal(onPage().length, 20)
 		signal.signalViews.show(`all`)
 		assert.equal(onPage().length, 20)
 	})
+	test(`a view has what the rows, the board and the errors mark`, () => {
+		const log = getState(signal.signalLogAtom)
+		const idsOf = (some: readonly { id: string }[]): string[] =>
+			some.map(({ id }) => id).sort()
+		signal.signalViews.show(`errors`)
+		const failed = log.filter((each) => troubleOf(each) === `error`)
+		assert.ok(failed.length > 0)
+		assert.deepEqual(idsOf(getState(signal.signalList.shown)), idsOf(failed))
+		assert.deepEqual(
+			idsOf(getState(errors.errorsSelector).flatMap(({ hits }) => hits)),
+			idsOf(failed),
+		)
+		signal.signalViews.show(`slow`)
+		const slow = log.filter(isSlow)
+		assert.ok(slow.length > 0)
+		assert.deepEqual(idsOf(getState(signal.signalList.shown)), idsOf(slow))
+	})
+	test(`a service that is not listed is on neither the board nor the map`, () => {
+		const board = getState(boardSelector)
+		const map = getState(mapSelector)
+		const like = getState(signal.signalLogAtom).at(-1)!
+		page.arrive({ ...like, id: `unlisted`, host: `other`, status: 500 })
+		assert.deepEqual(getState(boardSelector).marks, board.marks)
+		assert.deepEqual(getState(mapSelector), map)
+		assert.ok(
+			getState(errors.errorsSelector).some(({ host }) => host === `other`),
+		)
+	})
 	test(`the errors are counted by kind, and one looked at is not new`, () => {
-		const errors = getState(errorsSelector)
+		const kinds = getState(errors.errorsSelector)
 		const count = getState(signal.signalLogAtom).filter(
 			({ status }) => status >= 500,
 		).length
 		assert.equal(
-			errors.reduce((sum, { hits }) => sum + hits.length, 0),
+			kinds.reduce((sum, { hits }) => sum + hits.length, 0),
 			count,
 		)
-		assert.equal(new Set(errors.map(({ kind }) => kind)).size, errors.length)
-		const unread = errors.find((each) => each.unread > 0)
+		assert.equal(new Set(kinds.map(({ kind }) => kind)).size, kinds.length)
+		const unread = kinds.find((each) => each.unread > 0)
 		assert.ok(unread)
-		signal.lookAt(unread.latest)
+		errors.lookAt(unread.latest)
 		assert.ok(onPage().includes(unread.latest.id))
 		assert.equal(
-			getState(errorsSelector).find(({ kind }) => kind === unread.kind)?.unread,
+			getState(errors.errorsSelector).find(({ kind }) => kind === unread.kind)
+				?.unread,
 			0,
 		)
 	})
@@ -166,15 +308,15 @@ describe(`in the signal box`, () => {
 		const minutes = (count: number): number => count * 60_000
 		const start = Date.UTC(2026, 0, 1, 12, 5)
 		context.mock.timers.enable({ apis: [`Date`], now: start })
-		signal.resetSignals()
+		openLogAt(Date.now())
 		assert.equal(getState(signal.signalFromAtom), start - minutes(35))
 		context.mock.timers.setTime(start + minutes(5))
-		signal.arrive()
+		come()
 		assert.equal(getState(signal.signalFromAtom), start - minutes(25))
 		assert.ok(getState(signal.signalLogAtom)[0]!.at >= start - minutes(25))
 		assert.equal(onPage().length, 20)
 		context.mock.timers.setTime(start + minutes(125))
-		signal.arrive()
+		come()
 		const from = getState(signal.signalFromAtom)
 		assert.ok(start + minutes(125) < from + signal.SPAN)
 		assert.equal(getState(signal.signalLogAtom).length, 1)

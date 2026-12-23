@@ -6,9 +6,10 @@ import type {
 	WriterToolkit,
 } from "atom.io"
 
-import type { BarCommand, BarHint } from "./command-keys.ts"
+import type { BarCommand } from "./command-keys.ts"
 import type { DeskStore } from "./desk-store.ts"
 import { ATOM_IO } from "./desk-store.ts"
+import { spokenCount } from "./say.ts"
 
 /**
  * The cursor's record, by id, and what moved it there: a list brings one the
@@ -29,27 +30,57 @@ export type RecordList<Row extends { id: string } = { id: string }> =
 /**
  * The state every list of records has, whatever they are and however they
  * are drawn: a cursor, the record that is open beside the list, and those
- * that are picked. What is in view is the template's, given as `shown`.
+ * that are picked. The records are the application's own, in an atom, and what
+ * is in view is a selector of it.
+ *
+ * ```ts
+ * export const issueList = recordList<Issue>({
+ * 	key: `dispatch`,
+ * 	one: `issue`,
+ * 	records: issuesAtom,
+ * 	shown: shownIssuesSelector,
+ * 	narrowedBy: [issueViews, issueFind],
+ * })
+ * ```
  *
  * What is open follows the cursor when the keys move it, as a reading pane
- * does. `useRecords` reads it in a component and has the commands for it, and
- * `rowEvents` does what a pointer and a finger do.
+ * does. `useRecords` reads it in a component and has the commands for it,
+ * `useRow` is for its rows, and `useRowEvents` does what a pointer and a finger
+ * do. `LedgerTable` draws one in columns, with all of that seen to.
  *
  * Opening a record, moving the cursor by the keys and starting over are
  * transactions, so that whoever watches sees each of them once and whole. An
- * operation of the template's own runs them as part of itself:
+ * operation of the application's own runs them as part of itself:
  * `run(letters.putTransaction)(next)`.
  */
 export function recordList<Row extends { id: string }>(config: {
 	key: string
-	/** The records in view, in the order the cursor goes through them. */
+	/** What one of them is called: `letter`. */
+	one?: string
+	/** What they are in, as the commands say it: `back to the box`. */
+	place?: string
+	/** All of them. If it is not said, they are those in view. */
+	records?: ReadableToken<Row[]>
+	/** Those in view, in the order the cursor goes through them. */
 	shown: ReadableToken<Row[]>
+	/** What narrows them. When it does, the cursor stays on one in view. */
+	narrowedBy?: readonly { onChange: (then: () => void) => void }[]
+	/** Whether several can be picked, to do something to all of them. */
+	picks?: boolean
 	/** One was opened, or what was open was closed: part of the same change. */
 	onOpen?: (tools: WriterToolkit, id: string | undefined) => void
 	/** The store they are in, if it is not atom.io's own. */
 	store?: DeskStore | undefined
 }) {
-	const { key, shown, store = ATOM_IO } = config
+	const {
+		key,
+		one = `record`,
+		place = `list`,
+		records = config.shown,
+		shown,
+		picks = false,
+		store = ATOM_IO,
+	} = config
 	const { getState, setState, runTransaction } = store
 	const cursor = store.atom<Cursor>({
 		key: `${key}Cursor`,
@@ -131,11 +162,23 @@ export function recordList<Row extends { id: string }>(config: {
 		if (to !== undefined) tell(flag, to, true)
 	}
 
+	const openRecord = store.selector<Row | undefined>({
+		key: `${key}OpenRecord`,
+		get: ({ get }) => {
+			const id = get(opened)
+			return id === undefined
+				? undefined
+				: get(records).find((row) => row.id === id)
+		},
+	})
+
+	type Opening = (tools: WriterToolkit, id: string | undefined) => void
+	const openings = new Set<Opening>(config.onOpen && [config.onOpen])
 	const openTransaction = store.transaction<(id: string | undefined) => void>({
 		key: `${key}OpenOne`,
 		do: (tools, id) => {
 			tools.set(opened, id)
-			config.onOpen?.(tools, id)
+			for (const then of openings) then(tools, id)
 		},
 	})
 	const putTransaction = store.transaction<(id: string | undefined) => void>({
@@ -166,10 +209,25 @@ export function recordList<Row extends { id: string }>(config: {
 	const letGo = (): void => {
 		setState(picked, [])
 	}
+	/** The cursor is on something in view: the first, if its own has gone. */
+	const keep = (by: Cursor[`by`] = `keys`): void => {
+		const rows = getState(shown)
+		const { id } = getState(cursor)
+		if (rows.some((row) => row.id === id)) return
+		setState(cursor, { id: rows[0]?.id, by })
+	}
+	for (const each of config.narrowedBy ?? []) each.onChange(() => keep())
 	return {
+		one,
+		place,
+		picks,
+		records,
 		shown,
 		cursor,
+		/** Which is open, by id. */
 		opened,
+		/** The one that is open, though it may have been narrowed out of view. */
+		openRecord,
 		picked,
 		isCursor,
 		isOpen,
@@ -193,25 +251,27 @@ export function recordList<Row extends { id: string }>(config: {
 			const next = Math.max(0, at) + by
 			put(rows[Math.max(0, Math.min(rows.length - 1, next))]?.id)
 		},
-		/** The cursor is on something in view: the first, if its own has gone. */
-		keep: (): void => {
-			const rows = getState(shown)
-			const { id } = getState(cursor)
-			if (rows.some((row) => row.id === id)) return
-			setState(cursor, { id: rows[0]?.id, by: `keys` })
+		keep,
+		/** Hear of one opened or closed, as `onOpen` does: part of the change. */
+		onOpen: (then: Opening): void => {
+			openings.add(then)
 		},
 		/**
 		 * The rows in view were `before` and have changed. If the cursor's has
 		 * gone, as one that is done with does, the cursor is on the one that has
 		 * taken its place: the next that is left, or the last. It is where the
-		 * reader is looking already, so nothing is scrolled to it.
+		 * reader is looking already, so nothing is scrolled to it. If it was on
+		 * none, as before the first records come, it is on the first.
 		 */
 		closeUp: (before: readonly { id: string }[]): void => {
 			const { id } = getState(cursor)
 			const left = new Set(getState(shown).map((row) => row.id))
 			if (id !== undefined && left.has(id)) return
 			const at = before.findIndex((row) => row.id === id)
-			if (at === -1) return
+			if (at === -1) {
+				keep(`pointer`)
+				return
+			}
 			const next =
 				before.slice(at).find((row) => left.has(row.id)) ??
 				before.slice(0, at).findLast((row) => left.has(row.id))
@@ -321,9 +381,6 @@ export function drawRows<Row extends { id: string }, Props extends object>(
 	}
 }
 
-/** The hint for moving through a list: `w s move`. */
-export const MOVE: BarHint = { of: [`previous`, `next`], say: `move` }
-
 /** A list of records as a component reads it, and the commands for it. */
 export function useRecords<Row extends { id: string }>(
 	list: RecordList<Row>,
@@ -337,19 +394,18 @@ export function useRecords<Row extends { id: string }>(
 	 * button that is about this one name the key of a command.
 	 */
 	isActed: (id: string) => boolean
+	/** How many are in view, in words: `12 letters`. */
+	said: () => string
+	/** What to say where there are none in view, or nothing if there are. */
+	empty: () => string | undefined
 	/**
 	 * The commands every list has: `next`, `previous`, `open` and `close`, and
 	 * where records are picked, `select` and `let-go`.
 	 */
-	commands: (words: {
-		/** What one of them is called: `letter`. */
-		one: string
-		/** What they are in: `box`. */
-		place: string
-		/** Whether they can be picked. */
-		picks?: boolean
-	}) => BarCommand[]
+	commands: () => BarCommand[]
 } {
+	const { one, place, picks } = list
+	const getRecords = useGetter(list.records)
 	const getShown = useGetter(list.shown)
 	const getCursor = useGetter(list.cursor)
 	const getOpen = useGetter(list.opened)
@@ -363,7 +419,14 @@ export function useRecords<Row extends { id: string }>(
 			const ids = actedOf(getPicked(), getOpen(), getCursor().id)
 			return ids.length === 1 && ids[0] === id
 		},
-		commands: ({ one, place, picks = false }) => {
+		said: () => spokenCount(getShown().length, one),
+		empty: () =>
+			getShown().length > 0
+				? undefined
+				: getRecords().length === 0
+					? `No ${one}s yet.`
+					: `Nothing matches. Take a filter off.`,
+		commands: () => {
 			const { id } = getCursor()
 			const none = id === undefined && `there is no ${one} here`
 			return [

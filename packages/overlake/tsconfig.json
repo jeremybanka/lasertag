@@ -24,6 +24,8 @@
 		"src/**/*.tsx",
 		"stories/**/*.ts",
 		"stories/**/*.tsx",
+		"templates/**/*.ts",
+		"templates/**/*.tsx",
 		"scripts/**/*.ts",
 		"moodboard/**/*.ts",
 		"tests/**/*.ts",

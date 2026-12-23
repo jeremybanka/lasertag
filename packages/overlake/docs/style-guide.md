@@ -32,8 +32,9 @@ Forms ask for as little data entry as they can.
 
 In practice:
 
-- The ground is black. Text is white. One accent color marks what is live or
-  chosen.
+- The ground is the sky's: pale by day and dark at night, or black or white
+  where a fixed palette is asked for. Text is as near black or white as reads
+  on it. One accent color marks what is live or chosen.
 - Corners are square. The only round things are the rings of icon buttons,
   radio buttons, and counts, which are a circle or a pill. Where a count lies
   on a sign, the sign is cut away around it, so that no curve grazes a
@@ -45,8 +46,10 @@ In practice:
 - Content is aligned to the left edge and allowed to run off the right. A
   pivot header or a panorama title cut off by the screen is correct: it tells
   you there is more that way.
-- Nothing responds to hover. Controls respond to being pressed, by inverting
-  or by tilting.
+- Nothing waits on hover: what can be done, and what a thing is, is on the page
+  without it. Controls respond to being pressed, by inverting or by tilting. A
+  mouse is also shown what it is over, by a window onto the sky or a line under
+  the words, never by a grey.
 
 ## Words
 

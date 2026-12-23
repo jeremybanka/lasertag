@@ -20,7 +20,8 @@
 	},
 	"files": [
 		"LICENSE",
-		"dist"
+		"dist",
+		"templates"
 	],
 	"scripts": {
 		"build": "vp pack",
@@ -31,7 +32,7 @@
 		"docs:write": "galley write",
 		"storybook": "storybook dev -p 6006",
 		"storybook:build": "storybook build",
-		"test": "node --test \"tests/unit/*.test.ts\"",
+		"test": "node --import ./tests/unit/components.node.ts --test \"tests/unit/*.test.ts\"",
 		"test:record": "node scripts/record-fixtures.node.ts",
 		"test:stories": "playwright test",
 		"moodboard": "vp dev --config moodboard/vite.config.ts",

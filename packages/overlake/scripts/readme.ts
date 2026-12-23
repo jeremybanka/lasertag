@@ -54,6 +54,14 @@ const GROUPS: Readonly<Record<string, readonly string[]>> = {
 		`ContactAvatar`,
 	],
 	Data: [`DataTable`, `DataChart`],
+	"An application (`overlake/desk`)": [
+		`DeskFrame`,
+		`FrameColumn`,
+		`LedgerTable`,
+		`RecordSheet`,
+		`FilterLine`,
+		`SigilName`,
+	],
 	"Desk (`overlake/desk`)": [
 		`DeskWorld`,
 		`FormSheet`,

@@ -1,0 +1,86 @@
+import type { SpaElement } from "@atom.io/spa"
+import { onCleanup, useGetter, useSetter } from "@atom.io/spa"
+import { atom } from "atom.io"
+import { drawRows, useRecords, useRowEvents } from "overlake/desk"
+
+import type { Issue } from "./data.ts"
+import css from "./DispatchBoard.module.css"
+import { DispatchRow } from "./DispatchRow.tsx"
+import { issueGroupsSelector, issueList } from "./state.ts"
+
+const draw = drawRows(DispatchRow, (issue: Issue) => ({ issue, board: true }))
+
+/** How many whole columns the board has room for, from its own width. */
+const boardRoomAtom = atom<number>({ key: `boardRoom`, default: 4 })
+
+/** The widths, in rem, at which one more column fits: as the frame's columns do. */
+const STEPS = [41, 60, 79]
+
+/**
+ * The same issues as the list, as a board: a column for each place the work
+ * can be, side by side, so it can be seen at once how much is where.
+ *
+ * It shows as many whole columns as its own width has room for, and never
+ * part of one. The cursor's column is always among them: moving it to a
+ * column out of view brings that column in, at whichever side it was, as
+ * the pair of columns on the desk does.
+ */
+export function DispatchBoard(): SpaElement {
+	const { getShown, getCursor } = useRecords(issueList)
+	const getGroups = useGetter(issueGroupsSelector)
+	const getRoom = useGetter(boardRoomAtom)
+	const setRoom = useSetter(boardRoomAtom)
+	const rows = useRowEvents(issueList)
+	let observer: ResizeObserver | undefined
+	onCleanup(() => {
+		observer?.disconnect()
+	})
+
+	let lead = 0
+	const columns = (): ReturnType<typeof getGroups> => {
+		const all = getGroups()
+		const room = Math.min(getRoom(), all.length)
+		const { id } = getCursor()
+		const cursor = getShown().find((issue) => issue.id === id)
+		const at =
+			cursor === undefined
+				? lead
+				: all.findIndex(({ status }) => status === cursor.status)
+		if (at < lead) lead = at
+		else if (at >= lead + room) lead = at - room + 1
+		lead = Math.max(0, Math.min(lead, all.length - room))
+		return all.slice(lead, lead + room)
+	}
+
+	return (
+		<dispatch-board
+			class={css.class}
+			ref={(element) => {
+				rows.attach(element)
+				if (element === null || observer !== undefined) return
+				observer = new ResizeObserver(([entry]) => {
+					const rem = Number.parseFloat(
+						getComputedStyle(document.documentElement).fontSize,
+					)
+					const width = (entry?.contentRect.width ?? 0) / rem
+					setRoom(1 + STEPS.filter((step) => width >= step).length)
+				})
+				observer.observe(element)
+			}}
+			onPointerMove={rows.onPointerMove}
+			onClick={rows.onClick}
+		>
+			{columns().map(({ status, issues }) => (
+				<section key={status} aria-label={status}>
+					<h3>
+						<b>{status}</b>
+						<span>{issues.length}</span>
+					</h3>
+					<ol role="listbox" aria-label={status} aria-multiselectable="true">
+						{issues.map(draw)}
+					</ol>
+				</section>
+			))}
+		</dispatch-board>
+	)
+}

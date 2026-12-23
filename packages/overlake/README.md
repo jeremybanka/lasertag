@@ -301,17 +301,18 @@ orange and green are kept for error, warning and success.
 
 ## What is in it
 
-| Group                  | Components                                                                                                                                                                                                                                                                        |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Type                   | `TextBlock`, `PageHeader`, `MetroIcon`, `PixelIcon`                                                                                                                                                                                                                               |
-| Tiles                  | `StartTile`, `LiveTile`, `TileGrid`                                                                                                                                                                                                                                               |
-| Navigation             | `TurnstileView`, `FeatherGroup`, `PivotView`, `PanoramaView`, `PanoramaItem`, `AppBar`, `StatusBar`                                                                                                                                                                               |
-| Controls               | `PushButton`, `IconButton`, `LinkButton`, `TextBox`, `AutoCompleteBox`, `CheckBox`, `RadioButton`, `ToggleSwitch`, `RangeSlider`, `StarRating`, `ListPicker`, `DatePicker`, `TimePicker`, `TimeSpanPicker`, `RecurringDaysPicker`, `LoopingSelector`, `PickerField`, `PickerPage` |
-| Feedback               | `ProgressBar`, `MessageBox`, `ToastBanner`, `ContextMenu`                                                                                                                                                                                                                         |
-| Lists                  | `ListRow`, `LongList`, `MultiselectList`, `GroupHeader`, `ExpanderView`, `CountBadge`, `ContactAvatar`                                                                                                                                                                            |
-| Data                   | `DataTable`, `DataChart`                                                                                                                                                                                                                                                          |
-| Desk (`overlake/desk`) | `DeskWorld`, `FormSheet`, `FormColumn`, `FormRow`, `FormPair`, `FormButton`, `FormCheck`, `FormChoice`, `FormDate`, `FormField`, `FormNumber`, `FormPicker`, `FormSlider`, `FormSwitch`, `DeskFold`, `DeskMessage`, `JumpList`, `HintPlate`, `KeyFan`                             |
-| Experimental           | `NoiseGrain`, `PageGround`, `SkyWindow`, `SkyLight`, `ContourBackdrop`, `SigilMark`, `CrossMarks`                                                                                                                                                                                 |
+| Group                            | Components                                                                                                                                                                                                                                                                        |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Type                             | `TextBlock`, `PageHeader`, `MetroIcon`, `PixelIcon`                                                                                                                                                                                                                               |
+| Tiles                            | `StartTile`, `LiveTile`, `TileGrid`                                                                                                                                                                                                                                               |
+| Navigation                       | `TurnstileView`, `FeatherGroup`, `PivotView`, `PanoramaView`, `PanoramaItem`, `AppBar`, `StatusBar`                                                                                                                                                                               |
+| Controls                         | `PushButton`, `IconButton`, `LinkButton`, `TextBox`, `AutoCompleteBox`, `CheckBox`, `RadioButton`, `ToggleSwitch`, `RangeSlider`, `StarRating`, `ListPicker`, `DatePicker`, `TimePicker`, `TimeSpanPicker`, `RecurringDaysPicker`, `LoopingSelector`, `PickerField`, `PickerPage` |
+| Feedback                         | `ProgressBar`, `MessageBox`, `ToastBanner`, `ContextMenu`                                                                                                                                                                                                                         |
+| Lists                            | `ListRow`, `LongList`, `MultiselectList`, `GroupHeader`, `ExpanderView`, `CountBadge`, `ContactAvatar`                                                                                                                                                                            |
+| Data                             | `DataTable`, `DataChart`                                                                                                                                                                                                                                                          |
+| An application (`overlake/desk`) | `DeskFrame`, `FrameColumn`, `LedgerTable`, `RecordSheet`, `FilterLine`, `SigilName`                                                                                                                                                                                               |
+| Desk (`overlake/desk`)           | `DeskWorld`, `FormSheet`, `FormColumn`, `FormRow`, `FormPair`, `FormButton`, `FormCheck`, `FormChoice`, `FormDate`, `FormField`, `FormNumber`, `FormPicker`, `FormSlider`, `FormSwitch`, `DeskFold`, `DeskMessage`, `JumpList`, `HintPlate`, `KeyFan`                             |
+| Experimental                     | `NoiseGrain`, `PageGround`, `SkyWindow`, `SkyLight`, `ContourBackdrop`, `SigilMark`, `CrossMarks`                                                                                                                                                                                 |
 
 ## Bundle size
 
@@ -326,7 +327,7 @@ Sizes are exact minified and level-9 gzip JavaScript byte counts. Declarations, 
 | Import                 | Minified JS |  Gzip JS |
 | ---------------------- | ----------: | -------: |
 | `overlake`             |   155,683 B | 58,869 B |
-| `overlake/desk`        |   143,907 B | 56,135 B |
+| `overlake/desk`        |   162,590 B | 63,139 B |
 | `overlake/foundations` |    24,129 B |  9,132 B |
 
 ### Usage examples
@@ -334,7 +335,7 @@ Sizes are exact minified and level-9 gzip JavaScript byte counts. Declarations, 
 | Recipe       | Entry                       | Minified JS |  Gzip JS |
 | ------------ | --------------------------- | ----------: | -------: |
 | start screen | `examples/start-screen.tsx` |    69,522 B | 28,120 B |
-| a desk       | `examples/music-desk.tsx`   |   113,228 B | 45,720 B |
+| a desk       | `examples/music-desk.tsx`   |   114,749 B | 46,097 B |
 
 Report maintained with [tonnage](https://github.com/jeremybanka/tonnage).
 
@@ -381,7 +382,8 @@ Left out on purpose, because the language has no place for them:
 
 - **Separator.** Space and type size separate things.
 - **Tooltip, Hover Card, Popover.** Nothing here waits on hover: what a
-  tooltip would hold is on the page already, as the chart's readout is.
+  tooltip would hold is on the page already, as the chart's readout is. At a
+  desk what is under the mouse is drawn differently, and that is all.
 - **Breadcrumb, Pagination, Navigation Menu, Sidebar.** Depth is a turnstile;
   breadth is a pivot or a panorama.
 - **Aspect Ratio, Resizable.** Layout utilities, not Metro controls.
@@ -762,11 +764,37 @@ of a band. `pitch={64}` makes a field instead, that many pixels apart, for a
 window onto the sky; give it `look="frosted"`. They are decoration, so spacing
 has to show the same grouping without them.
 
+## Templates
+
+Five whole applications, to copy and make your own. Each is a folder in
+`templates`, which the package has in it. They are drawn with `overlake` and
+`overlake/desk` and import nothing that you cannot.
+
+| Template                                     | For                                          |
+| -------------------------------------------- | -------------------------------------------- |
+| [Dispatch](templates/dispatch/README.md)     | work to sort, hand out and move along        |
+| [Post room](templates/post-room/README.md)   | what arrives, to read and be done with       |
+| [Goods yard](templates/goods-yard/README.md) | several kinds of record that refer to others |
+| [Ridership](templates/ridership/README.md)   | figures over time, and what they divide into |
+| [Signal box](templates/signal-box/README.md) | a log that never stops                       |
+
+```bash
+cp -r node_modules/overlake/templates/dispatch src/dispatch
+```
+
+[templates/README.md](templates/README.md) says how to choose one, what a
+project needs, and how all five are laid out.
+
 ## The desk
 
 `overlake/desk` is the same language for a mouse, a keyboard and a trackpad:
 Desktop in Storybook. It needs one more package, Floating UI, which places
 what hangs from a row or a field. There is nothing to register for it.
+
+There are two ways to set a desk out. `DeskFrame` is one application, from a
+phone to a wall, whose columns you draw yourself; the
+[templates](#templates) are made with it. `DeskWorld` is several places side by
+side, of lists it draws for you, and is what the rest of this section is about.
 
 ```bash
 pnpm add @floating-ui/dom
@@ -1008,7 +1036,7 @@ How it behaves:
 
 ## What the evaluation found
 
-**It works.** The package exports 71 components, one CSS Module
+**It works.** The package exports 77 components, one CSS Module
 each, and `lasertag check` reports no dead CSS.
 
 What Lasertag made easier:
