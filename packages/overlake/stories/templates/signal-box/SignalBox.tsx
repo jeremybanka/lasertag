@@ -16,6 +16,7 @@ import { errorsSelector } from "./signal-picture.ts"
 import {
 	arrive,
 	follow,
+	openSignalSelector,
 	pageSelector,
 	resetSignals,
 	signalFollowAtom,
@@ -29,6 +30,34 @@ import {
 
 /** How often a request arrives while the log is live, on average. */
 const ARRIVAL = 700
+
+/**
+ * The column of the request that is open. It reads for itself which one that
+ * is, so that going from one to the next is no news to the log beside it.
+ */
+function SignalRecord(): SpaElement {
+	const getOpen = useGetter(signalList.opened)
+	const getOpened = useGetter(openSignalSelector)
+	/** The one that is open, still, if the log has since let it go. */
+	let kept: Signal | undefined
+	// It is given the request itself. If it looked it up as it drew, it would
+	// look once more as it closed, when there is none.
+	const record = (): SpaElement | null => {
+		kept = getOpen() === undefined ? undefined : (getOpened() ?? kept)
+		return kept === undefined ? null : (
+			<FrameColumn
+				label="Request"
+				need={2}
+				front
+				weight={1.5}
+				heading={`${kept.method.toLowerCase()} ${kept.path}`}
+			>
+				<SignalDetail signal={kept} onNarrow={signalViews.set} />
+			</FrameColumn>
+		)
+	}
+	return <>{record()}</>
+}
 
 /**
  * Signal box: a log of requests, to watch live and to search back through.
@@ -87,12 +116,6 @@ export function SignalBox(props: { live?: boolean }): SpaElement {
 		clearTimeout(timer)
 	})
 
-	/** The one that is open, still, if the log has since let it go. */
-	let kept: Signal | undefined
-	const opened = (): Signal | undefined => {
-		kept = getLog().find((signal) => signal.id === getOpen()) ?? kept
-		return kept
-	}
 	// The two that turn the page are never off, though there may be no page to
 	// turn to: their hint would come and go as a page fills, and move the rest.
 	const commands = (): FrameCommand[] => [
@@ -193,19 +216,7 @@ export function SignalBox(props: { live?: boolean }): SpaElement {
 			<FrameColumn label="Log" front={getOpen() === undefined} weight={3}>
 				<SignalLog />
 			</FrameColumn>
-			{/* It asks whether one is open, not which: that would be news to the
-			    whole frame each time a request arrives. */}
-			{getOpen() === undefined ? null : (
-				<FrameColumn
-					label="Request"
-					need={2}
-					front
-					weight={1.5}
-					heading={`${opened()?.method.toLowerCase()} ${opened()?.path}`}
-				>
-					<SignalDetail signal={opened()!} onNarrow={signalViews.set} />
-				</FrameColumn>
-			)}
+			<SignalRecord />
 		</TemplateFrame>
 	)
 }

@@ -75,14 +75,17 @@ export function CommandBar(
 	 * to press, and one word for them all.
 	 */
 	const hints = (): DrawnHint[] => {
-		const left = keysLeft(of.commands())
+		const all = of.commandsById()
+		const left = keysLeft([...all.values()])
 		return props.hints.flatMap((hint) => {
 			if (typeof hint !== `string` && `keys` in hint)
 				return [
 					{ id: hint.keys, commands: [], named: hint.keys, say: hint.say },
 				]
 			const ids = typeof hint === `string` ? [hint] : hint.of
-			const found = ids.map(of.byId).filter((each) => each !== undefined)
+			const found = ids
+				.map((id) => all.get(id))
+				.filter((each) => each !== undefined)
 			if (
 				found.length === 0 ||
 				found.some((each) => whyOff(each) !== undefined)
@@ -130,14 +133,23 @@ export function CommandBar(
 		</span>
 	)
 	/** The figures that hold something that can be done here. */
-	const pinned = (): { figure: string; command: BarCommand }[] =>
-		of.getHotbar().flatMap((id, index) => {
-			const command = of.byId(id)
+	const pinned = (): { figure: string; command: BarCommand }[] => {
+		const all = of.commandsById()
+		return of.getHotbar().flatMap((id, index) => {
+			const command = id === null ? undefined : all.get(id)
 			const figure = HOTBAR_KEYS[index]
 			return command === undefined || figure === undefined
 				? []
 				: [{ figure, command }]
 		})
+	}
+	/** The commands a phone's bar has as icons, and the palette after them. */
+	const acts = (): BarCommand[] => {
+		const all = of.commandsById()
+		return [...props.acts.slice(0, 3), of.say.id].flatMap(
+			(id) => all.get(id) ?? [],
+		)
+	}
 
 	return (
 		<command-bar
@@ -217,11 +229,10 @@ export function CommandBar(
 				})}
 			</bar-keys>
 			<bar-acts>
-				{[...props.acts.slice(0, 3), of.say.id].map((id) => {
-					const command = of.byId(id)
-					return command?.icon === undefined ? null : (
+				{acts().map((command) =>
+					command.icon === undefined ? null : (
 						<IconButton
-							key={id}
+							key={command.id}
 							icon={command.icon}
 							label={titleOf(command)}
 							pressed={command.on}
@@ -230,8 +241,8 @@ export function CommandBar(
 								runCommand(command)
 							}}
 						/>
-					)
-				})}
+					),
+				)}
 			</bar-acts>
 			{props.count !== undefined && props.count > 0 ? (
 				<bar-count>

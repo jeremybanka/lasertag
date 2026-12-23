@@ -17,6 +17,44 @@ const CUT = `--sigil-cut`
 /** How far the shape is moved to stand on whole pixels. */
 const SHIFT = `--sigil-shift`
 
+/**
+ * Signs that have been drawn, whole, by what they are and their size. A list
+ * has the same one in many rows, and working one out is most of its cost.
+ */
+const DRAWN = new Map<string, string>()
+/** How many are kept: the oldest goes first. */
+const KEPT = 512
+
+/** What each sign on the page does when its box is another size. */
+const resized = new WeakMap<Element, (width: number, box: DOMRect) => void>()
+let sizes: ResizeObserver | undefined
+
+/**
+ * Have a sign told of its size, by one observer for them all. Every box that
+ * has changed is measured before any sign is drawn: to draw one between two
+ * that are measured has the page laid out again for each.
+ */
+function watchSize(
+	mark: Element,
+	onSize: (width: number, box: DOMRect) => void,
+): () => void {
+	sizes ??= new ResizeObserver((entries) => {
+		const measured = entries.map(({ target, contentRect }) => ({
+			target,
+			width: contentRect.width,
+			box: target.getBoundingClientRect(),
+		}))
+		for (const { target, width, box } of measured)
+			resized.get(target)?.(width, box)
+	})
+	resized.set(mark, onSize)
+	sizes.observe(mark)
+	return () => {
+		resized.delete(mark)
+		sizes?.unobserve(mark)
+	}
+}
+
 const progress = (seconds: number): number => {
 	const at = seconds % BEAT.all
 	const left = (BEAT.gone - at) / (BEAT.gone - BEAT.out)
@@ -78,12 +116,14 @@ export function SigilMark(
 	>,
 ): SpaElement {
 	let mark: HTMLElement | null = null
-	let sizes: ResizeObserver | null = null
+	let unwatch: (() => void) | undefined
 	let size = 0
 	/** The size the sign is drawn at: whole pixels to a cell, where it can be. */
 	let drawn = 0
 	let frame = 0
 	let options: SigilOptions = { seed: 1 }
+	/** All that shapes the sign, as text: the same text is the same sign. */
+	let shaped: string | undefined
 	let bits: string | undefined
 	let arriving = false
 	let cuts = new Map<number, string>()
@@ -92,12 +132,20 @@ export function SigilMark(
 	const cut = (step = STEPS): string => {
 		const known = cuts.get(step)
 		if (known !== undefined) return known
-		const path =
-			size < 1 || step === 0
-				? ``
-				: bits !== undefined
-					? sigilTokenPath(bits, size, step / STEPS)
-					: sigilPath({ ...options, arrived: step / STEPS }, drawn)
+		const kept = `${shaped}/${size}/${drawn}`
+		let path = step === STEPS ? DRAWN.get(kept) : undefined
+		if (path === undefined) {
+			path =
+				size < 1 || step === 0
+					? ``
+					: bits !== undefined
+						? sigilTokenPath(bits, size, step / STEPS)
+						: sigilPath({ ...options, arrived: step / STEPS }, drawn)
+			if (step === STEPS && size >= 1) {
+				DRAWN.set(kept, path)
+				if (DRAWN.size > KEPT) DRAWN.delete(DRAWN.keys().next().value!)
+			}
+		}
 		// With nothing in it yet, the shape is still a shape, and shows nothing.
 		const shape = `path("${path || `M0 0Z`}")`
 		cuts.set(step, shape)
@@ -124,30 +172,37 @@ export function SigilMark(
 		tick(start)
 	}
 
-	/** Reads every prop that shapes the sign, so a change to one redraws it. */
+	/**
+	 * Reads every prop that shapes the sign, so a change to one redraws it. They
+	 * are read again whenever what it is in is drawn again, and then it is the
+	 * same sign, and there is nothing to do.
+	 */
 	const shape = (): string | undefined => {
-		bits = props.uuid === undefined ? props.bits : uuidBits(props.uuid)
-		if (props.uuid !== undefined && props.bits !== undefined)
+		const { uuid, name, seed = 1, family, cells = 15 } = props
+		if (uuid !== undefined && props.bits !== undefined)
 			throw new TypeError("Choose a UUID or a binary payload")
-		options =
-			props.name === undefined
-				? {
-						seed: props.seed ?? 1,
-						family: props.family,
-						cells: props.cells ?? 15,
-						ink: props.ink ?? (props.family ? undefined : 0.3),
-					}
-				: namedSigil(props.name)
-		arriving = props.arriving ?? false
-		cuts = new Map()
-		if (mark && size) run()
+		const ink = props.ink ?? (family ? undefined : 0.3)
+		const next = JSON.stringify([
+			uuid,
+			props.bits,
+			...(name === undefined ? [seed, family, cells, ink] : [name]),
+		])
+		const arrives = props.arriving ?? false
+		if (next !== shaped || arrives !== arriving) {
+			shaped = next
+			arriving = arrives
+			bits = uuid === undefined ? props.bits : uuidBits(uuid)
+			options =
+				name === undefined ? { seed, family, cells, ink } : namedSigil(name)
+			cuts = new Map()
+			if (mark && size) run()
+		}
 		return bits === undefined ? String(options.seed) : undefined
 	}
 
 	onMount(() => {
 		if (!mark) return
-		sizes = new ResizeObserver(([entry]) => {
-			const width = entry?.contentRect.width ?? 0
+		unwatch = watchSize(mark, (width, { left, top }) => {
 			if (width === size || !mark) return
 			size = width
 			/*
@@ -158,7 +213,6 @@ export function SigilMark(
 			const cells = options.cells ?? 15
 			const cell = Math.floor(size / cells)
 			drawn = bits === undefined && cell >= 2 ? cell * cells : size
-			const { left, top } = mark.getBoundingClientRect()
 			const inset = (size - drawn) / 2
 			const shift = (at: number) => Math.round(at + inset) - at
 			mark.style.setProperty(
@@ -172,10 +226,9 @@ export function SigilMark(
 			)
 			run()
 		})
-		sizes.observe(mark)
 	})
 	onCleanup(() => {
-		sizes?.disconnect()
+		unwatch?.()
 		cancelAnimationFrame(frame)
 	})
 

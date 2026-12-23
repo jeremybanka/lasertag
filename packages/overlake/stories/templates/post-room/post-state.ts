@@ -135,6 +135,15 @@ export const letterList = recordList<Letter>({
 	},
 })
 
+/** The letter that is open, which may have been narrowed out of view since. */
+export const openLetterSelector = selector<Letter | undefined>({
+	key: `openLetter`,
+	get: ({ get }) => {
+		const id = get(letterList.opened)
+		return get(lettersAtom).find((letter) => letter.id === id)
+	},
+})
+
 /** How many are unread in each part of the box. */
 export const unreadSelector = selector<Record<View, number>>({
 	key: `unread`,

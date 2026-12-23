@@ -141,6 +141,15 @@ export const issueList = recordList<Issue>({
 	shown: shownIssuesSelector,
 })
 
+/** The issue that is open, which may have been narrowed out of view since. */
+export const openIssueSelector = selector<Issue | undefined>({
+	key: `openIssue`,
+	get: ({ get }) => {
+		const id = get(issueList.opened)
+		return get(issuesAtom).find((issue) => issue.id === id)
+	},
+})
+
 /**
  * The issues in view by the status each has, in the order the work goes: a
  * group for every status that has a place in view, whether or not it has any.

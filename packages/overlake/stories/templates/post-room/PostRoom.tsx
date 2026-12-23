@@ -12,8 +12,8 @@ import { countOf, TemplateFrame, turning } from "../kit/TemplateFrame.tsx"
 import { ViewFilters } from "../kit/ViewFilters.tsx"
 import {
 	letterList,
-	lettersAtom,
 	markDone,
+	openLetterSelector,
 	postChoosingAtom,
 	postFind,
 	postHistoryAtom,
@@ -34,6 +34,39 @@ import {
 import { PostLetter } from "./PostLetter.tsx"
 import { PostList } from "./PostList.tsx"
 import { PostPerson } from "./PostPerson.tsx"
+
+/**
+ * The columns of the letter that is open, and of who it is from. They read
+ * for themselves which one that is, so that going from one to the next is no
+ * news to the list beside them.
+ */
+function PostRecord(): SpaElement {
+	const getOpened = useGetter(openLetterSelector)
+	// They are given the letter itself. If they looked it up as they drew, they
+	// would look once more as they closed, when there is none.
+	const letterColumn = (): SpaElement | null => {
+		const letter = getOpened()
+		return letter === undefined ? null : (
+			<FrameColumn label="Letter" need={2} front weight={3}>
+				<PostLetter letter={letter} />
+			</FrameColumn>
+		)
+	}
+	const writerColumn = (): SpaElement | null => {
+		const letter = getOpened()
+		return letter === undefined ? null : (
+			<FrameColumn label="From" need={3} weight={1.4}>
+				<PostPerson name={letter.from} />
+			</FrameColumn>
+		)
+	}
+	return (
+		<>
+			{letterColumn()}
+			{writerColumn()}
+		</>
+	)
+}
 
 /**
  * Post room: a box of letters, to work through from the top until there is
@@ -60,7 +93,6 @@ export function PostRoom(props: { open?: boolean }): SpaElement {
 	const getView = useGetter(postViews.view)
 	const letters = useRecords(letterList)
 	const { getOpen } = letters
-	const getLetters = useGetter(lettersAtom)
 	const getUnread = useGetter(unreadSelector)
 	const getChoosing = useGetter(postChoosingAtom)
 	const getNote = useGetter(postNoteAtom)
@@ -69,7 +101,6 @@ export function PostRoom(props: { open?: boolean }): SpaElement {
 	const setReply = useSetter(postReplyAtom)
 	const getHistory = useGetter(postHistoryAtom)
 
-	const opened = () => getLetters().find((letter) => letter.id === getOpen())
 	const writing = (): string | false =>
 		getReply() !== undefined && `an answer is being written`
 	const commands = (): FrameCommand[] => [
@@ -201,16 +232,7 @@ export function PostRoom(props: { open?: boolean }): SpaElement {
 			<FrameColumn label="Letters" front={getOpen() === undefined} weight={2}>
 				<PostList />
 			</FrameColumn>
-			{opened() === undefined ? null : (
-				<FrameColumn label="Letter" need={2} front weight={3}>
-					<PostLetter letter={opened()!} />
-				</FrameColumn>
-			)}
-			{opened() === undefined ? null : (
-				<FrameColumn label="From" need={3} weight={1.4}>
-					<PostPerson name={opened()?.from ?? ``} />
-				</FrameColumn>
-			)}
+			<PostRecord />
 		</TemplateFrame>
 	)
 }

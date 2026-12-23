@@ -102,6 +102,11 @@ ledger-table.class {
 				text-transform: lowercase;
 			}
 
+			/* What stands in for the rows that are not drawn. */
+			&[data-gap] {
+				min-height: 0;
+			}
+
 			&[data-cursor] {
 				--ink: var(--fg-color);
 				background: var(--bg-soft-1);
