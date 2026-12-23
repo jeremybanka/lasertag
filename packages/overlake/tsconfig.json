@@ -27,6 +27,8 @@
 		"templates/**/*.ts",
 		"templates/**/*.tsx",
 		"scripts/**/*.ts",
+		"book/**/*.ts",
+		"book/**/*.tsx",
 		"moodboard/**/*.ts",
 		"tests/**/*.ts",
 		"examples/**/*.tsx",

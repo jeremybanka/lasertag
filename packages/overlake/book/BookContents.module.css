@@ -1,0 +1,132 @@
+book-contents.class {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: calc(96 * var(--rpx));
+
+	> contents-opening {
+		display: grid;
+		gap: var(--space-1);
+		max-width: calc(36rem + var(--book-margin));
+		margin-top: calc(-96 * var(--rpx));
+		padding-left: var(--book-margin);
+		font-size: var(--font-size-medium);
+		font-weight: var(--font-weight-medium);
+		line-height: 1.45;
+
+		@container (width < 60rem) {
+			padding-left: 0;
+		}
+
+		> p {
+			margin: 0;
+		}
+	}
+
+	> section {
+		display: grid;
+		grid-template-columns: var(--book-margin) minmax(0, 1fr);
+		gap: var(--space-2) 0;
+
+		@container (width < 60rem) {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		> h2 {
+			margin: 0;
+			font-size: var(--font-size-extra-large);
+			font-weight: var(--font-weight-extra-large);
+			line-height: 1.15;
+
+			> a {
+				color: inherit;
+				text-decoration-thickness: from-font;
+				text-underline-offset: 0.2em;
+
+				&:focus-visible {
+					outline: var(--stroke) solid var(--color-accent);
+					outline-offset: var(--stroke);
+				}
+			}
+		}
+
+		> dl {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+			gap: var(--space-3) var(--space-4);
+			margin: 0;
+
+			> div {
+				> dt {
+					margin-bottom: var(--space-half);
+					font-size: var(--font-size-large);
+					font-weight: var(--font-weight-large);
+					line-height: 1.2;
+					text-wrap: balance;
+				}
+
+				> dd {
+					margin: 0;
+					line-height: 1.4;
+
+					> small {
+						color: var(--fg-soft-2);
+						font-size: inherit;
+					}
+				}
+			}
+		}
+
+		> contents-rules {
+			display: block;
+			max-width: 46rem;
+
+			> p {
+				margin: calc(8 * var(--rpx)) 0 var(--space-2);
+				color: var(--fg-soft-2);
+				line-height: 1.4;
+			}
+
+			> ol {
+				display: grid;
+				gap: var(--space-1);
+				margin: 0;
+				padding: 0;
+				list-style: none;
+
+				> li {
+					display: grid;
+					grid-template-columns: var(--space-4) minmax(0, 1fr);
+					align-items: baseline;
+					font-size: var(--font-size-medium);
+					font-weight: var(--font-weight-medium);
+					line-height: 1.35;
+
+					> b {
+						color: var(--fg-soft-2);
+						font-weight: inherit;
+						/* cspell:ignore nums */
+						font-variant-numeric: tabular-nums;
+					}
+
+					> span > a {
+						color: inherit;
+						text-decoration-thickness: from-font;
+						text-underline-offset: 0.2em;
+
+						&:focus-visible {
+							outline: var(--stroke) solid var(--color-accent);
+							outline-offset: var(--stroke);
+						}
+					}
+
+					> span > small {
+						display: block;
+						color: var(--fg-soft-2);
+						font-size: var(--font-size-normal);
+						font-weight: var(--font-weight-normal);
+					}
+				}
+			}
+		}
+	}
+}

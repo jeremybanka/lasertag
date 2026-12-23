@@ -1,0 +1,312 @@
+/** What the book holds to, before any rule. */
+export type Principle = { says: string; means: string; from: string }
+
+/** One rule, in a sentence. Its reason and its plates are with its chapter. */
+export type Rule = {
+	/** What a link to it ends in. It stays when the numbers move. */
+	id: string
+	says: string
+	/** Not decided yet: put forward here for the first time. */
+	proposed?: true
+	/** Where overlake does not keep it yet. */
+	gap?: string
+}
+
+export type Chapter = {
+	id: string
+	title: string
+	about: string
+	rules: readonly Rule[]
+}
+
+export const PRINCIPLES: readonly Principle[] = [
+	{
+		says: `The content is the screen.`,
+		means: `What a person came for fills the page. We put no bars, cards or frames around it.`,
+		from: `Metro`,
+	},
+	{
+		says: `Whatever can be done can be found by looking.`,
+		means: `A key, a swipe or a hold is a quicker way to something that is also on the screen, or one press away by name.`,
+		from: `Apple`,
+	},
+	{
+		says: `The person starts it.`,
+		means: `Nothing turns, arrives or closes under someone who is reading it.`,
+		from: `Apple`,
+	},
+	{
+		says: `Every press is answered.`,
+		means: `At once by the thing that was pressed, and then in words by what came of it.`,
+		from: `both`,
+	},
+	{
+		says: `Everything can be taken back.`,
+		means: `So we do not ask whether someone is sure, and people are free to try things.`,
+		from: `Apple`,
+	},
+	{
+		says: `One thing means one thing.`,
+		means: `A key, a color or a movement that means something here means the same everywhere else.`,
+		from: `both`,
+	},
+	{
+		says: `It is a screen, and does not pretend otherwise.`,
+		means: `No leather, no paper, no shadows. The sky is light on the page and not a picture of a sky.`,
+		from: `Metro`,
+	},
+	{
+		says: `The person has a body.`,
+		means: `They have a thumb that reaches so far, a size of type they read best, and a room that is dark at night.`,
+		from: `ours`,
+	},
+]
+
+export const CHAPTERS: readonly Chapter[] = [
+	{
+		id: `light`,
+		title: `light`,
+		about: `The sky, the accent and every other color.`,
+		rules: [
+			{
+				id: `sky`,
+				says: `The sky lights the page. It is never a picture on it.`,
+			},
+			{
+				id: `accent`,
+				says: `The accent marks what is live or chosen, and nothing else.`,
+			},
+			{ id: `red`, says: `Red means an error.` },
+			{
+				id: `night`,
+				says: `At night there is no blue, not even in the white.`,
+			},
+			{ id: `white`, says: `No page is white.` },
+			{
+				id: `alone`,
+				says: `Color never says something by itself.`,
+				proposed: true,
+			},
+			{
+				id: `contrast`,
+				says: `Text reads at 7 to 1 on the page, and at 4.5 to 1 on anything else.`,
+			},
+			{
+				id: `photographs`,
+				says: `A photograph is in the same light as the page around it.`,
+			},
+			{
+				id: `choice`,
+				says: `The accent is the person’s to choose, and so is having none.`,
+				gap: `Nothing is offered to choose the sky, the grain or moving tiles with.`,
+			},
+		],
+	},
+	{
+		id: `type`,
+		title: `type`,
+		about: `Sizes, weights, and what they are for.`,
+		rules: [
+			{
+				id: `hierarchy`,
+				says: `What matters more is bigger. Rules and boxes do not say it.`,
+			},
+			{ id: `weight`, says: `A size and its weight are set together.` },
+			{ id: `spacing`, says: `The space between letters is the typeface’s.` },
+			{ id: `reader`, says: `Text is the size the reader has set.` },
+			{
+				id: `cut`,
+				says: `A heading cut off by the edge says that there is more that way.`,
+			},
+		],
+	},
+	{
+		id: `room`,
+		title: `room`,
+		about: `How a page is laid out, from a phone to a wall.`,
+		rules: [
+			{ id: `box`, says: `A layout measures its own box, not the window.` },
+			{
+				id: `columns`,
+				says: `Columns are shown whole, as many as there is room for.`,
+			},
+			{
+				id: `thumb`,
+				says: `On a phone, what can be pressed is in reach of a thumb.`,
+			},
+			{ id: `edge`, says: `Everything lines up on the left edge.` },
+			{ id: `square`, says: `Corners are square.` },
+			{
+				id: `modal`,
+				says: `What opens over the page leaves in view what it is about.`,
+			},
+			{
+				id: `paper`,
+				says: `A report can be printed.`,
+				proposed: true,
+				gap: `There are no print styles.`,
+			},
+		],
+	},
+	{
+		id: `motion`,
+		title: `motion`,
+		about: `What moves, which way, and for how long.`,
+		rules: [
+			{
+				id: `where`,
+				says: `Motion says where you went: deeper is a turnstile, sideways a pivot.`,
+			},
+			{
+				id: `pace`,
+				says: `Things arrive in 350 milliseconds and leave in 250.`,
+			},
+			{
+				id: `first`,
+				says: `What is leaving has gone before what is next arrives.`,
+			},
+			{ id: `press`, says: `What is pressed gives way at once.` },
+			{
+				id: `still`,
+				says: `Nothing moves by itself while someone is on it.`,
+				proposed: true,
+				gap: `Live tiles turn and toasts leave under the pointer.`,
+			},
+			{
+				id: `less`,
+				says: `Someone who asks for less motion gets the same page, without the movement.`,
+				gap: `Live tiles stop sliding, but still change.`,
+			},
+		],
+	},
+	{
+		id: `controls`,
+		title: `controls`,
+		about: `Which to use, and how each behaves.`,
+		rules: [
+			{
+				id: `pressable`,
+				says: `What can be pressed looks it, and what cannot does not.`,
+			},
+			{
+				id: `hover`,
+				says: `Nothing waits for a pointer to rest on it.`,
+			},
+			{
+				id: `sky-hover`,
+				says: `Under a pointer a control opens onto the sky. It does not go grey.`,
+			},
+			{
+				id: `size`,
+				says: `Whatever a finger presses is as tall as a finger needs.`,
+			},
+			{
+				id: `count`,
+				says: `How many choices there are decides the control.`,
+			},
+			{
+				id: `hand`,
+				says: `If a thing could be moved by hand, it can be.`,
+				proposed: true,
+				gap: `Cards on Dispatch’s board, and tiles on Start, cannot.`,
+			},
+		],
+	},
+	{
+		id: `words`,
+		title: `words`,
+		about: `What is written on what can be pressed, and what is said back.`,
+		rules: [
+			{ id: `two-words`, says: `A command has two words at most.` },
+			{ id: `content`, says: `Content has as many words as it needs.` },
+			{ id: `opens`, says: `Pressing content opens it, and never changes it.` },
+			{
+				id: `names`,
+				says: `A command says what it will do.`,
+				proposed: true,
+			},
+			{
+				id: `sure`,
+				says: `Ask only where there is no way back, and ask one thing.`,
+				proposed: true,
+			},
+			{
+				id: `working`,
+				says: `What is under way says what it is doing. What stopped says how.`,
+			},
+			{
+				id: `why-not`,
+				says: `What cannot be done says why.`,
+				gap: `The palette says it. The bar only leaves the command out.`,
+			},
+			{
+				id: `case`,
+				says: `Our words are lowercase, and other people’s are left as they wrote them.`,
+			},
+		],
+	},
+	{
+		id: `keys`,
+		title: `keys`,
+		about: `A keyboard’s part in it, and where it has none.`,
+		rules: [
+			{ id: `same`, says: `Some keys mean one thing in every application.` },
+			{
+				id: `button`,
+				says: `Whatever has a key has a button and a name as well.`,
+			},
+			{ id: `figures`, says: `The figures, 1 to 0, belong to the person.` },
+			{ id: `phone`, says: `No key is named where there is no keyboard.` },
+			{
+				id: `typing`,
+				says: `While someone is typing, a letter is only a letter.`,
+			},
+		],
+	},
+	{
+		id: `records`,
+		title: `records`,
+		about: `Lists of things, and what is done to them.`,
+		rules: [
+			{
+				id: `acted`,
+				says: `A command is done to what is picked, or else what is open, or else where the cursor is.`,
+			},
+			{ id: `rows`, says: `Rows do not move to make room for anything.` },
+			{
+				id: `said`,
+				says: `The page says what was done, beside the way to undo it.`,
+				gap: `A phone’s bar has no room for it yet.`,
+			},
+			{ id: `undo`, says: `Whatever a person changes, they can take back.` },
+			{
+				id: `drafts`,
+				says: `Leaving is not throwing away: what is half written is kept.`,
+				gap: `It is kept while the page is open, and not between visits.`,
+			},
+		],
+	},
+	{
+		id: `news`,
+		title: `news`,
+		about: `What arrives while someone is reading.`,
+		rules: [
+			{
+				id: `arrives`,
+				says: `Nothing on the page moves because something else arrived.`,
+			},
+			{
+				id: `waiting`,
+				says: `What is waiting is counted, and the person turns to it.`,
+			},
+			{ id: `whole`, says: `Pages turn whole.` },
+			{ id: `quiet`, says: `What went wrong is listed apart, and is quiet.` },
+			{
+				id: `unsaved`,
+				says: `A change that could not be saved says so, and is not lost.`,
+				proposed: true,
+				gap: `No template shows one.`,
+			},
+		],
+	},
+]

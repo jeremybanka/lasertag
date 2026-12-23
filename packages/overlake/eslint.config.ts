@@ -5,11 +5,11 @@ import { defineConfig, globalIgnores } from "eslint/config"
 import lasertag from "../lasertag/src/eslint/plugin.ts"
 
 export default defineConfig(
-	globalIgnores(["storybook-static/"]),
+	globalIgnores(["storybook-static/", "book/dist/"]),
 	{
 		files: [
 			"src/**/*.{ts,tsx}",
-			"{stories,templates}/**/*.{ts,tsx}",
+			"{stories,templates,book}/**/*.{ts,tsx}",
 			"examples/**/*.tsx",
 		],
 		languageOptions: {
@@ -34,7 +34,7 @@ export default defineConfig(
 	{
 		// The library's own keys begin with `overlake`, so that they do not meet
 		// an application's in the store they share.
-		files: ["{stories,templates}/**/*.{ts,tsx}", "examples/**/*.tsx"],
+		files: ["{stories,templates,book}/**/*.{ts,tsx}", "examples/**/*.tsx"],
 		languageOptions: {
 			parser,
 			parserOptions: { ecmaFeatures: { jsx: true } },

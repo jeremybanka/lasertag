@@ -1,0 +1,6 @@
+button-line.class {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--space-half) var(--space-1);
+}

@@ -1,0 +1,42 @@
+book-chapter.class {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: calc(120 * var(--rpx));
+
+	> nav {
+		/* The header under it brings room of its own. */
+		margin-bottom: calc(-120 * var(--rpx));
+
+		> a {
+			display: inline-flex;
+			align-items: center;
+			min-height: var(--touch-target);
+			color: var(--fg-soft-2);
+			text-decoration-thickness: from-font;
+			text-underline-offset: 0.2em;
+
+			&:focus-visible {
+				outline: var(--stroke) solid var(--color-accent);
+			}
+		}
+	}
+
+	> chapter-opening {
+		display: grid;
+		gap: var(--space-1);
+		max-width: calc(36rem + var(--book-margin));
+		margin-top: calc(-120 * var(--rpx));
+		padding-left: var(--book-margin);
+		font-size: var(--font-size-medium);
+		font-weight: var(--font-weight-medium);
+		line-height: 1.45;
+
+		@container (width < 60rem) {
+			padding-left: 0;
+		}
+
+		> p {
+			margin: 0;
+		}
+	}
+}

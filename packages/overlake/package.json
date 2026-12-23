@@ -35,6 +35,8 @@
 		"test": "node --import ./tests/unit/components.node.ts --test \"tests/unit/*.test.ts\"",
 		"test:record": "node scripts/record-fixtures.node.ts",
 		"test:stories": "playwright test",
+		"book": "vp dev --config book/vite.config.ts",
+		"book:build": "vp build --config book/vite.config.ts",
 		"moodboard": "vp dev --config moodboard/vite.config.ts",
 		"moodboard:build": "vp build --config moodboard/vite.config.ts",
 		"skies": "node scripts/solve-skies.node.ts",
