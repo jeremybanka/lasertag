@@ -1,13 +1,14 @@
 import { readFile, writeFile } from "node:fs/promises"
 import { fileURLToPath } from "node:url"
 
+import spa from "@atom.io/spa/vite"
 import type { Plugin } from "vite"
 import { defineConfig } from "vite"
 
 const root = fileURLToPath(new URL(`.`, import.meta.url))
 
 /** The rounds still open to judge. A finished round's answers are read-only. */
-const OPEN: number[] = []
+const OPEN: number[] = [11]
 
 /** Keeps a round's answers in `verdicts.json`, beside the cards they are about. */
 const verdicts: Plugin = {
@@ -102,7 +103,15 @@ export const oneFile: Plugin = {
 export default defineConfig({
 	root,
 	base: `./`,
-	plugins: [verdicts, oneFile],
+	plugins: [
+		// Round eleven shows the library's own pages.
+		spa({
+			include:
+				/\/packages\/overlake\/(src|stories|templates|moodboard)\/.*\.tsx$/,
+		}),
+		verdicts,
+		oneFile,
+	],
 	build: {
 		assetsInlineLimit: 10_000_000,
 		cssCodeSplit: false,
