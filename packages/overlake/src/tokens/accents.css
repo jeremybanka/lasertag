@@ -11,6 +11,7 @@
 	--color-on-accent: var(--bg-color);
 	--color-fill: var(--accent-none-fill);
 	--color-on-fill: var(--color-on-tile);
+	--color-warning: var(--warning-amber);
 }
 
 :is(:root, *)[data-accent="nigredo"],
@@ -24,6 +25,7 @@
 	--color-on-accent: var(--bg-color);
 	--color-fill: var(--accent-nigredo-fill);
 	--color-on-fill: var(--color-on-tile);
+	--color-warning: var(--warning-amber);
 }
 
 :is(:root, *)[data-accent="albedo"],
@@ -37,6 +39,7 @@
 	--color-on-accent: var(--bg-color);
 	--color-fill: var(--accent-albedo-fill);
 	--color-on-fill: var(--accent-on-blue);
+	--color-warning: var(--warning-amber);
 }
 
 :is(:root, *)[data-accent="citrinitas"],
@@ -50,6 +53,7 @@
 	--color-on-accent: var(--bg-color);
 	--color-fill: var(--accent-citrinitas-fill);
 	--color-on-fill: var(--accent-on-yellow);
+	--color-warning: var(--warning-orange);
 }
 
 :is(:root, *)[data-accent="rubedo"],
@@ -63,6 +67,7 @@
 	--color-on-accent: var(--bg-color);
 	--color-fill: var(--accent-rubedo-fill);
 	--color-on-fill: var(--color-on-tile);
+	--color-warning: var(--warning-amber);
 }
 
 :is(:root, *)[data-accent="yellow"],
@@ -76,6 +81,7 @@
 	--color-on-accent: var(--bg-color);
 	--color-fill: var(--accent-yellow-fill);
 	--color-on-fill: var(--accent-on-yellow);
+	--color-warning: var(--warning-orange);
 }
 
 :is(:root, *)[data-accent="orange"],
@@ -89,6 +95,7 @@
 	--color-on-accent: var(--bg-color);
 	--color-fill: var(--accent-orange-fill);
 	--color-on-fill: var(--accent-on-yellow);
+	--color-warning: var(--warning-yellower);
 }
 
 :is(:root, *)[data-accent="pink"],
@@ -102,6 +109,7 @@
 	--color-on-accent: var(--bg-color);
 	--color-fill: var(--accent-pink-fill);
 	--color-on-fill: var(--color-on-tile);
+	--color-warning: var(--warning-amber);
 }
 
 :is(:root, *)[data-accent="magenta"],
@@ -115,6 +123,7 @@
 	--color-on-accent: var(--bg-color);
 	--color-fill: var(--accent-magenta-fill);
 	--color-on-fill: var(--color-on-tile);
+	--color-warning: var(--warning-amber);
 }
 
 :is(:root, *)[data-accent="violet"],
@@ -128,6 +137,7 @@
 	--color-on-accent: var(--bg-color);
 	--color-fill: var(--accent-violet-fill);
 	--color-on-fill: var(--color-on-tile);
+	--color-warning: var(--warning-amber);
 }
 
 :is(:root, *)[data-accent="indigo"],
@@ -141,6 +151,7 @@
 	--color-on-accent: var(--bg-color);
 	--color-fill: var(--accent-indigo-fill);
 	--color-on-fill: var(--accent-on-blue);
+	--color-warning: var(--warning-amber);
 }
 
 :is(:root, *)[data-accent="blue"],
@@ -154,6 +165,7 @@
 	--color-on-accent: var(--bg-color);
 	--color-fill: var(--accent-blue-fill);
 	--color-on-fill: var(--accent-on-blue);
+	--color-warning: var(--warning-amber);
 }
 
 :is(:root, *)[data-accent="cyan"],
@@ -167,6 +179,7 @@
 	--color-on-accent: var(--bg-color);
 	--color-fill: var(--accent-cyan-fill);
 	--color-on-fill: var(--accent-on-blue);
+	--color-warning: var(--warning-amber);
 }
 
 :is(:root, *)[data-accent="teal"],
@@ -180,6 +193,7 @@
 	--color-on-accent: var(--bg-color);
 	--color-fill: var(--accent-teal-fill);
 	--color-on-fill: var(--accent-on-blue);
+	--color-warning: var(--warning-amber);
 }
 
 :is(:root, *)[data-accent="green"],
@@ -193,6 +207,7 @@
 	--color-on-accent: var(--bg-color);
 	--color-fill: var(--accent-green-fill);
 	--color-on-fill: var(--color-on-tile);
+	--color-warning: var(--warning-amber);
 }
 
 :is(:root, *)[data-accent="lime"],
@@ -206,4 +221,5 @@
 	--color-on-accent: var(--bg-color);
 	--color-fill: var(--accent-lime-fill);
 	--color-on-fill: var(--accent-on-yellow);
+	--color-warning: var(--warning-amber);
 }

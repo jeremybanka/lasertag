@@ -12,7 +12,7 @@ import { issueList } from "./state.ts"
  * it is, what kind of work, whose it is and when it is due.
  *
  * How pressing it is, is a mark of three rising bars, as many of them
- * filled as it is pressing; an urgent one is a solid square of the error
+ * filled as it is pressing; an urgent one is a solid square of the danger
  * color, the only color an issue's row is ever given besides the accent of
  * a selection. Whose it is, is their seal, the same one in every list.
  *

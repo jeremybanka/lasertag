@@ -49,7 +49,7 @@ function textWidth(text: string, font: number): number {
  *
  * Up to five series take their own colors, the same five in the same order
  * every time, each as the sky casts it; a sixth and after are grey. Red, orange and green are left out, as
- * they mean error, warning and success here. `area` washes the space under
+ * danger is red, a warning is next to orange and success is green. `area` washes the space under
  * each line with its color.
  */
 export function DataChart(

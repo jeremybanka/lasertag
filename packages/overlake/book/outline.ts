@@ -75,7 +75,11 @@ const OUTLINE = [
 				id: `accent`,
 				says: `The accent marks what is live or chosen, and nothing else.`,
 			},
-			{ id: `red`, says: `Red means an error.` },
+			{ id: `red`, says: `Red means danger.` },
+			{
+				id: `yellow`,
+				says: `A warning is yellow, but yellow is not always a warning.`,
+			},
 			{
 				id: `night`,
 				says: `At night there is no blue, not even in the white.`,

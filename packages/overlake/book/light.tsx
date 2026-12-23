@@ -34,6 +34,9 @@ const SERVICES: SketchedRow[] = [
 	{ text: `Lifts`, dot: `error` },
 ]
 
+const LATE = { text: `Boat train`, tail: `4 minutes late` }
+const BROKEN = { text: `Lifts`, tail: `out of order`, wrong: true } as const
+
 export const LIGHT: ChapterText<`light`> = {
 	opening: [
 		`A page in overlake is lit by the sky outside. The hour and the weather decide its ground, its ink and its tiles, and one more color, the accent, belongs to the person reading.`,
@@ -86,10 +89,11 @@ export const LIGHT: ChapterText<`light`> = {
 		},
 		red: {
 			why: [
-				`Red is seen before anything else on a page. If it is only ever an error, someone who sees none can stop looking.`,
+				`Something is wrong, or is about to be lost. An error is one kind of danger, and a button that deletes for good is another.`,
+				`Red is seen before anything else on a page. If it always means danger, someone who sees none can stop looking.`,
 			],
 			well: {
-				see: `One time cannot be right, and it is the only red thing here.`,
+				see: `An error. One time cannot be right, and it is the only red thing here.`,
 				draw: () => (
 					<>
 						<TextBox header="Leaves" value="23:15" />
@@ -115,8 +119,22 @@ export const LIGHT: ChapterText<`light`> = {
 					</>
 				),
 			},
-			except: `PushButton has a danger variant, for what cannot be undone, and it is red.`,
-			kept: `Red is not among the accents. Pink is as near as they go.`,
+			kept: `Errors take the color of danger, and so does the danger variant of PushButton, for what cannot be undone. Red is not among the accents. Pink is as near as they go.`,
+		},
+		yellow: {
+			why: [
+				`A warning is for what has not gone wrong yet, or has gone a little wrong and can wait. If that is red too, there is nothing left to say danger with.`,
+				`Red is kept for one thing, and yellow is not. It is among the accents, it is in the light of a lamp, and people simply like it. So a warning counts on its words even more than danger does, and it is the one that gives way: where the accent is yellow, a warning is orange.`,
+			],
+			well: {
+				see: `The train can still be caught. The lifts cannot be used.`,
+				draw: () => <RowSketch rows={[{ ...LATE, warns: true }, BROKEN]} />,
+			},
+			badly: {
+				see: `Four minutes looks as bad as a broken lift.`,
+				draw: () => <RowSketch rows={[{ ...LATE, wrong: true }, BROKEN]} />,
+			},
+			kept: `A warning is halfway between our yellow and our orange. It moves to orange when the accent is yellow or the moon’s gold, and closer to yellow when the accent is orange.`,
 		},
 		night: {
 			why: [

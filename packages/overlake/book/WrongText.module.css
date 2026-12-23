@@ -17,7 +17,7 @@ wrong-text.class {
 	}
 
 	&[data-fault="red"] {
-		color: var(--color-error);
+		color: var(--color-danger);
 	}
 
 	&[data-fault="heavy"] {
@@ -49,7 +49,7 @@ wrong-text.class {
 
 	&[data-fault="banner"] {
 		padding: var(--space-1);
-		background: var(--color-error);
+		background: var(--color-danger);
 		color: var(--bg-color);
 		font-size: var(--font-size-large);
 		font-weight: var(--font-strong-large);

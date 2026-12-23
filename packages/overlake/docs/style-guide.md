@@ -274,10 +274,19 @@ Every one is a token: `--chroma-cyan` is the hue at its truest, and
 from the essay's own figures. `pnpm tokens` regenerates them.
 
 These swatches are the raw material. The page itself is a sky (below), so
-loud color is used sparingly, and the tiles carry it. Error, warning and
-success are red, orange and green, and each sky has its own: the swatch
-itself reads on no page, so `--color-error`, `--color-warning` and
-`--color-success` are as near it as reads on that sky's page as text does.
+loud color is used sparingly, and the tiles carry it.
+
+Three colors say how something is. Each sky has its own of each, as near the
+color itself as reads on that sky's page as text does:
+
+- **Danger is red**, `--color-danger`: something is wrong, or is about to be
+  lost. An error is one kind of danger, so `--color-error` is the same color.
+- **A warning is yellow**, `--color-warning`: something may go wrong, or has
+  gone a little wrong and can wait. It is a quarter tone, halfway between the
+  Colorclock's yellow and its orange. Yellow is not kept for warnings, as red
+  is for danger, so a warning stands clear of the accent: it is orange when the
+  accent is yellow or the moon's gold, and yellower when the accent is orange.
+- **Success is green**, `--color-success`.
 
 The Colorclock once also drew whole pages: a black ground tinted by a trine
 of the accent's hue, and a `hue` prop on each tile. The skies replaced it, and
@@ -310,7 +319,7 @@ have one hue instead, or none, and then the sky's own tile color stands in.
 - **It is in the same light as everything else.** An accent is cast in each
   sky: duller under cloud, warm at dusk. At night there is no blue, for the
   sake of sleep, so a blue accent is silver.
-- **It is never red.** Red is what an error is. Pink is as near as it goes,
+- **It is never red.** Red means danger. Pink is as near as it goes,
   turned toward magenta, and it is the one hue whose color is held down.
 - **A choice is shown as it will look**, in the sky that is on the page, with
   its dark and its bright, and a little of the color itself.

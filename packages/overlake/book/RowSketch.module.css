@@ -49,6 +49,11 @@ row-sketch.class {
 				font-weight: var(--font-strong-normal);
 			}
 
+			&[data-warns] > span:last-of-type {
+				color: var(--color-warning);
+				font-weight: var(--font-strong-normal);
+			}
+
 			/* Bare type, over the row under it. */
 			> small {
 				position: absolute;

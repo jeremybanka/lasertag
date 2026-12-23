@@ -297,7 +297,7 @@ and whichever the pointer or the arrow keys reach. Its numbers button
 shows every figure as a `DataTable`. Up to five series take their own
 colors, the same five in the same order every time, checked for color-blind
 separation and contrast on the dark pages and the grey light ones; red,
-orange and green are kept for error, warning and success.
+orange and green are left out, being danger, near to a warning, and success.
 
 ## What is in it
 
@@ -509,8 +509,8 @@ can have:
   rubedo pink, from the full moon on. There are four colors and no drift
   between them.
 - **none**, which leaves it to the sky's own tile color.
-- **one of eleven hues**: the Colorclock's but for red, which is what an error
-  is. Pink, the hue nearest it, is turned toward magenta and has its color
+- **one of eleven hues**: the Colorclock's but for red, which means
+  danger. Pink, the hue nearest it, is turned toward magenta and has its color
   held down, so that it is never taken for one.
 
 `followTheSky()` puts it on the page with the sky. `followTheAccent()` does it

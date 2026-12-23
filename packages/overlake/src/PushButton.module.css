@@ -68,11 +68,11 @@ push-button.class {
 	}
 
 	&[data-variant="danger"] > button:not(:disabled) {
-		border-color: var(--color-error);
-		color: var(--color-error);
+		border-color: var(--color-danger);
+		color: var(--color-danger);
 
 		&:active {
-			background: var(--color-error);
+			background: var(--color-danger);
 			color: var(--bg-color);
 		}
 	}

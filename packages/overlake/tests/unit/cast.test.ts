@@ -6,7 +6,8 @@ import type { Daypart, SkyCondition } from "../../src/sky.ts"
 import { DAYPARTS, SKIES, SKY_CONDITIONS, skyPalette } from "../../src/sky.ts"
 import chromata from "../../src/tokens/chromata.json" with { type: "json" }
 import { castByTable, castTable } from "../../src/cast.ts"
-import { parseHex, toLab } from "../../scripts/color.ts"
+import { ACCENT_NAMES, accentIn } from "../../scripts/accents.ts"
+import { legible, parseHex, toLab } from "../../scripts/color.ts"
 import {
 	allowance,
 	cast,
@@ -16,6 +17,9 @@ import {
 	gradeOf,
 	hueOf,
 	pictureGradeOf,
+	SIGNALS,
+	warningBeside,
+	WARNINGS,
 } from "../../scripts/cast.ts"
 
 const ATMOSPHERES = SKY_CONDITIONS.flatMap((condition) =>
@@ -48,13 +52,44 @@ void describe(`casting a color in an atmosphere`, () => {
 	void test(`a signal keeps its hue, and is neither lost nor loud, in all twenty`, () => {
 		for (const [condition, daypart] of ATMOSPHERES) {
 			const grade = gradeOf(condition, daypart)
-			for (const hue of [`red`, `orange`, `green`] as const) {
-				const mixed = chromata.true[hue].hex
+			for (const [signal, mixed] of Object.entries({
+				...SIGNALS,
+				...WARNINGS,
+			})) {
 				const shown = castSignal(mixed, grade)
-				const said = `${hue} in ${condition} ${daypart}: ${shown}`
+				const said = `${signal} in ${condition} ${daypart}: ${shown}`
 				assert.ok(apart(hueOf(shown), hueOf(mixed)) < 8, said)
 				assert.ok(chromaIn(shown) > 0.12, said)
 				assert.ok(chromaIn(shown) < 0.17, said)
+			}
+		}
+	})
+
+	void test(`a warning is halfway from yellow to orange, and not a red`, () => {
+		const { yellow, orange, red } = chromata.true
+		const warning = hueOf(SIGNALS.warning)
+		const middle = (hueOf(yellow.hex) + hueOf(orange.hex)) / 2
+		assert.ok(apart(warning, middle) < 1, SIGNALS.warning)
+		assert.ok(apart(warning, hueOf(red.hex)) > 50, SIGNALS.warning)
+	})
+
+	void test(`a warning stands clear of every accent and of danger, in all twenty`, () => {
+		const away = (one: string, other: string): number => {
+			const [a, b] = [toLab(parseHex(one)), toLab(parseHex(other))]
+			return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])
+		}
+		for (const [condition, daypart] of ATMOSPHERES) {
+			const palette = SKIES[skyPalette(condition, daypart)]
+			const grade = gradeOf(condition, daypart)
+			const read = (hex: string): string =>
+				legible(castSignal(hex, grade), palette.page, 4.5)
+			for (const accent of ACCENT_NAMES) {
+				if (accent === `none`) continue
+				const warning = read(WARNINGS[warningBeside(accent)])
+				const { text } = accentIn(accent, palette, grade)
+				const said = `${accent} in ${condition} ${daypart}: ${warning}`
+				assert.ok(away(warning, text) > 0.045, `${said} by ${text}`)
+				assert.ok(away(warning, read(SIGNALS.danger)) > 0.07, said)
 			}
 		}
 	})

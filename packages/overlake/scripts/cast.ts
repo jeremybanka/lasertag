@@ -1,6 +1,8 @@
+import type { AccentName } from "../src/accent.ts"
 import type { Grade } from "../src/cast.ts"
 import { castLab } from "../src/cast.ts"
 import { fromLab, inGamut, parseHex, toHex, toLab } from "../src/oklab.ts"
+import chromata from "../src/tokens/chromata.json" with { type: "json" }
 
 /**
  * Casting a hex color, for the token generator and the stories. The grades
@@ -27,10 +29,54 @@ export function cast(hex: string, grade: Grade): string {
 
 /**
  * How much color a signal has, as Oklch chroma: at least this, or a dull sky
- * would leave an error too faint to be told from the ink or from a warning;
+ * would leave a danger too faint to be told from the ink or from a warning;
  * and at most this, or a clear one would let it shout over the page.
  */
 const SIGNAL = { least: 0.125, most: 0.165 } as const
+
+/** A color part of the way from one to another, in lightness, color and hue. */
+function between(one: string, other: string, share: number): string {
+	const [from] = toLab(parseHex(one))
+	const [to] = toLab(parseHex(other))
+	const lightness = from + (to - from) * share
+	const chroma = chromaIn(one) + (chromaIn(other) - chromaIn(one)) * share
+	const turn = ((hueOf(other) - hueOf(one) + 540) % 360) - 180
+	const angle = ((hueOf(one) + turn * share) * Math.PI) / 180
+	return toHex(
+		fromLab([lightness, chroma * Math.cos(angle), chroma * Math.sin(angle)]),
+	)
+}
+
+const { yellow, orange, red, green } = chromata.true
+
+/**
+ * What a warning is made from. It is a quarter tone, halfway between the
+ * colorclock's yellow and its orange, and so is further from red than orange
+ * is. It stands clear of the accent, too: beside a yellow or a gold one it is
+ * the orange, and beside an orange one it is most of the way to the yellow,
+ * though not all, as that is olive by day and lemon at night.
+ */
+export const WARNINGS = {
+	amber: between(orange.hex, yellow.hex, 0.5),
+	orange: orange.hex,
+	yellower: between(orange.hex, yellow.hex, 0.75),
+} as const
+
+/** Which warning goes with an accent. */
+export function warningBeside(accent: AccentName): keyof typeof WARNINGS {
+	if (accent === `yellow` || accent === `citrinitas`) return `orange`
+	return accent === `orange` ? `yellower` : `amber`
+}
+
+/**
+ * What the signals are made from, in no light at all. Danger is red, and an
+ * error is one kind of danger.
+ */
+export const SIGNALS = {
+	danger: red.hex,
+	warning: WARNINGS.amber,
+	success: green.hex,
+} as const
 
 /**
  * A color that says how something went, cast. It is in the light of its

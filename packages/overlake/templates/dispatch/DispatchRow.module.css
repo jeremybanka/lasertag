@@ -84,7 +84,7 @@ dispatch-row.class {
 
 		&[data-mark="alarm"] {
 			width: calc(12 * var(--rpx));
-			background: var(--color-error);
+			background: var(--color-danger);
 		}
 	}
 

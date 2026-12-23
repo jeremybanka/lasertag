@@ -33,7 +33,14 @@ import {
 	inkOf,
 } from "./accents.ts"
 import type { Grade } from "./cast.ts"
-import { cast, castSignal, gradeOf } from "./cast.ts"
+import {
+	cast,
+	castSignal,
+	gradeOf,
+	SIGNALS,
+	warningBeside,
+	WARNINGS,
+} from "./cast.ts"
 import {
 	blend,
 	chromaOf,
@@ -294,16 +301,27 @@ function castTokens(name: string, page: string): string[] {
 	)
 }
 
+const ERROR_IS_DANGER = `--color-error: var(--color-danger);`
+
 /**
- * Error, warning and success: red, orange and green in this sky's light (see
- * `castSignal`), and then as near that as reads on this page as text does.
+ * Danger, warning and success in this sky's light (see `SIGNALS` and
+ * `castSignal`), and then as near that as reads on this page as text does. An
+ * error is a kind of danger, so it has the same color under its own name. Of
+ * the warnings, `accents.css` picks the one that stands clear of the accent.
  */
 function signalTokens(name: string, page: string): string[] {
 	const grade = gradeNamed(name)
-	return ([`error`, `warning`, `success`] as const).map((signal, at) => {
-		const hue = ([`red`, `orange`, `green`] as const)[at] ?? `red`
-		return `--color-${signal}: ${legible(castSignal(table.true[hue].hex, grade), page, TEXT_CONTRAST)};`
-	})
+	const read = (hex: string): string =>
+		legible(castSignal(hex, grade), page, TEXT_CONTRAST)
+	return [
+		...Object.entries(SIGNALS).map(
+			([signal, hex]) => `--color-${signal}: ${read(hex)};`,
+		),
+		ERROR_IS_DANGER,
+		...Object.entries(WARNINGS).map(
+			([warning, hex]) => `--warning-${warning}: ${read(hex)};`,
+		),
+	]
 }
 
 /**
@@ -436,9 +454,12 @@ function skyFade(): string[] {
 	const colors = paletteTokens(PALETTES[DEFAULT_SKY.dark], DEFAULT_SKY.dark)
 		.map((token) => /^(--[\w-]+): (.+);$/.exec(token))
 		.filter((match): match is RegExpExecArray => match !== null)
+		// One that is another by a second name follows it, already fading.
+		.filter((match) => !/^var\(--[\w-]+\)$/.test(match[2] as string))
 		.map((match) => match[1] as string)
-		// An accent fades as `--color-accent` does, once it has been picked.
-		.filter((name) => !/^--(accent|grain|seal)-/.test(name))
+		// An accent fades as `--color-accent` does, once it has been picked, and
+		// a warning as `--color-warning` does.
+		.filter((name) => !/^--(accent|grain|seal|warning)-/.test(name))
 	const lines: string[] = []
 	for (const name of colors) {
 		lines.push(
@@ -504,11 +525,15 @@ function defaultSky(): string[] {
 function palettesCss(): string {
 	const lines: string[] = [
 		HEADER,
-		`/* Error, warning and success where no palette is set. Each palette has its own. */`,
+		`/* Danger, warning and success where no palette is set. Each palette has its own. */`,
 		`:root {`,
-		`\t--color-error: var(--chroma-red);`,
-		`\t--color-warning: var(--chroma-orange);`,
-		`\t--color-success: var(--chroma-green);`,
+		`\t--color-danger: ${SIGNALS.danger};`,
+		`\t--color-warning: ${SIGNALS.warning};`,
+		`\t--color-success: ${SIGNALS.success};`,
+		`\t${ERROR_IS_DANGER}`,
+		...Object.entries(WARNINGS).map(
+			([warning, hex]) => `\t--warning-${warning}: ${hex};`,
+		),
 		`}`,
 		``,
 	]
@@ -547,6 +572,7 @@ function accentsCss(): string {
 			`\t--color-on-accent: var(--bg-color);`,
 			`\t--color-fill: var(--accent-${name}-fill);`,
 			`\t--color-on-fill: var(${inks[inkOf(name)]});`,
+			`\t--color-warning: var(--warning-${warningBeside(name)});`,
 			`}`,
 			``,
 		)

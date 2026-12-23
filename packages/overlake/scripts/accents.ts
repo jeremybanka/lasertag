@@ -33,7 +33,7 @@ function oklch(lightness: number, chroma: number, hue: number): string {
 
 /**
  * Pink, held down: well round from red toward magenta, and with a little over
- * half the color the colorclock's has. An accent must never read as an error,
+ * half the color the colorclock's has. An accent must never read as danger,
  * and this is the one that could. No other hue needs its color held.
  */
 const PINK = oklch(0.6, 0.141, 350)
