@@ -740,13 +740,23 @@ pixel, or whatever `--pixel` says.
 #### Sigils (experimental)
 
 `SigilMark` draws a sigil, a square mark, from a name:
-`<SigilMark name="sheet 14" />` is always the same one. It is a picture of an
+`<SigilMark name="sheet 14" />` is always the same one. Capitals do not count,
+and any number of spaces is one, so `John  SMITH` is drawn from `john smith`;
+`condensedName` says what a name comes to. It is a picture of an
 id, for telling documents and people without photos apart at a glance. It is
 not for places, devices or days. It means nothing, so it is never an
 application's icon or a button's. A name is drawn one way,
 on eleven cells, at every size and in every component, so that a sigil learned
 in a list is known on a page. Two people can still share one, though rarely,
 so it proves nothing either. In a list give it 22 pixels, which is two to a cell.
+
+A sigil is its name, and nothing else is behind it. Someone may still have it
+drawn from an alias, their own or one a friend gave them: `SigilName`,
+`ContactAvatar` and a desk list's rows take an `alias` beside the name, and
+for `SigilMark` or a tile's `sign` give the alias as the name. When a name is
+saved over, `renamed(person, name)` keeps the old one as the alias, so nobody
+loses the sigil they look for. `SigilAlias`, beside the field, says so and
+offers the new one. Drop the alias in its `onAccept`.
 
 For a reversible mark, supply `uuid` or binary `bits` to `SigilMark` instead
 of a name. These encode public identifiers. Anyone with the intact grid

@@ -1,36 +1,38 @@
 import type { SpaElement } from "@atom.io/spa"
 import { useGetter, useSetter } from "@atom.io/spa"
 
+import { condensedName } from "../src/sigil-alias.ts"
 import { SigilMark } from "../src/SigilMark.tsx"
 import { TextBox } from "../src/TextBox.tsx"
 import css from "./SigilTry.module.css"
 import { draftAtoms } from "./plate-state.ts"
+import { FIRST_NAME, SIGIL_DRAFT, useDrawnName } from "./sigil-draft.ts"
 import { SigilLine } from "./SigilLine.tsx"
-
-const KEY = `sigil`
-const FIRST = `Ana Ferreira`
 
 /** A field, and the sigil of whatever is written in it. */
 export function SigilTry(): SpaElement {
-	const getName = useGetter(draftAtoms, KEY)
-	const setName = useSetter(draftAtoms, KEY)
-	setName(FIRST)
+	const getDraft = useGetter(draftAtoms, SIGIL_DRAFT)
+	const setDraft = useSetter(draftAtoms, SIGIL_DRAFT)
+	const drawnName = useDrawnName()
+	setDraft(FIRST_NAME)
 	return (
 		<sigil-try class={css.class}>
 			<TextBox
 				header="A name"
-				value={getName()}
+				value={getDraft()}
+				placeholder={FIRST_NAME}
+				description={`Drawn from “${condensedName(drawnName())}”.`}
 				onInput={(name) => {
-					setName(name)
+					setDraft(name)
 				}}
 			/>
 			<SigilLine>
-				<SigilMark name={getName()} width="22px" />
-				<SigilMark name={getName()} width="55px" />
+				<SigilMark name={drawnName()} width="22px" />
+				<SigilMark name={drawnName()} width="55px" />
 				<SigilMark
-					name={getName()}
+					name={drawnName()}
 					width="110px"
-					label={`the sigil of ${getName()}`}
+					label={`the sigil of ${drawnName()}`}
 				/>
 			</SigilLine>
 		</sigil-try>

@@ -1,21 +1,21 @@
 import type { SpaElement } from "@atom.io/spa"
 
 import { SigilMark } from "../src/SigilMark.tsx"
+import { useDrawnName } from "./sigil-draft.ts"
+import { SigilCells } from "./SigilCells.tsx"
 import css from "./SigilParts.module.css"
 import { SigilLine } from "./SigilLine.tsx"
-
-const NAME = `Ana Ferreira`
 
 const PARTS = [
 	{
 		of: `cells`,
 		name: `eleven cells`,
-		says: `To each side, for every name and at every size. Fewer, and people begin to share one. More, and a row of a list has no room for it.`,
+		says: `To each side, so 121, for every name and at every size. Fewer, and people begin to share one. More, and a row of a list has no room for it.`,
 	},
 	{
-		of: `eighth`,
-		name: `one eighth`,
-		says: `Only this much is drawn from the name. The rest is that eighth in a mirror, seven times, so a sigil has no top and no wrong way round.`,
+		of: `deciding`,
+		name: `twenty-one of them`,
+		says: `Only the colored ones are taken from the name. The paler of them are empty, and say as much as the full ones. The other hundred are the same cells in a mirror, so a sigil has no top and no wrong way round.`,
 	},
 	{
 		of: `color`,
@@ -29,14 +29,18 @@ const PARTS = [
 	},
 ] as const
 
-/** What a sigil is made of: four drawings, and a few words under each. */
+/**
+ * What a sigil is made of: four drawings, of the name
+ * that is written at the top of the page, and a few words under each.
+ */
 export function SigilParts(): SpaElement {
+	const drawnName = useDrawnName()
 	const draw = (of: (typeof PARTS)[number][`of`]) => {
 		if (of === `color`) {
 			return (
 				<SigilLine>
-					<SigilMark name={NAME} width="55px" />
-					<SigilMark name={NAME} width="55px" hue="green" />
+					<SigilMark name={drawnName()} width="55px" />
+					<SigilMark name={drawnName()} width="55px" hue="green" />
 				</SigilLine>
 			)
 		}
@@ -44,21 +48,12 @@ export function SigilParts(): SpaElement {
 			return (
 				<SigilLine>
 					{[22, 33, 55].map((size) => (
-						<SigilMark key={size} name={NAME} width={`${size}px`} />
+						<SigilMark key={size} name={drawnName()} width={`${size}px`} />
 					))}
 				</SigilLine>
 			)
 		}
-		return (
-			<part-square data-of={of}>
-				<SigilMark
-					name={NAME}
-					width="110px"
-					strength={of === `eighth` ? 0.25 : 1}
-				/>
-				{of === `eighth` ? <SigilMark name={NAME} width="110px" /> : null}
-			</part-square>
-		)
+		return <SigilCells name={drawnName()} deciding={of === `deciding`} />
 	}
 	return (
 		<sigil-parts class={css.class}>

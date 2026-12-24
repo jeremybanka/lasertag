@@ -18,6 +18,8 @@ export type DeskLine = {
 	unread?: boolean
 	/** Whether `primary` is someone, who then has a seal beside the name. */
 	someone?: boolean
+	/** What their sigil is drawn from, if it is not `primary`. */
+	alias?: string | undefined
 }
 
 /** A line, and which record it is of. */

@@ -8,8 +8,6 @@ export type Rule = {
 	says: string
 	/** Where overlake does not keep it yet. */
 	gap?: string
-	/** What nobody has decided, where the rule is only proposed. */
-	open?: string
 }
 
 export type Chapter = {
@@ -350,7 +348,6 @@ const OUTLINE = [
 			{
 				id: `alone`,
 				says: `It may stand alone only where its name is one press away.`,
-				open: `Dispatch does this already. Nobody had said whether it may.`,
 			},
 			{ id: `column`, says: `Down a list, sigils stand in one column.` },
 			{
@@ -362,9 +359,13 @@ const OUTLINE = [
 				says: `A photograph takes its place.`,
 			},
 			{
+				id: `alias`,
+				says: `A sigil is drawn from a name, or from an alias.`,
+			},
+			{
 				id: `renamed`,
-				says: `When a name changes, the sigil stays.`,
-				open: `The templates draw every sigil from the name, so theirs would change.`,
+				says: `When a name changes, the old one stays as the alias.`,
+				gap: `No template can change a person’s name yet.`,
 			},
 			{
 				id: `waiting`,

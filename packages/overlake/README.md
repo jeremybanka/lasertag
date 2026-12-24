@@ -312,7 +312,7 @@ orange and green are left out, being danger, near to a pest, and success.
 | Data                             | `DataTable`, `DataChart`                                                                                                                                                                                                                                                                          |
 | An application (`overlake/desk`) | `DeskFrame`, `FrameColumn`, `LedgerTable`, `RecordSheet`, `FilterLine`, `SigilName`                                                                                                                                                                                                               |
 | Desk (`overlake/desk`)           | `DeskWorld`, `FormSheet`, `FormColumn`, `FormRow`, `FormPair`, `FormButton`, `FormCheck`, `FormChoice`, `FormDate`, `FormField`, `FormNumber`, `FormPicker`, `FormSlider`, `FormSwitch`, `DeskFold`, `DeskMessage`, `JumpList`, `HintPlate`, `KeyFan`                                             |
-| Experimental                     | `NoiseGrain`, `PageGround`, `SkyPicture`, `SkyWindow`, `SkyLight`, `ContourBackdrop`, `SigilMark`, `CrossMarks`                                                                                                                                                                                   |
+| Experimental                     | `NoiseGrain`, `PageGround`, `SkyPicture`, `SkyWindow`, `SkyLight`, `ContourBackdrop`, `SigilMark`, `SigilAlias`, `CrossMarks`                                                                                                                                                                     |
 
 ## Bundle size
 
@@ -326,16 +326,16 @@ Sizes are exact minified and level-9 gzip JavaScript byte counts. Declarations, 
 
 | Import                 | Minified JS |  Gzip JS |
 | ---------------------- | ----------: | -------: |
-| `overlake`             |   168,435 B | 63,870 B |
-| `overlake/desk`        |   168,381 B | 65,467 B |
+| `overlake`             |   169,172 B | 64,152 B |
+| `overlake/desk`        |   168,508 B | 65,522 B |
 | `overlake/foundations` |    24,145 B |  9,137 B |
 
 ### Usage examples
 
 | Recipe       | Entry                       | Minified JS |  Gzip JS |
 | ------------ | --------------------------- | ----------: | -------: |
-| start screen | `examples/start-screen.tsx` |    79,522 B | 32,204 B |
-| a desk       | `examples/music-desk.tsx`   |   117,535 B | 47,319 B |
+| start screen | `examples/start-screen.tsx` |    79,686 B | 32,274 B |
+| a desk       | `examples/music-desk.tsx`   |   117,653 B | 47,384 B |
 
 Report maintained with [tonnage](https://github.com/jeremybanka/tonnage).
 
@@ -787,13 +787,23 @@ pixel, or whatever `--pixel` says.
 #### Sigils (experimental)
 
 `SigilMark` draws a sigil, a square mark, from a name:
-`<SigilMark name="sheet 14" />` is always the same one. It is a picture of an
+`<SigilMark name="sheet 14" />` is always the same one. Capitals do not count,
+and any number of spaces is one, so `John  SMITH` is drawn from `john smith`;
+`condensedName` says what a name comes to. It is a picture of an
 id, for telling documents and people without photos apart at a glance. It is
 not for places, devices or days. It means nothing, so it is never an
 application's icon or a button's. A name is drawn one way,
 on eleven cells, at every size and in every component, so that a sigil learned
 in a list is known on a page. Two people can still share one, though rarely,
 so it proves nothing either. In a list give it 22 pixels, which is two to a cell.
+
+A sigil is its name, and nothing else is behind it. Someone may still have it
+drawn from an alias, their own or one a friend gave them: `SigilName`,
+`ContactAvatar` and a desk list's rows take an `alias` beside the name, and
+for `SigilMark` or a tile's `sign` give the alias as the name. When a name is
+saved over, `renamed(person, name)` keeps the old one as the alias, so nobody
+loses the sigil they look for. `SigilAlias`, beside the field, says so and
+offers the new one. Drop the alias in its `onAccept`.
 
 For a reversible mark, supply `uuid` or binary `bits` to `SigilMark` instead
 of a name. These encode public identifiers. Anyone with the intact grid
@@ -1117,7 +1127,7 @@ How it behaves:
 
 ## What the evaluation found
 
-**It works.** The package exports 80 components, one CSS Module
+**It works.** The package exports 81 components, one CSS Module
 each, and `lasertag check` reports no dead CSS.
 
 What Lasertag made easier:

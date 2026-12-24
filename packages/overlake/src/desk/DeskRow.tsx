@@ -49,7 +49,7 @@ export function DeskRow(props: {
 			{props.row.someone ? (
 				<row-seal>
 					<SigilMark
-						name={props.row.primary}
+						name={props.row.alias ?? props.row.primary}
 						look="ink"
 						width="100%"
 						strength={0.65}

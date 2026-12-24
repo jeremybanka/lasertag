@@ -6,6 +6,7 @@ import { SigilMark } from "../src/SigilMark.tsx"
 import { sigilSeed } from "../src/sigils.ts"
 import { TextBlock } from "../src/TextBlock.tsx"
 import { FACES } from "../stories/pictures.ts"
+import { SigilRename } from "../stories/SigilRename.tsx"
 import { BookNote } from "./BookNote.tsx"
 import { ButtonLine } from "./ButtonLine.tsx"
 import type { ChapterText } from "./chapters.ts"
@@ -24,6 +25,10 @@ const LETTERS = [
 	{ text: `Ana Ferreira`, sigil: `Ana Ferreira`, tail: `08:55` },
 	{ text: `Bartholomew Okafor`, sigil: `Bartholomew Okafor`, tail: `08:30` },
 ]
+const KOFI = [
+	{ text: `Lin Wei`, sigil: `Lin Wei`, tail: `09:12` },
+	{ text: `Kofi Mensah`, sigil: `Kingfisher`, tail: `08:30` },
+]
 const ALONE = [
 	{ sigil: `Ana Ferreira`, text: `The last changes` },
 	{ sigil: `Lin Wei`, text: `A photo from the quay` },
@@ -39,7 +44,7 @@ export const SIGILS: ChapterText<`sigils`> = {
 		<>
 			<BookNote
 				title="see one"
-				text="Write a name, and this is its sigil. Change one letter and it is another. Nothing is looked up or kept: the drawing is worked out from the letters."
+				text="Write a name, and this is its sigil. Change one letter and it is another. Capitals and extra spaces make no difference. Nothing is looked up or kept: the drawing is worked out from the letters."
 			>
 				<SigilTry />
 			</BookNote>
@@ -57,6 +62,7 @@ export const SIGILS: ChapterText<`sigils`> = {
 		same: {
 			why: [
 				`A sigil is worth something only once it has been learned, and it is learned by being the same each time. If a bigger one were drawn with more in it, somebody who knew it from a list would not know it on a page.`,
+				`People do not write a name the same way each time, so capitals do not count, and any number of spaces is one. John Smith and JOHN  SMITH are both drawn from “john smith”.`,
 			],
 			well: {
 				see: `Three sizes of one drawing.`,
@@ -230,21 +236,39 @@ export const SIGILS: ChapterText<`sigils`> = {
 			except: `On a tile whose picture is not of the person, their sigil is small and white in an upper corner. In a list of 22 pixels a row, everyone has a sigil, since a face is too small to know.`,
 			kept: `ContactAvatar shows one or the other. Nobody is cut down to initials.`,
 		},
-		renamed: {
+		alias: {
 			why: [
-				`People marry, and correct a spelling, and take the name they should have had. To everyone who works with them they are the same person, and the sigil is how they are found.`,
-				`So draw it from something that does not change, such as the number they have in your records, and never from a name they have left. Anyone who guessed the old name could draw it and see that it matched.`,
+				`A sigil is a name, drawn. There is no number behind it and nothing to look up, so anybody can say what it is of. Sometimes another name is the better one to draw: a nickname, or whatever you have always called a friend. That is an alias, and anyone may choose one.`,
+				`Nothing else changes. The name is still what is written, and read aloud.`,
 			],
 			well: {
-				see: `May and June. The name is new, and Ana is still where everybody looks.`,
+				see: `Kofi’s alias is “Kingfisher”. The list and the letter both draw that.`,
 				draw: () => (
-					<SigilRows
-						rows={[
-							{ text: `Ana Ferreira`, sigil: `person 1187`, tail: `May` },
-							{ text: `Ana Lindqvist`, sigil: `person 1187`, tail: `June` },
-						]}
-					/>
+					<>
+						<SigilRows rows={KOFI} />
+						<SigilName name="Kofi Mensah" alias="Kingfisher" />
+					</>
 				),
+			},
+			badly: {
+				see: `The letter does not know the alias, so Kofi has two sigils.`,
+				draw: () => (
+					<>
+						<SigilRows rows={KOFI} />
+						<SigilName name="Kofi Mensah" />
+					</>
+				),
+			},
+			kept: `Whatever draws a sigil beside a name takes an alias: SigilName, ContactAvatar and the rows of a desk list.`,
+		},
+		renamed: {
+			why: [
+				`People marry, and correct a spelling, and take the name they should have had. If the sigil changed in the same moment, everyone who looks for it would lose them.`,
+				`So the old name becomes the alias by itself. Where the name was changed, and nowhere else, a quiet line offers the new sigil. It can wait for as long as they like. It is no chore, so it is never yellow, never counted, and does not follow anyone about.`,
+			],
+			well: {
+				see: `Try it. Save another name, and the sigil stays until you ask for the new one.`,
+				draw: () => <SigilRename />,
 			},
 			badly: {
 				see: `In June there is somebody new, and Ana is gone.`,
@@ -257,8 +281,8 @@ export const SIGILS: ChapterText<`sigils`> = {
 					/>
 				),
 			},
-			except: `With only a name to go by, a new name is a new sigil.`,
-			kept: `SigilMark draws from any text it is given as a name. Give what it is to be called as its label.`,
+			except: `A new name that differs only in capitals or spaces has the same sigil, so nothing is kept and nothing offered.`,
+			kept: `renamed keeps the old name, and SigilAlias makes the offer. To take the new sigil is to forget the old name.`,
 		},
 		waiting: {
 			why: [

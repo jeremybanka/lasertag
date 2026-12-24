@@ -1,6 +1,7 @@
 import type { DitherPattern } from "./dither.ts"
 import { ditherPath } from "./dither.ts"
 import { clamp, hash, noise, smooth } from "./random.ts"
+import { condensedName } from "./sigil-alias.ts"
 
 /**
  * Sigils: square signs, drawn by diffusion, somewhere between a wheel cut
@@ -279,13 +280,14 @@ export function sigilPath(options: SigilOptions, size: number): string {
 }
 
 /**
- * The seed for a name, or an id: the same text is always the same sigil. Two
+ * The seed for a name, or an id: the same text is always the same sigil,
+ * whatever its capitals and however many spaces are in it. Two
  * names can share one, though rarely, so a sigil helps to tell things apart
  * and proves nothing.
  */
 export function sigilSeed(name: string): number {
 	let seed = 2166136261
-	for (const letter of name.normalize()) {
+	for (const letter of condensedName(name)) {
 		seed = Math.imul(seed ^ (letter.codePointAt(0) ?? 0), 16777619)
 	}
 	return seed >>> 0

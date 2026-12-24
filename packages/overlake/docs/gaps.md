@@ -25,7 +25,7 @@ The book is made of rules about behavior, so a thing that is not a behavior has 
 | **Icons**                      | in passing   | a glyph is for a button, a pixel icon is for a margin (code comments)                                              | the one meaning of each, and how to draw another                                       |
 | **The small controls**         | nothing      | stars, count badges, menus and wheels work, and have a story each                                                  | when any of them is the right one                                                      |
 
-**Sigils** were the first of these, and have a page now: chapter 10. Two of its rules are only proposed, and say so. A sigil may stand alone where its name is one press away, and it stays when a name changes.
+**Sigils** were the first of these, and have a page now: chapter 10. A sigil may stand alone where its name is one press away, and when a name changes the old one stays as an alias. No template can change a person’s name yet, so none shows that.
 
 Two things stand out. The first is that the most recognizable parts of overlake, its windows and its tiles, are the least discussed. The second is that much of the middle column was settled long ago and never reached the book, so it needs writing and not deciding.
 

@@ -46,3 +46,26 @@ test(`it is whole, and holds still, for whoever asks for less motion`, async ({
 		.not.toContain(`M0 0Z`)
 	expect((await watch(page, 900)).length).toBe(1)
 })
+
+test(`a new name keeps its sigil until the new one is asked for`, async ({
+	page,
+}) => {
+	await page.goto(
+		`/iframe.html?id=lists--sigil-with-alias&viewMode=story&globals=skyShows:off;grain:off`,
+	)
+	const sigil = page.locator(`sigil-name sigil-mark`)
+	const shape = () =>
+		sigil.evaluate((mark) => mark.style.getPropertyValue(`--sigil-cut`))
+	await expect.poll(shape).not.toContain(`M0 0Z`)
+	const before = await shape()
+
+	await page.getByRole(`textbox`, { name: `Name` }).fill(`Ana Holm`)
+	await page.getByRole(`button`, { name: `save` }).click()
+	await expect(page.locator(`sigil-name`)).toContainText(`Ana Holm`)
+	expect(await shape()).toBe(before)
+
+	const offer = page.getByRole(`button`, { name: `new sigil` })
+	await offer.click()
+	await expect(offer).toHaveCount(0)
+	await expect.poll(shape).not.toBe(before)
+})

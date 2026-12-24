@@ -77,7 +77,8 @@ const secondsTo = (poured: number): number =>
  * A sigil: a square sign made from a name, for telling things apart at a
  * glance. Experimental.
  *
- * It is a picture of an id. The same `name` is always the same sign, and it
+ * It is a picture of an id. The same `name` is always the same sign, whatever
+ * its capitals and spaces. Give an alias as the `name` where there is one. It
  * is for people without photos and for documents, not for places, devices
  * or days. It means
  * nothing, so do not use it where an icon would say what something does.
