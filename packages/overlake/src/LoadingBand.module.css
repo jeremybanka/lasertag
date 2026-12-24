@@ -1,0 +1,25 @@
+/*
+ * Five cells high. It is faint in either state, since it is large and always
+ * there. What draws it takes its color from here, whenever that changes.
+ */
+loading-band.class {
+	position: relative;
+	display: block;
+	height: calc(37.5 * var(--rpx));
+	overflow: hidden;
+	color: color-mix(in oklab, transparent, var(--fg-soft-2) 34%);
+	transition: color 1400ms var(--ease-enter);
+
+	&[data-loading] {
+		color: color-mix(in oklab, transparent, var(--color-fill) 45%);
+		transition-duration: 420ms;
+	}
+
+	> canvas {
+		position: absolute;
+		inset: 0;
+		display: block;
+		width: 100%;
+		height: 100%;
+	}
+}

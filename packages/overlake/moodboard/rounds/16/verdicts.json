@@ -1,0 +1,91 @@
+{
+	"savedAt": 1798096903242,
+	"current": "set-all",
+	"swapped": false,
+	"answers": {
+		"flat-cut": {
+			"verdict": "like",
+			"note": "",
+			"settings": {
+				"condition": "rain",
+				"daypart": "day",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"flat-globe": {
+			"verdict": "dislike",
+			"note": "Oh, I meant the opposite, like stretched at the edges. to become super massive. I don't think this is the best loader for it though.",
+			"settings": {
+				"condition": "clear",
+				"daypart": "dusk",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"flat-bulge": {
+			"verdict": "dislike",
+			"note": "No. I don't want it to be a line.",
+			"settings": {
+				"condition": "clear",
+				"daypart": "day",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"flat-crosses": {
+			"verdict": "dislike",
+			"note": "",
+			"settings": {
+				"condition": "clear",
+				"daypart": "night",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"switch-meet": {
+			"verdict": "like",
+			"note": "Yep.",
+			"settings": {
+				"condition": "clear",
+				"daypart": "dusk",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"switch-cross": {
+			"verdict": "like",
+			"note": "The cross is better",
+			"settings": {
+				"condition": "cloudy",
+				"daypart": "day",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"set-all": {
+			"verdict": "like",
+			"note": "",
+			"settings": {
+				"condition": "rain",
+				"daypart": "day",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		}
+	}
+}

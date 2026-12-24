@@ -46,6 +46,9 @@ const GROUPS: Readonly<Record<string, readonly string[]>> = {
 	],
 	Feedback: [
 		`ProgressBar`,
+		`LoadingBand`,
+		`LoadingMark`,
+		`ReconnectMark`,
 		`LoadingText`,
 		`MessageBox`,
 		`ToastBanner`,

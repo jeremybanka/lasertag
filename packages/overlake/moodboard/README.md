@@ -4,20 +4,18 @@ Run `pnpm moodboard` from `packages/overlake` to open the current survey on
 port 6010. Press **V** for yes, **C** for no, **Enter** for a note, or the
 arrow keys to browse. **H** shows the whole screen. **O** opens the overview
 with the shortlists, original presentations and a way to copy the results.
-**?** shows all the keys. The first fifteen rounds have been judged and accept no
+**?** shows all the keys. All sixteen rounds have been judged and accept no
 answers.
 
 ## Round sixteen
 
-Seven cards on what round fifteen left open. The stretched sigil is cut down
-from whatever it has become when loading ends, and runs along the top of the
-page from edge to edge. Three others are seen through one fisheye as wide as
-the page, which rises as loading starts. Two are small changes to the chosen
-toggle, and on those **Space** shows it as it was chosen. The last card has
-the whole set on one page.
-
-The samples are built from `rounds/16/sample` to `rounds/16/sample.html` with
-`vp build --config moodboard/sample.vite.config.ts`.
+Seven cards on what round fifteen left open. The stretched sigil, cut down
+from whatever it had become when loading ended, was chosen, and so were both
+changes to the toggle: corners that join when it is on, and the loaders' cross
+in it when it is off. A fisheye as wide as the page was not. What was chosen
+is in the library now: `ToggleSwitch` and `FormSwitch`, `LoadingMark`,
+`ReconnectMark`, `LoadingBand`, and the five crosses of `ProgressBar`. The
+source of the samples is in the history of this folder.
 
 ## Round fifteen
 

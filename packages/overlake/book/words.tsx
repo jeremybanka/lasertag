@@ -198,7 +198,7 @@ export const WORDS: ChapterText<`words`> = {
 		working: {
 			why: [
 				`Someone who is waiting has two questions: is it still going, and what is it doing? A verb in -ing answers both: downloading, sending, connecting. When it stops, the word changes, so that a bar standing still is not taken for a slow one.`,
-				`Use the plainest words there are. If the five dots say enough by themselves, there is no need for any.`,
+				`Use the plainest words there are. If a loader says enough by itself, there is no need for any.`,
 			],
 			well: {
 				see: `One is under way and one has stopped. The words say which, and what each was doing.`,

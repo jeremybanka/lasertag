@@ -8,12 +8,15 @@ import {
 	StatusBarDemo,
 	ToastDemo,
 } from "./Feedback.demo.tsx"
+import { LoadersDemo, ReconnectDemo } from "./Loaders.demo.tsx"
 import { stage } from "./SpaStage.ts"
 
 const meta: Meta = { title: "Feedback" }
 export default meta
 
 export const ProgressBars = stage(Progress)
+export const Loaders = stage(LoadersDemo)
+export const Connection = stage(ReconnectDemo)
 export const LoadingTexts = stage(LoadingTextDemo)
 export const StatusBars = stage(StatusBarDemo)
 export const MessageBoxes = stage(MessageBoxDemo)

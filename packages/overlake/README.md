@@ -266,7 +266,8 @@ to go to are outlined, as buttons are, and the one the list is at is filled.
 with the clock at its right. The signal, network, Wi-Fi and battery stay out
 of sight until it is tapped, then slide in for eight seconds; `pinned` keeps
 them out. With `progress` it is also the progress indicator, a line of
-text with the five dots, or a thin bar for a known share, along its top. It
+text with a small mark turning beside it, or a thin bar for a known share
+along its top. It
 keeps the local time itself unless it is given a `time`.
 
 `PivotView` takes `locked` to hold it on the item it is showing, as a pivot
@@ -307,7 +308,7 @@ orange and green are left out, being danger, near to a pest, and success.
 | Tiles                            | `StartTile`, `LiveTile`, `TileGrid`                                                                                                                                                                                                                                                               |
 | Navigation                       | `TurnstileView`, `FeatherGroup`, `PivotView`, `PanoramaView`, `PanoramaItem`, `AppBar`, `StatusBar`                                                                                                                                                                                               |
 | Controls                         | `PushButton`, `IconButton`, `LinkButton`, `TextBox`, `AutoCompleteBox`, `CheckBox`, `RadioButton`, `ToggleSwitch`, `RangeSlider`, `StarRating`, `ListPicker`, `DatePicker`, `TimePicker`, `TimeSpanPicker`, `RecurringDaysPicker`, `LoopingSelector`, `AccentPicker`, `PickerField`, `PickerPage` |
-| Feedback                         | `ProgressBar`, `LoadingText`, `MessageBox`, `ToastBanner`, `ContextMenu`                                                                                                                                                                                                                          |
+| Feedback                         | `ProgressBar`, `LoadingBand`, `LoadingMark`, `ReconnectMark`, `LoadingText`, `MessageBox`, `ToastBanner`, `ContextMenu`                                                                                                                                                                           |
 | Lists                            | `ListRow`, `LongList`, `MultiselectList`, `GroupHeader`, `ExpanderView`, `CountBadge`, `ContactAvatar`                                                                                                                                                                                            |
 | Data                             | `DataTable`, `DataChart`                                                                                                                                                                                                                                                                          |
 | An application (`overlake/desk`) | `DeskFrame`, `FrameColumn`, `LedgerTable`, `RecordSheet`, `FilterLine`, `SigilName`                                                                                                                                                                                                               |
@@ -326,16 +327,16 @@ Sizes are exact minified and level-9 gzip JavaScript byte counts. Declarations, 
 
 | Import                 | Minified JS |  Gzip JS |
 | ---------------------- | ----------: | -------: |
-| `overlake`             |   173,193 B | 65,839 B |
-| `overlake/desk`        |   172,082 B | 67,079 B |
+| `overlake`             |   183,074 B | 70,080 B |
+| `overlake/desk`        |   176,341 B | 68,918 B |
 | `overlake/foundations` |    24,145 B |  9,137 B |
 
 ### Usage examples
 
 | Recipe       | Entry                       | Minified JS |  Gzip JS |
 | ------------ | --------------------------- | ----------: | -------: |
-| start screen | `examples/start-screen.tsx` |    83,587 B | 33,878 B |
-| a desk       | `examples/music-desk.tsx`   |   121,209 B | 48,894 B |
+| start screen | `examples/start-screen.tsx` |    85,096 B | 34,324 B |
+| a desk       | `examples/music-desk.tsx`   |   122,319 B | 49,264 B |
 
 Report maintained with [tonnage](https://github.com/jeremybanka/tonnage).
 
@@ -367,7 +368,7 @@ shape.
 | Dropdown Menu, Context Menu | `ContextMenu`                                | `trigger="press"` for a dropdown                       |
 | Menubar, Sheet, Drawer      | `AppBar`                                     | four icons and a menu                                  |
 | Accordion, Collapsible      | `ExpanderView`                               |                                                        |
-| Progress, Spinner           | `ProgressBar`                                | five dots when the length is unknown                   |
+| Progress, Spinner           | `ProgressBar`, `LoadingMark`, `LoadingBand`  | each has a resting state, still and grey               |
 | Skeleton                    | `LoadingText`                                | the fallback itself, faint or as bars                  |
 | Avatar                      | `ContactAvatar`                              | square; a picture, or the sigil for the name           |
 | Badge                       | `CountBadge`                                 |                                                        |
@@ -407,7 +408,7 @@ The controls Metro is known for, and where each one is here.
 | Lockable pivot                        | `PivotView` with `locked`                     |
 | Long list with a jump list            | `LongList`                                    |
 | Multiselect list                      | `MultiselectList`                             |
-| Indeterminate progress, the five dots | `ProgressBar`                                 |
+| Indeterminate progress                | `ProgressBar`, as five crosses                |
 | Text box with a hint, count or action | `TextBox`                                     |
 | Rating                                | `StarRating`                                  |
 | Recurring days picker                 | `RecurringDaysPicker`                         |
@@ -1140,7 +1141,7 @@ How it behaves:
 
 ## What the evaluation found
 
-**It works.** The package exports 81 components, one CSS Module
+**It works.** The package exports 84 components, one CSS Module
 each, and `lasertag check` reports no dead CSS.
 
 What Lasertag made easier:

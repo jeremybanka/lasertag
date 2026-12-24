@@ -138,7 +138,7 @@ export function Ridership(): SpaElement {
 			title={TITLE}
 			views={rideViews}
 			said={said()}
-			busy={getStanding() === `asked` ? `loading the report` : undefined}
+			busy={getStanding() === `asked` ? `loading the report` : false}
 			commands={commands()}
 			hints={[
 				turning(`range`),

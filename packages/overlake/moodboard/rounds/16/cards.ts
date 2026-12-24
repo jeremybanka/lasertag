@@ -1,7 +1,8 @@
 import type { Card, Settings } from "../../scene.ts"
 import { mount, sketch } from "./frame.ts"
-import type { FlatName } from "./sample/loaders.ts"
-import type { SwitchName } from "./sample/switches.ts"
+
+type SwitchName = `cross` | `meet`
+type FlatName = `bulge` | `crosses` | `cut` | `globe`
 
 /** What a card shows, and which of its kind. */
 export type Shown =

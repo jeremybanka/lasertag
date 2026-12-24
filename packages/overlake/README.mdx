@@ -253,7 +253,8 @@ to go to are outlined, as buttons are, and the one the list is at is filled.
 with the clock at its right. The signal, network, Wi-Fi and battery stay out
 of sight until it is tapped, then slide in for eight seconds; `pinned` keeps
 them out. With `progress` it is also the progress indicator, a line of
-text with the five dots, or a thin bar for a known share, along its top. It
+text with a small mark turning beside it, or a thin bar for a known share
+along its top. It
 keeps the local time itself unless it is given a `time`.
 
 `PivotView` takes `locked` to hold it on the item it is showing, as a pivot
@@ -320,7 +321,7 @@ shape.
 | Dropdown Menu, Context Menu | `ContextMenu`                                | `trigger="press"` for a dropdown                       |
 | Menubar, Sheet, Drawer      | `AppBar`                                     | four icons and a menu                                  |
 | Accordion, Collapsible      | `ExpanderView`                               |                                                        |
-| Progress, Spinner           | `ProgressBar`                                | five dots when the length is unknown                   |
+| Progress, Spinner           | `ProgressBar`, `LoadingMark`, `LoadingBand`  | each has a resting state, still and grey               |
 | Skeleton                    | `LoadingText`                                | the fallback itself, faint or as bars                  |
 | Avatar                      | `ContactAvatar`                              | square; a picture, or the sigil for the name           |
 | Badge                       | `CountBadge`                                 |                                                        |
@@ -360,7 +361,7 @@ The controls Metro is known for, and where each one is here.
 | Lockable pivot                        | `PivotView` with `locked`                     |
 | Long list with a jump list            | `LongList`                                    |
 | Multiselect list                      | `MultiselectList`                             |
-| Indeterminate progress, the five dots | `ProgressBar`                                 |
+| Indeterminate progress                | `ProgressBar`, as five crosses                |
 | Text box with a hint, count or action | `TextBox`                                     |
 | Rating                                | `StarRating`                                  |
 | Recurring days picker                 | `RecurringDaysPicker`                         |

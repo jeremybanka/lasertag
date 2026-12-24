@@ -1,0 +1,25 @@
+/* The crosses are 16 across, and their strokes never grow. */
+cross-track.class {
+	display: flex;
+	justify-content: space-around;
+	align-items: center;
+	height: calc(22 * var(--rpx));
+
+	> track-cross {
+		display: block;
+		width: calc(16 * var(--rpx));
+		height: calc(16 * var(--rpx));
+		background:
+			linear-gradient(currentcolor 0 0) center / 100% calc(2.5 * var(--rpx))
+			no-repeat,
+			linear-gradient(currentcolor 0 0) center / calc(2.5 * var(--rpx)) 100%
+			no-repeat;
+		color: color-mix(in oklab, var(--bg-color), var(--fg-soft-2) 45%);
+		transition: color 1400ms var(--ease-enter);
+
+		&[data-on] {
+			color: var(--color-fill);
+			transition-duration: 420ms;
+		}
+	}
+}

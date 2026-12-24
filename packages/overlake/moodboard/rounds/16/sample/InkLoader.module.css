@@ -1,8 +1,0 @@
-ink-loader.class {
-	display: block;
-	min-width: 0;
-
-	> canvas {
-		display: block;
-	}
-}

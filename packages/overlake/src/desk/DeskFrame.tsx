@@ -3,7 +3,7 @@ import { onCleanup, onCommit, onMount, useGetter } from "@atom.io/spa"
 
 import { answer, runCommand } from "../foundations/index.ts"
 import { NoiseGrain } from "../NoiseGrain.tsx"
-import { ProgressBar } from "../ProgressBar.tsx"
+import { LoadingBand } from "../LoadingBand.tsx"
 import type { BarAsk, BarChoice, BarCommand, BarHint } from "./command-keys.ts"
 import { useCommands } from "./command-keys.ts"
 import { CommandBar } from "./CommandBar.tsx"
@@ -81,10 +81,12 @@ export function DeskFrame<View extends string>(
 		/** What is in view, said on the bar after the view's name. */
 		said?: Children
 		/**
-		 * What it is waiting for, if it is: `loading the report`. Five dots cross
-		 * the top of the page meanwhile, and the words are read aloud.
+		 * What it is waiting for, if it is: `loading the report`. A `LoadingBand`
+		 * is along the top of the page, and the words are read aloud. Give it
+		 * `false` when it is waiting for nothing, and the band stays, at rest.
+		 * Without it there is no band.
 		 */
-		busy?: string | undefined
+		busy?: string | false | undefined
 		/** How many are picked. */
 		picked?: number
 		/** All it can do, the most particular first. */
@@ -273,7 +275,10 @@ export function DeskFrame<View extends string>(
 			<NoiseGrain />
 			{props.busy === undefined ? null : (
 				<frame-busy>
-					<ProgressBar label={props.busy} />
+					<LoadingBand
+						label={props.busy || `loading`}
+						loading={props.busy !== false}
+					/>
 				</frame-busy>
 			)}
 			<frame-head

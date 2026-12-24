@@ -298,7 +298,7 @@ export const SIGILS: ChapterText<`sigils`> = {
 				see: `Press open. One person was asked for, and four are moving.`,
 				draw: () => <SigilWait all />,
 			},
-			except: `Most waiting has no name. For that there are the five dots.`,
+			except: `Most waiting has no name. For that there are the loaders, which are made from a cross and never look like anybody.`,
 			kept: `The arriving of SigilMark. Its melts is for a name that changes, and is left off in a list, where a row is only given somebody else. For someone who asked for less motion there is neither.`,
 		},
 	},

@@ -50,7 +50,7 @@ In practice:
   without it. Controls respond to being pressed, by inverting or by tilting. A
   mouse is also shown what it is over, by a skylight or a line under
   the words, never by a grey. The skylight opens in the empty part of a control:
-  the box of a check box, the track of a switch that is off, the rest of a
+  the box of a check box, the inside of a switch around its cross, the rest of a
   slider. What is filled with the accent stays filled, with
   the sky in the gap between it and its outline.
 
@@ -423,7 +423,7 @@ out(t) = 1 − in(1 − t)
 | `--ease-out-exponential-5`                            | exponential ease-out, 5    | panorama flick and entrance: 800ms   |
 | `--ease-in-out-exponential-4`                         | exponential ease-in-out, 4 | list picker: 200ms                   |
 | `--ease-in-out-exponential-2`                         | exponential ease-in-out, 2 | the dim behind a context menu: 420ms |
-| `--ease-out-exponential-1`, `--ease-in-exponential-1` | exponent 1                 | progress dots                        |
+| `--ease-out-exponential-1`, `--ease-in-exponential-1` | exponent 1                 | the five dots of the phone           |
 | `--ease-out-quartic`                                  | quartic ease-out           | pivot: 500ms header, 250ms content   |
 | `--ease-out-cubic`                                    | cubic ease-out             | live tiles: 850ms                    |
 | `--ease-out-quadratic`                                | quadratic ease-out         | expander items                       |
@@ -511,10 +511,17 @@ millisecond. Nothing is hidden; it just arrives.
   Nothing appears and nothing moves; the real value takes the place that was held
   for it. `LoadingText` draws both. It is not read aloud, and nothing made up can
   be pressed.
-- **Progress** of unknown length is five dots crossing the top of the page,
-  not a spinner. On the desk, `DeskFrame` has them while it is `busy`. Say what is under
-  way only if the dots do not say enough, and then plainly: "loading", never
-  "one moment".
+- **Progress** of unknown length is drawn from the cross. Along the very top of
+  a page, from edge to edge, it is `LoadingBand`, which `DeskFrame` has while
+  it is `busy`. Across a panel it is the five crosses of `ProgressBar`, and
+  beside a line of text it is `LoadingMark`. One of them is enough for one wait.
+  Say what is under way only if it does not say enough, and then plainly:
+  "loading", never "one moment".
+- **At rest** a loader stays where it is, still and grey, so nothing moves when
+  something begins to load. Color means that it is under way.
+- **A connection** that is lost has `ReconnectMark`. After each try that fails
+  it waits longer: one second, then two, four and eight.
+- **What moves here never bounces.** It starts at once, eases home and stops.
 - **Chrome is not text.** Anything you press, drag or hold, and the marks and
   headers that label it, cannot be selected: a press should tilt the control,
   not highlight its caption. Text you read can be.

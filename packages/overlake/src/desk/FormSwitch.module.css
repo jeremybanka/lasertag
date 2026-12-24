@@ -1,8 +1,4 @@
-/*
- * The phone's switch at half its size: an outlined track with a gap inside
- * it, filled with the accent color when on, and a thumb taller than the
- * track that crosses it in 50ms with no easing.
- */
+/* The phone's switch at half its size, its lines thicker to match. */
 form-switch.class {
 	display: block;
 
@@ -26,73 +22,36 @@ form-switch.class {
 			cursor: inherit;
 		}
 
-		> switch-track {
-			position: relative;
-			isolation: isolate;
+		--switch-size: calc(30 * var(--rpx));
+		--switch-stroke: 4.2px;
+		--switch-cross: 4%;
+
+		> switch-body {
 			display: block;
 			flex: none;
-			width: calc(48 * var(--rpx));
-			height: calc(20 * var(--rpx));
-			margin: 0 calc(3 * var(--rpx));
-			border: var(--stroke) solid var(--fg-color);
-
-			/* The fill, with a gap between it and the outline. */
-			&::before {
-				content: "";
-				position: absolute;
-				inset: calc(2 * var(--rpx));
-			}
-
-			> switch-thumb {
-				position: absolute;
-				top: calc(-2 * var(--rpx) - var(--stroke));
-				left: calc(-3 * var(--rpx) - var(--stroke));
-				width: calc(18 * var(--rpx));
-				height: calc(24 * var(--rpx));
-				border: solid var(--bg-color);
-				border-width: 0 calc(3 * var(--rpx));
-				background: var(--fg-color);
-				background-clip: padding-box;
-				transition: transform 50ms linear;
-			}
 		}
 
-		/* Under a pointer it opens onto the sky, but for the fill. */
+		&:has(> input:checked) {
+			--switch-on: 1;
+		}
+
+		/* Under a pointer it opens onto the sky, but for what is filled. */
 		@media (hover: hover) {
-			&:hover > input:enabled + switch-track {
-				background: var(--sky-window-ground, var(--bg-soft-3));
+			&:hover:has(> input:enabled) {
+				--switch-ground: var(--sky-window-ground, var(--bg-soft-3));
 			}
 		}
 
-		> input:checked + switch-track {
-			&::before {
-				background: var(--color-fill);
-			}
-
-			> switch-thumb {
-				transform: translateX(calc(36 * var(--rpx) + var(--stroke) * 2));
-			}
-		}
-
-		/* The phone's ring, set off from the track. */
-		> input:focus-visible + switch-track {
+		> input:focus-visible + switch-body {
 			outline: var(--stroke) solid var(--color-accent);
-			outline-offset: calc(var(--stroke) + 2 * var(--rpx));
+			outline-offset: 0;
 		}
 
 		&:has(> input:disabled) {
 			cursor: default;
 
-			> switch-track {
-				border-color: var(--fg-faint);
-
-				&::before {
-					background: none;
-				}
-
-				> switch-thumb {
-					background-color: var(--fg-faint);
-				}
+			> switch-body {
+				opacity: 0.3;
 			}
 
 			> b {

@@ -57,7 +57,11 @@ desk-frame.class {
 		top: calc(env(safe-area-inset-top, 0px) + 4 * var(--rpx));
 		right: 0;
 		left: 0;
-		animation: busy 150ms 300ms backwards;
+	}
+
+	/* The band has a place of its own, over the title. */
+	> frame-busy + frame-head {
+		margin-top: calc(41.5 * var(--rpx));
 	}
 
 	> frame-head {
@@ -187,11 +191,5 @@ desk-frame.class {
 		position: relative;
 		z-index: 3;
 		display: block;
-	}
-}
-
-@keyframes busy {
-	from {
-		opacity: 0;
 	}
 }
