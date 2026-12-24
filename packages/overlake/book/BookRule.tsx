@@ -18,7 +18,6 @@ export function BookRule(props: {
 				[`except`, props.text.except],
 				[`kept by`, props.text.kept],
 				[`not yet`, props.rule.gap],
-				[`undecided`, props.rule.open],
 			] as [string, string | undefined][]
 		).filter((note): note is [string, string] => note[1] !== undefined)
 	return (
@@ -30,8 +29,16 @@ export function BookRule(props: {
 					<p key={index}>{paragraph}</p>
 				))}
 				<rule-plates>
-					<BookPlate plate={props.text.well} right />
-					<BookPlate plate={props.text.badly} right={false} />
+					<BookPlate
+						plate={props.text.well}
+						right
+						example={`${props.chapter}/${props.rule.id}/well`}
+					/>
+					<BookPlate
+						plate={props.text.badly}
+						right={false}
+						example={`${props.chapter}/${props.rule.id}/badly`}
+					/>
 				</rule-plates>
 				{notes().length === 0 ? null : (
 					<dl>

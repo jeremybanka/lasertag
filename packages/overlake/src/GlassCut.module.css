@@ -40,11 +40,6 @@ glass-cut.class {
 			position: absolute;
 			inset: 0;
 			clip-path: var(--sigil-cut);
-			/*
-			 * What lies over the sign cuts it away here (`StartTile`). On
-			 * anything around this, a mask would hide the glass it presses.
-			 */
-			mask: var(--sigil-mask, none);
 		}
 
 		&::after {

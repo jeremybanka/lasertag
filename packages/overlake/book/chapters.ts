@@ -15,7 +15,15 @@ import { TYPE } from "./type.tsx"
 import { WORDS } from "./words.tsx"
 
 /** One drawing of a rule, with the real components, and what to see in it. */
-export type Plate = { draw: () => Children; see: string }
+export type Plate = {
+	draw: () => Children
+	see: string
+	/**
+	 * It is about a sky, which holds still: until it is played, or for good
+	 * where it has too many to move at once.
+	 */
+	sky?: `plays` | `still`
+}
 
 /** What a chapter says of a rule, under its sentence. */
 export type RuleText = {

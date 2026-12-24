@@ -1,0 +1,10 @@
+/* Its ring is in line with the edge of what it is under. */
+example-switch.class {
+	display: block;
+	margin: calc(-1 * var(--space-half)) calc(-12 * var(--rpx));
+
+	/* Nothing moves for whoever has asked for that, so there is nothing to play. */
+	@media (prefers-reduced-motion: reduce) {
+		display: none;
+	}
+}

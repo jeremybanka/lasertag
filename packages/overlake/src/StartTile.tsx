@@ -2,6 +2,7 @@ import type { Children, ForwardableProps, SpaElement } from "@atom.io/spa"
 import type { JSX } from "@atom.io/spa/jsx-runtime"
 
 import { NoiseGrain } from "./NoiseGrain.tsx"
+import { sigilBeside } from "./sigil-beside.ts"
 import { SigilMark } from "./SigilMark.tsx"
 import css from "./StartTile.module.css"
 import { SkyPicture } from "./SkyPicture.tsx"
@@ -22,7 +23,7 @@ import { tilt } from "./tilt.ts"
  * with no picture, where it is the face. Over a picture it is tiny and white
  * and in the upper-left corner, where it says who this is on any screen that
  * shows only signs. A `count` is always in the upper-right corner: the larger
- * sign is cut away around it, and does not move.
+ * sign leaves out the cells it would touch, and does not move.
  *
  * Inside a `data-grain` scope each tile has grain of its own.
  */
@@ -61,6 +62,11 @@ export function StartTile(
 					<tile-sign>
 						<SigilMark
 							name={props.sign}
+							pattern={
+								props.count && !props.image
+									? sigilBeside(props.sign, props.count)
+									: undefined
+							}
 							look={props.image ? `ink` : `ground`}
 							width="100%"
 						/>

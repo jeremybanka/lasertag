@@ -8,8 +8,6 @@ export type Rule = {
 	says: string
 	/** Where overlake does not keep it yet. */
 	gap?: string
-	/** What nobody has decided, where the rule is only proposed. */
-	open?: string
 }
 
 export type Chapter = {
@@ -389,7 +387,6 @@ const OUTLINE = [
 			{
 				id: `room`,
 				says: `It has room to spare, or it is not there.`,
-				open: `Nobody had said which screens should have none. No template has one.`,
 			},
 			{
 				id: `edges`,
@@ -416,12 +413,10 @@ const OUTLINE = [
 			{
 				id: `wide`,
 				says: `A wide one is for what needs the width, not for what matters most.`,
-				open: `The two sizes are settled. What the wide one is for is not.`,
 			},
 			{
 				id: `one`,
 				says: `It has its name and one thing on it.`,
-				open: `Every tile we have is made this way. Nobody had said that all must be.`,
 			},
 			{ id: `name`, says: `Its name is in the lower left corner.` },
 			{
@@ -439,7 +434,6 @@ const OUTLINE = [
 			{
 				id: `few`,
 				says: `Tiles are for a few places. A list is for many things.`,
-				open: `Nobody had said when a row is better.`,
 				gap: `Nobody can move a tile, or choose which there are.`,
 			},
 		],

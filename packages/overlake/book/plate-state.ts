@@ -9,6 +9,12 @@ export const draftAtoms = atomFamily<string, string>({
 	key: `draft`,
 	default: `Thursday works for me, if`,
 })
+/** The one example whose sky is moving, if any is. */
+export const movingExampleAtom = atom<string | undefined>({
+	key: `movingExample`,
+	default: undefined,
+})
+
 /** The weather of the four skies on the page on skylights. */
 export const weatherOfPlatesAtom = atom<SkyCondition>({
 	key: `weatherOfPlates`,

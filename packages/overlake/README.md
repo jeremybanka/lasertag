@@ -326,16 +326,16 @@ Sizes are exact minified and level-9 gzip JavaScript byte counts. Declarations, 
 
 | Import                 | Minified JS |  Gzip JS |
 | ---------------------- | ----------: | -------: |
-| `overlake`             |   171,863 B | 65,294 B |
-| `overlake/desk`        |   171,091 B | 66,644 B |
+| `overlake`             |   173,193 B | 65,839 B |
+| `overlake/desk`        |   172,082 B | 67,079 B |
 | `overlake/foundations` |    24,145 B |  9,137 B |
 
 ### Usage examples
 
 | Recipe       | Entry                       | Minified JS |  Gzip JS |
 | ------------ | --------------------------- | ----------: | -------: |
-| start screen | `examples/start-screen.tsx` |    82,258 B | 33,338 B |
-| a desk       | `examples/music-desk.tsx`   |   120,218 B | 48,496 B |
+| start screen | `examples/start-screen.tsx` |    83,587 B | 33,878 B |
+| a desk       | `examples/music-desk.tsx`   |   121,209 B | 48,894 B |
 
 Report maintained with [tonnage](https://github.com/jeremybanka/tonnage).
 
@@ -713,7 +713,9 @@ both faces of `LiveTile`), the
 `AppBar`, a picker's sheet, the `MessageBox`, and a
 `PushButton` while a mouse is on it. The weather shows through them and the page
 between them stays plain. `data-sky-windows="off"` on an element, the root
-included, closes the ones inside it. The desk carries them in the
+included, closes the ones inside it. `data-sky-windows="still"` holds them at
+one frame of the weather, drawn once, for a page with many skylights or with
+several skies: a sky that moves costs a renderer for each palette in view. The desk carries them in the
 same places: the bar and the palette, the head of the calendar, the
 list popover, the letters of the jump grid, the question and the foot of a
 form.

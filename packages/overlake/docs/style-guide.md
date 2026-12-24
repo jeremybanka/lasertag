@@ -37,8 +37,8 @@ In practice:
   on it. One accent color marks what is live or chosen.
 - Corners are square. The only round things are the rings of icon buttons,
   radio buttons, and counts, which are a circle or a pill. Where a count lies
-  on a sign, the sign is cut away around it, so that no curve grazes a
-  straight edge.
+  on a sign, the sign leaves out the cells it would touch, each of them whole,
+  so that no curve grazes a straight edge.
 - Hierarchy comes from the size and weight of type, never from rules or
   boxes.
 - Titles, headers and button labels are lowercase. The application's name,

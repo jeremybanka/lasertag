@@ -19,7 +19,12 @@ import { TileTry } from "./TileTry.tsx"
 import { WrongTile } from "./WrongTile.tsx"
 
 const ANA = `Ana Ferreira`
-const PEOPLE = [ANA, `Kofi Mensah`, `Lin Wei`, `Lars Holm`]
+const LETTERS = [
+	{ from: ANA, about: `The new timetable` },
+	{ from: `Kofi Mensah`, about: `Proofs for sheet 14` },
+	{ from: ANA, about: `Lunch on Friday?` },
+	{ from: `Lin Wei`, about: `Keys to Studio B` },
+]
 
 export const TILES: ChapterText<`tiles`> = {
 	opening: [
@@ -335,7 +340,7 @@ export const TILES: ChapterText<`tiles`> = {
 				`It comes and goes all day. If the rest of the tile made way for it, the tile would look like another one each time.`,
 			],
 			well: {
-				see: `One sigil, with and without a count. It is cut away around the circle, and has not moved.`,
+				see: `One sigil, with and without a count. It leaves out the cells that the circle would touch, and has not moved.`,
 				draw: () => (
 					<TileShelf>
 						<StartTile title="Sana" sign="Sana Qureshi" />
@@ -398,25 +403,21 @@ export const TILES: ChapterText<`tiles`> = {
 				`A row also has room for what sets one thing apart from the next: a date, an amount, the first few words.`,
 			],
 			well: {
-				see: `People, in a list. There may be four hundred.`,
+				see: `Four letters, in a list. Each row says who it is from, and what it is about.`,
 				draw: () => (
 					<>
-						{PEOPLE.slice(0, 3).map((name) => (
-							<ListRow
-								key={name}
-								primary={name}
-								leading={<ContactAvatar name={name} image={FACES[name]} />}
-							/>
+						{LETTERS.map(({ from, about }) => (
+							<ListRow key={about} primary={from} secondary={about} />
 						))}
 					</>
 				),
 			},
 			badly: {
-				see: `Letters, as tiles. Which was the one about the timetable?`,
+				see: `The same four letters, as tiles. Two are from Ana, and nothing says which of them is the timetable.`,
 				draw: () => (
 					<TileShelf>
-						{PEOPLE.map((name) => (
-							<StartTile key={name} title={name} sign={name} />
+						{LETTERS.map(({ from, about }) => (
+							<StartTile key={about} title={from} sign={from} />
 						))}
 					</TileShelf>
 				),

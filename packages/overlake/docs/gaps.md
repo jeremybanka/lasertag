@@ -23,12 +23,7 @@ The book is made of rules about behavior, so a thing that is not a behavior has 
 | **Icons**                      | in passing   | a glyph is for a button, a pixel icon is for a margin (code comments)                                        | the one meaning of each, and how to draw another                                       |
 | **The small controls**         | nothing      | stars, count badges, menus and wheels work, and have a story each                                            | when any of them is the right one                                                      |
 
-**Sigils**, **skylights** and **tiles** have a page each now, chapters 10 to 12. Four of the rules on them are proposals, because nobody had decided, and the book marks them as undecided:
-
-- 11.4: which screens should have no skylight of their own. The page says any whose rows or figures need the width.
-- 12.4: what a wide tile is for. The page says what needs the width, such as a message or a landscape, and not what matters most.
-- 12.5: whether a tile may have more than one thing on it. The page says not.
-- 12.10: when a row is better than a tile. The page says when there are many, or they come and go, or they have to be read.
+**Sigils**, **skylights** and **tiles** have a page each now, chapters 10 to 12.
 
 Two things are still missing from what those pages describe. No template can change a person’s name, so none shows an old one staying as an alias. And nobody can move a tile, or choose which there are.
 

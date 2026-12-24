@@ -11,6 +11,7 @@ import { FourSkies } from "./FourSkies.tsx"
 import { ScreenSketch } from "./ScreenSketch.tsx"
 import { SkyPanes } from "./SkyPanes.tsx"
 import { SkyPatch } from "./SkyPatch.tsx"
+import { StillSky } from "./StillSky.tsx"
 import { Swatch } from "./Swatch.tsx"
 
 const STRIP = [{ x: [0.68, 0.88] }] as const
@@ -43,7 +44,7 @@ export const SKYLIGHTS: ChapterText<`skylights`> = {
 		<>
 			<BookNote
 				title="see one"
-				text="This is one screen at four times of a day. The page takes a little from each sky. The skylight has all of it."
+				text="This is one screen at four times of a day. The page takes a little from each sky. The skylight has all of it. Every sky on this page holds still until you play it, and one plays at a time."
 			>
 				<FourSkies />
 			</BookNote>
@@ -51,92 +52,96 @@ export const SKYLIGHTS: ChapterText<`skylights`> = {
 				title="what it is made of"
 				text="Under a clear sky at dusk, when it is plainest."
 			>
-				<SkyPatch palette="clear-dusk">
-					<BookParts
-						parts={[
-							{
-								name: `an opening`,
-								says: `Straight sides, square corners, no frame and no shadow. It is a hole in the page, and the page has no thickness to show.`,
-								draw: () => (
-									<ScreenSketch shape="square" lights={[{ x: [0.3, 0.7] }]} />
-								),
-							},
-							{
-								name: `one sky`,
-								says: `Far beyond the page, and the same for every skylight. A cloud that leaves one comes into the next.`,
-								draw: () => <SkyPanes square panes={[{}, {}, {}, {}]} />,
-							},
-							{
-								name: `held light`,
-								says: `Four depths. The open sky is first. For a few large words, for a tile and for small text, its light is held back by as much as they need to be read.`,
-								draw: () => (
-									<SkyPanes
-										square
-										panes={[
-											{ depth: `deep` },
-											{ depth: `type` },
-											{ depth: `tile` },
-											{ depth: `quiet` },
-										]}
-									/>
-								),
-							},
-							{
-								name: `grain`,
-								says: `It belongs to the glass, so it goes wherever the skylight goes, while the sky stays put. The lower two have been wiped clean of it.`,
-								draw: () => (
-									<SkyPanes
-										square
-										panes={[
-											{ depth: `deep` },
-											{ depth: `deep` },
-											{ depth: `deep`, clean: true },
-											{ depth: `deep`, clean: true },
-										]}
-									/>
-								),
-							},
-						]}
-					/>
-				</SkyPatch>
+				<StillSky example="skylights/parts">
+					<SkyPatch palette="clear-dusk">
+						<BookParts
+							parts={[
+								{
+									name: `an opening`,
+									says: `Straight sides, square corners, no frame and no shadow. It is a hole in the page, and the page has no thickness to show.`,
+									draw: () => (
+										<ScreenSketch shape="square" lights={[{ x: [0.3, 0.7] }]} />
+									),
+								},
+								{
+									name: `one sky`,
+									says: `Far beyond the page, and the same for every skylight. A cloud that leaves one comes into the next.`,
+									draw: () => <SkyPanes square panes={[{}, {}, {}, {}]} />,
+								},
+								{
+									name: `held light`,
+									says: `Four depths. The open sky is first. For a few large words, for a tile and for small text, its light is held back by as much as they need to be read.`,
+									draw: () => (
+										<SkyPanes
+											square
+											panes={[
+												{ depth: `deep` },
+												{ depth: `type` },
+												{ depth: `tile` },
+												{ depth: `quiet` },
+											]}
+										/>
+									),
+								},
+								{
+									name: `grain`,
+									says: `It belongs to the glass, so it goes wherever the skylight goes, while the sky stays put. The lower two have been wiped clean of it.`,
+									draw: () => (
+										<SkyPanes
+											square
+											panes={[
+												{ depth: `deep` },
+												{ depth: `deep` },
+												{ depth: `deep`, clean: true },
+												{ depth: `deep`, clean: true },
+											]}
+										/>
+									),
+								},
+							]}
+						/>
+					</SkyPatch>
+				</StillSky>
 			</BookNote>
 		</>
 	),
 	after: () => (
 		<BookNote title="what it is taken for">
-			<BookKin
-				kin={[
-					{
-						name: `a skylight`,
-						says: `shows the weather, which is nobody’s work and changes by itself. It says which parts are in front, and nothing else.`,
-						draw: () => <Swatch of="sky" />,
-					},
-					{
-						name: `a picture`,
-						says: `is of something, and somebody chose it. It has edges of its own, and no grain.`,
-						draw: () => (
-							<Swatch of="page">
-								<SkyPicture src={DUSK} alt="" />
-							</Swatch>
-						),
-					},
-					{
-						name: `the accent`,
-						says: `says that something is on, or chosen. A skylight never says that, however bright its sky is.`,
-						draw: () => <Swatch of="accent" />,
-					},
-					{
-						name: `a panel`,
-						says: `is the page itself, a shade apart. It sets a part of the page aside, and is not in front of it.`,
-						draw: () => <Swatch of="panel" />,
-					},
-					{
-						name: `a person`,
-						says: `is a photograph or a sigil. A square of sky beside a name means that a tile was shrunk to fit there.`,
-						draw: () => <ContactAvatar name="Lars Holm" />,
-					},
-				]}
-			/>
+			<StillSky>
+				<BookKin
+					kin={[
+						{
+							name: `a skylight`,
+							says: `shows the weather, which is nobody’s work and changes by itself. It says which parts are in front, and nothing else.`,
+							draw: () => <Swatch of="sky" />,
+						},
+						{
+							name: `a picture`,
+							says: `is of something, and somebody chose it. It has edges of its own, and no grain.`,
+							draw: () => (
+								<Swatch of="page">
+									<SkyPicture src={DUSK} alt="" />
+								</Swatch>
+							),
+						},
+						{
+							name: `the accent`,
+							says: `says that something is on, or chosen. A skylight never says that, however bright its sky is.`,
+							draw: () => <Swatch of="accent" />,
+						},
+						{
+							name: `a panel`,
+							says: `is the page itself, a shade apart. It sets a part of the page aside, and is not in front of it.`,
+							draw: () => <Swatch of="panel" />,
+						},
+						{
+							name: `a person`,
+							says: `is a photograph or a sigil. A square of sky beside a name means that a tile was shrunk to fit there.`,
+							draw: () => <ContactAvatar name="Lars Holm" />,
+						},
+					]}
+				/>
+			</StillSky>
 		</BookNote>
 	),
 	rules: {
@@ -147,6 +152,7 @@ export const SKYLIGHTS: ChapterText<`skylights`> = {
 			],
 			well: {
 				see: `The question is glass, along the edge, with the page still there behind it.`,
+				sky: `plays`,
 				draw: () => <ScreenSketch {...TODAY} over={question()} />,
 			},
 			badly: {
@@ -162,10 +168,12 @@ export const SKYLIGHTS: ChapterText<`skylights`> = {
 			],
 			well: {
 				see: `The page is paper. The sky is beside it.`,
+				sky: `plays`,
 				draw: () => <ScreenSketch {...TODAY} lights={STRIP} words="left" />,
 			},
 			badly: {
 				see: `It is all sky. What would a question over this look like?`,
+				sky: `plays`,
 				draw: () => (
 					<ScreenSketch {...TODAY} lights={[{ x: [0, 1] }]} depth="quiet" />
 				),
@@ -178,10 +186,12 @@ export const SKYLIGHTS: ChapterText<`skylights`> = {
 			],
 			well: {
 				see: `One strip.`,
+				sky: `plays`,
 				draw: () => <ScreenSketch {...TODAY} lights={STRIP} words="left" />,
 			},
 			badly: {
 				see: `Two. The words are on a post between them.`,
+				sky: `plays`,
 				draw: () => (
 					<ScreenSketch
 						{...TODAY}
@@ -199,6 +209,7 @@ export const SKYLIGHTS: ChapterText<`skylights`> = {
 			],
 			well: {
 				see: `It stops above the list, and the list has the whole width.`,
+				sky: `plays`,
 				draw: () => (
 					<ScreenSketch
 						shape="tall"
@@ -211,6 +222,7 @@ export const SKYLIGHTS: ChapterText<`skylights`> = {
 			},
 			badly: {
 				see: `It kept its place, and every line was folded to make room.`,
+				sky: `plays`,
 				draw: () => (
 					<ScreenSketch
 						shape="tall"
@@ -228,10 +240,12 @@ export const SKYLIGHTS: ChapterText<`skylights`> = {
 			],
 			well: {
 				see: `From the top edge to the bottom one. It can lie down too, from left to right.`,
+				sky: `plays`,
 				draw: () => <ScreenSketch {...TODAY} lights={STRIP} words="left" />,
 			},
 			badly: {
 				see: `It has the corner.`,
+				sky: `plays`,
 				draw: () => (
 					<ScreenSketch
 						{...TODAY}
@@ -248,6 +262,7 @@ export const SKYLIGHTS: ChapterText<`skylights`> = {
 			],
 			well: {
 				see: `One strip. It may lean.`,
+				sky: `plays`,
 				draw: () => (
 					<ScreenSketch
 						{...TODAY}
@@ -258,6 +273,7 @@ export const SKYLIGHTS: ChapterText<`skylights`> = {
 			},
 			badly: {
 				see: `A flight of steps.`,
+				sky: `plays`,
 				draw: () => (
 					<ScreenSketch
 						{...TODAY}
@@ -278,6 +294,7 @@ export const SKYLIGHTS: ChapterText<`skylights`> = {
 			],
 			well: {
 				see: `It stops short, and there is page between the two.`,
+				sky: `plays`,
 				draw: () => (
 					<ScreenSketch
 						lights={[{ x: [0.68, 0.88], y: [0, 0.6] }]}
@@ -290,6 +307,7 @@ export const SKYLIGHTS: ChapterText<`skylights`> = {
 			},
 			badly: {
 				see: `It goes in behind the bar.`,
+				sky: `plays`,
 				draw: () => (
 					<ScreenSketch
 						lights={STRIP}
@@ -308,6 +326,7 @@ export const SKYLIGHTS: ChapterText<`skylights`> = {
 			],
 			well: {
 				see: `A few large words, on glass that is held for them.`,
+				sky: `plays`,
 				draw: () => (
 					<ScreenSketch
 						lights={[{ x: [0, 1] }]}
@@ -319,6 +338,7 @@ export const SKYLIGHTS: ChapterText<`skylights`> = {
 			},
 			badly: {
 				see: `Small words, on the open sky. They can be read for as long as it stays like this.`,
+				sky: `plays`,
 				draw: () => (
 					<ScreenSketch lights={[{ x: [0, 1] }]} depth="deep" note={GATE} />
 				),
@@ -331,6 +351,7 @@ export const SKYLIGHTS: ChapterText<`skylights`> = {
 			],
 			well: {
 				see: `One sky, seen through three.`,
+				sky: `plays`,
 				draw: () => (
 					<SkyPanes
 						panes={[{ text: `Post` }, { text: `Trains` }, { text: `Music` }]}
@@ -339,6 +360,7 @@ export const SKYLIGHTS: ChapterText<`skylights`> = {
 			},
 			badly: {
 				see: `Three skies. It cannot be dawn, noon and dusk at once.`,
+				sky: `still`,
 				draw: () => (
 					<SkyPanes
 						panes={[
@@ -358,12 +380,14 @@ export const SKYLIGHTS: ChapterText<`skylights`> = {
 			],
 			well: {
 				see: `The land is on the page, and the sky is clear.`,
+				sky: `plays`,
 				draw: () => (
 					<ScreenSketch {...TODAY} lights={STRIP} words="left" land="page" />
 				),
 			},
 			badly: {
 				see: `There are hills in the sky.`,
+				sky: `plays`,
 				draw: () => (
 					<ScreenSketch {...TODAY} lights={STRIP} words="left" land="opening" />
 				),

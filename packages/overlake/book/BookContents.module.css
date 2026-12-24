@@ -95,7 +95,9 @@ book-contents.class {
 
 				> li {
 					display: grid;
-					grid-template-columns: var(--space-4) minmax(0, 1fr);
+					/* As wide as the longest number there can be, such as 12.10. */
+					grid-template-columns: 5ch minmax(0, 1fr);
+					gap: var(--space-half);
 					align-items: baseline;
 					font-size: var(--font-size-medium);
 					font-weight: var(--font-weight-medium);

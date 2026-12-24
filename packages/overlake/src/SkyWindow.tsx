@@ -17,7 +17,9 @@ import css from "./SkyWindow.module.css"
  *
  * Components build it into themselves, and it shows everywhere.
  * `data-sky-windows="off"` on an element turns every window inside it off,
- * and `data-sky-windows` further in turns them on again.
+ * and `data-sky-windows` further in turns them on again. In one that is
+ * `"still"` they hold a single frame, which costs next to nothing, for a page
+ * with a great many of them or with several skies.
  * Where it shows, a surface with a quiet window takes `--bg-sky` as its
  * ground and the ink as its text, read from `--sky-window-ground` and
  * `--sky-window-ink`, and a tile reads `--sky-window-tile` and
