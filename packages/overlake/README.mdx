@@ -736,6 +736,34 @@ It is the ink, faintly, and it belongs on flat ground, not in a skylight. One
 texture to a screen, with or without a skylight. Skylights in Storybook shows the
 combinations that work.
 
+#### Icons
+
+`MetroIcon` draws an icon from its name, and every icon in the set is in
+Storybook under Icons. Look there first, and use one for what it is already
+used for. Where there is none, register your own, before the first of them is
+drawn:
+
+```ts
+// icons.ts, which your application imports first
+import { registerIcons } from "overlake"
+
+const icons = registerIcons({
+	kite: `M13 3l8 8-8 12-8-12z`,
+})
+
+declare module "overlake" {
+	interface CustomIcons extends Record<keyof typeof icons, string> {}
+}
+```
+
+`kite` is then an icon like any of ours, and goes wherever a name does:
+`<IconButton icon="kite" label="Fly" />`, a command's `icon`, a toast. Without
+the second part it is still drawn, but TypeScript does not know the name.
+
+Draw it as ours are drawn: strokes 2.25 wide on a square of 26, with square
+ends. Leave 1.8 clear between two strokes that do not touch, and look at it at
+20 pixels before you keep it.
+
 #### Pixel icons
 
 `PixelIcon` is for a mark in a margin or beside a word, where a `MetroIcon`

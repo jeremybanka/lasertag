@@ -1,3 +1,5 @@
+import type { CustomIcons } from "./custom-icons.ts"
+
 /**
  * Application bar glyphs, drawn as strokes on the 26-pixel square that sits
  * inside a 48-pixel icon button.
@@ -37,4 +39,45 @@ export const ICON_PATHS = {
 	undo: `M5.2 10H16a6 6 0 0 1 0 12H9M10 4.5L4.5 10l5.5 5.5`,
 } as const
 
-export type IconName = keyof typeof ICON_PATHS
+/** One of ours, or one that the application has registered. */
+export type IconName =
+	| Extract<keyof CustomIcons, string>
+	| keyof typeof ICON_PATHS
+
+const registered = new Map<string, string>()
+
+/**
+ * Give icons of your own names, which then go wherever a name of ours does: a
+ * button, a command, a toast. Each is a path of strokes, drawn by the rules
+ * above. Do it once, before the first of them is drawn, and tell TypeScript:
+ *
+ * ```ts
+ * import { registerIcons } from "overlake"
+ *
+ * const icons = registerIcons({ kite: `M13 3l8 8-8 12-8-12z` })
+ *
+ * declare module "overlake" {
+ * 	interface CustomIcons extends Record<keyof typeof icons, string> {}
+ * }
+ * ```
+ *
+ * A name that is ours too is yours from then on, so that an icon we add later
+ * never takes the place of one you have.
+ */
+export function registerIcons<
+	const Icons extends Readonly<Record<string, string>>,
+>(icons: Icons): Icons {
+	for (const [name, path] of Object.entries(icons)) registered.set(name, path)
+	return icons
+}
+
+/** The path of an icon, whoever drew it. */
+export function iconPath(name: IconName): string {
+	const path =
+		registered.get(name) ?? (ICON_PATHS as Record<string, string>)[name]
+	if (path === undefined)
+		throw new Error(
+			`overlake: there is no icon named "${name}". Register it with registerIcons before it is drawn.`,
+		)
+	return path
+}
