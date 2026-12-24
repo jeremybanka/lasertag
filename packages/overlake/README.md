@@ -327,16 +327,16 @@ Sizes are exact minified and level-9 gzip JavaScript byte counts. Declarations, 
 
 | Import                 | Minified JS |  Gzip JS |
 | ---------------------- | ----------: | -------: |
-| `overlake`             |   183,363 B | 70,187 B |
-| `overlake/desk`        |   176,524 B | 68,994 B |
+| `overlake`             |   207,984 B | 79,687 B |
+| `overlake/desk`        |   201,145 B | 78,314 B |
 | `overlake/foundations` |    24,145 B |  9,137 B |
 
 ### Usage examples
 
 | Recipe       | Entry                       | Minified JS |  Gzip JS |
 | ------------ | --------------------------- | ----------: | -------: |
-| start screen | `examples/start-screen.tsx` |    85,096 B | 34,325 B |
-| a desk       | `examples/music-desk.tsx`   |   122,502 B | 49,334 B |
+| start screen | `examples/start-screen.tsx` |    85,096 B | 34,322 B |
+| a desk       | `examples/music-desk.tsx`   |   147,123 B | 58,727 B |
 
 Report maintained with [tonnage](https://github.com/jeremybanka/tonnage).
 
@@ -785,16 +785,25 @@ combinations that work.
 
 #### Icons
 
-`MetroIcon` draws an icon from its name, and every icon in the set is in
-Storybook under Icons. Look there first, and use one for what it is already
-used for. Where there is none, register your own, before the first of them is
-drawn:
+`MetroIcon` draws an icon from its name. Some three hundred names are always
+there, the weather among them, and some nineteen hundred more icons wait in
+`overlake/icons`, which adds to your bundle only those you import. Both are in
+Storybook, under Icon Set and Icon Library Set. Look there first, and use one
+for what it is already used for. If you know an icon by its name in Radix Icons
+or in Lucide, `docs/icon-names.md` in this package's repository says what it is
+called here.
+
+An icon from the library, or one of your own, is registered before the first of
+them is drawn:
 
 ```ts
 // icons.ts, which your application imports first
 import { registerIcons } from "overlake"
+import { anchor, cloudCheck } from "overlake/icons"
 
 const icons = registerIcons({
+	anchor,
+	"cloud-check": cloudCheck,
 	kite: `M13 3l8 8-8 12-8-12z`,
 })
 
