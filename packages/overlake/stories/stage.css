@@ -138,6 +138,7 @@ demo-glyphs {
 
 demo-glyph {
 	display: grid;
+	align-content: start;
 	justify-items: start;
 	gap: var(--space-half);
 	font-size: calc(52 * var(--rpx));

@@ -3,7 +3,13 @@ import type { Meta } from "@storybook/html-vite"
 import { GrainBoard, GrainStart, SkyBoard } from "./Backdrops.demo.tsx"
 import { AccentBoard } from "./cast/AccentBoard.tsx"
 import { ClockBoard, PictureBoard } from "./cast/CastBoard.tsx"
-import { Icons, SegnaviaWeights, Skies, TypeRamp } from "./Foundations.demo.tsx"
+import {
+	IconLibrary,
+	Icons,
+	SegnaviaWeights,
+	Skies,
+	TypeRamp,
+} from "./Foundations.demo.tsx"
 import { stage } from "./SpaStage.ts"
 
 const meta: Meta = { title: "Foundations" }
@@ -19,3 +25,4 @@ export const Weather = stage(SkyBoard)
 export const Grain = stage(GrainBoard)
 export const GrainOnStart = stage(GrainStart)
 export const IconSet = stage(Icons)
+export const IconLibrarySet = stage(IconLibrary)
