@@ -169,9 +169,9 @@ export function DiscPress(): SpaElement {
 			id: `enter`,
 			label: `go in`,
 			title: `go into the group, or write the words`,
+			icon: getHeld()[0]?.kind === `group` ? `enter` : `edit`,
 			group: `canvas`,
 			keys: [`Enter`],
-			icon: `edit`,
 			off:
 				none() ||
 				(getHeld()[0]?.kind !== `group` &&
@@ -183,6 +183,7 @@ export function DiscPress(): SpaElement {
 			id: `out`,
 			label: `step out`,
 			title: `let go, or leave the group`,
+			icon: `exit`,
 			group: `canvas`,
 			role: `back`,
 			off:
@@ -194,15 +195,16 @@ export function DiscPress(): SpaElement {
 		{
 			id: `words`,
 			label: `add words`,
+			icon: `text`,
 			group: `add`,
 			keys: [`t`],
-			icon: `edit`,
 			words: [`text`, `type`, `title`],
 			run: addWords,
 		},
 		{
 			id: `block`,
 			label: `add block`,
+			icon: `square`,
 			group: `add`,
 			keys: [`b`],
 			words: [`rectangle`, `box`, `shape`],
@@ -212,9 +214,9 @@ export function DiscPress(): SpaElement {
 			id: `footage`,
 			label: `place footage`,
 			title: `place the frame or clip from the reel`,
+			icon: `film`,
 			group: `add`,
 			keys: [`f`],
-			icon: `camera`,
 			words: [`video`, `still`, `thumbnail`, `track`],
 			off: getPiece() === undefined && `the disc has no track yet`,
 			run: () => {
@@ -226,6 +228,7 @@ export function DiscPress(): SpaElement {
 			id: `backdrop`,
 			label: `place backdrop`,
 			title: `put the frame or clip behind the whole menu`,
+			icon: `backdrop`,
 			group: `add`,
 			keys: [`shift f`],
 			off: getPiece() === undefined && `the disc has no track yet`,
@@ -235,6 +238,7 @@ export function DiscPress(): SpaElement {
 			id: `group`,
 			label: `group`,
 			title: `make one thing of what is in hand`,
+			icon: `group`,
 			group: `arrange`,
 			keys: [`g`],
 			off:
@@ -247,6 +251,7 @@ export function DiscPress(): SpaElement {
 		{
 			id: `ungroup`,
 			label: `ungroup`,
+			icon: `ungroup`,
 			group: `arrange`,
 			keys: [`shift g`],
 			off: !groups() && `no group is in hand`,
@@ -255,6 +260,7 @@ export function DiscPress(): SpaElement {
 		{
 			id: `raise`,
 			label: `bring forward`,
+			icon: `bring-forward`,
 			group: `arrange`,
 			keys: [`r`],
 			off: none(),
@@ -263,6 +269,7 @@ export function DiscPress(): SpaElement {
 		{
 			id: `lower`,
 			label: `send back`,
+			icon: `send-back`,
 			group: `arrange`,
 			keys: [`shift r`],
 			off: none(),
@@ -271,6 +278,7 @@ export function DiscPress(): SpaElement {
 		{
 			id: `align`,
 			label: `align`,
+			icon: `align-left`,
 			group: `arrange`,
 			keys: [`i`],
 			off: none(),
@@ -280,6 +288,7 @@ export function DiscPress(): SpaElement {
 			id: `grid`,
 			label: `grid`,
 			title: `snap to the grid`,
+			icon: `grid`,
 			group: `canvas`,
 			keys: [`n`],
 			words: [`snap`],
@@ -298,6 +307,7 @@ export function DiscPress(): SpaElement {
 		{
 			id: `copy`,
 			label: `copy`,
+			icon: `copy`,
 			group: `canvas`,
 			role: `copy`,
 			off: none(),
@@ -307,6 +317,7 @@ export function DiscPress(): SpaElement {
 			id: `pick`,
 			label: `pick all`,
 			title: `take hold of everything in reach`,
+			icon: `select`,
 			group: `canvas`,
 			role: `pick`,
 			run: pickAll,
@@ -314,6 +325,7 @@ export function DiscPress(): SpaElement {
 		{
 			id: `new-menu`,
 			label: `new menu`,
+			icon: `new-menu`,
 			group: `menu`,
 			keys: [`m`],
 			run: addMenu,
@@ -322,6 +334,7 @@ export function DiscPress(): SpaElement {
 			id: `open-at`,
 			label: `open here`,
 			title: `have players open at this menu`,
+			icon: `home`,
 			group: `menu`,
 			off:
 				getDisc()?.menus[0]?.id === getMenu()?.id && `it is the first already`,
@@ -330,6 +343,7 @@ export function DiscPress(): SpaElement {
 		{
 			id: `remove-menu`,
 			label: `remove menu`,
+			icon: `remove-menu`,
 			group: `menu`,
 			off: (getDisc()?.menus.length ?? 0) < 2 && `a disc needs a menu`,
 			run: () => removeMenu(getMenu()!),
@@ -417,6 +431,7 @@ export function DiscPress(): SpaElement {
 				id: `mark`,
 				label: `mark chapter`,
 				title: `begin a chapter here`,
+				icon: `bookmark`,
 				group: `track`,
 				keys: [`m`],
 				off,
@@ -426,6 +441,7 @@ export function DiscPress(): SpaElement {
 				id: `unmark`,
 				label: `join chapter`,
 				title: `join this chapter to the one before`,
+				icon: `join-chapters`,
 				group: `track`,
 				keys: [`shift m`],
 				off: off || (chapter() === 0 && `it is the first one`),
@@ -435,6 +451,7 @@ export function DiscPress(): SpaElement {
 				id: `begin`,
 				label: `begin here`,
 				title: `have the track begin here`,
+				icon: `begin-here`,
 				group: `track`,
 				keys: [`i`],
 				off,
@@ -444,6 +461,7 @@ export function DiscPress(): SpaElement {
 				id: `end`,
 				label: `end here`,
 				title: `have the track end here`,
+				icon: `end-here`,
 				group: `track`,
 				keys: [`o`],
 				off,
@@ -465,6 +483,7 @@ export function DiscPress(): SpaElement {
 				id: `import`,
 				label: `import subtitles`,
 				title: `take subtitles from an srt file`,
+				icon: `import-subtitles`,
 				group: `subtitles`,
 				off,
 				run: importCues,
@@ -484,9 +503,9 @@ export function DiscPress(): SpaElement {
 			{
 				id: `add-footage`,
 				label: `add footage`,
+				icon: `upload`,
 				group: `track`,
 				keys: [`f`],
-				icon: `more`,
 				words: [`video`, `upload`, `file`],
 				run: pickFootage,
 			},
@@ -494,6 +513,7 @@ export function DiscPress(): SpaElement {
 				id: `remove-footage`,
 				label: `remove footage`,
 				title: `take footage off the server`,
+				icon: `remove-footage`,
 				group: `track`,
 				words: [`delete`, `video`, `file`, `room`],
 				off: spare().length === 0 && `all of it is on this disc`,
@@ -559,6 +579,7 @@ export function DiscPress(): SpaElement {
 			id: `burn`,
 			label: `burn`,
 			title: `burn the image in hand`,
+			icon: `flame`,
 			group: `burning`,
 			keys: [`b`],
 			off: noBurn(),
@@ -610,6 +631,7 @@ export function DiscPress(): SpaElement {
 			id: `press`,
 			label: `press`,
 			title: `make an image of the disc`,
+			icon: `press`,
 			group: `disc`,
 			keys: [`y`],
 			off:
@@ -627,6 +649,7 @@ export function DiscPress(): SpaElement {
 			id: `discs`,
 			label: `discs`,
 			title: `open another disc, or a new one`,
+			icon: `disc`,
 			group: `disc`,
 			...(getView() === `tracks` ? {} : { keys: [`o`] }),
 			run: () => choose(`disc`),
@@ -634,6 +657,7 @@ export function DiscPress(): SpaElement {
 		{
 			id: `name-disc`,
 			label: `name disc`,
+			icon: `tag`,
 			group: `disc`,
 			words: [`rename`],
 			run: () => name(`disc`, getDisc()?.name ?? ``),
@@ -642,6 +666,7 @@ export function DiscPress(): SpaElement {
 			id: `shape`,
 			label: `shape`,
 			title: `make the menus wide or square`,
+			icon: `aspect-ratio`,
 			group: `disc`,
 			words: [`aspect`, `widescreen`, `16:9`, `4:3`],
 			run: () => choose(`shape`),
@@ -650,6 +675,7 @@ export function DiscPress(): SpaElement {
 			id: `forget-disc`,
 			label: `throw out`,
 			title: `throw this disc out`,
+			icon: `throw-out`,
 			group: `disc`,
 			words: [`delete`],
 			run: () => choose(`forget`),
@@ -834,7 +860,15 @@ export function DiscPress(): SpaElement {
 				commands={commands()}
 				hints={hints()}
 				acts={acts()}
-				hotbar={[`words`, `block`, `footage`, `backdrop`, `align`, `press`]}
+				hotbar={[
+					`words`,
+					`block`,
+					`footage`,
+					`backdrop`,
+					`group`,
+					`align`,
+					`press`,
+				]}
 				choice={choice()}
 				ask={naming()}
 			>

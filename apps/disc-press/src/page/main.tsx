@@ -1,4 +1,5 @@
 import "overlake/globals.css"
+import "./disc-icons.ts"
 
 import { render } from "@atom.io/spa"
 import { followTheSky } from "overlake"
