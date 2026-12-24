@@ -1,4 +1,6 @@
+import { CARDS as THIRTEENTH } from "./rounds/13/cards.ts"
 import { CARDS as TWELFTH } from "./rounds/12/cards.ts"
+import twelfth from "./rounds/12/verdicts.json" with { type: "json" }
 import { CARDS as ELEVENTH } from "./rounds/11/cards.ts"
 import eleventh from "./rounds/11/verdicts.json" with { type: "json" }
 import { CARDS as TENTH } from "./rounds/10/cards.ts"
@@ -206,6 +208,14 @@ export const ROUNDS: Round[] = [
 		title: "Switches and loaders",
 		date: "23 December 2026",
 		cards: TWELFTH,
+		record: twelfth as unknown as Saved,
+		picks: ["switch-swell", "switch-mark", "switch-words", "square-ripple"],
+	},
+	{
+		id: 13,
+		title: "Stranger toggles, and loaders that turn",
+		date: "23 December 2026",
+		cards: THIRTEENTH,
 	},
 ]
 

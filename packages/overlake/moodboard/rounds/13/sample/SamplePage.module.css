@@ -39,6 +39,47 @@ sample-page.class {
 		gap: var(--space-3);
 	}
 
+	/* What goes across is seen across the page, across a panel, and small. */
+	&[data-view="flat"] {
+		padding-top: var(--space-4);
+	}
+
+	> sample-columns {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+		gap: var(--space-4) var(--space-4);
+
+		> div {
+			min-width: 0;
+
+			> sample-large {
+				display: block;
+				padding: var(--space-4) var(--space-2);
+				background: var(--bg-soft-1);
+			}
+
+			> sample-small {
+				display: block;
+				width: 7.5rem;
+				margin-top: var(--space-3);
+			}
+
+			> ul {
+				display: grid;
+				gap: var(--space-2);
+				margin: 0;
+				padding: 0;
+				list-style: none;
+
+				> li > strong {
+					display: block;
+					font-size: var(--font-size-large);
+					line-height: 1.2;
+				}
+			}
+		}
+	}
+
 	> ul {
 		display: grid;
 		gap: var(--space-2);

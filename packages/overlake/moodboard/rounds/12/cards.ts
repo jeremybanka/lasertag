@@ -1,14 +1,23 @@
 import type { Card, Settings } from "../../scene.ts"
 import { mount, sketch } from "./frame.ts"
-import type { LOADERS } from "./sample/loaders.ts"
-import type { SwitchName } from "./sample/switches.ts"
+
+type SwitchName =
+	| `code`
+	| `drift`
+	| `mark`
+	| `pour`
+	| `register`
+	| `scatter`
+	| `swell`
+	| `words`
+type LoaderName = `lap` | `ripple` | `scan` | `stream` | `tide` | `word`
 
 /** What a card shows: `look` is a switch, and the others are loaders. */
 export type Shown = {
 	view: `bar` | `family` | `share` | `square` | `switch`
 	look?: SwitchName
-	bar?: keyof typeof LOADERS
-	square?: keyof typeof LOADERS | `breathe` | `wander`
+	bar?: LoaderName
+	square?: LoaderName | `breathe` | `wander`
 }
 export type Sample = Card & { shown: Shown; held: string; reads: string }
 
