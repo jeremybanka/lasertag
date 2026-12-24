@@ -7,30 +7,6 @@ import type { Pen, Stroke } from "./pen.ts"
  */
 export type Figure = readonly Stroke[]
 
-/** Next to nothing: two strokes, and their mirrors. */
-export const BARE: Figure[] = [
-	[
-		[0, 0, 5.5, 0],
-		[5.5, 0, 5.5, 0],
-	],
-	[
-		[2.6, 0, 5.5, 0],
-		[2.6, 0, 2.6, 0],
-	],
-	[
-		[4.4, 0, 4.4, 1.8],
-		[0, 0, 0, 0],
-	],
-	[
-		[4.2, 4.2, 4.2, 1.8],
-		[0, 0, 1.2, 0],
-	],
-	[
-		[0, 0, 2, 0],
-		[5.5, 0, 5.5, 1.6],
-	],
-]
-
 /** Few strokes, on whole cells, for where they are drawn in cells. */
 export const SPARE: Figure[] = [
 	[
@@ -51,17 +27,18 @@ export const SPARE: Figure[] = [
 	],
 ]
 
-/** What can be in the middle, between, and at the edge, a stroke each. */
+/** At rest: a plain cross, in two parts, and in one. */
+export const CROSS = {
+	inner: [[0, 0, 2.2, 0]],
+	outer: [[2.2, 0, 5.5, 0]],
+} satisfies Record<string, Figure>
+
+/** What can be in the middle, and at the edge, a stroke each. */
 export const INNER: Figure[] = [
 	[[0, 0, 2, 0]],
 	[[1.6, 0, 1.6, 1.6]],
 	[[0, 0, 0.3, 0]],
 	[[1.1, 0, 2.4, 0]],
-]
-export const MIDDLE: Figure[] = [
-	[[3.6, 0, 3.6, 1.2]],
-	[[3.2, 3.2, 3.2, 2]],
-	[[3, 0, 4, 0]],
 ]
 export const OUTER: Figure[] = [
 	[[5.6, 0, 5.6, 1.8]],

@@ -81,6 +81,23 @@ const lens = (far: number, loose: number): number =>
 	smooth(-loose / 2, loose / 2, far + 0.5) -
 	smooth(-loose / 2, loose / 2, far - 0.5)
 
+/** Where a lens takes what is behind it, and how much larger that is there. */
+export type Seen = { at: number; scale: number }
+
+/**
+ * What is seen through a lens so far from its middle, from 0 to 1 at its rim.
+ * It is `power` times larger in the middle, and pinched at the rim to make
+ * the room, so nothing outside it moves.
+ */
+export function behind(out: number, power: number): Seen {
+	const m = power - 1
+	const at = out / (1 + m - m * out)
+	return { at, scale: (1 + m) / (m * at + 1) ** 2 }
+}
+/** Where something comes out, that is so far from the middle of a lens. */
+export const ahead = (at: number, power: number): number =>
+	(power * at) / ((power - 1) * at + 1)
+
 const spare = document.createElement(`canvas`)
 
 /**
@@ -90,15 +107,17 @@ const spare = document.createElement(`canvas`)
  */
 export function meltCells(
 	{ c, width, height }: Pen,
-	rows: number,
+	{ rows, pitch }: { rows: number; pitch: number },
 	full: (x: number, y: number) => number,
 	color: string,
 	loose: number,
+	/** What is seen so many cells from the middle, if a lens is over it. */
+	through?: (x: number) => Seen,
 ): void {
 	const ratio = c.getTransform().a
-	const cell = Math.max(1, Math.round((height / rows) * ratio))
+	const cell = Math.max(1, Math.round(pitch * ratio))
 	const columns = Math.floor((width * ratio) / cell / 2) * 2
-	const [wide, tall] = [columns * cell, rows * cell]
+	const [wide, tall] = [columns * cell, Math.round(height * ratio)]
 	if (wide === 0) return
 	const cells = Array.from({ length: rows }, (_, y) =>
 		Array.from({ length: columns }, (_unused, x) =>
@@ -106,38 +125,41 @@ export function meltCells(
 		),
 	)
 	const reach = Math.ceil(0.5 + loose / 2)
-	const near = Array.from({ length: cell }, (_, at) =>
-		Array.from({ length: reach * 2 + 1 }, (_unused, by) =>
-			lens((at + 0.5) / cell - 0.5 - (by - reach), loose),
-		),
-	)
 	const [halfWide, halfTall] = [wide / 2, Math.ceil(tall / 2)]
-	const across = cells.map((row) => {
-		const line = new Float32Array(halfWide)
-		for (let px = 0; px < halfWide; px++) {
-			const x = Math.floor(px / cell)
-			const through = near[px % cell]!
-			let sum = 0
-			for (let by = -reach; by <= reach; by++)
-				sum += (row[x + by] ?? 0) * through[by + reach]!
-			line[px] = sum
+	const scales = new Float32Array(halfWide)
+	const across = cells.map(() => new Float32Array(halfWide))
+	for (let px = 0; px < halfWide; px++) {
+		const out = (halfWide - px - 0.5) / cell
+		const seen = through?.(out) ?? { at: out, scale: 1 }
+		scales[px] = Math.max(1, seen.scale)
+		const at = columns / 2 - seen.at
+		const x = Math.floor(at)
+		for (let by = -reach; by <= reach; by++) {
+			const felt = lens(at - x - 0.5 - by, loose)
+			if (felt === 0) continue
+			for (let y = 0; y < rows; y++)
+				across[y]![px] = across[y]![px]! + (cells[y]![x + by] ?? 0) * felt
 		}
-		return line
-	})
+	}
 	const image = c.createImageData(wide, tall)
-	const edge = Math.max(2, cell * 0.9)
 	for (let py = 0; py < halfTall; py++) {
-		const y = Math.floor(py / cell)
-		const through = near[py % cell]!
 		const [above, below] = [py * wide, (tall - 1 - py) * wide]
+		const up = (py + 0.5 - tall / 2) / cell
 		for (let px = 0; px < halfWide; px++) {
+			const scale = scales[px]!
+			const at = up / scale + rows / 2
+			if (at < -reach) continue
+			const y = Math.floor(at)
 			let sum = 0
-			for (let by = -reach; by <= reach; by++)
-				sum += (across[y + by]?.[px] ?? 0) * through[by + reach]!
+			for (let by = -reach; by <= reach; by++) {
+				const row = across[y + by]
+				if (row) sum += row[px]! * lens(at - y - 0.5 - by, loose)
+			}
+			const edge = Math.max(2, cell * 0.9 * scale)
 			const ink = clamp((sum - 0.5) * edge + 0.5) * 255
 			const mirror = wide - 1 - px
-			for (const at of [above + px, above + mirror, below + px, below + mirror])
-				image.data[at * 4 + 3] = ink
+			for (const to of [above + px, above + mirror, below + px, below + mirror])
+				image.data[to * 4 + 3] = ink
 		}
 	}
 	spare.width = wide

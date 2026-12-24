@@ -1,4 +1,6 @@
+import { CARDS as FIFTEENTH } from "./rounds/15/cards.ts"
 import { CARDS as FOURTEENTH } from "./rounds/14/cards.ts"
+import fourteenth from "./rounds/14/verdicts.json" with { type: "json" }
 import { CARDS as THIRTEENTH } from "./rounds/13/cards.ts"
 import thirteenth from "./rounds/13/verdicts.json" with { type: "json" }
 import { CARDS as TWELFTH } from "./rounds/12/cards.ts"
@@ -235,6 +237,28 @@ export const ROUNDS: Round[] = [
 		title: "Through the cells, and no bounce",
 		date: "23 December 2026",
 		cards: FOURTEENTH,
+		record: fourteenth as unknown as Saved,
+		picks: [
+			"switch-jaws",
+			"switch-hold",
+			"switch-flood",
+			"switch-eye",
+			"switch-corners",
+			"spin-through",
+			"spin-counter",
+			"spin-pair",
+			"spin-again",
+			"flat-five",
+			"flat-passing",
+			"flat-frieze",
+			"flat-swells",
+		],
+	},
+	{
+		id: 15,
+		title: "The finalists, at rest and under a lens",
+		date: "23 December 2026",
+		cards: FIFTEENTH,
 	},
 ]
 

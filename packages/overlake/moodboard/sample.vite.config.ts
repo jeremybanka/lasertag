@@ -6,7 +6,7 @@ import { defineConfig } from "vite"
 import { oneFile } from "./vite.config.ts"
 
 /** The round whose samples are built, from `rounds/<round>/sample`. */
-const ROUND = 14
+const ROUND = 15
 const root = fileURLToPath(new URL(`./rounds/${ROUND}/sample`, import.meta.url))
 
 /** Builds a round's samples to one page, which its cards open in a frame. */

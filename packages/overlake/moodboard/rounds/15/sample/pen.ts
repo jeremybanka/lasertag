@@ -82,10 +82,13 @@ export const mix = (from: string, to: string, share: number): string =>
 export function inksOf(canvas: HTMLElement) {
 	const style = getComputedStyle(canvas)
 	const read = (name: string): string => style.getPropertyValue(name).trim()
+	const [ground, soft] = [read(`--bg-color`), read(`--fg-soft-2`)]
 	return {
+		/** What rests: fainter than anything that is on, and never clear. */
+		grey: mix(ground, soft, 0.45),
 		fill: read(`--color-fill`),
 		ink: read(`--fg-color`),
-		soft: read(`--fg-soft-2`),
+		soft,
 	}
 }
 export type Inks = ReturnType<typeof inksOf>

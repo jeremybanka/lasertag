@@ -44,14 +44,20 @@ sample-page.class {
 		}
 
 		> strong {
+			grid-column: 2;
 			font-size: var(--font-size-medium);
 			font-weight: var(--font-weight-medium);
 		}
 
 		> small {
+			grid-column: 2;
 			color: var(--fg-soft-2);
 			font-size: var(--font-size-normal);
 		}
+	}
+
+	> sample-press {
+		display: block;
 	}
 
 	> sample-sizes {
@@ -81,6 +87,11 @@ sample-page.class {
 				display: block;
 				padding: var(--space-4) var(--space-2);
 				background: var(--bg-soft-1);
+			}
+
+			> sample-press {
+				display: block;
+				margin-top: var(--space-3);
 			}
 
 			> sample-small {

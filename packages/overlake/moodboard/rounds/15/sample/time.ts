@@ -13,6 +13,20 @@ export const lerp = (from: number, to: number, share: number): number =>
 	from + (to - from) * share
 
 /**
+ * `at`, so much nearer to `goal` as the core curve would bring it in `past`,
+ * if it goes all the way in `takes`. It has no beginning, so it can be caught.
+ */
+export function chase(
+	at: number,
+	goal: number,
+	past: number,
+	takes: number,
+): number {
+	const next = goal + (at - goal) * Math.exp((-6 * past) / takes)
+	return Math.abs(next - goal) < 0.003 ? goal : next
+}
+
+/**
  * How far one of the five dots is, so many seconds after it set out. It darts
  * a third of the way in half a second, drifts the next third over a second
  * and a half, and darts the last. All that is here is timed by it.
@@ -37,44 +51,3 @@ export function dartAt(place: number): number {
 const ODD = [45, 135, 225, 315]
 export const oddTurn = (index: number, salt = 0): number =>
 	ODD[Math.floor(hash(index, salt, 9) * 4)]!
-
-export type Beat = {
-	index: number
-	/** Where it stood before this turn, and how far it goes, in degrees. */
-	from: number
-	by: number
-	/** How far it is through its rest, which is first, and then its turn. */
-	rest: number
-	turn: number
-}
-
-/** A rest, a turn of a random length, and again. Long turns take longer. */
-export function turning(
-	rest: number,
-	takes: (by: number) => number,
-	salt: number,
-): (seconds: number) => Beat {
-	const beats: { at: number; from: number; by: number }[] = [
-		{ at: 0, from: 0, by: oddTurn(0, salt) },
-	]
-	const ends = ({ at, by }: { at: number; by: number }): number =>
-		at + rest + takes(by)
-	return (seconds) => {
-		for (let last = beats.at(-1)!; ends(last) <= seconds; last = beats.at(-1)!)
-			beats.push({
-				at: ends(last),
-				from: (last.from + last.by) % 360,
-				by: oddTurn(beats.length, salt),
-			})
-		const index = beats.findLastIndex(({ at }) => at <= seconds)
-		const { at, from, by } = beats[Math.max(0, index)]!
-		const past = seconds - at
-		return {
-			index: Math.max(0, index),
-			from,
-			by,
-			rest: clamp(past / rest),
-			turn: clamp((past - rest) / takes(by)),
-		}
-	}
-}

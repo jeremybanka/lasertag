@@ -39,8 +39,13 @@ ink-switch.class {
 			font-weight: var(--font-weight-large);
 		}
 
-		> canvas {
+		> switch-body {
 			grid-area: track;
+			justify-self: start;
+
+			> canvas {
+				display: block;
+			}
 		}
 
 		> input:not(:checked) ~ b[data-when="on"],
@@ -48,7 +53,7 @@ ink-switch.class {
 			display: none;
 		}
 
-		> input:focus-visible ~ canvas {
+		> input:focus-visible ~ switch-body {
 			outline: var(--stroke) solid var(--color-accent);
 			outline-offset: calc(var(--stroke) * 2);
 		}

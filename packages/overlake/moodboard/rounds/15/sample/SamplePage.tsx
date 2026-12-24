@@ -1,25 +1,26 @@
 import type { SpaElement } from "@atom.io/spa"
-import { useGetter, useSetter } from "@atom.io/spa"
+import { onCleanup, onMount, useGetter, useSetter } from "@atom.io/spa"
 
 import { LoadingText } from "../../../../src/LoadingText.tsx"
 import { NoiseGrain } from "../../../../src/NoiseGrain.tsx"
 import { PageHeader } from "../../../../src/PageHeader.tsx"
 import { ProgressBar } from "../../../../src/ProgressBar.tsx"
+import { PushButton } from "../../../../src/PushButton.tsx"
 import { ToggleSwitch } from "../../../../src/ToggleSwitch.tsx"
 import { InkLoader } from "./InkLoader.tsx"
 import { InkSwitch } from "./InkSwitch.tsx"
 import type { Dials, FlatName, SpinName } from "./loaders.ts"
-import { backoff } from "./loaders.ts"
 import css from "./SamplePage.module.css"
 import type { SwitchName } from "./switches.ts"
-import { leftAtom, toldAtom } from "./told.ts"
+import { leftAtom, toldAtom, wantedAtom } from "./told.ts"
 
 const own = window.frameElement as HTMLElement | null
 /** What the card is about, as its frame says. */
 const asked = {
 	view: own?.dataset[`view`] ?? `switch`,
-	look: own?.dataset[`look`] ?? `tip`,
+	look: own?.dataset[`look`] ?? `eye`,
 }
+const isAgain = asked.look === `again`
 
 type Row = { header: string; on?: true; disabled?: true }
 const SETTINGS: Row[] = [
@@ -35,17 +36,51 @@ const LETTERS = [
 	[`Lars Holm`, `Lunch on Friday?`],
 ]
 
+/** How long it loads and rests by itself. The line comes back at a try. */
+const SPELLS = isAgain ? [11_800, 4500] : [9000, 4500]
+
 /** A page with the thing in question on it, large and then in use. */
 export function SamplePage(): SpaElement {
 	const getTold = useGetter(toldAtom)
 	const isNow = (): boolean => getTold().isNow
 	const speed = (): number => getTold().dials.speed / 100
 	const dials = (): Dials => {
-		const { stroke, ink, finer } = getTold().dials
-		return { stroke: stroke / 100, ink: ink / 100, finer }
+		const { stroke, ink, finer, spread, change, lens } = getTold().dials
+		return {
+			stroke: stroke / 100,
+			ink: ink / 100,
+			finer,
+			spread: spread / 100,
+			change: change / 100,
+			lens: lens / 100,
+		}
 	}
 	const getLeft = useGetter(leftAtom)
 	const setLeft = useSetter(leftAtom)
+	const isWanted = useGetter(wantedAtom)
+	const setWanted = useSetter(wantedAtom)
+
+	// It loads and rests in turn, until somebody presses the button.
+	let timer = 0
+	const spell = (wanted: boolean): void => {
+		setWanted(wanted)
+		timer = window.setTimeout(
+			() => {
+				spell(!wanted)
+			},
+			SPELLS[wanted ? 0 : 1],
+		)
+	}
+	onMount(() => {
+		if (asked.view !== `switch`) spell(true)
+	})
+	onCleanup(() => {
+		clearTimeout(timer)
+	})
+	const press = (): void => {
+		clearTimeout(timer)
+		setWanted(!isWanted())
+	}
 
 	const turner = (row: Row) =>
 		isNow() ? (
@@ -67,10 +102,14 @@ export function SamplePage(): SpaElement {
 		)
 	const loader = (width?: number) =>
 		isNow() ? (
-			<ProgressBar label="loading" />
+			// It takes no room when it is done, so its room is kept.
+			<sample-now style={{ display: `block`, "min-height": `var(--space-1)` }}>
+				{isWanted() ? <ProgressBar label="loading" /> : null}
+			</sample-now>
 		) : (
 			<InkLoader
 				look={asked.look as FlatName | SpinName}
+				wanted={isWanted()}
 				speed={speed()}
 				dials={dials()}
 				{...(width === undefined ? {} : { width })}
@@ -81,18 +120,31 @@ export function SamplePage(): SpaElement {
 			{LETTERS.slice(0, count).map(([from, about]) => (
 				<li key={about}>
 					<strong>
-						<LoadingText loading look="bars">
+						<LoadingText loading={isWanted()} look="bars">
 							{from}
 						</LoadingText>
 					</strong>
 					<small>
-						<LoadingText loading look="bars">
+						<LoadingText loading={isWanted()} look="bars">
 							{about}
 						</LoadingText>
 					</small>
 				</li>
 			))}
 		</ul>
+	)
+	const button = () => (
+		<sample-press>
+			<PushButton onClick={press}>
+				{isAgain
+					? isWanted()
+						? `Reconnect`
+						: `Disconnect`
+					: isWanted()
+						? `Stop`
+						: `Refresh`}
+			</PushButton>
+		</sample-press>
 	)
 
 	const views: Record<string, () => SpaElement> = {
@@ -128,44 +180,48 @@ export function SamplePage(): SpaElement {
 					</sample-sizes>
 				)}
 				{letters(2)}
+				{button()}
 			</>
 		),
 		again: () => (
 			<>
 				<PageHeader application="Post" title="letters" />
-				{isNow() ? (
-					<sample-large>{loader()}</sample-large>
-				) : (
-					<>
-						<sample-large>{loader(176)}</sample-large>
-						<sample-line>
-							<InkLoader
-								look="again"
-								speed={speed()}
-								dials={dials()}
-								width={40}
-								onSeconds={(seconds) => {
-									setLeft(Math.ceil(backoff(seconds).left))
-								}}
-							/>
-							<strong>No connection</strong>
-							<small>
-								{getLeft() === 0
+				<sample-large>{loader(isNow() ? undefined : 176)}</sample-large>
+				{isNow() ? null : (
+					<sample-line>
+						<InkLoader
+							look="again"
+							wanted={isWanted()}
+							speed={speed()}
+							dials={dials()}
+							width={40}
+							onLeft={(seconds) => {
+								setLeft(Math.ceil(seconds))
+							}}
+						/>
+						<strong>{isWanted() ? `No connection` : `Connected`}</strong>
+						<small>
+							{isWanted()
+								? getLeft() === 0
 									? `trying again`
-									: `next try in ${getLeft()} s`}
-							</small>
-						</sample-line>
-					</>
+									: `next try in ${getLeft()} s`
+								: `2 new letters`}
+						</small>
+					</sample-line>
 				)}
 				{letters(2)}
+				{button()}
 			</>
 		),
 		flat: () => (
 			<>
-				<sample-top>{loader()}</sample-top>
 				<PageHeader application="Post" title="letters" />
+				<sample-top>{loader()}</sample-top>
 				<sample-columns>
-					<div>{letters(4)}</div>
+					<div>
+						{letters(4)}
+						{button()}
+					</div>
 					<div>
 						<sample-large>{loader()}</sample-large>
 						<sample-small>{loader()}</sample-small>

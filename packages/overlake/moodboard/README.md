@@ -4,21 +4,36 @@ Run `pnpm moodboard` from `packages/overlake` to open the current survey on
 port 6010. Press **V** for yes, **C** for no, **Enter** for a note, or the
 arrow keys to browse. **H** shows the whole screen. **O** opens the overview
 with the shortlists, original presentations and a way to copy the results.
-**?** shows all the keys. The first thirteen rounds have been judged and accept no
+**?** shows all the keys. The first fourteen rounds have been judged and accept no
 answers.
+
+## Round fifteen
+
+Seventeen cards that refine the best of round fourteen: six toggles, five
+loaders that turn, and six that go across. The toggles lean under a finger as
+a tile does, and begin to change as they are touched. They can be turned back
+halfway without a jump.
+
+Every loader now has a resting state, still and grey, for when nothing is
+loading. A page loads for nine seconds and rests for four and a half, until
+its button is pressed. One at rest draws nothing, so it costs nothing.
+
+Four of the wide ones try a lens over still specks. It makes what is under
+its middle larger and pinches what is under its rim, so nothing outside it
+moves.
+
+The samples are built from `rounds/15/sample` to `rounds/15/sample.html` with
+`vp build --config moodboard/sample.vite.config.ts`.
 
 ## Round fourteen
 
-Twenty cards that refine round thirteen: seven toggles, seven loaders that
-turn, and six that go across a page. Nothing bounces. A turning figure is seen
-through cells that stay where they are, or is a few bare strokes. What is wide
-is faint. The dials set the speed, the strokes, the ink and how fine the cells
-are, wherever a card has them. **Space** shows the library's own, as it is
-today.
-
-The samples are in `rounds/14/sample`, and are built to one page with
-`vp build --config moodboard/sample.vite.config.ts`. Copy its
-`dist/index.html` to `rounds/14/sample.html`.
+Twenty cards that refined round thirteen: seven toggles, seven loaders that
+turn, and six that go across a page, with no bounce in any of them. Thirteen
+were chosen. Of the toggles the eye, the flood and the four corners were liked
+best. Of the loaders it was the figure behind still cells, the middle that
+turns against the edge, the one that reconnects, and the stretched sigil. The
+notes asked for a response to touch, a resting state for every loader, and a
+lens.
 
 ## Round thirteen
 
