@@ -8,6 +8,8 @@ export type Rule = {
 	says: string
 	/** Where overlake does not keep it yet. */
 	gap?: string
+	/** What nobody has decided, where the rule is only proposed. */
+	open?: string
 }
 
 export type Chapter = {
@@ -331,6 +333,42 @@ const OUTLINE = [
 				id: `unsaved`,
 				says: `A change that could not be saved says so, and is not lost.`,
 				gap: `No template shows one.`,
+			},
+		],
+	},
+	{
+		id: `sigils`,
+		title: `sigils`,
+		about: `The squares that stand for people and documents.`,
+		rules: [
+			{
+				id: `same`,
+				says: `One name has one sigil, at every size and in every place.`,
+			},
+			{ id: `who`, says: `It is for people and documents.` },
+			{ id: `icon`, says: `It is never an icon.` },
+			{
+				id: `alone`,
+				says: `It may stand alone only where its name is one press away.`,
+				open: `Dispatch does this already. Nobody had said whether it may.`,
+			},
+			{ id: `column`, says: `Down a list, sigils stand in one column.` },
+			{
+				id: `glass`,
+				says: `On a window it is small, and in a corner.`,
+			},
+			{
+				id: `photograph`,
+				says: `A photograph takes its place.`,
+			},
+			{
+				id: `renamed`,
+				says: `When a name changes, the sigil stays.`,
+				open: `The templates draw every sigil from the name, so theirs would change.`,
+			},
+			{
+				id: `waiting`,
+				says: `It moves only while what it stands for is on its way.`,
 			},
 		],
 	},

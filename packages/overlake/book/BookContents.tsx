@@ -23,6 +23,11 @@ export function BookContents(): SpaElement {
 					a rule. If the reason does not hold, the rule should change.
 				</p>
 				<p>
+					The first chapters are about ways of doing things. After them come the
+					things themselves, one to a page: what it is, what it is made of,
+					where it goes and where it never does.
+				</p>
+				<p>
 					It learned most from two books: the guides to Metro, from around 2010,
 					and Apple’s <cite>Human Interface Guidelines</cite> of 1987.
 				</p>
@@ -56,6 +61,9 @@ export function BookContents(): SpaElement {
 									<span>
 										<a href={`#${chapter.id}/${rule.id}`}>{rule.says}</a>
 										{rule.gap === undefined ? null : <small>{rule.gap}</small>}
+										{rule.open === undefined ? null : (
+											<small>Undecided. {rule.open}</small>
+										)}
 									</span>
 								</li>
 							))}

@@ -1,0 +1,38 @@
+sigil-rows.class {
+	display: block;
+
+	> ol {
+		display: grid;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+
+		> li {
+			display: flex;
+			align-items: center;
+			gap: var(--space-1);
+			min-height: calc(38 * var(--rpx));
+
+			/* Two whole pixels to a cell. */
+			> row-sigil {
+				flex: none;
+				width: 22px;
+				height: 22px;
+			}
+
+			> small {
+				margin-left: auto;
+				color: var(--fg-soft-2);
+				font-size: inherit;
+			}
+		}
+	}
+
+	&[data-trailing] > ol > li > row-sigil {
+		order: 1;
+	}
+
+	&[data-trailing] > ol > li > small {
+		order: 2;
+	}
+}

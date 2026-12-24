@@ -10,11 +10,10 @@ Four faults were found while making this list, and are mended: a number box that
 
 ## What the book hardly discusses
 
-The book is made of rules about behavior, so a thing that is not a behavior has no place in it. This is how often each is mentioned in the text of its nine chapters, and what is known elsewhere.
+The book is made of rules about behavior, so a thing that is not a behavior has no place in it. This is how often each is mentioned in the text of its first nine chapters, and what is known elsewhere.
 
 | Element                        | In the book  | What is decided already, and where it is                                                                           | What nobody has said                                                                   |
 | ------------------------------ | ------------ | ------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
-| **Sigils**                     | one line     | for people and documents, never an icon; one name has one shape; small and in a corner on glass (README)           | whether one may stand without its name; what to do when a name changes                 |
 | **Windows onto the sky**       | two lines    | one to a screen; it touches no edge, one, or two that are opposite, and never a corner; type keeps off it (README) | what a window is for, and which screens should have none                               |
 | **Tiles**                      | in passing   | they are windows and never take the accent (guide)                                                                 | what belongs on one, which size, and when a row is better                              |
 | **The bar, pins and palette**  | in passing   | how each works (README, at length)                                                                                 | which commands to name on the bar, and which to leave to the palette                   |
@@ -26,9 +25,11 @@ The book is made of rules about behavior, so a thing that is not a behavior has 
 | **Icons**                      | in passing   | a glyph is for a button, a pixel icon is for a margin (code comments)                                              | the one meaning of each, and how to draw another                                       |
 | **The small controls**         | nothing      | stars, count badges, menus and wheels work, and have a story each                                                  | when any of them is the right one                                                      |
 
-Two things stand out. The first is that the most recognizable parts of overlake, its sigils, its windows and its tiles, are the least discussed. The second is that much of the middle column was settled long ago and never reached the book, so it needs writing and not deciding.
+**Sigils** were the first of these, and have a page now: chapter 10. Two of its rules are only proposed, and say so. A sigil may stand alone where its name is one press away, and it stays when a name changes.
 
-> **Proposal:** a second part of the book, **elements**, with a page for each. A page says what the thing is, shows its parts, shows where it goes and where it never goes, and sets it beside whatever it is mistaken for. Sigils first, then windows and tiles.
+Two things stand out. The first is that the most recognizable parts of overlake, its windows and its tiles, are the least discussed. The second is that much of the middle column was settled long ago and never reached the book, so it needs writing and not deciding.
+
+> **Begun:** a second part of the book, **elements**, with a page for each. A page says what the thing is, shows its parts, shows where it goes and where it never goes, and sets it beside whatever it is mistaken for. Sigils are done. Windows and tiles are next.
 
 ## Questions with no answer
 
@@ -160,7 +161,7 @@ Beyond the gaps the book admits to:
 
 ## In what order
 
-1. Write the pages on sigils, windows and tiles. Most of it is decided.
+1. Write the pages on windows and tiles. Most of it is decided.
 2. Settle the two older guides. Fold the style guide into the book, and cut `principles.md` down to numbers that are true. That ends most of the disagreements at once.
 3. Settle how far back goes, and the rest of how a form behaves. Let a list of records say that it is still asking.
 4. Add the page on charts and tables, and the lists of icons and of words.

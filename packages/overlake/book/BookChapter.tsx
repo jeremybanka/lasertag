@@ -39,6 +39,9 @@ export function BookChapter(props: {
 					<p key={index}>{paragraph}</p>
 				))}
 			</chapter-opening>
+			{props.text.before === undefined ? null : (
+				<chapter-notes>{props.text.before()}</chapter-notes>
+			)}
 			{props.chapter.rules.map((rule, index) => {
 				const text = props.text.rules[rule.id]
 				return text === undefined ? null : (
@@ -51,6 +54,9 @@ export function BookChapter(props: {
 					/>
 				)
 			})}
+			{props.text.after === undefined ? null : (
+				<chapter-notes>{props.text.after()}</chapter-notes>
+			)}
 			<footer>
 				{[props.number - 1, props.number + 1].map((number) => {
 					const other = CHAPTERS[number - 1]

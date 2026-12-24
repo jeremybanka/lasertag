@@ -8,6 +8,7 @@ import { NEWS } from "./news.tsx"
 import type { Outlined } from "./outline.ts"
 import { RECORDS } from "./records.tsx"
 import { ROOM } from "./room.tsx"
+import { SIGILS } from "./sigils.tsx"
 import { TYPE } from "./type.tsx"
 import { WORDS } from "./words.tsx"
 
@@ -26,8 +27,11 @@ export type RuleText = {
 	kept?: string
 }
 
+/** What the page of an element has besides rules, before them and after. */
+type Notes = { before?: () => Children; after?: () => Children }
+
 /** A chapter's own text: how it opens, and all of its rules, by their ids. */
-export type ChapterText<Id extends Outlined["id"]> = {
+export type ChapterText<Id extends Outlined["id"]> = Notes & {
 	opening: readonly string[]
 	rules: Readonly<
 		Record<Extract<Outlined, { id: Id }>["rules"][number]["id"], RuleText>
@@ -35,7 +39,7 @@ export type ChapterText<Id extends Outlined["id"]> = {
 }
 
 /** The same, of whichever chapter is open. */
-export type AnyChapterText = {
+export type AnyChapterText = Notes & {
 	opening: readonly string[]
 	rules: Readonly<Record<string, RuleText>>
 }
@@ -51,4 +55,5 @@ export const TEXTS: { [Id in Outlined["id"]]: ChapterText<Id> } = {
 	keys: KEYS,
 	records: RECORDS,
 	news: NEWS,
+	sigils: SIGILS,
 }

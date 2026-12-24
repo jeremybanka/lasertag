@@ -493,7 +493,8 @@ millisecond. Nothing is hidden; it just arrives.
   menu, or does not belong on this page. It stands in from both sides, in line
   with the page's margins, and runs off the bottom alone.
 - **Sigils** are reference points. A name has one sigil, the same at every size
-  and in every place, so nothing may choose how finely it is drawn.
+  and in every place, so nothing may choose how finely it is drawn. The book has
+  a page on them.
 - **A modal on a phone** stands on the bottom edge, near the thumb, is no
   taller than it has to be, and leaves the page in view around it. All of it
   is one pane of the sky. A picker, a jump list and a message box are alike.

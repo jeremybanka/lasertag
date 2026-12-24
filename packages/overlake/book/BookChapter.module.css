@@ -40,6 +40,12 @@ book-chapter.class {
 		}
 	}
 
+	> chapter-notes {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: calc(120 * var(--rpx));
+	}
+
 	> footer {
 		display: flex;
 		flex-wrap: wrap;

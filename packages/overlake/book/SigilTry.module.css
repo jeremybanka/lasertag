@@ -1,0 +1,12 @@
+sigil-try.class {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: end;
+	gap: var(--space-3);
+	padding: var(--space-2);
+	background: var(--bg-soft-1);
+
+	@container (width < 32rem) {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
