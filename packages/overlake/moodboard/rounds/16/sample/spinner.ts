@@ -3,6 +3,9 @@ import type { Stroke } from "./pen.ts"
 import { clamp, hash } from "../../../../src/random.ts"
 import { chase, lerp, oddTurn, snap } from "./time.ts"
 
+/** Part of a figure that turns by itself, in degrees. */
+export type Layer = { figure: Figure; degrees: number }
+
 /** Figures in no order, and never the same one twice running. */
 export function shuffled(
 	figures: Figure[],
@@ -90,7 +93,7 @@ export function spinner(
 			return true
 		},
 		/** Each part as it is now. */
-		now(): { figure: Figure; degrees: number }[] {
+		now(): Layer[] {
 			const long = turning()
 			const turned = long === 0 ? 0 : snap(clamp((past - stands) / long))
 			return parts.map(({ from, to, by }) => ({

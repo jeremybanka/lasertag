@@ -4,26 +4,30 @@ Run `pnpm moodboard` from `packages/overlake` to open the current survey on
 port 6010. Press **V** for yes, **C** for no, **Enter** for a note, or the
 arrow keys to browse. **H** shows the whole screen. **O** opens the overview
 with the shortlists, original presentations and a way to copy the results.
-**?** shows all the keys. The first fourteen rounds have been judged and accept no
+**?** shows all the keys. The first fifteen rounds have been judged and accept no
 answers.
+
+## Round sixteen
+
+Seven cards on what round fifteen left open. The stretched sigil is cut down
+from whatever it has become when loading ends, and runs along the top of the
+page from edge to edge. Three others are seen through one fisheye as wide as
+the page, which rises as loading starts. Two are small changes to the chosen
+toggle, and on those **Space** shows it as it was chosen. The last card has
+the whole set on one page.
+
+The samples are built from `rounds/16/sample` to `rounds/16/sample.html` with
+`vp build --config moodboard/sample.vite.config.ts`.
 
 ## Round fifteen
 
-Seventeen cards that refine the best of round fourteen: six toggles, five
-loaders that turn, and six that go across. The toggles lean under a finger as
-a tile does, and begin to change as they are touched. They can be turned back
-halfway without a jump.
-
-Every loader now has a resting state, still and grey, for when nothing is
-loading. A page loads for nine seconds and rests for four and a half, until
-its button is pressed. One at rest draws nothing, so it costs nothing.
-
-Four of the wide ones try a lens over still specks. It makes what is under
-its middle larger and pinches what is under its rim, so nothing outside it
-moves.
-
-The samples are built from `rounds/15/sample` to `rounds/15/sample.html` with
-`vp build --config moodboard/sample.vite.config.ts`.
+Seventeen cards that refined the best of round fourteen: six toggles that
+answer to a touch, five loaders that turn, and six that go across. Every
+loader had a resting state, still and grey. Five were chosen: the four corners
+that turn 45 degrees at every press, the middle that turns against the edge,
+the one that reconnects, the five crosses, and the stretched sigil on a
+heartbeat. The small lenses were not what was meant. The one that was meant is
+as wide as the screen.
 
 ## Round fourteen
 

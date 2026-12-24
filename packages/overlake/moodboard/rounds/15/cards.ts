@@ -1,7 +1,9 @@
 import type { Card, Settings } from "../../scene.ts"
 import { mount, sketch } from "./frame.ts"
-import type { FlatName, SpinName } from "./sample/loaders.ts"
-import type { SwitchName } from "./sample/switches.ts"
+
+type SwitchName = `corners` | `eye` | `flood` | `hold` | `iris` | `nudge`
+type SpinName = `again` | `counter` | `pair` | `pulse` | `through`
+type FlatName = `five` | `frieze` | `glass` | `lenses` | `peer` | `ripple`
 
 /** What a card shows, and which of its kind. */
 export type Shown =

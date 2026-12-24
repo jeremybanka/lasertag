@@ -7,26 +7,6 @@ import type { Pen, Stroke } from "./pen.ts"
  */
 export type Figure = readonly Stroke[]
 
-/** Few strokes, on whole cells, for where they are drawn in cells. */
-export const SPARE: Figure[] = [
-	[
-		[0, 0, 2, 0],
-		[5, 0, 5, 3],
-	],
-	[
-		[3, 0, 6, 0],
-		[0, 0, 0, 0],
-	],
-	[
-		[3, 0, 3, 3],
-		[6, 0, 6, 1],
-	],
-	[
-		[0, 0, 6, 0],
-		[4, 0, 4, 1],
-	],
-]
-
 /** At rest: a plain cross, in two parts, and in one. */
 export const CROSS = {
 	inner: [[0, 0, 2.2, 0]],

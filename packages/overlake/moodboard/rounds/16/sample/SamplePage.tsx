@@ -18,9 +18,8 @@ const own = window.frameElement as HTMLElement | null
 /** What the card is about, as its frame says. */
 const asked = {
 	view: own?.dataset[`view`] ?? `switch`,
-	look: own?.dataset[`look`] ?? `eye`,
+	look: own?.dataset[`look`] ?? `meet`,
 }
-const isAgain = asked.look === `again`
 
 type Row = { header: string; on?: true; disabled?: true }
 const SETTINGS: Row[] = [
@@ -36,8 +35,8 @@ const LETTERS = [
 	[`Lars Holm`, `Lunch on Friday?`],
 ]
 
-/** How long it loads and rests by itself. The line comes back at a try. */
-const SPELLS = isAgain ? [11_800, 4500] : [9000, 4500]
+/** How long it loads and rests by itself. */
+const SPELLS = [9000, 4500]
 
 /** A page with the thing in question on it, large and then in use. */
 export function SamplePage(): SpaElement {
@@ -45,14 +44,13 @@ export function SamplePage(): SpaElement {
 	const isNow = (): boolean => getTold().isNow
 	const speed = (): number => getTold().dials.speed / 100
 	const dials = (): Dials => {
-		const { stroke, ink, finer, spread, change, lens } = getTold().dials
+		const { stroke, ink, change, keep, times } = getTold().dials
 		return {
 			stroke: stroke / 100,
 			ink: ink / 100,
-			finer,
-			spread: spread / 100,
 			change: change / 100,
-			lens: lens / 100,
+			keep: keep / 100,
+			times,
 		}
 	}
 	const getLeft = useGetter(leftAtom)
@@ -82,8 +80,11 @@ export function SamplePage(): SpaElement {
 		setWanted(!isWanted())
 	}
 
+	/** The one that was chosen, wherever another is not being tried. */
+	const look = (): SwitchName =>
+		isNow() || asked.view !== `switch` ? `nudge` : (asked.look as SwitchName)
 	const turner = (row: Row) =>
-		isNow() ? (
+		isNow() && asked.view === `set` ? (
 			<ToggleSwitch
 				key={`now ${row.header}`}
 				header={row.header}
@@ -92,27 +93,38 @@ export function SamplePage(): SpaElement {
 			/>
 		) : (
 			<InkSwitch
-				key={row.header}
-				look={asked.look as SwitchName}
+				key={`${look()} ${row.header}`}
+				look={look()}
 				header={row.header}
 				speed={speed()}
 				{...(row.on ? { defaultOn: true } : {})}
 				{...(row.disabled ? { disabled: true } : {})}
 			/>
 		)
-	const loader = (width?: number) =>
+	const loader = (
+		name: FlatName | SpinName,
+		width?: number,
+		onLeft?: (seconds: number) => void,
+	) =>
 		isNow() ? (
 			// It takes no room when it is done, so its room is kept.
-			<sample-now style={{ display: `block`, "min-height": `var(--space-1)` }}>
+			<sample-now
+				style={{
+					display: `block`,
+					"min-width": width === undefined ? `0` : `${width}px`,
+					"min-height": `var(--space-1)`,
+				}}
+			>
 				{isWanted() ? <ProgressBar label="loading" /> : null}
 			</sample-now>
 		) : (
 			<InkLoader
-				look={asked.look as FlatName | SpinName}
+				look={name}
 				wanted={isWanted()}
 				speed={speed()}
 				dials={dials()}
 				{...(width === undefined ? {} : { width })}
+				{...(onLeft ? { onLeft } : {})}
 			/>
 		)
 	const letters = (count: number) => (
@@ -135,15 +147,7 @@ export function SamplePage(): SpaElement {
 	)
 	const button = () => (
 		<sample-press>
-			<PushButton onClick={press}>
-				{isAgain
-					? isWanted()
-						? `Reconnect`
-						: `Disconnect`
-					: isWanted()
-						? `Stop`
-						: `Refresh`}
-			</PushButton>
+			<PushButton onClick={press}>{isWanted() ? `Stop` : `Refresh`}</PushButton>
 		</sample-press>
 	)
 
@@ -151,80 +155,65 @@ export function SamplePage(): SpaElement {
 		switch: () => (
 			<>
 				<PageHeader application="Overlake" title="alerts" />
-				<sample-large data-now={isNow() ? `` : undefined}>
-					{isNow() ? (
-						<ToggleSwitch header="Three times the size" defaultChecked />
-					) : (
-						<InkSwitch
-							look={asked.look as SwitchName}
-							header="Three times the size"
-							speed={speed()}
-							scale={3}
-							defaultOn
-							shows
-						/>
-					)}
+				<sample-large>
+					<InkSwitch
+						key={look()}
+						look={look()}
+						header="Three times the size"
+						speed={speed()}
+						scale={3}
+						defaultOn
+						shows
+					/>
 				</sample-large>
 				<sample-rows>{SETTINGS.map(turner)}</sample-rows>
 			</>
 		),
-		spin: () => (
-			<>
-				<PageHeader application="Post" title="letters" />
-				<sample-large>{loader(176)}</sample-large>
-				{isNow() ? null : (
-					<sample-sizes>
-						{[20, 32, 48, 72].map((width) => (
-							<span key={width}>{loader(width)}</span>
-						))}
-					</sample-sizes>
-				)}
-				{letters(2)}
-				{button()}
-			</>
-		),
-		again: () => (
-			<>
-				<PageHeader application="Post" title="letters" />
-				<sample-large>{loader(isNow() ? undefined : 176)}</sample-large>
-				{isNow() ? null : (
-					<sample-line>
-						<InkLoader
-							look="again"
-							wanted={isWanted()}
-							speed={speed()}
-							dials={dials()}
-							width={40}
-							onLeft={(seconds) => {
-								setLeft(Math.ceil(seconds))
-							}}
-						/>
-						<strong>{isWanted() ? `No connection` : `Connected`}</strong>
-						<small>
-							{isWanted()
-								? getLeft() === 0
-									? `trying again`
-									: `next try in ${getLeft()} s`
-								: `2 new letters`}
-						</small>
-					</sample-line>
-				)}
-				{letters(2)}
-				{button()}
-			</>
-		),
 		flat: () => (
 			<>
+				<sample-top>{loader(asked.look as FlatName)}</sample-top>
 				<PageHeader application="Post" title="letters" />
-				<sample-top>{loader()}</sample-top>
 				<sample-columns>
 					<div>
 						{letters(4)}
 						{button()}
 					</div>
 					<div>
-						<sample-large>{loader()}</sample-large>
-						<sample-small>{loader()}</sample-small>
+						<sample-large>{loader(asked.look as FlatName)}</sample-large>
+					</div>
+				</sample-columns>
+			</>
+		),
+		set: () => (
+			<>
+				<sample-top>{loader(`cut`)}</sample-top>
+				<PageHeader application="Post" title="letters" />
+				<sample-columns>
+					<div>
+						<sample-line>
+							{loader(`counter`, 40)}
+							<strong>{isWanted() ? `Loading` : `Up to date`}</strong>
+							<small>4 letters</small>
+						</sample-line>
+						{letters(4)}
+						{button()}
+					</div>
+					<div>
+						<sample-line>
+							{loader(`again`, 40, (seconds) => {
+								setLeft(Math.ceil(seconds))
+							})}
+							<strong>{isWanted() ? `No connection` : `Connected`}</strong>
+							<small>
+								{isWanted()
+									? getLeft() === 0
+										? `trying again`
+										: `next try in ${getLeft()} s`
+									: `2 new letters`}
+							</small>
+						</sample-line>
+						<sample-large>{loader(`five`)}</sample-large>
+						<sample-rows>{SETTINGS.slice(0, 3).map(turner)}</sample-rows>
 					</div>
 				</sample-columns>
 			</>
@@ -233,7 +222,7 @@ export function SamplePage(): SpaElement {
 	return (
 		<sample-page class={css.class} data-view={asked.view}>
 			<NoiseGrain />
-			{(views[asked.look] ?? views[asked.view] ?? views[`switch`]!)()}
+			{(views[asked.view] ?? views[`switch`]!)()}
 		</sample-page>
 	)
 }
