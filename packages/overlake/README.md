@@ -327,8 +327,8 @@ Sizes are exact minified and level-9 gzip JavaScript byte counts. Declarations, 
 
 | Import                 | Minified JS |  Gzip JS |
 | ---------------------- | ----------: | -------: |
-| `overlake`             |   207,984 B | 79,687 B |
-| `overlake/desk`        |   201,145 B | 78,314 B |
+| `overlake`             |   208,030 B | 79,722 B |
+| `overlake/desk`        |   201,191 B | 78,344 B |
 | `overlake/foundations` |    24,145 B |  9,137 B |
 
 ### Usage examples

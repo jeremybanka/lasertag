@@ -43,6 +43,10 @@ export function pivotHeaders(
 	/** How long one header takes: a desk's are quicker than a phone's. */
 	pace: () => number = () => STEP,
 ): PivotHeaders {
+	// A text node of our own: the element has others in it, which whoever drew it
+	// still needs, and `textContent` would wipe them out.
+	const word = mirror.ownerDocument.createTextNode(``)
+	mirror.append(word)
 	let first = 0
 	let offset = 0
 	let running = false
@@ -69,8 +73,7 @@ export function pivotHeaders(
 		all.forEach((tab, position) => {
 			tab.style.order = String((position - index + all.length) % all.length)
 		})
-		mirror.textContent =
-			all.length > 1 ? (all[before(index)]?.textContent ?? ``) : ``
+		word.data = all.length > 1 ? (all[before(index)]?.textContent ?? ``) : ``
 		first = index
 	}
 	const slide = (
