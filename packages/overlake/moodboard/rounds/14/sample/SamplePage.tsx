@@ -1,5 +1,5 @@
 import type { SpaElement } from "@atom.io/spa"
-import { useGetter } from "@atom.io/spa"
+import { useGetter, useSetter } from "@atom.io/spa"
 
 import { LoadingText } from "../../../../src/LoadingText.tsx"
 import { NoiseGrain } from "../../../../src/NoiseGrain.tsx"
@@ -8,10 +8,11 @@ import { ProgressBar } from "../../../../src/ProgressBar.tsx"
 import { ToggleSwitch } from "../../../../src/ToggleSwitch.tsx"
 import { InkLoader } from "./InkLoader.tsx"
 import { InkSwitch } from "./InkSwitch.tsx"
-import type { FlatName, SpinName } from "./loaders.ts"
+import type { Dials, FlatName, SpinName } from "./loaders.ts"
+import { backoff } from "./loaders.ts"
 import css from "./SamplePage.module.css"
 import type { SwitchName } from "./switches.ts"
-import { toldAtom } from "./told.ts"
+import { leftAtom, toldAtom } from "./told.ts"
 
 const own = window.frameElement as HTMLElement | null
 /** What the card is about, as its frame says. */
@@ -38,8 +39,13 @@ const LETTERS = [
 export function SamplePage(): SpaElement {
 	const getTold = useGetter(toldAtom)
 	const isNow = (): boolean => getTold().isNow
-	const speed = (): number => getTold().speed / 100
-	const stroke = (): number => getTold().stroke / 100
+	const speed = (): number => getTold().dials.speed / 100
+	const dials = (): Dials => {
+		const { stroke, ink, finer } = getTold().dials
+		return { stroke: stroke / 100, ink: ink / 100, finer }
+	}
+	const getLeft = useGetter(leftAtom)
+	const setLeft = useSetter(leftAtom)
 
 	const turner = (row: Row) =>
 		isNow() ? (
@@ -66,7 +72,7 @@ export function SamplePage(): SpaElement {
 			<InkLoader
 				look={asked.look as FlatName | SpinName}
 				speed={speed()}
-				stroke={stroke()}
+				dials={dials()}
 				{...(width === undefined ? {} : { width })}
 			/>
 		)
@@ -124,6 +130,36 @@ export function SamplePage(): SpaElement {
 				{letters(2)}
 			</>
 		),
+		again: () => (
+			<>
+				<PageHeader application="Post" title="letters" />
+				{isNow() ? (
+					<sample-large>{loader()}</sample-large>
+				) : (
+					<>
+						<sample-large>{loader(176)}</sample-large>
+						<sample-line>
+							<InkLoader
+								look="again"
+								speed={speed()}
+								dials={dials()}
+								width={40}
+								onSeconds={(seconds) => {
+									setLeft(Math.ceil(backoff(seconds).left))
+								}}
+							/>
+							<strong>No connection</strong>
+							<small>
+								{getLeft() === 0
+									? `trying again`
+									: `next try in ${getLeft()} s`}
+							</small>
+						</sample-line>
+					</>
+				)}
+				{letters(2)}
+			</>
+		),
 		flat: () => (
 			<>
 				<sample-top>{loader()}</sample-top>
@@ -141,7 +177,7 @@ export function SamplePage(): SpaElement {
 	return (
 		<sample-page class={css.class} data-view={asked.view}>
 			<NoiseGrain />
-			{(views[asked.view] ?? views[`switch`]!)()}
+			{(views[asked.look] ?? views[asked.view] ?? views[`switch`]!)()}
 		</sample-page>
 	)
 }

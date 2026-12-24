@@ -8,8 +8,10 @@ export const toldAtom = atom<Told>({
 	default: {
 		palette: `clear-day`,
 		grain: true,
-		speed: 100,
-		stroke: 100,
+		dials: { speed: 100, stroke: 100, ink: 100, finer: 0 },
 		isNow: false,
 	},
 })
+
+/** How many seconds are left until it tries again, or 0 while it tries. */
+export const leftAtom = atom<number>({ key: `left`, default: 0 })

@@ -33,6 +33,27 @@ sample-page.class {
 		gap: var(--space-1);
 	}
 
+	> sample-line {
+		display: grid;
+		grid-template-columns: auto 1fr;
+		column-gap: var(--space-1);
+		align-items: center;
+
+		> ink-loader {
+			grid-row: 1 / 3;
+		}
+
+		> strong {
+			font-size: var(--font-size-medium);
+			font-weight: var(--font-weight-medium);
+		}
+
+		> small {
+			color: var(--fg-soft-2);
+			font-size: var(--font-size-normal);
+		}
+	}
+
 	> sample-sizes {
 		display: flex;
 		align-items: center;
@@ -41,7 +62,11 @@ sample-page.class {
 
 	/* What goes across is seen across the page, across a panel, and small. */
 	&[data-view="flat"] {
-		padding-top: var(--space-4);
+		padding-top: var(--space-1);
+
+		> sample-top {
+			position: static;
+		}
 	}
 
 	> sample-columns {

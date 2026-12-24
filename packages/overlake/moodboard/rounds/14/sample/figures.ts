@@ -7,51 +7,6 @@ import type { Pen, Stroke } from "./pen.ts"
  */
 export type Figure = readonly Stroke[]
 
-export const FIGURES: Figure[] = [
-	// A cross in a broken ring.
-	[
-		[0, 0, 2, 0],
-		[4, 0, 4, 1.6],
-		[6, 0, 6, 2],
-		[4, 4, 4, 3.4],
-	],
-	// A square in a square, tied to it at the sides.
-	[
-		[1.6, 0, 1.6, 1.6],
-		[1.6, 0, 4, 0],
-		[4, 0, 4, 4],
-		[6, 0, 6, 0.6],
-	],
-	// Four gates about a speck.
-	[
-		[0, 0, 0.4, 0],
-		[2.6, 0.9, 5.6, 0.9],
-		[2.6, 0.9, 2.6, 2.6],
-		[4.4, 2.8, 4.4, 4.4],
-	],
-	// Long arms, with feet.
-	[
-		[1, 0, 6, 0],
-		[6, 0, 6, 1.6],
-		[2.8, 0, 2.8, 1.2],
-		[3.6, 3.6, 4.4, 3.6],
-	],
-	// A lozenge, with a cross within it.
-	[
-		[0, 0, 1.4, 0],
-		[6, 0, 3, 3],
-		[3.4, 0, 1.7, 1.7],
-		[4.4, 4.4, 4.4, 3.9],
-	],
-	// Rays.
-	[
-		[1.6, 0, 3, 0],
-		[4.4, 0, 6, 0],
-		[1.4, 1.4, 3, 3],
-		[4, 4, 4, 2.6],
-	],
-]
-
 /** Next to nothing: two strokes, and their mirrors. */
 export const BARE: Figure[] = [
 	[
@@ -94,6 +49,25 @@ export const SPARE: Figure[] = [
 		[0, 0, 6, 0],
 		[4, 0, 4, 1],
 	],
+]
+
+/** What can be in the middle, between, and at the edge, a stroke each. */
+export const INNER: Figure[] = [
+	[[0, 0, 2, 0]],
+	[[1.6, 0, 1.6, 1.6]],
+	[[0, 0, 0.3, 0]],
+	[[1.1, 0, 2.4, 0]],
+]
+export const MIDDLE: Figure[] = [
+	[[3.6, 0, 3.6, 1.2]],
+	[[3.2, 3.2, 3.2, 2]],
+	[[3, 0, 4, 0]],
+]
+export const OUTER: Figure[] = [
+	[[5.6, 0, 5.6, 1.8]],
+	[[4.4, 4.4, 4.4, 2.4]],
+	[[4, 0, 6, 0]],
+	[[4.5, 0, 4.5, 4.5]],
 ]
 
 const mirrors = ([x, y, toX, toY]: Stroke): Stroke[] =>

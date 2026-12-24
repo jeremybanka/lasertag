@@ -3,19 +3,24 @@ import { onCleanup, onMount } from "@atom.io/spa"
 
 import { isStill, onBeat } from "./beat.ts"
 import css from "./InkLoader.module.css"
-import type { FlatName, SpinName } from "./loaders.ts"
+import type { Dials, FlatName, SpinName } from "./loaders.ts"
 import { LOADERS } from "./loaders.ts"
 import { inksOf, penOf } from "./pen.ts"
 
-/** A moment that says what it is, for whoever has asked for less motion. */
-const POSE = 1.35
+/**
+ * A moment that says what it is, for whoever has asked for less motion: at
+ * rest for one that turns, and well on its way for one that goes across.
+ */
+const POSE = { turns: 0.1, crosses: 1.35 }
 
 /** A wait of unknown length. */
 export function InkLoader(props: {
 	look: FlatName | SpinName
-	/** How fast, and how thick its lines are, where 1 is as it was drawn. */
+	/** How fast, where 1 is as it was drawn. */
 	speed: number
-	stroke: number
+	dials: Dials
+	/** Hears how many seconds it has run, on every frame. */
+	onSeconds?: (seconds: number) => void
 	/** How wide a square one is, in pixels. The others fill their place. */
 	width?: number
 }): SpaElement {
@@ -32,7 +37,9 @@ export function InkLoader(props: {
 			const look = LOADERS[props.look]
 			const wide = look.tall ? holder.clientWidth : (props.width ?? 24)
 			const pen = penOf(canvas, wide, look.tall ?? wide)
-			look.draw(pen, isStill() ? POSE : seconds, inksOf(canvas), props.stroke)
+			const t = isStill() ? POSE[look.tall ? `crosses` : `turns`] : seconds
+			look.draw(pen, t, inksOf(canvas), props.dials)
+			props.onSeconds?.(t)
 		})
 	})
 	onCleanup(() => stop?.())

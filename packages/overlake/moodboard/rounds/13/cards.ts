@@ -1,7 +1,17 @@
 import type { Card, Settings } from "../../scene.ts"
 import { mount, sketch } from "./frame.ts"
-import type { FlatName, SpinName } from "./sample/loaders.ts"
-import type { SwitchName } from "./sample/switches.ts"
+
+type SwitchName =
+	| `eye`
+	| `flood`
+	| `gather`
+	| `jaws`
+	| `stand`
+	| `teeth`
+	| `tip`
+	| `word`
+type SpinName = `bare` | `drift` | `redraw` | `rings` | `through` | `wind`
+type FlatName = `crosses` | `five` | `frieze` | `part` | `passing` | `swells`
 
 /** What a card shows, and which of its kind. */
 export type Shown =

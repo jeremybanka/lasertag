@@ -72,7 +72,6 @@ export function InkSwitch(props: {
 			class={css.class}
 			data-disabled={props.disabled ? `` : undefined}
 			data-large={(props.scale ?? 1) > 1 ? `` : undefined}
-			data-speaks={SWITCHES[props.look].speaks ? `` : undefined}
 		>
 			<label
 				onPointerDown={(event) => {

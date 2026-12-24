@@ -4,21 +4,30 @@ Run `pnpm moodboard` from `packages/overlake` to open the current survey on
 port 6010. Press **V** for yes, **C** for no, **Enter** for a note, or the
 arrow keys to browse. **H** shows the whole screen. **O** opens the overview
 with the shortlists, original presentations and a way to copy the results.
-**?** shows all the keys. The first twelve rounds have been judged and accept no
+**?** shows all the keys. The first thirteen rounds have been judged and accept no
 answers.
+
+## Round fourteen
+
+Twenty cards that refine round thirteen: seven toggles, seven loaders that
+turn, and six that go across a page. Nothing bounces. A turning figure is seen
+through cells that stay where they are, or is a few bare strokes. What is wide
+is faint. The dials set the speed, the strokes, the ink and how fine the cells
+are, wherever a card has them. **Space** shows the library's own, as it is
+today.
+
+The samples are in `rounds/14/sample`, and are built to one page with
+`vp build --config moodboard/sample.vite.config.ts`. Copy its
+`dist/index.html` to `rounds/14/sample.html`.
 
 ## Round thirteen
 
-Twenty cards that follow from round twelve: eight stranger, simpler toggles,
+Twenty cards that followed from round twelve: eight stranger, simpler toggles,
 six loaders that turn, and six that go across a page. The loaders are timed by
 the five dots they would replace, which dart, drift and dart. A turn is always
 45, 135, 225 or 315 degrees, so that it takes what is square to what is
-diagonal. The dials set the speed, and how thick the lines are. **Space** shows
-the library's own, as it is today.
-
-The samples are in `rounds/13/sample`, and are built to one page with
-`vp build --config moodboard/sample.vite.config.ts`. Copy its
-`dist/index.html` to `rounds/13/sample.html`.
+diagonal. Eight were chosen. The figure that turns behind still cells and the
+one of bare strokes were liked best, and anything that bounced was not liked.
 
 ## Round twelve
 

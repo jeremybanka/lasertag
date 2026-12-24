@@ -54,20 +54,6 @@ ink-switch.class {
 		}
 	}
 
-	/* Its own words are on it: the header has their place. */
-	&[data-speaks] > label {
-		grid-template-areas: "header track";
-
-		> small {
-			color: var(--fg-color);
-			font-size: var(--font-size-medium);
-		}
-
-		> b {
-			display: none;
-		}
-	}
-
 	/* Large, to be looked at: it stands alone, with its state under it. */
 	&[data-large] > label {
 		grid-template-columns: 1fr;
