@@ -26,6 +26,7 @@ import {
 	SIGNALS,
 	pestBeside,
 	PESTS,
+	isLight,
 	tintOf,
 	tintStep,
 } from "../../scripts/cast.ts"
@@ -81,13 +82,31 @@ void describe(`casting a color in an atmosphere`, () => {
 		assert.ok(apart(pest, hueOf(red.hex)) > 50, SIGNALS.pest)
 	})
 
+	void test(`a tint only shades a light page, and only lights a dark one`, () => {
+		for (const [condition, daypart] of ATMOSPHERES) {
+			const { page } = SKIES[skyPalette(condition, daypart)]
+			const grade = gradeOf(condition, daypart)
+			for (const [name, mixed] of Object.entries({ ...SIGNALS, ...PESTS })) {
+				const { hex, alpha } = tintOf(castSignal(mixed, grade), page)
+				const was = bytes(page)
+				const now = bytes(blend(page, hex, alpha))
+				const said = `${name} in ${condition} ${daypart}: ${was} to ${now}`
+				const right = now.every((c, at) =>
+					isLight(page) ? c <= was[at]! : c >= was[at]!,
+				)
+				assert.ok(right, said)
+			}
+		}
+	})
+
 	void test(`a tint is as faint in all twenty, and is never lost`, () => {
 		for (const [condition, daypart] of ATMOSPHERES) {
 			const { page } = SKIES[skyPalette(condition, daypart)]
 			const grade = gradeOf(condition, daypart)
 			for (const [name, mixed] of Object.entries({ ...SIGNALS, ...PESTS })) {
 				const signal = castSignal(mixed, grade)
-				const tinted = blend(page, signal, tintOf(signal, page))
+				const { hex, alpha } = tintOf(signal, page)
+				const tinted = blend(page, hex, alpha)
 				const said = `${name} in ${condition} ${daypart}: ${tinted}`
 				assert.ok(
 					Math.abs(distance(tinted, page) - tintStep(page)) < 0.006,

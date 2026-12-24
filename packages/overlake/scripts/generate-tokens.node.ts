@@ -310,19 +310,20 @@ const ERROR_IS_DANGER = `--color-error: var(--color-danger);`
  * error is a kind of danger, so it has the same color under its own name. Of
  * the pests, `accents.css` picks the one that stands clear of the accent.
  *
- * The tints are the same, faint and see-through, to lay over whatever is in
- * danger or has the pest, on whatever ground that has (see `tintOf`).
+ * The tints are faint and see-through, to lay over whatever is in danger or
+ * has the pest, on whatever ground that has. They shade a light page and
+ * light a dark one (see `tintOf`).
  */
 function signalTokens(name: string, page: string): string[] {
 	const grade = gradeNamed(name)
 	const read = (hex: string): string =>
 		legible(castSignal(hex, grade), page, TEXT_CONTRAST)
 	const tint = (hex: string): string => {
-		const signal = castSignal(hex, grade)
+		const layer = tintOf(castSignal(hex, grade), page)
 		const [r, g, b] = [1, 3, 5].map((at) =>
-			Number.parseInt(signal.slice(at, at + 2), 16),
+			Number.parseInt(layer.hex.slice(at, at + 2), 16),
 		)
-		const share = (tintOf(signal, page) * 100).toFixed(2)
+		const share = (layer.alpha * 100).toFixed(2)
 		return `rgb(${r} ${g} ${b} / ${share}%)`
 	}
 	return [

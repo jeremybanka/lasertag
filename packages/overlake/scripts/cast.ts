@@ -96,23 +96,61 @@ export function castSignal(hex: string, grade: Grade): string {
  * How far a tint takes a page from itself: enough to see, and no more. On a
  * dark page the same step is harder to see, so it is a longer one there.
  */
-const TINT = { light: 0.035, dark: 0.055 }
+const TINT = { light: 0.026, dark: 0.043 }
 
 /** The step a tint makes on this page. */
 export function tintStep(page: string): number {
-	return luminance(page) > 0.18 ? TINT.light : TINT.dark
+	return isLight(page) ? TINT.light : TINT.dark
 }
 
+/** Whether a tint shades this page, or lights it. */
+export function isLight(page: string): boolean {
+	return luminance(page) > 0.18
+}
+
+/** One color to lay over another, and how much of it. */
+export type Layer = { hex: string; alpha: number }
+
 /**
- * How much of a signal to lay over a page, so that whatever has the signal is
- * tinted with it. The same amount would be loud on one sky and lost on
- * another, so it is as much as makes the same difference on each.
+ * A signal as a tint of a page. On a light page it is multiplied in, as ink
+ * is on paper, so nothing gets lighter. On a dark one it is screened, as a
+ * lamp would be, so nothing gets darker. The same share would be loud on one
+ * sky and lost on another, so it is as much as makes the same step on each.
+ *
+ * A blend mode would have the browser draw every row apart, and shows
+ * nothing of the page through a row that is moving. So this is the same sum
+ * worked out beforehand, as a plain layer. On the page it is exact, and on
+ * the grounds near it, such as the cursor's, too close to see.
  */
-export function tintOf(signal: string, page: string): number {
-	for (let alpha = 0.01; alpha < 0.4; alpha += 0.0025)
-		if (distance(blend(page, signal, alpha), page) >= tintStep(page))
-			return alpha
+export function tintOf(signal: string, page: string): Layer {
+	const [ground, ink] = [bytesOf(page), bytesOf(signal)]
+	const light = isLight(page)
+	// Ink that keeps its own channel whole colors a page, and barely greys it.
+	const most = Math.max(...ink)
+	for (let share = 0.01; share < 0.6; share += 0.0025) {
+		// How far each channel goes toward black, or toward white.
+		const gone = ink.map((c) => share * (light ? 1 - c / most : c))
+		const alpha = Math.max(...gone)
+		const color = ground.map((g, at) => {
+			const kept = 1 - (gone[at] as number) / alpha
+			return light ? g * kept : 1 - (1 - g) * kept
+		})
+		const hex = `#${color
+			.map((c) =>
+				Math.round(c * 255)
+					.toString(16)
+					.padStart(2, `0`),
+			)
+			.join(``)}`
+		if (distance(blend(page, hex, alpha), page) >= tintStep(page))
+			return { hex, alpha }
+	}
 	throw new Error(`no tint of ${signal} shows on ${page}`)
+}
+
+/** The channels of a hex color, from 0 to 1, as a screen is given them. */
+function bytesOf(hex: string): number[] {
+	return [1, 3, 5].map((at) => Number.parseInt(hex.slice(at, at + 2), 16) / 255)
 }
 
 /** The hue of a hex color, in degrees of Oklch. */

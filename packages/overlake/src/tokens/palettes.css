@@ -104,11 +104,11 @@
 	--pest-amber: #816007;
 	--pest-orange: #955604;
 	--pest-yellower: #766405;
-	--color-danger-faint: rgb(214 84 75 / 9.50%);
-	--color-pest-faint: rgb(235 178 20 / 11.75%);
-	--pest-amber-faint: rgb(235 178 20 / 11.75%);
-	--pest-orange-faint: rgb(235 142 34 / 11.50%);
-	--pest-yellower-faint: rgb(231 198 32 / 12.25%);
+	--color-danger-faint: rgb(213 15 0 / 4.71%);
+	--color-pest-faint: rgb(213 168 0 / 8.01%);
+	--pest-amber-faint: rgb(213 168 0 / 8.01%);
+	--pest-orange-faint: rgb(213 123 0 / 7.27%);
+	--pest-yellower-faint: rgb(213 190 0 / 7.97%);
 
 	--bg-color: #d5e4fa;
 	--bg-tint-1: #d6e5fb;
@@ -245,11 +245,11 @@
 	--pest-amber: #836102;
 	--pest-orange: #975600;
 	--pest-yellower: #776407;
-	--color-danger-faint: rgb(214 85 76 / 9.25%);
-	--color-pest-faint: rgb(238 179 0 / 10.75%);
-	--pest-amber-faint: rgb(238 179 0 / 10.75%);
-	--pest-orange-faint: rgb(240 141 14 / 10.50%);
-	--pest-yellower-faint: rgb(234 200 37 / 13.25%);
+	--color-danger-faint: rgb(210 15 0 / 4.68%);
+	--color-pest-faint: rgb(210 174 0 / 8.00%);
+	--pest-amber-faint: rgb(210 174 0 / 8.00%);
+	--pest-orange-faint: rgb(210 130 0 / 7.53%);
+	--pest-yellower-faint: rgb(210 192 0 / 8.00%);
 
 	--bg-color: #d2e8f8;
 	--bg-tint-1: #d3e9f9;
@@ -386,11 +386,11 @@
 	--pest-amber: #e6ba59;
 	--pest-orange: #eb9336;
 	--pest-yellower: #e5ce68;
-	--color-danger-faint: rgb(216 86 77 / 11.00%);
-	--color-pest-faint: rgb(230 186 89 / 7.50%);
-	--pest-amber-faint: rgb(230 186 89 / 7.50%);
-	--pest-orange-faint: rgb(235 147 54 / 8.50%);
-	--pest-yellower-faint: rgb(229 206 104 / 7.25%);
+	--color-danger-faint: rgb(255 112 117 / 6.99%);
+	--color-pest-faint: rgb(255 209 123 / 5.19%);
+	--pest-amber-faint: rgb(255 209 123 / 5.19%);
+	--pest-orange-faint: rgb(255 166 89 / 5.99%);
+	--pest-yellower-faint: rgb(255 231 138 / 4.94%);
 
 	--bg-color: #1c1128;
 	--bg-tint-1: #362b3e;
@@ -527,11 +527,11 @@
 	--pest-amber: #deb251;
 	--pest-orange: #dc8a34;
 	--pest-yellower: #dfc660;
-	--color-danger-faint: rgb(200 71 64 / 11.00%);
-	--color-pest-faint: rgb(222 178 81 / 7.00%);
-	--pest-amber-faint: rgb(222 178 81 / 7.00%);
-	--pest-orange-faint: rgb(220 138 52 / 8.00%);
-	--pest-yellower-faint: rgb(223 198 96 / 6.25%);
+	--color-danger-faint: rgb(255 98 88 / 6.47%);
+	--color-pest-faint: rgb(255 207 99 / 4.35%);
+	--pest-amber-faint: rgb(255 207 99 / 4.35%);
+	--pest-orange-faint: rgb(255 164 67 / 5.18%);
+	--pest-yellower-faint: rgb(255 228 115 / 4.37%);
 
 	--bg-color: #0c0b09;
 	--bg-tint-1: #282522;
@@ -668,11 +668,11 @@
 	--pest-amber: #7d5d06;
 	--pest-orange: #925402;
 	--pest-yellower: #746207;
-	--color-danger-faint: rgb(212 82 74 / 9.50%);
-	--color-pest-faint: rgb(231 177 40 / 13.50%);
-	--pest-amber-faint: rgb(231 177 40 / 13.50%);
-	--pest-orange-faint: rgb(229 142 47 / 12.75%);
-	--pest-yellower-faint: rgb(228 196 38 / 13.75%);
+	--color-danger-faint: rgb(214 13 0 / 4.88%);
+	--color-pest-faint: rgb(214 161 0 / 8.27%);
+	--pest-amber-faint: rgb(214 161 0 / 8.27%);
+	--pest-orange-faint: rgb(214 117 0 / 7.35%);
+	--pest-yellower-faint: rgb(214 187 0 / 8.33%);
 
 	--bg-color: #d6e1ef;
 	--bg-tint-1: #d8e3f1;
@@ -809,11 +809,11 @@
 	--pest-amber: #826002;
 	--pest-orange: #965500;
 	--pest-yellower: #776406;
-	--color-danger-faint: rgb(214 84 75 / 9.50%);
-	--color-pest-faint: rgb(236 178 6 / 12.00%);
-	--pest-amber-faint: rgb(236 178 6 / 12.00%);
-	--pest-orange-faint: rgb(235 142 37 / 12.25%);
-	--pest-yellower-faint: rgb(232 198 33 / 13.50%);
+	--color-danger-faint: rgb(216 15 0 / 4.87%);
+	--color-pest-faint: rgb(216 171 0 / 8.28%);
+	--pest-amber-faint: rgb(216 171 0 / 8.28%);
+	--pest-orange-faint: rgb(216 121 0 / 7.37%);
+	--pest-yellower-faint: rgb(216 190 0 / 8.36%);
 
 	--bg-color: #d8e5ee;
 	--bg-tint-1: #d9e6ef;
@@ -950,11 +950,11 @@
 	--pest-amber: #e7bb5b;
 	--pest-orange: #e39851;
 	--pest-yellower: #e7cd68;
-	--color-danger-faint: rgb(217 88 78 / 11.25%);
-	--color-pest-faint: rgb(231 187 91 / 7.50%);
-	--pest-amber-faint: rgb(231 187 91 / 7.50%);
-	--pest-orange-faint: rgb(227 152 81 / 8.75%);
-	--pest-yellower-faint: rgb(231 205 104 / 7.50%);
+	--color-danger-faint: rgb(255 115 114 / 7.02%);
+	--color-pest-faint: rgb(255 210 122 / 5.21%);
+	--pest-amber-faint: rgb(255 210 122 / 5.21%);
+	--pest-orange-faint: rgb(255 177 114 / 6.23%);
+	--pest-yellower-faint: rgb(255 229 134 / 5.21%);
 
 	--bg-color: #211423;
 	--bg-tint-1: #3a2e3a;
@@ -1091,11 +1091,11 @@
 	--pest-amber: #dfb352;
 	--pest-orange: #da8d40;
 	--pest-yellower: #e0c761;
-	--color-danger-faint: rgb(202 73 66 / 11.00%);
-	--color-pest-faint: rgb(223 179 82 / 7.00%);
-	--pest-amber-faint: rgb(223 179 82 / 7.00%);
-	--pest-orange-faint: rgb(218 141 64 / 8.25%);
-	--pest-yellower-faint: rgb(224 199 97 / 6.50%);
+	--color-danger-faint: rgb(255 100 91 / 6.54%);
+	--color-pest-faint: rgb(255 207 101 / 4.81%);
+	--pest-amber-faint: rgb(255 207 101 / 4.81%);
+	--pest-orange-faint: rgb(255 170 83 / 5.56%);
+	--pest-yellower-faint: rgb(255 228 117 / 4.61%);
 
 	--bg-color: #0e0d0b;
 	--bg-tint-1: #292724;
@@ -1232,11 +1232,11 @@
 	--pest-amber: #7a5900;
 	--pest-orange: #8c4f00;
 	--pest-yellower: #6f5d04;
-	--color-danger-faint: rgb(191 94 85 / 11.50%);
-	--color-pest-faint: rgb(218 173 76 / 18.50%);
-	--pest-amber-faint: rgb(218 173 76 / 18.50%);
-	--pest-orange-faint: rgb(214 141 69 / 15.00%);
-	--pest-yellower-faint: rgb(216 191 89 / 20.25%);
+	--color-danger-faint: rgb(225 18 0 / 5.41%);
+	--color-pest-faint: rgb(225 146 0 / 8.96%);
+	--pest-amber-faint: rgb(225 146 0 / 8.96%);
+	--pest-orange-faint: rgb(225 106 0 / 7.96%);
+	--pest-yellower-faint: rgb(225 171 0 / 9.41%);
 
 	--bg-color: #e1d5dd;
 	--bg-tint-1: #e5d9e1;
@@ -1373,11 +1373,11 @@
 	--pest-amber: #7c5c03;
 	--pest-orange: #8f5204;
 	--pest-yellower: #725f02;
-	--color-danger-faint: rgb(193 96 87 / 10.75%);
-	--color-pest-faint: rgb(220 176 79 / 18.00%);
-	--pest-amber-faint: rgb(220 176 79 / 18.00%);
-	--pest-orange-faint: rgb(218 144 72 / 14.75%);
-	--pest-yellower-faint: rgb(219 194 92 / 20.50%);
+	--color-danger-faint: rgb(214 19 0 / 5.08%);
+	--color-pest-faint: rgb(214 153 0 / 8.65%);
+	--pest-amber-faint: rgb(214 153 0 / 8.65%);
+	--pest-orange-faint: rgb(214 109 0 / 7.53%);
+	--pest-yellower-faint: rgb(214 178 0 / 8.70%);
 
 	--bg-color: #d6dee3;
 	--bg-tint-1: #d9e1e6;
@@ -1514,11 +1514,11 @@
 	--pest-amber: #e8bc5b;
 	--pest-orange: #e49a52;
 	--pest-yellower: #e8ce68;
-	--color-danger-faint: rgb(202 105 95 / 12.00%);
-	--color-pest-faint: rgb(232 188 91 / 7.75%);
-	--pest-amber-faint: rgb(232 188 91 / 7.75%);
-	--pest-orange-faint: rgb(228 154 82 / 9.00%);
-	--pest-yellower-faint: rgb(232 206 104 / 7.25%);
+	--color-danger-faint: rgb(255 145 140 / 6.54%);
+	--color-pest-faint: rgb(255 211 123 / 5.23%);
+	--pest-amber-faint: rgb(255 211 123 / 5.23%);
+	--pest-orange-faint: rgb(255 180 115 / 6.04%);
+	--pest-yellower-faint: rgb(255 229 135 / 5.23%);
 
 	--bg-color: #1c1925;
 	--bg-tint-1: #35323c;
@@ -1655,11 +1655,11 @@
 	--pest-amber: #e0b353;
 	--pest-orange: #d98f47;
 	--pest-yellower: #dfc862;
-	--color-danger-faint: rgb(196 83 74 / 11.25%);
-	--color-pest-faint: rgb(224 179 83 / 7.25%);
-	--pest-amber-faint: rgb(224 179 83 / 7.25%);
-	--pest-orange-faint: rgb(217 143 71 / 8.25%);
-	--pest-yellower-faint: rgb(223 200 98 / 6.75%);
+	--color-danger-faint: rgb(255 117 105 / 6.53%);
+	--color-pest-faint: rgb(255 207 103 / 5.05%);
+	--pest-amber-faint: rgb(255 207 103 / 5.05%);
+	--pest-orange-faint: rgb(255 173 93 / 5.53%);
+	--pest-yellower-faint: rgb(255 230 120 / 4.59%);
 
 	--bg-color: #110f0e;
 	--bg-tint-1: #2c2927;
@@ -1796,11 +1796,11 @@
 	--pest-amber: #755600;
 	--pest-orange: #864c03;
 	--pest-yellower: #6c5a00;
-	--color-danger-faint: rgb(185 89 82 / 10.75%);
-	--color-pest-faint: rgb(211 168 70 / 17.00%);
-	--pest-amber-faint: rgb(211 168 70 / 17.00%);
-	--pest-orange-faint: rgb(210 136 64 / 14.25%);
-	--pest-yellower-faint: rgb(210 185 83 / 18.50%);
+	--color-danger-faint: rgb(206 14 0 / 5.15%);
+	--color-pest-faint: rgb(206 146 0 / 8.69%);
+	--pest-amber-faint: rgb(206 146 0 / 8.69%);
+	--pest-orange-faint: rgb(206 104 0 / 7.30%);
+	--pest-yellower-faint: rgb(206 169 0 / 8.62%);
 
 	--bg-color: #ced2e3;
 	--bg-tint-1: #d4d8ea;
@@ -1937,11 +1937,11 @@
 	--pest-amber: #7b5b03;
 	--pest-orange: #8f5204;
 	--pest-yellower: #705e01;
-	--color-danger-faint: rgb(197 89 80 / 10.25%);
-	--color-pest-faint: rgb(218 174 77 / 17.50%);
-	--pest-amber-faint: rgb(218 174 77 / 17.50%);
-	--pest-orange-faint: rgb(216 142 70 / 14.25%);
-	--pest-yellower-faint: rgb(217 193 91 / 20.00%);
+	--color-danger-faint: rgb(203 17 0 / 5.05%);
+	--color-pest-faint: rgb(203 153 0 / 8.57%);
+	--pest-amber-faint: rgb(203 153 0 / 8.57%);
+	--pest-orange-faint: rgb(203 110 0 / 7.27%);
+	--pest-yellower-faint: rgb(203 181 0 / 8.56%);
 
 	--bg-color: #cbdfe6;
 	--bg-tint-1: #cfe3ea;
@@ -2078,11 +2078,11 @@
 	--pest-amber: #e6ba5a;
 	--pest-orange: #e1984f;
 	--pest-yellower: #e5cd67;
-	--color-danger-faint: rgb(197 101 90 / 12.00%);
-	--color-pest-faint: rgb(230 186 90 / 7.75%);
-	--pest-amber-faint: rgb(230 186 90 / 7.75%);
-	--pest-orange-faint: rgb(225 152 79 / 9.00%);
-	--pest-yellower-faint: rgb(229 205 103 / 7.00%);
+	--color-danger-faint: rgb(255 141 136 / 6.95%);
+	--color-pest-faint: rgb(255 210 121 / 5.19%);
+	--pest-amber-faint: rgb(255 210 121 / 5.19%);
+	--pest-orange-faint: rgb(255 179 112 / 5.96%);
+	--pest-yellower-faint: rgb(255 230 134 / 4.71%);
 
 	--bg-color: #0b1523;
 	--bg-tint-1: #262f3a;
@@ -2219,11 +2219,11 @@
 	--pest-amber: #e0b149;
 	--pest-orange: #d78d45;
 	--pest-yellower: #dec761;
-	--color-danger-faint: rgb(200 71 63 / 11.00%);
-	--color-pest-faint: rgb(224 177 73 / 7.00%);
-	--pest-amber-faint: rgb(224 177 73 / 7.00%);
-	--pest-orange-faint: rgb(215 141 69 / 8.25%);
-	--pest-yellower-faint: rgb(222 199 97 / 6.25%);
+	--color-danger-faint: rgb(255 98 86 / 6.47%);
+	--color-pest-faint: rgb(255 204 89 / 4.61%);
+	--pest-amber-faint: rgb(255 204 89 / 4.61%);
+	--pest-orange-faint: rgb(255 171 88 / 5.27%);
+	--pest-yellower-faint: rgb(255 230 116 / 4.35%);
 
 	--bg-color: #0c0b09;
 	--bg-tint-1: #272522;
@@ -2360,11 +2360,11 @@
 	--pest-amber: #816006;
 	--pest-orange: #965700;
 	--pest-yellower: #776404;
-	--color-danger-faint: rgb(198 101 92 / 10.50%);
-	--color-pest-faint: rgb(227 183 86 / 17.00%);
-	--pest-amber-faint: rgb(227 183 86 / 17.00%);
-	--pest-orange-faint: rgb(223 150 77 / 14.25%);
-	--pest-yellower-faint: rgb(226 201 99 / 18.75%);
+	--color-danger-faint: rgb(232 19 0 / 5.22%);
+	--color-pest-faint: rgb(232 155 0 / 8.07%);
+	--pest-amber-faint: rgb(232 155 0 / 8.07%);
+	--pest-orange-faint: rgb(232 113 0 / 7.37%);
+	--pest-yellower-faint: rgb(232 181 0 / 8.15%);
 
 	--bg-color: #e8e1f2;
 	--bg-tint-1: #e9e2f3;
@@ -2501,11 +2501,11 @@
 	--pest-amber: #846102;
 	--pest-orange: #985704;
 	--pest-yellower: #786601;
-	--color-danger-faint: rgb(209 93 83 / 10.00%);
-	--color-pest-faint: rgb(229 184 88 / 18.00%);
-	--pest-amber-faint: rgb(229 184 88 / 18.00%);
-	--pest-orange-faint: rgb(225 151 79 / 14.50%);
-	--pest-yellower-faint: rgb(226 203 101 / 20.50%);
+	--color-danger-faint: rgb(224 18 0 / 4.97%);
+	--color-pest-faint: rgb(224 157 0 / 8.31%);
+	--pest-amber-faint: rgb(224 157 0 / 8.31%);
+	--pest-orange-faint: rgb(224 114 0 / 7.30%);
+	--pest-yellower-faint: rgb(224 188 0 / 8.71%);
 
 	--bg-color: #e0e7ec;
 	--bg-tint-1: #e0e7ec;
@@ -2642,11 +2642,11 @@
 	--pest-amber: #e7bd5c;
 	--pest-orange: #e59b53;
 	--pest-yellower: #e7ce69;
-	--color-danger-faint: rgb(202 105 96 / 12.25%);
-	--color-pest-faint: rgb(231 189 92 / 7.75%);
-	--pest-amber-faint: rgb(231 189 92 / 7.75%);
-	--pest-orange-faint: rgb(229 155 83 / 9.00%);
-	--pest-yellower-faint: rgb(231 206 105 / 7.50%);
+	--color-danger-faint: rgb(255 145 147 / 6.93%);
+	--color-pest-faint: rgb(255 213 131 / 5.44%);
+	--pest-amber-faint: rgb(255 213 131 / 5.44%);
+	--pest-orange-faint: rgb(255 181 124 / 6.29%);
+	--pest-yellower-faint: rgb(255 230 143 / 5.21%);
 
 	--bg-color: #191a31;
 	--bg-tint-1: #333346;
@@ -2783,11 +2783,11 @@
 	--pest-amber: #e9b94d;
 	--pest-orange: #e0954a;
 	--pest-yellower: #e9ce56;
-	--color-danger-faint: rgb(210 81 72 / 11.50%);
-	--color-pest-faint: rgb(233 185 77 / 7.00%);
-	--pest-amber-faint: rgb(233 185 77 / 7.00%);
-	--pest-orange-faint: rgb(224 149 74 / 8.25%);
-	--pest-yellower-faint: rgb(233 206 86 / 6.75%);
+	--color-danger-faint: rgb(255 110 99 / 7.21%);
+	--color-pest-faint: rgb(255 206 96 / 5.25%);
+	--pest-amber-faint: rgb(255 206 96 / 5.25%);
+	--pest-orange-faint: rgb(255 176 96 / 5.49%);
+	--pest-yellower-faint: rgb(255 228 105 / 4.57%);
 
 	--bg-color: #151312;
 	--bg-tint-1: #302d2b;
@@ -2924,11 +2924,11 @@
 	--pest-amber: #e0b353;
 	--pest-orange: #d98f47;
 	--pest-yellower: #dfc862;
-	--color-danger-faint: rgb(196 83 74 / 11.25%);
-	--color-pest-faint: rgb(224 179 83 / 7.25%);
-	--pest-amber-faint: rgb(224 179 83 / 7.25%);
-	--pest-orange-faint: rgb(217 143 71 / 8.25%);
-	--pest-yellower-faint: rgb(223 200 98 / 6.75%);
+	--color-danger-faint: rgb(255 117 105 / 6.53%);
+	--color-pest-faint: rgb(255 207 103 / 5.05%);
+	--pest-amber-faint: rgb(255 207 103 / 5.05%);
+	--pest-orange-faint: rgb(255 173 93 / 5.53%);
+	--pest-yellower-faint: rgb(255 230 120 / 4.59%);
 
 	--bg-color: #110f0e;
 	--bg-tint-1: #2c2927;
@@ -3065,11 +3065,11 @@
 		--pest-amber: #7c5c03;
 		--pest-orange: #8f5204;
 		--pest-yellower: #725f02;
-		--color-danger-faint: rgb(193 96 87 / 10.75%);
-		--color-pest-faint: rgb(220 176 79 / 18.00%);
-		--pest-amber-faint: rgb(220 176 79 / 18.00%);
-		--pest-orange-faint: rgb(218 144 72 / 14.75%);
-		--pest-yellower-faint: rgb(219 194 92 / 20.50%);
+		--color-danger-faint: rgb(214 19 0 / 5.08%);
+		--color-pest-faint: rgb(214 153 0 / 8.65%);
+		--pest-amber-faint: rgb(214 153 0 / 8.65%);
+		--pest-orange-faint: rgb(214 109 0 / 7.53%);
+		--pest-yellower-faint: rgb(214 178 0 / 8.70%);
 
 		--bg-color: #d6dee3;
 		--bg-tint-1: #d9e1e6;

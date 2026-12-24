@@ -302,8 +302,10 @@ status, and whether that has a box of its own. If it has, lay `--color-danger-fa
 `--color-pest-faint` over the box, on whatever ground it has already, so that a row with
 the cursor is still seen to have it. If it has not, as a mark on a map has not, the
 color stays on the mark. Never tint the page, whose light is the sky's, or a list for
-the sake of one row. Where a thing has both, danger wins. The tints are solved to be
-as faint on every sky, and red or yellow type on one takes a tenth of the ink.
+the sake of one row. Where a thing has both, danger wins. A tint shades a light page,
+as ink does paper, and lights a dark one, as a lamp does a room. That is already in the
+tokens, so they need no blend mode. They are solved to be as faint on every sky, and
+red or yellow type on one takes a tenth of the ink.
 
 The Colorclock once also drew whole pages: a black ground tinted by a trine
 of the accent's hue, and a `hue` prop on each tile. The skies replaced it, and

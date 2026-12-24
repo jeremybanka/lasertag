@@ -138,7 +138,7 @@ export const LIGHT: ChapterText<`light`> = {
 				),
 			},
 			except: `The page itself is never tinted. Its color is the sky’s.`,
-			kept: `Where a thing has both, danger wins. LedgerTable tints a row by the tone of its cells, and a TextBox or a FormRow that is wrong tints itself. Anything else can use --color-danger-faint and --color-pest-faint, which are as faint on every sky and lie over whatever is there, so a chosen row still looks chosen.`,
+			kept: `Where a thing has both, danger wins. LedgerTable tints a row by the tone of its cells, and a TextBox or a FormRow that is wrong tints itself. Anything else can use --color-danger-faint and --color-pest-faint, which are as faint on every sky. By day they only shade what is under them, as ink does paper. At night they only light it, as a lamp does. So a chosen row still looks chosen.`,
 		},
 		night: {
 			why: [
