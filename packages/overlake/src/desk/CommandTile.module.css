@@ -1,5 +1,5 @@
 /*
- * In the pad, a tile on a window onto the sky, so it is the sky's own tile
+ * In the pad, a tile on a skylight, so it is the sky's own tile
  * color, and reads on it in any weather. Square corners, no edge, and its
  * word along the bottom. On the bar, a segment of the bar (below).
  */

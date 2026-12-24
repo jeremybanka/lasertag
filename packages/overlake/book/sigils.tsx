@@ -190,7 +190,7 @@ export const SIGILS: ChapterText<`sigils`> = {
 		},
 		glass: {
 			why: [
-				`A window is for the light that comes through it. A sigil in its corner says whose window it is. A large one in the middle takes the whole window, and lies under any words there.`,
+				`A skylight is for the light that comes through it. A sigil in its corner says whose it is. A large one in the middle takes the whole skylight, and lies under any words there.`,
 			],
 			well: {
 				see: `It is pressed into the glass, in the corner that the words do not use.`,

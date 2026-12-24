@@ -8,6 +8,8 @@ export type Rule = {
 	says: string
 	/** Where overlake does not keep it yet. */
 	gap?: string
+	/** What nobody has decided, where the rule is only proposed. */
+	open?: string
 }
 
 export type Chapter = {
@@ -352,7 +354,7 @@ const OUTLINE = [
 			{ id: `column`, says: `Down a list, sigils stand in one column.` },
 			{
 				id: `glass`,
-				says: `On a window it is small, and in a corner.`,
+				says: `On a skylight it is small, and in a corner.`,
 			},
 			{
 				id: `photograph`,
@@ -370,6 +372,75 @@ const OUTLINE = [
 			{
 				id: `waiting`,
 				says: `It moves only on its way in, or into another.`,
+			},
+		],
+	},
+	{
+		id: `skylights`,
+		title: `skylights`,
+		about: `The openings in a page that the sky is seen through.`,
+		rules: [
+			{
+				id: `forward`,
+				says: `What stands in front of the page is a skylight.`,
+			},
+			{ id: `page`, says: `The page itself is not one.` },
+			{ id: `one`, says: `A page has one skylight of its own, or none.` },
+			{
+				id: `room`,
+				says: `It has room to spare, or it is not there.`,
+				open: `Nobody had said which screens should have none. No template has one.`,
+			},
+			{
+				id: `edges`,
+				says: `It touches no edge of the screen, or one, or two that face each other.`,
+			},
+			{ id: `plain`, says: `It is one plain shape.` },
+			{ id: `bar`, says: `It does not run into a bar.` },
+			{
+				id: `words`,
+				says: `Words are kept off the open sky.`,
+			},
+			{ id: `sky`, says: `Every skylight looks onto the same sky.` },
+			{ id: `clear`, says: `Nothing hangs in the sky.` },
+		],
+	},
+	{
+		id: `tiles`,
+		title: `tiles`,
+		about: `The square doors of a start screen.`,
+		rules: [
+			{ id: `door`, says: `A tile is a door, so it opens something.` },
+			{ id: `glass`, says: `It is a skylight, and never takes the accent.` },
+			{ id: `sizes`, says: `It is one square, or two side by side.` },
+			{
+				id: `wide`,
+				says: `A wide one is for what needs the width, not for what matters most.`,
+				open: `The two sizes are settled. What the wide one is for is not.`,
+			},
+			{
+				id: `one`,
+				says: `It has its name and one thing on it.`,
+				open: `Every tile we have is made this way. Nobody had said that all must be.`,
+			},
+			{ id: `name`, says: `Its name is in the lower left corner.` },
+			{
+				id: `person`,
+				says: `A person is their picture, edge to edge, or else their sigil.`,
+			},
+			{
+				id: `count`,
+				says: `A count is round, in the upper right, and moves nothing.`,
+			},
+			{
+				id: `live`,
+				says: `Tiles turn one at a time, and only to say something new.`,
+			},
+			{
+				id: `few`,
+				says: `Tiles are for a few places. A list is for many things.`,
+				open: `Nobody had said when a row is better.`,
+				gap: `Nobody can move a tile, or choose which there are.`,
 			},
 		],
 	},

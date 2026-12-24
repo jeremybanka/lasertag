@@ -1,5 +1,5 @@
 /*
- * A window onto the one sky: it fills its surface, under everything else
+ * A skylight, onto the one sky: it fills its surface, under everything else
  * in it, and shows unless a `data-sky-windows="off"` scope closes it.
  */
 sky-window.class {

@@ -1,0 +1,20 @@
+material-swatch.class {
+	display: block;
+	position: relative;
+	width: 62px;
+	height: 62px;
+	overflow: hidden;
+	isolation: isolate;
+
+	&[data-of="sky"] {
+		background: var(--bg-sky);
+	}
+
+	&[data-of="accent"] {
+		background: var(--color-fill);
+	}
+
+	&[data-of="panel"] {
+		background: var(--bg-soft-2);
+	}
+}

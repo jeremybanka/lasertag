@@ -4,7 +4,7 @@ import { SigilMark } from "../src/SigilMark.tsx"
 import { SkyWindow } from "../src/SkyWindow.tsx"
 import css from "./SigilGlass.module.css"
 
-/** A window onto the sky about one letter, with its writer's sigil on the glass. */
+/** A skylight about one letter, with its writer's sigil on the glass. */
 export function SigilGlass(props: { loud?: boolean }): SpaElement {
 	return (
 		<sigil-glass class={css.class} data-loud={props.loud ? `` : undefined}>

@@ -1,0 +1,26 @@
+tile-reverse.class {
+	display: flex;
+	position: relative;
+	flex-direction: column;
+	width: var(--tile-size);
+	height: var(--tile-size);
+	padding: var(--space-half) var(--space-1);
+	isolation: isolate;
+	background: var(--sky-window-tile, var(--color-tile));
+	color: var(--sky-window-on-tile, var(--color-on-tile));
+	font-size: var(--font-size-normal);
+	line-height: 1.25;
+
+	> b {
+		font-weight: var(--font-strong-normal);
+	}
+
+	> p {
+		flex: 1;
+		margin: 0;
+	}
+
+	> strong {
+		font-weight: var(--font-weight-normal);
+	}
+}

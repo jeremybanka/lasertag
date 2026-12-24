@@ -18,6 +18,7 @@ export function BookRule(props: {
 				[`except`, props.text.except],
 				[`kept by`, props.text.kept],
 				[`not yet`, props.rule.gap],
+				[`undecided`, props.rule.open],
 			] as [string, string | undefined][]
 		).filter((note): note is [string, string] => note[1] !== undefined)
 	return (

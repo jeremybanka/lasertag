@@ -9,13 +9,13 @@ import { SkyWindow } from "./SkyWindow.tsx"
 import { tilt } from "./tilt.ts"
 
 /**
- * A Start tile: a flat square of the accent color with a title in its lower
- * left corner. Whatever it is given as children becomes its artwork. A tile
+ * A Start tile: a square skylight with a title in its lower left
+ * corner. It never takes the accent. Whatever it is given as children becomes its artwork. A tile
  * is a door into something, so it is always a button.
  *
  * `image` is a photograph that fills the tile, with the title over its
  * corner in white: a person pinned to Start is their picture, edge to edge.
- * A picture has no grain and is not a window.
+ * A picture has no grain and is not a skylight.
  *
  * `sign` is the name of the person or document the tile is. The sign made
  * from it stands in the upper-right corner, half the tile across, on a tile

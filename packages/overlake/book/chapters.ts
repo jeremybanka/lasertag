@@ -9,6 +9,8 @@ import type { Outlined } from "./outline.ts"
 import { RECORDS } from "./records.tsx"
 import { ROOM } from "./room.tsx"
 import { SIGILS } from "./sigils.tsx"
+import { SKYLIGHTS } from "./skylights.tsx"
+import { TILES } from "./tiles.tsx"
 import { TYPE } from "./type.tsx"
 import { WORDS } from "./words.tsx"
 
@@ -56,4 +58,6 @@ export const TEXTS: { [Id in Outlined["id"]]: ChapterText<Id> } = {
 	records: RECORDS,
 	news: NEWS,
 	sigils: SIGILS,
+	skylights: SKYLIGHTS,
+	tiles: TILES,
 }

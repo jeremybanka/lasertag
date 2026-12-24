@@ -480,7 +480,7 @@ pairs of tokens carry what "accent" used to do alone:
   pages and 2.8 on dark ones, where it is harder to see, 2.6 on glass and 2.2
   on tiles. Grain belongs to a surface, so each `NoiseGrain` has its own. A
   `StartTile` carries one, which `data-grain="off"` on any element around it
-  cleans, and which steps aside for the glass's own where the tile is a window.
+  cleans, and which steps aside for the glass's own where the tile is a skylight.
   Grounds carry grain and marks do not. A ground is something else lies on:
   the page, a sheet, glass, a tile, a field, a popup, a bar. A mark is what
   lies there: type, an icon, a sigil, a cross, a picture, the fill of a button
@@ -663,11 +663,11 @@ clear and wherever cloud parts, cloud that is solid only where it is thick and
 frays into wisps at its edges, lit from the sun's side, with cirrus streaking
 high above it, rain falling gently beyond the glass while water on it gathers
 into beads and runs down in drops, and snow falling in three layers. It shows
-through windows, the surfaces that stand forward, and never behind a page. It
+through skylights, the surfaces that stand forward, and never behind a page. It
 reads the sky from the nearest `data-palette`, so on a page `followTheSky`
 keeps it follows along, and it takes the new weather when the palette changes.
 
-The preview and every window use one WebGL 2 weather renderer. It
+The preview and every skylight use one WebGL 2 weather renderer. It
 interpolates cloud layers, simulates water moving on glass and draws snow
 and frost. A final pass maps the completed image into the page's three
 washes when text needs a quiet surface. It draws up to 30 frames a second
@@ -675,7 +675,7 @@ after interaction and drops to 15 for rain or 12 otherwise after five
 seconds. Rain keeps its resolution. Hidden pages and offscreen canvases
 suspend drawing. Reduced motion holds a still frame. Without WebGL 2
 the underlying palette remains visible.
-`paintSky(canvas, { scene })` is the same renderer without a window.
+`paintSky(canvas, { scene })` is the same renderer without a skylight.
 
 #### Pictures
 
@@ -702,7 +702,11 @@ shared with your page
 is shown as it was taken. Use a plain `img` where the exact colors matter, as
 they do for something on sale, or for a picture that moves.
 
-#### Windows onto the sky (experimental)
+#### Skylights (experimental)
+
+A skylight is an opening onto the sky. There are two components: `SkyWindow`
+is the ground of a surface that stands forward, and `SkyLight`, below, is the
+page's own.
 
 The surfaces that stand forward carry a `SkyWindow`: the tiles (`StartTile`,
 both faces of `LiveTile`), the
@@ -717,12 +721,12 @@ form.
 A surface that should show the sky only in part sets `--sky-window-inset`,
 as the desktop question does to stay clear over the row it is about.
 
-Every window in a palette scope looks onto the same sky, so
+Every skylight in a palette scope looks onto the same sky, so
 the weather runs on unbroken from a tile to the bar under it. The sky is
 drawn into a canvas the size of the window that is never shown, and each
-window copies the part of it that lies behind it. That reaches surfaces a
+skylight copies the part of it that lies behind it. That reaches surfaces a
 mask on the page cannot, such as a dialog in the top layer, and it is drawn
-only while some window is in view.
+only while some skylight is in view.
 
 It comes in four depths. All of them are the sky in its own colors, and three
 hold its light to where their text can be read: under a ceiling for light
@@ -739,19 +743,19 @@ sunset. A `SkyWindow` names one with `depth`:
   the ink, so the sky stays as bright as it is outside; under white text it
   would have to be so dark that its clouds were lost. A tile's color comes
   from `--sky-window-tile` and `--sky-window-on-tile`, which the scope sets.
-  On a dark page the text is the tile's own, and the window also keeps
+  On a dark page the text is the tile's own, and the skylight also keeps
   the darkest sky a mild 1.5 to 1 from the page, so a tile is still a tile
   on a clear night.
 - `deep` is the weather as it is. Keep text off that opening.
 
 Water on the glass is out of focus at every depth, as the sky behind it is.
 
-The grain belongs to the glass, not to the sky: each window has its own,
+The grain belongs to the glass, not to the sky: each skylight has its own,
 which moves with it while the sky beyond stays put. `data-grain="off"` cleans
-it. Storybook's "Sky shows" toolbar picks windows, the sky behind the whole
+it. Storybook's "Sky shows" toolbar picks skylights, the sky behind the whole
 page, or neither.
 
-#### Skylights (experimental)
+#### A page's own skylight (experimental)
 
 `SkyLight` cuts one plain opening in the flat ground of a screen. `x` and `y`
 are where it starts and ends, in shares of the screen, so
@@ -772,7 +776,7 @@ under it. `relief={reliefToward("corner")}` raises the land only toward the
 far edges, `hill` raises it under the pointer, and `form` draws it as `lines`
 or `ticks`.
 
-It is the ink, faintly, and it belongs on flat ground, not in a window. One
+It is the ink, faintly, and it belongs on flat ground, not in a skylight. One
 texture to a screen, with or without a skylight. Skylights in Storybook shows the
 combinations that work.
 
@@ -829,13 +833,13 @@ else's medal, and so are those closed all the way round.
 colorclock's twelve instead: the color a person chose, or one chosen for a
 document. Each sky casts that hue, as `--cast-red` and the rest, so it stays
 legible on every page; at night a blue one goes grey, since there is no blue
-at night. Over a window start with `ground`: it wipes the
+at night. Over a skylight start with `ground`: it wipes the
 grain off and takes the glass one even step darker, the same on every sky,
 with a fine edge. It softens by itself as it gets bigger, so a large one and
 a small one match. `polished` is cut into the glass and tinted with the page's
 own color. `frosted` stands on the glass, soft and grained, with light along
 its top and shadow along its foot; it is for small ones. Keep one small in a corner
-of the window, or a few close together; centered and large is for a screen
+of the skylight, or a few close together; centered and large is for a screen
 with nothing else on it, such as a lock screen. `arriving` is for waiting:
 a drop of ink lands in the middle, runs out along the strokes and draws in to
 the sigil, which rests, loosens and runs back. When the wait is over it flows
@@ -859,7 +863,7 @@ picture it is tiny and white in the same corner.
 out. It marks the nearest positioned ancestor: `columns={3} rows={3}` stands
 at the corners of four equal parts, and `columns={2} rows={1}` at the two ends
 of a band. `pitch={64}` makes a field instead, that many pixels apart, for a
-window onto the sky; give it `look="frosted"`. They are decoration, so spacing
+skylight; give it `look="frosted"`. They are decoration, so spacing
 has to show the same grouping without them.
 
 ## Templates

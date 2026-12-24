@@ -12,24 +12,29 @@ Four faults were found while making this list, and are mended: a number box that
 
 The book is made of rules about behavior, so a thing that is not a behavior has no place in it. This is how often each is mentioned in the text of its first nine chapters, and what is known elsewhere.
 
-| Element                        | In the book  | What is decided already, and where it is                                                                           | What nobody has said                                                                   |
-| ------------------------------ | ------------ | ------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
-| **Windows onto the sky**       | two lines    | one to a screen; it touches no edge, one, or two that are opposite, and never a corner; type keeps off it (README) | what a window is for, and which screens should have none                               |
-| **Tiles**                      | in passing   | they are windows and never take the accent (guide)                                                                 | what belongs on one, which size, and when a row is better                              |
-| **The bar, pins and palette**  | in passing   | how each works (README, at length)                                                                                 | which commands to name on the bar, and which to leave to the palette                   |
-| **The ground**                 | nothing      | one texture to a screen; contours are on flat ground and never in a window; grain is on the glass (README)         | when a screen should have a texture, and when it is better plain                       |
-| **The twenty skies**           | the idea     | how each is made (guide)                                                                                           | how to design for all of them: which three to look at before calling it done           |
-| **Pivot, panorama, turnstile** | their motion | one line on when to use each (guide); a panorama has five sections at most and no pivot in it (principles)         | how many views a pivot can hold, how deep a turnstile goes, and what each is on a desk |
-| **Charts and tables**          | nothing      | the colors of a series, and why red and green are left out (README)                                                | which to choose, and what a chart must show                                            |
-| **Live lists**                 | the rules    | the map, the column of errors and the lines home are only in Signal box                                            | that they are ours to use again, and when                                              |
-| **Icons**                      | in passing   | a glyph is for a button, a pixel icon is for a margin (code comments)                                              | the one meaning of each, and how to draw another                                       |
-| **The small controls**         | nothing      | stars, count badges, menus and wheels work, and have a story each                                                  | when any of them is the right one                                                      |
+| Element                        | In the book  | What is decided already, and where it is                                                                     | What nobody has said                                                                   |
+| ------------------------------ | ------------ | ------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
+| **The bar, pins and palette**  | in passing   | how each works (README, at length)                                                                           | which commands to name on the bar, and which to leave to the palette                   |
+| **The ground**                 | nothing      | one texture to a screen; contours are on flat ground and never in a skylight; grain is on the glass (README) | when a screen should have a texture, and when it is better plain                       |
+| **The twenty skies**           | the idea     | how each is made (guide)                                                                                     | how to design for all of them: which three to look at before calling it done           |
+| **Pivot, panorama, turnstile** | their motion | one line on when to use each (guide); a panorama has five sections at most and no pivot in it (principles)   | how many views a pivot can hold, how deep a turnstile goes, and what each is on a desk |
+| **Charts and tables**          | nothing      | the colors of a series, and why red and green are left out (README)                                          | which to choose, and what a chart must show                                            |
+| **Live lists**                 | the rules    | the map, the column of errors and the lines home are only in Signal box                                      | that they are ours to use again, and when                                              |
+| **Icons**                      | in passing   | a glyph is for a button, a pixel icon is for a margin (code comments)                                        | the one meaning of each, and how to draw another                                       |
+| **The small controls**         | nothing      | stars, count badges, menus and wheels work, and have a story each                                            | when any of them is the right one                                                      |
 
-**Sigils** were the first of these, and have a page now: chapter 10. A sigil may stand alone where its name is one press away, and when a name changes the old one stays as an alias. No template can change a person’s name yet, so none shows that.
+**Sigils**, **skylights** and **tiles** have a page each now, chapters 10 to 12. Four of the rules on them are proposals, because nobody had decided, and the book marks them as undecided:
 
-Two things stand out. The first is that the most recognizable parts of overlake, its windows and its tiles, are the least discussed. The second is that much of the middle column was settled long ago and never reached the book, so it needs writing and not deciding.
+- 11.4: which screens should have no skylight of their own. The page says any whose rows or figures need the width.
+- 12.4: what a wide tile is for. The page says what needs the width, such as a message or a landscape, and not what matters most.
+- 12.5: whether a tile may have more than one thing on it. The page says not.
+- 12.10: when a row is better than a tile. The page says when there are many, or they come and go, or they have to be read.
 
-> **Begun:** a second part of the book, **elements**, with a page for each. A page says what the thing is, shows its parts, shows where it goes and where it never goes, and sets it beside whatever it is mistaken for. Sigils are done. Windows and tiles are next.
+Two things are still missing from what those pages describe. No template can change a person’s name, so none shows an old one staying as an alias. And nobody can move a tile, or choose which there are.
+
+Much of the middle column was settled long ago and never reached the book, so it needs writing and not deciding.
+
+> **Begun:** a second part of the book, with a page for each element. A page says what the thing is, shows its parts, shows where it goes and where it never goes, and sets it beside whatever it is mistaken for. The ground and the twenty skies would come next, since both are half told on the page on skylights. Then the bar.
 
 ## Questions with no answer
 
@@ -128,7 +133,6 @@ These settle an argument the wrong way, or both ways.
 
 | About             | One says                                             | Another says                                               |
 | ----------------- | ---------------------------------------------------- | ---------------------------------------------------------- |
-| tiles             | "always solid accent" (style guide)                  | windows onto the sky that never take it (same guide, book) |
 | a company's color | "An application brings its own color" (style guide)  | the accent is the person's (book)                          |
 | accents           | ten, with red, and blue to begin with (principles)   | eleven, no red, and the moon's to begin with (everywhere)  |
 | finger height     | everything is at least 72 (style guide)              | buttons are 48 (same guide, and the code)                  |
@@ -161,7 +165,7 @@ Beyond the gaps the book admits to:
 
 ## In what order
 
-1. Write the pages on windows and tiles. Most of it is decided.
+1. Write the pages on the ground, the twenty skies and the bar. Most of it is decided.
 2. Settle the two older guides. Fold the style guide into the book, and cut `principles.md` down to numbers that are true. That ends most of the disagreements at once.
 3. Settle how far back goes, and the rest of how a form behaves. Let a list of records say that it is still asking.
 4. Add the page on charts and tables, and the lists of icons and of words.

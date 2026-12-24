@@ -63,6 +63,9 @@ export function BookContents(): SpaElement {
 									<span>
 										<a href={`#${chapter.id}/${rule.id}`}>{rule.says}</a>
 										{rule.gap === undefined ? null : <small>{rule.gap}</small>}
+										{rule.open === undefined ? null : (
+											<small>Undecided. {rule.open}</small>
+										)}
 									</span>
 								</li>
 							))}

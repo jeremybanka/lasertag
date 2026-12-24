@@ -1,4 +1,4 @@
-sigil-kin.class {
+book-kin.class {
 	display: block;
 
 	> dl {
@@ -10,12 +10,12 @@ sigil-kin.class {
 
 		> div {
 			display: grid;
-			grid-template-columns: 62px calc(120 * var(--rpx)) minmax(0, 1fr);
+			grid-template-columns: 88px calc(120 * var(--rpx)) minmax(0, 1fr);
 			align-items: center;
 			gap: 0 var(--space-2);
 
 			@container (width < 32rem) {
-				grid-template-columns: 62px minmax(0, 1fr);
+				grid-template-columns: 88px minmax(0, 1fr);
 
 				> kin-drawing {
 					grid-row: span 2;

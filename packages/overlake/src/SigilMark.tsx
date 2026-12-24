@@ -94,7 +94,7 @@ const secondsTo = (poured: number): number =>
  * person chose, or one chosen for a document. The sky casts that hue, so it
  * stays legible on every page, and at night a blue one goes grey. Set
  * `--sigil-color` instead for any other color. The other looks go over
- * a window onto the sky. `ground` is the one to start with: it wipes the
+ * a skylight. `ground` is the one to start with: it wipes the
  * grain off and takes the glass one even step darker, whatever the sky is
  * doing, with a fine edge. It softens by itself as it gets bigger, so a large
  * one and a small one match. `polished` is cut into the glass and tinted with

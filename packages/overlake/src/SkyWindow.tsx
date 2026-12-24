@@ -7,7 +7,7 @@ import { openSkyWindow, glassStrength } from "./sky-windows.ts"
 import css from "./SkyWindow.module.css"
 
 /**
- * A window onto the sky, for a surface that stands forward: a tile, the
+ * A skylight, for a surface that stands forward: a tile, the
  * application bar, a picker or a dialog. Experimental.
  *
  * Windows in a palette scope share one continuous sky,

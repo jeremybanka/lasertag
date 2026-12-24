@@ -230,7 +230,7 @@ export function SkyBoard(): SpaElement {
 }
 
 /**
- * A tile that is a window onto the sky: the tile takes the page color and
+ * A tile that is a skylight: the tile takes the page color and
  * its text the ink, and the ink is checked against the strongest wash, so
  * it reads over anything the sky draws.
  */

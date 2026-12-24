@@ -58,7 +58,7 @@ export const LIGHT: ChapterText<`light`> = {
 				see: `Dusk, as a photograph. The words lie on hills and on cloud, and read differently on each.`,
 				draw: () => <WrongGround fault="picture">{board()}</WrongGround>,
 			},
-			except: `Tiles and bars are windows, and the sky itself is seen through them.`,
+			except: `Tiles and bars are skylights, and the sky itself is seen through them.`,
 			kept: `followTheSky finds the weather and the hour, and every color token follows.`,
 		},
 		accent: {

@@ -48,8 +48,8 @@ In practice:
   you there is more that way.
 - Nothing waits on hover: what can be done, and what a thing is, is on the page
   without it. Controls respond to being pressed, by inverting or by tilting. A
-  mouse is also shown what it is over, by a window onto the sky or a line under
-  the words, never by a grey. The window opens in the empty part of a control:
+  mouse is also shown what it is over, by a skylight or a line under
+  the words, never by a grey. The skylight opens in the empty part of a control:
   the box of a check box, the track of a switch that is off, the rest of a
   slider. What is filled with the accent stays filled, with
   the sky in the gap between it and its outline.
@@ -279,7 +279,7 @@ Every one is a token: `--chroma-cyan` is the hue at its truest, and
 from the essay's own figures. `pnpm tokens` regenerates them.
 
 These swatches are the raw material. The page itself is a sky (below), so
-loud color is used sparingly, and the tiles carry it.
+loud color is used sparingly, and the skylights carry it.
 
 Three colors say how something is. Each sky has its own of each, as near the
 color itself as reads on that sky's page as text does:
@@ -333,8 +333,7 @@ chosen has the moon's: grey, blue, gold or pink, by its phase. A person can
 have one hue instead, or none, and then the sky's own tile color stands in.
 
 - **It marks what is live or chosen**, and nothing else: the "on" part of a
-  control, the one primary button, a focus outline, a word. Tiles are windows
-  onto the sky and never take it.
+  control, the one primary button, a focus outline, a word. Tiles are skylights and never take it.
 - **It is in the same light as everything else.** An accent is cast in each
   sky: duller under cloud, warm at dusk. At night there is no blue, for the
   sake of sleep, so a blue accent is silver.
@@ -485,7 +484,9 @@ millisecond. Nothing is hidden; it just arrives.
 ## Components in one line each
 
 - **Tiles** are doors. They are always buttons, always square or double-wide,
-  always solid accent.
+  always a skylight and never the accent. The book has a page on them.
+- **Skylights** are the ground of whatever stands in front of the page, and a
+  page can have one plain one of its own. The book has a page on them too.
 - **Live tiles** move by themselves, one at a time, never in unison.
 - **Pivot** is for several views of the same thing. **Panorama** is for a
   place you wander around in. **Turnstile** is for going deeper.
