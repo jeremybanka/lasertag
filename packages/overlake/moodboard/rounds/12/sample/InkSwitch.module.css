@@ -1,0 +1,87 @@
+ink-switch.class {
+	display: block;
+
+	> label {
+		position: relative;
+		display: grid;
+		grid-template-columns: 1fr auto;
+		grid-template-areas:
+			"header header"
+			"value track";
+		align-items: center;
+		column-gap: var(--space-2);
+		min-height: var(--touch-target);
+		cursor: pointer;
+		touch-action: manipulation;
+		-webkit-user-select: none;
+		user-select: none;
+
+		> small {
+			grid-area: header;
+			color: var(--fg-soft-2);
+			font-size: var(--font-size-normal);
+			font-weight: var(--font-weight-normal);
+		}
+
+		> input {
+			position: absolute;
+			inset: 0;
+			width: 100%;
+			height: 100%;
+			margin: 0;
+			opacity: 0;
+			cursor: inherit;
+		}
+
+		> b {
+			grid-area: value;
+			font-size: var(--font-size-large);
+			font-weight: var(--font-weight-large);
+		}
+
+		> canvas {
+			grid-area: track;
+		}
+
+		> input:not(:checked) ~ b[data-when="on"],
+		> input:checked ~ b[data-when="off"] {
+			display: none;
+		}
+
+		> input:focus-visible ~ canvas {
+			outline: var(--stroke) solid var(--color-accent);
+			outline-offset: calc(var(--stroke) * 2);
+		}
+	}
+
+	/* Its own words are on it: the header has their place. */
+	&[data-speaks] > label {
+		grid-template-areas: "header track";
+
+		> small {
+			color: var(--fg-color);
+			font-size: var(--font-size-medium);
+		}
+
+		> b {
+			display: none;
+		}
+	}
+
+	/* Large, to be looked at: it stands alone, with its state under it. */
+	&[data-large] > label {
+		grid-template-columns: 1fr;
+		grid-template-areas: "track" "value";
+		row-gap: var(--space-2);
+
+		> small {
+			position: absolute;
+			opacity: 0;
+		}
+	}
+
+	&[data-disabled] > label {
+		cursor: default;
+		opacity: 0.35;
+	}
+}

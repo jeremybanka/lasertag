@@ -1,0 +1,16 @@
+/* cspell:ignore nums */
+share-row.class {
+	display: grid;
+	grid-template-columns: 1fr auto;
+	gap: var(--space-half) var(--space-1);
+
+	> b {
+		font-weight: var(--font-strong-normal);
+		font-variant-numeric: tabular-nums;
+	}
+
+	> div {
+		grid-column: 1 / -1;
+		min-width: 0;
+	}
+}

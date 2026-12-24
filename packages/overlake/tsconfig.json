@@ -30,6 +30,7 @@
 		"book/**/*.ts",
 		"book/**/*.tsx",
 		"moodboard/**/*.ts",
+		"moodboard/**/*.tsx",
 		"tests/**/*.ts",
 		"examples/**/*.tsx",
 		"playwright.config.ts",

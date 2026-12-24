@@ -4,8 +4,21 @@ Run `pnpm moodboard` from `packages/overlake` to open the current survey on
 port 6010. Press **V** for yes, **C** for no, **Enter** for a note, or the
 arrow keys to browse. **H** shows the whole screen. **O** opens the overview
 with the shortlists, original presentations and a way to copy the results.
-**?** shows all the keys. All eleven rounds have been judged and accept no
+**?** shows all the keys. The first eleven rounds have been judged and accept no
 answers.
+
+## Round twelve
+
+Twenty cards on what could replace the switch and the five dots: eight
+switches, three loaders across the top of a page, five in place, and four
+that go together. All are drawn from cells, as sigils are, and the
+switches are real ones that can be pressed. The dial sets the pixels to a
+cell for a switch, and the speed of a loader. **Space** shows the library's
+own, as it is today.
+
+The samples are in `rounds/12/sample`, and are built to one page with
+`vp build --config moodboard/sample.vite.config.ts`. Copy its
+`dist/index.html` to `rounds/12/sample.html`.
 
 ## Round eleven
 

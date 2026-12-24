@@ -4,7 +4,7 @@
 	"ignorePaths": [
 		"**/package-lock.json",
 		"assets/brand/lasertag.ai",
-		"packages/overlake/moodboard/rounds/{1,2,3,4,5,6,7,8,9,10,11}/{index.html,sample.html,verdicts.json}",
+		"packages/overlake/moodboard/rounds/{1,2,3,4,5,6,7,8,9,10,11,12}/{index.html,sample.html,verdicts.json}",
 		"pnpm-lock.yaml",
 		".correctly/**"
 	],

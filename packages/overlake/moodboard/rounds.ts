@@ -1,3 +1,4 @@
+import { CARDS as TWELFTH } from "./rounds/12/cards.ts"
 import { CARDS as ELEVENTH } from "./rounds/11/cards.ts"
 import eleventh from "./rounds/11/verdicts.json" with { type: "json" }
 import { CARDS as TENTH } from "./rounds/10/cards.ts"
@@ -199,6 +200,12 @@ export const ROUNDS: Round[] = [
 			"white-dawn",
 			"all-skies",
 		],
+	},
+	{
+		id: 12,
+		title: "Switches and loaders",
+		date: "23 December 2026",
+		cards: TWELFTH,
 	},
 ]
 
