@@ -9,7 +9,7 @@ import path from "node:path"
 import { pipeline } from "node:stream/promises"
 
 import type { Disc } from "../model/disc.ts"
-import { withShadow } from "../model/disc.ts"
+import { broughtUp } from "../model/disc.ts"
 import type {
 	DiscCard,
 	PressOrder,
@@ -89,7 +89,7 @@ export async function pressServer(config: PressConfig): Promise<{
 	for (const file of await store.list(`discs`)) {
 		const saved = await store.readJson<SavedDisc>(`discs`, file)
 		if (saved !== undefined)
-			discs.set(saved.disc.id, { ...saved, disc: withShadow(saved.disc) })
+			discs.set(saved.disc.id, { ...saved, disc: broughtUp(saved.disc) })
 	}
 	const shelf = await openFootage(store, run, changed)
 	const press = await openPress(store, shelf, run, changed)
@@ -171,7 +171,12 @@ export async function pressServer(config: PressConfig): Promise<{
 				const now = discs.get(id)
 				if ((now?.edition ?? 0) !== edition)
 					refuse(409, `the disc was changed somewhere else`)
-				const saved = { disc, edition: edition + 1, changed: Date.now() }
+				const saved = {
+					// A page that was open from before may send one as it was.
+					disc: broughtUp(disc),
+					edition: edition + 1,
+					changed: Date.now(),
+				}
 				discs.set(id, saved)
 				await store.writeJson(saved, `discs`, `${id}.json`)
 				changed()

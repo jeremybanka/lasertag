@@ -119,8 +119,8 @@ export type Shadow = {
 export type CueLook = {
 	size: number
 	align: `center` | `left` | `right`
-	/** Where the first line's top is. */
-	y: number
+	/** Where the last line ends. Those before it are above, however many. */
+	bottom: number
 	/** What sets them off from the picture: a shadow, or a plate behind them. */
 	ground: `plate` | `shadow`
 	shadow: Shadow
@@ -143,6 +143,18 @@ export type Disc = {
 	menus: Menu[]
 	tracks: Track[]
 	look: CueLook
+}
+
+/** How high a line of a subtitle is, for the size of its letters. */
+const CUE_LINE = 1.25
+
+export function cueLine({ size }: { size: number }): number {
+	return size * CUE_LINE
+}
+
+/** Where a subtitle begins. One that is too high for its place is at the top. */
+export function cueTop(look: CueLook, lines: number): number {
+	return Math.max(0, look.bottom - lines * cueLine(look))
 }
 
 export function menuWidth(disc: { shape: Shape }): number {
@@ -235,7 +247,7 @@ export function blankDisc(name: string): Disc {
 		look: {
 			size: 44,
 			align: `center`,
-			y: 600,
+			bottom: 648,
 			ground: `shadow`,
 			shadow: OUTLINE,
 			on: false,
@@ -243,17 +255,22 @@ export function blankDisc(name: string): Disc {
 	}
 }
 
-/** A disc from before subtitles had shadows, which had an outline instead. */
-export function withShadow(disc: Disc): Disc {
-	const { look } = disc
-	if (`shadow` in look) return disc
-	const { ground, size } = look as Omit<CueLook, `shadow`>
+/**
+ * A disc as it is now, from one that was kept before. Subtitles had an outline
+ * where they have a shadow, and were placed by the top of their first line.
+ */
+export function broughtUp(disc: Disc): Disc {
+	const { y, ...look } = disc.look as CueLook & { y?: number }
+	const { size } = look
 	return {
 		...disc,
 		look: {
-			...(look as Omit<CueLook, `shadow`>),
-			ground: ground === `plate` ? ground : `shadow`,
-			shadow: { ...OUTLINE, spread: Math.round(size * 0.09) },
+			...look,
+			bottom:
+				look.bottom ??
+				Math.min(MENU_HEIGHT, Math.round((y ?? 600) + cueLine(look))),
+			ground: look.ground === `plate` ? `plate` : `shadow`,
+			shadow: look.shadow ?? { ...OUTLINE, spread: Math.round(size * 0.09) },
 		},
 	}
 }

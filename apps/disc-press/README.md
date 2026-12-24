@@ -14,6 +14,7 @@ cut the tracks, try the disc with a remote, then press it and watch the drives.
   leads to the chapter it is from.
 - **Tracks** have chapters and subtitles, which can be read from an `.srt`.
   Subtitles have a shadow, set as in CSS: offset, blur, size, color and strength.
+  Their `y` is where the last line ends, and more lines go up from there.
 - **The player** goes from button to button as a player will, since the same
   table is pressed onto the disc.
 - **Burning** shows every drive: what is in it, what it is writing and how far

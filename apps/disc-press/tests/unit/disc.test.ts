@@ -10,13 +10,14 @@ import {
 } from "../../src/model/checks.ts"
 import type { Disc, Item } from "../../src/model/disc.ts"
 import {
+	broughtUp,
 	chapterAt,
 	clock,
 	cueAt,
+	cueTop,
 	goalName,
 	toLines,
 	toOneLine,
-	withShadow,
 } from "../../src/model/disc.ts"
 import { toFrame } from "../../src/model/frame.ts"
 import { buttonArea, highlightBoxes } from "../../src/model/highlight.ts"
@@ -152,12 +153,32 @@ test(`a disc from before shadows keeps its outline, or its plate`, () => {
 	const { shadow, ...rest } = disc.look
 	const old = (ground: string): Disc =>
 		({ ...disc, look: { ...rest, size: 66, ground } }) as unknown as Disc
-	const { look } = withShadow(old(`outline`))
+	const { look } = broughtUp(old(`outline`))
 	assert.equal(look.ground, `shadow`)
 	assert.deepEqual(look.shadow, { ...shadow, spread: 6 })
 	assert.equal(look.size, 66)
-	assert.equal(withShadow(old(`plate`)).look.ground, `plate`)
-	assert.equal(withShadow(disc), disc)
+	assert.equal(broughtUp(old(`plate`)).look.ground, `plate`)
+	assert.deepEqual(broughtUp(disc), disc)
+})
+
+test(`subtitles end at the same place however many lines they have`, () => {
+	const { look } = sampleDisc()
+	const at = { ...look, size: 40, bottom: 640 }
+	assert.equal(cueTop(at, 1), 590)
+	assert.equal(cueTop(at, 3), 490)
+	// At the top of the picture there is nowhere to go but down.
+	assert.equal(cueTop({ ...at, bottom: 60 }, 2), 0)
+})
+
+test(`a disc from when subtitles were placed by their top keeps the place`, () => {
+	const disc = sampleDisc()
+	const { bottom: _, ...rest } = disc.look
+	const old = (y: number): Disc =>
+		({ ...disc, look: { ...rest, size: 44, y } }) as unknown as Disc
+	const { look } = broughtUp(old(600))
+	assert.equal(cueTop(look, 1), 600)
+	assert.equal(`y` in look, false)
+	assert.equal(broughtUp(old(680)).look.bottom, 720)
 })
 
 test(`subtitles are read, and what is not one is left out`, () => {

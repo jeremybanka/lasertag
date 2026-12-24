@@ -12,7 +12,14 @@ import type {
 	Tone,
 	Words,
 } from "../model/disc.ts"
-import { FRAME, MENU_HEIGHT, menuWidth, trackNamed } from "../model/disc.ts"
+import {
+	cueLine,
+	cueTop,
+	FRAME,
+	MENU_HEIGHT,
+	menuWidth,
+	trackNamed,
+} from "../model/disc.ts"
 import { highlightBoxes, highlightCover } from "../model/highlight.ts"
 import { boxOf, leavesOf } from "../model/tree.ts"
 
@@ -24,7 +31,6 @@ const WEIGHTS: Readonly<Record<Words[`weight`], number>> = {
 	bold: 700,
 }
 const WORDS_LINE = 1.15
-const CUE_LINE = 1.25
 
 /** What is behind everything on a menu, and the two plain tones. */
 export const GROUND = `#0b0b0d`
@@ -246,11 +252,12 @@ export function drawCue(
 			: look.align === `right`
 				? width - CUE_SIDE
 				: width / 2
-	const line = look.size * CUE_LINE
+	const line = cueLine(look)
 	const { shadow } = look
 	const lines = linesOf(words, width - 2 * CUE_SIDE, measure)
+	const first = cueTop(look, lines.length)
 	for (const [index, text] of lines.entries()) {
-		const top = look.y + index * line
+		const top = first + index * line
 		const base = top + line * 0.76
 		letters.fillText(text, x, base)
 		if (look.ground === `plate`) {

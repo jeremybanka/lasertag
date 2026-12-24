@@ -13,7 +13,13 @@ import {
 
 import { within } from "../model/boxes.ts"
 import type { Cue, CueLook, Disc, Shadow, Track } from "../model/disc.ts"
-import { clock, toOneLine, toLines } from "../model/disc.ts"
+import {
+	clock,
+	cueLine,
+	MENU_HEIGHT,
+	toLines,
+	toOneLine,
+} from "../model/disc.ts"
 import {
 	cueAtom,
 	discSelector,
@@ -55,6 +61,9 @@ export function CueHand(): SpaElement {
 			}),
 		)
 	}
+	/** As far up as one line goes. */
+	const highest = (): number =>
+		Math.ceil(cueLine(getDisc()?.look ?? { size: 44 }))
 	/** The shadow, while there is one. */
 	const cast = (): Shadow | undefined => {
 		const now = getDisc()?.look
@@ -121,12 +130,14 @@ export function CueHand(): SpaElement {
 							onSettle={letGo}
 						/>
 						<FormNumber
-							label="How far down they are"
+							label="Where their last line ends"
 							mark="y"
-							min={0}
-							max={680}
-							value={getDisc()?.look.y ?? 600}
-							onChange={(y) => look({ y: within(y, 0, 680) })}
+							min={highest()}
+							max={MENU_HEIGHT}
+							value={getDisc()?.look.bottom ?? 648}
+							onChange={(bottom) =>
+								look({ bottom: within(bottom, highest(), MENU_HEIGHT) })
+							}
 							onSettle={letGo}
 						/>
 					</FormPair>
