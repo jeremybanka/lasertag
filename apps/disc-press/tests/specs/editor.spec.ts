@@ -20,10 +20,10 @@ type Saved = {
 	look: { shadow: unknown }
 }
 
-let made = 0
 /** Open the page at a disc of its own, so that no test sees another's. */
 async function open(page: Page): Promise<string> {
-	const id = `spec${Date.now().toString(36)}${made++}`
+	// By chance and not by the clock: two that begin at once are not to share one.
+	const id = `spec${Math.random().toString(36).slice(2)}`
 	await page.goto(`/health`)
 	await page.evaluate(
 		async ({ disc, id: own }) => {

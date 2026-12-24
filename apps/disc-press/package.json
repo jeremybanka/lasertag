@@ -17,13 +17,13 @@
 		"test:specs": "playwright test"
 	},
 	"dependencies": {
-		"@atom.io/spa": "0.0.17",
+		"@atom.io/spa": "0.0.19",
 		"@floating-ui/dom": "1.8.1",
-		"atom.io": "0.54.22",
+		"atom.io": "0.54.23",
 		"overlake": "workspace:*"
 	},
 	"devDependencies": {
-		"@atom.io/eslint-plugin": "0.2.0",
+		"@atom.io/eslint-plugin": "0.2.1",
 		"@celilo/capabilities": "6.2.3",
 		"@playwright/test": "1.66.1",
 		"@types/node": "26.6.12",

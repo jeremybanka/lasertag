@@ -248,21 +248,21 @@ importers:
   apps/disc-press:
     dependencies:
       '@atom.io/spa':
-        specifier: 0.0.17
-        version: 0.0.17(@floating-ui/dom@1.8.1)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.1.2)(yaml@2.9.1))(atom.io@0.54.22)
+        specifier: 0.0.19
+        version: 0.0.19(@floating-ui/dom@1.8.1)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.1.2)(yaml@2.9.1))(atom.io@0.54.23)
       '@floating-ui/dom':
         specifier: 1.8.1
         version: 1.8.1
       atom.io:
-        specifier: 0.54.22
-        version: 0.54.22
+        specifier: 0.54.23
+        version: 0.54.23
       overlake:
         specifier: workspace:*
         version: link:../../packages/overlake
     devDependencies:
       '@atom.io/eslint-plugin':
-        specifier: 0.2.0
-        version: 0.2.0(@typescript-eslint/parser@8.77.0(eslint@10.17.0(jiti@2.7.0))(tsrs@7.1.0-rc.5))(eslint@10.17.0(jiti@2.7.0))(typescript@7.1.2)
+        specifier: 0.2.1
+        version: 0.2.1(@typescript-eslint/parser@8.77.0(eslint@10.17.0(jiti@2.7.0))(tsrs@7.1.0-rc.5))(eslint@10.17.0(jiti@2.7.0))(tsrs@7.1.0-rc.5)(typescript@7.1.2)
       '@celilo/capabilities':
         specifier: 6.2.3
         version: 6.2.3
