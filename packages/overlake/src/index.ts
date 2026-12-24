@@ -68,7 +68,9 @@ export {
 } from "./state/sky.ts"
 export { overlakeStates } from "./state/all.ts"
 export type { IconName } from "./icons.ts"
-export { ICON_PATHS } from "./icons.ts"
+export { ICON_PATHS, iconPath, registerIcons } from "./icons.ts"
+// All of it, by a star: what an application declares reaches it only so.
+export type * from "./custom-icons.ts"
 export { MetroIcon } from "./MetroIcon.tsx"
 export { NoiseGrain } from "./NoiseGrain.tsx"
 export { PageGround } from "./PageGround.tsx"
