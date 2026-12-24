@@ -17,6 +17,9 @@ cut the tracks, try the disc with a remote, then press it and watch the drives.
   Their `y` is where the last line ends, and more lines go up from there.
 - **The player** goes from button to button as a player will, since the same
   table is pressed onto the disc.
+- **Images** made somewhere else can be burned too: drop an `.iso` on the page. Or
+  drop a folder, and what is in it is made into a disc of files that Windows has
+  read since 95. It says so if a file has a name that such a disc has no room for.
 - **Burning** shows every drive: what is in it, what it is writing and how far
   it has got. A burn waits for a blank disc, and is read back when it is done.
 

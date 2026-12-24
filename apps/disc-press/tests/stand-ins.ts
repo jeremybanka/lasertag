@@ -2,7 +2,8 @@
  * Programs that stand in for the real ones, for the tests that run where there
  * is no ffmpeg and no drive. They write what is needed and say what is needed.
  */
-import { copyFile, writeFile } from "node:fs/promises"
+import { copyFile, readdir, readFile, writeFile } from "node:fs/promises"
+import path from "node:path"
 
 import type { Run } from "../src/server/tools.ts"
 import { boxesPng } from "../src/server/png.ts"
@@ -52,7 +53,17 @@ export function standIns(): StandIns {
 				await copyFile(options.from!, options.into!)
 				return ``
 			case `genisoimage`:
-				await writeFile(args[args.indexOf(`-o`) + 1]!, `image of ${args[3]}`)
+				options.onLine?.(` 50.00% done, estimate finish now`)
+				await hold.until
+				options.signal?.throwIfAborted()
+				await writeFile(
+					args[args.indexOf(`-o`) + 1]!,
+					[
+						`image of ${args[args.indexOf(`-V`) + 1]}`,
+						// What is on a disc of files is what is asked about.
+						...(args.includes(`-dvd-video`) ? [] : await filesIn(last)),
+					].join(`\n`),
+				)
 				return ``
 			case `xorriso`:
 				if (args[0] === `-as`) {
@@ -69,4 +80,18 @@ export function standIns(): StandIns {
 		}
 	}
 	return { run, ran, media, hold }
+}
+
+async function filesIn(folder: string): Promise<string[]> {
+	const all = await readdir(folder, { recursive: true, withFileTypes: true })
+	const files = all
+		.filter((each) => each.isFile())
+		.map((each) => path.join(each.parentPath, each.name))
+		.sort()
+	return Promise.all(
+		files.map(
+			async (file) =>
+				`${path.relative(folder, file)}: ${await readFile(file, `utf8`)}`,
+		),
+	)
 }

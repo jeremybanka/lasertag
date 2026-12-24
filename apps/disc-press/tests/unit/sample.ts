@@ -112,3 +112,32 @@ export function sampleDisc(): Disc {
 		look: blankDisc(``).look,
 	}
 }
+
+/** The least that is an image of a disc: a block that says how long it is. */
+export function sampleImage(blocks = 40): Buffer<ArrayBuffer> {
+	const image = Buffer.alloc(40 * 2048)
+	image[16 * 2048] = 1
+	image.write(`CD001`, 16 * 2048 + 1)
+	image.writeUInt32LE(blocks, 16 * 2048 + 80)
+	return image
+}
+
+/** A folder as the page sends it, and how long its listing is. */
+export function wrapFolder(files: Record<string, string>): {
+	body: Buffer<ArrayBuffer>
+	listing: number
+} {
+	const said = Buffer.from(
+		JSON.stringify(
+			Object.entries(files).map(([path, words]) => ({
+				path,
+				bytes: Buffer.byteLength(words),
+				changed: Date.UTC(2003, 5, 1),
+			})),
+		),
+	)
+	return {
+		body: Buffer.concat([said, Buffer.from(Object.values(files).join(``))]),
+		listing: said.length,
+	}
+}

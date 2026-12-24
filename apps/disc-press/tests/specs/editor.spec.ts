@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test"
 import { expect, test } from "@playwright/test"
 
-import { sampleDisc } from "../unit/sample.ts"
+import { sampleDisc, sampleImage } from "../unit/sample.ts"
 
 type Thing = {
 	id: string
@@ -327,6 +327,65 @@ test(`a file that is dropped on the page is sent, and can be a track`, async ({
 	await line.click()
 	await expect.poll(async () => (await saved(page, id)).tracks.length).toBe(3)
 	await expect(line).toContainText(`on the disc`)
+})
+
+test(`an image that is dropped is there to burn, and so is a folder`, async ({
+	page,
+}) => {
+	const id = await open(page)
+	const [image, folder] = [`game ${id}`, `folder ${id}`]
+	await page.evaluate(
+		({ called, inside, whole }) => {
+			const drop = (data: unknown): void => {
+				const event = new DragEvent(`drop`, { bubbles: true, cancelable: true })
+				Object.defineProperty(event, `dataTransfer`, { value: data })
+				document.querySelector(`menu-canvas`)!.dispatchEvent(event)
+			}
+			const data = new DataTransfer()
+			data.items.add(new File([new Uint8Array(whole)], `${called}.iso`))
+			drop(data)
+			// A page cannot make a folder to drop, so this is one in shape only.
+			const file = (name: string) => ({
+				name,
+				isDirectory: false,
+				file: (give: (file: File) => void) => {
+					give(new File([name], name))
+				},
+			})
+			const directory = (name: string, entries: unknown[]) => ({
+				name,
+				isDirectory: true,
+				createReader: () => {
+					const parts = [entries, []]
+					return {
+						readEntries: (give: (some: unknown[]) => void) => {
+							give(parts.shift()!)
+						},
+					}
+				},
+			})
+			const entry = directory(inside, [
+				file(`Setup.exe`),
+				directory(`Data`, [file(`readme.txt`)]),
+			])
+			drop({ files: [], items: [{ webkitGetAsEntry: () => entry }] })
+		},
+		{ called: image, inside: folder, whole: [...sampleImage()] },
+	)
+	const line = (name: string) =>
+		page.locator(`burn-bench [data-line]`, { hasText: name })
+	await expect(line(image)).toHaveCount(1)
+	await expect(line(folder)).toHaveCount(1)
+	await line(folder).click()
+	await expect(line(folder)).toHaveAttribute(`aria-current`, `true`)
+	const said = await page.evaluate(async (name) => {
+		const { pressings } = (await (await fetch(`/api/state`)).json()) as {
+			pressings: { id: string; name: string }[]
+		}
+		const { id: made } = pressings.find((each) => each.name === name)!
+		return (await fetch(`/api/pressings/${made}/image`)).text()
+	}, folder)
+	expect(said).toContain(`Data/readme.txt: readme.txt\nSetup.exe: Setup.exe`)
 })
 
 test.describe(`on a phone`, () => {

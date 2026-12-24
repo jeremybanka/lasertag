@@ -22,7 +22,9 @@ import css from "./BurnBench.module.css"
 import { discSelector, faultsSelector } from "./disc-state.ts"
 import type { Line } from "./LineList.tsx"
 import { LineList } from "./LineList.tsx"
-import { forgetPressing, pressAtom } from "./link.ts"
+import { pickFolder, pickImages } from "./image-deeds.ts"
+import { forgetPressing, pressAtom, uploadsAtom } from "./link.ts"
+import { sending } from "./sending.ts"
 import { FaultList } from "./FaultList.tsx"
 import { drawingAtom, pressDisc } from "./press-disc.ts"
 
@@ -43,7 +45,8 @@ const doing = ({ progress, state }: Burn): string =>
 /**
  * What there is to know of every drive, for anyone on the network who looks:
  * what is in it, what it is burning, and how far it has got. The images it
- * can burn are beside it, and the disc in hand can be made into one.
+ * can burn are beside it. The disc in hand can be made into one, and so can a
+ * folder of files.
  */
 export function BurnBench(): SpaElement {
 	const getPress = useGetter(pressAtom) as () => PressState | undefined
@@ -51,6 +54,7 @@ export function BurnBench(): SpaElement {
 	const getFaults = useGetter(faultsSelector) as () => Fault[]
 	const getPressing = useGetter(pressingSelector) as () => Pressing | undefined
 	const getDrawing = useGetter(drawingAtom)
+	const getUploads = useGetter(uploadsAtom)
 
 	const missing = (): string[] => getPress()?.missing ?? []
 	/** Why the disc cannot be pressed now, if it cannot. */
@@ -78,8 +82,9 @@ export function BurnBench(): SpaElement {
 		if (pressing.state !== `ready`) return `the image is not ready`
 		return whyNotHere(drive, getPress()!)
 	}
-	const images = (): Line[] =>
-		(getPress()?.pressings ?? [])
+	const images = (): Line[] => [
+		...sending(getUploads(), `image`),
+		...(getPress()?.pressings ?? [])
 			.toSorted((a, b) => b.made - a.made)
 			.map((pressing) => ({
 				id: pressing.id,
@@ -95,7 +100,8 @@ export function BurnBench(): SpaElement {
 				share: pressing.state === `pressing` ? pressing.progress : undefined,
 				current: pressing.id === getPressing()?.id,
 				onPress: () => holdPressing(pressing.id),
-			}))
+			})),
+	]
 	const burnt = (): Line[] =>
 		(getPress()?.burns ?? [])
 			.filter(({ state }) => !BURNING.includes(state))
@@ -175,7 +181,7 @@ export function BurnBench(): SpaElement {
 					<LineList
 						label="Images"
 						lines={images()}
-						empty="none yet: press the disc to make one"
+						empty="none yet: press the disc, or add one"
 					/>
 					{getPressing() === undefined ? null : (
 						<bench-buttons>
@@ -190,6 +196,14 @@ export function BurnBench(): SpaElement {
 							</FormButton>
 						</bench-buttons>
 					)}
+					<bench-buttons>
+						<FormButton hint="i" onClick={pickImages}>
+							add image
+						</FormButton>
+						<FormButton hint="f" onClick={pickFolder}>
+							add folder
+						</FormButton>
+					</bench-buttons>
 					<p>{room()}</p>
 					{burnt().length === 0 ? null : <h4>burnt</h4>}
 					<LineList label="Burnt" lines={burnt()} />

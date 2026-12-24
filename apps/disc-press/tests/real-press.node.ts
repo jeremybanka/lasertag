@@ -13,6 +13,7 @@ import { spawnSync } from "node:child_process"
 import {
 	mkdtemp,
 	mkdir,
+	readdir,
 	readFile,
 	rm,
 	stat,
@@ -34,6 +35,7 @@ import { burnerHere } from "../src/server/burner-here.ts"
 import { boxesPng } from "../src/server/png.ts"
 import { pressServer } from "../src/server/press-server.ts"
 import { missingPrograms, run } from "../src/server/tools.ts"
+import { wrapFolder } from "./unit/sample.ts"
 
 const missing = await missingPrograms()
 assert.deepEqual(missing, [], `these have to be installed`)
@@ -266,6 +268,59 @@ try {
 		`the disc is not the image`,
 	)
 	say(`burned ${(await stat(drive)).size} bytes, and they are the same`)
+
+	// A folder, as a game for an old Windows is. It is read back by the names
+	// that Windows sees, which are not the ones that Linux would sooner use.
+	const files: Record<string, string> = {
+		"autorun.inf": `[autorun]\r\nopen=Setup.exe\r\n`,
+		"Setup.exe": `run`.repeat(1_000_000),
+		"Data/A Long Folder Name/D\u00e9j\u00e0 vu \u65e5\u672c.txt": `again`,
+		"Data/a_file_with_a_long_name_1.dat": `1`,
+		"Data/a_file_with_a_long_name_2.dat": `2`,
+		"a/b/c/d/e/f/g/h/i/j/deep.txt": `deep`,
+		[`Data/${`n`.repeat(99)}.txt`]: `long`,
+		"empty.dat": ``,
+	}
+	const { body, listing } = wrapFolder(files)
+	const { id: packing } = await ask<Pressing>(`/api/folders`, {
+		method: `POST`,
+		headers: { "x-name": `Old%20Game`, "x-listing": `${listing}` },
+		body,
+	})
+	const packed = await until(({ pressings }) =>
+		pressings.find((each) => each.id === packing && each.state !== `pressing`),
+	)
+	assert.equal(packed.state, `ready`, packed.error)
+	const game = path.join(folder, `data`, `pressings`, packing, `disc.iso`)
+	const back = path.join(folder, `back`)
+	await run(`xorriso`, [
+		...[`-read_fs`, `norock`, `-indev`, game, `-osirrox`, `on`],
+		...[`-extract`, `/`, back],
+	])
+	const there = await readdir(back, { recursive: true, withFileTypes: true })
+	assert.equal(
+		there.filter((each) => each.isFile()).length,
+		Object.keys(files).length,
+	)
+	for (const [name, words] of Object.entries(files)) {
+		const file = path.join(back, name)
+		assert.equal(await readFile(file, `utf8`), words, name)
+		assert.equal((await stat(file)).mtimeMs, Date.UTC(2003, 5, 1), name)
+	}
+	await run(`chmod`, [`-R`, `u+w`, back])
+	say(`packed a folder of ${there.length}, and read it back the same`)
+
+	const bring = (image_: Buffer<ArrayBuffer>): Promise<Pressing> =>
+		ask<Pressing>(`/api/images`, {
+			method: `POST`,
+			headers: { "x-name": `game.iso` },
+			body: image_,
+		})
+	const whole = await readFile(game)
+	const brought = await bring(whole)
+	assert.deepEqual([brought.state, brought.bytes], [`ready`, whole.length])
+	await assert.rejects(bring(whole.subarray(0, 900_000)), /cut short/)
+	say(`took the image back, and not half of it`)
 } finally {
 	close()
 	if (keep === undefined) await rm(folder, { recursive: true, force: true })

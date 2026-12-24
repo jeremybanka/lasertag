@@ -4,9 +4,11 @@
  * use to another application belongs in overlake.
  */
 import { registerIcons } from "overlake"
-import { flame } from "overlake/icons"
+import { flame, folderPlus } from "overlake/icons"
 
 const icons = registerIcons({
+	"add-folder": folderPlus,
+	"add-image": `M13 22.5A9.5 9.5 0 1 1 22.5 13M13 13h.01M19.5 16v7M16 19.5h7`,
 	backdrop: `M3 4.5h20v17H3zM4 14L12.5 5.5M7 20.5L22 5.5M16 20.5l6-6`,
 	"begin-here": `M10 4.5h13v17H10zM4 4.5h.01M4 13h.01M4 21.5h.01`,
 	"end-here": `M3 4.5h13v17H3zM22 4.5h.01M22 13h.01M22 21.5h.01`,

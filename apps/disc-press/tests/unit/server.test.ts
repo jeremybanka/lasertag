@@ -1,6 +1,6 @@
 /** The server whole, with programs that stand in for the real ones. */
 import assert from "node:assert/strict"
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
+import { mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises"
 import { createServer, request } from "node:http"
 import type { AddressInfo } from "node:net"
 import { tmpdir } from "node:os"
@@ -22,7 +22,7 @@ import { boxesPng } from "../../src/server/png.ts"
 import type { PressConfig } from "../../src/server/press-server.ts"
 import { pressServer } from "../../src/server/press-server.ts"
 import { standIns } from "../stand-ins.ts"
-import { sampleDisc } from "./sample.ts"
+import { sampleDisc, sampleImage, wrapFolder } from "./sample.ts"
 
 async function open(
 	t: TestContext,
@@ -292,6 +292,109 @@ test(`a burn that is waiting can be called off`, async (t) => {
 	await press.ask(`DELETE`, `/api/burns/${id}`)
 	assert.deepEqual((await press.ask<PressState>(`GET`, `/api/state`)).burns, [])
 	assert.ok(!press.ran.some(([, first]) => first === `-as`))
+})
+
+const bring = (
+	press: Press,
+	name: string,
+	body: Buffer,
+	listing?: number,
+): Promise<Response> =>
+	press.send(
+		`POST`,
+		listing === undefined ? `/api/images` : `/api/folders`,
+		body,
+		{
+			"x-name": encodeURIComponent(name),
+			...(listing === undefined ? {} : { "x-listing": `${listing}` }),
+		},
+	)
+const errorOf = async (answer: Response): Promise<string> =>
+	((await answer.json()) as { error: string }).error
+
+test(`an image that was made somewhere else is burned as it is`, async (t) => {
+	const press = await open(t)
+	// One that does not end with a whole block is filled up to it.
+	const cut = sampleImage().subarray(0, -5)
+	const { id, name, state } = (await (
+		await bring(press, `Old Game.iso`, cut)
+	).json()) as Pressing
+	assert.deepEqual([name, state], [`Old Game`, `ready`])
+	const drive = await press.until(({ drives }) => drives[0])
+	await press.ask(`POST`, `/api/burns`, { pressing: id, drive: drive.id })
+	const burn = await press.until(({ burns: [now] }) =>
+		now?.state === `done` || now?.state === `failed` ? now : undefined,
+	)
+	assert.equal(burn.state, `done`, burn.error)
+	assert.deepEqual(await readFile(press.drive), sampleImage())
+	await press.again()
+	const [kept] = (await press.ask<PressState>(`GET`, `/api/state`)).pressings
+	assert.deepEqual([kept?.id, kept?.state], [id, `ready`])
+})
+
+test(`a file that would spoil a disc is not taken for an image`, async (t) => {
+	const press = await open(t)
+	const other = await bring(press, `song.iso`, Buffer.alloc(90_000, 7))
+	assert.match(await errorOf(other), /not an image/)
+	const short = await bring(press, `half.iso`, sampleImage(9000))
+	assert.match(await errorOf(short), /cut short/)
+	const state = await press.ask<PressState>(`GET`, `/api/state`)
+	assert.deepEqual(state.pressings, [])
+	const left = await readdir(path.join(press.folder, `data`, `work`))
+	assert.deepEqual(left, [])
+})
+
+test(`a folder is made into an image with its files on it`, async (t) => {
+	const press = await open(t)
+	const { body, listing } = wrapFolder({
+		"Setup.exe": `run`,
+		"Data/Deep/D\u00e9j\u00e0.txt": `d\u00e9j\u00e0 vu`,
+		"empty.dat": ``,
+	})
+	const { id } = (await (
+		await bring(press, `My Game`, body, listing)
+	).json()) as Pressing
+	const made = await press.until(({ pressings: [now] }) =>
+		now?.state === `pressing` ? undefined : now,
+	)
+	assert.deepEqual([made.id, made.state], [id, `ready`], made.error)
+	const image = await press.send(`GET`, `/api/pressings/${id}/image`)
+	assert.equal(
+		await image.text(),
+		`image of MY_GAME\nData/Deep/D\u00e9j\u00e0.txt: d\u00e9j\u00e0 vu\nSetup.exe: run\nempty.dat: `,
+	)
+	assert.deepEqual(
+		await readdir(path.join(press.folder, `data`, `work`)),
+		[],
+		`the copy is cleared away`,
+	)
+})
+
+test(`a folder is refused whole, and one can be stopped`, async (t) => {
+	const press = await open(t)
+	const out = wrapFolder({ "../../out.txt": `out` })
+	const outside = await bring(press, `sly`, out.body, out.listing)
+	assert.equal(outside.status, 400)
+	const { body, listing } = wrapFolder({ "a.txt": `one`, "b.txt": `two` })
+	const less = await bring(press, `less`, body.subarray(0, -2), listing)
+	assert.match(await errorOf(less), /not what it says/)
+	assert.deepEqual(
+		await readdir(path.join(press.folder, `data`)).then((all) =>
+			all.filter((name) => name.endsWith(`.txt`)),
+		),
+		[],
+	)
+	let free = (): void => {}
+	press.hold.until = new Promise((done) => (free = done))
+	await bring(press, `stopped`, body, listing)
+	const { id, progress } = await press.until(({ pressings: [now] }) =>
+		now !== undefined && now.progress > 0 ? now : undefined,
+	)
+	assert.equal(progress, 0.5)
+	await press.ask(`DELETE`, `/api/pressings/${id}`)
+	free()
+	const state = await press.ask<PressState>(`GET`, `/api/state`)
+	assert.deepEqual(state.pressings, [])
 })
 
 test(`footage that a disc is made of is not thrown away`, async (t) => {

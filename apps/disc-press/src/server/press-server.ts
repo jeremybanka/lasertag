@@ -10,6 +10,8 @@ import { pipeline } from "node:stream/promises"
 
 import type { Disc } from "../model/disc.ts"
 import { broughtUp } from "../model/disc.ts"
+import type { Listed } from "../model/folder.ts"
+import { folderFault } from "../model/folder.ts"
 import type {
 	DiscCard,
 	PressOrder,
@@ -197,8 +199,7 @@ export async function pressServer(config: PressConfig): Promise<{
 			`POST`,
 			/^\/api\/footage$/,
 			async (_id, request) => {
-				const name = decodeURIComponent(`${request.headers[`x-name`] ?? ``}`)
-				const bytes = Number(request.headers[`content-length`] ?? 0)
+				const { bytes, name } = arriving(request)
 				if (bytes > (await store.room()).free)
 					refuse(507, `there is no room for it`)
 				return shelf.add(name, request)
@@ -255,6 +256,34 @@ export async function pressServer(config: PressConfig): Promise<{
 				if (config.missing.some((name) => name !== `xorriso`))
 					refuse(503, `the server has no ${config.missing.join(`, `)}`)
 				return press.press(order)
+			},
+		],
+		[
+			`POST`,
+			/^\/api\/images$/,
+			async (_id, request) => {
+				const { bytes, name } = arriving(request)
+				if (bytes > (await store.room()).free)
+					refuse(507, `there is no room for it`)
+				return press.takeImage(name, request)
+			},
+		],
+		[
+			`POST`,
+			/^\/api\/folders$/,
+			async (_id, request) => {
+				if (config.missing.includes(`genisoimage`))
+					refuse(503, `the server has no genisoimage`)
+				const { bytes, name } = arriving(request)
+				const long = Number(request.headers[`x-listing`])
+				if (!(Number.isSafeInteger(long) && long > 0 && long < HEAVY))
+					refuse(400, `it does not say what is in it`)
+				// Twice over, since the image is made from a copy of all of it.
+				if (bytes * 2.1 > (await store.room()).free)
+					refuse(507, `there is no room for it`)
+				return press.takeFolder(name, request, long, (said) =>
+					readListing(said, bytes - long),
+				)
 			},
 		],
 		[
@@ -441,6 +470,37 @@ async function readJson<T>(request: IncomingMessage): Promise<T> {
 		if (error instanceof Refusal) throw error
 		return refuse(400, `that could not be read`)
 	}
+}
+
+/** What a file that is on its way is called, and how much of it there is. */
+function arriving({ headers }: IncomingMessage): {
+	name: string
+	bytes: number
+} {
+	return {
+		name: decodeURIComponent(`${headers[`x-name`] ?? ``}`),
+		bytes: Number(headers[`content-length`] ?? 0),
+	}
+}
+
+/** What is in a folder, if every file of it can be on a disc by its name. */
+function readListing(said: string, bytes: number): Listed[] {
+	const files = JSON.parse(said) as Listed[]
+	const sound =
+		Array.isArray(files) &&
+		files.every(
+			(file) =>
+				typeof file.path === `string` &&
+				Number.isSafeInteger(file.bytes) &&
+				file.bytes >= 0 &&
+				Number.isFinite(file.changed),
+		)
+	if (!sound) refuse(400, `it does not say what is in it`)
+	const fault = folderFault(files)
+	if (fault !== undefined) refuse(400, fault)
+	if (files.reduce((sum, file) => sum + file.bytes, 0) !== bytes)
+		refuse(400, `the folder is not what it says it is`)
+	return files
 }
 
 /** An address, or `localhost`, and not a name that somebody gave it. */

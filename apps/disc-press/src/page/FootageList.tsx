@@ -8,7 +8,8 @@ import type { Footage, PressState } from "../model/protocol.ts"
 import { addTrack, discSelector } from "./disc-state.ts"
 import type { Line } from "./LineList.tsx"
 import { LineList } from "./LineList.tsx"
-import { forgetUpload, pickFootage, pressAtom, uploadsAtom } from "./link.ts"
+import { sending } from "./sending.ts"
+import { pickFootage, pressAtom, uploadsAtom } from "./link.ts"
 import css from "./FootageList.module.css"
 
 /** Everything the server was given. A press puts it on the disc. */
@@ -27,15 +28,7 @@ export function FootageList(): SpaElement {
 		return on ? `on the disc` : `press to add`
 	}
 	const lines = (): Line[] => [
-		...getUploads().map((upload) => ({
-			id: upload.id,
-			words: upload.name,
-			under: upload.error ?? `sending, ${Math.floor(upload.sent * 100)}%`,
-			tone: upload.error === undefined ? undefined : (`danger` as const),
-			share: upload.error === undefined ? upload.sent : undefined,
-			onPress:
-				upload.error === undefined ? undefined : () => forgetUpload(upload.id),
-		})),
+		...sending(getUploads(), `footage`),
 		...(getPress()?.footage ?? []).map((footage) => ({
 			id: footage.id,
 			words: footage.name,

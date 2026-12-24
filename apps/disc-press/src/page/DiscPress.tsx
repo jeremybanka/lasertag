@@ -70,7 +70,8 @@ import {
 import { DiscName } from "./DiscName.tsx"
 import { DiscPlayer } from "./DiscPlayer.tsx"
 import css from "./DiscPress.module.css"
-import { ask, attempt, listen, pickFootage, pressAtom, send } from "./link.ts"
+import { pickFolder, pickImages, takeDrop } from "./image-deeds.ts"
+import { ask, attempt, listen, pickFootage, pressAtom } from "./link.ts"
 import { MenuBench } from "./MenuBench.tsx"
 import {
 	enter,
@@ -590,6 +591,26 @@ export function DiscPress(): SpaElement {
 				else choose(`drive`)
 			},
 		},
+		{
+			id: `add-image`,
+			label: `add image`,
+			title: `bring an image that was made somewhere else`,
+			icon: `add-image`,
+			group: `burning`,
+			keys: [`i`],
+			words: [`iso`, `img`, `upload`, `file`],
+			run: pickImages,
+		},
+		{
+			id: `add-folder`,
+			label: `add folder`,
+			title: `make an image with a folder's files on it`,
+			icon: `add-folder`,
+			group: `burning`,
+			keys: [`f`],
+			words: [`data`, `files`, `windows`, `upload`],
+			run: pickFolder,
+		},
 	]
 	/** Why nothing can be burned now, if nothing can. */
 	const noBurn = (): string | false => {
@@ -835,7 +856,7 @@ export function DiscPress(): SpaElement {
 			case `player`:
 				return [`ok`, `to-menu`, `subtitles`, turning()]
 			default:
-				return [`press`, `burn`, `discs`, turning()]
+				return [`press`, `burn`, `add-image`, `add-folder`, `discs`, turning()]
 		}
 	}
 
@@ -847,11 +868,11 @@ export function DiscPress(): SpaElement {
 			}}
 			onDrop={(event) => {
 				event.preventDefault()
-				const files = [...(event.dataTransfer?.files ?? [])]
-				if (files.length === 0) return
+				const took = event.dataTransfer && takeDrop(event.dataTransfer)
+				if (took === `image`) deskViews.show(`burning`)
+				if (took !== `footage`) return
 				deskViews.show(`tracks`)
 				bringPart(`tracks`, `footage`)
-				send(files)
 			}}
 		>
 			<DeskFrame

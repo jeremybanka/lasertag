@@ -7,6 +7,7 @@ import { createReadStream } from "node:fs"
 import { createHash } from "node:crypto"
 import { access, mkdir, rename, rm, stat, writeFile } from "node:fs/promises"
 import path from "node:path"
+import type { Readable } from "node:stream"
 
 import {
 	DISC_ROOM,
@@ -15,7 +16,8 @@ import {
 	trackSeconds,
 } from "../model/checks.ts"
 import type { Disc, Menu, Track } from "../model/disc.ts"
-import { counted, trackNamed } from "../model/disc.ts"
+import { counted, newId, trackNamed } from "../model/disc.ts"
+import type { Listed } from "../model/folder.ts"
 import type { PlateLayer, Pressing, PressOrder } from "../model/protocol.ts"
 import {
 	cuesOf,
@@ -29,6 +31,7 @@ import {
 import { screensOf } from "../model/frame.ts"
 import type { FootageShelf } from "./footage.ts"
 import { reasonOf } from "./footage.ts"
+import { folderArgs, imageDone, receiveFolder, receiveImage } from "./images.ts"
 import type { Store } from "./store.ts"
 import { digest, isId } from "./store.ts"
 import type { Run } from "./tools.ts"
@@ -288,6 +291,51 @@ export async function openPress(
 		}
 	}
 
+	/** Make one in its turn, and keep what becomes of it. */
+	const begin = async (
+		about: Pick<Pressing, `disc` | `id` | `name`>,
+		work: (signal: AbortSignal) => Promise<{ bytes: number; digest: string }>,
+	): Promise<Pressing> => {
+		const { id, name } = about
+		const pressing: KeptPressing = {
+			...about,
+			state: `pressing`,
+			step: `waiting its turn`,
+			progress: 0,
+			bytes: 0,
+			made: Date.now(),
+		}
+		const stop = new AbortController()
+		stops.set(id, stop)
+		await mkdir(store.at(`pressings`, id), { recursive: true })
+		await keep(pressing)
+		void alone(() => work(stop.signal))
+			.then(
+				(made) =>
+					keep({
+						...pressing,
+						...made,
+						state: `ready`,
+						step: ``,
+						progress: 1,
+					}),
+				async (error: unknown) => {
+					if (stop.signal.aborted) return
+					const { progress, step } = pressings.get(id) ?? pressing
+					await keep({
+						...pressing,
+						...{ progress, step, state: `failed`, error: reasonOf(error) },
+					})
+				},
+			)
+			// Such as when there is no room left to write it down.
+			.catch((error: unknown) => {
+				console.error(`${name}: ${reasonOf(error)}`)
+			})
+			.finally(() => stops.delete(id))
+		return pressing
+	}
+
 	return {
 		all: (): Pressing[] =>
 			[...pressings.values()]
@@ -324,45 +372,80 @@ export async function openPress(
 			const id = digest(EDITION, JSON.stringify(order)).slice(0, 12)
 			const before = pressings.get(id)
 			if (before !== undefined && before.state !== `failed`) return before
-			const pressing: KeptPressing = {
-				id,
-				disc: disc.id,
-				name: disc.name,
-				state: `pressing`,
-				step: `waiting its turn`,
-				progress: 0,
-				bytes: 0,
-				made: Date.now(),
+			return begin({ id, disc: disc.id, name: disc.name }, (signal) =>
+				make(id, order, signal),
+			)
+		},
+
+		/** Take an image that was made somewhere else. */
+		takeImage: async (name: string, from: Readable): Promise<Pressing> => {
+			const id = newId()
+			const beside = store.at(`work`, `${id}.iso`)
+			try {
+				const made = await receiveImage(from, beside)
+				await mkdir(store.at(`pressings`, id), { recursive: true })
+				await rename(beside, image(id))
+				const pressing: KeptPressing = {
+					id,
+					name: titleOf(name.replace(/\.(iso|img)$/i, ``)),
+					...made,
+					state: `ready`,
+					step: ``,
+					progress: 1,
+					made: Date.now(),
+				}
+				await keep(pressing)
+				return pressing
+			} finally {
+				await rm(beside, { force: true })
 			}
-			const stop = new AbortController()
-			stops.set(id, stop)
-			await mkdir(store.at(`pressings`, id), { recursive: true })
-			await keep(pressing)
-			void alone(() => make(id, order, stop.signal))
-				.then(
-					(made) =>
-						keep({
-							...pressing,
-							...made,
-							state: `ready`,
-							step: ``,
-							progress: 1,
-						}),
-					async (error: unknown) => {
-						if (stop.signal.aborted) return
-						const { progress, step } = pressings.get(id) ?? pressing
-						await keep({
-							...pressing,
-							...{ progress, step, state: `failed`, error: reasonOf(error) },
-						})
-					},
-				)
-				// Such as when there is no room left to write it down.
-				.catch((error: unknown) => {
-					console.error(`${disc.name}: ${reasonOf(error)}`)
-				})
-				.finally(() => stops.delete(id))
-			return pressing
+		},
+
+		/** Take a folder, and make an image with what is in it. */
+		takeFolder: async (
+			called: string,
+			from: Readable,
+			long: number,
+			readListing: (said: string) => Listed[],
+		): Promise<Pressing> => {
+			const id = newId()
+			const name = titleOf(called)
+			const work = store.at(`work`, id)
+			const clear = (): Promise<void> =>
+				rm(work, { recursive: true, force: true })
+			const files = path.join(work, `files`)
+			await mkdir(files, { recursive: true })
+			try {
+				await receiveFolder(from, long, readListing, files)
+			} catch (error) {
+				await clear()
+				throw error
+			}
+			return begin({ id, name }, async (signal) => {
+				const say = (progress: number): void => {
+					const now = pressings.get(id)
+					if (now === undefined || signal.aborted) return
+					pressings.set(id, { ...now, step: `making the image`, progress })
+					changed()
+				}
+				try {
+					say(0)
+					const beside = path.join(work, `disc.iso`)
+					await run(`genisoimage`, folderArgs(name, files, beside), {
+						signal,
+						onLine: (line) => {
+							const done = imageDone(line)
+							if (done !== undefined) say(done)
+						},
+					})
+					const { size } = await stat(beside)
+					const known = await digestFile(beside)
+					await rename(beside, image(id))
+					return { bytes: size, digest: known }
+				} finally {
+					await clear()
+				}
+			})
 		},
 
 		/** Stop making one, or throw one away. */
@@ -377,6 +460,11 @@ export async function openPress(
 			for (const stop of stops.values()) stop.abort()
 		},
 	}
+}
+
+/** What a file or a folder was called, as an image is. */
+function titleOf(name: string): string {
+	return path.basename(name).slice(0, 200) || `disc`
 }
 
 function there(file: string): Promise<boolean> {

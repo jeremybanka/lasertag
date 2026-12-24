@@ -25,9 +25,10 @@ export type SavedDisc = { disc: Disc; edition: number; changed: number }
 
 /** An image of a disc, that a drive can burn. */
 export type Pressing = {
-	/** Worked out from all that is on it: the same disc has the same id. */
+	/** Of one pressed here, worked out from all that is on it. */
 	id: string
-	disc: string
+	/** The disc it was pressed from, if it was not brought here. */
+	disc?: string | undefined
 	name: string
 	state: `failed` | `pressing` | `ready`
 	/** What is being done now: `encoding a long day`. */

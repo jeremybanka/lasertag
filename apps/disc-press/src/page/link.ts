@@ -15,6 +15,8 @@ export const heardAtom = atom<boolean>({ key: `heard`, default: true })
 /** Files on their way to the server. */
 export type Upload = {
 	id: string
+	/** What it will be when it is there. */
+	kind: `footage` | `image`
 	name: string
 	/** From 0 to 1. */
 	sent: number
@@ -98,35 +100,50 @@ export function previewUrl(footage: string): string {
 }
 
 /**
- * Send files of video. `fetch` cannot say how much it has sent, which for a
+ * Send something large. `fetch` cannot say how much it has sent, which for a
  * film is the one thing to know, so this is the older way.
  */
-export function send(files: Iterable<File>): void {
-	for (const file of files) {
-		const upload: Upload = { id: newId(), name: file.name, sent: 0 }
-		const change = (what: Partial<Upload>): void => {
-			setState(uploadsAtom, (uploads) =>
-				uploads.map((each) =>
-					each.id === upload.id ? { ...each, ...what } : each,
-				),
-			)
-		}
-		setState(uploadsAtom, (uploads) => [...uploads, upload])
-		const request = new XMLHttpRequest()
-		request.open(`POST`, `/api/footage`)
-		request.setRequestHeader(`x-name`, encodeURIComponent(file.name))
-		request.upload.addEventListener(`progress`, ({ loaded, total }) => {
-			change({ sent: total === 0 ? 0 : loaded / total })
-		})
-		request.addEventListener(`load`, () => {
-			if (request.status === 200) forgetUpload(upload.id)
-			else change({ error: errorIn(request.responseText) })
-		})
-		request.addEventListener(`error`, () => {
-			change({ error: `it did not arrive` })
-		})
-		request.send(file)
+export function upload(
+	what: Pick<Upload, `kind` | `name`>,
+	path: string,
+	body: Blob,
+	options: {
+		headers?: Readonly<Record<string, string>>
+		/** Is given what the server made of it. */
+		then?: (made: { id: string }) => void
+	} = {},
+): void {
+	const id = newId()
+	const change = (part: Partial<Upload>): void => {
+		setState(uploadsAtom, (uploads) =>
+			uploads.map((each) => (each.id === id ? { ...each, ...part } : each)),
+		)
 	}
+	setState(uploadsAtom, (uploads) => [...uploads, { ...what, id, sent: 0 }])
+	const request = new XMLHttpRequest()
+	request.open(`POST`, path)
+	request.setRequestHeader(`x-name`, encodeURIComponent(what.name))
+	for (const [name, value] of Object.entries(options.headers ?? {}))
+		request.setRequestHeader(name, value)
+	request.upload.addEventListener(`progress`, ({ loaded, total }) => {
+		change({ sent: total === 0 ? 0 : loaded / total })
+	})
+	request.addEventListener(`load`, () => {
+		if (request.status === 200) {
+			forgetUpload(id)
+			options.then?.(JSON.parse(request.responseText) as { id: string })
+		} else change({ error: errorIn(request.responseText) })
+	})
+	request.addEventListener(`error`, () => {
+		change({ error: `it did not arrive` })
+	})
+	request.send(body)
+}
+
+/** Send files of video. */
+export function send(files: Iterable<File>): void {
+	for (const file of files)
+		upload({ kind: `footage`, name: file.name }, `/api/footage`, file)
 }
 
 function errorIn(text: string): string {
