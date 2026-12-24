@@ -48,19 +48,6 @@ void describe(`sigils`, () => {
 			assert.ok(solid > 0.2 && solid < 0.7, JSON.stringify(options))
 		}
 	})
-	void test(`arrive from nothing to the whole sign`, () => {
-		const options = { seed: 4, cells: 13 }
-		const on = (arrived: number) =>
-			sigilPattern({ ...options, arrived })
-				.cells.flat()
-				.filter(Boolean).length
-		assert.equal(on(0), 0)
-		assert.ok(on(0.5) > 0 && on(0.5) < on(1))
-		assert.deepEqual(
-			sigilPattern({ ...options, arrived: 1 }),
-			sigilPattern(options),
-		)
-	})
 	void test(`a name is always the same sign, and names seldom share one`, () => {
 		const names = Array.from({ length: 1500 }, (_, i) => `document ${i}`)
 		const sign = (name: string) => sigilPath(namedSigil(name), 11)

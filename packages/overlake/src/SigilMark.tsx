@@ -4,14 +4,21 @@ import { onCleanup, onMount } from "@atom.io/spa"
 import type { AccentHue } from "./colorclock.ts"
 import type { CutLook } from "./GlassCut.tsx"
 import { GlassCut } from "./GlassCut.tsx"
-import { sigilTokenPath, uuidBits, sigilSize } from "./sigil-token.ts"
+import { pourSigil } from "./sigil-pour.ts"
+import {
+	sigilSize,
+	sigilToken,
+	sigilTokenPath,
+	uuidBits,
+} from "./sigil-token.ts"
 import css from "./SigilMark.module.css"
 import type { SigilOptions } from "./sigils.ts"
-import { namedSigil, sigilPath } from "./sigils.ts"
+import { namedSigil, sigilPath, sigilPattern } from "./sigils.ts"
 
 /** One coming and going: in, a rest, out, and a breath with nothing there. */
-const BEAT = { in: 1.1, out: 3.9, gone: 4.6, all: 5 }
-const STEPS = 24
+const BEAT = { in: 1.8, out: 3.9, gone: 5, all: 5.3 }
+/** How much quicker the ink is at first than at last. Leaving, it is slow first. */
+const PULL = 1.4
 /** The shape is a property, so a layer can be cut to it and moved. */
 const CUT = `--sigil-cut`
 /** How far the shape is moved to stand on whole pixels. */
@@ -55,11 +62,16 @@ function watchSize(
 	}
 }
 
-const progress = (seconds: number): number => {
-	const at = seconds % BEAT.all
-	const left = (BEAT.gone - at) / (BEAT.gone - BEAT.out)
-	return Math.max(0, Math.min(1, at / BEAT.in, left))
+/** How much of a sigil is there, this far into a beat. */
+const pouredAt = (seconds: number): number => {
+	if (seconds < BEAT.in) return 1 - (1 - seconds / BEAT.in) ** PULL
+	if (seconds < BEAT.out) return 1
+	if (seconds > BEAT.gone) return 0
+	return 1 - ((seconds - BEAT.out) / (BEAT.gone - BEAT.out)) ** PULL
 }
+/** How far into a beat this much of one has come. */
+const secondsTo = (poured: number): number =>
+	BEAT.in * (1 - (1 - poured) ** (1 / PULL))
 
 /**
  * A sigil: a square sign made from a name, for telling things apart at a
@@ -92,8 +104,10 @@ const progress = (seconds: number): number => {
  * screen. Keep it upright on an upright window; on a slanted one it looks
  * pasted on.
  *
- * `arriving` fills it in from the middle and lets it go again, over and over,
- * for waiting. Under `prefers-reduced-motion` it holds still.
+ * `arriving` is for waiting. A drop of ink lands in the middle, runs out along
+ * the strokes and draws in to the sigil, which rests, loosens and runs back,
+ * over and over. When the wait is over, it runs on from wherever it is until
+ * it is whole. Under `prefers-reduced-motion` it is whole, and holds still.
  *
  * It is as wide as a tile icon until `width` says otherwise, and is drawn at
  * whole pixels to a cell, so it can be a few pixels smaller than that: give
@@ -102,7 +116,7 @@ const progress = (seconds: number): number => {
  */
 export function SigilMark(
 	props: ForwardableProps<
-		Partial<Omit<SigilOptions, `arrived`>> & {
+		Partial<SigilOptions> & {
 			name?: string
 			bits?: string
 			uuid?: string
@@ -126,50 +140,61 @@ export function SigilMark(
 	let shaped: string | undefined
 	let bits: string | undefined
 	let arriving = false
-	let cuts = new Map<number, string>()
+	/** The outline of this sigil, at this size, with this much of it poured. */
+	let pour: ((poured: number) => string) | undefined
+	/** How much of it is there: all of it, but for one that is on its way. */
+	let poured = 1
+	let begun = false
 
-	/** The sign at the size it is now, with this many steps of it arrived. */
-	const cut = (step = STEPS): string => {
-		const known = cuts.get(step)
-		if (known !== undefined) return known
+	/** The whole of it, at the size it is now. */
+	const whole = (): string => {
+		if (size < 1) return ``
 		const kept = `${shaped}/${size}/${drawn}`
-		let path = step === STEPS ? DRAWN.get(kept) : undefined
-		if (path === undefined) {
-			path =
-				size < 1 || step === 0
-					? ``
-					: bits !== undefined
-						? sigilTokenPath(bits, size, step / STEPS)
-						: sigilPath({ ...options, arrived: step / STEPS }, drawn)
-			if (step === STEPS && size >= 1) {
-				DRAWN.set(kept, path)
-				if (DRAWN.size > KEPT) DRAWN.delete(DRAWN.keys().next().value!)
-			}
-		}
+		const known = DRAWN.get(kept)
+		if (known !== undefined) return known
+		const path =
+			bits === undefined
+				? sigilPath(options, drawn)
+				: sigilTokenPath(bits, size)
+		DRAWN.set(kept, path)
+		if (DRAWN.size > KEPT) DRAWN.delete(DRAWN.keys().next().value!)
+		return path
+	}
+
+	const show = () => {
+		if (poured < 1)
+			pour ??= pourSigil(
+				bits === undefined ? sigilPattern(options) : sigilToken(bits),
+				bits === undefined ? drawn : size,
+			)
+		const path = poured < 1 && size >= 1 ? pour?.(poured) : whole()
 		// With nothing in it yet, the shape is still a shape, and shows nothing.
-		const shape = `path("${path || `M0 0Z`}")`
-		cuts.set(step, shape)
-		return shape
+		mark?.style.setProperty(CUT, `path("${path || `M0 0Z`}")`)
 	}
 
 	const run = () => {
 		cancelAnimationFrame(frame)
 		frame = 0
 		if (!mark) return
-		mark.style.setProperty(CUT, cut())
-		if (!arriving || matchMedia(`(prefers-reduced-motion: reduce)`).matches) {
-			return
-		}
-		const start = performance.now()
-		let shown = -1
+		if (matchMedia(`(prefers-reduced-motion: reduce)`).matches) poured = 1
+		else if (arriving && !begun) poured = 0
+		begun = true
+		show()
+		if (poured === 1 && !arriving) return
+		if (matchMedia(`(prefers-reduced-motion: reduce)`).matches) return
+		// One that is whole lets go at once. Any other goes on from where it is.
+		const start =
+			performance.now() - (poured === 1 ? BEAT.out : secondsTo(poured)) * 1000
 		const tick = (now: number) => {
-			frame = requestAnimationFrame(tick)
-			const step = Math.round(progress((now - start) / 1000) * STEPS)
-			if (step === shown || !mark) return
-			shown = step
-			mark.style.setProperty(CUT, cut(step))
+			const seconds = Math.max(0, now - start) / 1000
+			const next = pouredAt(arriving ? seconds % BEAT.all : seconds)
+			if (next !== poured) {
+				poured = next
+				show()
+			}
+			if (arriving || poured < 1) frame = requestAnimationFrame(tick)
 		}
-		tick(start)
+		frame = requestAnimationFrame(tick)
 	}
 
 	/**
@@ -194,7 +219,7 @@ export function SigilMark(
 			bits = uuid === undefined ? props.bits : uuidBits(uuid)
 			options =
 				name === undefined ? { seed, family, cells, ink } : namedSigil(name)
-			cuts = new Map()
+			pour = undefined
 			if (mark && size) run()
 		}
 		return bits === undefined ? String(options.seed) : undefined
@@ -219,7 +244,7 @@ export function SigilMark(
 				SHIFT,
 				drawn === size ? `0 0` : `${shift(left)}px ${shift(top)}px`,
 			)
-			cuts = new Map()
+			pour = undefined
 			mark.style.setProperty(
 				`--sigil-size`,
 				Math.min(1, Math.max(0, (size - 72) / 208)).toFixed(3),

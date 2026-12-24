@@ -326,16 +326,16 @@ Sizes are exact minified and level-9 gzip JavaScript byte counts. Declarations, 
 
 | Import                 | Minified JS |  Gzip JS |
 | ---------------------- | ----------: | -------: |
-| `overlake`             |   165,730 B | 62,672 B |
-| `overlake/desk`        |   165,667 B | 64,141 B |
+| `overlake`             |   168,435 B | 63,870 B |
+| `overlake/desk`        |   168,381 B | 65,467 B |
 | `overlake/foundations` |    24,145 B |  9,137 B |
 
 ### Usage examples
 
 | Recipe       | Entry                       | Minified JS |  Gzip JS |
 | ------------ | --------------------------- | ----------: | -------: |
-| start screen | `examples/start-screen.tsx` |    76,817 B | 30,984 B |
-| a desk       | `examples/music-desk.tsx`   |   114,821 B | 46,115 B |
+| start screen | `examples/start-screen.tsx` |    79,522 B | 32,204 B |
+| a desk       | `examples/music-desk.tsx`   |   117,535 B | 47,319 B |
 
 Report maintained with [tonnage](https://github.com/jeremybanka/tonnage).
 
@@ -827,7 +827,9 @@ own color. `frosted` stands on the glass, soft and grained, with light along
 its top and shadow along its foot; it is for small ones. Keep one small in a corner
 of the window, or a few close together; centered and large is for a screen
 with nothing else on it, such as a lock screen. `arriving` is for waiting:
-the sigil fills in from the middle, rests and goes.
+a drop of ink lands in the middle, runs out along the strokes and draws in to
+the sigil, which rests, loosens and runs back. When the wait is over it flows
+on from wherever it is until it is whole.
 
 `ContactAvatar` uses one for a person without a picture, and takes their
 `hue`. `StartTile` takes `sign`, a name: with no picture the sigil is the

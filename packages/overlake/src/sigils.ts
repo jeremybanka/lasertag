@@ -29,8 +29,6 @@ export type SigilOptions = {
 	cells?: number | undefined
 	/** 0: cut with a knife. 1: spilled. */
 	ink?: number | undefined
-	/** How much of it has arrived, 0 to 1. */
-	arrived?: number | undefined
 }
 
 const BAYER = [
@@ -171,7 +169,6 @@ function fill(options: SigilOptions, seed: number): DitherPattern {
 	// A stroke is whole cells wide, so a straight one has straight edges.
 	const stroke = Math.max(1, Math.round(cells / 13)) / half
 	const field = compose(family, seed, ink, stroke)
-	const arrived = options.arrived ?? 1
 
 	// One eighth of the square, `a` cells out and `b` off the nearer axis.
 	const order = (a: number, b: number) =>
@@ -212,9 +209,7 @@ function fill(options: SigilOptions, seed: number): DitherPattern {
 		for (let i = -half; i <= half; i++) {
 			const a = Math.max(Math.abs(i), Math.abs(j))
 			const b = Math.min(Math.abs(i), Math.abs(j))
-			// It arrives from the middle outward, in the dither's own order.
-			const here = clamp(arrived * 2.2 - (a / half) * 1.1)
-			row.push((worn[a]?.[b] ?? 0) * here > order(a, b))
+			row.push((worn[a]?.[b] ?? 0) > order(a, b))
 		}
 		rows.push(row)
 	}
@@ -259,7 +254,7 @@ function settle(options: SigilOptions): number {
 	let best = { seed: options.seed, off: Number.POSITIVE_INFINITY }
 	for (let tries = 0; tries < 24; tries++) {
 		const seed = options.seed + tries * 1009
-		const pattern = fill({ ...options, arrived: 1 }, seed)
+		const pattern = fill(options, seed)
 		const off =
 			Math.max(0, Math.abs(share(pattern) - 0.42) - 0.13) +
 			Math.max(0, 0.3 - corners(pattern)) * 2 +
