@@ -511,12 +511,13 @@ millisecond. Nothing is hidden; it just arrives.
   Nothing appears and nothing moves; the real value takes the place that was held
   for it. `LoadingText` draws both. It is not read aloud, and nothing made up can
   be pressed.
-- **Progress** of unknown length is drawn from the cross. Along the very top of
-  a page, from edge to edge, it is `LoadingBand`, which `DeskFrame` has while
-  it is `busy`. Across a panel it is the five crosses of `ProgressBar`, and
-  beside a line of text it is `LoadingMark`. One of them is enough for one wait.
-  Say what is under way only if it does not say enough, and then plainly:
-  "loading", never "one moment".
+- **Progress** of unknown length is drawn from the cross. Beside a line of text
+  it is `LoadingMark`, and across a panel it is the five crosses of
+  `ProgressBar`. Values that are faint until they come say that they are
+  loading, and need no loader as well. Say what is under way only if it is not
+  plain already, and then plainly: "loading", never "one moment".
+- **`LoadingBand`, along the very top of a page, is rare.** Keep it for when the
+  whole page is waiting and nothing on it can show that. No template has it.
 - **At rest** a loader stays where it is, still and grey, so nothing moves when
   something begins to load. Color means that it is under way.
 - **A connection** that is lost has `ReconnectMark`. After each try that fails

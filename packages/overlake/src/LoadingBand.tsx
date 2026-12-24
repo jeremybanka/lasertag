@@ -13,6 +13,10 @@ import css from "./LoadingBand.module.css"
  * become is cut down and left there in grey, so it comes to rest as something
  * else each time.
  *
+ * It is large, so it should be rare: for when the whole page is waiting and
+ * nothing on it can show that. Values that are faint until they come already
+ * do, and beside one thing a `LoadingMark` is enough.
+ *
  * Keep it on the page when nothing is loading, so that nothing moves when
  * something is. With `prefers-reduced-motion` it is only whole or cut down.
  */

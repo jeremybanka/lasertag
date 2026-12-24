@@ -84,7 +84,8 @@ export function DeskFrame<View extends string>(
 		 * What it is waiting for, if it is: `loading the report`. A `LoadingBand`
 		 * is along the top of the page, and the words are read aloud. Give it
 		 * `false` when it is waiting for nothing, and the band stays, at rest.
-		 * Without it there is no band.
+		 * Without it there is no band, which is usual: a page whose values are
+		 * faint until they come already says that it is loading.
 		 */
 		busy?: string | false | undefined
 		/** How many are picked. */

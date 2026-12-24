@@ -1090,13 +1090,13 @@ test.describe(`ridership`, () => {
 			`true`,
 		)
 		await expect(rows.first()).toBeDisabled()
-		await expect(page.getByRole(`progressbar`)).toHaveCount(1)
+		// What is faint says so by itself: there is no loader as well.
+		await expect(page.getByRole(`progressbar`)).toHaveCount(0)
+		await expect(page.locator(`[aria-busy]`)).toHaveCount(1)
 		const before = await tops()
 		await expect(rows.first()).not.toBeDisabled()
 		await expect(figure).not.toHaveText(`0`)
-		// The loader stays where it is, at rest.
-		await expect(page.getByRole(`progressbar`)).toHaveCount(0)
-		await expect(page.locator(`frame-busy`)).toHaveCount(1)
+		await expect(page.locator(`[aria-busy]`)).toHaveCount(0)
 		await expect(page.locator(`[data-loading]`)).toHaveCount(0)
 		expect(await tops()).toEqual(before)
 		// Asked for another range, the last one stays, faint and real.
