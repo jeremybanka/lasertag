@@ -327,8 +327,8 @@ Sizes are exact minified and level-9 gzip JavaScript byte counts. Declarations, 
 
 | Import                 | Minified JS |  Gzip JS |
 | ---------------------- | ----------: | -------: |
-| `overlake`             |   208,030 B | 79,722 B |
-| `overlake/desk`        |   201,191 B | 78,344 B |
+| `overlake`             |   207,984 B | 79,687 B |
+| `overlake/desk`        |   201,145 B | 78,314 B |
 | `overlake/foundations` |    24,145 B |  9,137 B |
 
 ### Usage examples
@@ -1229,8 +1229,9 @@ What SPA made easier or harder:
   optional prop now takes its props through SPA's `ForwardableProps`, so an
   application can pass `undefined` through to any of them, as it would leave
   the prop out.
-- `@atom.io/spa` is at 0.0.17. Its API may move under this package, as it did
-  in 0.0.16, when `style` went from a CSS string to an object.
+- `@atom.io/spa` is alpha software, and this package needs 0.0.19 or later. Its
+  API may move under this package, as it did in 0.0.16, when `style` went from a
+  CSS string to an object. So the oldest version that will do may move up too.
 
 What was not evaluated:
 
