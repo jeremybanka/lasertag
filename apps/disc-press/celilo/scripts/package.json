@@ -1,0 +1,7 @@
+{
+	"name": "disc-press-hooks",
+	"private": true,
+	"dependencies": {
+		"@celilo/capabilities": "^6.2.3"
+	}
+}

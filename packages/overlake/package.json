@@ -67,7 +67,7 @@
 		"vite": "catalog:"
 	},
 	"peerDependencies": {
-		"@atom.io/spa": "^0.0.16 || ^0.0.17 || ^0.0.19",
+		"@atom.io/spa": "~0.0.19",
 		"@floating-ui/dom": "^1.8.0",
 		"atom.io": "^0.54.13"
 	},

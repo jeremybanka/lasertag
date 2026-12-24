@@ -1,0 +1,23 @@
+color-line.class {
+	display: flex;
+	gap: calc(4 * var(--rpx));
+
+	> button {
+		appearance: none;
+		flex: 1;
+		min-width: 0;
+		height: calc(22 * var(--rpx));
+		margin: 0;
+		padding: 0;
+		border: 0;
+		cursor: pointer;
+
+		/* Dark beside light, so that it shows round any of them. */
+		&[aria-checked="true"],
+		&:focus-visible {
+			outline: var(--stroke) solid var(--fg-color);
+			outline-offset: calc(-1 * var(--stroke));
+			box-shadow: inset 0 0 0 calc(2 * var(--stroke)) var(--bg-color);
+		}
+	}
+}

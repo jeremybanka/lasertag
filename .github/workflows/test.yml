@@ -79,3 +79,14 @@ jobs:
         env:
           SHARD_RESULT: ${{ needs.OverlakeShards.result }}
         run: test "$SHARD_RESULT" = success
+
+  Disc-Press:
+    name: disc-press
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - run: pnpm --filter disc-press run test
+      - run: pnpm --filter disc-press exec playwright install --with-deps chromium
+      - run: pnpm --filter disc-press run test:specs

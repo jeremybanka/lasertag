@@ -73,5 +73,18 @@ export default {
 				"{src,stories,templates,book,skybox,scripts,tests,examples,.storybook}/**/*.{ts,tsx}",
 			],
 		},
+		"apps/disc-press": {
+			entry: [
+				"src/page/main.tsx!",
+				"vite.server.config.ts",
+				// Run by celilo, which has its own way to look for them.
+				"celilo/scripts/*.ts",
+				// Run by Node's own test runner, which no plugin knows to look for.
+				"tests/unit/*.test.ts",
+			],
+			// It reads a finished disc back, where there is one to do so.
+			ignoreBinaries: ["lsdvd"],
+			project: ["*.ts", "src/**/*.{ts,tsx}!", "{celilo,tests}/**/*.ts"],
+		},
 	},
 } satisfies KnipConfig
