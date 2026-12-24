@@ -12,7 +12,7 @@ import {
 } from "overlake/desk"
 
 import { within } from "../model/boxes.ts"
-import type { Cue, CueLook, Disc, Track } from "../model/disc.ts"
+import type { Cue, CueLook, Disc, Shadow, Track } from "../model/disc.ts"
 import { clock, toOneLine, toLines } from "../model/disc.ts"
 import {
 	cueAtom,
@@ -22,6 +22,7 @@ import {
 	letGo,
 	trackInHandSelector,
 } from "./disc-state.ts"
+import { ColorLine } from "./ColorLine.tsx"
 import { LineList } from "./LineList.tsx"
 import { addCue, goTo, importCues } from "./track-deeds.ts"
 import css from "./CueHand.module.css"
@@ -43,6 +44,21 @@ export function CueHand(): SpaElement {
 				look: { ...disc.look, ...change },
 			}),
 		)
+	}
+	const shadow = (part: Partial<Shadow>): void => {
+		edit(
+			`changed the shadow`,
+			`shadow/${Object.keys(part).join()}`,
+			(disc) => ({
+				...disc,
+				look: { ...disc.look, shadow: { ...disc.look.shadow, ...part } },
+			}),
+		)
+	}
+	/** The shadow, while there is one. */
+	const cast = (): Shadow | undefined => {
+		const now = getDisc()?.look
+		return now?.ground === `shadow` ? now.shadow : undefined
 	}
 	const change = (what: Partial<Cue>): void => {
 		const { id } = cue()!
@@ -126,11 +142,76 @@ export function CueHand(): SpaElement {
 				<FormRow label="ground">
 					<FormChoice
 						label="What sets subtitles off from the picture"
-						options={[`outline`, `plate`]}
-						value={getDisc()?.look.ground ?? `outline`}
+						options={[`shadow`, `plate`]}
+						value={getDisc()?.look.ground ?? `shadow`}
 						onChange={(ground) => look({ ground })}
 					/>
 				</FormRow>
+				{cast() === undefined ? null : (
+					<>
+						<FormRow label="offset">
+							<FormPair>
+								<FormNumber
+									label="How far right the shadow is"
+									mark="x"
+									min={-40}
+									max={40}
+									value={cast()!.x}
+									onChange={(x) => shadow({ x })}
+									onSettle={letGo}
+								/>
+								<FormNumber
+									label="How far down the shadow is"
+									mark="y"
+									min={-40}
+									max={40}
+									value={cast()!.y}
+									onChange={(y) => shadow({ y })}
+									onSettle={letGo}
+								/>
+							</FormPair>
+						</FormRow>
+						<FormRow label="blur, size">
+							<FormPair>
+								<FormNumber
+									label="How soft the shadow is"
+									min={0}
+									max={60}
+									value={cast()!.blur}
+									onChange={(blur) => shadow({ blur })}
+									onSettle={letGo}
+								/>
+								<FormNumber
+									label="How much larger the shadow is than the letters"
+									min={0}
+									max={40}
+									value={cast()!.spread}
+									onChange={(spread) => shadow({ spread })}
+									onSettle={letGo}
+								/>
+							</FormPair>
+						</FormRow>
+						<FormRow label="strength">
+							<FormNumber
+								label="How strong the shadow is"
+								unit="%"
+								min={0}
+								max={100}
+								value={cast()!.cover}
+								onChange={(cover) => shadow({ cover })}
+								onSettle={letGo}
+							/>
+						</FormRow>
+						<FormRow label="color">
+							<ColorLine
+								black
+								label="The shadow's color"
+								value={cast()!.color}
+								onChange={(color) => shadow({ color })}
+							/>
+						</FormRow>
+					</>
+				)}
 				<FormRow label="on at first">
 					<FormSwitch
 						name="cues-on"

@@ -120,6 +120,14 @@ export function cuesSpu(
 	].join(`\n`)
 }
 
+/**
+ * How many subtitles spumux left out. One with too much in it is not an error
+ * to spumux: it says so, goes on, and the disc has a line less.
+ */
+export function skippedOf(said: string): number {
+	return Number(/(\d+) subtitles skipped/.exec(said)?.[1] ?? 0)
+}
+
 function command(disc: Disc, goal: Goal): string {
 	if (`menu` in goal) {
 		const menu = disc.menus.findIndex(({ id }) => id === goal.menu)

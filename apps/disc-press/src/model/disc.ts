@@ -100,14 +100,30 @@ export type Track = {
 	then: `menu` | `next`
 }
 
+/**
+ * The shadow of a subtitle's letters, with the parts that CSS gives one, in a
+ * menu's units. With no offset and no blur, it is an outline.
+ */
+export type Shadow = {
+	x: number
+	y: number
+	blur: number
+	/** How much larger it is than the letters, on each side. */
+	spread: number
+	color: string
+	/** From 0, where it is not there, to 100. */
+	cover: number
+}
+
 /** How subtitles are set. A disc has four colors for them, clear included. */
 export type CueLook = {
 	size: number
 	align: `center` | `left` | `right`
 	/** Where the first line's top is. */
 	y: number
-	/** What sets them off from the picture: an outline, or a plate behind them. */
-	ground: `outline` | `plate`
+	/** What sets them off from the picture: a shadow, or a plate behind them. */
+	ground: `plate` | `shadow`
+	shadow: Shadow
 	/** Whether they are on until someone turns them off, or off until on. */
 	on: boolean
 }
@@ -197,6 +213,16 @@ export function clock(seconds: number): string {
 		: `${hours}:${String(minutes).padStart(2, `0`)}:${rest}`
 }
 
+/** The shadow that subtitles have until another is chosen: a plain outline. */
+const OUTLINE: Shadow = {
+	x: 0,
+	y: 0,
+	blur: 0,
+	spread: 4,
+	color: `#000000`,
+	cover: 100,
+}
+
 /** A disc with one menu and nothing on it. */
 export function blankDisc(name: string): Disc {
 	return {
@@ -206,7 +232,29 @@ export function blankDisc(name: string): Disc {
 		highlight: { look: `bar`, color: `#f4f1ea` },
 		menus: [{ id: newId(), name: `main`, items: [] }],
 		tracks: [],
-		look: { size: 44, align: `center`, y: 600, ground: `outline`, on: false },
+		look: {
+			size: 44,
+			align: `center`,
+			y: 600,
+			ground: `shadow`,
+			shadow: OUTLINE,
+			on: false,
+		},
+	}
+}
+
+/** A disc from before subtitles had shadows, which had an outline instead. */
+export function withShadow(disc: Disc): Disc {
+	const { look } = disc
+	if (`shadow` in look) return disc
+	const { ground, size } = look as Omit<CueLook, `shadow`>
+	return {
+		...disc,
+		look: {
+			...(look as Omit<CueLook, `shadow`>),
+			ground: ground === `plate` ? ground : `shadow`,
+			shadow: { ...OUTLINE, spread: Math.round(size * 0.09) },
+		},
 	}
 }
 

@@ -1,5 +1,6 @@
 /** A small disc to test with: two menus, two tracks, and a group. */
 import type { Disc, Item } from "../../src/model/disc.ts"
+import { blankDisc } from "../../src/model/disc.ts"
 import type { Footage } from "../../src/model/protocol.ts"
 
 export const box = (x: number, y: number, width: number, height: number) => ({
@@ -108,6 +109,6 @@ export function sampleDisc(): Disc {
 				then: `menu`,
 			},
 		],
-		look: { size: 44, align: `center`, y: 600, ground: `outline`, on: false },
+		look: blankDisc(``).look,
 	}
 }

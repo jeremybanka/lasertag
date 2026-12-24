@@ -9,6 +9,7 @@ import {
 	cuesOf,
 	discXml,
 	menuSpu,
+	skippedOf,
 	spuTime,
 	volumeName,
 } from "../../src/server/dvd.ts"
@@ -80,6 +81,14 @@ test(`subtitles are cut to the track, and timed from where it begins`, () => {
 	])
 	assert.equal(spuTime(3725.5), `01:02:05.50`)
 	assert.equal(spuTime(-1), `00:00:00.00`)
+})
+
+test(`a subtitle that spumux leaves out is noticed`, () => {
+	const said = (lost: number): string =>
+		`INFO: Found EOF in .sub file.\nINFO: 7 subtitles added, ${lost} subtitles skipped, stream: 32, offset: -0.00`
+	assert.equal(skippedOf(said(0)), 0)
+	assert.equal(skippedOf(said(12)), 12)
+	assert.equal(skippedOf(``), 0)
 })
 
 test(`a disc's name is one that the format has letters for`, () => {

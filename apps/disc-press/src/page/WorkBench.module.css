@@ -229,6 +229,10 @@ work-bench.class {
 					grid-area: right;
 				}
 
+				&:has(> bench-part[data-tall]) {
+					grid-template-rows: minmax(0, 2fr) minmax(0, 3fr);
+				}
+
 				> bench-part {
 					display: grid;
 					grid-area: auto;

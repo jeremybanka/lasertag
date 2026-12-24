@@ -13,6 +13,7 @@ cut the tracks, try the disc with a remote, then press it and watch the drives.
   to a frame, or choose a clip, and drag it onto the menu. It is a button, and
   leads to the chapter it is from.
 - **Tracks** have chapters and subtitles, which can be read from an `.srt`.
+  Subtitles have a shadow, set as in CSS: offset, blur, size, color and strength.
 - **The player** goes from button to button as a player will, since the same
   table is pressed onto the disc.
 - **Burning** shows every drive: what is in it, what it is writing and how far

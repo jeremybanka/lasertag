@@ -12,7 +12,7 @@ import type {
 	Tone,
 	Words,
 } from "../model/disc.ts"
-import { MENU_HEIGHT, menuWidth, trackNamed } from "../model/disc.ts"
+import { FRAME, MENU_HEIGHT, menuWidth, trackNamed } from "../model/disc.ts"
 import { highlightBoxes, highlightCover } from "../model/highlight.ts"
 import { boxOf, leavesOf } from "../model/tree.ts"
 
@@ -189,19 +189,57 @@ export function paintMenu(
 /** How far in from the sides subtitles are kept. */
 const CUE_SIDE = 80
 
-/** Draw a subtitle, in a menu's units. */
-export function paintCue(
-	paper: Paper,
+/** The letters of a subtitle, or what is behind them, by themselves. */
+type Sheet = `cast` | `ground` | `letters`
+const sheets = new Map<Sheet, Paper>()
+
+/** A clear sheet of a menu's size, used again for each subtitle. */
+function sheetOf(name: Sheet, width: number): Paper {
+	let paper = sheets.get(name)
+	if (paper === undefined) {
+		paper = newPaper(width, MENU_HEIGHT)
+		sheets.set(name, paper)
+	}
+	// To set its size clears it, and all that was set on it.
+	paper.canvas.width = width
+	return paper
+}
+
+function newPaper(width: number, height: number): Paper {
+	const canvas = document.createElement(`canvas`)
+	canvas.width = width
+	canvas.height = height
+	const paper = canvas.getContext(`2d`, { willReadFrequently: true })
+	if (paper === null) throw new Error(`this browser cannot draw subtitles`)
+	return paper
+}
+
+/** A sheet in the disc's own pixels, of which only the cover is of use. */
+function pixelsOf(sheet: Paper): Uint8ClampedArray {
+	const small = newPaper(FRAME.width, FRAME.height)
+	small.imageSmoothingQuality = `high`
+	small.drawImage(sheet.canvas, 0, 0, FRAME.width, FRAME.height)
+	return small.getImageData(0, 0, FRAME.width, FRAME.height).data
+}
+
+/**
+ * A subtitle as the disc has it: in the disc's pixels, and its four colors.
+ * The page shows this same picture, so that it promises no more than that.
+ */
+export function drawCue(
 	disc: Pick<Disc, `shape`>,
 	look: CueLook,
 	words: string,
-): void {
+): HTMLCanvasElement {
 	const width = menuWidth(disc)
-	paper.font = `600 ${look.size}px ${TYPEFACE}, sans-serif`
-	paper.textAlign = look.align
-	paper.textBaseline = `alphabetic`
-	const measure = (text: string): number => paper.measureText(text).width
-	const lines = linesOf(words, width - 2 * CUE_SIDE, measure)
+	const letters = sheetOf(`letters`, width)
+	const ground = sheetOf(`ground`, width)
+	for (const paper of [letters, ground]) {
+		paper.font = `600 ${look.size}px ${TYPEFACE}, sans-serif`
+		paper.textAlign = look.align
+		paper.textBaseline = `alphabetic`
+	}
+	const measure = (text: string): number => letters.measureText(text).width
 	const x =
 		look.align === `left`
 			? CUE_SIDE
@@ -209,9 +247,12 @@ export function paintCue(
 				? width - CUE_SIDE
 				: width / 2
 	const line = look.size * CUE_LINE
+	const { shadow } = look
+	const lines = linesOf(words, width - 2 * CUE_SIDE, measure)
 	for (const [index, text] of lines.entries()) {
 		const top = look.y + index * line
 		const base = top + line * 0.76
+		letters.fillText(text, x, base)
 		if (look.ground === `plate`) {
 			const long = measure(text)
 			const left =
@@ -221,40 +262,114 @@ export function paintCue(
 						? x - long
 						: x - long / 2
 			const air = look.size * 0.3
-			paper.fillStyle = `rgb(0 0 0 / 0.6)`
-			paper.fillRect(left - air, top, long + 2 * air, line)
-		} else {
-			paper.strokeStyle = `#000`
-			paper.lineWidth = look.size * 0.18
-			paper.lineJoin = `round`
-			paper.strokeText(text, x, base)
+			ground.fillRect(left - air, top, long + 2 * air, line)
+			continue
 		}
-		paper.fillStyle = `#fff`
-		paper.fillText(text, x, base)
+		if (shadow.spread > 0) {
+			ground.lineWidth = shadow.spread * 2
+			ground.lineJoin = `round`
+			ground.strokeText(text, x, base)
+		}
+		ground.fillText(text, x, base)
 	}
+	let behind = ground
+	if (look.ground === `shadow`) {
+		// Only the shadow is wanted, so what casts it is off the sheet.
+		behind = sheetOf(`cast`, width)
+		behind.shadowColor = `#000`
+		behind.shadowBlur = shadow.blur
+		behind.shadowOffsetX = shadow.x + width * 2
+		behind.shadowOffsetY = shadow.y
+		behind.drawImage(ground.canvas, -width * 2, 0)
+	}
+	const drawn = newPaper(FRAME.width, FRAME.height)
+	const picture = drawn.createImageData(FRAME.width, FRAME.height)
+	picture.data.set(
+		toFourColors(
+			pixelsOf(letters),
+			pixelsOf(behind),
+			look.ground === `plate` ? PLATE : shadow,
+			FRAME.width,
+		),
+	)
+	drawn.putImageData(picture, 0, 0)
+	return drawn.canvas
+}
+
+/** What is behind the letters when it is a plate. */
+const PLATE = { blur: 0, color: `#000000`, cover: 60 } as const
+
+/**
+ * How far each pixel of a square of four by four is from being filled. Those
+ * of a row that are filled are always next to each other: a disc writes a row
+ * as runs of one color, and there is room for one run to every two pixels.
+ */
+const DITHER = [0, 2, 1, 3].flatMap((row, y) =>
+	[1, 0, 2, 3].map(
+		(_, x, ranks) => (ranks[(x + (y % 2) * 2) % 4]! * 4 + row + 0.5) / 16,
+	),
+)
+
+/** The most bits that a row can be. */
+const ROW_BITS = 1440
+
+/** How many bits a disc needs for a row, where a longer run needs more. */
+function rowBits(row: Uint8Array): number {
+	let bits = 0
+	for (let at = 0; at < row.length;) {
+		const from = at
+		while (at < row.length && at - from < 255 && row[at] === row[from]) at++
+		const run = at - from
+		bits += run < 4 ? 4 : run < 16 ? 8 : run < 64 ? 12 : 16
+	}
+	return bits
 }
 
 /**
- * Bring a subtitle to the four colors that a disc has: clear, white, a gray to
- * soften the letters' edges, and black, or the plate behind them.
+ * Bring a subtitle to the four colors that a disc has, of which clear is one
+ * and white is another. What the last two are is chosen to suit its ground. A
+ * hard one has its color, and a mix of it and white to soften the letters'
+ * edges. A soft one has its color whole and at half strength, and every step
+ * between is a pattern of those. A disc has 16 strengths of a color.
+ *
+ * @internal
  */
 export function toFourColors(
-	pixels: Uint8ClampedArray,
-	ground: CueLook[`ground`],
-): void {
-	const [behind, solid] = ground === `plate` ? [153, 77] : [255, 110]
-	for (let at = 0; at < pixels.length; at += 4) {
-		const light = pixels[at]!
-		const cover = pixels[at + 3]!
-		const [tone, alpha] =
-			cover < solid
-				? [0, 0]
-				: light > 170
-					? [255, 255]
-					: light > 80
-						? [128, 255]
-						: [0, behind]
-		pixels[at] = pixels[at + 1] = pixels[at + 2] = tone
-		pixels[at + 3] = alpha
+	letters: Uint8ClampedArray,
+	behind: Uint8ClampedArray,
+	ground: { blur: number; color: string; cover: number },
+	width: number,
+): Uint8ClampedArray {
+	const color = [1, 3, 5].map((at) =>
+		parseInt(ground.color.slice(at, at + 2), 16),
+	)
+	const strength = (share: number): number =>
+		Math.round((ground.cover / 100) * share * 15) * 17
+	const soft = ground.blur > 0
+	const palette = [
+		[0, 0, 0, 0],
+		soft
+			? [...color, strength(0.5)]
+			: [...color.map((each) => (each + 255) >> 1), 255],
+		[...color, strength(1)],
+		[255, 255, 255, 255],
+	].map((tone) => (tone[3] === 0 ? [0, 0, 0, 0] : tone))
+
+	const toneAt = (at: number, dither: number): number => {
+		const letter = letters[at + 3]! / 255
+		const cover = behind[at + 3]! / 255
+		if (soft) return letter > 0.5 ? 3 : Math.floor(cover * 2 + dither)
+		return letter > 0.66 ? 3 : letter > 0.3 ? 1 : cover > 0.43 ? 2 : 0
 	}
+	const drawn = new Uint8ClampedArray(letters.length)
+	const row = new Uint8Array(width)
+	for (let from = 0, y = 0; from < letters.length; from += width * 4, y++) {
+		for (let x = 0; x < width; x++)
+			row[x] = toneAt(from + x * 4, DITHER[(y % 4) * 4 + (x % 4)]!)
+		// A row with too much in it has plain steps, and no pattern.
+		if (rowBits(row) > ROW_BITS)
+			for (let x = 0; x < width; x++) row[x] = toneAt(from + x * 4, 0.5)
+		for (let x = 0; x < width; x++) drawn.set(palette[row[x]!]!, from + x * 4)
+	}
+	return drawn
 }

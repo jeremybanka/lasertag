@@ -8,7 +8,7 @@ import {
 	MOST,
 	pictureRate,
 } from "../../src/model/checks.ts"
-import type { Item } from "../../src/model/disc.ts"
+import type { Disc, Item } from "../../src/model/disc.ts"
 import {
 	chapterAt,
 	clock,
@@ -16,6 +16,7 @@ import {
 	goalName,
 	toLines,
 	toOneLine,
+	withShadow,
 } from "../../src/model/disc.ts"
 import { toFrame } from "../../src/model/frame.ts"
 import { buttonArea, highlightBoxes } from "../../src/model/highlight.ts"
@@ -144,6 +145,19 @@ test(`times, chapters and goals are found and said`, () => {
 	assert.equal(goalName(disc, { track: `day`, chapter: 1 }), `day, noon`)
 	assert.equal(goalName(disc, undefined), `nowhere`)
 	assert.equal(toLines(toOneLine(`two\nlines`)), `two\nlines`)
+})
+
+test(`a disc from before shadows keeps its outline, or its plate`, () => {
+	const disc = sampleDisc()
+	const { shadow, ...rest } = disc.look
+	const old = (ground: string): Disc =>
+		({ ...disc, look: { ...rest, size: 66, ground } }) as unknown as Disc
+	const { look } = withShadow(old(`outline`))
+	assert.equal(look.ground, `shadow`)
+	assert.deepEqual(look.shadow, { ...shadow, spread: 6 })
+	assert.equal(look.size, 66)
+	assert.equal(withShadow(old(`plate`)).look.ground, `plate`)
+	assert.equal(withShadow(disc), disc)
 })
 
 test(`subtitles are read, and what is not one is left out`, () => {

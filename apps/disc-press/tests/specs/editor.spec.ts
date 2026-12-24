@@ -17,6 +17,7 @@ type Saved = {
 	name: string
 	menus: { id: string; name: string; items: Thing[] }[]
 	tracks: { chapters: { name: string; at: number }[]; cues: unknown[] }[]
+	look: { shadow: unknown }
 }
 
 let made = 0
@@ -190,6 +191,24 @@ test(`words are written where they stand, and Escape leaves them be`, async ({
 	await expect
 		.poll(async () => (await thing(page, id, `title`))?.name)
 		.toBe(`A new title`)
+})
+
+test(`a subtitle's shadow is set, and is on the screen`, async ({ page }) => {
+	const id = await open(page)
+	await page.keyboard.press(`e`)
+	const field = (name: string) => page.getByRole(`spinbutton`, { name })
+	await field(`How far right the shadow is`).fill(`6`)
+	await field(`How soft the shadow is`).fill(`12`)
+	await field(`How soft the shadow is`).press(`Enter`)
+	await page
+		.getByRole(`radiogroup`, { name: `The shadow's color` })
+		.getByRole(`radio`, { name: `violet` })
+		.click()
+	await expect
+		.poll(async () => (await saved(page, id)).look.shadow)
+		.toEqual({ x: 6, y: 0, blur: 12, spread: 4, color: `#a78bfa`, cover: 100 })
+	await page.getByRole(`radio`, { name: `plate` }).click()
+	await expect(field(`How soft the shadow is`)).toHaveCount(0)
 })
 
 test(`a button goes on leading to its chapter when one is added`, async ({

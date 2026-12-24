@@ -14,15 +14,19 @@ const COLORS: Readonly<Record<string, string>> = {
 	green: `#4ade80`,
 }
 
-/** The disc's own color, chosen from a few. */
+/** A color, chosen from a few. */
 export function ColorLine(props: {
 	label: string
 	value: string
+	/** Whether black is one of them, which a highlight cannot be. */
+	black?: boolean
 	onChange: (color: string) => void
 }): SpaElement {
 	return (
 		<color-line class={css.class} role="radiogroup" aria-label={props.label}>
-			{Object.entries(COLORS).map(([name, color]) => (
+			{Object.entries(
+				props.black === true ? { black: `#000000`, ...COLORS } : COLORS,
+			).map(([name, color]) => (
 				<button
 					key={name}
 					type="button"

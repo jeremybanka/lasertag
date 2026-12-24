@@ -9,6 +9,8 @@ export type BenchPart = {
 	name: string
 	/** Where it stands, given the room: beside the work, or under it. */
 	at: `left` | `right` | `under`
+	/** Whether it has more to show than the part above it, and so more room. */
+	tall?: boolean
 	view: Children
 }
 
@@ -48,6 +50,7 @@ export function WorkBench(
 					aria-label={part.name}
 					data-part={part.id}
 					data-at={at}
+					data-tall={part.tall === true ? `` : undefined}
 					data-front={part.id === front() ? `` : undefined}
 					data-beside={part.id === beside() ? `` : undefined}
 				>

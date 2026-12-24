@@ -8,13 +8,7 @@ import type { PlateLayer, Pressing, PressOrder } from "../model/protocol.ts"
 import { leavesOf } from "../model/tree.ts"
 import { discSelector } from "./disc-state.ts"
 import { ask, attempt, frameUrl } from "./link.ts"
-import {
-	GROUND,
-	paintCue,
-	paintLeaves,
-	readyType,
-	toFourColors,
-} from "./paint.ts"
+import { drawCue, GROUND, paintLeaves, readyType } from "./paint.ts"
 import { frame, stills } from "./pictures.ts"
 
 /** How much of the disc is drawn, from 0 to 1, while it is. */
@@ -34,9 +28,9 @@ function paperOf(disc: Disc): CanvasRenderingContext2D {
 	return paper
 }
 
-async function sendPlate(paper: CanvasRenderingContext2D): Promise<string> {
+async function sendPlate(canvas: HTMLCanvasElement): Promise<string> {
 	const picture = await new Promise<Blob | null>((done) => {
-		paper.canvas.toBlob(done, `image/png`)
+		canvas.toBlob(done, `image/png`)
 	})
 	if (picture === null) throw new Error(`this browser cannot draw the menus`)
 	return (await ask<{ id: string }>(`/api/plates`, `POST`, picture)).id
@@ -93,7 +87,7 @@ async function order(disc: Disc): Promise<PressOrder> {
 				paper.fillRect(0, 0, menuWidth(disc), MENU_HEIGHT)
 			}
 			paintLeaves(paper, disc, layer, pictures)
-			layers.push({ plate: await sendPlate(paper) })
+			layers.push({ plate: await sendPlate(paper.canvas) })
 		}
 		menus[menu.id] = layers
 		drew()
@@ -103,12 +97,7 @@ async function order(disc: Disc): Promise<PressOrder> {
 	const waiting = [...cues]
 	const draw = async (): Promise<void> => {
 		for (let cue = waiting.shift(); cue !== undefined; cue = waiting.shift()) {
-			const paper = paperOf(disc)
-			paintCue(paper, disc, disc.look, cue.words)
-			const picture = paper.getImageData(0, 0, FRAME.width, FRAME.height)
-			toFourColors(picture.data, disc.look.ground)
-			paper.putImageData(picture, 0, 0)
-			plates[cue.id] = await sendPlate(paper)
+			plates[cue.id] = await sendPlate(drawCue(disc, disc.look, cue.words))
 			drew()
 		}
 	}

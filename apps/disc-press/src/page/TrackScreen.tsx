@@ -6,7 +6,7 @@ import { cueAt, MENU_HEIGHT, menuWidth } from "../model/disc.ts"
 import type { PressState } from "../model/protocol.ts"
 import { frameUrl, pressAtom, previewUrl } from "./link.ts"
 import { typeReadyAtom } from "./MenuPicture.tsx"
-import { paintCue, readyType } from "./paint.ts"
+import { drawCue, readyType } from "./paint.ts"
 import { steady } from "./steady.ts"
 import css from "./TrackScreen.module.css"
 
@@ -52,8 +52,14 @@ export function TrackScreen(
 		paper.clearRect(0, 0, width, height)
 		const said = words()
 		if (said === undefined) return
-		paper.scale(width / menuWidth(props.disc), height / MENU_HEIGHT)
-		paintCue(paper, props.disc, props.disc.look, said)
+		paper.imageSmoothingQuality = `high`
+		paper.drawImage(
+			drawCue(props.disc, props.disc.look, said),
+			0,
+			0,
+			width,
+			height,
+		)
 	}
 	const run = (): void => {
 		turn = requestAnimationFrame(run)

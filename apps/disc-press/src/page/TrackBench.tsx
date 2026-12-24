@@ -59,7 +59,13 @@ export function TrackBench(): SpaElement {
 					{ id: `tracks`, name: `tracks`, at: `left`, view: <TrackList /> },
 					{ id: `footage`, name: `footage`, at: `left`, view: <FootageList /> },
 					{ id: `hand`, name: `in hand`, at: `right`, view: <TrackHand /> },
-					{ id: `cues`, name: `subtitles`, at: `right`, view: <CueHand /> },
+					{
+						id: `cues`,
+						name: `subtitles`,
+						at: `right`,
+						tall: true,
+						view: <CueHand />,
+					},
 				]}
 			/>
 		</track-bench>

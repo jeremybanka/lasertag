@@ -9,6 +9,7 @@ import path from "node:path"
 import { pipeline } from "node:stream/promises"
 
 import type { Disc } from "../model/disc.ts"
+import { withShadow } from "../model/disc.ts"
 import type {
 	DiscCard,
 	PressOrder,
@@ -87,7 +88,8 @@ export async function pressServer(config: PressConfig): Promise<{
 	const discs = new Map<string, SavedDisc>()
 	for (const file of await store.list(`discs`)) {
 		const saved = await store.readJson<SavedDisc>(`discs`, file)
-		if (saved !== undefined) discs.set(saved.disc.id, saved)
+		if (saved !== undefined)
+			discs.set(saved.disc.id, { ...saved, disc: withShadow(saved.disc) })
 	}
 	const shelf = await openFootage(store, run, changed)
 	const press = await openPress(store, shelf, run, changed)

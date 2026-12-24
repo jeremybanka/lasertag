@@ -15,11 +15,12 @@ import {
 	trackSeconds,
 } from "../model/checks.ts"
 import type { Disc, Menu, Track } from "../model/disc.ts"
-import { trackNamed } from "../model/disc.ts"
+import { counted, trackNamed } from "../model/disc.ts"
 import type { PlateLayer, Pressing, PressOrder } from "../model/protocol.ts"
 import {
 	cuesOf,
 	cuesSpu,
+	skippedOf,
 	discXml,
 	highlightPng,
 	menuSpu,
@@ -229,7 +230,16 @@ export async function openPress(
 						words,
 						cuesSpu(spoken, (cue) => plate(cues[cue.id] ?? ``)),
 					)
-					await run(`spumux`, [`-s`, `0`, words], { from: file, into, signal })
+					const said = await run(`spumux`, [`-s`, `0`, words], {
+						from: file,
+						into,
+						signal,
+					})
+					const lost = skippedOf(said)
+					if (lost > 0)
+						throw new Error(
+							`a disc has no room for ${counted(lost, `subtitle`)} of ${track.name}: try a smaller blur`,
+						)
 					file = into
 				}
 				tracks.push(file)
