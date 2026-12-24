@@ -119,7 +119,7 @@ dispatch-row.class {
 		&[data-late] {
 			color: color-mix(
 				in oklab,
-				var(--fg-color) var(--signal-ink, 0%),
+				var(--fg-color) var(--signal-ink, 10%),
 				var(--color-pest)
 			);
 			font-weight: var(--font-strong-small);
@@ -198,12 +198,27 @@ dispatch-row.class {
 		}
 	}
 
+	/* Urgent or late, the whole issue is faintly tinted. Urgent wins. */
+	&[data-tint="pest"] {
+		background-image: linear-gradient(
+			var(--color-pest-faint),
+			var(--color-pest-faint)
+		);
+	}
+
+	&[data-tint="danger"] {
+		background-image: linear-gradient(
+			var(--color-danger-faint),
+			var(--color-danger-faint)
+		);
+	}
+
 	/* The cursor: the pointer's row, or the one the keys have moved to. */
 	&[data-cursor] {
 		--ink: var(--fg-color);
-		/* Red and yellow are for the page. On a darker ground they need some ink. */
-		--signal-ink: 25%;
-		background: var(--bg-soft-1);
+		/* Red and yellow are for the page. On a darker ground they need more ink. */
+		--signal-ink: 40%;
+		background-color: var(--bg-soft-1);
 		box-shadow: inset var(--stroke) 0 0 var(--color-accent);
 	}
 
@@ -216,8 +231,12 @@ dispatch-row.class {
 	/* Selected: barred at either side with the accent, and washed with it. */
 	&[aria-selected="true"] {
 		--ink: var(--fg-color);
-		--signal-ink: 25%;
-		background: color-mix(in oklab, var(--color-accent) 20%, var(--bg-color));
+		--signal-ink: 50%;
+		background-color: color-mix(
+			in oklab,
+			var(--color-accent) 20%,
+			var(--bg-color)
+		);
 		box-shadow:
 			inset var(--stroke) 0 0 var(--color-accent),
 			inset calc(var(--stroke) * -1) 0 0 var(--color-accent);

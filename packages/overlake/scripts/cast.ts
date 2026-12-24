@@ -1,5 +1,6 @@
 import type { AccentName } from "../src/accent.ts"
 import type { Grade } from "../src/cast.ts"
+import { blend, distance, luminance } from "./color.ts"
 import { castLab } from "../src/cast.ts"
 import { fromLab, inGamut, parseHex, toHex, toLab } from "../src/oklab.ts"
 import chromata from "../src/tokens/chromata.json" with { type: "json" }
@@ -89,6 +90,29 @@ export function castSignal(hex: string, grade: Grade): string {
 	const now = Math.hypot(a, b)
 	const held = Math.min(SIGNAL.most, Math.max(SIGNAL.least, now)) / now
 	return toHex(fromLab([lightness, a * held, b * held]))
+}
+
+/**
+ * How far a tint takes a page from itself: enough to see, and no more. On a
+ * dark page the same step is harder to see, so it is a longer one there.
+ */
+const TINT = { light: 0.035, dark: 0.055 }
+
+/** The step a tint makes on this page. */
+export function tintStep(page: string): number {
+	return luminance(page) > 0.18 ? TINT.light : TINT.dark
+}
+
+/**
+ * How much of a signal to lay over a page, so that whatever has the signal is
+ * tinted with it. The same amount would be loud on one sky and lost on
+ * another, so it is as much as makes the same difference on each.
+ */
+export function tintOf(signal: string, page: string): number {
+	for (let alpha = 0.01; alpha < 0.4; alpha += 0.0025)
+		if (distance(blend(page, signal, alpha), page) >= tintStep(page))
+			return alpha
+	throw new Error(`no tint of ${signal} shows on ${page}`)
 }
 
 /** The hue of a hex color, in degrees of Oklch. */

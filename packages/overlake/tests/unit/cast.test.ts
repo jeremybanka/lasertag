@@ -7,7 +7,13 @@ import { DAYPARTS, SKIES, SKY_CONDITIONS, skyPalette } from "../../src/sky.ts"
 import chromata from "../../src/tokens/chromata.json" with { type: "json" }
 import { castByTable, castTable } from "../../src/cast.ts"
 import { ACCENT_NAMES, accentIn } from "../../scripts/accents.ts"
-import { legible, parseHex, toLab } from "../../scripts/color.ts"
+import {
+	blend,
+	distance,
+	legible,
+	parseHex,
+	toLab,
+} from "../../scripts/color.ts"
 import {
 	allowance,
 	cast,
@@ -20,6 +26,8 @@ import {
 	SIGNALS,
 	pestBeside,
 	PESTS,
+	tintOf,
+	tintStep,
 } from "../../scripts/cast.ts"
 
 const ATMOSPHERES = SKY_CONDITIONS.flatMap((condition) =>
@@ -73,11 +81,23 @@ void describe(`casting a color in an atmosphere`, () => {
 		assert.ok(apart(pest, hueOf(red.hex)) > 50, SIGNALS.pest)
 	})
 
-	void test(`a pest stands clear of every accent and of danger, in all twenty`, () => {
-		const away = (one: string, other: string): number => {
-			const [a, b] = [toLab(parseHex(one)), toLab(parseHex(other))]
-			return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])
+	void test(`a tint is as faint in all twenty, and is never lost`, () => {
+		for (const [condition, daypart] of ATMOSPHERES) {
+			const { page } = SKIES[skyPalette(condition, daypart)]
+			const grade = gradeOf(condition, daypart)
+			for (const [name, mixed] of Object.entries({ ...SIGNALS, ...PESTS })) {
+				const signal = castSignal(mixed, grade)
+				const tinted = blend(page, signal, tintOf(signal, page))
+				const said = `${name} in ${condition} ${daypart}: ${tinted}`
+				assert.ok(
+					Math.abs(distance(tinted, page) - tintStep(page)) < 0.006,
+					said,
+				)
+			}
 		}
+	})
+
+	void test(`a pest stands clear of every accent and of danger, in all twenty`, () => {
 		for (const [condition, daypart] of ATMOSPHERES) {
 			const palette = SKIES[skyPalette(condition, daypart)]
 			const grade = gradeOf(condition, daypart)
@@ -88,8 +108,8 @@ void describe(`casting a color in an atmosphere`, () => {
 				const pest = read(PESTS[pestBeside(accent)])
 				const { text } = accentIn(accent, palette, grade)
 				const said = `${accent} in ${condition} ${daypart}: ${pest}`
-				assert.ok(away(pest, text) > 0.045, `${said} by ${text}`)
-				assert.ok(away(pest, read(SIGNALS.danger)) > 0.07, said)
+				assert.ok(distance(pest, text) > 0.045, `${said} by ${text}`)
+				assert.ok(distance(pest, read(SIGNALS.danger)) > 0.07, said)
 			}
 		}
 	})

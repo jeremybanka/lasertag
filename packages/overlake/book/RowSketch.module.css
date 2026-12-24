@@ -44,13 +44,28 @@ row-sketch.class {
 				background: var(--color-success);
 			}
 
+			/* The tint goes past the words, and leaves them where they are. */
+			&[data-wrong],
+			&[data-pest] {
+				margin-inline: calc(-8 * var(--rpx));
+				padding-inline: calc(8 * var(--rpx));
+			}
+
+			&[data-wrong] {
+				background: var(--color-danger-faint);
+			}
+
+			&[data-pest] {
+				background: var(--color-pest-faint);
+			}
+
 			&[data-wrong] > span:last-of-type {
-				color: var(--color-error);
+				color: color-mix(in oklab, var(--fg-color) 10%, var(--color-error));
 				font-weight: var(--font-strong-normal);
 			}
 
 			&[data-pest] > span:last-of-type {
-				color: var(--color-pest);
+				color: color-mix(in oklab, var(--fg-color) 10%, var(--color-pest));
 				font-weight: var(--font-strong-normal);
 			}
 
@@ -72,6 +87,19 @@ row-sketch.class {
 					background: none;
 				}
 			}
+		}
+	}
+
+	/* What not to do: one row is wrong, and all of them are tinted. */
+	&[data-spilt] {
+		margin-inline: calc(-8 * var(--rpx));
+		padding-inline: calc(8 * var(--rpx));
+		background: var(--color-danger-faint);
+
+		> ol > li {
+			margin-inline: 0;
+			padding-inline: 0;
+			background: none;
 		}
 	}
 

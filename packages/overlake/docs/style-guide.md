@@ -296,6 +296,15 @@ color itself as reads on that sky's page as text does:
   orange.
 - **Success is green**, `--color-success`.
 
+**A danger or a pest tints the thing that has it.** An urgent issue is not only a
+red mark: its whole row, or its card, is faintly red. Ask what it is that has the
+status, and whether that has a box of its own. If it has, lay `--color-danger-faint` or
+`--color-pest-faint` over the box, on whatever ground it has already, so that a row with
+the cursor is still seen to have it. If it has not, as a mark on a map has not, the
+color stays on the mark. Never tint the page, whose light is the sky's, or a list for
+the sake of one row. Where a thing has both, danger wins. The tints are solved to be
+as faint on every sky, and red or yellow type on one takes a tenth of the ink.
+
 The Colorclock once also drew whole pages: a black ground tinted by a trine
 of the accent's hue, and a `hue` prop on each tile. The skies replaced it, and
 the swatches remain, to choose an accent from.

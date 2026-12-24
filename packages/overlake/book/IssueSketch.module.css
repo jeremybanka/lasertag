@@ -30,6 +30,12 @@ issue-sketch.class {
 		}
 	}
 
+	&:not([data-loud]) > ol > li[data-urgent] {
+		margin-inline: calc(-8 * var(--rpx));
+		padding-inline: calc(8 * var(--rpx));
+		background: var(--color-danger-faint);
+	}
+
 	&:not([data-loud]) > ol > li[data-urgent] > i {
 		width: calc(12 * var(--rpx));
 		margin-right: calc(2 * var(--rpx));

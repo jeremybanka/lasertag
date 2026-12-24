@@ -327,7 +327,7 @@ Sizes are exact minified and level-9 gzip JavaScript byte counts. Declarations, 
 | Import                 | Minified JS |  Gzip JS |
 | ---------------------- | ----------: | -------: |
 | `overlake`             |   165,730 B | 62,672 B |
-| `overlake/desk`        |   165,532 B | 64,106 B |
+| `overlake/desk`        |   165,667 B | 64,141 B |
 | `overlake/foundations` |    24,145 B |  9,137 B |
 
 ### Usage examples
@@ -468,6 +468,10 @@ pairs of tokens carry what "accent" used to do alone:
   the page, 1.15, 1.3 and 1.5 to 1, the same in every palette. A wash steps toward the tile's lightness where it can
   reach that without turning white, and away otherwise. The generator fails
   if second-line text would fall under 4.5 to 1 on the strongest.
+- `--color-danger-faint` and `--color-pest-faint`: the same two colors, see-through, to lay over
+  the row, card or field that has the danger or the pest, on whatever ground it has already. Each
+  takes the page 3.5 hundredths of Oklab from itself where it is light and 5.5 where it is dark, since a step is harder to see there. Where a thing has
+  both, danger wins. Red or yellow type on one is mixed with a tenth of the ink.
 - `--grain-step`, `--grain-glass-step` and `--grain-tile-step`: how much
   noise `NoiseGrain` (experimental) puts on the page, on glass and on a tile.
   It adds one half of the noise and takes away the other, so a surface gets

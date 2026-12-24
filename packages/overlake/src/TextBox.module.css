@@ -165,7 +165,19 @@ text-box.class {
 		color: var(--fg-faint);
 	}
 
+	/* The field is what is wrong, so it is tinted, over whatever ground it has. */
 	&[data-invalid] > label > text-field {
+		background:
+			linear-gradient(var(--color-danger-faint), var(--color-danger-faint)),
+			linear-gradient(var(--field-color), var(--field-color)),
+			var(--bg-color);
+
+		&:focus-within {
+			background:
+				linear-gradient(var(--color-danger-faint), var(--color-danger-faint)),
+				var(--field-edit-color);
+		}
+
 		> input,
 		> textarea {
 			border-color: var(--color-error);

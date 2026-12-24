@@ -40,6 +40,7 @@ import {
 	SIGNALS,
 	pestBeside,
 	PESTS,
+	tintOf,
 } from "./cast.ts"
 import {
 	blend,
@@ -308,11 +309,22 @@ const ERROR_IS_DANGER = `--color-error: var(--color-danger);`
  * `castSignal`), and then as near that as reads on this page as text does. An
  * error is a kind of danger, so it has the same color under its own name. Of
  * the pests, `accents.css` picks the one that stands clear of the accent.
+ *
+ * The tints are the same, faint and see-through, to lay over whatever is in
+ * danger or has the pest, on whatever ground that has (see `tintOf`).
  */
 function signalTokens(name: string, page: string): string[] {
 	const grade = gradeNamed(name)
 	const read = (hex: string): string =>
 		legible(castSignal(hex, grade), page, TEXT_CONTRAST)
+	const tint = (hex: string): string => {
+		const signal = castSignal(hex, grade)
+		const [r, g, b] = [1, 3, 5].map((at) =>
+			Number.parseInt(signal.slice(at, at + 2), 16),
+		)
+		const share = (tintOf(signal, page) * 100).toFixed(2)
+		return `rgb(${r} ${g} ${b} / ${share}%)`
+	}
 	return [
 		...Object.entries(SIGNALS).map(
 			([signal, hex]) => `--color-${signal}: ${read(hex)};`,
@@ -320,6 +332,11 @@ function signalTokens(name: string, page: string): string[] {
 		ERROR_IS_DANGER,
 		...Object.entries(PESTS).map(
 			([pest, hex]) => `--pest-${pest}: ${read(hex)};`,
+		),
+		`--color-danger-faint: ${tint(SIGNALS.danger)};`,
+		`--color-pest-faint: ${tint(SIGNALS.pest)};`,
+		...Object.entries(PESTS).map(
+			([pest, hex]) => `--pest-${pest}-faint: ${tint(hex)};`,
 		),
 	]
 }
@@ -532,6 +549,9 @@ function palettesCss(): string {
 		`\t--color-success: ${SIGNALS.success};`,
 		`\t${ERROR_IS_DANGER}`,
 		...Object.entries(PESTS).map(([pest, hex]) => `\t--pest-${pest}: ${hex};`),
+		`\t--color-danger-faint: transparent;`,
+		`\t--color-pest-faint: transparent;`,
+		...Object.keys(PESTS).map((pest) => `\t--pest-${pest}-faint: transparent;`),
 		`}`,
 		``,
 	]
@@ -571,6 +591,7 @@ function accentsCss(): string {
 			`\t--color-fill: var(--accent-${name}-fill);`,
 			`\t--color-on-fill: var(${inks[inkOf(name)]});`,
 			`\t--color-pest: var(--pest-${pestBeside(name)});`,
+			`\t--color-pest-faint: var(--pest-${pestBeside(name)}-faint);`,
 			`}`,
 			``,
 		)

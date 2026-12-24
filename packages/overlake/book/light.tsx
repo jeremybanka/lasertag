@@ -36,6 +36,7 @@ const SERVICES: SketchedRow[] = [
 ]
 
 const CHORE = { text: `Send out the posters`, tail: `2 days late` }
+const RUNNING = { text: `Trains`, tail: `running` }
 const BROKEN = { text: `Lifts`, tail: `out of order`, wrong: true } as const
 
 export const LIGHT: ChapterText<`light`> = {
@@ -91,14 +92,14 @@ export const LIGHT: ChapterText<`light`> = {
 		red: {
 			why: [
 				`Something has gone wrong, or will if it is neglected. An error is one kind of danger, and a button that deletes for good is another. So is an urgent issue: nothing may be broken yet, but leaving it would be a catastrophe.`,
-				`Red is seen before anything else on a page. So give it to the smallest thing that can carry it, and let a shape or a word say the same, for somebody who cannot tell red from black.`,
+				`Red is seen before anything else on a page. So give it at full strength to the smallest thing that can carry it, and let a shape or a word say the same, for somebody who cannot tell red from black.`,
 			],
 			well: {
-				see: `One small red square. It is also the only solid one, so its shape says urgent as well, and the rest of the list can still be read.`,
+				see: `One small red square, and the faintest red behind its row. The square is the only solid mark, so its shape says urgent as well, and the rest of the list can still be read.`,
 				draw: () => <IssueSketch />,
 			},
 			badly: {
-				see: `The whole row is red, and louder than everything around it. Its mark is the same as the next one’s, so without the color nothing says urgent.`,
+				see: `The words are red as well, and louder than everything around them. Its mark is the same as the next one’s, so without the color nothing says urgent.`,
 				draw: () => <IssueSketch loud />,
 			},
 			except: `What is important is not always in danger. High priority is three black bars.`,
@@ -118,6 +119,26 @@ export const LIGHT: ChapterText<`light`> = {
 				draw: () => <RowSketch rows={[{ ...CHORE, wrong: true }, BROKEN]} />,
 			},
 			kept: `A pest is halfway between our yellow and our orange. It moves to orange when the accent is yellow or the moon’s gold, and closer to yellow when the accent is orange.`,
+		},
+		tint: {
+			why: [
+				`A mark says that something is wrong. A tint says what. The color leaks out of the mark and fills the whole of the thing it is about, very faintly, so that the row can be found from its far end and followed across.`,
+				`So ask two questions. What is it that has the danger or the pest? And has that thing a box of its own: a row, a card, a field? If it has, tint the box, and only that. If it has not, the color stays on the mark.`,
+			],
+			well: {
+				see: `Each tint stops where its row does. The lifts are in danger, the posters are a pest, and the trains are fine.`,
+				draw: () => (
+					<RowSketch rows={[RUNNING, BROKEN, { ...CHORE, pest: true }]} />
+				),
+			},
+			badly: {
+				see: `The lifts are broken, and the whole list is tinted. Are the trains in danger too?`,
+				draw: () => (
+					<RowSketch spilt rows={[RUNNING, BROKEN, { ...CHORE, pest: true }]} />
+				),
+			},
+			except: `The page itself is never tinted. Its color is the sky’s.`,
+			kept: `Where a thing has both, danger wins. LedgerTable tints a row by the tone of its cells, and a TextBox or a FormRow that is wrong tints itself. Anything else can use --color-danger-faint and --color-pest-faint, which are as faint on every sky and lie over whatever is there, so a chosen row still looks chosen.`,
 		},
 		night: {
 			why: [

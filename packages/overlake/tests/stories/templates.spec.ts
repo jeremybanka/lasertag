@@ -1,6 +1,6 @@
 // cspell:ignore posinset setsize
 // cspell:ignore Northfield
-import type { Page } from "@playwright/test"
+import type { Locator, Page } from "@playwright/test"
 import { expect, test } from "@playwright/test"
 
 function story(id: string): string {
@@ -939,17 +939,21 @@ test(`red and yellow can be read on the cursor's row as on any other`, async ({
 }) => {
 	await open(page, `dispatch`, 1440)
 	const late = page
-		.locator(`dispatch-row`, { has: page.locator(`[data-late]`) })
+		.locator(`dispatch-row[data-tint="pest"]`, {
+			has: page.locator(`[data-late]`),
+		})
 		.first()
 	const contrast = () =>
 		late.evaluate((row) => {
 			const brush = document
 				.createElement(`canvas`)
 				.getContext(`2d`, { willReadFrequently: true })!
-			const lightness = (color: string): number => {
+			const lightness = (...layers: string[]): number => {
 				brush.clearRect(0, 0, 1, 1)
-				brush.fillStyle = color
-				brush.fillRect(0, 0, 1, 1)
+				for (const layer of layers) {
+					brush.fillStyle = layer
+					brush.fillRect(0, 0, 1, 1)
+				}
 				const [r = 0, g = 0, b = 0] = [...brush.getImageData(0, 0, 1, 1).data]
 					.map((each) => each / 255)
 					.map((each) =>
@@ -958,15 +962,17 @@ test(`red and yellow can be read on the cursor's row as on any other`, async ({
 				return 0.2126 * r + 0.7152 * g + 0.0722 * b
 			}
 			const time = getComputedStyle(row.querySelector(`[data-late]`)!)
-			const own = getComputedStyle(row).backgroundColor
-			const page = getComputedStyle(document.documentElement)
+			const token = (name: string) =>
+				getComputedStyle(document.documentElement).getPropertyValue(name)
+			// The page, the row's own ground, and the tint that lies over both.
+			const ground = [
+				token(`--bg-color`),
+				getComputedStyle(row).backgroundColor,
+				token(`--color-pest-faint`),
+			]
 			const [dark = 0, light = 0] = [
 				lightness(time.color),
-				lightness(
-					own === `rgba(0, 0, 0, 0)`
-						? page.getPropertyValue(`--bg-color`)
-						: own,
-				),
+				lightness(...ground),
 			].sort((a, b) => a - b)
 			return (light + 0.05) / (dark + 0.05)
 		})
@@ -976,6 +982,36 @@ test(`red and yellow can be read on the cursor's row as on any other`, async ({
 	await late.hover()
 	await expect(late).toHaveAttribute(`data-cursor`, ``)
 	expect(await contrast()).toBeGreaterThanOrEqual(4.45)
+})
+
+test(`a danger or a pest tints the whole of what has it, and danger wins`, async ({
+	page,
+}) => {
+	const tintOf = (row: Locator) =>
+		row.evaluate((each) => {
+			const image = getComputedStyle(each).backgroundImage
+			for (const name of [`danger`, `pest`]) {
+				const probe = document.createElement(`i`)
+				probe.style.backgroundImage = `linear-gradient(var(--color-${name}-faint), var(--color-${name}-faint))`
+				each.ownerDocument.body.append(probe)
+				const same = getComputedStyle(probe).backgroundImage === image
+				probe.remove()
+				if (same) return name
+			}
+			return image
+		})
+	await open(page, `dispatch`, 1440)
+	const rows = page.locator(`dispatch-row:not([data-done])`)
+	const late = page.locator(`[data-late]`)
+	const urgent = page.locator(`[data-mark="alarm"]`)
+	expect(await tintOf(rows.filter({ has: urgent }).first())).toBe(`danger`)
+	const both = rows.filter({ has: urgent }).filter({ has: late })
+	if ((await both.count()) > 0)
+		expect(await tintOf(both.first())).toBe(`danger`)
+	const nagging = rows.filter({ has: late }).filter({ hasNot: urgent })
+	expect(await tintOf(nagging.first())).toBe(`pest`)
+	const calm = rows.filter({ hasNot: late }).filter({ hasNot: urgent })
+	expect(await tintOf(calm.first())).toBe(`none`)
 })
 
 test.describe(`ridership`, () => {

@@ -104,7 +104,7 @@ signal-row.class {
 	&[data-slow] > span[data-of="latency"] {
 		color: color-mix(
 			in oklab,
-			var(--fg-color) var(--signal-ink, 0%),
+			var(--fg-color) var(--signal-ink, 10%),
 			var(--color-pest)
 		);
 	}
@@ -112,7 +112,7 @@ signal-row.class {
 	&[data-fault="error"] > b {
 		color: color-mix(
 			in oklab,
-			var(--fg-color) var(--signal-ink, 0%),
+			var(--fg-color) var(--signal-ink, 10%),
 			var(--color-error)
 		);
 	}
@@ -133,11 +133,27 @@ signal-row.class {
 		animation: signal-in var(--duration-arrive) var(--ease-out-quartic);
 	}
 
+	/* What went wrong tints the whole request. A server's fault wins. */
+	&[data-fault="warn"],
+	&[data-slow] {
+		background-image: linear-gradient(
+			var(--color-pest-faint),
+			var(--color-pest-faint)
+		);
+	}
+
+	&[data-fault="error"] {
+		background-image: linear-gradient(
+			var(--color-danger-faint),
+			var(--color-danger-faint)
+		);
+	}
+
 	&[data-cursor] {
 		--ink: var(--fg-color);
-		/* Red and yellow are for the page. On a darker ground they need some ink. */
-		--signal-ink: 25%;
-		background: var(--bg-soft-1);
+		/* Red and yellow are for the page. On a darker ground they need more ink. */
+		--signal-ink: 40%;
+		background-color: var(--bg-soft-1);
 		box-shadow: inset var(--stroke) 0 0 var(--color-accent);
 
 		> time,
@@ -151,8 +167,12 @@ signal-row.class {
 	/* Open beside the list: barred and washed with the accent, as a selection. */
 	&[aria-selected="true"] {
 		--ink: var(--fg-color);
-		--signal-ink: 25%;
-		background: color-mix(in oklab, var(--color-accent) 20%, var(--bg-color));
+		--signal-ink: 50%;
+		background-color: color-mix(
+			in oklab,
+			var(--color-accent) 20%,
+			var(--bg-color)
+		);
 		box-shadow:
 			inset calc(var(--stroke) * 2) 0 0 var(--color-accent),
 			inset calc(var(--stroke) * -1) 0 0 var(--color-accent);

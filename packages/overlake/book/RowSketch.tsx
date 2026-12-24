@@ -23,6 +23,8 @@ export type SketchedRow = {
 export function RowSketch(props: {
 	rows: readonly SketchedRow[]
 	tight?: boolean
+	/** The tint of the row that is wrong is over the whole list. */
+	spilt?: boolean
 }): SpaElement {
 	const marked = () =>
 		props.rows.some((row) => row.picked ?? row.dot ?? row.cursor)
@@ -30,6 +32,7 @@ export function RowSketch(props: {
 		<row-sketch
 			class={css.class}
 			data-tight={props.tight ? `` : undefined}
+			data-spilt={props.spilt ? `` : undefined}
 			data-marked={marked() ? `` : undefined}
 		>
 			<ol>

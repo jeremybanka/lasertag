@@ -34,6 +34,14 @@ export function DispatchRow(props: {
 			data-board={props.board ? `` : undefined}
 			data-open={isOpen() ? `` : undefined}
 			data-cursor={isCursor() ? `` : undefined}
+			data-tint={
+				props.issue.status !== DONE &&
+				PRIORITY_MARKS[props.issue.priority] === `alarm`
+					? `danger`
+					: isLate(props.issue)
+						? `pest`
+						: undefined
+			}
 			data-done={props.issue.status === DONE ? `` : undefined}
 		>
 			<i

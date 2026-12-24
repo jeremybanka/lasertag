@@ -81,6 +81,10 @@ const OUTLINE = [
 				says: `A pest is yellow, but yellow is not always a pest.`,
 			},
 			{
+				id: `tint`,
+				says: `A danger or a pest tints the thing that has it.`,
+			},
+			{
 				id: `night`,
 				says: `At night there is no blue, not even in the white.`,
 			},
