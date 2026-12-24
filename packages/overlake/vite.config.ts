@@ -54,6 +54,7 @@ export default defineConfig({
 			},
 			entry: {
 				index: "src/index.ts",
+				icons: "src/icon-library.ts",
 				"desk/index": "src/desk/index.ts",
 				"foundations/index": "src/foundations/index.ts",
 			},

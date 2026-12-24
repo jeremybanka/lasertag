@@ -127,6 +127,12 @@
 		"rooflight",
 		"topo",
 		"unlean",
-		"WCAG"
+		"WCAG",
+		"emirati",
+		"gantt",
+		"pilcrow",
+		"sankey",
+		"squircle",
+		"ungroup"
 	]
 }

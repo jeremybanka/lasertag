@@ -1,6 +1,7 @@
 import assert from "node:assert/strict"
 import { describe, test } from "node:test"
 
+import * as library from "../../src/icon-library.ts"
 import type { IconName } from "../../src/icons.ts"
 import { ICON_PATHS, iconPath, registerIcons } from "../../src/icons.ts"
 
@@ -16,6 +17,21 @@ void describe(`icons`, () => {
 		const names = Object.keys(ICON_PATHS)
 		assert.deepEqual(names, names.toSorted())
 		assert.equal(new Set(Object.values(ICON_PATHS)).size, names.length)
+	})
+})
+
+void describe(`the icon library`, () => {
+	void test(`is of strokes, each begun with a move`, () => {
+		for (const [name, path] of Object.entries(library))
+			assert.match(path, /^M[\d .\-MmLlHhVvAaCcSsZz]+$/, name)
+	})
+	void test(`repeats neither itself nor an icon that is always there`, () => {
+		const paths = Object.values({ ...ICON_PATHS, ...library })
+		assert.equal(
+			paths.length,
+			Object.keys(ICON_PATHS).length + Object.keys(library).length,
+		)
+		assert.equal(new Set(paths).size, paths.length)
 	})
 })
 
