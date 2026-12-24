@@ -1,0 +1,6 @@
+---
+- name: Restart the disc press
+  ansible.builtin.systemd:
+    name: disc-press
+    state: restarted
+    daemon_reload: true

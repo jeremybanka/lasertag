@@ -245,6 +245,52 @@ importers:
         specifier: 'catalog:'
         version: 1.11.1(@types/node@26.6.12)(@vitest/ui@5.1.2)(esbuild@0.28.2)(jiti@2.7.0)(playwright@1.66.1)(typescript@7.1.2)(yaml@2.9.1)
 
+  apps/disc-press:
+    dependencies:
+      '@atom.io/spa':
+        specifier: 0.0.19
+        version: 0.0.19(@floating-ui/dom@1.8.1)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.1.2)(yaml@2.9.1))(atom.io@0.54.23)
+      '@floating-ui/dom':
+        specifier: 1.8.1
+        version: 1.8.1
+      atom.io:
+        specifier: 0.54.23
+        version: 0.54.23
+      overlake:
+        specifier: workspace:*
+        version: link:../../packages/overlake
+    devDependencies:
+      '@atom.io/eslint-plugin':
+        specifier: 0.2.1
+        version: 0.2.1(@typescript-eslint/parser@8.77.0(eslint@10.17.0(jiti@2.7.0))(tsrs@7.1.0-rc.5))(eslint@10.17.0(jiti@2.7.0))(tsrs@7.1.0-rc.5)(typescript@7.1.2)
+      '@celilo/capabilities':
+        specifier: 6.2.3
+        version: 6.2.3
+      '@playwright/test':
+        specifier: 1.66.1
+        version: 1.66.1
+      '@types/node':
+        specifier: 26.6.12
+        version: 26.6.12
+      '@typescript-eslint/parser':
+        specifier: 8.77.0
+        version: 8.77.0(eslint@10.17.0(jiti@2.7.0))(tsrs@7.1.0-rc.5)
+      eslint:
+        specifier: 10.17.0
+        version: 10.17.0(jiti@2.7.0)
+      jiti:
+        specifier: 2.7.0
+        version: 2.7.0
+      lasertag:
+        specifier: workspace:*
+        version: link:../../packages/lasertag
+      typescript:
+        specifier: 7.1.2
+        version: 7.1.2
+      vite:
+        specifier: 'catalog:'
+        version: '@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.1.2)(yaml@2.9.1)'
+
   packages/lasertag:
     dependencies:
       '@astrojs/compiler':
@@ -627,6 +673,9 @@ packages:
 
   '@cacheable/utils@2.5.0':
     resolution: {integrity: sha512-buipgOVDkkPXNR5+xBpDw7Zk2n1EvU7qBJCNUcL7rhQ//kfpOXPAvQ511Os0vpLYJ1pZnvudNytkQt2hst3wqA==}
+
+  '@celilo/capabilities@6.2.3':
+    resolution: {integrity: sha512-L4P7Et4zOmLq63pUGdr7WnfC9AyV3vHzAG67bUPDrD0RibWZO532I4ulbRQoEmjhbmRPEWr0mEqFCVWuKnyGdg==}
 
   '@changesets/apply-release-plan@8.2.0':
     resolution: {integrity: sha512-ZtItaDXkswepcTn4U8smOs66iRvsIzqhTLAe3YmMA7rgmqr2DYsIFk83PZP8mbjGRtDQS8FQLskYwle17VLA7A==}
@@ -4818,6 +4867,13 @@ packages:
     resolution: {integrity: sha512-LgO3D9yZJjApUiuUfl9iFAwrtaX4+lok3wJIqttGoKCHlWUqHqbQpnxCf82L8FjgKsh4iGo78hqJwgL8F6To2A==}
     engines: {node: '>=14.0.0'}
 
+  tldts-core@7.6.10:
+    resolution: {integrity: sha512-vzgx1/xfJPXPeq9CsQn1iWvAAlwRiMuy62EXUNo8Sxgb5T2BHKhSt0uFLmx0OCTIECZS5qwaRz1IdolM4UneRA==}
+
+  tldts@7.6.10:
+    resolution: {integrity: sha512-wtF8fVtodOhD/V/JmDIE9HrE1y6tTaLWlCQXHiJ3C7dMEMQqd6QPVMnY4zHlYaLwHZ27vrNSMkb2HAGgPobH7Q==}
+    hasBin: true
+
   toml-eslint-parser@1.0.3:
     resolution: {integrity: sha512-A5F0cM6+mDleacLIEUkmfpkBbnHJFV1d2rprHU2MXNk7mlxHq2zGojA+SRvQD1RoMo9gqjZPWEaKG4v1BQ48lw==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
@@ -5418,6 +5474,10 @@ snapshots:
     dependencies:
       hashery: 1.5.1
       keyv: 5.6.0
+
+  '@celilo/capabilities@6.2.3':
+    dependencies:
+      tldts: 7.6.10
 
   '@changesets/apply-release-plan@8.2.0':
     dependencies:
@@ -9473,6 +9533,12 @@ snapshots:
   tinypool@2.2.0: {}
 
   tinyrainbow@3.2.0: {}
+
+  tldts-core@7.6.10: {}
+
+  tldts@7.6.10:
+    dependencies:
+      tldts-core: 7.6.10
 
   toml-eslint-parser@1.0.3:
     dependencies:

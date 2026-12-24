@@ -1,0 +1,79 @@
+---
+- name: Install what reads, encodes and puts together a disc
+  ansible.builtin.apt:
+    name:
+      - ffmpeg
+      - dvdauthor
+      - genisoimage
+      - xorriso
+    state: present
+    update_cache: true
+
+- name: Create the service user
+  ansible.builtin.user:
+    name: disc-press
+    system: true
+    shell: /usr/sbin/nologin
+    home: /var/lib/disc-press
+    create_home: false
+    state: present
+
+- name: Create the folder it keeps things in
+  ansible.builtin.file:
+    path: /var/lib/disc-press
+    state: directory
+    owner: disc-press
+    group: disc-press
+    mode: "0750"
+
+- name: Create the folder it is installed in
+  ansible.builtin.file:
+    path: /opt/disc-press
+    state: directory
+    owner: root
+    group: disc-press
+    mode: "0750"
+
+- name: Install the server
+  ansible.builtin.copy:
+    src: "disc-press-{{ ansible_architecture }}"
+    dest: /opt/disc-press/disc-press
+    owner: root
+    group: disc-press
+    mode: "0750"
+  notify: Restart the disc press
+
+- name: Install the page
+  ansible.builtin.copy:
+    src: page/
+    dest: /opt/disc-press/page/
+    owner: root
+    group: disc-press
+    mode: "0640"
+    directory_mode: "0750"
+
+- name: Write its settings
+  ansible.builtin.template:
+    src: disc-press.env.j2
+    dest: /etc/disc-press.env
+    owner: root
+    group: disc-press
+    mode: "0640"
+  no_log: true
+  notify: Restart the disc press
+
+- name: Install the service
+  ansible.builtin.template:
+    src: disc-press.service.j2
+    dest: /etc/systemd/system/disc-press.service
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart the disc press
+
+- name: Enable and start it
+  ansible.builtin.systemd:
+    name: disc-press
+    enabled: true
+    state: started
+    daemon_reload: true

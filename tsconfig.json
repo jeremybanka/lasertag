@@ -17,6 +17,6 @@
 		"types": []
 	},
 	"include": ["**/*.ts", "*.d.ts"],
-	// A browser project with settings of its own.
-	"exclude": ["**/node_modules", "packages/overlake"]
+	// Browser projects with settings of their own.
+	"exclude": ["**/node_modules", "packages/overlake", "apps/disc-press"]
 }

@@ -1,0 +1,121 @@
+# yaml-language-server: $schema=https://git.celilo.computer/celilo/celilo/raw/branch/main/schemas/module-manifest.schema.json
+celilo_contract: "2.0"
+id: disc-press
+name: Disc Press
+version: 0.1.0
+description: >-
+  An editor for DVDs, and the press that makes them: menus on a canvas, tracks
+  and subtitles, a player to try the disc in, and the drives that burn it. It
+  burns through the burner module, whose workers have the drives.
+
+requires:
+  capabilities:
+    - name: private_web
+      version: 2.0.0
+  system:
+    # Encoding is most of the work. More of these is a shorter wait.
+    cpu: 4
+    memory: 4096
+    # A film as it arrives, its preview, its track and its image: 20 GB or so.
+    disk: 120
+    storage: local-lvm
+    zone: dmz
+
+provides:
+  capabilities: []
+
+variables:
+  owns:
+    - name: target_node
+      type: string
+      required: false
+      description: Proxmox node for the container (auto-derived)
+      source: infrastructure
+    - name: lxc_template
+      type: string
+      required: false
+      description: LXC template path (auto-derived)
+      source: infrastructure
+    - name: gateway
+      type: string
+      required: false
+      description: Gateway address (auto-derived from the selected zone)
+      source: infrastructure
+    - name: vlan
+      type: integer
+      required: false
+      description: VLAN tag (auto-derived from the selected zone)
+      source: infrastructure
+    - name: hostname
+      type: string
+      required: false
+      default: disc-press
+      source: user
+      description: Linux hostname for the container
+      pattern: "^[a-z0-9]+(-[a-z0-9]+)*$"
+    - name: public_hostname
+      type: string
+      required: false
+      default: discs.home.arpa
+      source: user
+      description: Fleet-only FQDN registered through private_web
+      pattern: "^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$"
+    - name: app_port
+      type: integer
+      required: false
+      default: 4600
+      source: user
+      description: HTTP port behind private_web
+      minimum: 1024
+      maximum: 65535
+    - name: burner_url
+      type: string
+      required: false
+      default: ""
+      source: user
+      description: >-
+        Where the burner module's controller answers, by its address, as in
+        http://192.0.2.10:3080. Without it discs are made and can be
+        downloaded, but there is no drive to burn them in.
+  imports: []
+
+secrets:
+  declares:
+    - name: operator_password
+      type: string
+      required: true
+      sensitive: true
+      description: Password for the web page (username is press)
+      generate:
+        method: random
+        length: 32
+    - name: burner_password
+      type: string
+      required: false
+      sensitive: true
+      description: The burner module's operator_password, for burner_url
+
+build:
+  command: >-
+    STAGE="$(pwd)" &&
+    cd "$CELILO_MODULE_SOURCE_DIR" &&
+    pnpm install --frozen-lockfile &&
+    pnpm exec vp build --outDir "$STAGE/celilo/ansible/roles/disc_press/files/page" &&
+    bun build --compile --target=bun-linux-x64
+    --outfile="$STAGE/celilo/ansible/roles/disc_press/files/disc-press-x86_64"
+    src/server/main.ts &&
+    bun build --compile --target=bun-linux-arm64
+    --outfile="$STAGE/celilo/ansible/roles/disc_press/files/disc-press-aarch64"
+    src/server/main.ts
+  artifacts:
+    - celilo/ansible/roles/disc_press/files/page
+    - celilo/ansible/roles/disc_press/files/disc-press-x86_64
+    - celilo/ansible/roles/disc_press/files/disc-press-aarch64
+
+hooks:
+  on_install:
+    script: ./celilo/scripts/setup.ts
+    timeout: 120000
+  health_check:
+    script: ./celilo/scripts/health-check.ts
+    timeout: 30000

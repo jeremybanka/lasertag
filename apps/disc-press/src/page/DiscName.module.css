@@ -1,0 +1,16 @@
+disc-name.class {
+	> button {
+		appearance: none;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		background: none;
+		color: inherit;
+		font: inherit;
+		cursor: pointer;
+
+		&[data-wrong] {
+			color: var(--color-error);
+		}
+	}
+}

@@ -1,0 +1,194 @@
+track-timeline.class {
+	--names: calc(24 * var(--rpx));
+	--still: calc(48 * var(--rpx));
+	--cue: var(--form-control-height, calc(28 * var(--rpx)));
+	display: block;
+	padding: 0 var(--air);
+	color: var(--fg-soft-1);
+	font-size: var(--font-size-small);
+	font-weight: var(--font-weight-small);
+	white-space: nowrap;
+
+	> time-near {
+		display: grid;
+		grid-template-columns: 1fr auto 1fr;
+		align-items: center;
+		gap: calc(12 * var(--rpx));
+		padding-bottom: calc(8 * var(--rpx));
+		/* cspell:ignore nums */
+		font-variant-numeric: tabular-nums;
+
+		> b {
+			color: var(--fg-color);
+			font-size: calc(24 * var(--rpx));
+			font-weight: var(--font-weight-medium-large);
+			line-height: 1.2;
+		}
+
+		> span {
+			color: var(--fg-soft-2);
+			text-align: right;
+		}
+	}
+
+	> time-line {
+		position: relative;
+		display: grid;
+		grid-template-rows: calc(var(--names) + var(--still)) var(--cue);
+		row-gap: calc(4 * var(--rpx));
+		line-height: var(--names);
+		cursor: col-resize;
+		touch-action: none;
+		-webkit-user-select: none;
+		user-select: none;
+
+		> time-chapters {
+			position: relative;
+			display: block;
+			min-width: 0;
+			padding-top: var(--names);
+
+			/* Where a chapter begins: a bar to pull, with its name over it. */
+			> time-cut {
+				position: absolute;
+				inset-block: 0;
+				display: block;
+				width: 0;
+
+				> small {
+					position: absolute;
+					top: 0;
+					left: 0;
+					font-size: inherit;
+				}
+
+				&[data-cut] {
+					width: var(--grip);
+					margin-left: calc(var(--grip) / -2);
+					cursor: ew-resize;
+
+					> small {
+						left: calc(var(--grip) / 2 - 2 * var(--rpx));
+					}
+
+					&::after {
+						content: "";
+						position: absolute;
+						top: var(--names);
+						bottom: 0;
+						left: calc(50% - 2 * var(--rpx));
+						width: calc(4 * var(--rpx));
+						background: var(--fg-color);
+						box-shadow: 0 0 0 calc(2 * var(--rpx)) var(--bg-color);
+					}
+
+					&:hover::after {
+						background: var(--color-accent);
+					}
+				}
+			}
+		}
+
+		> time-cues {
+			position: relative;
+			display: block;
+			min-width: 0;
+
+			> small {
+				color: var(--fg-soft-3);
+				font-size: inherit;
+				line-height: var(--cue);
+			}
+
+			> time-cue {
+				position: absolute;
+				inset-block: 0;
+				display: block;
+				box-sizing: border-box;
+				min-width: 3px;
+				background: var(--bg-soft-2);
+				line-height: var(--cue);
+				cursor: grab;
+				/* Asked how wide it is, so that it never says half a word. */
+				container-type: inline-size;
+
+				> span {
+					display: block;
+					padding: 0 calc(10 * var(--rpx));
+					overflow: hidden;
+					text-overflow: ellipsis;
+				}
+
+				@container (max-width: 4.5rem) {
+					> span {
+						visibility: hidden;
+					}
+				}
+
+				> cue-end {
+					position: absolute;
+					inset-block: 0;
+					width: calc(10 * var(--rpx));
+					cursor: ew-resize;
+
+					&[data-end="from"] {
+						left: 0;
+					}
+
+					&[data-end="to"] {
+						right: 0;
+					}
+				}
+
+				&:hover {
+					background: var(--bg-soft-3);
+					color: var(--fg-color);
+				}
+
+				&[data-held] {
+					z-index: 1;
+					background: var(--fg-color);
+					color: var(--bg-color);
+
+					> cue-end::after {
+						content: "";
+						position: absolute;
+						inset-block: calc(7 * var(--rpx));
+						left: calc(50% - 1px);
+						width: 2px;
+						background: currentcolor;
+					}
+				}
+			}
+		}
+
+		> time-head,
+		> time-level {
+			position: absolute;
+			top: var(--names);
+			bottom: 0;
+			z-index: 2;
+			width: 2px;
+			margin-left: -1px;
+			background: var(--color-accent);
+			pointer-events: none;
+		}
+
+		> time-head {
+			bottom: calc(-4 * var(--rpx));
+			background: var(--fg-color);
+			box-shadow: 0 0 0 1px var(--bg-color);
+
+			&::before {
+				content: "";
+				position: absolute;
+				top: 0;
+				left: 50%;
+				width: calc(12 * var(--rpx));
+				height: calc(6 * var(--rpx));
+				background: var(--fg-color);
+				translate: -50% 0;
+			}
+		}
+	}
+}

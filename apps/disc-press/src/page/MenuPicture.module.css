@@ -1,0 +1,13 @@
+/* A disc has its own colors, which the sky outside does not change. */
+menu-picture.class {
+	display: block;
+	width: 100%;
+	overflow: hidden;
+	background: #0b0b0d;
+
+	> canvas {
+		display: block;
+		width: 100%;
+		height: 100%;
+	}
+}
