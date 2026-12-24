@@ -327,16 +327,16 @@ Sizes are exact minified and level-9 gzip JavaScript byte counts. Declarations, 
 
 | Import                 | Minified JS |  Gzip JS |
 | ---------------------- | ----------: | -------: |
-| `overlake`             |   183,074 B | 70,080 B |
-| `overlake/desk`        |   176,341 B | 68,918 B |
+| `overlake`             |   207,984 B | 79,687 B |
+| `overlake/desk`        |   201,145 B | 78,314 B |
 | `overlake/foundations` |    24,145 B |  9,137 B |
 
 ### Usage examples
 
 | Recipe       | Entry                       | Minified JS |  Gzip JS |
 | ------------ | --------------------------- | ----------: | -------: |
-| start screen | `examples/start-screen.tsx` |    85,096 B | 34,324 B |
-| a desk       | `examples/music-desk.tsx`   |   122,319 B | 49,264 B |
+| start screen | `examples/start-screen.tsx` |    85,096 B | 34,322 B |
+| a desk       | `examples/music-desk.tsx`   |   147,123 B | 58,727 B |
 
 Report maintained with [tonnage](https://github.com/jeremybanka/tonnage).
 
@@ -782,6 +782,43 @@ or `ticks`.
 It is the ink, faintly, and it belongs on flat ground, not in a skylight. One
 texture to a screen, with or without a skylight. Skylights in Storybook shows the
 combinations that work.
+
+#### Icons
+
+`MetroIcon` draws an icon from its name. Some three hundred names are always
+there, the weather among them, and some nineteen hundred more icons wait in
+`overlake/icons`, which adds to your bundle only those you import. Both are in
+Storybook, under Icon Set and Icon Library Set. Look there first, and use one
+for what it is already used for. If you know an icon by its name in Radix Icons
+or in Lucide, `docs/icon-names.md` in this package's repository says what it is
+called here.
+
+An icon from the library, or one of your own, is registered before the first of
+them is drawn:
+
+```ts
+// icons.ts, which your application imports first
+import { registerIcons } from "overlake"
+import { anchor, cloudCheck } from "overlake/icons"
+
+const icons = registerIcons({
+	anchor,
+	"cloud-check": cloudCheck,
+	kite: `M13 3l8 8-8 12-8-12z`,
+})
+
+declare module "overlake" {
+	interface CustomIcons extends Record<keyof typeof icons, string> {}
+}
+```
+
+`kite` is then an icon like any of ours, and goes wherever a name does:
+`<IconButton icon="kite" label="Fly" />`, a command's `icon`, a toast. Without
+the second part it is still drawn, but TypeScript does not know the name.
+
+Draw it as ours are drawn: strokes 2.25 wide on a square of 26, with square
+ends. Leave 1.8 clear between two strokes that do not touch, and look at it at
+20 pixels before you keep it.
 
 #### Pixel icons
 

@@ -736,6 +736,43 @@ It is the ink, faintly, and it belongs on flat ground, not in a skylight. One
 texture to a screen, with or without a skylight. Skylights in Storybook shows the
 combinations that work.
 
+#### Icons
+
+`MetroIcon` draws an icon from its name. Some three hundred names are always
+there, the weather among them, and some nineteen hundred more icons wait in
+`overlake/icons`, which adds to your bundle only those you import. Both are in
+Storybook, under Icon Set and Icon Library Set. Look there first, and use one
+for what it is already used for. If you know an icon by its name in Radix Icons
+or in Lucide, `docs/icon-names.md` in this package's repository says what it is
+called here.
+
+An icon from the library, or one of your own, is registered before the first of
+them is drawn:
+
+```ts
+// icons.ts, which your application imports first
+import { registerIcons } from "overlake"
+import { anchor, cloudCheck } from "overlake/icons"
+
+const icons = registerIcons({
+	anchor,
+	"cloud-check": cloudCheck,
+	kite: `M13 3l8 8-8 12-8-12z`,
+})
+
+declare module "overlake" {
+	interface CustomIcons extends Record<keyof typeof icons, string> {}
+}
+```
+
+`kite` is then an icon like any of ours, and goes wherever a name does:
+`<IconButton icon="kite" label="Fly" />`, a command's `icon`, a toast. Without
+the second part it is still drawn, but TypeScript does not know the name.
+
+Draw it as ours are drawn: strokes 2.25 wide on a square of 26, with square
+ends. Leave 1.8 clear between two strokes that do not touch, and look at it at
+20 pixels before you keep it.
+
 #### Pixel icons
 
 `PixelIcon` is for a mark in a margin or beside a word, where a `MetroIcon`

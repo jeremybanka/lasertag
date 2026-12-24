@@ -16,7 +16,8 @@
 		"./components.css": "./src/components.css",
 		"./desk": "./src/desk/index.ts",
 		"./foundations": "./src/foundations/index.ts",
-		"./globals.css": "./src/globals.css"
+		"./globals.css": "./src/globals.css",
+		"./icons": "./src/icon-library.ts"
 	},
 	"files": [
 		"LICENSE",
@@ -93,7 +94,11 @@
 				"types": "./dist/foundations/index.d.ts",
 				"import": "./dist/foundations/index.js"
 			},
-			"./globals.css": "./dist/globals.css"
+			"./globals.css": "./dist/globals.css",
+			"./icons": {
+				"types": "./dist/icons.d.ts",
+				"import": "./dist/icons.js"
+			}
 		}
 	}
 }

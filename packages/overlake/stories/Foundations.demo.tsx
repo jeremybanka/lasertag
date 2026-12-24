@@ -1,7 +1,8 @@
 import type { SpaElement } from "@atom.io/spa"
 
+import * as library from "../src/icon-library.ts"
 import type { IconName } from "../src/icons.ts"
-import { ICON_PATHS } from "../src/icons.ts"
+import { ICON_PATHS, registerIcons } from "../src/icons.ts"
 import { IconButton } from "../src/IconButton.tsx"
 import { LinkButton } from "../src/LinkButton.tsx"
 import { MetroIcon } from "../src/MetroIcon.tsx"
@@ -508,6 +509,39 @@ export function Icons(): SpaElement {
 					<MetroIcon name="camera" />
 				</StartTile>
 			</TileGrid>
+		</demo-page>
+	)
+}
+
+/**
+ * Everything in `overlake/icons`. An application registers the few it draws;
+ * this page alone wants them all.
+ */
+export function IconLibrary(): SpaElement {
+	const names = Object.keys(registerIcons(library)) as IconName[]
+	return (
+		<demo-page data-wide>
+			<PageGround />
+			<PageHeader application="Metro for the web" title="icon library" />
+			<TextBlock variant="subtle">
+				Imported one at a time from overlake/icons, and registered. The icons
+				that are always there are on the page before.
+			</TextBlock>
+			<demo-glyphs>
+				{names.map((name) => (
+					<demo-glyph key={name}>
+						<MetroIcon name={name} />
+						<small>
+							{name.split(/(?=[A-Z])/).map((word) => (
+								<>
+									<wbr />
+									{word}
+								</>
+							))}
+						</small>
+					</demo-glyph>
+				))}
+			</demo-glyphs>
 		</demo-page>
 	)
 }
