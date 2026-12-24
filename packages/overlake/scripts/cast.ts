@@ -96,7 +96,7 @@ export function castSignal(hex: string, grade: Grade): string {
  * How far a tint takes a page from itself: enough to see, and no more. On a
  * dark page the same step is harder to see, so it is a longer one there.
  */
-const TINT = { light: 0.026, dark: 0.043 }
+const TINT = { light: 0.026, dark: 0.048 }
 
 /** The step a tint makes on this page. */
 export function tintStep(page: string): number {

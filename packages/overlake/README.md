@@ -470,7 +470,7 @@ pairs of tokens carry what "accent" used to do alone:
   if second-line text would fall under 4.5 to 1 on the strongest.
 - `--color-danger-faint` and `--color-pest-faint`: the same two colors, see-through, to lay over
   the row, card or field that has the danger or the pest, on whatever ground it has already. Each
-  is multiplied into a light page, and only darkens it, or screened onto a dark one, and only lightens it. It takes a light page 2.6 hundredths of Oklab from itself and a dark one 4.3, since a step is harder to see there. The sum is worked out beforehand, so lay it on as it is, with no blend mode. Where a thing has
+  is multiplied into a light page, and only darkens it, or screened onto a dark one, and only lightens it. It takes a light page 2.6 hundredths of Oklab from itself and a dark one 4.8, since a step is harder to see there. The sum is worked out beforehand, so lay it on as it is, with no blend mode. Where a thing has
   both, danger wins. Red or yellow type on one is mixed with a tenth of the ink.
 - `--grain-step`, `--grain-glass-step` and `--grain-tile-step`: how much
   noise `NoiseGrain` (experimental) puts on the page, on glass and on a tile.
