@@ -492,6 +492,7 @@ export function DiscPress(): SpaElement {
 				id: `remove`,
 				label: `remove`,
 				title: `remove the subtitle in hand, or else the track`,
+				icon: `delete`,
 				group: `track`,
 				role: `remove`,
 				off,
