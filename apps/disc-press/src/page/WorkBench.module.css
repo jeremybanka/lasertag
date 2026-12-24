@@ -1,0 +1,248 @@
+/*
+ * It asks its own box how much room there is. The widths are the design
+ * system's: 41rem is room for two columns, and 72rem for three with a picture
+ * in the middle that is worth working on.
+ */
+work-bench.class {
+	/* What the rows of a form ask of whatever holds them. */
+	--desk-inset: var(--frame-inset, calc(30 * var(--rpx)));
+	--desk-outset: calc(6 * var(--rpx));
+	--form-tail: 0px;
+	--grip: calc(24 * var(--rpx));
+	--air: var(--desk-inset);
+	display: block;
+	height: 100%;
+	min-height: 0;
+	container: bench / size;
+
+	@media (pointer: coarse) {
+		--form-row-height: calc(54 * var(--rpx));
+		--form-control-height: calc(46 * var(--rpx));
+		--grip: calc(44 * var(--rpx));
+	}
+
+	> bench-floor {
+		display: grid;
+		height: 100%;
+		/* A phone: the work, then the names of its parts, then one of them. */
+		grid-template:
+			"stage" auto
+			"names" auto
+			"part" minmax(0, 1fr)
+			/ minmax(0, 1fr);
+
+		> bench-stage {
+			grid-area: stage;
+			display: grid;
+			place-items: center;
+			min-width: 0;
+			min-height: 0;
+
+			> stage-air {
+				display: block;
+				/* As wide as there is room for, and never over half the height. */
+				width: min(100cqw - 2 * var(--air), 46cqh * var(--shape));
+				padding: var(--air) 0;
+			}
+		}
+
+		> nav {
+			grid-area: names;
+			display: flex;
+			gap: calc(16 * var(--rpx));
+			min-width: 0;
+			padding: 0 var(--desk-inset) calc(8 * var(--rpx));
+			overflow: auto hidden;
+			scrollbar-width: none;
+			font-size: calc(28 * var(--rpx));
+			font-weight: var(--font-weight-large);
+			line-height: 1.2;
+			text-transform: lowercase;
+			white-space: nowrap;
+
+			> button {
+				appearance: none;
+				flex: none;
+				margin: 0;
+				padding: 0;
+				border: 0;
+				background: none;
+				color: var(--fg-soft-3);
+				font: inherit;
+				text-transform: inherit;
+				cursor: pointer;
+
+				&:hover,
+				&[aria-current] {
+					color: var(--fg-color);
+				}
+			}
+		}
+
+		> bench-side {
+			display: contents;
+
+			> bench-part {
+				display: none;
+				grid-area: part;
+				min-width: 0;
+				min-height: 0;
+				container-type: inline-size;
+
+				&[data-front] {
+					display: grid;
+				}
+
+				> h3 {
+					display: none;
+					margin: 0;
+					padding: 0 var(--desk-inset) calc(8 * var(--rpx));
+					overflow: hidden;
+					font-size: calc(24 * var(--rpx));
+					font-weight: var(--font-weight-large);
+					line-height: 1.25;
+					text-overflow: ellipsis;
+					text-transform: lowercase;
+					white-space: nowrap;
+				}
+
+				> part-body {
+					display: block;
+					min-height: 0;
+					padding-bottom: var(--space-1);
+					overflow: hidden auto;
+					overscroll-behavior: contain;
+					scrollbar-width: none;
+					/* What runs on below fades out, where it would be cut. */
+					mask-image: linear-gradient(
+						to top,
+						transparent,
+						#000 calc(16 * var(--rpx))
+					);
+				}
+			}
+		}
+	}
+
+	/*
+	 * A tablet, or a phone on its side: the parts are beside the work. What
+	 * belongs under it is there, if there is the height for it.
+	 */
+	@container bench (41rem <= width < 72rem) {
+		> bench-floor {
+			grid-template:
+				"stage names" auto
+				"stage part" auto
+				"under part" minmax(0, 1fr)
+				/ minmax(0, 1.45fr) minmax(0, 1fr);
+
+			> bench-stage {
+				align-items: start;
+
+				> stage-air {
+					width: min(
+						59cqw - 2 * var(--air),
+						(100cqh - 2 * var(--air)) * var(--shape)
+					);
+				}
+			}
+
+			> nav {
+				padding-top: var(--air);
+			}
+		}
+	}
+
+	@container bench (41rem <= width < 72rem) and (height >= 32rem) {
+		> bench-floor {
+			> bench-stage > stage-air {
+				width: min(
+					59cqw - 2 * var(--air),
+					(100cqh - 240 * var(--rpx)) * var(--shape)
+				);
+			}
+
+			> nav > button {
+				&[data-at="under"] {
+					display: none;
+				}
+
+				&[data-beside] {
+					color: var(--fg-color);
+				}
+			}
+
+			> bench-side > bench-part {
+				&[data-at="under"] {
+					grid-area: under;
+					display: grid;
+				}
+
+				&[data-beside] {
+					display: grid;
+				}
+			}
+		}
+	}
+
+	/* All of them in view. */
+	@container bench (width >= 72rem) {
+		> bench-floor {
+			--side: minmax(0, calc(330 * var(--rpx)));
+			grid-template:
+				"left stage right" auto
+				"left under right" minmax(0, 1fr)
+				/ var(--side) minmax(0, 1fr) var(--side);
+			column-gap: var(--space-1);
+
+			> bench-stage > stage-air {
+				width: min(
+					100cqw - 2 * 330 * var(--rpx) - 2 * var(--space-1) - 2 * var(--air),
+					(100cqh - 250 * var(--rpx)) * var(--shape)
+				);
+			}
+
+			> nav {
+				display: none;
+			}
+
+			> bench-side {
+				display: grid;
+				grid-auto-rows: minmax(0, 1fr);
+				row-gap: var(--space-1);
+				box-sizing: border-box;
+				min-width: 0;
+				min-height: 0;
+				/* The names stand on the line that the work begins on. */
+				padding-top: calc(var(--air) - 6 * var(--rpx));
+
+				&[data-at="left"] {
+					grid-area: left;
+				}
+
+				&[data-at="under"] {
+					grid-area: under;
+					padding-top: 0;
+				}
+
+				&[data-at="right"] {
+					grid-area: right;
+				}
+
+				> bench-part {
+					display: grid;
+					grid-area: auto;
+					grid-template-rows: auto minmax(0, 1fr);
+
+					> h3 {
+						display: block;
+					}
+				}
+
+				&[data-at="under"] > bench-part > h3 {
+					display: none;
+				}
+			}
+		}
+	}
+}

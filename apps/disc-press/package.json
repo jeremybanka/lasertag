@@ -1,0 +1,37 @@
+{
+	"name": "disc-press",
+	"version": "0.0.0",
+	"private": true,
+	"description": "an editor for DVDs, and the press that burns them",
+	"license": "AGPL-3.0-or-later",
+	"type": "module",
+	"scripts": {
+		"build": "vp build && vp build --config vite.server.config.ts",
+		"check:eslint": "eslint",
+		"check:lasertag": "lasertag check",
+		"check:types": "tsc -p tsconfig.json && tsc -p celilo/tsconfig.json",
+		"dev": "vp dev",
+		"start": "node src/server/main.ts",
+		"test": "node --test \"tests/unit/*.test.ts\"",
+		"test:press": "node tests/real-press.node.ts",
+		"test:specs": "playwright test"
+	},
+	"dependencies": {
+		"@atom.io/spa": "0.0.17",
+		"@floating-ui/dom": "1.8.1",
+		"atom.io": "0.54.22",
+		"overlake": "workspace:*"
+	},
+	"devDependencies": {
+		"@atom.io/eslint-plugin": "0.2.0",
+		"@celilo/capabilities": "6.2.3",
+		"@playwright/test": "1.66.1",
+		"@types/node": "26.6.12",
+		"@typescript-eslint/parser": "8.77.0",
+		"eslint": "10.17.0",
+		"jiti": "2.7.0",
+		"lasertag": "workspace:*",
+		"typescript": "7.1.2",
+		"vite": "catalog:"
+	}
+}

@@ -1,0 +1,7 @@
+button-row.class {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: calc(12 * var(--rpx));
+	color: var(--fg-soft-2);
+}
