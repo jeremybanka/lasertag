@@ -1,0 +1,119 @@
+row-sketch.class {
+	display: block;
+
+	> ol {
+		display: grid;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+
+		> li {
+			display: flex;
+			position: relative;
+			flex-wrap: wrap;
+			align-items: center;
+			justify-content: space-between;
+			gap: 0 var(--space-1);
+			min-height: calc(38 * var(--rpx));
+			padding: 0;
+
+			> span {
+				line-height: calc(38 * var(--rpx));
+			}
+
+			&[data-cursor] {
+				background: var(--bg-soft-2);
+			}
+
+			&[data-picked]::before,
+			&[data-dot]::before {
+				position: absolute;
+				top: calc(13 * var(--rpx));
+				left: calc(8 * var(--rpx));
+				width: calc(12 * var(--rpx));
+				height: calc(12 * var(--rpx));
+				background: var(--color-fill);
+				content: "";
+			}
+
+			&[data-dot="error"]::before {
+				background: var(--color-error);
+			}
+
+			&[data-dot="success"]::before {
+				background: var(--color-success);
+			}
+
+			/* The tint goes past the words, and leaves them where they are. */
+			&[data-wrong],
+			&[data-pest] {
+				margin-inline: calc(-8 * var(--rpx));
+				padding-inline: calc(8 * var(--rpx));
+			}
+
+			&[data-wrong] {
+				background: var(--color-danger-faint);
+			}
+
+			&[data-pest] {
+				background: var(--color-pest-faint);
+			}
+
+			&[data-wrong] > span:last-of-type {
+				color: color-mix(in oklab, var(--fg-color) 10%, var(--color-error));
+				font-weight: var(--font-strong-normal);
+			}
+
+			&[data-pest] > span:last-of-type {
+				color: color-mix(in oklab, var(--fg-color) 10%, var(--color-pest));
+				font-weight: var(--font-strong-normal);
+			}
+
+			/* Bare type, over the row under it. */
+			> small {
+				position: absolute;
+				z-index: 1;
+				top: 100%;
+				left: calc(28 * var(--rpx));
+				padding: 0 var(--space-half) 0 0;
+				background: var(--bg-color);
+				font-size: var(--font-size-small);
+				font-weight: var(--font-strong-small);
+				line-height: calc(38 * var(--rpx));
+
+				&[data-pushes] {
+					position: static;
+					flex-basis: 100%;
+					background: none;
+				}
+			}
+		}
+	}
+
+	/* What not to do: one row is wrong, and all of them are tinted. */
+	&[data-spilt] {
+		margin-inline: calc(-8 * var(--rpx));
+		padding-inline: calc(8 * var(--rpx));
+		background: var(--color-danger-faint);
+
+		> ol > li {
+			margin-inline: 0;
+			padding-inline: 0;
+			background: none;
+		}
+	}
+
+	/* Where rows have marks before them, all of them make room for one. */
+	&[data-marked] > ol > li {
+		padding: 0 var(--space-1) 0 calc(28 * var(--rpx));
+	}
+
+	&[data-tight] > ol > li {
+		min-height: 0;
+		font-size: 13px;
+
+		> span {
+			line-height: 1.15;
+		}
+	}
+}

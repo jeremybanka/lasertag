@@ -2,7 +2,7 @@ import { atom, getState, selector, setState } from "atom.io"
 import { savedViews } from "overlake/desk"
 
 import type { Metric, Part, Question, Range, Report } from "./data.ts"
-import { METRIC_NAMES } from "./data.ts"
+import { BLANK_REPORT, METRIC_NAMES } from "./data.ts"
 
 // The report. Your own comes from `openReports`: see the README.
 
@@ -19,9 +19,9 @@ export const ridingAtom = atom<number | undefined>({
 })
 
 /** The report in view: the last that came, and the range it is of. */
-export const reportAtom = atom<(Report & { range: Range }) | undefined>({
+export const reportAtom = atom<Report & { range: Range }>({
 	key: `report`,
-	default: undefined,
+	default: BLANK_REPORT,
 })
 
 /**
@@ -30,7 +30,23 @@ export const reportAtom = atom<(Report & { range: Range }) | undefined>({
  */
 export const reportStandingAtom = atom<`asked` | `failed` | `here`>({
 	key: `reportStanding`,
-	default: `here`,
+	default: `asked`,
+})
+
+/** Whether no report has come yet, and what is in view is made up. */
+export const reportBlankSelector = selector<boolean>({
+	key: `reportBlank`,
+	get: ({ get }) => get(reportAtom) === BLANK_REPORT,
+})
+
+/**
+ * Whether what is in view is only holding the place of the report that was asked
+ * for: a blank one, or the one before it. It is drawn the same, but faint.
+ */
+export const reportLoadingSelector = selector<boolean>({
+	key: `reportLoading`,
+	get: ({ get }) =>
+		get(reportBlankSelector) || get(reportStandingAtom) === `asked`,
 })
 
 // What is in view
@@ -99,6 +115,7 @@ export function openReports(
 ): void {
 	answer = answerWith
 	asked = ``
+	setState(reportAtom, BLANK_REPORT)
 	setState(rideReadingAtom, undefined)
 	void ask()
 }
@@ -159,9 +176,8 @@ export function turnRange(step: number): void {
 
 /** Move the reading along the chart, starting from its far end. */
 export function stepReading(step: number): void {
-	const charts = getState(reportAtom)?.charts
-	const count = charts?.[getState(rideMetricAtom)].now.length ?? 0
-	if (count === 0) return
+	const count = getState(reportAtom).charts[getState(rideMetricAtom)].now.length
+	if (count === 0 || getState(reportBlankSelector)) return
 	setState(rideReadingAtom, (at) =>
 		Math.max(
 			0,

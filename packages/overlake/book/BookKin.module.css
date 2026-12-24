@@ -1,0 +1,44 @@
+book-kin.class {
+	display: block;
+
+	> dl {
+		display: grid;
+		gap: var(--space-2);
+		max-width: 44rem;
+		margin: 0;
+		line-height: 1.4;
+
+		> div {
+			display: grid;
+			grid-template-columns: 88px calc(120 * var(--rpx)) minmax(0, 1fr);
+			align-items: center;
+			gap: 0 var(--space-2);
+
+			@container (width < 32rem) {
+				grid-template-columns: 88px minmax(0, 1fr);
+
+				> kin-drawing {
+					grid-row: span 2;
+				}
+			}
+
+			> kin-drawing {
+				position: relative;
+				display: grid;
+				place-items: center start;
+				width: 62px;
+				height: 62px;
+				font-size: 44px;
+			}
+
+			> dt {
+				font-weight: var(--font-strong-normal);
+			}
+
+			> dd {
+				margin: 0;
+				color: var(--fg-soft-1);
+			}
+		}
+	}
+}

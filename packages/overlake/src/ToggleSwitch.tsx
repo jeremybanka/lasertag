@@ -1,12 +1,14 @@
 import type { ForwardableProps, SpaElement } from "@atom.io/spa"
 
-import { hoverSky } from "./hover-sky.ts"
+import { goOnAround, switchPress } from "./switch-press.ts"
+import { SwitchMark } from "./SwitchMark.tsx"
 import css from "./ToggleSwitch.module.css"
 
 /**
  * A setting that is on or off. The header names the setting, the large word
- * beneath it states its value, and the switch fills with the accent color
- * when on.
+ * beneath it states its value. The switch is four corners around a cross. When
+ * it is on it stands on its corner, the corners have joined, and the cross has
+ * filled out in the accent color. Every press turns it the same way.
  *
  * `defaultChecked` says how it starts and then leaves it to the person.
  * `checked` makes it yours to drive: it stays as `checked` says, so keep the
@@ -29,7 +31,7 @@ export function ToggleSwitch(
 			class={css.class}
 			data-disabled={props.disabled ? `` : undefined}
 		>
-			<label {...hoverSky}>
+			<label {...switchPress}>
 				<small>{props.header}</small>
 				<input
 					type="checkbox"
@@ -38,11 +40,14 @@ export function ToggleSwitch(
 					checked={props.checked}
 					defaultChecked={props.defaultChecked}
 					disabled={props.disabled}
-					onChange={(event) => props.onChange?.(event.currentTarget.checked)}
+					onChange={(event) => {
+						if (!event.currentTarget.checked) goOnAround(event.currentTarget)
+						props.onChange?.(event.currentTarget.checked)
+					}}
 				/>
-				<switch-track data-opens="">
-					<switch-thumb />
-				</switch-track>
+				<switch-body>
+					<SwitchMark />
+				</switch-body>
 				<b data-when="on">{props.onLabel ?? `On`}</b>
 				<b data-when="off">{props.offLabel ?? `Off`}</b>
 			</label>

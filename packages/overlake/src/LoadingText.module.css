@@ -1,0 +1,45 @@
+loading-text.class {
+	transition: opacity 150ms;
+
+	/* An answer that comes at once is never seen to be waited for. */
+	&[data-loading] {
+		opacity: 0.35;
+		transition-delay: 150ms;
+		user-select: none;
+	}
+
+	/* The type is still there, and gives each bar its line and its length. */
+	&[data-loading="bars"] {
+		opacity: 1;
+		animation: pulse 1600ms ease-in-out infinite alternate;
+
+		> span {
+			-webkit-text-fill-color: transparent;
+			-webkit-box-decoration-break: clone;
+			box-decoration-break: clone;
+			background: linear-gradient(currentcolor 0 0) 0 55% / 100% 0.62em
+				no-repeat;
+		}
+
+		&[data-stopped] {
+			opacity: 0.16;
+			animation: none;
+		}
+	}
+}
+
+@keyframes pulse {
+	from {
+		opacity: 0.22;
+	}
+	to {
+		opacity: 0.1;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	loading-text.class[data-loading="bars"] {
+		opacity: 0.16;
+		animation: none;
+	}
+}

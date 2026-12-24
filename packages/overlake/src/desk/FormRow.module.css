@@ -32,17 +32,25 @@ form-row.class {
 		text-overflow: ellipsis;
 	}
 
-	&[data-wrong] > span {
-		color: var(--color-error);
+	/* The row is what is wrong, so all of it is tinted. */
+	&[data-wrong] {
+		background-image: linear-gradient(
+			var(--color-danger-faint),
+			var(--color-danger-faint)
+		);
+
+		> span {
+			color: color-mix(in oklab, var(--fg-color) 10%, var(--color-error));
+		}
 	}
 
 	&:hover {
-		background: color-mix(in srgb, var(--bg-soft-1) 55%, transparent);
+		background-color: color-mix(in srgb, var(--bg-soft-1) 55%, transparent);
 	}
 
 	/* Where the keys are: the same band and bar as the cursor row of a list. */
 	&:focus-within {
-		background: var(--bg-soft-1);
+		background-color: var(--bg-soft-1);
 		box-shadow: inset var(--stroke) 0 0 var(--color-accent);
 
 		> small {
@@ -54,7 +62,7 @@ form-row.class {
 		}
 
 		&[data-wrong] > span {
-			color: var(--color-error);
+			color: color-mix(in oklab, var(--fg-color) 40%, var(--color-error));
 		}
 	}
 }

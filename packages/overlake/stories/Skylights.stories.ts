@@ -12,6 +12,7 @@ import {
 	Horizon,
 	LandFromTheEdge,
 	LockScreen,
+	LogoOnTheGlass,
 	MailAtWork,
 	PeopleAsSigils,
 	QuestionAboutASheet,
@@ -42,6 +43,7 @@ export const SigilsInACorner = stage(SigilsInTheCorner)
 export const SigilOnALockScreen = stage(LockScreen)
 export const TypeOnGlass = stage(TypeOnTheSky)
 export const SigilArriving = stage(Arriving)
+export const OverlakeLogo = stage(LogoOnTheGlass)
 export const SigilOnAQuestion = stage(QuestionAboutASheet)
 export const SigilFinishes = stage(SealFinishes)
 export const CrossesInADay = stage(DayInParts)

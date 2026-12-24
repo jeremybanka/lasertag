@@ -80,7 +80,7 @@ export function Ridership(): SpaElement {
 			id: `stop-reading`,
 			label: `stop reading`,
 			group: `chart`,
-			keys: [`Escape`],
+			role: `back`,
 			off: getReading() === undefined && `nothing is being read`,
 			run: () => {
 				setReading(undefined)
@@ -104,7 +104,7 @@ export function Ridership(): SpaElement {
 			group: `range`,
 			keys: [`r`],
 			icon: `redo`,
-			off: getStanding() !== `failed` && `the report is here`,
+			off: getStanding() !== `failed` && `it has loaded`,
 			run: askAgain,
 		},
 		{
@@ -129,8 +129,7 @@ export function Ridership(): SpaElement {
 			{getRiding() === undefined ? null : (
 				<span>{getRiding()?.toLocaleString(`en-GB`)} riding now</span>
 			)}
-			{getStanding() === `asked` ? <span>one moment</span> : null}
-			{getStanding() === `failed` ? <b>no answer</b> : null}
+			{getStanding() === `failed` ? <b>could not load</b> : null}
 		</>
 	)
 

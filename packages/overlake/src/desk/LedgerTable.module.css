@@ -72,13 +72,21 @@ ledger-table.class {
 					font-weight: var(--font-strong-small);
 				}
 
-				&[data-tone="warn"] {
-					color: var(--color-warning);
+				&[data-tone="pest"] {
+					color: color-mix(
+						in oklab,
+						var(--fg-color) var(--signal-ink, 10%),
+						var(--color-pest)
+					);
 					font-weight: var(--font-strong-small);
 				}
 
 				&[data-tone="error"] {
-					color: var(--color-error);
+					color: color-mix(
+						in oklab,
+						var(--fg-color) var(--signal-ink, 10%),
+						var(--color-error)
+					);
 					font-weight: var(--font-strong-small);
 				}
 
@@ -107,9 +115,26 @@ ledger-table.class {
 				min-height: 0;
 			}
 
+			/* What has a danger or a pest is tinted with it, and danger wins. */
+			&[data-tint="pest"] {
+				background-image: linear-gradient(
+					var(--color-pest-faint),
+					var(--color-pest-faint)
+				);
+			}
+
+			&[data-tint="danger"] {
+				background-image: linear-gradient(
+					var(--color-danger-faint),
+					var(--color-danger-faint)
+				);
+			}
+
 			&[data-cursor] {
 				--ink: var(--fg-color);
-				background: var(--bg-soft-1);
+				/* Red and yellow are for the page. On a darker ground they need more ink. */
+				--signal-ink: 40%;
+				background-color: var(--bg-soft-1);
 				box-shadow: inset var(--stroke) 0 0 var(--color-accent);
 			}
 
@@ -120,7 +145,8 @@ ledger-table.class {
 
 			&[aria-selected="true"] {
 				--ink: var(--fg-color);
-				background: color-mix(
+				--signal-ink: 50%;
+				background-color: color-mix(
 					in oklab,
 					var(--color-accent) 20%,
 					var(--bg-color)

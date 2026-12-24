@@ -1,0 +1,45 @@
+phone-sketch.class {
+	display: flex;
+	position: relative;
+	flex-direction: column;
+	align-self: center;
+	width: calc(420 * var(--rpx));
+	height: calc(640 * var(--rpx));
+	overflow: hidden;
+	background: var(--bg-color);
+	zoom: 0.62;
+
+	> phone-page {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		gap: var(--space-1);
+		min-height: 0;
+		padding: var(--space-1) var(--space-2);
+		overflow: hidden;
+	}
+
+	> phone-foot {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: var(--space-2);
+		min-height: var(--touch-target);
+		padding: 0 var(--space-2);
+		background: var(--bg-soft-2);
+	}
+
+	> phone-over {
+		display: flex;
+		position: absolute;
+		inset: auto 0 0;
+		flex-direction: column;
+		gap: var(--space-1);
+		padding: var(--space-2);
+		background: var(--bg-soft-2);
+
+		&[data-covers="all"] {
+			top: 0;
+		}
+	}
+}

@@ -33,7 +33,15 @@ import {
 	inkOf,
 } from "./accents.ts"
 import type { Grade } from "./cast.ts"
-import { cast, castSignal, gradeOf } from "./cast.ts"
+import {
+	cast,
+	castSignal,
+	gradeOf,
+	SIGNALS,
+	pestBeside,
+	PESTS,
+	tintOf,
+} from "./cast.ts"
 import {
 	blend,
 	chromaOf,
@@ -294,16 +302,44 @@ function castTokens(name: string, page: string): string[] {
 	)
 }
 
+const ERROR_IS_DANGER = `--color-error: var(--color-danger);`
+
 /**
- * Error, warning and success: red, orange and green in this sky's light (see
- * `castSignal`), and then as near that as reads on this page as text does.
+ * Danger, pest and success in this sky's light (see `SIGNALS` and
+ * `castSignal`), and then as near that as reads on this page as text does. An
+ * error is a kind of danger, so it has the same color under its own name. Of
+ * the pests, `accents.css` picks the one that stands clear of the accent.
+ *
+ * The tints are faint and see-through, to lay over whatever is in danger or
+ * has the pest, on whatever ground that has. They shade a light page and
+ * light a dark one (see `tintOf`).
  */
 function signalTokens(name: string, page: string): string[] {
 	const grade = gradeNamed(name)
-	return ([`error`, `warning`, `success`] as const).map((signal, at) => {
-		const hue = ([`red`, `orange`, `green`] as const)[at] ?? `red`
-		return `--color-${signal}: ${legible(castSignal(table.true[hue].hex, grade), page, TEXT_CONTRAST)};`
-	})
+	const read = (hex: string): string =>
+		legible(castSignal(hex, grade), page, TEXT_CONTRAST)
+	const tint = (hex: string): string => {
+		const layer = tintOf(castSignal(hex, grade), page)
+		const [r, g, b] = [1, 3, 5].map((at) =>
+			Number.parseInt(layer.hex.slice(at, at + 2), 16),
+		)
+		const share = (layer.alpha * 100).toFixed(2)
+		return `rgb(${r} ${g} ${b} / ${share}%)`
+	}
+	return [
+		...Object.entries(SIGNALS).map(
+			([signal, hex]) => `--color-${signal}: ${read(hex)};`,
+		),
+		ERROR_IS_DANGER,
+		...Object.entries(PESTS).map(
+			([pest, hex]) => `--pest-${pest}: ${read(hex)};`,
+		),
+		`--color-danger-faint: ${tint(SIGNALS.danger)};`,
+		`--color-pest-faint: ${tint(SIGNALS.pest)};`,
+		...Object.entries(PESTS).map(
+			([pest, hex]) => `--pest-${pest}-faint: ${tint(hex)};`,
+		),
+	]
 }
 
 /**
@@ -436,9 +472,12 @@ function skyFade(): string[] {
 	const colors = paletteTokens(PALETTES[DEFAULT_SKY.dark], DEFAULT_SKY.dark)
 		.map((token) => /^(--[\w-]+): (.+);$/.exec(token))
 		.filter((match): match is RegExpExecArray => match !== null)
+		// One that is another by a second name follows it, already fading.
+		.filter((match) => !/^var\(--[\w-]+\)$/.test(match[2] as string))
 		.map((match) => match[1] as string)
-		// An accent fades as `--color-accent` does, once it has been picked.
-		.filter((name) => !/^--(accent|grain|seal)-/.test(name))
+		// An accent fades as `--color-accent` does, once it has been picked, and
+		// a pest as `--color-pest` does.
+		.filter((name) => !/^--(accent|grain|seal|pest)-/.test(name))
 	const lines: string[] = []
 	for (const name of colors) {
 		lines.push(
@@ -504,11 +543,16 @@ function defaultSky(): string[] {
 function palettesCss(): string {
 	const lines: string[] = [
 		HEADER,
-		`/* Error, warning and success where no palette is set. Each palette has its own. */`,
+		`/* Danger, pest and success where no palette is set. Each palette has its own. */`,
 		`:root {`,
-		`\t--color-error: var(--chroma-red);`,
-		`\t--color-warning: var(--chroma-orange);`,
-		`\t--color-success: var(--chroma-green);`,
+		`\t--color-danger: ${SIGNALS.danger};`,
+		`\t--color-pest: ${SIGNALS.pest};`,
+		`\t--color-success: ${SIGNALS.success};`,
+		`\t${ERROR_IS_DANGER}`,
+		...Object.entries(PESTS).map(([pest, hex]) => `\t--pest-${pest}: ${hex};`),
+		`\t--color-danger-faint: transparent;`,
+		`\t--color-pest-faint: transparent;`,
+		...Object.keys(PESTS).map((pest) => `\t--pest-${pest}-faint: transparent;`),
 		`}`,
 		``,
 	]
@@ -547,6 +591,8 @@ function accentsCss(): string {
 			`\t--color-on-accent: var(--bg-color);`,
 			`\t--color-fill: var(--accent-${name}-fill);`,
 			`\t--color-on-fill: var(${inks[inkOf(name)]});`,
+			`\t--color-pest: var(--pest-${pestBeside(name)});`,
+			`\t--color-pest-faint: var(--pest-${pestBeside(name)}-faint);`,
 			`}`,
 			``,
 		)

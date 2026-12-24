@@ -266,7 +266,8 @@ to go to are outlined, as buttons are, and the one the list is at is filled.
 with the clock at its right. The signal, network, Wi-Fi and battery stay out
 of sight until it is tapped, then slide in for eight seconds; `pinned` keeps
 them out. With `progress` it is also the progress indicator, a line of
-text with the five dots, or a thin bar for a known share, along its top. It
+text with a small mark turning beside it, or a thin bar for a known share
+along its top. It
 keeps the local time itself unless it is given a `time`.
 
 `PivotView` takes `locked` to hold it on the item it is showing, as a pivot
@@ -297,7 +298,7 @@ and whichever the pointer or the arrow keys reach. Its numbers button
 shows every figure as a `DataTable`. Up to five series take their own
 colors, the same five in the same order every time, checked for color-blind
 separation and contrast on the dark pages and the grey light ones; red,
-orange and green are kept for error, warning and success.
+orange and green are left out, being danger, near to a pest, and success.
 
 ## What is in it
 
@@ -307,12 +308,12 @@ orange and green are kept for error, warning and success.
 | Tiles                            | `StartTile`, `LiveTile`, `TileGrid`                                                                                                                                                                                                                                                               |
 | Navigation                       | `TurnstileView`, `FeatherGroup`, `PivotView`, `PanoramaView`, `PanoramaItem`, `AppBar`, `StatusBar`                                                                                                                                                                                               |
 | Controls                         | `PushButton`, `IconButton`, `LinkButton`, `TextBox`, `AutoCompleteBox`, `CheckBox`, `RadioButton`, `ToggleSwitch`, `RangeSlider`, `StarRating`, `ListPicker`, `DatePicker`, `TimePicker`, `TimeSpanPicker`, `RecurringDaysPicker`, `LoopingSelector`, `AccentPicker`, `PickerField`, `PickerPage` |
-| Feedback                         | `ProgressBar`, `MessageBox`, `ToastBanner`, `ContextMenu`                                                                                                                                                                                                                                         |
+| Feedback                         | `ProgressBar`, `LoadingBand`, `LoadingMark`, `ReconnectMark`, `LoadingText`, `MessageBox`, `ToastBanner`, `ContextMenu`                                                                                                                                                                           |
 | Lists                            | `ListRow`, `LongList`, `MultiselectList`, `GroupHeader`, `ExpanderView`, `CountBadge`, `ContactAvatar`                                                                                                                                                                                            |
 | Data                             | `DataTable`, `DataChart`                                                                                                                                                                                                                                                                          |
 | An application (`overlake/desk`) | `DeskFrame`, `FrameColumn`, `LedgerTable`, `RecordSheet`, `FilterLine`, `SigilName`                                                                                                                                                                                                               |
 | Desk (`overlake/desk`)           | `DeskWorld`, `FormSheet`, `FormColumn`, `FormRow`, `FormPair`, `FormButton`, `FormCheck`, `FormChoice`, `FormDate`, `FormField`, `FormNumber`, `FormPicker`, `FormSlider`, `FormSwitch`, `DeskFold`, `DeskMessage`, `JumpList`, `HintPlate`, `KeyFan`                                             |
-| Experimental                     | `NoiseGrain`, `PageGround`, `SkyPicture`, `SkyWindow`, `SkyLight`, `ContourBackdrop`, `SigilMark`, `CrossMarks`                                                                                                                                                                                   |
+| Experimental                     | `NoiseGrain`, `PageGround`, `SkyPicture`, `SkyWindow`, `SkyLight`, `ContourBackdrop`, `SigilMark`, `SigilAlias`, `CrossMarks`                                                                                                                                                                     |
 
 ## Bundle size
 
@@ -326,16 +327,16 @@ Sizes are exact minified and level-9 gzip JavaScript byte counts. Declarations, 
 
 | Import                 | Minified JS |  Gzip JS |
 | ---------------------- | ----------: | -------: |
-| `overlake`             |   165,420 B | 62,590 B |
-| `overlake/desk`        |   163,229 B | 63,365 B |
-| `overlake/foundations` |    24,129 B |  9,132 B |
+| `overlake`             |   183,074 B | 70,080 B |
+| `overlake/desk`        |   176,341 B | 68,918 B |
+| `overlake/foundations` |    24,145 B |  9,137 B |
 
 ### Usage examples
 
 | Recipe       | Entry                       | Minified JS |  Gzip JS |
 | ------------ | --------------------------- | ----------: | -------: |
-| start screen | `examples/start-screen.tsx` |    76,778 B | 30,987 B |
-| a desk       | `examples/music-desk.tsx`   |   114,753 B | 46,100 B |
+| start screen | `examples/start-screen.tsx` |    85,096 B | 34,324 B |
+| a desk       | `examples/music-desk.tsx`   |   122,319 B | 49,264 B |
 
 Report maintained with [tonnage](https://github.com/jeremybanka/tonnage).
 
@@ -367,8 +368,9 @@ shape.
 | Dropdown Menu, Context Menu | `ContextMenu`                                | `trigger="press"` for a dropdown                       |
 | Menubar, Sheet, Drawer      | `AppBar`                                     | four icons and a menu                                  |
 | Accordion, Collapsible      | `ExpanderView`                               |                                                        |
-| Progress, Spinner, Skeleton | `ProgressBar`                                | five dots when the length is unknown                   |
-| Avatar                      | `ContactAvatar`                              | square; a picture, or the sign for the name            |
+| Progress, Spinner           | `ProgressBar`, `LoadingMark`, `LoadingBand`  | each has a resting state, still and grey               |
+| Skeleton                    | `LoadingText`                                | the fallback itself, faint or as bars                  |
+| Avatar                      | `ContactAvatar`                              | square; a picture, or the sigil for the name           |
 | Badge                       | `CountBadge`                                 |                                                        |
 | Item                        | `ListRow`                                    | a line or two of large type, with art beside it        |
 | Scroll Area                 | `LongList`, `ListRow`                        | pinned headers, and a jump list from any of them       |
@@ -406,7 +408,7 @@ The controls Metro is known for, and where each one is here.
 | Lockable pivot                        | `PivotView` with `locked`                     |
 | Long list with a jump list            | `LongList`                                    |
 | Multiselect list                      | `MultiselectList`                             |
-| Indeterminate progress, the five dots | `ProgressBar`                                 |
+| Indeterminate progress                | `ProgressBar`, as five crosses                |
 | Text box with a hint, count or action | `TextBox`                                     |
 | Rating                                | `StarRating`                                  |
 | Recurring days picker                 | `RecurringDaysPicker`                         |
@@ -467,6 +469,10 @@ pairs of tokens carry what "accent" used to do alone:
   the page, 1.15, 1.3 and 1.5 to 1, the same in every palette. A wash steps toward the tile's lightness where it can
   reach that without turning white, and away otherwise. The generator fails
   if second-line text would fall under 4.5 to 1 on the strongest.
+- `--color-danger-faint` and `--color-pest-faint`: the same two colors, see-through, to lay over
+  the row, card or field that has the danger or the pest, on whatever ground it has already. Each
+  is multiplied into a light page, and only darkens it, or screened onto a dark one, and only lightens it. It takes a light page 2.6 hundredths of Oklab from itself and a dark one 4.8, since a step is harder to see there. The sum is worked out beforehand, so lay it on as it is, with no blend mode. Where a thing has
+  both, danger wins. Red or yellow type on one is mixed with a tenth of the ink.
 - `--grain-step`, `--grain-glass-step` and `--grain-tile-step`: how much
   noise `NoiseGrain` (experimental) puts on the page, on glass and on a tile.
   It adds one half of the noise and takes away the other, so a surface gets
@@ -475,10 +481,10 @@ pairs of tokens carry what "accent" used to do alone:
   pages and 2.8 on dark ones, where it is harder to see, 2.6 on glass and 2.2
   on tiles. Grain belongs to a surface, so each `NoiseGrain` has its own. A
   `StartTile` carries one, which `data-grain="off"` on any element around it
-  cleans, and which steps aside for the glass's own where the tile is a window.
+  cleans, and which steps aside for the glass's own where the tile is a skylight.
   Grounds carry grain and marks do not. A ground is something else lies on:
   the page, a sheet, glass, a tile, a field, a popup, a bar. A mark is what
-  lies there: type, an icon, a sign, a cross, a picture, the fill of a button
+  lies there: type, an icon, a sigil, a cross, a picture, the fill of a button
   or a switch, a selection. So a text field and a context menu are grained,
   and the words in them are not.
   The page is the application's, so its grain is asked for: `PageGround`
@@ -509,8 +515,8 @@ can have:
   rubedo pink, from the full moon on. There are four colors and no drift
   between them.
 - **none**, which leaves it to the sky's own tile color.
-- **one of eleven hues**: the Colorclock's but for red, which is what an error
-  is. Pink, the hue nearest it, is turned toward magenta and has its color
+- **one of eleven hues**: the Colorclock's but for red, which means
+  danger. Pink, the hue nearest it, is turned toward magenta and has its color
   held down, so that it is never taken for one.
 
 `followTheSky()` puts it on the page with the sky. `followTheAccent()` does it
@@ -658,11 +664,11 @@ clear and wherever cloud parts, cloud that is solid only where it is thick and
 frays into wisps at its edges, lit from the sun's side, with cirrus streaking
 high above it, rain falling gently beyond the glass while water on it gathers
 into beads and runs down in drops, and snow falling in three layers. It shows
-through windows, the surfaces that stand forward, and never behind a page. It
+through skylights, the surfaces that stand forward, and never behind a page. It
 reads the sky from the nearest `data-palette`, so on a page `followTheSky`
 keeps it follows along, and it takes the new weather when the palette changes.
 
-The preview and every window use one WebGL 2 weather renderer. It
+The preview and every skylight use one WebGL 2 weather renderer. It
 interpolates cloud layers, simulates water moving on glass and draws snow
 and frost. A final pass maps the completed image into the page's three
 washes when text needs a quiet surface. It draws up to 30 frames a second
@@ -670,7 +676,7 @@ after interaction and drops to 15 for rain or 12 otherwise after five
 seconds. Rain keeps its resolution. Hidden pages and offscreen canvases
 suspend drawing. Reduced motion holds a still frame. Without WebGL 2
 the underlying palette remains visible.
-`paintSky(canvas, { scene })` is the same renderer without a window.
+`paintSky(canvas, { scene })` is the same renderer without a skylight.
 
 #### Pictures
 
@@ -697,14 +703,20 @@ shared with your page
 is shown as it was taken. Use a plain `img` where the exact colors matter, as
 they do for something on sale, or for a picture that moves.
 
-#### Windows onto the sky (experimental)
+#### Skylights (experimental)
+
+A skylight is an opening onto the sky. There are two components: `SkyWindow`
+is the ground of a surface that stands forward, and `SkyLight`, below, is the
+page's own.
 
 The surfaces that stand forward carry a `SkyWindow`: the tiles (`StartTile`,
 both faces of `LiveTile`), the
 `AppBar`, a picker's sheet, the `MessageBox`, and a
 `PushButton` while a mouse is on it. The weather shows through them and the page
 between them stays plain. `data-sky-windows="off"` on an element, the root
-included, closes the ones inside it. The desk carries them in the
+included, closes the ones inside it. `data-sky-windows="still"` holds them at
+one frame of the weather, drawn once, for a page with many skylights or with
+several skies: a sky that moves costs a renderer for each palette in view. The desk carries them in the
 same places: the bar and the palette, the head of the calendar, the
 list popover, the letters of the jump grid, the question and the foot of a
 form.
@@ -712,12 +724,12 @@ form.
 A surface that should show the sky only in part sets `--sky-window-inset`,
 as the desktop question does to stay clear over the row it is about.
 
-Every window in a palette scope looks onto the same sky, so
+Every skylight in a palette scope looks onto the same sky, so
 the weather runs on unbroken from a tile to the bar under it. The sky is
 drawn into a canvas the size of the window that is never shown, and each
-window copies the part of it that lies behind it. That reaches surfaces a
+skylight copies the part of it that lies behind it. That reaches surfaces a
 mask on the page cannot, such as a dialog in the top layer, and it is drawn
-only while some window is in view.
+only while some skylight is in view.
 
 It comes in four depths. All of them are the sky in its own colors, and three
 hold its light to where their text can be read: under a ceiling for light
@@ -734,19 +746,19 @@ sunset. A `SkyWindow` names one with `depth`:
   the ink, so the sky stays as bright as it is outside; under white text it
   would have to be so dark that its clouds were lost. A tile's color comes
   from `--sky-window-tile` and `--sky-window-on-tile`, which the scope sets.
-  On a dark page the text is the tile's own, and the window also keeps
+  On a dark page the text is the tile's own, and the skylight also keeps
   the darkest sky a mild 1.5 to 1 from the page, so a tile is still a tile
   on a clear night.
 - `deep` is the weather as it is. Keep text off that opening.
 
 Water on the glass is out of focus at every depth, as the sky behind it is.
 
-The grain belongs to the glass, not to the sky: each window has its own,
+The grain belongs to the glass, not to the sky: each skylight has its own,
 which moves with it while the sky beyond stays put. `data-grain="off"` cleans
-it. Storybook's "Sky shows" toolbar picks windows, the sky behind the whole
+it. Storybook's "Sky shows" toolbar picks skylights, the sky behind the whole
 page, or neither.
 
-#### Skylights (experimental)
+#### A page's own skylight (experimental)
 
 `SkyLight` cuts one plain opening in the flat ground of a screen. `x` and `y`
 are where it starts and ends, in shares of the screen, so
@@ -767,7 +779,7 @@ under it. `relief={reliefToward("corner")}` raises the land only toward the
 far edges, `hill` raises it under the pointer, and `form` draws it as `lines`
 or `ticks`.
 
-It is the ink, faintly, and it belongs on flat ground, not in a window. One
+It is the ink, faintly, and it belongs on flat ground, not in a skylight. One
 texture to a screen, with or without a skylight. Skylights in Storybook shows the
 combinations that work.
 
@@ -775,19 +787,30 @@ combinations that work.
 
 `PixelIcon` is for a mark in a margin or beside a word, where a `MetroIcon`
 would be a blur: seven cells by seven, melted together at the corners as a
-sigil is. There is an `error`, a `warning`, a `success` and a `presence`. It
+sigil is. There is an `error`, a `pest`, a `success` and a `presence`. It
 takes the color of the text around it, and is seven pixels square: a cell is one
 pixel, or whatever `--pixel` says.
 
 #### Sigils (experimental)
 
-`SigilMark` draws a square sign from a name: `<SigilMark name="sheet 14" />`
-is always the same one. It is a picture of an id, for telling documents,
-devices, days and people without photos apart at a glance. It means nothing,
-so it is never an application's icon or a button's. A name is drawn one way,
-on eleven cells, at every size and in every component, so that a sign learned
+`SigilMark` draws a sigil, a square mark, from a name:
+`<SigilMark name="sheet 14" />` is always the same one. Capitals do not count,
+and any number of spaces is one, so `John  SMITH` is drawn from `john smith`;
+`condensedName` says what a name comes to. It is a picture of an
+id, for telling documents and people without photos apart at a glance. It is
+not for places, devices or days. It means nothing, so it is never an
+application's icon or a button's. A name is drawn one way,
+on eleven cells, at every size and in every component, so that a sigil learned
 in a list is known on a page. Two people can still share one, though rarely,
 so it proves nothing either. In a list give it 22 pixels, which is two to a cell.
+
+A sigil is its name, and nothing else is behind it. Someone may still have it
+drawn from an alias, their own or one a friend gave them: `SigilName`,
+`ContactAvatar` and a desk list's rows take an `alias` beside the name, and
+for `SigilMark` or a tile's `sign` give the alias as the name. When a name is
+saved over, `renamed(person, name)` keeps the old one as the alias, so nobody
+loses the sigil they look for. `SigilAlias`, beside the field, says so and
+offers the new one. Drop the alias in its `onAccept`.
 
 For a reversible mark, supply `uuid` or binary `bits` to `SigilMark` instead
 of a name. These encode public identifiers. Anyone with the intact grid
@@ -804,27 +827,36 @@ For example 32 bits fit 15 × 15, while a complete UUID fits 31 × 31.
 the binary string. The decoder expects intact cells and offers no error
 correction or authentication. A scaled preview may lose details.
 
-Each name-based sign is folded into one eighth of its square, so it
-is the same in every mirror and no pinwheel can come up. Signs with empty
+Each sigil of a name is folded into one eighth of its square, so it
+is the same in every mirror and no pinwheel can come up. Sigils with empty
 corners are passed over, as four flared arms by themselves are somebody
-else's medal, and so are signs closed all the way round.
+else's medal, and so are those closed all the way round.
 
 `look` is `ink` on the page, in the accent color. `hue` gives it one of the
 colorclock's twelve instead: the color a person chose, or one chosen for a
 document. Each sky casts that hue, as `--cast-red` and the rest, so it stays
 legible on every page; at night a blue one goes grey, since there is no blue
-at night. Over a window start with `ground`: it wipes the
+at night. Over a skylight start with `ground`: it wipes the
 grain off and takes the glass one even step darker, the same on every sky,
 with a fine edge. It softens by itself as it gets bigger, so a large one and
 a small one match. `polished` is cut into the glass and tinted with the page's
 own color. `frosted` stands on the glass, soft and grained, with light along
-its top and shadow along its foot; it is for small signs. Keep one small in a corner
-of the window, or a few close together; centered and large is for a screen
+its top and shadow along its foot; it is for small ones. Keep one small in a corner
+of the skylight, or a few close together; centered and large is for a screen
 with nothing else on it, such as a lock screen. `arriving` is for waiting:
-the sign fills in from the middle, rests and goes.
+a drop of ink lands in the middle, runs out along the strokes and draws in to
+the sigil, which rests, loosens and runs back. When the wait is over it flows
+on from wherever it is until it is whole.
+
+`melts` is for a sigil whose own name changes in front of someone, as
+`SigilName` has it beside a field. It runs together and draws out into the new
+one in just under a second, and what the two have in common stays where it is. It
+can be turned to another name halfway. Leave it off in a list, where a row is
+given another person and nothing should move. `pattern` draws cells that have no
+name behind them, for a logo.
 
 `ContactAvatar` uses one for a person without a picture, and takes their
-`hue`. `StartTile` takes `sign`, a name: with no picture the sign is the
+`hue`. `StartTile` takes `sign`, a name: with no picture the sigil is the
 tile's face, half the tile across in its upper-right corner, and over a
 picture it is tiny and white in the same corner.
 
@@ -834,7 +866,7 @@ picture it is tiny and white in the same corner.
 out. It marks the nearest positioned ancestor: `columns={3} rows={3}` stands
 at the corners of four equal parts, and `columns={2} rows={1}` at the two ends
 of a band. `pitch={64}` makes a field instead, that many pixels apart, for a
-window onto the sky; give it `look="frosted"`. They are decoration, so spacing
+skylight; give it `look="frosted"`. They are decoration, so spacing
 has to show the same grouping without them.
 
 ## Templates
@@ -1009,13 +1041,13 @@ How it behaves:
   - _On a canvas: at the pointer._ Hints sprung from the pointer are only for
     a target big enough to be inside of, where no edge is near enough to hang
     anything from and the pointer is the only thing that says which part is
-    meant. `DeskCanvas` is one: its keys act where the pointer is, and a rest
-    or a right-click springs their hints out there, from three o'clock
+    meant. The canvas in Storybook is one, under Desktop, Pointer Hints: its
+    keys act where the pointer is, and a rest or a right-click springs their hints out there, from three o'clock
     clockwise to six. They are type with no ground, lifted off the sheet by a
     second copy set off in the ground color; packed, with two pixels between
     one key and the next; below the pointer and to its right only, and never
-    more than three deep. Near an edge they do not turn around; `placeHints`
-    changes their shape instead, from a bow to a block, a row or a column,
+    more than three deep. `KeyFan` draws them, and `HintPlate` is each one.
+    Near an edge they do not turn around; `placeHints` changes their shape instead, from a bow to a block, a row or a column,
     and then cuts each hint down to its key.
 
 - **A wheel clicks and a trackpad carries.** One click of a mouse wheel is
@@ -1042,8 +1074,8 @@ How it behaves:
   then a segment of the bar, and that key does it. Holding Shift shows the
   ten pinned to Shift. On a phone the bar is undo, redo, zoom and the palette.
 
-- **Two keys back and on, two keys no and yes.** `q` and `e` go back and
-  on wherever there is a before and an after: a pivot, a month, a group of a
+- **Two keys left and right, two keys no and yes.** `q` and `e` go left and
+  right wherever there is a before and an after: a pivot, a month, a group of a
   list. Under them, `c` cancels and `v` confirms in every question. On the
   timetable the same two keys still duplicate and select a row, which is not
   yet settled.
@@ -1109,7 +1141,7 @@ How it behaves:
 
 ## What the evaluation found
 
-**It works.** The package exports 79 components, one CSS Module
+**It works.** The package exports 84 components, one CSS Module
 each, and `lasertag check` reports no dead CSS.
 
 What Lasertag made easier:

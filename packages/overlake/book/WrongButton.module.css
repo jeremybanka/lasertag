@@ -1,0 +1,23 @@
+wrong-button.class {
+	display: block;
+
+	> button {
+		appearance: none;
+		min-width: calc(108 * var(--rpx));
+		min-height: var(--control-height);
+		padding: 0 var(--space-1);
+		border: var(--stroke) solid var(--fg-color);
+		background: none;
+		color: var(--fg-color);
+		font-size: var(--font-size-medium-large);
+		font-weight: var(--font-strong-medium-large);
+	}
+
+	&[data-fault="round"] > button {
+		border-radius: 999px;
+	}
+
+	&[data-fault="grey"] > button:hover {
+		background: #9a9a9a;
+	}
+}

@@ -1,0 +1,39 @@
+board-sketch.class {
+	display: grid;
+	gap: var(--space-1);
+
+	> board-columns {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: var(--space-half);
+		min-height: 8rem;
+
+		> section {
+			display: grid;
+			align-content: start;
+			gap: var(--space-1);
+			padding: var(--space-1);
+			background: var(--bg-color);
+
+			> strong {
+				font-weight: var(--font-strong-normal);
+			}
+
+			> board-card {
+				display: block;
+				position: relative;
+				z-index: 1;
+				padding: var(--space-1);
+				background: var(--bg-soft-3);
+				line-height: 1.2;
+				-webkit-user-select: none;
+				user-select: none;
+			}
+		}
+	}
+
+	&[data-movable] > board-columns > section > board-card {
+		cursor: grab;
+		touch-action: none;
+	}
+}

@@ -1,6 +1,7 @@
 import type { DitherPattern } from "./dither.ts"
 import { ditherPath } from "./dither.ts"
 import { clamp, hash, noise, smooth } from "./random.ts"
+import { condensedName } from "./sigil-alias.ts"
 
 /**
  * Sigils: square signs, drawn by diffusion, somewhere between a wheel cut
@@ -29,8 +30,6 @@ export type SigilOptions = {
 	cells?: number | undefined
 	/** 0: cut with a knife. 1: spilled. */
 	ink?: number | undefined
-	/** How much of it has arrived, 0 to 1. */
-	arrived?: number | undefined
 }
 
 const BAYER = [
@@ -171,7 +170,6 @@ function fill(options: SigilOptions, seed: number): DitherPattern {
 	// A stroke is whole cells wide, so a straight one has straight edges.
 	const stroke = Math.max(1, Math.round(cells / 13)) / half
 	const field = compose(family, seed, ink, stroke)
-	const arrived = options.arrived ?? 1
 
 	// One eighth of the square, `a` cells out and `b` off the nearer axis.
 	const order = (a: number, b: number) =>
@@ -212,9 +210,7 @@ function fill(options: SigilOptions, seed: number): DitherPattern {
 		for (let i = -half; i <= half; i++) {
 			const a = Math.max(Math.abs(i), Math.abs(j))
 			const b = Math.min(Math.abs(i), Math.abs(j))
-			// It arrives from the middle outward, in the dither's own order.
-			const here = clamp(arrived * 2.2 - (a / half) * 1.1)
-			row.push((worn[a]?.[b] ?? 0) * here > order(a, b))
+			row.push((worn[a]?.[b] ?? 0) > order(a, b))
 		}
 		rows.push(row)
 	}
@@ -243,6 +239,15 @@ function corners({ cells }: DitherPattern): number {
 const rim = ({ cells }: DitherPattern) =>
 	(cells[0] ?? []).filter(Boolean).length / cells.length
 
+/**
+ * How far a sigil is from being one that is drawn: 0 if it is neither bare nor
+ * clotted, has something in its corners, and is not closed all the way round.
+ */
+export const offBalance = (pattern: DitherPattern): number =>
+	Math.max(0, Math.abs(share(pattern) - 0.42) - 0.13) +
+	Math.max(0, 0.3 - corners(pattern)) * 2 +
+	Math.max(0, rim(pattern) - 0.86)
+
 const settled = new Map<string, number>()
 
 /**
@@ -259,11 +264,8 @@ function settle(options: SigilOptions): number {
 	let best = { seed: options.seed, off: Number.POSITIVE_INFINITY }
 	for (let tries = 0; tries < 24; tries++) {
 		const seed = options.seed + tries * 1009
-		const pattern = fill({ ...options, arrived: 1 }, seed)
-		const off =
-			Math.max(0, Math.abs(share(pattern) - 0.42) - 0.13) +
-			Math.max(0, 0.3 - corners(pattern)) * 2 +
-			Math.max(0, rim(pattern) - 0.86)
+		const pattern = fill(options, seed)
+		const off = offBalance(pattern)
 		if (off < best.off) best = { seed, off }
 		if (off === 0) break
 	}
@@ -284,13 +286,14 @@ export function sigilPath(options: SigilOptions, size: number): string {
 }
 
 /**
- * The seed for a name, or an id: the same text is always the same sigil. Two
+ * The seed for a name, or an id: the same text is always the same sigil,
+ * whatever its capitals and however many spaces are in it. Two
  * names can share one, though rarely, so a sigil helps to tell things apart
  * and proves nothing.
  */
 export function sigilSeed(name: string): number {
 	let seed = 2166136261
-	for (const letter of name.normalize()) {
+	for (const letter of condensedName(name)) {
 		seed = Math.imul(seed ^ (letter.codePointAt(0) ?? 0), 16777619)
 	}
 	return seed >>> 0

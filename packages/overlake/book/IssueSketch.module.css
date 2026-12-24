@@ -1,0 +1,50 @@
+issue-sketch.class {
+	display: block;
+
+	> ol {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+
+		> li {
+			display: flex;
+			align-items: center;
+			gap: var(--space-1);
+			min-height: calc(34 * var(--rpx));
+			line-height: 1.2;
+
+			/* Three bars rising to the right, cut off after as many as it has. */
+			> i {
+				flex: none;
+				width: calc(14 * var(--rpx));
+				height: calc(12 * var(--rpx));
+				background:
+					linear-gradient(currentcolor 0 0) 0 100% / calc(4 * var(--rpx)) 40%
+					no-repeat,
+					linear-gradient(currentcolor 0 0) 50% 100% / calc(4 * var(--rpx)) 70%
+					no-repeat,
+					linear-gradient(currentcolor 0 0) 100% 100% / calc(4 * var(--rpx))
+					100% no-repeat;
+				clip-path: inset(0 calc((3 - var(--bars)) * 5 * var(--rpx)) 0 0);
+			}
+		}
+	}
+
+	&:not([data-loud]) > ol > li[data-urgent] {
+		margin-inline: calc(-8 * var(--rpx));
+		padding-inline: calc(8 * var(--rpx));
+		background: var(--color-danger-faint);
+	}
+
+	&:not([data-loud]) > ol > li[data-urgent] > i {
+		width: calc(12 * var(--rpx));
+		margin-right: calc(2 * var(--rpx));
+		background: var(--color-danger);
+	}
+
+	&[data-loud] > ol > li[data-urgent] {
+		color: var(--color-danger);
+		font-size: var(--font-size-medium-large);
+		font-weight: var(--font-strong-medium-large);
+	}
+}

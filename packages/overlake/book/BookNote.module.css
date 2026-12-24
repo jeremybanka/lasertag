@@ -1,0 +1,33 @@
+/* As a rule is set, but with no number in the margin: nobody argues with it. */
+book-note.class {
+	display: block;
+	padding-left: var(--book-margin);
+
+	@container (width < 60rem) {
+		padding-left: 0;
+	}
+
+	> section {
+		container-type: inline-size;
+
+		> h2 {
+			margin: 0 0 var(--space-2);
+			font-size: var(--font-size-extra-large);
+			font-weight: var(--font-weight-extra-large);
+			line-height: 1.15;
+		}
+
+		> p {
+			max-width: 36rem;
+			margin: 0 0 var(--space-1);
+			font-size: var(--font-size-medium);
+			font-weight: var(--font-weight-medium);
+			line-height: 1.45;
+		}
+
+		> note-drawing {
+			display: block;
+			margin-top: var(--space-3);
+		}
+	}
+}

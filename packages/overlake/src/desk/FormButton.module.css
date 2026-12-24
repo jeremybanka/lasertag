@@ -32,7 +32,7 @@ form-button.class {
 			font-weight: var(--font-weight-normal);
 		}
 
-		/* A window onto the sky, shut until the pointer is on the button. */
+		/* A skylight, shut until the pointer is on the button. */
 		> button-sky {
 			position: absolute;
 			inset: 0;

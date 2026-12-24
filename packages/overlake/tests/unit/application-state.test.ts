@@ -123,7 +123,7 @@ test(`days, times and counts are said as a list says them`, () => {
 	assert.equal(spokenDay(at(2025, 11, 2), now), `2 dec 2025`)
 	assert.equal(spokenAgo(now - 4 * 60_000, now), `4 min`)
 	assert.equal(spokenAgo(now - 3 * 3_600_000, now), `3 h`)
-	assert.equal(spokenAgo(now - 26 * 3_600_000, now), `yesterday`)
+	assert.equal(spokenAgo(now - 26 * 3_600_000, now), `1 day`)
 	assert.equal(spokenAgo(now - 72 * 3_600_000, now), `3 days`)
 	assert.equal(spokenCount(1, `issue`), `1 issue`)
 	assert.equal(spokenCount(0, `reply`, `replies`), `0 replies`)

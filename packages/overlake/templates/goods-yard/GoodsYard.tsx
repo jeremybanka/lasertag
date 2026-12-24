@@ -18,6 +18,7 @@ import { ReviewsBook } from "./ReviewsBook.tsx"
 import type { View } from "./state.ts"
 import {
 	customerList,
+	goodDraftsAtom,
 	goodList,
 	moveOrdersOn,
 	orderList,
@@ -26,6 +27,7 @@ import {
 	setOrderState,
 	setReviewState,
 	yardChoiceAtom,
+	yardDeeds,
 	yardFind,
 	yardViews,
 } from "./state.ts"
@@ -53,12 +55,14 @@ import {
  *   an order's state. Each acts on what is picked, or else on
  *   what is open, or the cursor's.
  * - / finds a record by its words.
+ * - z undoes what was last done in any of the books.
  */
 export function GoodsYard(): SpaElement {
 	const getView = useGetter(yardViews.view)
 	const getOrders = useGetter(ordersAtom)
 	const getChoice = useGetter(yardChoiceAtom)
 	const setChoice = useSetter(yardChoiceAtom)
+	const getDrafts = useGetter(goodDraftsAtom)
 	const books = {
 		orders: useRecords(orderList),
 		goods: useRecords(goodList),
@@ -111,6 +115,13 @@ export function GoodsYard(): SpaElement {
 		},
 	]
 	/** Those the view has not got say nothing: an order cannot be turned away. */
+	/** Goods with changes that wait to be kept: which, if they are few. */
+	const unkept = (): string => {
+		const drafts = getDrafts()
+		return drafts.length > 3
+			? spokenCount(drafts.length, `good`)
+			: drafts.map((draft) => draft.id).join(`, `)
+	}
 	const hints = (): BarHint[] =>
 		book().getPicked().length > 0
 			? [`forward`, `state`, `back`, `select`, `let-go`]
@@ -132,7 +143,7 @@ export function GoodsYard(): SpaElement {
 					: []
 		if (book().getPicked().length > 0) return [...moves, `let-go`]
 		if (book().getOpen() !== undefined) return [`close`, ...moves]
-		return [`find`]
+		return [`find`, `undo`]
 	}
 
 	const choice = (): BarChoice | undefined => {
@@ -158,7 +169,15 @@ export function GoodsYard(): SpaElement {
 			title="goods yard"
 			views={yardViews}
 			find={yardFind}
-			said={<span>{book().said()}</span>}
+			deeds={yardDeeds}
+			said={
+				<>
+					<span>{book().said()}</span>
+					{getView() === `goods` && getDrafts().length > 0 ? (
+						<span>{unkept()} not kept</span>
+					) : null}
+				</>
+			}
 			picked={book().getPicked().length}
 			commands={commands()}
 			hints={hints()}

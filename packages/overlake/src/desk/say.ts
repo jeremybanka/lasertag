@@ -37,11 +37,13 @@ export function spokenDay(at: number, now = Date.now()): string {
 	return Math.abs(days) < 300 ? day : `${day} ${date.getFullYear()}`
 }
 
-/** How long ago a moment was, as a list says it: `4 min`, `3 h`, `5 days`. */
+/**
+ * How long ago a moment was, as a list says it: `4 min`, `3 h`, `1 day`,
+ * `5 days`. In a sentence, "ago" goes after any of them.
+ */
 export function spokenAgo(at: number, now = Date.now()): string {
 	const ago = Math.max(0, now - at)
 	if (ago < HOUR) return `${Math.floor(ago / MINUTE)} min`
 	if (ago < DAY) return `${Math.floor(ago / HOUR)} h`
-	const days = Math.floor(ago / DAY)
-	return days === 1 ? `yesterday` : `${days} days`
+	return spokenCount(Math.floor(ago / DAY), `day`)
 }

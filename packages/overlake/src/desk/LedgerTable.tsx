@@ -6,8 +6,8 @@ import { drawRows, useRecords, useRow } from "./record-list.ts"
 import { rowWindow } from "./row-window.ts"
 import { useRowEvents } from "./row-events.ts"
 
-/** How a cell's figure reads: softer, stronger, or in a warning color. */
-type Tone = `error` | `soft` | `strong` | `warn`
+/** How a cell's figure reads: softer, stronger, in red, or in the yellow of a pest. */
+type Tone = `error` | `soft` | `strong` | `pest`
 
 /** One column of a ledger. */
 export type LedgerColumn<Row> = {
@@ -54,6 +54,9 @@ function widthsOf(columns: readonly { width: string }[]): string {
  * costs what one of sixty does; its columns are then of set widths, not
  * `max-content`, which would change as other rows are drawn.
  *
+ * A row with a cell whose `tone` is `error` or `pest` is faintly tinted with
+ * the same color, and `error` wins.
+ *
  * Where it has under 30rem of room, its `wide` columns give way.
  */
 export function LedgerTable<Row extends { id: string }>(
@@ -86,6 +89,12 @@ export function LedgerTable<Row extends { id: string }>(
 	const template = (): string => widthsOf(props.columns)
 	const narrow = (): string =>
 		widthsOf(props.columns.filter((column) => column.wide !== true))
+	/** A record has the danger or the pest that any of its cells has. */
+	const tintOf = (row: Row): `danger` | `pest` | undefined => {
+		const tones = props.columns.map((column) => column.tone?.(row))
+		if (tones.includes(`error`)) return `danger`
+		return tones.includes(`pest`) ? `pest` : undefined
+	}
 	/** One record. What it is shown as is its columns' to say. */
 	const LedgerRow = (own: { row: Row }): SpaElement => {
 		const state = props.list && useRow(props.list, own.row.id)
@@ -97,6 +106,7 @@ export function LedgerTable<Row extends { id: string }>(
 				aria-posinset={view?.placeOf(own.row.id)}
 				aria-setsize={view && rows().length}
 				data-id={own.row.id}
+				data-tint={tintOf(own.row)}
 				data-cursor={state?.isCursor() ? `` : undefined}
 				data-open={state?.isOpen() ? `` : undefined}
 			>

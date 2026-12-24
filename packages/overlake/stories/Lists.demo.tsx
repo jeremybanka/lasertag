@@ -21,6 +21,7 @@ import { PageGround } from "../src/PageGround.tsx"
 import { lastActionAtom } from "./demo-state.ts"
 import { Portrait } from "./people.tsx"
 import { FACES } from "./pictures.ts"
+import { SigilRename } from "./SigilRename.tsx"
 
 function contact(name: string, detail: string): () => Children {
 	return () => (
@@ -29,6 +30,15 @@ function contact(name: string, detail: string): () => Children {
 			secondary={detail}
 			leading={<Portrait name={name} />}
 		/>
+	)
+}
+
+/** Somebody has a new name, and is offered the sigil that goes with it. */
+export function NewName(): SpaElement {
+	return (
+		<demo-stack>
+			<SigilRename />
+		</demo-stack>
 	)
 }
 

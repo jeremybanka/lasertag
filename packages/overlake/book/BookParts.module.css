@@ -1,0 +1,36 @@
+book-parts.class {
+	display: block;
+
+	> ul {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: var(--space-3) var(--space-2);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+
+		@container (width < 52rem) {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+
+		> li {
+			line-height: 1.4;
+
+			> part-drawing {
+				display: flex;
+				align-items: flex-end;
+				height: 132px;
+				margin-bottom: var(--space-1);
+			}
+
+			> strong {
+				font-weight: var(--font-strong-normal);
+			}
+
+			> p {
+				margin: calc(4 * var(--rpx)) 0 0;
+				color: var(--fg-soft-1);
+			}
+		}
+	}
+}

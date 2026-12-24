@@ -1,0 +1,32 @@
+sky-panes.class {
+	display: flex;
+	gap: var(--tile-gap);
+	width: 100%;
+	height: 9rem;
+
+	> sky-pane {
+		display: flex;
+		position: relative;
+		flex: 1;
+		align-items: flex-end;
+		min-width: 0;
+		padding: var(--space-half) var(--space-1);
+		isolation: isolate;
+		background: var(--sky-window-tile, var(--color-tile));
+		color: var(--sky-window-on-tile, var(--color-on-tile));
+		font-size: var(--font-size-normal);
+	}
+
+	&[data-square] {
+		flex-wrap: wrap;
+		gap: 6px;
+		width: 132px;
+		height: 132px;
+
+		> sky-pane {
+			flex: none;
+			width: 63px;
+			height: 63px;
+		}
+	}
+}

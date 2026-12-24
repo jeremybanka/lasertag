@@ -8,9 +8,11 @@ import css from "./PostLetter.module.css"
 import {
 	markDone,
 	postChoosingAtom,
-	postReplyAtom,
+	postDraftsAtom,
+	postWritingAtom,
 	send,
 	toggleStar,
+	write,
 	writersAtom,
 } from "./state.ts"
 
@@ -21,16 +23,19 @@ import {
  * letter stays in view above it.
  */
 export function PostLetter(props: { letter: Letter }): SpaElement {
-	const getReply = useGetter(postReplyAtom)
-	const setReply = useSetter(postReplyAtom)
+	const getWriting = useGetter(postWritingAtom)
+	const setWriting = useSetter(postWritingAtom)
+	const getDrafts = useGetter(postDraftsAtom)
 	const getWriters = useGetter(writersAtom)
 	let field: HTMLTextAreaElement | null = null
-	onCommit(
-		() => getReply() !== undefined,
-		(writing) => {
-			if (writing) field?.focus()
-		},
-	)
+	const draft = (): string =>
+		getDrafts().find((each) => each.id === props.letter.id)?.text ?? ``
+	onCommit(getWriting, (writing) => {
+		if (!writing) return
+		field?.focus()
+		// Go on from the end of what was begun.
+		field?.setSelectionRange(field.value.length, field.value.length)
+	})
 	const role = (): string =>
 		getWriters().find((each) => each.name === props.letter.from)?.role ?? ``
 	return (
@@ -46,22 +51,22 @@ export function PostLetter(props: { letter: Letter }): SpaElement {
 					<p key={index}>{paragraph}</p>
 				))}
 			</article>
-			{getReply() === undefined ? null : (
+			{!getWriting() ? null : (
 				<label>
 					<span>answer</span>
 					<textarea
 						rows={5}
 						placeholder={`To ${props.letter.from.split(` `)[0]}…`}
-						value={getReply() ?? ``}
+						value={draft()}
 						ref={(element) => {
 							field = element
 						}}
 						onInput={(event) => {
-							setReply(event.currentTarget.value)
+							write(props.letter, event.currentTarget.value)
 						}}
 						onKeyDown={(event) => {
 							if (event.key === `Escape`) {
-								setReply(undefined)
+								setWriting(false)
 							} else if (
 								event.key === `Enter` &&
 								(event.metaKey || event.ctrlKey)
@@ -74,9 +79,13 @@ export function PostLetter(props: { letter: Letter }): SpaElement {
 				</label>
 			)}
 			<footer>
-				{getReply() === undefined ? (
-					<FormButton variant="accent" hint="r" onClick={() => setReply(``)}>
-						answer
+				{!getWriting() ? (
+					<FormButton
+						variant="accent"
+						hint="r"
+						onClick={() => setWriting(true)}
+					>
+						{draft() === `` ? `answer` : `keep writing`}
 					</FormButton>
 				) : (
 					<FormButton variant="accent" hint="ctrl ↵" onClick={send}>

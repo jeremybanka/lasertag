@@ -1,0 +1,5 @@
+/* As tall as the other figures. */
+tile-sample.class {
+	--tile-size: 132px;
+	display: block;
+}

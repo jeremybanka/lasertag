@@ -6,7 +6,7 @@ running under Templates in Storybook.
 | Template                           | Take it for                                                                    |
 | ---------------------------------- | ------------------------------------------------------------------------------ |
 | [Dispatch](dispatch/README.md)     | Records with a state, an owner and a priority. The plainest, and a good first. |
-| [Post room](post-room/README.md)   | Things that arrive and are dealt with one at a time, with undo.                |
+| [Post room](post-room/README.md)   | Things that arrive and are dealt with one at a time.                           |
 | [Goods yard](goods-yard/README.md) | Several kinds of record that refer to each other, in tables, with a form.      |
 | [Ridership](ridership/README.md)   | A report: figures, a chart, and lists that narrow it.                          |
 | [Signal box](signal-box/README.md) | A log that keeps arriving. The most ambitious.                                 |
@@ -80,7 +80,7 @@ of `state.ts` from your own source, and delete `sample.ts` and the README. TypeS
 then points at each place that still expects the old shape. It does not read the
 stylesheets or the words on the page: each README says where those are.
 
-## Four ideas to know
+## Five ideas to know
 
 **An atom holds the records, and a selector says which are in view.** Set the atom
 and the page follows. Nothing else has to be told.
@@ -127,9 +127,36 @@ and it has its key and its place in the palette.
   drawn, and the console says why. `title` has as many as it needs.
 - These keys mean one thing everywhere, and a command that takes one has to say so
   with its `role`: `w a s d`, `h j k l` and the arrows move, `q e` turn the view, `z`
-  undoes, `x` removes, `c` copies, `v` picks, and `` ` `` and `p` open the palette. The
-  figures are for whatever a person pins to them. `/` finds, and Enter and Escape open
-  and close. The rest are yours, but for those the template's own commands have.
+  undoes, Escape goes back, `x` removes, `c` copies, `v` picks, and `` ` `` and `p` open the palette. The
+  figures are for whatever a person pins to them. `/` finds, and Enter
+  opens. The rest are yours, but for those the template's own commands have.
+
+**`deedLog` is what has been done, so that it can be undone.** Name the atoms it
+keeps, give it to the frame as `deeds`, and change them inside `done`, in a
+transaction. `z` then undoes it, and the bar says what it was:
+
+```ts
+export const dispatchDeeds = deedLog({
+	key: `dispatch`,
+	group: `list`,
+	of: [issuesAtom],
+})
+
+const archiveTransaction = transaction<(ids: readonly string[]) => void>({
+	key: `archive`,
+	do: (tools, ids) => {
+		dispatchDeeds.done(tools, `${ids.length} archived`, () => {
+			tools.set(issuesAtom, (issues) =>
+				issues.filter((issue) => !ids.includes(issue.id)),
+			)
+		})
+	},
+})
+```
+
+What is changed anywhere else, as by your server, is not a person's to undo, and
+undoing leaves it alone. Something half written is best kept in an atom of its own,
+apart from whether the place to write it is open: then Escape loses nothing.
 
 ## Send changes home
 

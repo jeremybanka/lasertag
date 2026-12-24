@@ -215,7 +215,7 @@ demo-phone > demo-screen[data-over] {
 	position: relative;
 }
 
-/* A weather tile: a window onto the sky, in the page color with ink text. */
+/* A weather tile: a skylight, in the page color with ink text. */
 demo-window {
 	display: contents;
 	--color-tile: var(--bg-color);

@@ -23,6 +23,8 @@ export { SigilName } from "./SigilName.tsx"
 // Its state: what is in view, and what is being done there
 export type { Facet, Facets, Filters, SavedViews } from "./saved-views.ts"
 export { passing, savedViews } from "./saved-views.ts"
+export type { DeedLog } from "./deed-log.ts"
+export { deedLog } from "./deed-log.ts"
 export type { FindLine } from "./find-line.ts"
 export { finder, findLine } from "./find-line.ts"
 export type { Cursor, RecordList } from "./record-list.ts"

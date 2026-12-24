@@ -7,7 +7,7 @@ import { openSkyWindow, glassStrength } from "./sky-windows.ts"
 import css from "./SkyWindow.module.css"
 
 /**
- * A window onto the sky, for a surface that stands forward: a tile, the
+ * A skylight, for a surface that stands forward: a tile, the
  * application bar, a picker or a dialog. Experimental.
  *
  * Windows in a palette scope share one continuous sky,
@@ -17,7 +17,9 @@ import css from "./SkyWindow.module.css"
  *
  * Components build it into themselves, and it shows everywhere.
  * `data-sky-windows="off"` on an element turns every window inside it off,
- * and `data-sky-windows` further in turns them on again.
+ * and `data-sky-windows` further in turns them on again. In one that is
+ * `"still"` they hold a single frame, which costs next to nothing, for a page
+ * with a great many of them or with several skies.
  * Where it shows, a surface with a quiet window takes `--bg-sky` as its
  * ground and the ink as its text, read from `--sky-window-ground` and
  * `--sky-window-ink`, and a tile reads `--sky-window-tile` and

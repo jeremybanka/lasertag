@@ -1,3 +1,13 @@
+import { CARDS as SIXTEENTH } from "./rounds/16/cards.ts"
+import sixteenth from "./rounds/16/verdicts.json" with { type: "json" }
+import { CARDS as FIFTEENTH } from "./rounds/15/cards.ts"
+import fifteenth from "./rounds/15/verdicts.json" with { type: "json" }
+import { CARDS as FOURTEENTH } from "./rounds/14/cards.ts"
+import fourteenth from "./rounds/14/verdicts.json" with { type: "json" }
+import { CARDS as THIRTEENTH } from "./rounds/13/cards.ts"
+import thirteenth from "./rounds/13/verdicts.json" with { type: "json" }
+import { CARDS as TWELFTH } from "./rounds/12/cards.ts"
+import twelfth from "./rounds/12/verdicts.json" with { type: "json" }
 import { CARDS as ELEVENTH } from "./rounds/11/cards.ts"
 import eleventh from "./rounds/11/verdicts.json" with { type: "json" }
 import { CARDS as TENTH } from "./rounds/10/cards.ts"
@@ -199,6 +209,75 @@ export const ROUNDS: Round[] = [
 			"white-dawn",
 			"all-skies",
 		],
+	},
+	{
+		id: 12,
+		title: "Switches and loaders",
+		date: "23 December 2026",
+		cards: TWELFTH,
+		record: twelfth as unknown as Saved,
+		picks: ["switch-swell", "switch-mark", "switch-words", "square-ripple"],
+	},
+	{
+		id: 13,
+		title: "Stranger toggles, and loaders that turn",
+		date: "23 December 2026",
+		cards: THIRTEENTH,
+		record: thirteenth as unknown as Saved,
+		picks: [
+			"switch-tip",
+			"switch-jaws",
+			"switch-flood",
+			"spin-bare",
+			"spin-through",
+			"flat-crosses",
+			"flat-passing",
+			"flat-frieze",
+		],
+	},
+	{
+		id: 14,
+		title: "Through the cells, and no bounce",
+		date: "23 December 2026",
+		cards: FOURTEENTH,
+		record: fourteenth as unknown as Saved,
+		picks: [
+			"switch-jaws",
+			"switch-hold",
+			"switch-flood",
+			"switch-eye",
+			"switch-corners",
+			"spin-through",
+			"spin-counter",
+			"spin-pair",
+			"spin-again",
+			"flat-five",
+			"flat-passing",
+			"flat-frieze",
+			"flat-swells",
+		],
+	},
+	{
+		id: 15,
+		title: "The finalists, at rest and under a lens",
+		date: "23 December 2026",
+		cards: FIFTEENTH,
+		record: fifteenth as unknown as Saved,
+		picks: [
+			"switch-nudge",
+			"spin-counter",
+			"spin-again",
+			"flat-five",
+			"flat-frieze",
+		],
+	},
+	{
+		id: 16,
+		title: "One fisheye, and the set",
+		date: "23 December 2026",
+		cards: SIXTEENTH,
+		record: sixteenth as unknown as Saved,
+		picks: ["flat-cut", "switch-meet", "switch-cross", "set-all"],
 	},
 ]
 

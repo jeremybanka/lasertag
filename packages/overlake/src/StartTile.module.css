@@ -117,45 +117,14 @@ start-tile.class {
 		/*
 		 * A count on the sign's corner. Set square with it, the circle would
 		 * only graze the sign's straight edges, so it stands half a space out
-		 * past the corner, and the sign is cut away around it by the width of
-		 * one of its own cells. The sign does not move: it is the same at every
-		 * quarter turn, so the three corners left say all of it.
+		 * past the corner, and the cells it would touch are left out
+		 * (`sigilBeside`, which knows these sizes). The sign does not move: it
+		 * is the same at every quarter turn, so the three corners left say all
+		 * of it.
 		 */
-		&[data-counted]:not([data-picture]) {
-			--count-out: var(--space-half);
-			--cut: calc(var(--count-size) / 2 + 8.75 * var(--rpx));
-			--cut-y: calc(var(--count-size) / 2 - var(--count-out));
-			--cut-right: calc(100% - var(--cut-y));
-			--cut-left: calc(
-				100% + var(--count-out) - var(--count-width) + var(--count-size) / 2
-			);
-
-			> data {
-				top: calc(var(--space-1) - var(--count-out));
-				right: calc(var(--space-1) - var(--count-out));
-			}
-
-			/* All of it, less a pill: a circle at either end and what is between. */
-			> tile-sign {
-				--sigil-mask:
-					linear-gradient(#000 0 0) exclude,
-					radial-gradient(
-					circle at var(--cut-left) var(--cut-y),
-					#000 calc(var(--cut) - 0.5px),
-					transparent var(--cut)
-				) add,
-					radial-gradient(
-					circle at var(--cut-right) var(--cut-y),
-					#000 calc(var(--cut) - 0.5px),
-					transparent var(--cut)
-				) add,
-					linear-gradient(
-					to right,
-					transparent var(--cut-left),
-					#000 var(--cut-left) var(--cut-right),
-					transparent var(--cut-right)
-				) 0 0 / 100% calc(var(--cut-y) + var(--cut)) no-repeat;
-			}
+		&[data-counted]:not([data-picture]) > data {
+			top: calc(var(--space-1) - var(--space-half));
+			right: calc(var(--space-1) - var(--space-half));
 		}
 
 		> strong {

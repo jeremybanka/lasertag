@@ -1,0 +1,6 @@
+sigil-line.class {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: var(--space-1) var(--space-2);
+}

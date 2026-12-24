@@ -12,11 +12,11 @@ import {
 	letterList,
 	lettersAtom,
 	postChoosingAtom,
+	postDeeds,
+	postDraftsAtom,
 	postFind,
-	postHistoryAtom,
-	postNoteAtom,
-	postReplyAtom,
 	postViews,
+	postWritingAtom,
 	writersAtom,
 } from "./state.ts"
 
@@ -24,10 +24,10 @@ import {
 export function openSample({ open = false } = {}): void {
 	setState(writersAtom, WRITERS)
 	setState(lettersAtom, makeLetters())
-	setState(postHistoryAtom, { past: [], future: [] })
+	setState(postDraftsAtom, [])
 	setState(postChoosingAtom, false)
-	setState(postReplyAtom, undefined)
-	setState(postNoteAtom, undefined)
+	setState(postWritingAtom, false)
+	postDeeds.reset()
 	postFind.reset()
 	postViews.reset()
 	letterList.reset()

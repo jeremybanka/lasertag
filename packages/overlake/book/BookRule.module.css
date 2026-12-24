@@ -1,0 +1,88 @@
+/* The number hangs in the margin where there is one, and leads where not. */
+book-rule.class {
+	display: grid;
+	grid-template-columns: var(--book-margin) minmax(0, 1fr);
+	scroll-margin-top: var(--space-4);
+
+	@container (width < 60rem) {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	> a {
+		justify-self: start;
+		color: var(--fg-soft-2);
+		font-size: var(--font-size-extra-large);
+		font-weight: var(--font-weight-extra-large);
+		line-height: 1.15;
+		text-decoration: none;
+		/* cspell:ignore nums */
+		font-variant-numeric: tabular-nums;
+
+		&:hover {
+			text-decoration: underline;
+			text-decoration-thickness: var(--stroke);
+			text-underline-offset: 0.2em;
+		}
+
+		&:focus-visible {
+			outline: var(--stroke) solid var(--color-accent);
+			outline-offset: var(--stroke);
+		}
+	}
+
+	> section {
+		container-type: inline-size;
+		min-width: 0;
+
+		> h2 {
+			max-width: 22em;
+			margin: 0 0 var(--space-2);
+			font-size: var(--font-size-extra-large);
+			font-weight: var(--font-weight-extra-large);
+			line-height: 1.15;
+			text-wrap: balance;
+		}
+
+		> p {
+			max-width: 36rem;
+			margin: 0 0 var(--space-1);
+			font-size: var(--font-size-medium);
+			font-weight: var(--font-weight-medium);
+			line-height: 1.45;
+		}
+
+		> rule-plates {
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: var(--space-1) var(--space-2);
+			margin: var(--space-3) 0 var(--space-2);
+
+			@container (width < 44rem) {
+				grid-template-columns: minmax(0, 1fr);
+			}
+		}
+
+		> dl {
+			display: grid;
+			gap: var(--space-half);
+			max-width: 44rem;
+			margin: 0;
+			color: var(--fg-soft-2);
+			line-height: 1.35;
+
+			> div {
+				display: grid;
+				grid-template-columns: calc(96 * var(--rpx)) minmax(0, 1fr);
+				gap: var(--space-1);
+
+				> dt {
+					font-weight: var(--font-strong-normal);
+				}
+
+				> dd {
+					margin: 0;
+				}
+			}
+		}
+	}
+}

@@ -13,7 +13,9 @@ import {
 	dispatchChoiceAtom,
 	dispatchFind,
 	dispatchLayoutAtom,
+	dispatchDeeds,
 	dispatchNewAtom,
+	dispatchWritingAtom,
 	dispatchViews,
 	issueList,
 	issuesAtom,
@@ -28,7 +30,9 @@ export function openSample(layout: `board` | `list` = `list`): void {
 	setState(issuesAtom, makeIssues())
 	setState(dispatchLayoutAtom, layout)
 	setState(dispatchChoiceAtom, undefined)
-	setState(dispatchNewAtom, undefined)
+	setState(dispatchNewAtom, ``)
+	setState(dispatchWritingAtom, false)
+	dispatchDeeds.reset()
 	dispatchFind.reset()
 	dispatchViews.reset()
 	issueList.reset()

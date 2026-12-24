@@ -143,14 +143,7 @@ export function readSigilToken({ cells, columns: n, rows }: DitherPattern) {
 	return bits
 }
 
-export function sigilTokenPath(bits: string, size: number, arrived = 1) {
+export function sigilTokenPath(bits: string, size: number) {
 	const pattern = sigilToken(bits)
-	const n = pattern.columns,
-		h = (n - 1) / 2
-	if (arrived < 1)
-		for (let y = 0; y < n; y++)
-			for (let x = 0; x < n; x++)
-				if (Math.max(Math.abs(x - h), Math.abs(y - h)) >= arrived * (h + 1))
-					pattern.cells[y]![x] = false
-	return ditherPath(pattern, { scale: size / n })
+	return ditherPath(pattern, { scale: size / pattern.columns })
 }

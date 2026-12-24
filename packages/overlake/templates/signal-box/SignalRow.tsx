@@ -22,10 +22,10 @@ const LONGEST = 2000
  * asked of which service, and how long it took.
  *
  * The status is in the page's ink unless something went wrong: a client's
- * fault in the warning color, a server's in the error color. How long it
+ * fault in the pest color, a server's in the error color. How long it
  * took is a figure and a hairline under it, as long as the time, so a slow
  * one is seen down the column before any figure is read; past two seconds
- * it is in the warning color too. Those are the only colors a row of the
+ * it is in the pest color too. Those are the only colors a row of the
  * log is ever given.
  *
  * In the margin before it, a server's fault has a cross, which is found by
@@ -55,7 +55,7 @@ export function SignalRow(props: { signal: Signal }): SpaElement {
 		>
 			{level === `info` ? null : (
 				<row-mark data-of={level}>
-					<PixelIcon name={level === `error` ? `error` : `warning`} />
+					<PixelIcon name={level === `error` ? `error` : `pest`} />
 				</row-mark>
 			)}
 			<time>

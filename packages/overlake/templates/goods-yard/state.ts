@@ -1,11 +1,13 @@
 import { atom, runTransaction, selector, setState, transaction } from "atom.io"
 import type { Facets } from "overlake/desk"
 import {
+	deedLog,
 	finder,
 	findLine,
 	passing,
 	recordList,
 	savedViews,
+	spokenCount,
 } from "overlake/desk"
 
 import type {
@@ -226,41 +228,88 @@ export const yardChoiceAtom = atom<readonly string[] | undefined>({
 	default: undefined,
 })
 
+/** A good's changes that have not been kept yet, by its id. */
+export type GoodDraft = Partial<Good> & { id: string }
+export const goodDraftsAtom = atom<GoodDraft[]>({
+	key: `goodDrafts`,
+	default: [],
+})
+
+/** What has been done in the books, to be undone from any of them. */
+export const yardDeeds = deedLog({
+	key: `yard`,
+	group: `book`,
+	of: [ordersAtom, reviewsAtom, goodsAtom, goodDraftsAtom],
+})
+
+/** What something was done to, in words: `order 5306`, or `3 orders`. */
+function which(ids: readonly string[], one: string): string {
+	return ids.length === 1 ? `${one} ${ids[0]}` : spokenCount(ids.length, one)
+}
+
 /** Put orders in a state, and let go of them. */
 const setOrdersTransaction = transaction<
-	(ids: readonly string[], next: (state: OrderState) => OrderState) => void
+	(
+		ids: readonly string[],
+		next: (state: OrderState) => OrderState,
+		said: string,
+	) => void
 >({
 	key: `setOrders`,
-	do: ({ set }, ids, next) => {
-		set(ordersAtom, (orders) =>
-			orders.map((order) =>
-				ids.includes(order.id) ? { ...order, state: next(order.state) } : order,
-			),
-		)
+	do: (tools, ids, next, said) => {
+		const { set } = tools
+		yardDeeds.done(tools, `${which(ids, `order`)} ${said}`, () => {
+			set(ordersAtom, (orders) =>
+				orders.map((order) => {
+					const state = next(order.state)
+					return ids.includes(order.id) && state !== order.state
+						? { ...order, state }
+						: order
+				}),
+			)
+		})
 		set(yardChoiceAtom, undefined)
 		set(orderList.picked, [])
 	},
 })
 export function setOrderState(ids: readonly string[], state: OrderState): void {
-	runTransaction(setOrdersTransaction)(ids, () => state)
+	runTransaction(setOrdersTransaction)(ids, () => state, state)
 }
 /** Move orders on: what is ordered is shipped, and what is shipped arrives. */
 export function moveOrdersOn(ids: readonly string[]): void {
-	runTransaction(setOrdersTransaction)(ids, (state) =>
-		state === `ordered` ? `shipped` : state === `shipped` ? `delivered` : state,
+	runTransaction(setOrdersTransaction)(
+		ids,
+		(state) =>
+			state === `ordered`
+				? `shipped`
+				: state === `shipped`
+					? `delivered`
+					: state,
+		`moved on`,
 	)
 }
 
+const REVIEW_SAID: Record<ReviewState, string> = {
+	waiting: `waiting`,
+	accepted: `let through`,
+	rejected: `turned away`,
+}
 const setReviewsTransaction = transaction<
 	(ids: readonly string[], state: ReviewState) => void
 >({
 	key: `setReviews`,
-	do: ({ set }, ids, state) => {
-		set(reviewsAtom, (reviews) =>
-			reviews.map((review) =>
-				ids.includes(review.id) ? { ...review, state } : review,
-			),
-		)
+	do: (tools, ids, state) => {
+		const { set } = tools
+		const said = `${which(ids, `review`)} ${REVIEW_SAID[state]}`
+		yardDeeds.done(tools, said, () => {
+			set(reviewsAtom, (reviews) =>
+				reviews.map((review) =>
+					ids.includes(review.id) && review.state !== state
+						? { ...review, state }
+						: review,
+				),
+			)
+		})
 		set(reviewList.picked, [])
 	},
 })
@@ -271,8 +320,34 @@ export function setReviewState(
 	runTransaction(setReviewsTransaction)(ids, state)
 }
 
-export function saveGood(good: Good): void {
-	setState(goodsAtom, (goods) =>
-		goods.map((each) => (each.id === good.id ? good : each)),
-	)
+/** Change something of a good, without keeping it yet. */
+export function draftGood(id: string, part: Partial<Good>): void {
+	setState(goodDraftsAtom, (drafts) => {
+		const begun = drafts.some((draft) => draft.id === id)
+		return begun
+			? drafts.map((draft) => (draft.id === id ? { ...draft, ...part } : draft))
+			: [...drafts, { ...part, id }]
+	})
+}
+/** Keep what was changed of a good, or put it back as it was. */
+const endDraftTransaction = transaction<(id: string, keep: boolean) => void>({
+	key: `endDraft`,
+	do: (tools, id, keep) => {
+		const { get, set } = tools
+		const draft = get(goodDraftsAtom).find((each) => each.id === id)
+		if (draft === undefined) return
+		yardDeeds.done(tools, `good ${id} ${keep ? `kept` : `put back`}`, () => {
+			if (keep)
+				set(goodsAtom, (goods) =>
+					goods.map((good) => (good.id === id ? { ...good, ...draft } : good)),
+				)
+			set(goodDraftsAtom, (drafts) => drafts.filter((each) => each.id !== id))
+		})
+	},
+})
+export function keepGood(id: string): void {
+	runTransaction(endDraftTransaction)(id, true)
+}
+export function putGoodBack(id: string): void {
+	runTransaction(endDraftTransaction)(id, false)
 }

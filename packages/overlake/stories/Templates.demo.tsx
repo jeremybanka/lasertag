@@ -8,7 +8,11 @@ import { openSample as openYard } from "../templates/goods-yard/sample.ts"
 import { PostRoom } from "../templates/post-room/PostRoom.tsx"
 import { openSample as openPost } from "../templates/post-room/sample.ts"
 import { Ridership } from "../templates/ridership/Ridership.tsx"
-import { openSample as openRidership } from "../templates/ridership/sample.ts"
+import {
+	openSample as openRidership,
+	reportOf,
+} from "../templates/ridership/sample.ts"
+import { openReports } from "../templates/ridership/state.ts"
 import { openSample as openSignals } from "../templates/signal-box/sample.ts"
 import { SignalBox } from "../templates/signal-box/SignalBox.tsx"
 
@@ -51,6 +55,23 @@ export function GoodsYardGoods(): SpaElement {
 /** Ridership, over the last thirty days. */
 export function RidershipMonth(): SpaElement {
 	onCleanup(openRidership())
+	return <Ridership />
+}
+
+/**
+ * Ridership, asking somewhere slow: each report takes two seconds. Until the
+ * first there is a blank one, and after that the one before, both faint.
+ */
+export function RidershipSlowly(): SpaElement {
+	onCleanup(openRidership())
+	openReports(
+		(question) =>
+			new Promise((resolve) => {
+				setTimeout(() => {
+					resolve(reportOf(question))
+				}, 2000)
+			}),
+	)
 	return <Ridership />
 }
 

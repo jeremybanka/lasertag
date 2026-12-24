@@ -1,0 +1,247 @@
+{
+	"savedAt": 1798093627282,
+	"current": "flat-slice",
+	"swapped": false,
+	"answers": {
+		"switch-tip": {
+			"verdict": "dislike",
+			"note": "Kind of fun but overcomplicated",
+			"settings": {
+				"condition": "clear",
+				"daypart": "day",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"switch-jaws": {
+			"verdict": "like",
+			"note": "Not bad.",
+			"settings": {
+				"condition": "clear",
+				"daypart": "dusk",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"switch-hold": {
+			"verdict": "like",
+			"note": "Possibly better...",
+			"settings": {
+				"condition": "cloudy",
+				"daypart": "day",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"switch-flood": {
+			"verdict": "like",
+			"note": "Probably my fave. But give it the response characteristics of a button/tile on touch.",
+			"settings": {
+				"condition": "snow",
+				"daypart": "day",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"switch-eye": {
+			"verdict": "like",
+			"note": "Oh, this might be the actual best.",
+			"settings": {
+				"condition": "clear",
+				"daypart": "dawn",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"switch-ranks": {
+			"verdict": "dislike",
+			"note": "Nah, feels too much like something draggable, or an icon that opens a menu",
+			"settings": {
+				"condition": "partly-cloudy",
+				"daypart": "day",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"switch-corners": {
+			"verdict": "like",
+			"note": "Also a contender, but it probably doesn't need the turn (though maybe just a 45° turn, always the same direction)",
+			"settings": {
+				"condition": "clear",
+				"daypart": "night",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"spin-through": {
+			"verdict": "like",
+			"note": "Sweet.",
+			"settings": {
+				"condition": "clear",
+				"daypart": "night",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"spin-dissolve": {
+			"verdict": "dislike",
+			"note": "Nah, not readable enough",
+			"settings": {
+				"condition": "clear",
+				"daypart": "day",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"spin-outward": {
+			"verdict": "dislike",
+			"note": "Has potential... It would be kinda cool if the middle had a blinking rhythm",
+			"settings": {
+				"condition": "cloudy",
+				"daypart": "dawn",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"spin-counter": {
+			"verdict": "like",
+			"note": "Very sweet. I like the idea of this turning into a normal spacing cross while idle.",
+			"settings": {
+				"condition": "rain",
+				"daypart": "day",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"spin-trail": {
+			"verdict": "dislike",
+			"note": "",
+			"settings": {
+				"condition": "clear",
+				"daypart": "dusk",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"spin-pair": {
+			"verdict": "like",
+			"note": "Interesting. Worth pursuing...",
+			"settings": {
+				"condition": "partly-cloudy",
+				"daypart": "day",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"spin-again": {
+			"verdict": "like",
+			"note": "NICE",
+			"settings": {
+				"condition": "clear",
+				"daypart": "night",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"flat-gridded": {
+			"verdict": "dislike",
+			"note": "Ick",
+			"settings": {
+				"condition": "clear",
+				"daypart": "day",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"flat-five": {
+			"verdict": "like",
+			"note": "I like it, but space them out so they hold the space better. Make sure the strokes themselves don't grow, and give it an inactive (not loading) mode where the crosses turn grey",
+			"settings": {
+				"condition": "cloudy",
+				"daypart": "day",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"flat-passing": {
+			"verdict": "like",
+			"note": "The small one still sucks. An extreme lensing effect might look cool with this general style of loader though",
+			"settings": {
+				"condition": "partly-cloudy",
+				"daypart": "dusk",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"flat-frieze": {
+			"verdict": "like",
+			"note": "All three look excellent. Maybe a little slow. This would be another good one (though, honestly, this goes for every loader) that would benefit from an inactive state. Which might just be the design frozen and greyed in a certain form (or frozen and perhaps somewhat simplified). Then while actively loading refreshing it crawls a bit—think the way the overlake logo does, where it's a minor continual reconfiguration on a calm-heartbeat-like schedule, then when its done it gently recedes.\n\nThis one's really special.",
+			"settings": {
+				"condition": "rain",
+				"daypart": "day",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"flat-swells": {
+			"verdict": "like",
+			"note": "The animation is chaotic and overwhelming. If toned down, has potential, and could be an interesting candidate for the lensing pilot thing I referred to earlier.",
+			"settings": {
+				"condition": "clear",
+				"daypart": "night",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"flat-slice": {
+			"verdict": "dislike",
+			"note": "hell no",
+			"settings": {
+				"condition": "clear",
+				"daypart": "dawn",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		}
+	}
+}

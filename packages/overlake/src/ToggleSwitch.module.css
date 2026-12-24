@@ -1,8 +1,6 @@
 /*
- * A toggle switch. The track is 89 by 34: a three-pixel outline,
- * a four-pixel gap, then the fill. The thumb is 20 wide between two
- * four-pixel gaps, taller than the track at 38, and travels 69 pixels in
- * 50ms with no easing.
+ * A toggle switch: the setting's name, the word for its state, and the mark.
+ * What the mark needs to know is handed down to it.
  */
 toggle-switch.class {
 	display: block;
@@ -57,70 +55,30 @@ toggle-switch.class {
 			display: none;
 		}
 
-		> switch-track {
+		> switch-body {
 			grid-area: track;
-			position: relative;
-			isolation: isolate;
 			display: block;
-			width: calc(89 * var(--rpx));
-			height: calc(34 * var(--rpx));
-			margin: var(--space-half) calc(4 * var(--rpx));
-			border: var(--stroke) solid var(--fg-color);
-			background: transparent;
-
-			/* The fill, with a gap between it and the outline. */
-			&::before {
-				content: "";
-				position: absolute;
-				inset: calc(4 * var(--rpx));
-			}
-
-			> switch-thumb {
-				position: absolute;
-				top: calc(-2 * var(--rpx) - var(--stroke));
-				left: calc(-4 * var(--rpx) - var(--stroke));
-				width: calc(28 * var(--rpx));
-				height: calc(38 * var(--rpx));
-				border: solid var(--bg-color);
-				border-width: 0 calc(4 * var(--rpx));
-				background: var(--fg-color);
-				background-clip: padding-box;
-				transition: transform 50ms linear;
-			}
 		}
 
-		/*
-		 * Under a pointer the track opens onto the sky: all of it when off, and
-		 * when on, the gap around the fill.
-		 */
+		&:has(> input:checked) {
+			--switch-on: 1;
+		}
+
+		/* Under a pointer it opens onto the sky, around what is filled. */
 		@media (hover: hover) {
-			&:hover > input:enabled + switch-track {
-				background: var(--sky-window-ground, var(--bg-soft-2));
+			&:hover:has(> input:enabled) {
+				--switch-ground: var(--sky-window-ground, var(--bg-soft-2));
 			}
 		}
 
-		> input:checked + switch-track {
-			&::before {
-				background: var(--color-fill);
-			}
-
-			> switch-thumb {
-				transform: translateX(calc(69 * var(--rpx)));
-			}
-		}
-
-		> input:focus-visible + switch-track {
+		> input:focus-visible + switch-body {
 			outline: var(--stroke) solid var(--color-accent);
-			outline-offset: calc(var(--stroke) * 2);
+			outline-offset: 0;
 		}
 
-		> input:disabled ~ switch-track,
+		> input:disabled ~ switch-body,
 		> input:disabled ~ b {
 			opacity: 0.3;
-		}
-
-		> input:disabled:checked + switch-track::before {
-			background: var(--fg-color);
 		}
 	}
 

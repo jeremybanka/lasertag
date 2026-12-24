@@ -37,8 +37,11 @@ When another letter comes, put it first:
 - **The views:** `postViews` in `state.ts`, and `viewOf`, which says which of them a
   letter is in.
 - **Something else to do to a letter:** a function in `state.ts` beside `markDone`,
-  which goes through `move` or calls `remember`, so that it can be undone, and a command in
+  which goes through `move` or `postDeeds.done`, so that it can be undone, and a command in
   `PostRoom.tsx`.
 - **Sending:** `send` in `state.ts` marks the letter done and says so. Call your own
-  API there.
+  API there. Undoing it brings the answer back to be written, and cannot call it back:
+  hold it for a moment first, if you can.
+- **Answers half written** are in `postDraftsAtom` until they are sent. To keep them
+  between visits, save that atom.
 - **No third column:** delete `PostPerson.tsx` and the last `FrameColumn`.

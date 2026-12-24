@@ -1,11 +1,14 @@
 import type { SpaElement } from "@atom.io/spa"
 import { useGetter, useSetter } from "@atom.io/spa"
+import { LoadingText } from "overlake"
 
 import type { Point } from "./data.ts"
 import { METRICS, RANGES } from "./data.ts"
 import css from "./RideChart.module.css"
 import {
 	reportAtom,
+	reportBlankSelector,
+	reportLoadingSelector,
 	reportStandingAtom,
 	rideCompareSelector,
 	rideMetricAtom,
@@ -46,11 +49,12 @@ function ceilingOf(value: number): number {
 export function RideChart(): SpaElement {
 	const getReport = useGetter(reportAtom)
 	const getStanding = useGetter(reportStandingAtom)
+	const isLoading = useGetter(reportLoadingSelector)
+	const isBlank = useGetter(reportBlankSelector)
 	const getMetric = useGetter(rideMetricAtom)
 	const getCompare = useGetter(rideCompareSelector)
 	const getSeries = (): { now: Point[]; before: Point[] } => {
-		const chart = getReport()?.charts[getMetric()]
-		if (chart === undefined) return { now: [], before: [] }
+		const chart = getReport().charts[getMetric()]
 		return { now: chart.now, before: getCompare() ? chart.before : [] }
 	}
 	const getReading = useGetter(rideReadingAtom)
@@ -83,12 +87,11 @@ export function RideChart(): SpaElement {
 		const read = reading()
 		if (read === undefined) {
 			// The range that is drawn, though another may have been asked for.
-			const range = getReport()?.range
-			const drawn =
-				range === undefined ? `` : `${range}, by the ${RANGES[range]}`
+			const { range } = getReport()
+			const drawn = `${range}, by the ${RANGES[range]}`
 			// A phone's bar has no words, so this is where it says so.
 			if (getStanding() !== `failed`) return drawn
-			return drawn === `` ? `no answer` : `no answer: still ${drawn}`
+			return isBlank() ? `could not load` : `could not load: still ${drawn}`
 		}
 		const { say, unit = `` } = METRICS[getMetric()]
 		const now = `${read.point.label}: ${say(read.point.value)} ${unit}`.trim()
@@ -105,14 +108,21 @@ export function RideChart(): SpaElement {
 	}
 
 	return (
-		<ride-chart class={css.class}>
-			<p aria-live="polite">{said()}</p>
+		<ride-chart class={css.class} data-loading={isLoading() ? `` : undefined}>
+			<p aria-live="polite">
+				<LoadingText
+					loading={getStanding() === `asked` && reading() === undefined}
+				>
+					{said()}
+				</LoadingText>
+			</p>
 			<chart-plot
 				onPointerDown={(event) => {
 					// A finger here reads along the chart, and does not turn the page.
 					event.stopPropagation()
 				}}
 				onPointerMove={(event) => {
+					if (isBlank()) return
 					const box = event.currentTarget.getBoundingClientRect()
 					const share = (event.clientX - box.left) / box.width
 					const index = Math.round(share * (count() - 1))

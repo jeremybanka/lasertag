@@ -16,7 +16,7 @@ export { fromLab, inGamut, parseHex, toHex, toLab }
  */
 export type Lab = Oklab
 
-function luminance(hex: string): number {
+export function luminance(hex: string): number {
 	const [r, g, b] = parseHex(hex)
 	return 0.2126 * r + 0.7152 * g + 0.0722 * b
 }
@@ -61,6 +61,12 @@ export function legible(hex: string, ground: string, ratio: number): string {
 		if (contrast(candidate, ground) >= ratio) return candidate
 	}
 	return toward < 0 ? `#000000` : `#ffffff`
+}
+
+/** How far apart two colors look: the distance between them in Oklab. */
+export function distance(one: string, other: string): number {
+	const [a, b] = [toLab(parseHex(one)), toLab(parseHex(other))]
+	return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])
 }
 
 /** `over` laid on `under` at `alpha`, mixed channel by channel. */

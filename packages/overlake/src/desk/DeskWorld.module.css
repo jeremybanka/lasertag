@@ -60,7 +60,7 @@ desk-world.class {
 	}
 
 	/*
-	 * The far view's ground: one window onto the sky, cut into panes
+	 * The far view's ground: one skylight, cut into panes
 	 * that lie where the plane's places come to rest. It is there only while
 	 * the desk is zoomed out, and it waits for the plane to arrive, so
 	 * nothing is drawn while the plane is changing size.

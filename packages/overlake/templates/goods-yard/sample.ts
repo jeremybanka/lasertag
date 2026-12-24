@@ -20,10 +20,12 @@ import { DELIVERY, FREE_FROM } from "./data.ts"
 import type { View } from "./state.ts"
 import {
 	customersAtom,
+	goodDraftsAtom,
 	goodsAtom,
 	ordersAtom,
 	reviewsAtom,
 	yardChoiceAtom,
+	yardDeeds,
 	yardFind,
 	yardLists,
 	yardViews,
@@ -37,6 +39,8 @@ export function openSample(view?: View): void {
 	setState(ordersAtom, orders)
 	setState(reviewsAtom, reviews)
 	setState(yardChoiceAtom, undefined)
+	setState(goodDraftsAtom, [])
+	yardDeeds.reset()
 	yardFind.reset()
 	yardViews.reset(view)
 	for (const list of Object.values(yardLists)) list.reset()

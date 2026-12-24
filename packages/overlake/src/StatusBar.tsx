@@ -8,6 +8,7 @@ import {
 	useSetter,
 } from "@atom.io/spa"
 
+import { LoadingMark } from "./LoadingMark.tsx"
 import { ProgressBar } from "./ProgressBar.tsx"
 import { REVEAL_MS, statusBarAtoms, trayTime } from "./state/status-bar.ts"
 import type { ClockFace, ClockTime } from "./state/time-picker.ts"
@@ -19,7 +20,7 @@ import css from "./StatusBar.module.css"
 export type StatusProgress = {
 	/** Said in small type at the bar's left, where the indicators would be. */
 	text?: string
-	/** A share of 100; without one the dots run along the top edge. */
+	/** A share of 100; without one a small mark turns beside the text. */
 	value?: number
 }
 
@@ -36,7 +37,7 @@ const ARCS = [
  * `pinned` keeps them out.
  *
  * With `progress` it is also a progress indicator: a line of text on the left
- * and the five dots, or a thin bar, along the top.
+ * with a small mark turning beside it, or a thin bar along the top.
  *
  * Without a `time` it keeps the local time itself, on the locale's `clock`.
  */
@@ -113,7 +114,7 @@ export function StatusBar(
 			<tray-ground>
 				<NoiseGrain />
 			</tray-ground>
-			{props.progress ? (
+			{props.progress?.value !== undefined ? (
 				<tray-progress>
 					<ProgressBar
 						label={props.progress.text ?? `Working`}
@@ -160,8 +161,18 @@ export function StatusBar(
 					</svg>
 				)}
 			</tray-start>
-			{props.progress?.text === undefined ? null : (
-				<small>{props.progress.text}</small>
+			{props.progress === undefined ? null : (
+				<small>
+					{props.progress.value === undefined ? (
+						<>
+							<LoadingMark
+								label={props.progress.text ?? `Working`}
+								loading
+							/>{" "}
+						</>
+					) : null}
+					{props.progress.text}
+				</small>
 			)}
 			<tray-end>
 				{props.battery === undefined ? null : (

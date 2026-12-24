@@ -1,0 +1,78 @@
+wrong-tile.class {
+	display: flex;
+	position: relative;
+	flex-direction: column;
+	justify-content: space-between;
+	width: var(--tile-size);
+	height: var(--tile-size);
+	padding: var(--space-half) var(--space-1);
+	isolation: isolate;
+	background: var(--sky-window-tile, var(--color-tile));
+	color: var(--sky-window-on-tile, var(--color-on-tile));
+	font-size: var(--font-size-normal);
+	line-height: 1.3;
+
+	> strong {
+		font-weight: var(--font-weight-normal);
+	}
+
+	/* A glyph, or a face, where a tile has it. */
+	> tile-mark {
+		display: grid;
+		flex: 1;
+		place-items: center;
+		font-size: calc(72 * var(--rpx));
+	}
+
+	&[data-fault="accent"] {
+		background: var(--color-fill);
+		color: var(--color-on-fill);
+	}
+
+	&[data-fault="centered"] {
+		text-align: center;
+	}
+
+	&[data-fault="crowded"] {
+		justify-content: flex-start;
+		font-size: var(--font-size-small);
+	}
+
+	&[data-fault="odd"] {
+		width: calc(var(--tile-size) * 1.5);
+		height: calc(var(--tile-size) * 0.7);
+	}
+
+	/* The count has the corner to itself, and is no rounder than the rest. */
+	&[data-fault="shifted"] {
+		padding-top: var(--space-4);
+
+		> tile-mark {
+			place-items: start;
+		}
+
+		> b {
+			position: absolute;
+			top: var(--space-1);
+			right: var(--space-1);
+			display: grid;
+			place-items: center;
+			width: var(--space-3);
+			height: var(--space-3);
+			background: var(--bg-hard-3);
+			color: var(--fg-color);
+		}
+	}
+
+	/* A coin of its own, with whoever it is cut to fit. */
+	&[data-fault="round"] > tile-mark {
+		flex: none;
+		align-self: center;
+		width: calc(99 * var(--rpx));
+		height: calc(99 * var(--rpx));
+		overflow: hidden;
+		border-radius: 50%;
+		background: var(--bg-hard-3);
+		color: var(--fg-color);
+	}
+}

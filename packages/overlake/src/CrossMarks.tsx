@@ -14,7 +14,7 @@ import { GlassCut } from "./GlassCut.tsx"
  * parts, and 2 by 1 at the two ends of a band. With `pitch` they are a field
  * instead, that many pixels apart and centered.
  *
- * In `ink` they divide a page. A field belongs on a window onto the sky, in
+ * In `ink` they divide a page. A field belongs on a skylight, in
  * `frosted` or `ground`, as `SigilMark` has them. They are decoration, so the
  * grouping they show must be plain without them.
  */

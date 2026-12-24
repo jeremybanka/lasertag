@@ -14,6 +14,7 @@ import { DESK_DIRECTIONS, DESK_TURNS, keyOf } from "./keys.ts"
 /** What a command is, where it is one of those every application has. */
 export type CommandRole =
 	| `after`
+	| `back`
 	| `before`
 	| `copy`
 	| `down`
@@ -38,12 +39,15 @@ function keysFor<T>(table: Readonly<Record<string, T>>, meaning: T): string[] {
  *
  * - WASD, HJKL and the arrows move.
  * - `q` and `e` are the bumpers, left and right: they turn the view.
- * - `z` undoes, and with Shift does it again.
+ * - `z` undoes what was done, and with Shift does it again.
+ * - Escape goes back a step, and changes nothing: out of what is open, or
+ *   what is selected, or what is being chosen.
  * - `x` takes the thing away, as cut does. `c` makes another of it, as copy
  *   does. `v` picks it: it is what will be acted on.
  * - The backtick, or `p`, opens the palette.
  *
- * In a question `c` and `v` are its answers, no and yes: see `answer`.
+ * In a question `c` and `v` are its answers, no and yes: see `answer`. No
+ * and back come to the same there, so Escape says no as well.
  */
 export const ROLE_KEYS: Readonly<Record<CommandRole, readonly string[]>> = {
 	up: keysFor(DESK_DIRECTIONS, `up`),
@@ -54,6 +58,7 @@ export const ROLE_KEYS: Readonly<Record<CommandRole, readonly string[]>> = {
 	after: keysFor(DESK_TURNS, 1),
 	undo: [`z`],
 	redo: [`shift z`],
+	back: [`Escape`],
 	remove: [`x`, `Delete`],
 	copy: [`c`],
 	pick: [`v`],

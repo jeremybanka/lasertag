@@ -6,7 +6,14 @@ import type { Daypart, SkyCondition } from "../../src/sky.ts"
 import { DAYPARTS, SKIES, SKY_CONDITIONS, skyPalette } from "../../src/sky.ts"
 import chromata from "../../src/tokens/chromata.json" with { type: "json" }
 import { castByTable, castTable } from "../../src/cast.ts"
-import { parseHex, toLab } from "../../scripts/color.ts"
+import { ACCENT_NAMES, accentIn } from "../../scripts/accents.ts"
+import {
+	blend,
+	distance,
+	legible,
+	parseHex,
+	toLab,
+} from "../../scripts/color.ts"
 import {
 	allowance,
 	cast,
@@ -16,6 +23,12 @@ import {
 	gradeOf,
 	hueOf,
 	pictureGradeOf,
+	SIGNALS,
+	pestBeside,
+	PESTS,
+	isLight,
+	tintOf,
+	tintStep,
 } from "../../scripts/cast.ts"
 
 const ATMOSPHERES = SKY_CONDITIONS.flatMap((condition) =>
@@ -48,13 +61,74 @@ void describe(`casting a color in an atmosphere`, () => {
 	void test(`a signal keeps its hue, and is neither lost nor loud, in all twenty`, () => {
 		for (const [condition, daypart] of ATMOSPHERES) {
 			const grade = gradeOf(condition, daypart)
-			for (const hue of [`red`, `orange`, `green`] as const) {
-				const mixed = chromata.true[hue].hex
+			for (const [signal, mixed] of Object.entries({
+				...SIGNALS,
+				...PESTS,
+			})) {
 				const shown = castSignal(mixed, grade)
-				const said = `${hue} in ${condition} ${daypart}: ${shown}`
+				const said = `${signal} in ${condition} ${daypart}: ${shown}`
 				assert.ok(apart(hueOf(shown), hueOf(mixed)) < 8, said)
 				assert.ok(chromaIn(shown) > 0.12, said)
 				assert.ok(chromaIn(shown) < 0.17, said)
+			}
+		}
+	})
+
+	void test(`a pest is halfway from yellow to orange, and not a red`, () => {
+		const { yellow, orange, red } = chromata.true
+		const pest = hueOf(SIGNALS.pest)
+		const middle = (hueOf(yellow.hex) + hueOf(orange.hex)) / 2
+		assert.ok(apart(pest, middle) < 1, SIGNALS.pest)
+		assert.ok(apart(pest, hueOf(red.hex)) > 50, SIGNALS.pest)
+	})
+
+	void test(`a tint only shades a light page, and only lights a dark one`, () => {
+		for (const [condition, daypart] of ATMOSPHERES) {
+			const { page } = SKIES[skyPalette(condition, daypart)]
+			const grade = gradeOf(condition, daypart)
+			for (const [name, mixed] of Object.entries({ ...SIGNALS, ...PESTS })) {
+				const { hex, alpha } = tintOf(castSignal(mixed, grade), page)
+				const was = bytes(page)
+				const now = bytes(blend(page, hex, alpha))
+				const said = `${name} in ${condition} ${daypart}: ${was} to ${now}`
+				const right = now.every((c, at) =>
+					isLight(page) ? c <= was[at]! : c >= was[at]!,
+				)
+				assert.ok(right, said)
+			}
+		}
+	})
+
+	void test(`a tint is as faint in all twenty, and is never lost`, () => {
+		for (const [condition, daypart] of ATMOSPHERES) {
+			const { page } = SKIES[skyPalette(condition, daypart)]
+			const grade = gradeOf(condition, daypart)
+			for (const [name, mixed] of Object.entries({ ...SIGNALS, ...PESTS })) {
+				const signal = castSignal(mixed, grade)
+				const { hex, alpha } = tintOf(signal, page)
+				const tinted = blend(page, hex, alpha)
+				const said = `${name} in ${condition} ${daypart}: ${tinted}`
+				assert.ok(
+					Math.abs(distance(tinted, page) - tintStep(page)) < 0.006,
+					said,
+				)
+			}
+		}
+	})
+
+	void test(`a pest stands clear of every accent and of danger, in all twenty`, () => {
+		for (const [condition, daypart] of ATMOSPHERES) {
+			const palette = SKIES[skyPalette(condition, daypart)]
+			const grade = gradeOf(condition, daypart)
+			const read = (hex: string): string =>
+				legible(castSignal(hex, grade), palette.page, 4.5)
+			for (const accent of ACCENT_NAMES) {
+				if (accent === `none`) continue
+				const pest = read(PESTS[pestBeside(accent)])
+				const { text } = accentIn(accent, palette, grade)
+				const said = `${accent} in ${condition} ${daypart}: ${pest}`
+				assert.ok(distance(pest, text) > 0.045, `${said} by ${text}`)
+				assert.ok(distance(pest, read(SIGNALS.danger)) > 0.07, said)
 			}
 		}
 	})

@@ -37,8 +37,8 @@ In practice:
   on it. One accent color marks what is live or chosen.
 - Corners are square. The only round things are the rings of icon buttons,
   radio buttons, and counts, which are a circle or a pill. Where a count lies
-  on a sign, the sign is cut away around it, so that no curve grazes a
-  straight edge.
+  on a sign, the sign leaves out the cells it would touch, each of them whole,
+  so that no curve grazes a straight edge.
 - Hierarchy comes from the size and weight of type, never from rules or
   boxes.
 - Titles, headers and button labels are lowercase. The application's name,
@@ -48,9 +48,9 @@ In practice:
   you there is more that way.
 - Nothing waits on hover: what can be done, and what a thing is, is on the page
   without it. Controls respond to being pressed, by inverting or by tilting. A
-  mouse is also shown what it is over, by a window onto the sky or a line under
-  the words, never by a grey. The window opens in the empty part of a control:
-  the box of a check box, the track of a switch that is off, the rest of a
+  mouse is also shown what it is over, by a skylight or a line under
+  the words, never by a grey. The skylight opens in the empty part of a control:
+  the box of a check box, the inside of a switch around its cross, the rest of a
   slider. What is filled with the accent stays filled, with
   the sky in the gap between it and its outline.
 
@@ -179,6 +179,7 @@ label of more than two words as well, since a label is a command's.
 | WASD, HJKL, the arrows  | move                                                |
 | `q` `e`                 | turn the view, left and right                       |
 | `z`, and with Shift     | undo, and do again                                  |
+| Escape                  | back: out of what is open, with nothing changed     |
 | `x`                     | takes the thing away, as cut does                   |
 | `c`                     | makes another of it, as copy does; no to a question |
 | `v`                     | picks it; yes to a question                         |
@@ -189,6 +190,21 @@ label of more than two words as well, since a label is a command's.
 Every other key is the application's own. The keys worth knowing are named on
 the bar, and each name there is a button. A command that cannot be done now is
 still in the palette, and says why.
+
+Undo, back and no are three things. Undo changes what was done. Back only
+leaves where you are. No answers a question, or leaves a choice unmade. When a
+question is open, no and back come to the same, so Escape says no as well.
+
+## Undo
+
+Whatever a person changes, they can undo with `z`, so nothing asks them
+first whether they are sure. The bar says what was done, and names undo for as
+long as there is something to undo. What the application does by itself is not
+theirs to undo.
+
+Leaving is not throwing away. Escape puts away the place to write, and keeps
+the words for when they are back. Only sending them, or putting them back by
+name, ends a draft, and undo returns even that.
 
 ## Type
 
@@ -263,10 +279,33 @@ Every one is a token: `--chroma-cyan` is the hue at its truest, and
 from the essay's own figures. `pnpm tokens` regenerates them.
 
 These swatches are the raw material. The page itself is a sky (below), so
-loud color is used sparingly, and the tiles carry it. Error, warning and
-success are red, orange and green, and each sky has its own: the swatch
-itself reads on no page, so `--color-error`, `--color-warning` and
-`--color-success` are as near it as reads on that sky's page as text does.
+loud color is used sparingly, and the skylights carry it.
+
+Three colors say how something is. Each sky has its own of each, as near the
+color itself as reads on that sky's page as text does:
+
+- **Danger is red**, `--color-danger`: something is wrong, or is about to be
+  lost. An error is one kind of danger, so `--color-error` is the same color. An urgent issue is danger as well: neglecting it would be
+  a catastrophe. What is only important is not.
+- **A pest is yellow**, `--color-pest`: a chore that nags until somebody does it,
+  as a date gone by or a shelf nearly bare. It is meant to annoy. If leaving it
+  would be a catastrophe, it is a danger and not a pest. It is a quarter tone,
+  halfway between the Colorclock's yellow and its orange. Yellow is not kept for
+  pests, as red is for danger, so a pest stands clear of the accent: it is orange
+  when the accent is yellow or the moon's gold, and yellower when the accent is
+  orange.
+- **Success is green**, `--color-success`.
+
+**A danger or a pest tints the thing that has it.** An urgent issue is not only a
+red mark: its whole row, or its card, is faintly red. Ask what it is that has the
+status, and whether that has a box of its own. If it has, lay `--color-danger-faint` or
+`--color-pest-faint` over the box, on whatever ground it has already, so that a row with
+the cursor is still seen to have it. If it has not, as a mark on a map has not, the
+color stays on the mark. Never tint the page, whose light is the sky's, or a list for
+the sake of one row. Where a thing has both, danger wins. A tint shades a light page,
+as ink does paper, and lights a dark one, as a lamp does a room. That is already in the
+tokens, so they need no blend mode. They are solved to be as faint on every sky, and
+red or yellow type on one takes a tenth of the ink.
 
 The Colorclock once also drew whole pages: a black ground tinted by a trine
 of the accent's hue, and a `hue` prop on each tile. The skies replaced it, and
@@ -294,12 +333,11 @@ chosen has the moon's: grey, blue, gold or pink, by its phase. A person can
 have one hue instead, or none, and then the sky's own tile color stands in.
 
 - **It marks what is live or chosen**, and nothing else: the "on" part of a
-  control, the one primary button, a focus outline, a word. Tiles are windows
-  onto the sky and never take it.
+  control, the one primary button, a focus outline, a word. Tiles are skylights and never take it.
 - **It is in the same light as everything else.** An accent is cast in each
   sky: duller under cloud, warm at dusk. At night there is no blue, for the
   sake of sleep, so a blue accent is silver.
-- **It is never red.** Red is what an error is. Pink is as near as it goes,
+- **It is never red.** Red means danger. Pink is as near as it goes,
   turned toward magenta, and it is the one hue whose color is held down.
 - **A choice is shown as it will look**, in the sky that is on the page, with
   its dark and its bright, and a little of the color itself.
@@ -385,7 +423,7 @@ out(t) = 1 − in(1 − t)
 | `--ease-out-exponential-5`                            | exponential ease-out, 5    | panorama flick and entrance: 800ms   |
 | `--ease-in-out-exponential-4`                         | exponential ease-in-out, 4 | list picker: 200ms                   |
 | `--ease-in-out-exponential-2`                         | exponential ease-in-out, 2 | the dim behind a context menu: 420ms |
-| `--ease-out-exponential-1`, `--ease-in-exponential-1` | exponent 1                 | progress dots                        |
+| `--ease-out-exponential-1`, `--ease-in-exponential-1` | exponent 1                 | the five dots of the phone           |
 | `--ease-out-quartic`                                  | quartic ease-out           | pivot: 500ms header, 250ms content   |
 | `--ease-out-cubic`                                    | cubic ease-out             | live tiles: 850ms                    |
 | `--ease-out-quadratic`                                | quadratic ease-out         | expander items                       |
@@ -446,15 +484,20 @@ millisecond. Nothing is hidden; it just arrives.
 ## Components in one line each
 
 - **Tiles** are doors. They are always buttons, always square or double-wide,
-  always solid accent.
+  always a skylight and never the accent. The book has a page on them.
+- **Skylights** are the ground of whatever stands in front of the page, and a
+  page can have one plain one of its own. The book has a page on them too.
 - **Live tiles** move by themselves, one at a time, never in unison.
 - **Pivot** is for several views of the same thing. **Panorama** is for a
   place you wander around in. **Turnstile** is for going deeper.
 - **The application bar** holds at most four icons. Anything else goes in its
   menu, or does not belong on this page. It stands in from both sides, in line
   with the page's margins, and runs off the bottom alone.
-- **Sigils** are reference points. A name has one sign, the same at every size
-  and in every place, so nothing may choose how finely it is drawn.
+- **Sigils** are reference points. A name has one sigil, the same at every size
+  and in every place, so nothing may choose how finely it is drawn. Capitals and
+  extra spaces do not count. When a name changes the old one stays as an alias,
+  and the new sigil is offered, never pressed on anyone. The book has a page on
+  them.
 - **A modal on a phone** stands on the bottom edge, near the thumb, is no
   taller than it has to be, and leaves the page in view around it. All of it
   is one pane of the sky. A picker, a jump list and a message box are alike.
@@ -462,8 +505,24 @@ millisecond. Nothing is hidden; it just arrives.
   screen, never a card in the middle of it.
 - **A list picker** opens in place and pushes the page down. One with more
   than five items opens a sheet, as the date and time pickers do.
-- **Progress** of unknown length is five dots crossing the top of the page,
-  not a spinner.
+- **What is loading** is drawn from its first moment, from a fallback: made-up
+  data of the right type, handled like any other. While it is loading it is
+  faint, a "0.0" or a dash, or a gently pulsing bar for each line of words.
+  Nothing appears and nothing moves; the real value takes the place that was held
+  for it. `LoadingText` draws both. It is not read aloud, and nothing made up can
+  be pressed.
+- **Progress** of unknown length is drawn from the cross. Beside a line of text
+  it is `LoadingMark`, and across a panel it is the five crosses of
+  `ProgressBar`. Values that are faint until they come say that they are
+  loading, and need no loader as well. Say what is under way only if it is not
+  plain already, and then plainly: "loading", never "one moment".
+- **`LoadingBand`, along the very top of a page, is rare.** Keep it for when the
+  whole page is waiting and nothing on it can show that. No template has it.
+- **At rest** a loader stays where it is, still and grey, so nothing moves when
+  something begins to load. Color means that it is under way.
+- **A connection** that is lost has `ReconnectMark`. After each try that fails
+  it waits longer: one second, then two, four and eight.
+- **What moves here never bounces.** It starts at once, eases home and stops.
 - **Chrome is not text.** Anything you press, drag or hold, and the marks and
   headers that label it, cannot be selected: a press should tilt the control,
   not highlight its caption. Text you read can be.

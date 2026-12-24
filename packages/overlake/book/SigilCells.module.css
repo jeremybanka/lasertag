@@ -1,0 +1,28 @@
+sigil-cells.class {
+	display: block;
+	width: 132px;
+	height: 132px;
+
+	> svg {
+		display: block;
+		width: 100%;
+		height: 100%;
+
+		> rect {
+			fill: color-mix(in oklab, var(--color-accent) 42%, var(--bg-color));
+
+			&[data-on] {
+				fill: var(--color-accent);
+			}
+
+			/* A mirror has no color, and an empty one is hardly there. */
+			&[data-quiet] {
+				fill: color-mix(in oklab, var(--fg-color) 5%, var(--bg-color));
+			}
+
+			&[data-quiet][data-on] {
+				fill: color-mix(in oklab, var(--fg-color) 15%, var(--bg-color));
+			}
+		}
+	}
+}

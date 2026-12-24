@@ -1,10 +1,4 @@
 /* cspell:ignore nums */
-/*
- * The indeterminate bar is five 4 by 4 dots on a 4.4 second loop, each starting
- * 200ms after the last. A dot runs to a third of the width in 500ms (an
- * exponential ease-out, exponent 1), drifts to two thirds over 1.5 seconds,
- * then leaves in 500ms (the matching ease-in).
- */
 progress-bar.class {
 	--bar-line: var(--color-fill);
 	display: block;
@@ -73,75 +67,7 @@ progress-bar.class {
 		}
 	}
 
-	> dot-track {
-		position: relative;
+	> bar-crosses {
 		display: block;
-		height: calc(4 * var(--rpx));
-		overflow: hidden;
-		container-type: inline-size;
-
-		> progress-dot {
-			--dot: 0;
-			position: absolute;
-			top: 0;
-			left: 0;
-			width: calc(4 * var(--rpx));
-			height: calc(4 * var(--rpx));
-			background: var(--color-accent);
-			opacity: 0;
-			animation: cross 4400ms calc(var(--dot) * 200ms) infinite;
-
-			&:nth-child(2) {
-				--dot: 1;
-			}
-
-			&:nth-child(3) {
-				--dot: 2;
-			}
-
-			&:nth-child(4) {
-				--dot: 3;
-			}
-
-			&:nth-child(5) {
-				--dot: 4;
-			}
-		}
-	}
-}
-
-@keyframes cross {
-	0% {
-		opacity: 1;
-		translate: 0 0;
-		animation-timing-function: var(--ease-out-exponential-1);
-	}
-	11.364% {
-		opacity: 1;
-		translate: 33cqw 0;
-		animation-timing-function: linear;
-	}
-	45.455% {
-		opacity: 1;
-		translate: 66cqw 0;
-		animation-timing-function: var(--ease-in-exponential-1);
-	}
-	56.818% {
-		opacity: 1;
-		translate: 100cqw 0;
-		animation-timing-function: step-start;
-	}
-	56.819%,
-	100% {
-		opacity: 0;
-		translate: 100cqw 0;
-	}
-}
-
-@media (prefers-reduced-motion: reduce) {
-	progress-bar.class > dot-track > progress-dot {
-		opacity: 1;
-		translate: calc(50cqw + (var(--dot) - 2) * 12 * var(--rpx)) 0;
-		animation: none;
 	}
 }

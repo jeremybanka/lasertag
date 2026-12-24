@@ -8,6 +8,7 @@ import {
 	GoodsYardOrders,
 	PostRoomOpen,
 	RidershipMonth,
+	RidershipSlowly,
 	SignalBoxLive,
 	SignalBoxPaused,
 } from "./Templates.demo.tsx"
@@ -22,4 +23,5 @@ export const DispatchAsBoard = stage(DispatchBoard)
 export const GoodsYard = stage(GoodsYardOrders)
 export const GoodsYardStock = stage(GoodsYardGoods)
 export const Ridership = stage(RidershipMonth)
+export const RidershipSlow = stage(RidershipSlowly)
 export const PostRoom = stage(PostRoomOpen)

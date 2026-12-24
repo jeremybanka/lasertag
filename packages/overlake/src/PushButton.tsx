@@ -9,7 +9,7 @@ import { tilt } from "./tilt.ts"
  * The standard button: a three-pixel outline that inverts while pressed,
  * and opens onto the sky while a mouse is on it.
  * `accent` fills it with the accent color for the one primary action on a
- * page; `danger` marks an action that destroys something.
+ * page; `danger` is red, for an action that cannot be undone.
  */
 export function PushButton(
 	props: ForwardableProps<{

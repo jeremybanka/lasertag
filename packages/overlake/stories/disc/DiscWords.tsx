@@ -104,6 +104,7 @@ function LayerNumbers(props: { menu: string; layer: Layer }): SpaElement {
 					<FormNumber
 						label="Across"
 						mark="x"
+						min={0}
 						max={PICTURE_WIDTH - props.layer.width}
 						value={props.layer.x}
 						onChange={(x) => {
@@ -114,6 +115,7 @@ function LayerNumbers(props: { menu: string; layer: Layer }): SpaElement {
 					<FormNumber
 						label="Down"
 						mark="y"
+						min={0}
 						max={PICTURE_HEIGHT - props.layer.height}
 						value={props.layer.y}
 						onChange={(y) => {

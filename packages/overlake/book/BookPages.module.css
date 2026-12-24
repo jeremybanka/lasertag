@@ -1,0 +1,17 @@
+book-pages.class {
+	/* Where a rule's number hangs. */
+	--book-margin: calc(240 * var(--rpx));
+
+	display: block;
+
+	> main {
+		container-type: inline-size;
+		max-width: 84rem;
+		padding: var(--space-3) max(var(--space-2), env(safe-area-inset-right))
+			calc(160 * var(--rpx)) max(var(--space-2), env(safe-area-inset-left));
+
+		@media (width >= 60rem) {
+			padding-inline: var(--space-6);
+		}
+	}
+}

@@ -36,7 +36,7 @@ dispatch-row.class {
 
 	/*
 	 * Three bars rising to the right, filled as far as it is pressing, and the
-	 * rest a faint outline of them. Urgent is a solid square of the error
+	 * rest a faint outline of them. Urgent is a solid square of the danger
 	 * color; not yet weighed is three short dashes.
 	 */
 	> i {
@@ -84,7 +84,7 @@ dispatch-row.class {
 
 		&[data-mark="alarm"] {
 			width: calc(12 * var(--rpx));
-			background: var(--color-error);
+			background: var(--color-danger);
 		}
 	}
 
@@ -115,9 +115,13 @@ dispatch-row.class {
 		justify-self: end;
 		color: var(--fg-soft-2);
 
-		/* Past its day and not done: the only figure of the row in ink. */
+		/* Past its day and not done: a chore, so it nags. */
 		&[data-late] {
-			color: var(--fg-color);
+			color: color-mix(
+				in oklab,
+				var(--fg-color) var(--signal-ink, 10%),
+				var(--color-pest)
+			);
 			font-weight: var(--font-strong-small);
 		}
 	}
@@ -194,10 +198,27 @@ dispatch-row.class {
 		}
 	}
 
+	/* Urgent or late, the whole issue is faintly tinted. Urgent wins. */
+	&[data-tint="pest"] {
+		background-image: linear-gradient(
+			var(--color-pest-faint),
+			var(--color-pest-faint)
+		);
+	}
+
+	&[data-tint="danger"] {
+		background-image: linear-gradient(
+			var(--color-danger-faint),
+			var(--color-danger-faint)
+		);
+	}
+
 	/* The cursor: the pointer's row, or the one the keys have moved to. */
 	&[data-cursor] {
 		--ink: var(--fg-color);
-		background: var(--bg-soft-1);
+		/* Red and yellow are for the page. On a darker ground they need more ink. */
+		--signal-ink: 40%;
+		background-color: var(--bg-soft-1);
 		box-shadow: inset var(--stroke) 0 0 var(--color-accent);
 	}
 
@@ -210,7 +231,12 @@ dispatch-row.class {
 	/* Selected: barred at either side with the accent, and washed with it. */
 	&[aria-selected="true"] {
 		--ink: var(--fg-color);
-		background: color-mix(in oklab, var(--color-accent) 20%, var(--bg-color));
+		--signal-ink: 50%;
+		background-color: color-mix(
+			in oklab,
+			var(--color-accent) 20%,
+			var(--bg-color)
+		);
 		box-shadow:
 			inset var(--stroke) 0 0 var(--color-accent),
 			inset calc(var(--stroke) * -1) 0 0 var(--color-accent);

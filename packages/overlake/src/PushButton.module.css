@@ -22,7 +22,7 @@ push-button.class {
 		position: relative;
 		isolation: isolate;
 
-		/* A window onto the sky, shut until a pointer is on the button. */
+		/* A skylight, shut until a pointer is on the button. */
 		> button-sky {
 			position: absolute;
 			inset: 0;
@@ -68,11 +68,11 @@ push-button.class {
 	}
 
 	&[data-variant="danger"] > button:not(:disabled) {
-		border-color: var(--color-error);
-		color: var(--color-error);
+		border-color: var(--color-danger);
+		color: var(--color-danger);
 
 		&:active {
-			background: var(--color-error);
+			background: var(--color-danger);
 			color: var(--bg-color);
 		}
 	}

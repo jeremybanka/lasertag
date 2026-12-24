@@ -1,0 +1,247 @@
+{
+	"savedAt": 1798088401599,
+	"current": "flat-swells",
+	"swapped": false,
+	"answers": {
+		"switch-tip": {
+			"verdict": "like",
+			"note": "Interesting",
+			"settings": {
+				"condition": "clear",
+				"daypart": "day",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"switch-eye": {
+			"verdict": "dislike",
+			"note": "I almost love it. Probably too pixel-core/retro-looking though",
+			"settings": {
+				"condition": "cloudy",
+				"daypart": "day",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"switch-jaws": {
+			"verdict": "like",
+			"note": "The bounce is a little much though. The core timing curves are better",
+			"settings": {
+				"condition": "clear",
+				"daypart": "dusk",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"switch-stand": {
+			"verdict": "dislike",
+			"note": "",
+			"settings": {
+				"condition": "rain",
+				"daypart": "day",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"switch-gather": {
+			"verdict": "dislike",
+			"note": "Sort of cool but too much of an arbitrary transformation. Maybe if the shape didn't change...",
+			"settings": {
+				"condition": "clear",
+				"daypart": "dawn",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"switch-teeth": {
+			"verdict": "dislike",
+			"note": "",
+			"settings": {
+				"condition": "partly-cloudy",
+				"daypart": "day",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"switch-flood": {
+			"verdict": "like",
+			"note": "Yeah honestly not bad",
+			"settings": {
+				"condition": "snow",
+				"daypart": "day",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"switch-word": {
+			"verdict": "dislike",
+			"note": "lmao font design is hard you know",
+			"settings": {
+				"condition": "clear",
+				"daypart": "night",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"spin-redraw": {
+			"verdict": "dislike",
+			"note": "Not terrible, but it needs more of the diffusion aspect... needs more ... rules? And probably needs a bit of counterspin or staggered spin",
+			"settings": {
+				"condition": "clear",
+				"daypart": "day",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"spin-wind": {
+			"verdict": "dislike",
+			"note": "absolutely not. corny.",
+			"settings": {
+				"condition": "cloudy",
+				"daypart": "dawn",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"spin-drift": {
+			"verdict": "dislike",
+			"note": "sort of interesting. but too slow. I could see this for, like, a \"reconnecting\" type loader though, or something with incremental backoff",
+			"settings": {
+				"condition": "clear",
+				"daypart": "dusk",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"spin-bare": {
+			"verdict": "like",
+			"note": "This goes insanely hard.",
+			"settings": {
+				"condition": "rain",
+				"daypart": "day",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"spin-rings": {
+			"verdict": "dislike",
+			"note": "No bounce!! Corny!!",
+			"settings": {
+				"condition": "clear",
+				"daypart": "dawn",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"spin-through": {
+			"verdict": "like",
+			"note": "LOVE",
+			"settings": {
+				"condition": "clear",
+				"daypart": "night",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"flat-frieze": {
+			"verdict": "like",
+			"note": "lmao this is bizarre. if done in a faint color and had better diffusion/melt could be awesome",
+			"settings": {
+				"condition": "rain",
+				"daypart": "day",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"flat-swells": {
+			"verdict": "dislike",
+			"note": "Pretty sweet! Again, maybe a bit loud in full accent ink... But also moreover maybe it would look better bigger and with wave a bit more random/staggered diffuse? Needs work.",
+			"settings": {
+				"condition": "clear",
+				"daypart": "night",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"flat-five": {
+			"verdict": "dislike",
+			"note": "almost love this. a little too chaotic or off the grid though",
+			"settings": {
+				"condition": "clear",
+				"daypart": "day",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"flat-crosses": {
+			"verdict": "like",
+			"note": "I like the small one. Not the others so much.",
+			"settings": {
+				"condition": "cloudy",
+				"daypart": "day",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"flat-passing": {
+			"verdict": "like",
+			"note": "Haha cool. Good take on the original. The small one is annoying though",
+			"settings": {
+				"condition": "partly-cloudy",
+				"daypart": "dusk",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		},
+		"flat-part": {
+			"verdict": "dislike",
+			"note": "Hmm, I don't _hate_ it, but we've got other, better options in this set.",
+			"settings": {
+				"condition": "clear",
+				"daypart": "dawn",
+				"seed": 1,
+				"depth": "deep",
+				"grain": "both",
+				"knobs": {}
+			}
+		}
+	}
+}

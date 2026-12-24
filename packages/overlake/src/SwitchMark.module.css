@@ -1,0 +1,128 @@
+/*
+ * Drawn on a square of 48. The outline is 30 across, in dashes that are each
+ * about a corner: 19 long when it is off, and 30 when it is on, which is all
+ * of it. It takes 420ms on the ease that arrivals have.
+ */
+switch-mark.class {
+	--on: var(--switch-on, 0);
+	--held: 0;
+	/* A finger draws what is under it toward halfway, from either end. */
+	--share: calc(var(--on) + (0.5 - var(--on)) * var(--held) * 0.5);
+	/*
+	 * It looks the same at every quarter turn. So it goes on around when it is
+	 * turned off, a quarter for every lap, and never back the way it came.
+	 */
+	--angle: calc(var(--on) * 45deg + var(--switch-laps, 0) * 90deg);
+	--takes: calc(420ms - 260ms * var(--held));
+	position: relative;
+	display: block;
+	flex: none;
+	width: var(--switch-size, calc(60 * var(--rpx)));
+	aspect-ratio: 1;
+
+	&[data-held] {
+		--held: 1;
+	}
+
+	> mark-turn {
+		position: absolute;
+		inset: 0;
+		display: block;
+		rotate: var(--angle);
+		transition: rotate 420ms var(--ease-enter);
+
+		> svg {
+			position: absolute;
+			inset: 0;
+			width: 100%;
+			height: 100%;
+			scale: calc(1 - 0.13 * var(--held));
+			transition: scale 160ms var(--ease-enter);
+
+			> path {
+				fill: none;
+				stroke: color-mix(
+					in oklab,
+					var(--fg-soft-2),
+					var(--fg-color) calc(var(--on) * 100%)
+				);
+				stroke-width: var(--switch-stroke, 3px);
+				stroke-dasharray: calc(19px + 11px * var(--on))
+					calc(11px - 11px * var(--on));
+				stroke-dashoffset: calc(24.5px + 5.5px * var(--on));
+				transition:
+					stroke 420ms var(--ease-enter),
+					stroke-dasharray 420ms var(--ease-enter),
+					stroke-dashoffset 420ms var(--ease-enter);
+			}
+		}
+
+		/* A cross and a block have the same twelve corners. */
+		> mark-block {
+			--long: calc(12.5% + 6.25% * var(--share));
+			--thick: calc(
+				var(--switch-cross, 2.6%) +
+					(18.75% - var(--switch-cross, 2.6%)) * var(--share)
+			);
+			position: absolute;
+			inset: 0;
+			display: block;
+			background: color-mix(
+				in oklab,
+				var(--fg-soft-2),
+				var(--color-fill) calc(var(--on) * 100%)
+			);
+			clip-path: polygon(
+				calc(50% - var(--thick)) calc(50% - var(--long)),
+				calc(50% + var(--thick)) calc(50% - var(--long)),
+				calc(50% + var(--thick)) calc(50% - var(--thick)),
+				calc(50% + var(--long)) calc(50% - var(--thick)),
+				calc(50% + var(--long)) calc(50% + var(--thick)),
+				calc(50% + var(--thick)) calc(50% + var(--thick)),
+				calc(50% + var(--thick)) calc(50% + var(--long)),
+				calc(50% - var(--thick)) calc(50% + var(--long)),
+				calc(50% - var(--thick)) calc(50% + var(--thick)),
+				calc(50% - var(--long)) calc(50% + var(--thick)),
+				calc(50% - var(--long)) calc(50% - var(--thick)),
+				calc(50% - var(--thick)) calc(50% - var(--thick))
+			);
+			transition:
+				clip-path var(--takes) var(--ease-enter),
+				background-color 420ms var(--ease-enter);
+		}
+
+		/* The sky is behind it, inside the outline, and does not turn with it. */
+		> mark-pane {
+			position: absolute;
+			inset: 21.875%;
+			display: block;
+			overflow: hidden;
+
+			> mark-sky {
+				position: absolute;
+				inset: -38.9%;
+				display: block;
+				isolation: isolate;
+				rotate: calc(-1 * var(--angle));
+				background: var(--switch-ground, transparent);
+				transition: rotate 420ms var(--ease-enter);
+			}
+		}
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	switch-mark.class > mark-turn,
+	switch-mark.class > mark-turn > svg,
+	switch-mark.class > mark-turn > svg > path,
+	switch-mark.class > mark-turn > mark-block,
+	switch-mark.class > mark-turn > mark-pane > mark-sky {
+		transition: none;
+	}
+}
+
+@media (forced-colors: active) {
+	switch-mark.class > mark-turn > mark-block {
+		background: ButtonText;
+	}
+}

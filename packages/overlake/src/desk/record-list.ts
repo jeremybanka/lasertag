@@ -425,7 +425,7 @@ export function useRecords<Row extends { id: string }>(
 				? undefined
 				: getRecords().length === 0
 					? `No ${one}s yet.`
-					: `Nothing matches. Take a filter off.`,
+					: `No matches. Remove a filter.`,
 		commands: () => {
 			const { id } = getCursor()
 			const none = id === undefined && `there is no ${one} here`
@@ -458,7 +458,7 @@ export function useRecords<Row extends { id: string }>(
 					label: `close`,
 					title: `back to the ${place}`,
 					group: one,
-					keys: [`Escape`],
+					role: `back`,
 					icon: `back`,
 					off: getOpen() === undefined && `no ${one} is open`,
 					run: () => list.open(undefined),
@@ -480,7 +480,7 @@ export function useRecords<Row extends { id: string }>(
 								id: `let-go`,
 								label: `let go`,
 								group: one,
-								keys: [`Escape`],
+								role: `back`,
 								icon: `close`,
 								words: [`deselect`, `unselect`],
 								off: getPicked().length === 0 && `nothing is selected`,

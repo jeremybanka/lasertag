@@ -1,0 +1,8 @@
+undo-plate.class {
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	gap: var(--space-1);
+	/* As tall with the letter as without it. */
+	min-height: 8rem;
+}

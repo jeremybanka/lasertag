@@ -25,6 +25,7 @@ import {
 	whyOff,
 } from "../../src/foundations/commands.ts"
 import type { KeyPress } from "../../src/foundations/keys.ts"
+import { answer } from "../../src/foundations/keys.ts"
 
 function press(key: string, held: Partial<KeyPress> = {}): KeyPress {
 	return {
@@ -77,12 +78,25 @@ describe(`commandFor`, () => {
 		assert.equal(commandFor(press(`#`, { shiftKey: true }), LIST), THROW_OUT)
 	})
 	test(`of two on one key, the one that can be done now`, () => {
-		const close = command(`close`, [`Escape`], { off: `nothing is open` })
-		const letGo = command(`let-go`, [`Escape`])
+		const close = command(`close`, [], {
+			role: `back`,
+			off: `nothing is open`,
+		})
+		const letGo = command(`let-go`, [], { role: `back` })
 		assert.equal(commandFor(press(`Escape`), [close, letGo]), letGo)
 		const both = { ...letGo, off: `nothing is selected` }
 		assert.equal(commandFor(press(`Escape`), [close, both]), close)
 		assert.deepEqual(keysLeft([close, letGo]).get(`let-go`), [`Escape`])
+	})
+	test(`undo, back and no are three things`, () => {
+		assert.deepEqual([...ROLE_KEYS.undo], [`z`])
+		assert.deepEqual([...ROLE_KEYS.back], [`Escape`])
+		assert.deepEqual(checkCommands([command(`leave`, [`Escape`])]), [
+			`leave has Escape, which is for back`,
+		])
+		assert.equal(answer(press(`c`), `desk`, null), `cancel`)
+		assert.equal(answer(press(`Escape`), `desk`, null), `cancel`)
+		assert.equal(answer(press(`z`), `desk`, null), undefined)
 	})
 	test(`a chord belongs to the browser`, () => {
 		assert.equal(commandFor(press(`z`, { ctrlKey: true }), LIST), undefined)

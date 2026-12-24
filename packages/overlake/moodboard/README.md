@@ -4,8 +4,56 @@ Run `pnpm moodboard` from `packages/overlake` to open the current survey on
 port 6010. Press **V** for yes, **C** for no, **Enter** for a note, or the
 arrow keys to browse. **H** shows the whole screen. **O** opens the overview
 with the shortlists, original presentations and a way to copy the results.
-**?** shows all the keys. All eleven rounds have been judged and accept no
+**?** shows all the keys. All sixteen rounds have been judged and accept no
 answers.
+
+## Round sixteen
+
+Seven cards on what round fifteen left open. The stretched sigil, cut down
+from whatever it had become when loading ended, was chosen, and so were both
+changes to the toggle: corners that join when it is on, and the loaders' cross
+in it when it is off. A fisheye as wide as the page was not. What was chosen
+is in the library now: `ToggleSwitch` and `FormSwitch`, `LoadingMark`,
+`ReconnectMark`, `LoadingBand`, and the five crosses of `ProgressBar`. The
+source of the samples is in the history of this folder.
+
+## Round fifteen
+
+Seventeen cards that refined the best of round fourteen: six toggles that
+answer to a touch, five loaders that turn, and six that go across. Every
+loader had a resting state, still and grey. Five were chosen: the four corners
+that turn 45 degrees at every press, the middle that turns against the edge,
+the one that reconnects, the five crosses, and the stretched sigil on a
+heartbeat. The small lenses were not what was meant. The one that was meant is
+as wide as the screen.
+
+## Round fourteen
+
+Twenty cards that refined round thirteen: seven toggles, seven loaders that
+turn, and six that go across a page, with no bounce in any of them. Thirteen
+were chosen. Of the toggles the eye, the flood and the four corners were liked
+best. Of the loaders it was the figure behind still cells, the middle that
+turns against the edge, the one that reconnects, and the stretched sigil. The
+notes asked for a response to touch, a resting state for every loader, and a
+lens.
+
+## Round thirteen
+
+Twenty cards that followed from round twelve: eight stranger, simpler toggles,
+six loaders that turn, and six that go across a page. The loaders are timed by
+the five dots they would replace, which dart, drift and dart. A turn is always
+45, 135, 225 or 315 degrees, so that it takes what is square to what is
+diagonal. Eight were chosen. The figure that turns behind still cells and the
+one of bare strokes were liked best, and anything that bounced was not liked.
+
+## Round twelve
+
+Twenty cards on what could replace the switch and the five dots: eight
+switches, three loaders across the top of a page, five in place, and four that
+go together. Four were chosen: the cells that swell shut, the single mark, the
+switch that is its own words, and the rings. None of the switches was quite
+right, and the loaders had lost the timing of the original, so round thirteen
+goes on from there.
 
 ## Round eleven
 

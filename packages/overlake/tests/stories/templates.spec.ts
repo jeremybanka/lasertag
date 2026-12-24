@@ -1,6 +1,6 @@
 // cspell:ignore posinset setsize
 // cspell:ignore Northfield
-import type { Page } from "@playwright/test"
+import type { Locator, Page } from "@playwright/test"
 import { expect, test } from "@playwright/test"
 
 function story(id: string): string {
@@ -656,6 +656,128 @@ test.describe(`a long list`, () => {
 	})
 })
 
+/** Undo, as the bar names it. */
+const undoOf = (page: Page) =>
+	page.locator(`command-bar bar-keys button`).filter({ hasText: /undo/ })
+
+test.describe(`what was done is said, and can be undone`, () => {
+	test(`in dispatch, to many at once, and a title half written waits`, async ({
+		page,
+	}) => {
+		await open(page, `dispatch`, 1440)
+		const said = page.locator(`bar-said`)
+		const rows = page.locator(`dispatch-row`)
+		const before = await rows.count()
+		await expect(undoOf(page)).toHaveCount(0)
+		await page.keyboard.press(`v`)
+		await page.keyboard.press(`j`)
+		await page.keyboard.press(`v`)
+		await page.keyboard.press(`t`)
+		await page.keyboard.press(`5`)
+		await expect(said).toContainText(/2 issues: /)
+		await expect(rows).toHaveCount(before - 2)
+		await expect(undoOf(page)).toBeVisible()
+		await undoOf(page).click()
+		await expect(rows).toHaveCount(before)
+		await expect(said).toContainText(`undone`)
+		await expect(undoOf(page)).toHaveCount(0)
+		const line = page.getByPlaceholder(`what is to be done`)
+		await page.keyboard.press(`n`)
+		await page.keyboard.type(`Mend the`)
+		await page.keyboard.press(`Escape`)
+		await expect(line).toHaveCount(0)
+		await page.keyboard.press(`n`)
+		await expect(line).toHaveValue(`Mend the`)
+		await page.keyboard.type(` clock`)
+		await page.keyboard.press(`Enter`)
+		await expect(rows.filter({ hasText: `Mend the clock` })).toHaveCount(1)
+		await page.keyboard.press(`n`)
+		await expect(line).toHaveValue(``)
+	})
+
+	test(`in the goods yard, where each good keeps its own changes`, async ({
+		page,
+	}) => {
+		await open(page, `goods-yard`, 1440)
+		await page.keyboard.press(`e`)
+		const rows = page.locator(`ledger-table li[data-id]`)
+		const name = page.locator(`record-sheet input`).first()
+		const [first, second] = [rows.nth(0), rows.nth(1)]
+		await first.click()
+		const was = await name.inputValue()
+		await name.fill(`Lamp`)
+		await second.click()
+		await name.fill(`Clock`)
+		await first.click()
+		await expect(name).toHaveValue(`Lamp`)
+		await expect(page.locator(`bar-said`)).toContainText(/\S+, \S+ not kept/)
+		await page
+			.locator(`record-sheet button`)
+			.filter({ hasText: /^keep/ })
+			.click()
+		await expect(first).toContainText(`Lamp`)
+		await expect(undoOf(page)).toBeVisible()
+		await undoOf(page).click()
+		await expect(first).toContainText(was)
+		// What was written is not lost by undoing it either.
+		await expect(name).toHaveValue(`Lamp`)
+		await second.click()
+		await expect(name).toHaveValue(`Clock`)
+	})
+
+	test(`undo has room on the bar at any width, and moves no other key`, async ({
+		page,
+	}) => {
+		for (const [id, key] of [
+			[`goods-yard`, `f`],
+			[`post-room`, `f`],
+		] as const) {
+			for (const width of [1440, 834, 700]) {
+				await open(page, id, width)
+				const keys = () =>
+					page.locator(`command-bar bar-keys button`).evaluateAll((all) =>
+						all
+							.filter((each) => !/undo/.test(each.textContent ?? ``))
+							.map((each) => {
+								const { x, y } = each.getBoundingClientRect()
+								return [Math.round(x), Math.round(y)]
+							}),
+					)
+				const before = await keys()
+				await page.keyboard.press(key)
+				await expect(undoOf(page)).toHaveCount(1)
+				// Where there is room for them all, none has moved.
+				if (width === 1440) expect(await keys()).toEqual(before)
+				// What has no room is on a line under the bar, out of sight.
+				const undo = await undoOf(page).boundingBox()
+				expect(Math.round(undo?.y ?? 0), `${id} at ${width}`).toBe(
+					before.at(-1)?.[1],
+				)
+			}
+		}
+	})
+
+	test(`on a phone undo is on the list's bar`, async ({ page }) => {
+		for (const id of [`dispatch`, `goods-yard`]) {
+			await open(page, id, 390, 844)
+			await expect(
+				page.locator(`bar-acts`).getByRole(`button`, { name: `undo` }),
+			).toBeVisible()
+		}
+	})
+})
+
+test(`a search that finds no letter does not say that all are dealt with`, async ({
+	page,
+}) => {
+	await open(page, `post-room`, 1440)
+	const list = page.locator(`post-list`)
+	await page.keyboard.press(`/`)
+	await page.keyboard.type(`zzzz`)
+	await expect(list).toContainText(`No matches`)
+	await expect(list).not.toContainText(`dealt with`)
+})
+
 test.describe(`goods yard`, () => {
 	test(`a key said on an open order is done to that order, and is not said while it would be done to others`, async ({
 		page,
@@ -676,6 +798,27 @@ test.describe(`goods yard`, () => {
 		await expect(rows.nth(2)).toContainText(`shipped`)
 		await expect(rows.nth(0)).toContainText(`shipped`)
 		await expect(ship.locator(`kbd`)).toHaveText(`f`)
+	})
+
+	test(`a price and a stock are kept as they were typed`, async ({ page }) => {
+		await open(page, `goods-yard`, 1440)
+		await page.keyboard.press(`e`)
+		await page.locator(`ledger-table li[data-id]`).nth(0).click()
+		for (const [name, typed, shown] of [
+			[`price`, `152.99`, `152.99`],
+			[`in stock`, `1390`, `1390`],
+			[`in stock`, `-4`, `0`],
+		] as const) {
+			const box = page.locator(`input[aria-label="${name}"]`)
+			await box.focus()
+			await box.fill(typed)
+			await box.blur()
+			await expect(box).toHaveValue(shown)
+		}
+		const price = page.locator(`input[aria-label="price"]`)
+		await price.focus()
+		await page.keyboard.press(`ArrowUp`)
+		await expect(price).toHaveValue(`153.50`)
 	})
 
 	test(`each book keeps its own filters and cursor`, async ({ page }) => {
@@ -791,6 +934,86 @@ test.describe(`goods yard`, () => {
 	})
 })
 
+test(`red and yellow can be read on the cursor's row as on any other`, async ({
+	page,
+}) => {
+	await open(page, `dispatch`, 1440)
+	const late = page
+		.locator(`dispatch-row[data-tint="pest"]`, {
+			has: page.locator(`[data-late]`),
+		})
+		.first()
+	const contrast = () =>
+		late.evaluate((row) => {
+			const brush = document
+				.createElement(`canvas`)
+				.getContext(`2d`, { willReadFrequently: true })!
+			const lightness = (...layers: string[]): number => {
+				brush.clearRect(0, 0, 1, 1)
+				for (const layer of layers) {
+					brush.fillStyle = layer
+					brush.fillRect(0, 0, 1, 1)
+				}
+				const [r = 0, g = 0, b = 0] = [...brush.getImageData(0, 0, 1, 1).data]
+					.map((each) => each / 255)
+					.map((each) =>
+						each <= 0.04045 ? each / 12.92 : ((each + 0.055) / 1.055) ** 2.4,
+					)
+				return 0.2126 * r + 0.7152 * g + 0.0722 * b
+			}
+			const time = getComputedStyle(row.querySelector(`[data-late]`)!)
+			const token = (name: string) =>
+				getComputedStyle(document.documentElement).getPropertyValue(name)
+			// The page, the row's own ground, and the tint that lies over both.
+			const ground = [
+				token(`--bg-color`),
+				getComputedStyle(row).backgroundColor,
+				token(`--color-pest-faint`),
+			]
+			const [dark = 0, light = 0] = [
+				lightness(time.color),
+				lightness(...ground),
+			].sort((a, b) => a - b)
+			return (light + 0.05) / (dark + 0.05)
+		})
+	expect(await contrast()).toBeGreaterThanOrEqual(4.45)
+	// The first event of a pointer has not moved, and the list waits for one that has.
+	await page.locator(`dispatch-row`).nth(4).hover()
+	await late.hover()
+	await expect(late).toHaveAttribute(`data-cursor`, ``)
+	expect(await contrast()).toBeGreaterThanOrEqual(4.45)
+})
+
+test(`a danger or a pest tints the whole of what has it, and danger wins`, async ({
+	page,
+}) => {
+	const tintOf = (row: Locator) =>
+		row.evaluate((each) => {
+			const image = getComputedStyle(each).backgroundImage
+			for (const name of [`danger`, `pest`]) {
+				const probe = document.createElement(`i`)
+				probe.style.backgroundImage = `linear-gradient(var(--color-${name}-faint), var(--color-${name}-faint))`
+				each.ownerDocument.body.append(probe)
+				const same = getComputedStyle(probe).backgroundImage === image
+				probe.remove()
+				if (same) return name
+			}
+			return image
+		})
+	await open(page, `dispatch`, 1440)
+	const rows = page.locator(`dispatch-row:not([data-done])`)
+	const late = page.locator(`[data-late]`)
+	const urgent = page.locator(`[data-mark="alarm"]`)
+	expect(await tintOf(rows.filter({ has: urgent }).first())).toBe(`danger`)
+	const both = rows.filter({ has: urgent }).filter({ has: late })
+	if ((await both.count()) > 0)
+		expect(await tintOf(both.first())).toBe(`danger`)
+	const nagging = rows.filter({ has: late }).filter({ hasNot: urgent })
+	expect(await tintOf(nagging.first())).toBe(`pest`)
+	const calm = rows.filter({ hasNot: late }).filter({ hasNot: urgent })
+	expect(await tintOf(calm.first())).toBe(`none`)
+})
+
 test.describe(`ridership`, () => {
 	test(`a breakdown's row narrows the whole report, and a second press lets it go`, async ({
 		page,
@@ -844,11 +1067,46 @@ test.describe(`ridership`, () => {
 		const change = await page
 			.locator(`ride-figures > button`)
 			.first()
-			.locator(`span`)
+			.locator(`> span`)
 			.textContent()
 		expect(
 			Math.abs(Number.parseInt((change ?? ``).replace(`−`, `-`), 10)),
 		).toBeLessThan(25)
+	})
+
+	test(`a report on its way is faint, holds its place, and cannot be pressed`, async ({
+		page,
+	}) => {
+		await open(page, `ridership-slow`, 1440)
+		const figure = page.locator(`ride-figures > button > b`).first()
+		const rows = page.locator(`ride-breakdown`).first().locator(`button`)
+		const tops = () =>
+			page
+				.locator(`ride-figures, chart-plot, ride-breakdown > ol`)
+				.evaluateAll((all) => all.map((each) => each.getBoundingClientRect().y))
+		await expect(figure).toHaveText(`0`)
+		await expect(figure.locator(`loading-text`)).toHaveAttribute(
+			`aria-hidden`,
+			`true`,
+		)
+		await expect(rows.first()).toBeDisabled()
+		// What is faint says so by itself: there is no loader as well.
+		await expect(page.getByRole(`progressbar`)).toHaveCount(0)
+		await expect(page.locator(`[aria-busy]`)).toHaveCount(1)
+		const before = await tops()
+		await expect(rows.first()).not.toBeDisabled()
+		await expect(figure).not.toHaveText(`0`)
+		await expect(page.locator(`[aria-busy]`)).toHaveCount(0)
+		await expect(page.locator(`[data-loading]`)).toHaveCount(0)
+		expect(await tops()).toEqual(before)
+		// Asked for another range, the last one stays, faint and real.
+		const last = await figure.textContent()
+		await page.keyboard.press(`e`)
+		await expect(figure.locator(`[data-loading="faint"]`)).toHaveText(
+			last ?? ``,
+		)
+		await expect(rows.first()).not.toBeDisabled()
+		await expect(figure).not.toHaveText(last ?? ``)
 	})
 
 	test(`the breakdowns are whole columns, three, two or one`, async ({
@@ -944,6 +1202,33 @@ test.describe(`post room`, () => {
 		await expect(page.locator(`post-letter > h2`)).toHaveText(
 			`Lift at Northfield out again`,
 		)
+	})
+
+	test(`an answer left half written waits with its letter`, async ({
+		page,
+	}) => {
+		await open(page, `post-room`, 1440)
+		const field = page.getByRole(`textbox`, { name: `answer` })
+		await page.keyboard.press(`r`)
+		await page.keyboard.type(`Thursday works`)
+		await page.keyboard.press(`Escape`)
+		await expect(field).toHaveCount(0)
+		await expect(page.locator(`bar-said`)).toContainText(
+			`answer to Ana Ferreira begun`,
+		)
+		// Another letter has its own, and this one goes on where it was left.
+		await page.keyboard.press(`j`)
+		await page.keyboard.press(`r`)
+		await expect(field).toHaveValue(``)
+		await page.keyboard.press(`Escape`)
+		await page.keyboard.press(`k`)
+		await page
+			.locator(`post-letter footer button`)
+			.filter({ hasText: `keep writing` })
+			.click()
+		await expect(field).toBeFocused()
+		await page.keyboard.type(` for me.`)
+		await expect(field).toHaveValue(`Thursday works for me.`)
 	})
 
 	test(`find narrows the box to a name or words`, async ({ page }) => {
