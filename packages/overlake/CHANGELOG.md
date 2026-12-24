@@ -1,5 +1,13 @@
 # overlake
 
+## 0.3.0
+
+### Minor Changes
+
+- f797672: An application can register icons of its own with `registerIcons`, and their names then go wherever ours do: a button, a command, a toast. Add the names to `CustomIcons`, and TypeScript knows them too. `iconPath` gives the path of any icon, whoever drew it.
+- 70e0923: There are now 333 icons by name instead of 26, among them a whole set for the weather, and 1,869 more in `overlake/icons`, to import one at a time and register. Between them they cover everything in Radix Icons and Lucide but the brands, each drawn afresh in our own way. `docs/icon-names.md` lists the ones that go by another name here.
+- e448038: Overlake needs `@atom.io/spa` 0.0.19 or later. In earlier versions, a pivot could blank the page when what was around it was drawn again. Update the two together.
+
 ## 0.2.0
 
 ### Minor Changes
