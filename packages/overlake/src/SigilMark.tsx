@@ -4,21 +4,22 @@ import { onCleanup, onMount } from "@atom.io/spa"
 import type { AccentHue } from "./colorclock.ts"
 import type { CutLook } from "./GlassCut.tsx"
 import { GlassCut } from "./GlassCut.tsx"
-import { pourSigil } from "./sigil-pour.ts"
-import {
-	sigilSize,
-	sigilToken,
-	sigilTokenPath,
-	uuidBits,
-} from "./sigil-token.ts"
+import type { DitherPattern } from "./dither.ts"
+import { ditherPath } from "./dither.ts"
+import { meltSigil } from "./sigil-melt.ts"
+import type { SigilField } from "./sigil-pour.ts"
+import { fieldPath, pourSigil, restField } from "./sigil-pour.ts"
+import { sigilSize, sigilToken, uuidBits } from "./sigil-token.ts"
 import css from "./SigilMark.module.css"
 import type { SigilOptions } from "./sigils.ts"
-import { namedSigil, sigilPath, sigilPattern } from "./sigils.ts"
+import { namedSigil, sigilPattern } from "./sigils.ts"
 
 /** One coming and going: in, a rest, out, and a breath with nothing there. */
 const BEAT = { in: 1.8, out: 3.9, gone: 5, all: 5.3 }
 /** How much quicker the ink is at first than at last. Leaving, it is slow first. */
 const PULL = 1.4
+/** How long one sigil takes to melt into another, in seconds. */
+const MELT = 0.95
 /** The shape is a property, so a layer can be cut to it and moved. */
 const CUT = `--sigil-cut`
 /** How far the shape is moved to stand on whole pixels. */
@@ -110,6 +111,14 @@ const secondsTo = (poured: number): number =>
  * over and over. When the wait is over, it runs on from wherever it is until
  * it is whole. Under `prefers-reduced-motion` it is whole, and holds still.
  *
+ * With `melts`, one that is given another name on the page runs together and
+ * draws out into the other sigil, and what both have stays where it is. It is
+ * for a sigil whose own name has changed in front of someone. Leave it off in
+ * a list, where a row is given another person and nothing should move.
+ *
+ * `pattern` is for a mark that has no name behind it, such as a logo: its cells
+ * are drawn as they are.
+ *
  * It is as wide as a tile icon until `width` says otherwise, and is drawn at
  * whole pixels to a cell, so it can be a few pixels smaller than that: give
  * it a width of so many times its cells, eleven for a name, to fill it. With
@@ -125,6 +134,8 @@ export function SigilMark(
 			hue?: AccentHue | undefined
 			strength?: number
 			arriving?: boolean
+			melts?: boolean
+			pattern?: DitherPattern | undefined
 			width?: string
 			label?: string
 		}
@@ -140,6 +151,7 @@ export function SigilMark(
 	/** All that shapes the sign, as text: the same text is the same sign. */
 	let shaped: string | undefined
 	let bits: string | undefined
+	let pattern: DitherPattern | undefined
 	let arriving = false
 	/** The outline of this sigil, at this size, with this much of it poured. */
 	let pour: ((poured: number) => string) | undefined
@@ -147,27 +159,30 @@ export function SigilMark(
 	let poured = 1
 	let begun = false
 
+	/** What it looks like now, while it melts into another. */
+	let melting: SigilField | undefined
+
+	/** Its cells. */
+	const cellsNow = (): DitherPattern =>
+		pattern ?? (bits === undefined ? sigilPattern(options) : sigilToken(bits))
+	/** How wide it is drawn. */
+	const widthNow = (): number => (bits === undefined ? drawn : size)
+
 	/** The whole of it, at the size it is now. */
 	const whole = (): string => {
 		if (size < 1) return ``
 		const kept = `${shaped}/${size}/${drawn}`
 		const known = DRAWN.get(kept)
 		if (known !== undefined) return known
-		const path =
-			bits === undefined
-				? sigilPath(options, drawn)
-				: sigilTokenPath(bits, size)
+		const cells = cellsNow()
+		const path = ditherPath(cells, { scale: widthNow() / cells.columns })
 		DRAWN.set(kept, path)
 		if (DRAWN.size > KEPT) DRAWN.delete(DRAWN.keys().next().value!)
 		return path
 	}
 
 	const show = () => {
-		if (poured < 1)
-			pour ??= pourSigil(
-				bits === undefined ? sigilPattern(options) : sigilToken(bits),
-				bits === undefined ? drawn : size,
-			)
+		if (poured < 1) pour ??= pourSigil(cellsNow(), widthNow())
 		const path = poured < 1 && size >= 1 ? pour?.(poured) : whole()
 		// With nothing in it yet, the shape is still a shape, and shows nothing.
 		mark?.style.setProperty(CUT, `path("${path || `M0 0Z`}")`)
@@ -176,6 +191,7 @@ export function SigilMark(
 	const run = () => {
 		cancelAnimationFrame(frame)
 		frame = 0
+		melting = undefined
 		if (!mark) return
 		if (matchMedia(`(prefers-reduced-motion: reduce)`).matches) poured = 1
 		else if (arriving && !begun) poured = 0
@@ -198,6 +214,29 @@ export function SigilMark(
 		frame = requestAnimationFrame(tick)
 	}
 
+	/** From how it looks now, into the sigil that it has just become. */
+	const melt = (from: SigilField) => {
+		cancelAnimationFrame(frame)
+		const cells = cellsNow()
+		const at = meltSigil(from, cells)
+		const start = performance.now()
+		melting = from
+		const tick = (now: number) => {
+			const share = Math.max(0, now - start) / 1000 / MELT
+			if (share >= 1) {
+				melting = undefined
+				frame = 0
+				show()
+				return
+			}
+			melting = at(share)
+			const path = fieldPath(melting, cells.columns, widthNow())
+			mark?.style.setProperty(CUT, `path("${path || `M0 0Z`}")`)
+			frame = requestAnimationFrame(tick)
+		}
+		frame = requestAnimationFrame(tick)
+	}
+
 	/**
 	 * Reads every prop that shapes the sign, so a change to one redraws it. They
 	 * are read again whenever what it is in is drawn again, and then it is the
@@ -211,17 +250,32 @@ export function SigilMark(
 		const next = JSON.stringify([
 			uuid,
 			props.bits,
+			props.pattern?.cells.map((row) => row.map(Number).join(``)).join(),
 			...(name === undefined ? [seed, family, cells, ink] : [name]),
 		])
 		const arrives = props.arriving ?? false
 		if (next !== shaped || arrives !== arriving) {
+			// One that is whole, or already melting, can go on from how it looks.
+			const canMelt =
+				props.melts &&
+				begun &&
+				size >= 1 &&
+				poured === 1 &&
+				!arrives &&
+				!arriving &&
+				!matchMedia(`(prefers-reduced-motion: reduce)`).matches
+			const last = canMelt ? cellsNow() : undefined
+			const from = last && (melting ?? restField(last))
 			shaped = next
 			arriving = arrives
 			bits = uuid === undefined ? props.bits : uuidBits(uuid)
+			pattern = props.pattern
 			options =
 				name === undefined ? { seed, family, cells, ink } : namedSigil(name)
+			if (pattern) options = { ...options, cells: pattern.columns }
 			pour = undefined
-			if (mark && size) run()
+			if (from && last.columns === cellsNow().columns) melt(from)
+			else if (mark && size) run()
 		}
 		return bits === undefined ? String(options.seed) : undefined
 	}

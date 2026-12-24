@@ -326,16 +326,16 @@ Sizes are exact minified and level-9 gzip JavaScript byte counts. Declarations, 
 
 | Import                 | Minified JS |  Gzip JS |
 | ---------------------- | ----------: | -------: |
-| `overlake`             |   169,172 B | 64,152 B |
-| `overlake/desk`        |   168,508 B | 65,522 B |
+| `overlake`             |   171,863 B | 65,294 B |
+| `overlake/desk`        |   171,091 B | 66,644 B |
 | `overlake/foundations` |    24,145 B |  9,137 B |
 
 ### Usage examples
 
 | Recipe       | Entry                       | Minified JS |  Gzip JS |
 | ------------ | --------------------------- | ----------: | -------: |
-| start screen | `examples/start-screen.tsx` |    79,686 B | 32,274 B |
-| a desk       | `examples/music-desk.tsx`   |   117,653 B | 47,384 B |
+| start screen | `examples/start-screen.tsx` |    82,258 B | 33,338 B |
+| a desk       | `examples/music-desk.tsx`   |   120,218 B | 48,496 B |
 
 Report maintained with [tonnage](https://github.com/jeremybanka/tonnage).
 
@@ -840,6 +840,13 @@ with nothing else on it, such as a lock screen. `arriving` is for waiting:
 a drop of ink lands in the middle, runs out along the strokes and draws in to
 the sigil, which rests, loosens and runs back. When the wait is over it flows
 on from wherever it is until it is whole.
+
+`melts` is for a sigil whose own name changes in front of someone, as
+`SigilName` has it beside a field. It runs together and draws out into the new
+one in just under a second, and what the two have in common stays where it is. It
+can be turned to another name halfway. Leave it off in a list, where a row is
+given another person and nothing should move. `pattern` draws cells that have no
+name behind them, for a logo.
 
 `ContactAvatar` uses one for a person without a picture, and takes their
 `hue`. `StartTile` takes `sign`, a name: with no picture the sigil is the

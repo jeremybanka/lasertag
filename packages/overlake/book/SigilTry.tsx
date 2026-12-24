@@ -27,11 +27,12 @@ export function SigilTry(): SpaElement {
 				}}
 			/>
 			<SigilLine>
-				<SigilMark name={drawnName()} width="22px" />
-				<SigilMark name={drawnName()} width="55px" />
+				<SigilMark name={drawnName()} width="22px" melts />
+				<SigilMark name={drawnName()} width="55px" melts />
 				<SigilMark
 					name={drawnName()}
 					width="110px"
+					melts
 					label={`the sigil of ${drawnName()}`}
 				/>
 			</SigilLine>

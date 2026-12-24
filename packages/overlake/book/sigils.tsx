@@ -141,7 +141,7 @@ export const SIGILS: ChapterText<`sigils`> = {
 					</>
 				),
 			},
-			except: `An application has an icon of its own, and it is not a sigil either.`,
+			except: `An application has an icon of its own, and it is not a sigil either. Overlake’s logo is the one exception. It starts as the sigil of its name, and wanders off a cell at a time.`,
 		},
 		alone: {
 			why: [
@@ -267,7 +267,7 @@ export const SIGILS: ChapterText<`sigils`> = {
 				`So the old name becomes the alias by itself. Where the name was changed, and nowhere else, a quiet line offers the new sigil. It can wait for as long as they like. It is no chore, so it is never yellow, never counted, and does not follow anyone about.`,
 			],
 			well: {
-				see: `Try it. Save another name, and the sigil stays until you ask for the new one.`,
+				see: `Try it. Save another name, and the sigil stays until you ask for the new one. Then it melts into it.`,
 				draw: () => <SigilRename />,
 			},
 			badly: {
@@ -287,7 +287,8 @@ export const SIGILS: ChapterText<`sigils`> = {
 		waiting: {
 			why: [
 				`When one thing is on its way and has a sigil, that sigil can do the waiting. A drop of ink lands, runs out along the strokes and draws in, and then runs back. It says that something is coming, and which.`,
-				`It is the only time a sigil moves. If several did, nobody could tell what was being waited for.`,
+				`It moves once more when somebody gives it another name, and then it melts into the new sigil. What both have stays where it is, so they see that this one became that one.`,
+				`Otherwise it is still. If several moved, nobody could tell what was being waited for.`,
 			],
 			well: {
 				see: `Press open. The timetable’s own sigil flows in and out until it is here, and then comes to rest.`,
@@ -298,7 +299,7 @@ export const SIGILS: ChapterText<`sigils`> = {
 				draw: () => <SigilWait all />,
 			},
 			except: `Most waiting has no name. For that there are the five dots.`,
-			kept: `The arriving of SigilMark. It is whole, and still, for someone who asked for less motion.`,
+			kept: `The arriving of SigilMark. Its melts is for a name that changes, and is left off in a list, where a row is only given somebody else. For someone who asked for less motion there is neither.`,
 		},
 	},
 }

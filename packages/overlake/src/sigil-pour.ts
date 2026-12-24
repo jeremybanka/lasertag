@@ -81,6 +81,82 @@ function depthOf({ cells }: DitherPattern, x: number, y: number): number {
 	return inside ? depth : -depth
 }
 
+/**
+ * How far the outline is from a quarter of a sigil's samples: the ink is where
+ * it is over 0. The other three quarters are its mirrors.
+ */
+export type SigilField = number[][]
+
+/** Where a sigil of `n` cells is sampled. */
+function gridOf(n: number) {
+	const fine = Math.max(3, Math.min(FINE, Math.floor(MOST / n)))
+	/** One sample past each edge, so that every outline closes. */
+	const side = n * fine + 2
+	const half = Math.ceil(side / 2)
+	/** Where a sample is, in cells. */
+	const spot = (at: number) => (at - 0.5) / fine
+	/** All of it is the same in both mirrors, so a quarter is worked out. */
+	const quarter = (value: (x: number, y: number) => number): SigilField =>
+		Array.from({ length: half }, (_, y) =>
+			Array.from({ length: half }, (_unused, x) => value(x, y)),
+		)
+	/** Cells, each as full as it says, blurred until they run together. */
+	const blur = (cells: number[][], loose: number): SigilField => {
+		// The blur is the same along and down, so it is done one way at a time.
+		const lens = Array.from({ length: half }, (_, at) =>
+			Array.from(
+				{ length: n },
+				(_unused, cell) =>
+					step(spot(at) - cell, loose) - step(spot(at) - cell - 1, loose),
+			),
+		)
+		const across = cells.map((row) =>
+			lens.map((through) =>
+				row.reduce((sum, full, x) => sum + full * through[x]!, 0),
+			),
+		)
+		return quarter((x, y) => {
+			let ink = 0
+			for (let at = 0; at < n; at++) ink += across[at]![x]! * lens[y]![at]!
+			return ink
+		})
+	}
+	return { fine, side, half, spot, quarter, blur }
+}
+
+/** A sigil at rest. */
+export function restField(pattern: DitherPattern): SigilField {
+	const { spot, quarter } = gridOf(pattern.columns)
+	return quarter((x, y) => depthOf(pattern, spot(x), spot(y)))
+}
+
+/** Cells, each as full as it says, blurred until they run together. */
+export const blurCells = (cells: number[][], loose: number): SigilField =>
+	gridOf(cells.length).blur(cells, loose)
+
+/** Which of its `n` cells to a side a field has ink in the middle of. */
+export function readCells(field: SigilField, n: number): boolean[][] {
+	const { fine } = gridOf(n)
+	const read = (cell: number) =>
+		Math.min(cell, n - 1 - cell) * fine + Math.ceil(fine / 2)
+	return Array.from({ length: n }, (_, y) =>
+		Array.from({ length: n }, (_unused, x) => field[read(y)]![read(x)]! > 0),
+	)
+}
+
+/** The outline of a field of `n` cells, as an SVG path `size` units to a side. */
+export function fieldPath(field: SigilField, n: number, size: number): string {
+	const { side, spot } = gridOf(n)
+	const whole = Array.from({ length: side }, (_, y) => {
+		const row = field[Math.min(y, side - 1 - y)]!
+		return Array.from(
+			{ length: side },
+			(_unused, x) => row[Math.min(x, side - 1 - x)]!,
+		)
+	})
+	return outline(whole, (at) => (spot(at) * size) / n)
+}
+
 /** A soft step from 0 to 1 about 0, `wide` across. */
 const step = (at: number, wide: number): number =>
 	smooth(-wide / 2, wide / 2, at)
@@ -105,20 +181,9 @@ export function pourSigil(
 ): (poured: number) => string {
 	const n = pattern.columns
 	const middle = (n - 1) / 2
-	const fine = Math.max(3, Math.min(FINE, Math.floor(MOST / n)))
-	/** One sample past each edge, so that every outline closes. */
-	const side = n * fine + 2
-	const half = Math.ceil(side / 2)
-	const scale = size / n
+	const { quarter, blur } = gridOf(n)
 	const reach = reachOf(pattern)
-	/** Where a sample is, in cells. */
-	const spot = (at: number) => (at - 0.5) / fine
-	/** All of it is the same in both mirrors, so a quarter is worked out. */
-	const quarter = (value: (x: number, y: number) => number): number[][] =>
-		Array.from({ length: half }, (_, y) =>
-			Array.from({ length: half }, (_unused, x) => value(x, y)),
-		)
-	const rest = quarter((x, y) => 0.5 + depthOf(pattern, spot(x), spot(y)))
+	const rest = restField(pattern)
 
 	/** How full each cell is, with this much poured. */
 	const fill = (poured: number): number[][] => {
@@ -142,33 +207,12 @@ export function pourSigil(
 		if (poured === 0) return ``
 		const settled = clamp((poured - 0.55) / 0.45) ** 2.2
 		const loose = 0.7 + 1.5 * (1 - smooth(0.2, 0.85, poured))
-		const cells = fill(poured)
-		// The blur is the same along and down, so it is done one way at a time.
-		const lens = Array.from({ length: half }, (_, at) =>
-			Array.from(
-				{ length: n },
-				(_unused, cell) =>
-					step(spot(at) - cell, loose) - step(spot(at) - cell - 1, loose),
-			),
-		)
-		const across = cells.map((row) =>
-			lens.map((through) =>
-				row.reduce((sum, full, x) => sum + full * through[x]!, 0),
-			),
-		)
+		const ink = blur(fill(poured), loose)
 		const field = quarter((x, y) => {
-			let ink = 0
-			for (let at = 0; at < n; at++) ink += across[at]![x]! * lens[y]![at]!
-			return ink + (rest[y]![x]! - ink) * settled - 0.5
+			const wet = ink[y]![x]! - 0.5
+			return wet + (rest[y]![x]! - wet) * settled
 		})
-		const whole = Array.from({ length: side }, (_, y) => {
-			const row = field[Math.min(y, side - 1 - y)]!
-			return Array.from(
-				{ length: side },
-				(_unused, x) => row[Math.min(x, side - 1 - x)]!,
-			)
-		})
-		return outline(whole, (at) => spot(at) * scale)
+		return fieldPath(field, n, size)
 	}
 }
 

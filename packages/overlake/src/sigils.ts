@@ -239,6 +239,15 @@ function corners({ cells }: DitherPattern): number {
 const rim = ({ cells }: DitherPattern) =>
 	(cells[0] ?? []).filter(Boolean).length / cells.length
 
+/**
+ * How far a sigil is from being one that is drawn: 0 if it is neither bare nor
+ * clotted, has something in its corners, and is not closed all the way round.
+ */
+export const offBalance = (pattern: DitherPattern): number =>
+	Math.max(0, Math.abs(share(pattern) - 0.42) - 0.13) +
+	Math.max(0, 0.3 - corners(pattern)) * 2 +
+	Math.max(0, rim(pattern) - 0.86)
+
 const settled = new Map<string, number>()
 
 /**
@@ -256,10 +265,7 @@ function settle(options: SigilOptions): number {
 	for (let tries = 0; tries < 24; tries++) {
 		const seed = options.seed + tries * 1009
 		const pattern = fill(options, seed)
-		const off =
-			Math.max(0, Math.abs(share(pattern) - 0.42) - 0.13) +
-			Math.max(0, 0.3 - corners(pattern)) * 2 +
-			Math.max(0, rim(pattern) - 0.86)
+		const off = offBalance(pattern)
 		if (off < best.off) best = { seed, off }
 		if (off === 0) break
 	}

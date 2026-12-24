@@ -25,7 +25,7 @@ export function SigilRename(): SpaElement {
 	})
 	return (
 		<sigil-rename class={css.class}>
-			<SigilName name={getPerson().name} alias={getPerson().alias} />
+			<SigilName name={getPerson().name} alias={getPerson().alias} melts />
 			<TextBox
 				header="Name"
 				defaultValue={getPerson().name}

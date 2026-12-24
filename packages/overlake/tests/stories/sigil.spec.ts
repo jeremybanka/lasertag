@@ -69,3 +69,28 @@ test(`a new name keeps its sigil until the new one is asked for`, async ({
 	await expect(offer).toHaveCount(0)
 	await expect.poll(shape).not.toBe(before)
 })
+
+const LOGO = `/iframe.html?id=skylights--overlake-logo&viewMode=story&globals=skyShows:off;grain:off`
+
+test(`the logo flows from one sigil to the next`, async ({ page }) => {
+	await page.emulateMedia({ reducedMotion: `no-preference` })
+	await page.goto(LOGO)
+	await page.locator(`sigil-mark`).waitFor()
+	const seen = await watch(page, 3200)
+	expect(new Set(seen).size).toBeGreaterThan(24)
+	expect(seen.slice(1).filter((shape) => shape.includes(`M0 0Z`)).length).toBe(
+		0,
+	)
+})
+
+test(`the logo stays as it starts for whoever asks for less motion`, async ({
+	page,
+}) => {
+	await page.emulateMedia({ reducedMotion: `reduce` })
+	await page.goto(LOGO)
+	await page.locator(`sigil-mark`).waitFor()
+	await expect
+		.poll(() => watch(page, 50).then((seen) => seen.at(-1)))
+		.not.toContain(`M0 0Z`)
+	expect((await watch(page, 2400)).length).toBe(1)
+})

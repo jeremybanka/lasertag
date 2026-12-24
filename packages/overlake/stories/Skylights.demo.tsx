@@ -17,6 +17,7 @@ import { SkyLight } from "../src/SkyLight.tsx"
 import { StartTile } from "../src/StartTile.tsx"
 import { pivotAtoms, pivotTo } from "../src/state/pivot.ts"
 import { TileGrid } from "../src/TileGrid.tsx"
+import { OverlakeLogo } from "./OverlakeLogo.tsx"
 import { HUES } from "./pictures.ts"
 import {
 	mailAtom,
@@ -730,6 +731,22 @@ export function TypeOnTheSky(): SpaElement {
  * sign fills in from the middle, rests, and goes. Any other wait of unknown
  * length is still the five dots across the top.
  */
+/** The overlake logo, cut into the glass, changing by a cell every second. */
+export function LogoOnTheGlass(): SpaElement {
+	return (
+		<Screen>
+			<Light
+				depth="tile"
+				x={[0.36, 0.64]}
+				narrow={{ x: [0.12, 0.88], y: [0.12, 0.6] }}
+			/>
+			<Middle x={50} y={46} narrow={{ x: 50, y: 36 }}>
+				<OverlakeLogo look="ground" width="clamp(154px, 20cqw, 40cqh)" />
+			</Middle>
+		</Screen>
+	)
+}
+
 export function Arriving(): SpaElement {
 	return (
 		<Screen>

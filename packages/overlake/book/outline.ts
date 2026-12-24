@@ -369,7 +369,7 @@ const OUTLINE = [
 			},
 			{
 				id: `waiting`,
-				says: `It moves only while what it stands for is on its way.`,
+				says: `It moves only on its way in, or into another.`,
 			},
 		],
 	},

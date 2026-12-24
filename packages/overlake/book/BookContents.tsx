@@ -1,6 +1,7 @@
 import type { SpaElement } from "@atom.io/spa"
 
 import { PageHeader } from "../src/PageHeader.tsx"
+import { OverlakeLogo } from "../stories/OverlakeLogo.tsx"
 import css from "./BookContents.module.css"
 import type { Rule } from "./outline.ts"
 import { CHAPTERS, PRINCIPLES } from "./outline.ts"
@@ -9,6 +10,7 @@ import { CHAPTERS, PRINCIPLES } from "./outline.ts"
 export function BookContents(): SpaElement {
 	return (
 		<book-contents class={css.class}>
+			<OverlakeLogo width="110px" />
 			<PageHeader application="overlake" title="the book" />
 			<contents-opening>
 				<p>
