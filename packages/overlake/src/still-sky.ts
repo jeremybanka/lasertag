@@ -231,7 +231,7 @@ export function drawStillSky(
 
 /**
  * Lays the glass over a canvas, `density` pixels to a CSS pixel. `seat` is
- * where on the endless pane this surface was cut from, and it keeps it.
+ * where on the endless pane this surface's piece begins.
  */
 export function drawStillGlass(
 	context: CanvasRenderingContext2D,
