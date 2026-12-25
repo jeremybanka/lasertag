@@ -148,60 +148,105 @@ test(`a new palette fades in, and ends as it would have begun`, async ({
 	await expect.poll(() => color(page)).toEqual(night)
 })
 
+test(`a sky first shown while the page is fading is not held for the fade`, async ({
+	page,
+}) => {
+	await page.emulateMedia({ reducedMotion: `no-preference` })
+	const at = (daypart: string, shows: string): string =>
+		story(
+			`skylights--panes`,
+			`&globals=skyShows:${shows};weather:rain;daypart:${daypart}`,
+		)
+	await page.goto(at(`night`, `still`))
+	await shown(page)
+	await page.waitForTimeout(3000)
+	const night = await color(page)
+	for (const into of [500, 900, 1300]) {
+		await page.goto(at(`day`, `off`))
+		await page.waitForTimeout(1500)
+		await page.evaluate(() => {
+			document.documentElement.dataset[`palette`] = `rain-night`
+		})
+		await page.waitForTimeout(into)
+		await page.evaluate(() => {
+			document.documentElement.dataset[`skyWindows`] = `still`
+		})
+		// As light as at rest from the first, and not dark for the grey that
+		// the ink is on its way through.
+		let least = Number.POSITIVE_INFINITY
+		for (let n = 0; n < 12; n++) {
+			await page.waitForTimeout(100)
+			const [red = 0] = await color(page)
+			if (red) least = Math.min(least, red)
+		}
+		expect(least).toBeGreaterThan((night[0] ?? 0) * 0.8)
+		await expect.poll(() => color(page)).toEqual(night)
+	}
+})
+
 /**
- * How alike the fine detail in a tile's glass is before and after a scroll,
- * from -1 to 1. The sky behind is soft, so what is fine is on the glass.
+ * The sky behind is soft, so what is fine is on the glass. Its fine detail
+ * before a scroll of 60 pixels is laid over that after it, as it is and some
+ * pixels up or down. How well they match is from -1 to 1.
  */
-for (const mode of [`windows`, `still`]) {
-	test(`frost stays on its tile as the page is scrolled, with the sky ${
-		mode === `still` ? mode : `moving`
-	}`, async ({ page }) => {
-		await page.setViewportSize({ width: 900, height: 700 })
+for (const mode of [`moving`, `still`]) {
+	test(`frost stays on its surface as the page is scrolled, with the sky ${mode}`, async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width: 900, height: 620 })
 		await page.goto(
 			story(
 				`skylights--moving-and-still`,
-				`&globals=skyShows:${mode};weather:snow;daypart:day;grain:off`,
+				`&globals=weather:snow;daypart:day;grain:off`,
 			),
 		)
 		await shown(page)
-		await page.waitForTimeout(800)
-		const alike = await page.evaluate(async (still) => {
+		// The palette it starts with has faded into the snow by then.
+		await page.waitForTimeout(3500)
+		const [stays, slides] = await page.evaluate(async (still) => {
+			const REACH = 5
 			const canvas = document.querySelector<HTMLCanvasElement>(
 				`[data-sky-windows="${still ? `still` : ``}"] sky-window canvas`,
 			)
-			if (!canvas) return 0
-			const SIDE = 160
-			const small = new OffscreenCanvas(SIDE, SIDE).getContext(`2d`, {
-				willReadFrequently: true,
-			})
-			if (!small) return 0
-			const fine = (): number[] => {
-				small.drawImage(canvas, 0, 0, SIDE, SIDE)
-				const { data } = small.getImageData(0, 0, SIDE, SIDE)
-				const light = (x: number, y: number): number =>
-					data[(y * SIDE + x) * 4] as number
-				const detail: number[] = []
-				for (let y = 6; y < SIDE - 6; y++)
-					for (let x = 6; x < SIDE - 6; x++)
-						detail.push(
-							4 * light(x, y) -
-								light(x - 6, y) -
-								light(x + 6, y) -
-								light(x, y - 6) -
-								light(x, y + 6),
-						)
+			const context = canvas?.getContext(`2d`)
+			if (!canvas || !context) return [0, 1]
+			const { width, height } = canvas
+			const fine = (): Float32Array => {
+				const { data } = context.getImageData(0, 0, width, height)
+				const red = (x: number, y: number): number =>
+					data[(y * width + x) * 4] as number
+				const detail = new Float32Array(width * height)
+				for (let y = REACH; y < height - REACH; y++)
+					for (let x = REACH; x < width - REACH; x++)
+						detail[y * width + x] =
+							4 * red(x, y) -
+							red(x - REACH, y) -
+							red(x + REACH, y) -
+							red(x, y - REACH) -
+							red(x, y + REACH)
 				return detail
 			}
 			const before = fine()
 			document.scrollingElement?.scrollBy(0, 60)
-			await new Promise((done) => setTimeout(done, 700))
+			await new Promise((done) => setTimeout(done, 900))
 			const after = fine()
-			const dot = (a: number[], b: number[]): number =>
-				a.reduce((sum, value, i) => sum + value * (b[i] as number), 0)
-			return (
-				dot(before, after) / Math.sqrt(dot(before, before) * dot(after, after))
-			)
+			const match = (by: number): number => {
+				let [both, one, other] = [0, 0, 0]
+				for (let y = Math.max(0, -by); y < height - Math.max(0, by); y++) {
+					for (let x = 0; x < width; x++) {
+						const was = before[y * width + x] as number
+						const is = after[(y + by) * width + x] as number
+						both += was * is
+						one += was * was
+						other += is * is
+					}
+				}
+				return both / Math.sqrt(one * other || 1)
+			}
+			return [match(0), Math.max(...[-60, -30, -10, 10, 30, 60].map(match))]
 		}, mode === `still`)
-		expect(alike).toBeGreaterThan(mode === `still` ? 0.9 : 0.55)
+		// Over a moving sky, flakes have fallen across it in the meantime.
+		expect(stays).toBeGreaterThan(mode === `still` ? 0.8 : 0.25)
+		expect(slides).toBeLessThan(0.15)
 	})
 }

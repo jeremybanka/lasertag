@@ -327,16 +327,16 @@ Sizes are exact minified and level-9 gzip JavaScript byte counts. Declarations, 
 
 | Import                 | Minified JS |  Gzip JS |
 | ---------------------- | ----------: | -------: |
-| `overlake`             |   220,417 B | 83,643 B |
-| `overlake/desk`        |   214,851 B | 82,946 B |
+| `overlake`             |   220,510 B | 83,671 B |
+| `overlake/desk`        |   214,944 B | 82,988 B |
 | `overlake/foundations` |    24,145 B |  9,137 B |
 
 ### Usage examples
 
 | Recipe       | Entry                       | Minified JS |  Gzip JS |
 | ------------ | --------------------------- | ----------: | -------: |
-| start screen | `examples/start-screen.tsx` |    97,517 B | 38,315 B |
-| a desk       | `examples/music-desk.tsx`   |   160,828 B | 63,395 B |
+| start screen | `examples/start-screen.tsx` |    97,608 B | 38,352 B |
+| a desk       | `examples/music-desk.tsx`   |   160,921 B | 63,435 B |
 
 Report maintained with [tonnage](https://github.com/jeremybanka/tonnage).
 

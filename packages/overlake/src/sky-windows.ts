@@ -67,13 +67,14 @@ type Still = {
 	/** What was asked for last, and the inks it was held for. */
 	asked: string
 	palette: string
-	hold: string
 	/** The styles it was asked for under. */
 	styles: number
 	view: StillView | null
 	/** The sky before it, while one fades into the other. */
 	was: StillView | null
 	since: number
+	/** When the page will have faded into its palette. */
+	fades: number
 	/** Goes up with each view, so that a skylight knows to draw it. */
 	turn: number
 }
@@ -278,11 +279,11 @@ function stillFor(scope: Element, pane: Window, screen: Screen): Still {
 		still = {
 			asked: "",
 			palette: "",
-			hold: "",
 			styles: -1,
 			view: null,
 			was: null,
 			since: 0,
+			fades: 0,
 			turn: 0,
 		}
 		depths.set(pane.depth, still)
@@ -292,11 +293,23 @@ function stillFor(scope: Element, pane: Window, screen: Screen): Still {
 	const palette = paletteOf(scope)
 	if (still.styles === styles && still.asked.startsWith(`${key} `)) return still
 	const turned = still.palette !== palette
-	// While the page is still fading, its colors are not yet those to hold for.
-	const fading = still.was !== null
+	// While the page is still fading, its colors are not yet those to hold for:
+	// a sky held for ink that is halfway from dark to light is all but black.
+	const now = performance.now()
+	const fading = still.was !== null || now < still.fades
 	if (!turned && fading && still.asked.startsWith(`${key} `)) return still
+	if (turned) {
+		// A page may be fading already when its first skylight opens. Look again
+		// after, for colors that it has in place of the palette's.
+		const fade = fadeOf(scope)
+		still.fades = now + fade
+		setTimeout(() => {
+			still.styles = -1
+			wake()
+		}, fade + 50)
+	}
 	const hold = holdOf(
-		turned && palette && still.view ? lookout!.settled(palette) : pane.canvas,
+		turned && palette ? lookout!.settled(palette) : pane.canvas,
 		pane.depth,
 	)
 	still.styles = styles
