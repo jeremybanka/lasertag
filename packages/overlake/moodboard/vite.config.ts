@@ -1,8 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises"
 import { fileURLToPath } from "node:url"
 
-import type { Plugin } from "vite"
-import { defineConfig } from "vite"
+import { defineConfig, type Plugin } from "vite-plus"
 
 const root = fileURLToPath(new URL(`.`, import.meta.url))
 

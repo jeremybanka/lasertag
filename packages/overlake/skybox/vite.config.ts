@@ -3,8 +3,7 @@ import { buffer } from "node:stream/consumers"
 import { fileURLToPath } from "node:url"
 
 import spa from "@atom.io/spa/vite"
-import type { Plugin } from "vite"
-import { defineConfig } from "vite"
+import { defineConfig, type Plugin } from "vite-plus"
 
 const local = (path: string) => fileURLToPath(new URL(path, import.meta.url))
 
