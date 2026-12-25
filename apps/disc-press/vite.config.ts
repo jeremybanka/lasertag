@@ -1,7 +1,7 @@
 import { fileURLToPath } from "node:url"
 
 import spa from "@atom.io/spa/vite"
-import { defineConfig } from "vite"
+import { defineConfig } from "vite-plus"
 
 const root = fileURLToPath(new URL(`.`, import.meta.url))
 
