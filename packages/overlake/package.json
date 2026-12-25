@@ -41,6 +41,7 @@
 		"moodboard": "vp dev --config moodboard/vite.config.ts",
 		"moodboard:build": "vp build --config moodboard/vite.config.ts",
 		"skies": "node scripts/solve-skies.node.ts",
+		"stills": "vp dev skybox --config skybox/vite.config.ts --port 5198 --open /stills.html",
 		"tokens": "node scripts/generate-tokens.node.ts"
 	},
 	"dependencies": {

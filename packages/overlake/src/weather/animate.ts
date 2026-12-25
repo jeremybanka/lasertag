@@ -1,6 +1,6 @@
 import { skySceneAt } from "./location.ts"
 import type { SkyScene } from "../sky-shader.ts"
-import type { SkyTone } from "./paint.ts"
+import type { SkyPart, SkyTone } from "./paint.ts"
 import { DEFAULT_SCALE, paint } from "./paint.ts"
 
 /** Longer than this for a display frame, and the page under the sky can feel it. */
@@ -25,6 +25,7 @@ export function animateSky(
 		density?: number | undefined
 		fps?: number | undefined
 		preserve?: boolean | undefined
+		apart?: boolean | undefined
 		onDraw?: (frame: NonNullable<ReturnType<typeof paint>>) => void
 	} = {},
 ) {
@@ -193,8 +194,12 @@ export function animateSky(
 	)
 	schedule()
 	return {
-		map(tone: SkyTone) {
-			renderer?.map(tone)
+		map(tone: SkyTone, part?: SkyPart) {
+			renderer?.map(tone, part)
+		},
+		/** Whether there is water on the glass. */
+		get glazed() {
+			return renderer?.glazed ?? false
 		},
 		redraw,
 		get playing() {

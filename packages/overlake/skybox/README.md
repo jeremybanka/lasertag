@@ -23,8 +23,25 @@ the study or press Escape to bring them back.
 
 The library, the preview and Storybook share the renderer in
 `src/weather`. One WebGL 2 canvas supplies all visible windows in a palette
-scope. Each opening copies its own rectangle. Open skylights retain the full
+scope. Each opening copies its own rectangle of the sky, and lays its own water
+or frost over it, which stays with it as it moves. Open skylights retain the full
 sky while the quiet and tile passes map every pixel onto the UI ramps.
+
+## The still skies
+
+At low power a skylight shows pictures, from `src/stills`. They are rendered
+here, by the same renderer, and only need it again when a sky is changed:
+
+```sh
+pnpm -C packages/overlake stills
+```
+
+That opens [the page that renders them](./stills.html) and saves each one as it
+is done. Add `?only=rain` for the ones with that in their name. A sky is
+rendered in three shapes with nothing falling in it. What is on the glass is
+rendered once for rain and once for snow, as light and shade on a middle grey
+that repeats without a seam, and takes its tint from the palette when it is
+shown. `beads.ts` stands the drops, and `frost.ts` draws the frost.
 
 ## Following the page
 

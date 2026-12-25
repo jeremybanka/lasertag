@@ -8,7 +8,6 @@ import {
 	StartOnTheLand,
 } from "../stories/Skylights.demo.tsx"
 import { sceneFor } from "./scene.ts"
-import { savePower } from "../src/sky-windows.ts"
 
 const studies = [
 	["today", SigilsInTheCorner, "rain-day"],
@@ -59,7 +58,10 @@ function show() {
 weather.onchange = time.onchange = () => {
 	location.hash = host.dataset.design + "/" + weather.value + "-" + time.value
 }
-power.onchange = () => savePower(power.value === "still")
+power.onchange = () => {
+	document.documentElement.dataset["skyWindows"] =
+		power.value === "still" ? "still" : ""
+}
 document.querySelector<HTMLButtonElement>("#hide")!.onclick = () =>
 	(footer.hidden = true)
 host.onclick = () => (footer.hidden = false)
