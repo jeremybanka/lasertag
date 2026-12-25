@@ -186,11 +186,11 @@ test(`a sky first shown while the page is fading is not held for the fade`, asyn
 
 /**
  * The sky behind is soft, so what is fine is on the glass. Its fine detail
- * before a scroll of 100 pixels is laid over that after it, as it is and some
+ * before a scroll of 60 pixels is laid over that after it, as it is and some
  * pixels up or down. How well they match is from -1 to 1.
  */
 for (const mode of [`moving`, `still`]) {
-	test(`frost goes with its surface and slides slowly on it, with the sky ${mode}`, async ({
+	test(`frost stays on its surface as the page is scrolled, with the sky ${mode}`, async ({
 		page,
 	}) => {
 		await page.setViewportSize({ width: 900, height: 620 })
@@ -203,13 +203,13 @@ for (const mode of [`moving`, `still`]) {
 		await shown(page)
 		// The palette it starts with has faded into the snow by then.
 		await page.waitForTimeout(3500)
-		const { slid, how } = await page.evaluate(async (still) => {
+		const [stays, slides] = await page.evaluate(async (still) => {
 			const REACH = 5
 			const canvas = document.querySelector<HTMLCanvasElement>(
 				`[data-sky-windows="${still ? `still` : ``}"] sky-window canvas`,
 			)
 			const context = canvas?.getContext(`2d`)
-			if (!canvas || !context) return { slid: 0, how: 0 }
+			if (!canvas || !context) return [0, 1]
 			const { width, height } = canvas
 			const fine = (): Float32Array => {
 				const { data } = context.getImageData(0, 0, width, height)
@@ -227,7 +227,7 @@ for (const mode of [`moving`, `still`]) {
 				return detail
 			}
 			const before = fine()
-			document.scrollingElement?.scrollBy(0, 100)
+			document.scrollingElement?.scrollBy(0, 60)
 			await new Promise((done) => setTimeout(done, 900))
 			const after = fine()
 			const match = (by: number): number => {
@@ -243,17 +243,10 @@ for (const mode of [`moving`, `still`]) {
 				}
 				return both / Math.sqrt(one * other || 1)
 			}
-			let best = { slid: 0, how: match(0) }
-			for (const slid of [-100, -30, -8, 2, 4, 6, 8, 10, 12, 20, 40, 70, 100]) {
-				const how = match(slid)
-				if (how > best.how) best = { slid, how }
-			}
-			return best
+			return [match(0), Math.max(...[-60, -30, -10, 10, 30, 60].map(match))]
 		}, mode === `still`)
-		// Stuck to its surface it would be at 0, and out in the sky at 100. Over a
-		// moving sky, flakes have fallen across it in the meantime.
-		expect(slid).toBeGreaterThanOrEqual(6)
-		expect(slid).toBeLessThanOrEqual(10)
-		if (mode === `still`) expect(how).toBeGreaterThan(0.8)
+		// Over a moving sky, flakes have fallen across it in the meantime.
+		expect(stays).toBeGreaterThan(mode === `still` ? 0.8 : 0.25)
+		expect(slides).toBeLessThan(0.15)
 	})
 }

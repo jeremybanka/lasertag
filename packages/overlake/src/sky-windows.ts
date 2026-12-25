@@ -43,9 +43,9 @@ type Window = {
 	/** What it last drew, and where it was. */
 	place?: string
 	/**
-	 * Where it was when its glass was cut, in CSS pixels. Surfaces near each
-	 * other are cut from one pane, so the water runs on between them, and from
-	 * then on each takes its own piece along, but for a slow `DRIFT`.
+	 * Where on the pane its glass was cut from, in CSS pixels. Surfaces near
+	 * each other are cut from one pane, so the water runs on between them, and
+	 * from then on each keeps its own piece wherever it goes.
 	 */
 	seat?: readonly [x: number, y: number]
 }
@@ -372,7 +372,7 @@ function drawStills(panes: [Element, Window, DOMRect][], now: number) {
 		]) {
 			context.globalAlpha = alpha
 			drawStillSky(context, sky, screen, r)
-			if (glass) drawStillGlass(context, glass, drifted(pane.seat, r), density)
+			if (glass) drawStillGlass(context, glass, pane.seat, density)
 		}
 		context.globalAlpha = 1
 	}
@@ -392,50 +392,21 @@ const seatAt = ({ left, top }: DOMRect) =>
 	[Math.max(0, left), Math.max(0, top)] as const
 
 /**
- * How far the glass falls behind its surface, as a share of the way that the
- * surface goes. The sky falls behind by all of it, for it is far away. The
- * glass is only just behind, so its water and frost slide slowly.
+ * Where a piece of this length is cut from a pane that ends, so that it is
+ * whole if it can be.
  */
-const DRIFT = 0.08
-
-/** Where a skylight's piece of the endless pane is by now. */
-const drifted = (
-	[x, y]: readonly [x: number, y: number],
-	{ left, top }: DOMRect,
-) => [x + (left - x) * DRIFT, y + (top - y) * DRIFT] as const
-
-/**
- * Where a piece of this length is cut from a pane that ends. It is cut far
- * enough from the ends to stay whole as it drifts, from where the surface
- * comes onto the screen to where it leaves. One that is almost as long as the
- * pane has less room, and drifts less.
- */
-function cut(seat: number, at: number, length: number, whole: number): number {
-	const room = whole - length
-	if (room <= 0) return 0
-	const drift = Math.min(DRIFT, room / (whole + length))
-	const from = Math.max(
-		drift * length,
-		Math.min((seat % whole) * (1 - drift), room - drift * whole),
-	)
-	return Math.max(0, Math.min(from + at * drift, room))
-}
+const cut = (seat: number, length: number, whole: number): number =>
+	Math.max(0, Math.min(seat % whole, whole - length))
 
 /** Lays the moving water over a skylight, from its own piece of the pane. */
-function layWater(
-	pane: Window,
-	at: DOMRect,
-	{ canvas }: Source,
-	x: number,
-	y: number,
-) {
+function layWater(pane: Window, { canvas }: Source, x: number, y: number) {
 	const context = pane.canvas.getContext("2d")
 	if (!context || !pane.seat) return
 	const { clientWidth: width, clientHeight: height } = pane.canvas
 	const across = pane.canvas.width / width,
 		down = pane.canvas.height / height
-	const left = cut(pane.seat[0], at.left, width, innerWidth),
-		top = cut(pane.seat[1], at.top, height, innerHeight)
+	const left = cut(pane.seat[0], width, innerWidth),
+		top = cut(pane.seat[1], height, innerHeight)
 	// One that is larger than the pane has it again, below or beside.
 	for (let v = 0; v < height; v += innerHeight) {
 		for (let u = 0; u < width; u += innerWidth) {
@@ -559,13 +530,13 @@ function drawMoving(
 					drawStillGlass(
 						context,
 						frost,
-						drifted(pane.seat!, r),
+						pane.seat!,
 						width / pane.canvas.clientWidth,
 					)
 			}
 			if (!sky.glazed) continue
 			sky.map(hold, "glass")
-			for (const [pane, r] of moved) layWater(pane, r, s, x, y)
+			for (const [pane] of moved) layWater(pane, s, x, y)
 		}
 	}
 }

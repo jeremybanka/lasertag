@@ -31,8 +31,7 @@ import css from "./SkyWindow.module.css"
  * the weather as it is, for a window with nothing to read on it.
  *
  * Drops, frost and grain belong to the glass, not to the sky: each window has
- * its own, which move with it while the sky beyond stays put. The drops and
- * the frost fall behind it a little as it goes, for depth.
+ * its own, which move with it while the sky beyond stays put.
  * `data-grain="off"` cleans off the grain.
  *
  * It fills its nearest positioned ancestor, under everything else in it,

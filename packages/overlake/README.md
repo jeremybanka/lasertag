@@ -327,16 +327,16 @@ Sizes are exact minified and level-9 gzip JavaScript byte counts. Declarations, 
 
 | Import                 | Minified JS |  Gzip JS |
 | ---------------------- | ----------: | -------: |
-| `overlake`             |   220,711 B | 83,777 B |
-| `overlake/desk`        |   215,145 B | 83,094 B |
+| `overlake`             |   220,510 B | 83,671 B |
+| `overlake/desk`        |   214,944 B | 82,988 B |
 | `overlake/foundations` |    24,145 B |  9,137 B |
 
 ### Usage examples
 
 | Recipe       | Entry                       | Minified JS |  Gzip JS |
 | ------------ | --------------------------- | ----------: | -------: |
-| start screen | `examples/start-screen.tsx` |    97,809 B | 38,446 B |
-| a desk       | `examples/music-desk.tsx`   |   161,122 B | 63,546 B |
+| start screen | `examples/start-screen.tsx` |    97,608 B | 38,352 B |
+| a desk       | `examples/music-desk.tsx`   |   160,921 B | 63,435 B |
 
 Report maintained with [tonnage](https://github.com/jeremybanka/tonnage).
 
@@ -752,9 +752,7 @@ sunset. A `SkyWindow` names one with `depth`:
 
 What is on the glass belongs to the surface, not to the sky: the drops, the
 frost and the grain. They travel with a tile as it is scrolled, while the
-clouds, the rain and the snow beyond stay behind it. The drops and the frost
-fall behind their tile very slowly, 8 pixels in every 100, which gives the
-glass some depth. The water is out of focus
+clouds, the rain and the snow beyond stay behind it. The water is out of focus
 at every depth, as the sky is. `data-grain="off"` cleans
 it. Storybook's "Sky shows" toolbar picks the moving sky, the still one, or
 neither.
