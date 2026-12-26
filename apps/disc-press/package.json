@@ -24,7 +24,7 @@
 	},
 	"devDependencies": {
 		"@atom.io/eslint-plugin": "0.2.1",
-		"@celilo/capabilities": "6.2.3",
+		"@celilo/capabilities": "6.3.0",
 		"@playwright/test": "1.66.1",
 		"@types/node": "26.6.12",
 		"@typescript-eslint/parser": "8.77.0",
