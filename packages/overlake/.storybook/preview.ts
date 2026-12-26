@@ -94,13 +94,14 @@ const preview: Preview = {
 			},
 		},
 		skyShows: {
-			description: `Where the sky shows: through the surfaces that stand forward, or nowhere`,
+			description: `The sky through the surfaces that stand forward: moving, still for low power, or not at all`,
 			toolbar: {
 				title: `Sky shows`,
 				icon: `mirror`,
 				items: [
-					{ value: `windows`, title: `through forward surfaces` },
-					{ value: `off`, title: `nowhere` },
+					{ value: `windows`, title: `moving sky` },
+					{ value: `still`, title: `still sky, low power` },
+					{ value: `off`, title: `no sky` },
 				],
 				dynamicTitle: true,
 			},
@@ -143,10 +144,10 @@ const preview: Preview = {
 	decorators: [
 		(Story, context) => {
 			const root = document.documentElement
-			// The windows are on by default, so the toolbar only turns them off.
-			if (context.globals[`skyShows`] === `windows`)
-				delete root.dataset[`skyWindows`]
-			else root.dataset[`skyWindows`] = `off`
+			// The windows are on and moving unless the page says otherwise.
+			const skyShows = String(context.globals[`skyShows`] ?? `windows`)
+			if (skyShows === `windows`) delete root.dataset[`skyWindows`]
+			else root.dataset[`skyWindows`] = skyShows
 			if (context.globals[`grain`] === `off`) root.dataset[`grain`] = `off`
 			else delete root.dataset[`grain`]
 			const accent = String(context.globals[`accent`] ?? `chosen`)

@@ -4,6 +4,8 @@ import { defineConfig } from "tonnage"
 // carry script; the stylesheet exports are CSS, which tonnage does not count.
 export default defineConfig({
 	platform: `browser`,
+	// The still skies are pictures, and each is loaded when it is first shown.
+	external: [`*.webp`],
 	exports: { include: [`.`, `./desk`, `./foundations`] },
 	recipes: [
 		{

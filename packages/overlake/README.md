@@ -327,16 +327,16 @@ Sizes are exact minified and level-9 gzip JavaScript byte counts. Declarations, 
 
 | Import                 | Minified JS |  Gzip JS |
 | ---------------------- | ----------: | -------: |
-| `overlake`             |   207,984 B | 79,687 B |
-| `overlake/desk`        |   201,145 B | 78,314 B |
+| `overlake`             |   220,510 B | 83,671 B |
+| `overlake/desk`        |   214,944 B | 82,988 B |
 | `overlake/foundations` |    24,145 B |  9,137 B |
 
 ### Usage examples
 
 | Recipe       | Entry                       | Minified JS |  Gzip JS |
 | ------------ | --------------------------- | ----------: | -------: |
-| start screen | `examples/start-screen.tsx` |    85,096 B | 34,322 B |
-| a desk       | `examples/music-desk.tsx`   |   147,123 B | 58,727 B |
+| start screen | `examples/start-screen.tsx` |    97,608 B | 38,352 B |
+| a desk       | `examples/music-desk.tsx`   |   160,921 B | 63,435 B |
 
 Report maintained with [tonnage](https://github.com/jeremybanka/tonnage).
 
@@ -669,13 +669,13 @@ reads the sky from the nearest `data-palette`, so on a page `followTheSky`
 keeps it follows along, and it takes the new weather when the palette changes.
 
 The preview and every skylight use one WebGL 2 weather renderer. It
-interpolates cloud layers, simulates water moving on glass and draws snow
-and frost. A final pass maps the completed image into the page's three
+interpolates cloud layers, simulates water moving on glass and draws falling
+snow. A final pass maps the completed image into the page's three
 washes when text needs a quiet surface. It draws up to 30 frames a second
 after interaction and drops to 15 for rain or 12 otherwise after five
 seconds. Rain keeps its resolution. Hidden pages and offscreen canvases
-suspend drawing. Reduced motion holds a still frame. Without WebGL 2
-the underlying palette remains visible.
+suspend drawing. Skylights have a second way to show the sky, from pictures,
+which is under [Low power](#low-power-experimental).
 `paintSky(canvas, { scene })` is the same renderer without a skylight.
 
 #### Pictures
@@ -714,9 +714,7 @@ both faces of `LiveTile`), the
 `AppBar`, a picker's sheet, the `MessageBox`, and a
 `PushButton` while a mouse is on it. The weather shows through them and the page
 between them stays plain. `data-sky-windows="off"` on an element, the root
-included, closes the ones inside it. `data-sky-windows="still"` holds them at
-one frame of the weather, drawn once, for a page with many skylights or with
-several skies: a sky that moves costs a renderer for each palette in view. The desk carries them in the
+included, closes the ones inside it. `data-sky-windows="still"` shows them at low power, below. The desk carries them in the
 same places: the bar and the palette, the head of the calendar, the
 list popover, the letters of the jump grid, the question and the foot of a
 form.
@@ -725,7 +723,8 @@ A surface that should show the sky only in part sets `--sky-window-inset`,
 as the desktop question does to stay clear over the row it is about.
 
 Every skylight in a palette scope looks onto the same sky, so
-the weather runs on unbroken from a tile to the bar under it. The sky is
+the clouds run on unbroken from a tile to the bar under it, and stay where they
+are as the page is scrolled. The sky is
 drawn into a canvas the size of the window that is never shown, and each
 skylight copies the part of it that lies behind it. That reaches surfaces a
 mask on the page cannot, such as a dialog in the top layer, and it is drawn
@@ -751,12 +750,38 @@ sunset. A `SkyWindow` names one with `depth`:
   on a clear night.
 - `deep` is the weather as it is. Keep text off that opening.
 
-Water on the glass is out of focus at every depth, as the sky behind it is.
+What is on the glass belongs to the surface, not to the sky: the drops, the
+frost and the grain. They travel with a tile as it is scrolled, while the
+clouds, the rain and the snow beyond stay behind it. The water is out of focus
+at every depth, as the sky is. `data-grain="off"` cleans
+it. Storybook's "Sky shows" toolbar picks the moving sky, the still one, or
+neither.
 
-The grain belongs to the glass, not to the sky: each skylight has its own,
-which moves with it while the sky beyond stays put. `data-grain="off"` cleans
-it. Storybook's "Sky shows" toolbar picks skylights, the sky behind the whole
-page, or neither.
+#### Low power (experimental)
+
+A sky that moves keeps the graphics processor at work for as long as it is in
+view. `data-sky-windows="still"`, on the root or on any element, shows the same
+skies from pictures instead:
+
+```ts
+document.documentElement.dataset.skyWindows = saving ? "still" : ""
+```
+
+No renderer is started, and nothing is drawn while the page is at rest. The
+pictures are drawn again only when a surface moves, or the palette changes. In
+rain there are drops standing on the glass, and none that run or fall. In snow
+there is frost on it, and no flakes. The text stands as far from the sky as it
+does over the moving one, at every depth.
+
+Each sky was rendered in three shapes, wide, square and tall, and a screen has
+the nearest one, cut to fill it. A picture is loaded when it is first shown:
+one sky is 4 to 44 kB, and the glass 12 or 32 kB more.
+
+It is up to the application when to ask for this, as no browser reliably says
+that a battery is low. Someone who asks for less motion has the still sky
+without being asked, and so does a browser without WebGL 2. It also suits a
+page with many skylights or with several skies, as a sky that moves costs a
+renderer for each palette in view.
 
 #### A page's own skylight (experimental)
 

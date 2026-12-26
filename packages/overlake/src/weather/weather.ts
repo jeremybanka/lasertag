@@ -1,16 +1,5 @@
 import { common } from "./sky.ts"
 
-// A thin, uneven film across the pane. Its coordinates stay fixed when
-// the clouds move. A small crop should see the same texture as a wide one.
-const frost = `
-float ice(vec2 p) {
-	vec2 drift = vec2(noise(p*10.), noise(p*8.+17.));
-	vec2 q = p + drift*.025;
-	float film = .48*noise(q*7.)+.32*noise(q*21.)+.2*noise(q*62.);
-	return smoothstep(.29,.82,film);
-}
-`
-
 const focus = `
 uniform sampler2D sky;
 uniform sampler2D nextSky;
@@ -30,10 +19,10 @@ float rainBlur() {
 export const windowView =
 	common +
 	focus +
-	frost +
 	`
 in vec2 uv;
-
+// A picture of the sky, to be kept. Nothing in it is caught as it falls.
+uniform bool calm;
 
 // Star positions stay fixed while the cloud transmittance moves above them.
 float stars(vec2 pixel) {
@@ -76,25 +65,32 @@ void main() {
 	if (night && (clearSky || broken)) {
 		c+=vec3(1.,.906,.817)*stars(p*paneHeight())*view.a;
 	}
-	if(rain) {
-		c+=(day ? .034 : .011)*streaks(p)+grain()*.013;
-	} else if(snow) {
-		float film=ice(p);
-		// Short striations in three directions catch the light like rime.
-		vec2 q=p*paneHeight()+vec2(noise(p*97.),noise(p*86.))*4.;
-		float frost=0.;
-		for(int i=0;i<3;i++){
-			q=mat2(.5,.866,-.866,.5)*q;
-			frost+=pow(noise(q*vec2(.12,.83)),4.);
-		}
-		vec2 scatter=vec2(noise(p*431.),noise(p*537.))-.5;
-		c=mix(c,atmosphere(st+scatter*.035*vec2(paneHeight()/size.x,1.),4.5).rgb,film*.78);
-		c=mix(c,skylight(),film*(night ? .09 : .14));
-		c+=skylight()*film*(.065*frost+grain()*.058);
-	}
-	color=vec4(c+grain()*.014,1.);
+	if(rain && !calm) c+=(day ? .034 : .011)*streaks(p)+grain()*.013;
+	color=vec4(calm ? c : c+grain()*.014,1.);
 }
 `
+
+/**
+ * What is on the glass is drawn as light and shade alone, premultiplied, with
+ * none of the sky in it. So it belongs to the pane, and any part of any sky
+ * can be behind it.
+ */
+const layers = `
+vec4 over(vec4 below, vec3 tint, float amount) {
+	amount=clamp(amount,0.,1.);
+	return vec4(tint,1.)*amount+below*(1.-amount);
+}
+// The color of this sky as a whole.
+vec3 ambient() { return textureLod(nextSky,vec2(.5),20.).rgb; }
+// Where no light comes through a drop. By day it is a deep tone of the sky and
+// not black, so that it is still that sky's when it is held lighter for ink.
+vec3 shaded() {
+	vec3 deep=ambient()*.25;
+	return night ? vec3(.012,.009,.007) :
+		max(vec3(0.),mix(vec3(dot(deep,vec3(.2126,.7152,.0722))),deep,1.9));
+}
+`
+
 // A single magnification for both axes preserves the lens curvature.
 export const points = `#version 300 es
 layout(location=0) in vec4 particle;
@@ -192,21 +188,22 @@ void main() {
 export const rainGlass =
 	common +
 	focus +
+	layers +
 	`
 uniform sampler2D water;
 in vec2 uv;
 // How much of its dark rim and bright points a drop keeps. All of them cut a
 // hard line in front of a soft sky.
 const float RIM=.45, SHINE=.5;
+vec4 lit(vec4 below, float amount) {
+	return amount>0. ? over(below,skylight(),amount*1.6) : over(below,shaded(),-amount*1.9);
+}
 void main() {
 	vec4 sampleWater=texture(water,uv);
 	if(max(sampleWater.r,sampleWater.b)<.012) discard;
 	vec2 stepSize=1./size;
-	vec2 st=pane(gl_FragCoord.xy)*vec2(paneHeight()/size.x,1.);
-	vec2 aspect=vec2(paneHeight()/size.x,1.);
 	float wet=sampleWater.b;
-	vec3 film=vec3(0.);
-	float opacity=0.;
+	vec4 film=vec4(0.);
 	if(wet>.01){
 		// A shallow streak mostly transmits the sky. Its banks bend light
 		// sideways without the closed dark reflection of a round drop.
@@ -216,12 +213,10 @@ void main() {
 		float along=texture(water,uv-dy).b-texture(water,uv+dy).b;
 		vec2 tilt=vec2(across,.35*along)*paneHeight()*.0036;
 		tilt/=1.+length(tilt);
-		film=atmosphere(st-tilt*.18*aspect,rainBlur()*.65).rgb;
-		film+=.015-.115*tilt.x-.06*dot(tilt,tilt);
-		opacity=smoothstep(0.,.31,wet)*(.4+.43*wet);
+		film=lit(film,(.015-.115*tilt.x-.06*dot(tilt,tilt))*smoothstep(0.,.31,wet)*(.4+.43*wet));
 	}
 	if(sampleWater.r<.012) {
-		color=vec4(film*opacity,opacity);
+		color=film;
 		return;
 	}
 	float left=texture(water,uv-vec2(stepSize.x,0.)).r;
@@ -238,41 +233,37 @@ void main() {
 	vec2 p=n*r;
 	float a=atan(n.y,n.x+.00001);
 	float stream=smoothstep(.08,.74,wet)*smoothstep(.04,.77,p.y);
-	float z=sqrt(max(.0,1.-r*r));
-	vec2 bend=p*(.092+.21*(1.-z))*vec2(paneHeight()/size.x,1.);
-	vec3 through=atmosphere(st-bend*(1.-.32*stream),rainBlur()*.625).rgb;
-	vec3 behind=atmosphere(st,rainBlur()).rgb;
-	vec3 lens=mix(behind,through,.46)+stream*(.011-.039*p.x);
+	// A drop is a lens, and shows the sky upside down: darker toward its top,
+	// where the zenith would be, and lighter toward its foot.
+	vec4 lens=lit(vec4(0.),stream*(.011-.039*p.x)-.045*max(0.,p.y));
+	lens=lit(lens,.037*smoothstep(.1,.93,-p.y));
 	float up=dot(n,normalize(vec2(-.13+.15*sin(k),1.)));
 	// The dark sky reflection widens along the upper meniscus. The
 	// center transmits the sky almost unchanged. No viewer-side shadow.
 	float width=.139+.075*up+.025*cos(a*3.+k)+.023*sin(k);
 	float edge=smoothstep(1.-width-aa,1.-width*.65+aa,r);
-	lens*=1.-.071*max(0.,p.y);
-	lens+=.037*smoothstep(.1,.93,-p.y);
-	lens=mix(lens,night ? vec3(.012,.009,.007) : behind*.085,RIM*edge*(.73+.165*up)*(1.-stream));
+	lens=over(lens,shaded(),(night ? 1. : 1.2)*RIM*edge*(.73+.165*up)*(1.-stream));
 	// Backlight converges to a point on the lower lip of the drop.
 	float angle=a+1.37+.26*sin(k);
 	vec2 light=vec2(2.*sin(.5*angle),r-.925);
 	float spot=exp(-dot(light,light)*133.);
 	float glint=exp(-dot(light,light)*34.);
 	float base=smoothstep(.24,.93,-p.y);
-	lens+=skylight()*(base*.056+SHINE*(.26*glint+1.29*spot));
+	float shine=base*.056+SHINE*(.26*glint+1.29*spot);
 	// A broken reflection of the bright sky follows the far rim.
 	vec2 fleck=vec2(a-.84-.32*cos(k),r-.919);
-	lens+=SHINE*skylight()*(1.-.8*stream)*.84*exp(-dot(fleck,fleck)*208.);
+	shine+=SHINE*(1.-.8*stream)*.84*exp(-dot(fleck,fleck)*208.);
 	fleck.x+=.21;
-	lens+=SHINE*skylight()*(1.-.8*stream)*.48*exp(-dot(fleck,fleck)*430.);
+	shine+=SHINE*(1.-.8*stream)*.48*exp(-dot(fleck,fleck)*430.);
+	lens=over(lens,skylight(),shine);
 	float cover=(1.-smoothstep(1.-aa,1.+aa,r))*(.61+.39*smoothstep(1.,5.,radius));
 	cover*=1.-stream*.94;
-	float alpha=cover+opacity*(1.-cover);
-	// The drops make a layer of their own, which the last pass puts out of focus.
-	color=vec4(mix(film,lens+grain()*.014,cover/max(alpha,.001))*alpha,alpha);
+	// The last pass puts all of this out of focus.
+	color=lens*cover+film*(1.-lens.a*cover);
 }
 `
 export const flurry =
 	common +
-	frost +
 	`
 in float seed;
 in float radius;
@@ -285,7 +276,6 @@ void main(){
 	float r=length(p);
 	r+=.115*sin(atan(p.y,p.x+.00001)*5.+roll)*(1.-blur);
 	float a=1.-smoothstep(.42-.41*blur,1.17,r);
-	a*=1.-.38*ice(pane(gl_FragCoord.xy));
 	color=vec4(skylight(),a*(.54+seed*.46)*(1.-.6*blur));
 }
 `

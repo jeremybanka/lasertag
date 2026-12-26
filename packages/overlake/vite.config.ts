@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises"
 import { createRequire } from "node:module"
 import path from "node:path"
 
@@ -17,6 +18,24 @@ const typescriptExecutable = path.join(
 	"lib",
 	process.platform === "win32" ? "tsc.exe" : "tsc",
 )
+
+/**
+ * Each picture of a still sky is a file of its own, loaded when it is shown. As
+ * a data URL it asks nothing of the application's bundler. It has no source
+ * map, which would only be the picture again.
+ */
+const pictures = {
+	name: "overlake-pictures",
+	async load(id: string) {
+		if (!id.endsWith(".webp")) return null
+		const picture = await readFile(id, "base64")
+		return {
+			code: `export default "data:image/webp;base64,${picture}"`,
+			map: { mappings: "" as const },
+			moduleType: "js" as const,
+		}
+	},
+}
 
 /**
  * The published package. SPA's plugin leaves anything under `node_modules`
@@ -61,7 +80,7 @@ export default defineConfig({
 			format: "esm",
 			outDir: "dist",
 			platform: "neutral",
-			plugins: [spa({ include: /\/src\/.*\.tsx$/ })],
+			plugins: [spa({ include: /\/src\/.*\.tsx$/ }), pictures],
 			sourcemap: true,
 		},
 	],

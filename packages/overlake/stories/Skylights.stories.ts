@@ -14,6 +14,7 @@ import {
 	LockScreen,
 	LogoOnTheGlass,
 	MailAtWork,
+	MovingBesideStill,
 	PeopleAsSigils,
 	QuestionAboutASheet,
 	RaiseAHill,
@@ -29,6 +30,7 @@ const meta: Meta = { title: "Skylights" }
 export default meta
 
 export const Panes = stage(SkyPanes)
+export const MovingAndStill = stage(MovingBesideStill)
 export const ColumnOfSky = stage(Column)
 export const HorizonSlot = stage(Horizon)
 export const LeaningBlade = stage(Blade)

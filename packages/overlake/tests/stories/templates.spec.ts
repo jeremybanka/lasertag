@@ -1077,29 +1077,58 @@ test.describe(`ridership`, () => {
 	test(`a report on its way is faint, holds its place, and cannot be pressed`, async ({
 		page,
 	}) => {
-		await open(page, `ridership-slow`, 1440)
+		await page.setViewportSize({ width: 1440, height: 900 })
+		await page.goto(story(`ridership-slow`))
 		const figure = page.locator(`ride-figures > button > b`).first()
 		const rows = page.locator(`ride-breakdown`).first().locator(`button`)
 		const tops = () =>
 			page
 				.locator(`ride-figures, chart-plot, ride-breakdown > ol`)
 				.evaluateAll((all) => all.map((each) => each.getBoundingClientRect().y))
-		await expect(figure).toHaveText(`0`)
-		await expect(figure.locator(`loading-text`)).toHaveAttribute(
-			`aria-hidden`,
-			`true`,
-		)
-		await expect(rows.first()).toBeDisabled()
-		// What is faint says so by itself: there is no loader as well.
-		await expect(page.getByRole(`progressbar`)).toHaveCount(0)
-		await expect(page.locator(`[aria-busy]`)).toHaveCount(1)
-		const before = await tops()
+		// The report is two seconds away. All of this is read in one look, for a
+		// slow machine may take longer than that over one thing after another.
+		const waiting = await page.waitForFunction(() => {
+			const busy = document.querySelectorAll(`[aria-busy]`).length
+			const first = document.querySelector(`ride-figures > button > b`)
+			const row = document.querySelector<HTMLButtonElement>(
+				`ride-breakdown button`,
+			)
+			if (!busy || !first || !row || document.fonts.status !== `loaded`)
+				return null
+			return {
+				busy,
+				figure: first.textContent,
+				hidden: first
+					.querySelector(`loading-text`)
+					?.getAttribute(`aria-hidden`),
+				disabled: row.disabled,
+				// What is faint says so by itself: there is no loader as well.
+				loaders: document.querySelectorAll(`progress, [role="progressbar"]`)
+					.length,
+				tops: [
+					...document.querySelectorAll(
+						`ride-figures, chart-plot, ride-breakdown > ol`,
+					),
+				].map((each) => each.getBoundingClientRect().y),
+			}
+		})
+		const { tops: before, ...seen } = (await waiting.jsonValue()) ?? {
+			tops: [],
+		}
+		expect(seen).toEqual({
+			busy: 1,
+			figure: `0`,
+			hidden: `true`,
+			disabled: true,
+			loaders: 0,
+		})
 		await expect(rows.first()).not.toBeDisabled()
 		await expect(figure).not.toHaveText(`0`)
 		await expect(page.locator(`[aria-busy]`)).toHaveCount(0)
 		await expect(page.locator(`[data-loading]`)).toHaveCount(0)
 		expect(await tops()).toEqual(before)
 		// Asked for another range, the last one stays, faint and real.
+		await page.locator(`desk-frame`).focus()
 		const last = await figure.textContent()
 		await page.keyboard.press(`e`)
 		await expect(figure.locator(`[data-loading="faint"]`)).toHaveText(

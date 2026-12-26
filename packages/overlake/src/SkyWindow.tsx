@@ -18,8 +18,8 @@ import css from "./SkyWindow.module.css"
  * Components build it into themselves, and it shows everywhere.
  * `data-sky-windows="off"` on an element turns every window inside it off,
  * and `data-sky-windows` further in turns them on again. In one that is
- * `"still"` they hold a single frame, which costs next to nothing, for a page
- * with a great many of them or with several skies.
+ * `"still"` they are at low power: the sky is a picture, no renderer runs, and
+ * nothing is drawn until something moves.
  * Where it shows, a surface with a quiet window takes `--bg-sky` as its
  * ground and the ink as its text, read from `--sky-window-ground` and
  * `--sky-window-ink`, and a tile reads `--sky-window-tile` and
@@ -30,9 +30,9 @@ import css from "./SkyWindow.module.css"
  * `type`, for a few large words; `tile`, for a tile and its text. `deep` is
  * the weather as it is, for a window with nothing to read on it.
  *
- * The grain belongs to the glass, not to the sky: each window has its own,
- * which moves with it while the sky beyond stays put. `data-grain="off"`
- * cleans it.
+ * Drops, frost and grain belong to the glass, not to the sky: each window has
+ * its own, which move with it while the sky beyond stays put.
+ * `data-grain="off"` cleans off the grain.
  *
  * It fills its nearest positioned ancestor, under everything else in it,
  * or as much of it as `--sky-window-inset` leaves. Give that ancestor
