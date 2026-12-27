@@ -12,6 +12,10 @@ In the tables, **for a page** says whether it seems to hold for overlake as it i
 - **perhaps**: it depends on what overlake wants to be
 - **no**: it is only here so that the picture is whole
 
+![A calendar's week beside the desktop's side bar. One band crosses the top of both.](on-a-desktop/calendar.webp)
+
+The pictures are of what was built, not drawings of it. They were taken on a test desktop, at a text size of 11 points, and the names, events and addresses in them are made up. The colors are one person's theme, and the sky is a night one, so it is faint.
+
 ## Answers to questions in gaps.md
 
 These touch what [gaps.md](gaps.md) lists as open, so they come first.
@@ -28,6 +32,8 @@ These touch what [gaps.md](gaps.md) lists as open, so they come first.
 
 ## Keys
 
+![The calendar's palette. Each command has its key, and one that cannot be done says why.](on-a-desktop/commands.webp)
+
 overlake's keys were kept as they are. These were added beside them.
 
 | What we settled on                                                                                                                      | overlake                 | For a page |
@@ -41,6 +47,8 @@ overlake's keys were kept as they are. These were added beside them.
 | What goes out to other people has no letter. Accepting an invitation is a button, or a name in the palette.                             | not said                 | perhaps    |
 
 ## Words, and being answered
+
+![Three notifications in a panel on the right. An invitation has accept, maybe and decline as buttons.](on-a-desktop/notifications.webp)
 
 | What we settled on                                                                                                                                                                                                                                              | overlake                                         | For a page               |
 | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ | ------------------------ |
@@ -67,6 +75,16 @@ overlake's keys were kept as they are. These were added beside them.
 
 ## Sky, ground and color
 
+![The network doctor. The route a request takes runs down the left, broken at the tunnel, with what is known and what can be done beside it.](on-a-desktop/network-doctor-path.webp)
+
+The band has the sky and says what is wrong. What one works on is on flat ground, and red is only on the part that is broken. The same fault as a list of checks, each with its last hour:
+
+![A list of network checks with a row of cells for the last hour. The one that fails is open, with its evidence under it.](on-a-desktop/network-doctor-ladder.webp)
+
+And a week of one Wi-Fi unit, where a mark's shape says what happened as well as its color:
+
+![A week of joining Wi-Fi as marks on a line, and each failure in words below.](on-a-desktop/network-doctor-wifi.webp)
+
 | What we settled on                                                                                                                                                          | overlake                                                                         | For a page |
 | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | ---------- |
 | The colors are the person's theme, and the sky is drawn in them. Soft ink, danger as text and the opening under a pointer are worked out from it until they read.           | palettes come from the sky                                                       | no         |
@@ -80,6 +98,8 @@ On the laptop, a band that moved at 30 frames a second added roughly 5 W to abou
 
 ## Icons for applications
 
+![Sixty-four applications, each a white drawing on a flat square.](on-a-desktop/app-icons.webp)
+
 overlake has no brands, on purpose. A desktop has to show other people's applications, so this is how they were made to belong.
 
 | What we settled on                                                                                                                                                                                        | For a page |
@@ -92,6 +112,8 @@ overlake has no brands, on purpose. A desktop has to show other people's applica
 | Which one is in use is a ring in the accent around the icon.                                                                                                                                              | perhaps    |
 
 ## The frame of a desktop
+
+![A small window that asks which browser opens a link, over a dimmed desktop. Each browser is a tile with a figure for its key.](on-a-desktop/browser-picker.webp)
 
 None of this is about a page. It is what overlake's "no bars, no borders, no shadows" came to when there were windows.
 
