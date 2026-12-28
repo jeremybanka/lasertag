@@ -256,11 +256,18 @@ Set a size and its weight together, never one alone. A page title is 72 at
 color under it. Reach for `TextBlock`, `PageHeader` and `ListRow`
 before setting type by hand.
 
-Keep the font’s native spacing at every size and in every case. Never set
-`letter-spacing` on UI text, including headings, numbers, labels and studies.
-When a line is too wide, adjust the type size or layout. Segnavia’s Adaptive
-Caps use the `liga` feature to draw and space runs of capitals. Tracking can
-disable that feature in browsers.
+### Tracking is banned
+
+**Spacing belongs to the font. Tracking adjustment is banned. `letter-spacing`
+is banned.** The ban covers every size, weight, case, typeface and value, `0`
+and `normal` included, in the library and in everything made with it. There
+are no exceptions.
+
+When a line does not fit, change its size, its words or the layout.
+
+The font's designer has already spaced every pair of letters. Segnavia also
+draws and spaces runs of capitals itself, with Adaptive Caps, and browsers can
+switch that off wherever `letter-spacing` is set.
 
 ## Color
 
