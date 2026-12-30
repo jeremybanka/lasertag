@@ -54,7 +54,7 @@
 		"@storybook/addon-docs": "11.1.2",
 		"@storybook/html-vite": "11.1.2",
 		"@types/node": "26.6.12",
-		"@typescript-eslint/parser": "8.78.0",
+		"@typescript-eslint/parser": "8.79.0",
 		"atom.io": "0.54.23",
 		"eslint": "10.17.0",
 		"galley.md": "0.4.0",
