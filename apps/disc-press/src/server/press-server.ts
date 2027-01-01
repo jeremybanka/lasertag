@@ -36,6 +36,7 @@ const TYPES: Readonly<Record<string, string>> = {
 	".mp4": `video/mp4`,
 	".png": `image/png`,
 	".svg": `image/svg+xml`,
+	".webp": `image/webp`,
 	".woff2": `font/woff2`,
 }
 

@@ -1,3 +1,5 @@
+import { fromLab, toLab } from "../oklab.ts"
+
 type Rgb = readonly [number, number, number]
 
 /**
@@ -62,5 +64,80 @@ export function holdFor(
 		floor: light && least < top / 2 ? least : 0,
 		amount: sure * sure * (3 - 2 * sure),
 		shade,
+	}
+}
+
+const clamp = (v: number): number => Math.min(1, Math.max(0, v))
+const smooth = (from: number, to: number, v: number): number => {
+	const t = clamp((v - from) / (to - from))
+	return t * t * (3 - 2 * t)
+}
+/** Bends a light under a ceiling, leaving the lower half as it was. */
+function knee(v: number, top: number): number {
+	const from = top / 2
+	return v < from
+		? v
+		: from + (top - from) * (1 - Math.exp(-(v - from) / (top - from)))
+}
+
+/**
+ * One color of a sky, held, in linear light. It is the same as `held` in the
+ * last pass of the moving sky, in `tone.ts`: change them together.
+ */
+function held(color: Rgb, hold: Hold): Rgb {
+	const [r, g, b] = color
+	const light = 0.2126 * r + 0.7152 * g + 0.0722 * b
+	const bent = hold.light
+		? Math.min(light, knee(light, hold.limit))
+		: Math.max(light, 1 - knee(1 - light, 1 - hold.limit))
+	const to = light + (Math.hypot(bent, hold.floor) - light) * hold.amount
+	const [lightness, red, yellow] = toLab([r, g, b])
+	const was = Math.cbrt(Math.max(light, 1e-5))
+	const now = Math.cbrt(Math.max(to, 1e-5))
+	const next =
+		now + ((lightness * now) / was - now) * smooth(0.002, 0.03, light)
+	let [a, c] = [red, yellow]
+	if (now < was) {
+		const vivid = smooth(0.06, 0.14, Math.hypot(a, c))
+		const keep = 0.55 * Math.min(1, hold.limit / 0.12) * vivid
+		const chroma = now / was + (1 - now / was) * keep
+		const shade = hold.shade.map(linear) as [number, number, number]
+		const [, shadeRed, shadeYellow] = toLab(shade)
+		const grey = (1 - vivid) * Math.min(1, (1 - now / was) * 2.2)
+		a = a * chroma + (shadeRed - a * chroma) * grey
+		c = c * chroma + (shadeYellow - c * chroma) * grey
+	}
+	return fromLab([next, a, c]).map(clamp) as [number, number, number]
+}
+
+/** How much more a held rim or glint covers, as a power of what it left bare. */
+const PRESENCE = 3
+
+/**
+ * What is on the glass gives up some of its color when it is held, and covers
+ * more of the sky to make up for it. Ink reads on it all the same, as that is
+ * in the color. This is how much of the sky each color covers, from 0 to 1.
+ */
+export function presence(color: Rgb, hold: Hold | null, cover: number): number {
+	if (!hold) return cover
+	const light = luminance(color)
+	const past = hold.light ? light > hold.limit : light < hold.limit
+	return past ? 1 - (1 - cover) ** (1 + (PRESENCE - 1) * hold.amount) : cover
+}
+
+/** Pixels as a canvas gives them, held in place. */
+export function holdPixels(pixels: Uint8ClampedArray, hold: Hold): void {
+	for (let at = 0; at < pixels.length; at += 4) {
+		const color = held(
+			[
+				linear(pixels[at]! / 255),
+				linear(pixels[at + 1]! / 255),
+				linear(pixels[at + 2]! / 255),
+			],
+			hold,
+		)
+		for (const [channel, v] of color.entries())
+			pixels[at + channel] =
+				255 * (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055)
 	}
 }

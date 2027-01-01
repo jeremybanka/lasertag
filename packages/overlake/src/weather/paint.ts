@@ -25,18 +25,38 @@ const HAZE = 3
 /** A four-stop ramp, the light held for ink, or the sky as it is. */
 export type SkyTone = number[] | Hold | null
 
+/**
+ * What to show of a frame: all of it, or one of the two things it is made of.
+ * The glass is the water on the pane, and clear everywhere else. Frost is not
+ * drawn here: it keeps still under every sky, so it is a picture.
+ */
+export type SkyPart = "all" | "sky" | "glass"
+const PARTS = ["all", "sky", "glass"] as const satisfies readonly SkyPart[]
+
+/**
+ * A picture to be kept, with nothing in it caught as it falls: no streaks of
+ * rain and no flakes. `beads` is the water resting on the glass, as
+ * `rainfall` gives it.
+ */
+export type Calm = { beads: Float32Array<ArrayBuffer> }
+
 /** Create once per canvas. Draw with elapsed seconds, then stop to release GPU resources. */
 export function paint(
 	canvas: HTMLCanvasElement,
 	options: {
 		preserve?: boolean | undefined
 		density?: number | undefined
+		calm?: Calm | undefined
+		/** The host asks for the sky and the glass itself, with `map`. */
+		apart?: boolean | undefined
 	} = {},
 ) {
+	const { calm } = options
 	const context = canvas.getContext("webgl2", {
 		antialias: false,
 		depth: false,
-		alpha: false,
+		// The glass is shown apart from the sky, and is clear between its drops.
+		alpha: true,
 		powerPreference: "low-power",
 		preserveDrawingBuffer: options.preserve ?? false,
 	})
@@ -78,11 +98,14 @@ export function paint(
 			scale: gl.getUniformLocation(p, "scale"),
 			zoom: gl.getUniformLocation(p, "zoom"),
 			blendTime: gl.getUniformLocation(p, "blendTime"),
+			calm: gl.getUniformLocation(p, "calm"),
 		}
 	}
 	const mapped = program(screen, tone)
 	const stops = gl.getUniformLocation(mapped.program, "colors[0]")
-	const [mode, haze, light, limit, floor, amount, shade] = [
+	const [part, glazed, mode, haze, light, limit, floor, amount, shade] = [
+		"part",
+		"glazed",
 		"mode",
 		"haze",
 		"light",
@@ -135,7 +158,13 @@ export function paint(
 	)
 	const target = gl.createFramebuffer()
 	const samples = [-1, -1]
-	gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA)
+	// A flake covers a part of the sky, which stays opaque behind it.
+	gl.blendFuncSeparate(
+		gl.SRC_ALPHA,
+		gl.ONE_MINUS_SRC_ALPHA,
+		gl.ONE,
+		gl.ONE_MINUS_SRC_ALPHA,
+	)
 	let field: ReturnType<typeof rainfall> | undefined
 	let current: SkyPaletteName | undefined
 	let waterWidth = 0,
@@ -181,10 +210,12 @@ export function paint(
 			)
 		saved = true
 	}
-	function finish(tone: SkyTone) {
+	function finish(tone: SkyTone, which: SkyPart = "all") {
 		gl.activeTexture(gl.TEXTURE1)
 		gl.bindTexture(gl.TEXTURE_2D, original)
 		gl.useProgram(mapped.program)
+		gl.uniform1i(part!, PARTS.indexOf(which))
+		gl.uniform1i(glazed!, Number(wet))
 		gl.uniform1f(haze!, wet ? HAZE * density : 0)
 		gl.uniform1i(mode!, tone === null ? 0 : Array.isArray(tone) ? 1 : 2)
 		if (Array.isArray(tone)) gl.uniform3fv(stops, tone)
@@ -253,7 +284,8 @@ export function paint(
 					DAYPARTS.indexOf(daypart),
 				)
 				gl.uniform1f(pass.scale, scale)
-				gl.uniform1f(pass.zoom, zoom)
+				gl.uniform1f(pass.zoom, calm ? 1 : zoom)
+				gl.uniform1i(pass.calm, Number(calm !== undefined))
 			}
 			const resized = canvas.width !== w || canvas.height !== h
 			if (!current || resized) {
@@ -286,8 +318,10 @@ export function paint(
 				fieldCondition = condition
 				fieldAspect = aspect
 				field = wet
-					? rainfall(aspect)
-					: condition === "snow"
+					? calm
+						? () => calm.beads
+						: rainfall(aspect)
+					: condition === "snow" && !calm
 						? snowflakes(aspect)
 						: undefined
 			}
@@ -323,76 +357,81 @@ export function paint(
 			gl.viewport(0, 0, w, h)
 			use(view)
 			gl.drawArrays(gl.TRIANGLES, 0, 3)
-			if (field) {
-				if (wet) {
-					// The sky alone, for the last pass to put the water over.
-					save()
-					if (waterWidth !== w || waterHeight !== h) {
-						for (const index of [3, 4]) {
-							gl.activeTexture(gl.TEXTURE0 + index)
-							gl.texImage2D(
-								gl.TEXTURE_2D,
-								0,
-								gl.RGBA,
-								w,
-								h,
-								0,
-								gl.RGBA,
-								gl.UNSIGNED_BYTE,
-								null,
-							)
-						}
-						waterWidth = w
-						waterHeight = h
-					}
-					gl.bindFramebuffer(gl.FRAMEBUFFER, target)
-					gl.framebufferTexture2D(
-						gl.FRAMEBUFFER,
-						gl.COLOR_ATTACHMENT0,
+			// Flakes fall beyond the glass, so they are a part of the sky.
+			if (field && !wet) scatter(flakes, field(time), 4)
+			if (!wet) return
+			// The sky alone, for the last pass to put the glass over.
+			save()
+			if (waterWidth !== w || waterHeight !== h) {
+				for (const index of [3, 4]) {
+					gl.activeTexture(gl.TEXTURE0 + index)
+					gl.texImage2D(
 						gl.TEXTURE_2D,
-						textures[3]!,
 						0,
+						gl.RGBA,
+						w,
+						h,
+						0,
+						gl.RGBA,
+						gl.UNSIGNED_BYTE,
+						null,
 					)
-					gl.clear(gl.COLOR_BUFFER_BIT)
-					gl.blendEquation(gl.MAX)
 				}
-				use(wet ? surface : flakes)
-				const data = field(time)
-				const stride = wet ? 8 : 4
+				waterWidth = w
+				waterHeight = h
+			}
+			const onto = (texture: WebGLTexture) => {
+				gl.bindFramebuffer(gl.FRAMEBUFFER, target)
+				gl.framebufferTexture2D(
+					gl.FRAMEBUFFER,
+					gl.COLOR_ATTACHMENT0,
+					gl.TEXTURE_2D,
+					texture,
+					0,
+				)
+				gl.clear(gl.COLOR_BUFFER_BIT)
+			}
+			if (field) {
+				onto(textures[3]!)
+				gl.blendEquation(gl.MAX)
+				scatter(surface, field(time), 8)
+				gl.blendEquation(gl.FUNC_ADD)
+				onto(textures[4]!)
+				use(drops)
+				gl.drawArrays(gl.TRIANGLES, 0, 3)
+				gl.bindFramebuffer(gl.FRAMEBUFFER, null)
+				gl.activeTexture(gl.TEXTURE4)
+				gl.generateMipmap(gl.TEXTURE_2D)
+			}
+			if (!options.apart) finish(null)
+
+			function scatter(
+				pass: ReturnType<typeof program>,
+				data: Float32Array<ArrayBuffer>,
+				stride: 4 | 8,
+			) {
+				use(pass)
 				gl.vertexAttribPointer(0, 4, gl.FLOAT, false, stride * 4, 0)
 				gl.enableVertexAttribArray(0)
-				if (wet) gl.enableVertexAttribArray(1)
+				if (stride === 8) gl.enableVertexAttribArray(1)
 				gl.bufferData(gl.ARRAY_BUFFER, data, gl.STREAM_DRAW)
 				gl.enable(gl.BLEND)
 				gl.drawArrays(gl.POINTS, 0, data.length / stride)
 				gl.disableVertexAttribArray(0)
+				gl.disableVertexAttribArray(1)
 				gl.disable(gl.BLEND)
-				if (wet) {
-					gl.disableVertexAttribArray(1)
-					gl.blendEquation(gl.FUNC_ADD)
-					gl.framebufferTexture2D(
-						gl.FRAMEBUFFER,
-						gl.COLOR_ATTACHMENT0,
-						gl.TEXTURE_2D,
-						textures[4]!,
-						0,
-					)
-					gl.clear(gl.COLOR_BUFFER_BIT)
-					use(drops)
-					gl.drawArrays(gl.TRIANGLES, 0, 3)
-					gl.bindFramebuffer(gl.FRAMEBUFFER, null)
-					gl.activeTexture(gl.TEXTURE4)
-					gl.generateMipmap(gl.TEXTURE_2D)
-					finish(null)
-				}
 			}
 		},
 		// Draws the same frame again for a surface that needs other colors. The sky
 		// is stored only then, and serves every depth and any window that scrolls.
-		map(tone: SkyTone) {
+		map(tone: SkyTone, which: SkyPart = "all") {
 			if (!current || (!saved && !tone)) return
 			if (!saved) save()
-			finish(tone)
+			finish(tone, which)
+		},
+		/** Whether there is water on the glass. */
+		get glazed() {
+			return wet
 		},
 		stop() {
 			gl.deleteTexture(original)

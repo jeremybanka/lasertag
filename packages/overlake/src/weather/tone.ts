@@ -7,12 +7,18 @@
  * the hue stays. Darkening in light would drain the color, and lightening
  * toward white would fog it.
  *
- * Water on the pane comes as a layer of its own, and is put out of focus here.
+ * What is on the pane comes as a layer of its own, and water is put out of
+ * focus here. The two can be shown apart, for a pane that moves while the sky
+ * beyond it does not. Each is then held by itself, and so is what they make
+ * together: it is never lighter than the lighter, nor darker than the darker.
  */
 export const tone = `#version 300 es
 precision highp float;
 uniform sampler2D sky, drops;
 uniform float haze;
+/** 0 for the sky and what is on the glass, 1 for the sky, 2 for the glass. */
+uniform int part;
+uniform bool glazed;
 uniform vec3 colors[4];
 uniform int mode;
 uniform bool light;
@@ -86,15 +92,27 @@ vec4 droplets(){
 }
 void main(){
 	vec3 c = texture(sky,uv).rgb;
-	if(haze > 0.){
-		vec4 water = droplets();
-		c = c*(1.-water.a)+water.rgb;
+	float a = 1.;
+	if(glazed && part != 1){
+		vec4 glass = haze > 0. ? droplets() : texture(drops,uv);
+		if(part == 2){
+			a = glass.a;
+			c = glass.rgb/max(a,.001);
+		} else c = c*(1.-glass.a)+glass.rgb;
 	}
-	if(mode == 0){ pixel = vec4(c,1.); return; }
-	if(mode == 2){ pixel = vec4(toSrgb(held(toLinear(c))),1.); return; }
+	if(mode == 0){ pixel = vec4(c*a,a); return; }
+	if(mode == 2){
+		vec3 was = toLinear(c);
+		// A rim or a glint that is held gives up some of its color, and is made
+		// up for in how much of the sky it covers. PRESENCE in hold.ts.
+		float y = dot(was, Y);
+		if(part == 2 && (light ? y > limit : y < limit)) a = 1.-pow(1.-a, mix(1., 3., amount));
+		pixel = vec4(toSrgb(held(was))*a,a);
+		return;
+	}
 	float t = dot(c,Y);
 	if(dot(colors[0]-colors[3],Y) > 0.) t = 1.-t;
 	float x = clamp(t,0.,1.)*3.;
 	int i = min(2,int(x));
-	pixel = vec4(mix(colors[i],colors[i+1],x-float(i)),1.);
+	pixel = vec4(mix(colors[i],colors[i+1],x-float(i))*a,a);
 }`

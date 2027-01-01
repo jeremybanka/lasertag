@@ -274,6 +274,13 @@ const STEP = 15
  * to work it out, and nearly always within a shade or two.
  */
 export function castTable(grade: Grade): Uint8ClampedArray {
+	return tableOf((pixels) => castPixels(pixels, grade))
+}
+
+/** The same table, of any change to a color that does not depend on place. */
+export function tableOf(
+	change: (pixels: Uint8ClampedArray) => void,
+): Uint8ClampedArray {
 	const table = new Uint8ClampedArray(SIDE ** 3 * 4)
 	let at = 0
 	for (let b = 0; b < SIDE; b++) {
@@ -286,7 +293,7 @@ export function castTable(grade: Grade): Uint8ClampedArray {
 			}
 		}
 	}
-	castPixels(table, grade)
+	change(table)
 	return table
 }
 

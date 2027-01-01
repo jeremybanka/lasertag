@@ -221,3 +221,44 @@ demo-place[data-fill] pivot-view demo-stack {
 demo-place[data-tiles] {
 	--tile-size: clamp(calc(173 * var(--rpx)), 9.5cqw, calc(250 * var(--rpx)));
 }
+
+/* The two ways a sky is shown, side by side, and longer than the screen. */
+demo-beside {
+	display: grid;
+	grid-template-columns:
+		repeat(auto-fit, minmax(min(100%, calc(360 * var(--rpx))), 1fr));
+	gap: var(--space-4);
+	max-width: 60rem;
+	padding: var(--space-3) var(--space-2) var(--space-4);
+
+	> section {
+		display: grid;
+		align-content: start;
+		gap: var(--space-2);
+	}
+
+	h1 {
+		margin: 0;
+		font-size: var(--font-size-extra-large);
+		font-weight: var(--font-weight-light);
+	}
+
+	sky-place {
+		position: relative;
+		isolation: isolate;
+		display: grid;
+		gap: var(--space-1);
+		padding: var(--space-2);
+		background: var(--sky-window-ground);
+		color: var(--sky-window-ink);
+	}
+
+	strong {
+		font-size: var(--font-size-extra-large);
+		font-weight: var(--font-weight-light);
+	}
+
+	p {
+		margin: 0;
+	}
+}

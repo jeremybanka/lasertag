@@ -14,6 +14,7 @@ import { SigilMark } from "../src/SigilMark.tsx"
 import type { SkyDepth } from "../src/sky-windows.ts"
 import type { Span } from "../src/SkyLight.tsx"
 import { SkyLight } from "../src/SkyLight.tsx"
+import { SkyWindow } from "../src/SkyWindow.tsx"
 import { StartTile } from "../src/StartTile.tsx"
 import { pivotAtoms, pivotTo } from "../src/state/pivot.ts"
 import { TileGrid } from "../src/TileGrid.tsx"
@@ -940,5 +941,47 @@ export function CrossesOnTheGlass(): SpaElement {
 				<Title title="cedar river" note="Field recording 03" />
 			</Place>
 		</Screen>
+	)
+}
+
+const PLACES = [
+	[`People`, `people`],
+	[`Messaging`, `mail`],
+	[`Calendar`, `calendar`],
+	[`Camera`, `camera`],
+	[`Music`, `play`],
+	[`Alarms`, `clock`],
+	[`Weather`, `cloud`],
+	[`Archive`, `archive`],
+	[`Search`, `search`],
+	[`Saved`, `favorite`],
+] as const
+
+/**
+ * The same tiles under the same weather, moving on one side and still on the
+ * other. Scroll them: on both, water and frost stay on their tile, and the sky
+ * stays behind.
+ */
+export function MovingBesideStill(): SpaElement {
+	return (
+		<demo-beside>
+			{([`moving`, `still`] as const).map((mode) => (
+				<section key={mode} data-sky-windows={mode === `still` ? mode : ``}>
+					<h1>{mode}</h1>
+					<sky-place>
+						<SkyWindow />
+						<strong>12°</strong>
+						<p>Clearing by evening. Wind from the southwest.</p>
+					</sky-place>
+					<TileGrid>
+						{PLACES.map(([title, icon]) => (
+							<StartTile key={title} title={title}>
+								<MetroIcon name={icon} />
+							</StartTile>
+						))}
+					</TileGrid>
+				</section>
+			))}
+		</demo-beside>
 	)
 }
