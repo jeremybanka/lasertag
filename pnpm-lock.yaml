@@ -264,8 +264,8 @@ importers:
         specifier: 0.2.1
         version: 0.2.1(@typescript-eslint/parser@8.79.0(eslint@10.17.0(jiti@2.7.0))(tsrs@7.1.0))(eslint@10.17.0(jiti@2.7.0))(tsrs@7.1.0)(typescript@7.1.2)
       '@celilo/capabilities':
-        specifier: 6.5.0
-        version: 6.5.0
+        specifier: 6.5.1
+        version: 6.5.1
       '@playwright/test':
         specifier: 1.66.1
         version: 1.66.1
@@ -674,8 +674,8 @@ packages:
   '@cacheable/utils@2.5.0':
     resolution: {integrity: sha512-buipgOVDkkPXNR5+xBpDw7Zk2n1EvU7qBJCNUcL7rhQ//kfpOXPAvQ511Os0vpLYJ1pZnvudNytkQt2hst3wqA==}
 
-  '@celilo/capabilities@6.5.0':
-    resolution: {integrity: sha512-RGxQU+q0Wmeh3Te/yuj5IPLbhX8JJHqt7oz18T2hjd144/tp7ujkZinCGKYBloXyDNqQqTMyy2C7IWo8b/Lc8w==}
+  '@celilo/capabilities@6.5.1':
+    resolution: {integrity: sha512-k3ztdC7zU2IOyaSIKssTo6PbsTJBeLBIDx1za/LJhhYFWbFrnsNbqQTKgSs9knoaQhWp/24PWrMMnIQc+3ZMgA==}
 
   '@changesets/apply-release-plan@8.2.0':
     resolution: {integrity: sha512-ZtItaDXkswepcTn4U8smOs66iRvsIzqhTLAe3YmMA7rgmqr2DYsIFk83PZP8mbjGRtDQS8FQLskYwle17VLA7A==}
@@ -5504,7 +5504,7 @@ snapshots:
       hashery: 1.5.1
       keyv: 5.6.0
 
-  '@celilo/capabilities@6.5.0':
+  '@celilo/capabilities@6.5.1':
     dependencies:
       tldts: 7.6.10
 
