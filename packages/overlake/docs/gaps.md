@@ -4,6 +4,8 @@ The book asks one thing of itself: that a designer who has never used overlake c
 
 What is marked **tried** was seen to happen in a running template. The rest was read in the code and the documents. Screen readers and high contrast were not tried.
 
+[on-a-desktop.md](on-a-desktop.md) tells what one desktop settled on for a few of these.
+
 ## Mended since
 
 Four faults were found while making this list, and are mended: a number box that changed what was typed, a search that said all was done when it found nothing, a letter from "yesterday ago", and a README that named a part which is not in the package. The book had also run together undo, back and no. They are now three things, with a rule of their own: `z` undoes, Escape goes back, and `c` says no.
